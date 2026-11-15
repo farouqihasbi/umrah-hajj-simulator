@@ -269,5 +269,5 @@ export function partyForChapter(chapterId: string | null): Party {
   const p = inMakkah(newParty('makkah'), mode !== 'zamzam')
   return { ...p, group: { ...p.group, arrived: mode === 'zamzam', meeting: { region: 'makkah', name: mode === 'zamzam' ? 'depan hotel Tower Zamzam' : 'pelataran Masjidil Haram' } } }
 }
-/** keadaan rombongan untuk sebuah perjalanan berbab: bab yang sedang dimainkan, atau bab berikutnya */
-export const partyForJourney = (j: Journey): Party => partyForChapter(j.active && j.current ? j.current : nextChapter(j)?.id ?? null)
+/** keadaan rombongan untuk sebuah perjalanan berbab: bab yang sedang dimainkan dan belum selesai, atau bab pertama yang belum selesai; bila semua selesai, keadaan akhir */
+export const partyForJourney = (j: Journey): Party => partyForChapter(j.active && j.current && !j.done.includes(j.current) ? j.current : nextChapter(j)?.id ?? null)

@@ -15,6 +15,8 @@ import { ihramNext, type IhramEvent, type IhramState } from '../logic/ihram'
 import { SAVE_VERSION, ZIARAH, ZIARAH_CHAPTER, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, newLearning, type Journey } from '../logic/journey'
 import { BUS } from '../config/airport'
 import { earned, newCertificate, type Certificate } from '../logic/certificate'
+import { partyForChapter, partyForJourney, type Party } from '../logic/group'
+import { migrateParty } from '../logic/partySave'
 import { PRODUCTS, SHOP } from '../data/shop'
 import { newMission, type MissionState } from '../logic/mission'
 import { checkout, newWallet, pack, type CartLine, type CheckoutResult, type Wallet } from '../logic/shop'
@@ -141,6 +143,8 @@ interface GameState {
   subs: boolean
   subSize: number
   voiceVol: number
+  /** rombongan NPC penting: state tiap NPC dan ringkasan rombongan (skema simpanan versi 4; lihat logic/group.ts) */
+  party: Party
   startChapter: (id: string) => void
   resetJourney: () => void
   miqatOpen: boolean
@@ -205,6 +209,11 @@ interface GameState {
   set: (p: Partial<GameState>) => void
 }
 
+/** bab selesai: progres bab bertambah dan rombongan NPC berpindah ke keadaan awal bab berikutnya; di luar perjalanan berbab tidak ada yang berubah */
+const chapterEnd = (s: { journey: Journey; mode: Mode; party: Party }): { journey: Journey; party: Party } => {
+  const journey = completeChapter(s.journey, s.mode)
+  return { journey, party: journey === s.journey ? s.party : partyForJourney({ ...journey, active: false }) }
+}
 const HAJI_TOD: Record<string, TimeOfDay> = { mina: 'sore', arafah: 'siang', muzdalifah: 'malam', jamarat: 'pagi' }
 const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
@@ -258,6 +267,7 @@ export const useGame = create<GameState>()(
       ihram: 'NOT_PREPARED',
       journey: newJourney(),
       ...newLearning(),
+      party: partyForJourney(newJourney()),
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
         if (!c || !canStart(s.journey, id)) return
@@ -266,9 +276,9 @@ export const useGame = create<GameState>()(
         s.newGame(c.mode as Mode)
         // simpanan lama yang sudah menyelesaikan Quba pada urutan lama: bab Ziarah dimulai dari lobi, langsung menuju langkah sesudah Quba
         const skipQuba = id === ZIARAH_CHAPTER && !!s.journey.qubaDone && !s.journey.done.includes(id)
-        set({ journey: { ...s.journey, active: true, current: id }, ihram: ihramForChapter(id), ...(wallet ? { wallet } : {}), ...(skipQuba ? { zone: 'city' as ZoneId, savedPos: HOTEL_START, mission: { ...newMission(), index: ZIARAH.afterQuba } } : {}) })
+        set({ journey: { ...s.journey, active: true, current: id }, party: partyForChapter(id), ihram: ihramForChapter(id), ...(wallet ? { wallet } : {}), ...(skipQuba ? { zone: 'city' as ZoneId, savedPos: HOTEL_START, mission: { ...newMission(), index: ZIARAH.afterQuba } } : {}) })
       },
-      resetJourney: () => set({ journey: newJourney() }),
+      resetJourney: () => set({ journey: newJourney(), party: partyForJourney(newJourney()) }),
       ihramDo: (e) => set((s) => ({ ihram: ihramNext(s.ihram, e) })),
       continueToMakkah: () => { const keep = get().ihram; get().newGame('zamzam'); set({ ihram: keep }) },
       checkInAt: (zone) => set((s) => { const h = hotelOfZone(zone); return h ? { keycard: true, stay: checkIn(h, s.avatar.name, s.gender === 'wanita') } : { keycard: true } }),
@@ -333,7 +343,7 @@ export const useGame = create<GameState>()(
       },
       saiDone: () => set({ screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
-      doTahallul: () => set((s) => ({ screen: 'complete', phase: 'done', prepIhram: false, journey: completeChapter(s.journey, s.mode), ihram: ihramNext(s.ihram, 'tahallul'), progress: mark(s.progress, 'jamaah', s.mode), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
+      doTahallul: () => set((s) => ({ screen: 'complete', phase: 'done', prepIhram: false, ...chapterEnd(s), ihram: ihramNext(s.ihram, 'tahallul'), progress: mark(s.progress, 'jamaah', s.mode), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
       travelTo: (to, by = 'bus', arrive) => set({ travel: { to, by, arrive }, busMenu: false, liftOpen: false, prompt: null }),
       buy: (shop, lines, paid) => {
         const resto = SHOP[shop]?.kind === 'resto'
@@ -358,7 +368,7 @@ export const useGame = create<GameState>()(
         }),
       rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
       teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
-      missionDone: () => set((s) => ({ screen: 'complete', journey: completeChapter(s.journey, s.mode), progress: mark(mark(mark(s.progress, 'jamaah', s.mode), 'tourleader', s.mode), 'mutawwif', s.mode) })),
+      missionDone: () => set((s) => ({ screen: 'complete', ...chapterEnd(s), progress: mark(mark(mark(s.progress, 'jamaah', s.mode), 'tourleader', s.mode), 'mutawwif', s.mode) })),
       explore: (place) => {
         const p = EXPLORER_PLACES.find((x) => x.id === place)
         if (!p) return
@@ -372,9 +382,9 @@ export const useGame = create<GameState>()(
       name: 'umrah-hajj-sim-v4',
       // skema simpanan berversi: simpanan lama dimigrasikan, bukan dihapus
       version: SAVE_VERSION,
-      migrate: (state, from) => migrateSave(state as Record<string, unknown>, from) as never,
+      migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

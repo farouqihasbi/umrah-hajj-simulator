@@ -215,5 +215,7 @@ describe('keadaan rombongan di awal tiap bab perjalanan', () => {
     expect(partyForJourney({ active: true, current: 'c6', done: ['c1', 'c2', 'c3', 'c4', 'c5'] })).toEqual(partyForChapter('c6'))
     expect(partyForJourney({ active: false, current: null, done: ['c1', 'c2', 'c3', 'c4'] })).toEqual(partyForChapter('c5'))
     expect(partyForJourney({ active: false, current: null, done: CHAPTERS.map((c) => c.id) })).toEqual(partyForChapter(null))
+    // bab terakhir baru saja selesai (masih tercatat sebagai bab yang dimainkan): keadaan akhir, bukan awal bab itu
+    expect(partyForJourney({ active: true, current: 'c8', done: CHAPTERS.map((c) => c.id) })).toEqual(partyForChapter(null))
   })
 })

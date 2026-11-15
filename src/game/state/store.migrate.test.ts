@@ -2,16 +2,20 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { stepsFor } from '../data/madinahMission'
-import { migrateSave, newLearning, nextChapter } from '../logic/journey'
+import { ihramSummary, partyForChapter, partyForJourney, ritual } from '../logic/group'
+import { migrateSave, newLearning, nextChapter, type Journey } from '../logic/journey'
 
 /**
  * Migrasi diuji lewat store yang sebenarnya: simpanan versi 1 yang asli ditaruh di localStorage tiruan,
  * store membacanya (zustand persist menjalankan `migrateSave`), lalu menulis ulang sebagai versi 2.
  */
 const KEY = 'umrah-hajj-sim-v4'
-const DIR = join(import.meta.dir, '..', 'logic', 'fixtures', 'saves-v1')
+const ROOT = join(import.meta.dir, '..', 'logic', 'fixtures')
+const DIR = join(ROOT, 'saves-v1')
 const FIXTURES = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort()
-const raw = (f: string) => readFileSync(join(DIR, f), 'utf8')
+const raw = (f: string) => readFileSync(f.includes('/') ? join(ROOT, f) : join(DIR, f), 'utf8')
+/** simpanan asli versi 2 dan 3 (folder/berkas) */
+const NEWER = ['saves-v2', 'saves-v3'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.json')).sort().map((f) => `${d}/${f}`))
 
 const mem = new Map<string, string>()
 const fake = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }
@@ -28,16 +32,18 @@ const ORDER_KEYS = ['journey', 'mode', 'mission', 'progress']
 
 describe('store membaca simpanan versi 1 yang asli', () => {
   for (const f of FIXTURES) {
-    test(`${f}: progres sama setelah dimuat, lalu tersimpan ulang sebagai versi 3`, async () => {
+    test(`${f}: progres sama setelah dimuat, lalu tersimpan ulang sebagai versi 4`, async () => {
       const old = await hydrate(f)
       const expected = migrateSave(old, 1)
       const s = useGame.getState() as unknown as Record<string, unknown>
       for (const k of Object.keys(old)) expect(s[k]).toEqual(ORDER_KEYS.includes(k) ? expected[k] : old[k])
       for (const [k, v] of Object.entries(newLearning())) expect(s[k]).toEqual(v)
-      // perubahan apa pun memicu penulisan ulang: versinya 3, dan memuat ulang simpanan itu tidak menerjemahkannya lagi
+      // rombongan NPC diisi sesuai progres perjalanan simpanan itu
+      expect(useGame.getState().party).toEqual(partyForJourney(expected.journey as Journey))
+      // perubahan apa pun memicu penulisan ulang: versinya 4, dan memuat ulang simpanan itu tidak menerjemahkannya lagi
       useGame.getState().set({ notes: 'catatan uji' })
       const saved = JSON.parse(mem.get(KEY)!)
-      expect(saved.version).toBe(3)
+      expect(saved.version).toBe(4); expect(saved.state.party).toEqual(partyForJourney(expected.journey as Journey))
       for (const k of Object.keys(old)) expect(saved.state[k]).toEqual(ORDER_KEYS.includes(k) ? expected[k] : old[k])
       expect(saved.state.notes).toBe('catatan uji'); expect(saved.state.learned).toEqual([])
       await useGame.persist.rehydrate()
@@ -107,6 +113,41 @@ describe('store membaca simpanan versi 1 yang asli', () => {
     await useGame.persist.rehydrate()
     expect(useGame.getState()).toMatchObject({ learned: ['tawaf'], asked: ['tawaf-cara'], notes: 'sudah ada', subs: false, subSize: 1.25, voiceVol: 0.5, mode: 'nabawi' })
     expect(useGame.getState().journey).toEqual({ active: true, current: 'c2', done: ['c1'], qubaDone: true })
+  })
+  for (const f of NEWER) {
+    test(`${f}: dimuat, rombongan sesuai progres, tersimpan ulang sebagai versi 4 tanpa mengubah field lain`, async () => {
+      const file = JSON.parse(raw(f)), expected = migrateSave(file.state, file.version)
+      mem.set(KEY, raw(f)); await useGame.persist.rehydrate()
+      const s = useGame.getState() as unknown as Record<string, unknown>
+      for (const k of Object.keys(expected)) expect(s[k]).toEqual(expected[k])
+      expect(useGame.getState().party).toEqual(partyForJourney(expected.journey as Journey))
+      useGame.getState().set({ sens: 1 })
+      const saved = JSON.parse(mem.get(KEY)!)
+      expect(saved.version).toBe(4)
+      for (const k of Object.keys(expected)) expect(saved.state[k]).toEqual(expected[k])
+    })
+  }
+  test('rombongan mengikuti bab: memulai bab memasang keadaan awal bab itu, menyelesaikannya memasang keadaan awal bab berikutnya', async () => {
+    await hydrate('menu-baru.json')
+    useGame.getState().resetJourney()
+    useGame.getState().startChapter('c1')
+    expect(useGame.getState().party).toEqual(partyForChapter('c1'))
+    useGame.getState().missionDone()
+    expect(useGame.getState().journey.done).toEqual(['c1']); expect(useGame.getState().party).toEqual(partyForChapter('c2'))
+    // misi lepas di luar perjalanan berbab tidak mengubah rombongan
+    useGame.getState().newGame('miqat'); useGame.getState().missionDone()
+    expect(useGame.getState().party).toEqual(partyForChapter('c2'))
+  })
+  test('status ihram tiap NPC tersimpan sendiri-sendiri dan bertahan setelah dimuat ulang', async () => {
+    await hydrate('menu-baru.json')
+    let party = useGame.getState().party
+    for (const e of ['startPrep', 'ready', 'niat'] as const) party = ritual(party, 'J02', e)
+    useGame.getState().set({ party })
+    await useGame.persist.rehydrate()
+    const p = useGame.getState().party
+    expect(p.npcs.J02.ihram).toBe('IN_IHRAM'); expect(ihramSummary(p)).toEqual({ IN_IHRAM: 1, NOT_PREPARED: 9 })
+    // status ihram pemain terpisah dari NPC
+    expect(useGame.getState().ihram).toBe('NOT_PREPARED')
   })
   test('simpanan versi 3 dimuat apa adanya', async () => {
     const v1 = JSON.parse(raw('umrah-selesai.json'))

@@ -118,7 +118,7 @@ export interface Learning { learned: string[]; asked: string[]; notes: string; s
 export const newLearning = (): Learning => ({ learned: [], asked: [], notes: '', subs: true, subSize: 1, voiceVol: 1 })
 
 /** versi skema simpanan; naikkan bila bentuk data berubah dan tambahkan langkah di `migrateSave` */
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 const strings = (v: unknown, ok?: (x: string) => boolean): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && (!ok || ok(x))))] : []
 /**

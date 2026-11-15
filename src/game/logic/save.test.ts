@@ -27,9 +27,10 @@ const EXPECT: Record<string, { mode: string; index: number; journey: Journey }> 
   'lama-misi-madinah-lepas-selesai.json': { mode: 'madinah', index: 11, journey: { active: false, current: null, done: [] } },
 }
 
-describe('migrasi simpanan lama ke skema versi 3', () => {
-  test('skema sekarang versi 3 dan ada simpanan asli untuk diuji', () => {
-    expect(SAVE_VERSION).toBe(3)
+describe('migrasi simpanan versi 1: data belajar (versi 2) dan urutan Madinah (versi 3)', () => {
+  test('langkah versi 2 dan 3 tetap berlaku di skema sekarang, dan ada simpanan asli untuk diuji', () => {
+    // langkah versi 4 (data rombongan NPC) diuji di partySave.test.ts
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(3)
     expect(FIXTURES.length).toBeGreaterThanOrEqual(19)
     for (const f of Object.keys(EXPECT)) expect(FIXTURES).toContain(f)
   })
