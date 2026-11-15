@@ -12,7 +12,7 @@ import { HOTELS, hotelOfZone } from '../data/hotels'
 import { ZAMZAM_START } from '../data/zamzam'
 import { checkIn, type Stay } from '../logic/hotel'
 import { ihramNext, type IhramEvent, type IhramState } from '../logic/ihram'
-import { SAVE_VERSION, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, type Journey } from '../logic/journey'
+import { SAVE_VERSION, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, newLearning, type Journey } from '../logic/journey'
 import { BUS } from '../config/airport'
 import { earned, newCertificate, type Certificate } from '../logic/certificate'
 import { PRODUCTS, SHOP } from '../data/shop'
@@ -134,6 +134,13 @@ interface GameState {
   /** perjalanan umrah berbab: bab yang sedang dimainkan dan yang sudah selesai; layar daftar bab */
   journey: Journey
   journeyOpen: boolean
+  /** data belajar dan pengaturan suara (skema simpanan versi 2; lihat `Learning` di logic/journey.ts) */
+  learned: string[]
+  asked: string[]
+  notes: string
+  subs: boolean
+  subSize: number
+  voiceVol: number
   startChapter: (id: string) => void
   resetJourney: () => void
   miqatOpen: boolean
@@ -250,6 +257,7 @@ export const useGame = create<GameState>()(
       roomLight: true,
       ihram: 'NOT_PREPARED',
       journey: newJourney(),
+      ...newLearning(),
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
         if (!c || !canStart(s.journey, id)) return
@@ -364,7 +372,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateSave(state as Record<string, unknown>, from) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, stay: s.stay, ihram: s.ihram, journey: s.journey, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )
