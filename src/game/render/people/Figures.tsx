@@ -1,0 +1,234 @@
+'use client'
+import { Component, Suspense, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { makeLook, type Ctx, type Look } from './look'
+import { CHARACTER_URL, partsFor, tintFor } from './parts'
+
+export interface FiguresHandle {
+  /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah */
+  set: (i: number, x: number, y: number, z: number, ry: number, phase: number) => void
+  commit: () => void
+}
+const FRONT = 1.2
+type FigProps = { count: number; ctx?: Ctx; shadows?: boolean; seed?: number }
+
+/**
+ * CADANGAN bila model karakter gagal dimuat. Kerumunan jamaah bergaya mainan balok dengan instancing: lima draw call (badan, kepala, rambut pria, hijab wanita, lengan) berapa pun jumlah orangnya.
+ * Tiap orang punya jenis kelamin, warna kulit, busana, tinggi dan lebar badan sendiri (people/look.ts).
+ */
+const SimpleFigures = forwardRef<FiguresHandle, FigProps>(function SimpleFigures({ count, ctx = 'city', shadows = false, seed = 0 }, ref) {
+  const body = useRef<THREE.InstancedMesh>(null), head = useRef<THREE.InstancedMesh>(null), hair = useRef<THREE.InstancedMesh>(null), hijab = useRef<THREE.InstancedMesh>(null), arms = useRef<THREE.InstancedMesh>(null)
+  const people = useMemo(() => {
+    let m = 0, f = 0
+    return Array.from({ length: count }, (_, i) => { const l = makeLook(seed * 1000 + i * 13 + 5, ctx); return { l, k: l.female ? f++ : m++, sx: (0.94 + (l.w - 1) * 0.55) * l.h } })
+  }, [count, ctx, seed])
+  const nF = people.filter((p) => p.l.female).length, nM = count - nF
+  const geo = useMemo(() => {
+    // siluet berjubah dari kaki sampai bahu
+    // siluet mainan balok: kaki/kain berbentuk balok, badan trapesium, kepala bulat, lengan tabung
+    const lower = new THREE.BoxGeometry(0.52, 0.64, 0.3); lower.translate(0, 0.32, 0)
+    const torso = new THREE.CylinderGeometry(0.283, 0.354, 0.48, 4, 1); torso.rotateY(Math.PI / 4); torso.scale(1, 1, 0.52); torso.translate(0, 0.9, 0)
+    const b = mergeGeometries([lower.toNonIndexed(), torso.toNonIndexed()])!
+    const h = new THREE.SphereGeometry(0.186, 14, 10); h.translate(0, 1.343, 0)
+    // rambut cetak: tudung setengah bola yang membungkus bagian atas kepala bulat
+    const hr = new THREE.SphereGeometry(0.198, 14, 7, 0, Math.PI * 2, 0, Math.PI * 0.42); hr.translate(0, 1.343, 0.004)
+    const c1 = new THREE.SphereGeometry(0.215, 14, 10, Math.PI / 2 + FRONT / 2, Math.PI * 2 - FRONT, 0, Math.PI * 0.86)
+    const c2 = new THREE.SphereGeometry(0.215, 8, 5, Math.PI / 2 - FRONT / 2, FRONT, 0, Math.PI * 0.3)
+    for (const c of [c1, c2]) { c.scale(1, 1.04, 1); c.translate(0, 1.355, -0.01) }
+    const drape = new THREE.CylinderGeometry(0.2, 0.285, 0.36, 14, 1, true); drape.scale(1, 1, 0.72); drape.translate(0, 1.09, 0)
+    const hj = mergeGeometries([c1, c2, drape])!
+    const a = new THREE.CapsuleGeometry(0.068, 0.3, 3, 8); a.translate(0, -0.2, 0)
+    return { b, h, hr, hj, a }
+  }, [])
+  const T = useMemo(() => ({ base: new THREE.Matrix4(), m: new THREE.Matrix4(), loc: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), p: new THREE.Vector3(), s: new THREE.Vector3() }), [])
+
+  useLayoutEffect(() => {
+    const c = new THREE.Color()
+    people.forEach((p, i) => {
+      body.current?.setColorAt(i, c.set(p.l.cloth)); head.current?.setColorAt(i, c.set(p.l.skin))
+      arms.current?.setColorAt(i * 2, c.set(p.l.cloth)); arms.current?.setColorAt(i * 2 + 1, c.set(p.l.cloth))
+      if (p.l.female) hijab.current?.setColorAt(p.k, c.set(p.l.hijab)); else hair.current?.setColorAt(p.k, c.set(p.l.hair))
+    })
+    for (const r of [body, head, hair, hijab, arms]) if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true
+  }, [people])
+
+  useImperativeHandle(ref, () => ({
+    set(i, x, y, z, ry, phase) {
+      const p = people[i]
+      if (!p) return
+      T.e.set(0, ry, 0); T.q.setFromEuler(T.e); T.p.set(x, y, z); T.s.set(p.sx, p.l.h, p.sx)
+      T.base.compose(T.p, T.q, T.s)
+      body.current?.setMatrixAt(i, T.base); head.current?.setMatrixAt(i, T.base)
+      ;(p.l.female ? hijab : hair).current?.setMatrixAt(p.k, T.base)
+      const sw = Math.sin(phase) * 0.45
+      for (const side of [-1, 1]) {
+        T.e.set(side * sw, 0, side * 0.14); T.q.setFromEuler(T.e); T.p.set(side * 0.285, 1.07, 0); T.s.set(1, 1, 1)
+        T.loc.compose(T.p, T.q, T.s); T.m.multiplyMatrices(T.base, T.loc)
+        arms.current?.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), T.m)
+      }
+    },
+    commit() { for (const r of [body, head, hair, hijab, arms]) if (r.current) r.current.instanceMatrix.needsUpdate = true },
+  }), [people, T])
+
+  const mat = <meshStandardMaterial roughness={0.75} userData={{ noBrick: true }} />
+  return (
+    <>
+      <instancedMesh ref={body} args={[geo.b, undefined, count]} castShadow={shadows} frustumCulled={false}>{mat}</instancedMesh>
+      <instancedMesh ref={head} args={[geo.h, undefined, count]} frustumCulled={false}><meshStandardMaterial roughness={0.4} userData={{ noBrick: true }} /></instancedMesh>
+      {nM > 0 && <instancedMesh key={`m${nM}`} ref={hair} args={[geo.hr, undefined, nM]} frustumCulled={false}>{mat}</instancedMesh>}
+      {nF > 0 && <instancedMesh key={`f${nF}`} ref={hijab} args={[geo.hj, undefined, nF]} frustumCulled={false}><meshStandardMaterial roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></instancedMesh>}
+      <instancedMesh ref={arms} args={[geo.a, undefined, count * 2]} frustumCulled={false}>{mat}</instancedMesh>
+    </>
+  )
+})
+
+// ---------- kerumunan dari model karakter utama ----------
+/** satu kelompok gambar: semua orang yang memakai bagian model yang sama (mis. rambut ikal, kain izar) */
+interface Bucket { part: string; mat: string; geo: THREE.BufferGeometry; color: THREE.Color; side: THREE.Side }
+const PART_NAMES = Object.keys(partsFor({ female: false, outfit: 'ihram' } as Look, false, false))
+/** bagian yang tidak dipakai kerumunan: bendera dan logo hanya milik pemandu */
+// sandal (864 segitiga per orang) juga dilewati di kerumunan: dari jarak kerumunan hampir tidak terlihat, kaki tetap digambar
+const SKIP = ['flag', 'flag_logo', 'vest_logo', 'sandal']
+let _buckets: Bucket[] | null = null
+/** pecah model karakter (pose diam) menjadi kelompok per bagian dan bahan; dihitung sekali untuk semua kerumunan */
+function bucketsOf(scene: THREE.Object3D): Bucket[] {
+  if (_buckets) return _buckets
+  scene.updateMatrixWorld(true)
+  const byKey = new Map<string, { part: string; mat: string; list: THREE.BufferGeometry[]; color: THREE.Color; side: THREE.Side }>()
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    let part = 'base'
+    for (let p: THREE.Object3D | null = m; p; p = p.parent) if (PART_NAMES.includes(p.name)) { part = p.name; break }
+    if (SKIP.includes(part)) return
+    const src = m.material as THREE.MeshStandardMaterial
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', m.geometry.getAttribute('position').clone())
+    g.setAttribute('normal', m.geometry.getAttribute('normal').clone())
+    // bobot tulang ikut dibawa supaya kaki dan lengan bisa diayun di shader (indeks tulang disalin sebagai bilangan pecahan)
+    const si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight')
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(Float32Array.from(si.array as ArrayLike<number>), 4))
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from(sw.array as ArrayLike<number>), 4))
+    if (m.geometry.index) g.setIndex(m.geometry.index.clone())
+    g.applyMatrix4(m.matrixWorld)
+    const key = `${part}|${src.name}`
+    const e = byKey.get(key) ?? { part, mat: src.name, list: [], color: src.color.clone(), side: src.side }
+    e.list.push(g.index ? g.toNonIndexed() : g); byKey.set(key, e)
+  })
+  return (_buckets = [...byKey.values()].map((e) => ({ part: e.part, mat: e.mat, geo: e.list.length > 1 ? mergeGeometries(e.list)! : e.list[0], color: e.color, side: e.side })))
+}
+
+/** tulang yang diayun saat berjalan: kaki berlawanan arah satu sama lain, lengan berlawanan dengan kaki di sisinya */
+const LIMBS: [string, number][] = [['leg_L', -1], ['leg_R', 1], ['arm_L', 1.15], ['arm_R', -1.15]]
+/** ayunan kaki maksimum (radian); sama dengan klip jalan karakter utama */
+const STRIDE = 0.42
+let _rig: { piv: THREE.Vector3[]; idx: number[] } | null = null
+/** letak sendi pinggul dan bahu serta nomor tulangnya, dibaca dari rangka model */
+function rigOf(scene: THREE.Object3D) {
+  if (_rig) return _rig
+  scene.updateMatrixWorld(true)
+  let bones: THREE.Bone[] = []
+  scene.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if (sk && !bones.length) bones = sk.bones })
+  return (_rig = { piv: LIMBS.map(([n]) => scene.getObjectByName(n)?.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3()), idx: LIMBS.map(([n]) => bones.findIndex((b) => b.name === n)) })
+}
+/**
+ * bahan kerumunan: kaki dan lengan diayun di shader memakai bobot tulang model (sama seperti rangka karakter utama),
+ * dengan besar ayunan per orang dari atribut `aSwing`. Kain yang menempel pada kaki ikut bergerak.
+ */
+function swingMaterial(side: THREE.Side, rig: { piv: THREE.Vector3[]; idx: number[] }) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.5, side })
+  m.userData.noBrick = true
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uPiv = { value: rig.piv }; sh.uniforms.uIdx = { value: rig.idx }; sh.uniforms.uAmp = { value: LIMBS.map(([, a]) => a) }
+    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute float aSwing;\nuniform vec3 uPiv[4];\nuniform float uIdx[4];\nuniform float uAmp[4];
+vec3 swingBone(vec3 p, float idx, float a) {
+  for (int i = 0; i < 4; i++) {
+    if (abs(idx - uIdx[i]) < 0.5) { float g = a * uAmp[i]; float c = cos(g), s = sin(g); vec3 q = p - uPiv[i]; return uPiv[i] + vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
+  }
+  return p;
+}
+` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  float swW = dot(skinWeight, vec4(1.0));
+  if (swW > 0.001) transformed = (swingBone(transformed, skinIndex.x, aSwing) * skinWeight.x + swingBone(transformed, skinIndex.y, aSwing) * skinWeight.y + swingBone(transformed, skinIndex.z, aSwing) * skinWeight.z + swingBone(transformed, skinIndex.w, aSwing) * skinWeight.w) / swW;`)
+  }
+  m.customProgramCacheKey = () => 'crowd-swing'
+  return m
+}
+
+/**
+ * Kerumunan yang memakai model karakter utama (minifig.glb) dalam pose diam: rambut, hijab, kain ihram, gamis, dan badan yang sama dengan pemain,
+ * digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri.
+ * Tiap orang melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
+ */
+const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0 }, ref) {
+  const gltf = useGLTF(CHARACTER_URL)
+  const buckets = useMemo(() => bucketsOf(gltf.scene), [gltf.scene])
+  const plan = useMemo(() => {
+    const members: number[][] = buckets.map(() => [])
+    const people = Array.from({ length: count }, (_, i) => {
+      const l = makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false), tint = tintFor(l, false)
+      const slots: [number, number][] = []
+      buckets.forEach((b, k) => { if (b.part === 'base' || show[b.part]) { slots.push([k, members[k].length]); members[k].push(i) } })
+      return { l, tint, slots, sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
+    })
+    return { people, members }
+  }, [buckets, count, ctx, seed])
+  const meshes = useRef<(THREE.InstancedMesh | null)[]>([])
+  // tiap kelompok punya geometri sendiri (berbagi data titik) dengan atribut ayunan per orang, dan bahan yang mengayun kaki serta lengan
+  const draw = useMemo(() => {
+    const rig = rigOf(gltf.scene)
+    return buckets.map((b, k) => {
+      const n = plan.members[k].length
+      if (!n) return null
+      const g = new THREE.BufferGeometry()
+      for (const name of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(name, b.geo.getAttribute(name))
+      const swing = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); swing.setUsage(THREE.DynamicDrawUsage)
+      g.setAttribute('aSwing', swing)
+      return { g, swing, mat: swingMaterial(b.side, rig) }
+    })
+  }, [buckets, plan, gltf.scene])
+  const T = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), p: new THREE.Vector3(), s: new THREE.Vector3() }), [])
+
+  useLayoutEffect(() => {
+    const c = new THREE.Color()
+    plan.people.forEach((p) => { for (const [k, slot] of p.slots) { const t = p.tint[buckets[k].mat]; meshes.current[k]?.setColorAt(slot, t ? c.set(t) : c.copy(buckets[k].color)) } })
+    for (const m of meshes.current) if (m?.instanceColor) m.instanceColor.needsUpdate = true
+  }, [plan, buckets])
+
+  useImperativeHandle(ref, () => ({
+    set(i, x, y, z, ry, phase) {
+      const p = plan.people[i]
+      if (!p) return
+      T.e.set(0, ry, 0); T.q.setFromEuler(T.e); T.p.set(x, y, z); T.s.set(p.sx, p.sy, p.sx)
+      T.m.compose(T.p, T.q, T.s)
+      // langkah: kaki dan lengan berayun mengikuti fase langkah orang ini
+      const a = Math.sin(phase) * STRIDE
+      for (const [k, slot] of p.slots) { meshes.current[k]?.setMatrixAt(slot, T.m); const d = draw[k]; if (d) d.swing.array[slot] = a }
+    },
+    commit() { for (const m of meshes.current) if (m) m.instanceMatrix.needsUpdate = true; for (const d of draw) if (d) d.swing.needsUpdate = true },
+  }), [plan, T, draw])
+
+  return (
+    <>
+      {buckets.map((b, k) => { const d = draw[k]; return d && (
+        <instancedMesh key={`${b.part}|${b.mat}|${plan.members[k].length}`} ref={(el) => { meshes.current[k] = el }} args={[d.g, d.mat, plan.members[k].length]} castShadow={shadows} frustumCulled={false} />
+      ) })}
+    </>
+  )
+})
+
+class FigFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
+/** kerumunan jamaah: memakai model karakter utama; bila model gagal dimuat, memakai bentuk balok sederhana */
+export const Figures = forwardRef<FiguresHandle, FigProps>(function Figures(props, ref) {
+  return (
+    <FigFallback fallback={<SimpleFigures ref={ref} {...props} />}>
+      <Suspense fallback={null}><GlbFigures ref={ref} {...props} /></Suspense>
+    </FigFallback>
+  )
+})

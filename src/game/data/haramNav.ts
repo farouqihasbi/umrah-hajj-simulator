@@ -1,0 +1,100 @@
+import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
+import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND } from '../config/world'
+import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
+import type { Pt } from '../logic/mission'
+import { INTERIOR } from './interior'
+
+/**
+ * Graf navigasi Masjidil Haram (prototipe): pelataran Mataf, lorong Gerbang Umrah dan Gerbang Raja Abdulaziz,
+ * eskalator dan lift di sisi barat, teras lantai atas, Mas'a, dan pelataran selatan sampai pintu hotel.
+ * Simpul diletakkan di lorong bebas tiang dan lajur di antara tiang; uji `haramNav.test.ts` memeriksa bahwa
+ * tiap ruas tidak menabrak tiang, Ka'bah, atau Hijr Ismail. Letak fasilitas mengikuti model permainan, bukan denah resmi.
+ */
+export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akomodasi' | 'Pandangan'
+export interface NavPlace { id: string; name: string; cat: NavCat; note?: string }
+
+const n = (id: string, x: number, z: number, floor = 0): NavNode => ({ id, pos: [x, z], floor })
+const hajar: Pt = [BLACK_STONE[0] * 3.1, BLACK_STONE[1] * 3.1]
+
+/** gerbang lain yang punya lorong bebas tiang lurus ke arah Mataf: simpul di gerbang dan di ujung dalam lorong (30% jarak ke pusat) */
+const EXTRA_GATES: [string, string][] = [['fahd', 'mataf_w'], ['hudaybiyah', 'mataf_nw'], ['quds', 'mataf_n'], ['fath', 'mataf_n'], ['ajyad3', 'mataf_s'], ['ajyad5', 'mataf_s']]
+const gate = (id: string) => GATES.find((g) => g.id === id)!
+/**
+ * Bila ujung lorong masih di bawah serambi (belum di pelataran), rute menyeberang ke Mataf lewat celah di antara
+ * dua tiang serambi terdekat: satu simpul 4 m sebelum celah dan satu simpul 5 m sesudahnya, tegak lurus deret tiang.
+ */
+function arcadeGap(p: Pt): [Pt, Pt] {
+  const cols = arcadeColumns().map((c) => ({ c, d: Math.hypot(c[0] - p[0], c[1] - p[1]) })).sort((a, b) => a.d - b.d)
+  const [c1, c2] = [cols[0].c, cols[1].c], mx = (c1[0] + c2[0]) / 2, mz = (c1[1] + c2[1]) / 2
+  const ex = c2[0] - c1[0], ez = c2[1] - c1[1], el = Math.hypot(ex, ez)
+  let px = -ez / el, pz = ex / el
+  if (px * -mx + pz * -mz < 0) { px = -px; pz = -pz } // arahkan ke pusat Mataf
+  return [[mx - px * 4, mz - pz * 4], [mx + px * 5, mz + pz * 5]]
+}
+const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
+for (const [id, ring] of EXTRA_GATES) {
+  const p = gate(id).pos, end: Pt = [p[0] * 0.3, p[1] * 0.3]
+  gateNodes.push(n(`g_${id}`, p[0], p[1]), n(`g_${id}_in`, end[0], end[1]))
+  gateEdges.push({ a: `g_${id}`, b: `g_${id}_in`, kind: 'walk' })
+  if (inPoly(end[0], end[1], MATAF_POLY)) gateEdges.push({ a: `g_${id}_in`, b: ring, kind: 'walk' })
+  else {
+    const [a, b] = arcadeGap(end)
+    gateNodes.push(n(`g_${id}_a`, a[0], a[1]), n(`g_${id}_b`, b[0], b[1]))
+    gateEdges.push({ a: `g_${id}_in`, b: `g_${id}_a`, kind: 'walk' }, { a: `g_${id}_a`, b: `g_${id}_b`, kind: 'walk' }, { a: `g_${id}_b`, b: ring, kind: 'walk' })
+  }
+}
+
+export const HARAM_NAV: NavGraph = {
+  nodes: [
+    // pelataran Mataf (lingkar luar, jauh dari Ka'bah dan Hijr Ismail)
+    n('mataf_w', -62, 10), n('mataf_nw', -68, -14.8), n('mataf_n', -10, -62), n('mataf_e', 58, 0), n('mataf_s', -13.4, 58.3), n('hajar', hajar[0], hajar[1]),
+    // lorong Gerbang Umrah (barat) dan lajur menuju eskalator
+    n('umrah_out', INTERIOR.start[0], INTERIOR.start[1]), n('umrah', -169, -37), n('umrah_a', -128, -28), n('umrah_b', -96, -21),
+    n('lane_n', -94.5, -8), n('lane_s', -94.5, 13.5), n('esc_up_0', -85.5, 13.5), n('esc_dn_0', -83, 13), n('arcade_w', -76.2, 17.5), n('arcade_m', -68.6, 12.65), n('lift_0', INTERIOR.liftDoor[0], INTERIOR.liftDoor[1]),
+    // lantai atas: teras di atas serambi
+    n('esc_up_1', INTERIOR.up.top[0], INTERIOR.up.top[1] - 2, 1), n('esc_dn_1', INTERIOR.down.top[0], INTERIOR.down.top[1], 1), n('balkon', INTERIOR.balcony[0], INTERIOR.balcony[1], 1),
+    // lajur teras di sebelah barat bukaan eskalator, supaya rute lift tidak melewati pijakan eskalator
+    n('teras_n', -89.5, -14, 1), n('teras', -89.5, 8, 1), n('lift_1', INTERIOR.liftDoor[0], INTERIOR.liftDoor[1], 1),
+    // Gerbang Raja Abdulaziz (selatan) dan pelataran menuju hotel
+    n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', -40, 182), n('plaza_w', -120, 280), n('hotel', ABRAJ.hotelDoor, 311),
+    // lorong timur ke Mas'a, Safa dan Marwah
+    // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
+    n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1]), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1]),
+    ...gateNodes,
+    n('masaa_w', 92, 0), n('masaa', 104, 0), n('safa', MASAA_MID_X, MASAA.safaZ - 4), n('masaa_mid', MASAA_MID_X, 0), n('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
+  ],
+  edges: [
+    ...([['mataf_w', 'mataf_nw'], ['mataf_nw', 'mataf_n'], ['mataf_n', 'mataf_e'], ['mataf_e', 'mataf_s'], ['mataf_s', 'mataf_w'], ['hajar', 'mataf_e'], ['hajar', 'mataf_s'],
+      ['umrah_out', 'umrah'], ['umrah', 'umrah_a'], ['umrah_a', 'umrah_b'], ['umrah_b', 'mataf_nw'], ['umrah_b', 'lane_n'], ['lane_n', 'lane_s'], ['lane_s', 'esc_up_0'],
+      ['esc_up_0', 'esc_dn_0'], ['esc_dn_0', 'arcade_w'], ['arcade_w', 'arcade_m'], ['arcade_m', 'mataf_w'], ['esc_up_0', 'lift_0'],
+      ['esc_up_1', 'balkon'], ['balkon', 'esc_dn_1'], ['esc_up_1', 'teras_n'], ['teras_n', 'teras'], ['teras', 'lift_1'],
+      ['mataf_s', 'abdulaziz_a'], ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
+      ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'marwah']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
+    ...gateEdges,
+    { a: 'zamzam', b: 'mataf_e', kind: 'walk' }, { a: 'zamzam', b: 'hajar', kind: 'walk' }, { a: 'maqam', b: 'hajar', kind: 'walk' },
+    { a: 'esc_up_0', b: 'esc_up_1', kind: 'escalator', oneWay: true },
+    { a: 'esc_dn_1', b: 'esc_dn_0', kind: 'escalator', oneWay: true },
+    { a: 'lift_0', b: 'lift_1', kind: 'lift' },
+  ],
+}
+
+/** tujuan yang bisa dipilih pemain */
+export const NAV_PLACES: NavPlace[] = [
+  { id: 'hajar', name: "Ka'bah · garis awal tawaf (Hajar Aswad)", cat: 'Ibadah' },
+  { id: 'mataf_w', name: 'Mataf (pelataran tawaf)', cat: 'Ibadah' },
+  { id: 'safa', name: 'Safa', cat: 'Ibadah' },
+  { id: 'marwah', name: 'Marwah', cat: 'Ibadah' },
+  { id: 'balkon', name: "Balkon lantai atas (pandangan ke Ka'bah)", cat: 'Pandangan' },
+  { id: 'maqam', name: 'Maqam Ibrahim (tempat shalat di belakangnya)', cat: 'Ibadah' },
+  { id: 'zamzam', name: 'Tempat minum Zamzam', cat: 'Fasilitas' },
+  { id: 'umrah', name: 'Gerbang Umrah (40)', cat: 'Gerbang' },
+  { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
+  ...EXTRA_GATES.map(([id]): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
+  { id: 'lift_0', name: 'Lift sisi barat', cat: 'Akses lantai' },
+  { id: 'esc_up_0', name: 'Eskalator naik sisi barat', cat: 'Akses lantai' },
+  { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
+]
+export const HOTEL_NODE = 'hotel'
+export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas']
+/** teks petunjuk untuk sambungan berikutnya */
+export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)' }

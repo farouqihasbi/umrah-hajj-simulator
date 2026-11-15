@@ -1,0 +1,46 @@
+# Pembuat karakter (Blender)
+
+## Karakter yang dipakai game: `build_minifig.py`
+Membuat `minifig.glb`: karakter gaya mainan balok dengan semua busana dan aksesori sebagai simpul, rangka sendi mainan (hips, torso, head, arm_L/R, leg_L/R, skirt) dan seluruh klip animasi. Tidak perlu berkas bahan apa pun.
+```
+blender --background --factory-startup --python build_minifig.py -- <folder_keluaran> [preview]
+```
+Dengan `preview`, skrip juga merender gambar tiap peran dan pose. Salin `minifig.glb` ke `public/assets/characters/`.
+Bahan bernama `skin, hair, hijab, torso, armU_L, armU_R, armLo, hip, leg, foot, cloth, vest, flag` diwarnai ulang oleh game.
+
+## Arsip: `build_characters.py` (manusia realistis, tidak lagi dipakai)
+
+
+`build_characters.py` membuat karakter ber-rig lengkap dengan klip animasi lalu mengekspornya ke GLB. Diuji dengan Blender 5.2.1 LTS tanpa antarmuka.
+
+## Bahan
+- Tubuh dan wajah: **Human Base Meshes v1.4.1** dari Blender Foundation, lisensi **CC0**.
+  Unduh dari https://download.blender.org/demo/asset-bundles/human-base-meshes/ dan ekstrak.
+- Busana (izar, rida', gamis, abaya, hijab, kemeja, celana, rompi), rambut, janggut, sandal, bendera, rangka, bobot dan seluruh animasi dibuat oleh skrip.
+
+## Menjalankan
+```
+blender --background human_base_meshes_bundle.blend --python build_characters.py -- <siapa> <folder_keluaran> [preview]
+```
+`<siapa>`: `male_ihram`, `female_hijab`, `tourleader`, `mutawwif`, `male_pilgrim`, `female_pilgrim`.
+Tiap karakter menghasilkan `<siapa>.glb` (LOD0) dan `<siapa>_lod1.glb` (LOD1). Dengan `preview`, skrip juga merender gambar depan, samping, belakang, wajah, dan duduk.
+
+## Isi tiap GLB
+- Rangka humanoid 19 tulang: hips, spine, chest, neck, head, shoulder/upper_arm/forearm/hand, thigh/shin/foot (kiri dan kanan).
+- 17 klip: Idle, Wait, Walk, Jog, CarryBag, TurnLeft, TurnRight, Talk, Point, Wave, RaiseFlag, Sit, StandUp, BoardBus, Ruku, Sujud, Julus.
+- Bahan bernama `skin`, `hair`, `cloth`, `cloth2`, `hijab`, `vest`, `flag`, `acc` supaya permainan bisa mewarnai ulang.
+- Simpul yang bisa ditampilkan atau disembunyikan: `rida` / `rida_idtiba`, `beard`, `bag`, `idcard`, `lanyard`, `vest`, `flag`, `flag_pole`.
+
+Salin hasilnya ke `public/assets/characters/` (lihat struktur di sana).
+
+## Model rambut
+
+Simpul rambut pria: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang). Botak tidak punya simpul. Argumen kedua `hair` hanya merender enam pratinjau rambut (`prev_minifig_hair_short_*`, `prev_minifig_hair_medium_*`, `prev_minifig_bald_*`), lalu tetap mengekspor GLB.
+
+## Model hijab
+
+Simpul hijab: `hijab_short`, `hijab`, `hijab_long` (fungsi `hood()` dan `drape(levels)`). Argumen kedua `hijab` hanya merender pratinjau `prev_minifig_hijab_short_*` dan `prev_minifig_hijab_long_*`, lalu tetap mengekspor GLB.
+
+## Kepala bulat
+
+Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun simpul wajah. Argumen kedua `head` merender kepala dengan tiap model rambut dan hijab.

@@ -1,0 +1,403 @@
+'use client'
+import { CATEGORIES, DUA_LIST } from '../data/duas'
+import { stepsFor } from '../data/madinahMission'
+import { ArrivalSummary } from './ArrivalUi'
+import { CertificateCard } from './Certificate'
+import { ShoppingSummary } from './ShopUi'
+import { MiqatSummary } from './Miqat'
+import { ChapterDone } from './Journey'
+import { CHAPTERS } from '../logic/journey'
+import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
+import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
+
+const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+
+/** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
+function CharacterRow() {
+  const gender = useGame((s) => s.gender)
+  const name = useGame((s) => s.avatar.name)
+  const set = useGame((s) => s.set)
+  return (
+    <div className="quality">
+      <span className="label">Karakter</span>
+      <button className="btn char-row" onClick={() => set({ charOpen: true })}>{name.trim() || 'Jamaah'} · {gender === 'wanita' ? 'wanita' : 'pria'}<small>Ubah tampilan, busana dan aksesori</small></button>
+    </div>
+  )
+}
+/** kepekaan kamera dan ukuran teks */
+function ComfortPicker() {
+  const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize)
+  const set = useGame((s) => s.set)
+  return (
+    <>
+      <div className="quality">
+        <span className="label">Kepekaan kamera</span>
+        <div className="seg">{([[0.6, 'Pelan'], [1, 'Sedang'], [1.5, 'Cepat']] as [number, string][]).map(([v, t]) => <button key={v} className={sens === v ? 'on' : ''} aria-pressed={sens === v} onClick={() => set({ sens: v })}>{t}</button>)}</div>
+      </div>
+      <div className="quality">
+        <span className="label">Ukuran teks</span>
+        <div className="seg">{([[1, 'Normal'], [1.15, 'Besar'], [1.3, 'Lebih besar']] as [number, string][]).map(([v, t]) => <button key={v} className={textSize === v ? 'on' : ''} aria-pressed={textSize === v} onClick={() => set({ textSize: v })}>{t}</button>)}</div>
+      </div>
+    </>
+  )
+}
+/** jadwal: urutan langkah misi yang sedang dijalani, dengan tanda selesai */
+function Schedule() {
+  const mode = useGame((s) => s.mode), index = useGame((s) => s.mission.index), done = useGame((s) => s.mission.done), phase = useGame((s) => s.phase)
+  const steps = stepsFor(mode)
+  const rows: [string, 'done' | 'cur' | 'next'][] = steps
+    ? steps.map((st, i) => [st.text, done || i < index ? 'done' : i === index ? 'cur' : 'next'])
+    : mode === 'umrah' || mode === 'sai'
+      ? (Object.keys(PHASE_LABEL) as (keyof typeof PHASE_LABEL)[]).filter((p) => p !== 'done' && (mode === 'umrah' || p === 'toSafa' || p === 'sai' || p === 'tahallul')).map((p, i, a) => [PHASE_LABEL[p], phase === 'done' || a.indexOf(phase as typeof p) > i ? 'done' : p === phase ? 'cur' : 'next'])
+      : []
+  if (!rows.length) return <p className="note">Mode jelajah bebas: tidak ada jadwal wajib.</p>
+  return (
+    <div className="quality">
+      <span className="label">Jadwal dan urutan misi</span>
+      <ol className="schedule">{rows.map(([t, st], i) => <li key={i} className={st} aria-current={st === 'cur' ? 'step' : undefined}>{t}</li>)}</ol>
+    </div>
+  )
+}
+
+function QualityPicker() {
+  const quality = useGame((s) => s.quality)
+  const set = useGame((s) => s.set)
+  return (
+    <div className="quality">
+      <span className="label">Kualitas grafis</span>
+      <div className="seg">
+        {(Object.keys(QUALITY) as Quality[]).map((k) => (
+          <button key={k} className={k === quality ? 'on' : ''} onClick={() => set({ quality: k })}>{QUALITY[k].label}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function MainMenu() {
+  const newGame = useGame((s) => s.newGame)
+  const resume = useGame((s) => s.resume)
+  const set = useGame((s) => s.set)
+  const hasSave = useGame((s) => s.hasSave())
+  const phase = useGame((s) => s.phase)
+  const mode = useGame((s) => s.mode)
+  const mStep = useGame((s) => s.mission.index)
+  const cert = useGame((s) => s.cert)
+  const role = useGame((s) => s.role), progress = useGame((s) => s.progress), explore = useGame((s) => s.explore)
+  const sum = summary(progress, role), done = progress[role]
+  const journeyDone = useGame((s) => s.journey.done.length)
+  return (
+    <div className="overlay">
+      <div className="panel menu">
+        <img className="brand-logo" src="/assets/brand/kloterin.svg" alt="kloterin" width={632} height={150} />
+        <p className="eyebrow">Umrah di Makkah · Ziarah di Madinah</p>
+        <h1>Umrah &amp; Hajj Simulator 3D</h1>
+        <p className="lead">Latihan manasik umrah di Masjidil Haram, lalu ziarah ke Masjid Nabawi dan tempat bersejarah di Madinah.</p>
+        <div className="quality">
+          <span className="label">Peran</span>
+          <button className="btn char-row" onClick={() => set({ roleOpen: true })}>{roleDef(role).name} · {role === 'explorer' ? `${sum.done} dari ${sum.total} tempat dikunjungi` : role === 'manager' ? `${sum.done} dari ${sum.total} tugas selesai` : `${sum.done} dari ${sum.total} misi selesai`}<small>Ganti peran: Jamaah, Explorer, dan peran lain yang menyusul</small></button>
+        </div>
+        <div className="menu-list">
+          {hasSave && canPlay(role, mode) && <button className="btn primary" onClick={resume}>{stepsFor(mode) ? `Lanjutkan ${RESUME_NAME[mode] ?? 'misi'} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `Lanjutkan ${mode === 'sai' ? "latihan sa'i" : 'umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Lanjutkan jelajah dari posisi terakhir'}</button>}
+          {role === 'jamaah' && <button className="btn primary" onClick={() => set({ journeyOpen: true })}>Perjalanan umrah lengkap: {journeyDone} dari {CHAPTERS.length} bab<small className="done-note">Madinah → Bir Ali → Makkah → tawaf, sa&apos;i, tahallul</small></button>}
+          {role === 'jamaah' && JAMAAH_MISSIONS.map((m) => (
+            <button key={m.mode} className="btn" onClick={() => newGame(m.mode as Mode)}>{done.includes(m.mode) ? '✓ ' : ''}{m.label}{done.includes(m.mode) && <small className="done-note">sudah diselesaikan</small>}</button>
+          ))}
+          {(role === 'tourleader' || role === 'mutawwif') && (role === 'mutawwif' ? MW_MISSIONS : TL_MISSIONS).map((m) => (
+            <button key={m.mode} className="btn" onClick={() => newGame(m.mode as Mode)}>{done.includes(m.mode) ? '✓ ' : ''}{m.label}{done.includes(m.mode) && <small className="done-note">sudah diselesaikan</small>}</button>
+          ))}
+          {role === 'manager' && <button className="btn primary" onClick={() => set({ mgrOpen: true })}>Buka dasbor operasional<small className="done-note">Paket, jamaah contoh, rooming list, manifest bus, petugas, jadwal</small></button>}
+          {role === 'explorer' && EXPLORER_PLACES.map((p) => (
+            <button key={p.id} className="btn" onClick={() => explore(p.id)}>{done.includes(p.id) ? '✓ ' : ''}{p.label}{done.includes(p.id) && <small className="done-note">sudah dikunjungi</small>}</button>
+          ))}
+          <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
+          {role === 'jamaah' && (cert
+            ? <button className="btn" onClick={() => set({ certOpen: true })}>Sertifikat manasik saya</button>
+            : <button className="btn" disabled>Sertifikat manasik · selesaikan misi umrah dulu</button>)}
+        </div>
+        <CharacterRow />
+        <QualityPicker />
+        <ComfortPicker />
+        <ul className="help">
+          <li><b>Komputer:</b> WASD / panah untuk jalan, Shift lari, seret mouse untuk memutar kamera, roda mouse zoom, E interaksi, B buku doa, C ganti kamera (orang ketiga atau pertama), M peta, I tas, J jadwal, Esc jeda.</li>
+          <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
+        </ul>
+        <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1; lintasan sa&apos;i dipendekkan. Materi doa belum ditinjau pembimbing manasik.</p>
+      </div>
+    </div>
+  )
+}
+
+export function PauseMenu() {
+  const unpause = useGame((s) => s.unpause)
+  const toMenu = useGame((s) => s.toMenu)
+  return (
+    <div className="overlay">
+      <div className="panel">
+        <h2>Jeda</h2>
+        <p className="lead">Progres tersimpan otomatis di perangkat ini.</p>
+        <div className="menu-list">
+          <button className="btn primary" onClick={unpause}>Lanjut</button>
+          <button className="btn" onClick={toMenu}>Simpan &amp; ke menu utama</button>
+        </div>
+        <Schedule />
+        <QualityPicker />
+        <ComfortPicker />
+      </div>
+    </div>
+  )
+}
+
+export function TawafDoneScreen() {
+  const next = useGame((s) => s.continueAfterTawaf)
+  return (
+    <div className="overlay">
+      <div className="panel">
+        <p className="eyebrow">Tahap selesai</p>
+        <h2>Tawaf tujuh putaran selesai</h2>
+        <p className="lead">Alhamdulillah. Selanjutnya shalat dua rakaat di belakang Maqam Ibrahim, minum air Zamzam, lalu menuju Bukit Safa untuk sa&apos;i.</p>
+        <div className="menu-list">
+          <button className="btn primary" onClick={next}>Lanjut ke Maqam Ibrahim</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function TahallulScreen() {
+  const done = useGame((s) => s.doTahallul)
+  return (
+    <div className="overlay">
+      <div className="panel">
+        <p className="eyebrow">Sa&apos;i selesai di Marwah</p>
+        <h2>Tahallul</h2>
+        <p className="lead">Tujuh lintasan sudah lengkap. Umrah ditutup dengan tahallul, yaitu mencukur atau memotong rambut. Setelah itu larangan ihram berakhir.</p>
+        <ul className="help">
+          <li><b>Laki-laki:</b> mencukur habis (lebih utama) atau memendekkan rambut secara merata di seluruh kepala.</li>
+          <li><b>Perempuan:</b> memotong ujung rambut kira-kira sepanjang satu ruas jari.</li>
+        </ul>
+        <div className="menu-list">
+          <button className="btn primary" onClick={done}>✂️ Lakukan tahallul</button>
+        </div>
+        <p className="note">Ini simulasi. Rincian fikihnya ikuti arahan pembimbing manasik Anda.</p>
+      </div>
+    </div>
+  )
+}
+
+export function CompleteScreen() {
+  const newGame = useGame((s) => s.newGame)
+  const toMenu = useGame((s) => s.toMenu)
+  const set = useGame((s) => s.set)
+  const mode = useGame((s) => s.mode)
+  const travelTo = useGame((s) => s.travelTo)
+  const cert = useGame((s) => s.cert)
+  const inJourney = useGame((s) => s.journey.active)
+  // dalam perjalanan berbab, tiap bab (kecuali umrah yang punya layar sertifikat) ditutup dengan layar bab
+  if (inJourney && mode !== 'umrah') return <ChapterDone />
+  if (mode === 'belanja') return <ShoppingSummary />
+  if (mode === 'miqat') return <MiqatSummary />
+  if (mode === 'zamzam') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Check-in, istirahat dan belanja di Tower Zamzam selesai</h2>
+          <p className="lead">Anda check-in di resepsionis, menerima kartu kamar, naik lift ke lantai kamar, menyimpan koper, beristirahat, membeli kurma di mal, lalu menyimpannya di koper.</p>
+          <p className="note">Interior hotel dan mal adalah rancangan interpretatif. Rooming list, nomor kamar, harga dan uang di misi ini simulasi.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => set({ mode: 'makkahFree', screen: 'playing' })}>Lanjut menjelajah dari kamar</button>
+            <button className="btn" onClick={() => newGame('belanja')}>Lanjut: belanja oleh-oleh sebelum pulang</button>
+            <button className="btn" onClick={() => newGame('zamzam')}>Ulangi misi</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (isArrival(mode)) return <ArrivalSummary />
+  if (mode === 'quba') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Ziarah Masjid Quba selesai</h2>
+          <p className="lead">Anda sudah berangkat dari hotel, tiba di Masjid Quba, mengikuti simulasi shalat dua rakaat, dan membaca sejarah serta keutamaannya.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => { set({ mode: 'madinahFree', screen: 'playing' }); travelTo('city') }}>Kembali ke Masjid Nabawi dengan bus</button>
+            <button className="btn" onClick={() => set({ mode: 'madinahFree', screen: 'playing' })}>Lanjut menjelajah dari sini</button>
+            <button className="btn" onClick={() => set({ infoId: 'quba' })}>Baca lagi sejarah &amp; keutamaan</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'mwHaram') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Sesi bimbingan selesai</p>
+          <h2>Rombongan sudah mengenal titik-titik di sekitar Ka&apos;bah</h2>
+          <p className="lead">Anda memimpin rombongan searah tawaf, menunggu semua berkumpul di tiap titik, dan menyampaikan penjelasan di enam titik.</p>
+          <p className="note">Penjelasan di simulator ini ringkas dan belum ditinjau pembimbing manasik. Materi lengkap dan dalilnya disampaikan oleh pembimbing rombongan yang sebenarnya.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('mwHaram')}>Ulangi sesi</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'tlQuba') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Tugas Tour Leader selesai</p>
+          <h2>Rombongan tiba lengkap di Masjid Quba</h2>
+          <p className="lead">Anda memberi briefing, memeriksa kehadiran, menjemput jamaah yang tertinggal, memimpin rombongan ke halte, melakukan boarding, dan menyerahkan sesi kepada mutawwif.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('tlQuba')}>Ulangi tugas</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'interior') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Tutorial selesai</p>
+          <h2>Eksplorasi interior selesai</h2>
+          <p className="lead">Anda masuk lewat Gerbang Umrah, naik eskalator ke lantai atas, melihat Ka&apos;bah dari balkon, turun kembali, dan keluar ke pelataran Mataf.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('umrah')}>Lanjut: mulai umrah (tawaf dan sa&apos;i)</button>
+            <button className="btn" onClick={() => set({ mode: 'makkahFree', screen: 'playing' })}>Lanjut menjelajah dari sini</button>
+            <button className="btn" onClick={() => newGame('interior')}>Ulangi eksplorasi</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'hari1') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Hari pertama di Madinah selesai</h2>
+          <p className="lead">Anda bangun di kamar hotel, turun lewat koridor dan lift, bertemu Tour Leader di lobi, mengikuti rombongan ke halte, naik bus ke Masjid Quba, mendengar penjelasan mutawwif, lalu kembali ke hotel.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => set({ mode: 'madinahFree', screen: 'playing' })}>Lanjut menjelajah Madinah dari sini</button>
+            <button className="btn" onClick={() => newGame('madinah')}>Lanjut: ziarah Madinah</button>
+            <button className="btn" onClick={() => newGame('hari1')}>Ulangi hari pertama</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'haji') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Latihan selesai</p>
+          <h2>Latihan manasik haji selesai</h2>
+          <p className="lead">Anda sudah menempuh urutannya: bermalam di Mina, wukuf di Arafah, mabit di Muzdalifah, melempar Jumrah Aqabah, lalu hari-hari Tasyriq dengan melempar tiga jumrah.</p>
+          <p className="note">Ini latihan urutan dan tempat, bukan pengganti bimbingan manasik. Tawaf ifadhah dan sa&apos;i dilatih di menu &quot;Mulai umrah&quot;. Rincian hukum haji ikuti pembimbing Anda.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('haji')}>Ulangi latihan haji</button>
+            <button className="btn" onClick={() => newGame('umrah')}>Latihan tawaf dan sa&apos;i</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'madinah') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Ziarah Madinah selesai</h2>
+          <p className="lead">Anda sudah shalat di Masjid Nabawi, mengunjungi Raudhah, mengucap salam kepada Rasulullah ﷺ, dan berziarah ke Baqi&apos;, Quba, Qiblatain, Khandaq dan Uhud, lalu kembali ke hotel.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('madinahFree')}>Jelajah Madinah</button>
+            <button className="btn" onClick={() => newGame('madinah')}>Ulangi ziarah</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'umrah' && cert) {
+    return (
+      <div className="overlay">
+        <div className="panel cert-panel">
+          <p className="eyebrow">Seluruh rangkaian selesai</p>
+          <h2>Umrah selesai — ini sertifikat Anda</h2>
+          <p className="lead">Tawaf, shalat di belakang Maqam Ibrahim, Zamzam, sa&apos;i dan tahallul sudah Anda jalani. Semoga menjadi bekal umrah yang mabrur.</p>
+          <CertificateCard />
+          <h3 className="cert-next">Sekarang Anda bebas jalan-jalan</h3>
+          <div className="menu-list">
+            <button className="btn" onClick={() => set({ screen: 'playing' })}>Jalan-jalan di Masjidil Haram<small>Lanjut dari tempat Anda berdiri, tanpa misi</small></button>
+            <button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah<small>Masjidil Haram, Abraj Al-Bait Mall dan hotel</small></button>
+            <button className="btn" onClick={() => set({ screen: 'intercity' })}>Lanjut ke Madinah<small>Masjid Nabawi dan tempat ziarah</small></button>
+            <button className="btn" onClick={() => newGame('umrah')}>Ulangi umrah</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+          <p className="note">Sertifikat tersimpan di perangkat ini dan bisa dibuka lagi dari menu utama. Ini tanda selesai latihan simulasi, bukan bukti ibadah.</p>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="overlay">
+      <div className="panel">
+        <p className="eyebrow">Misi selesai</p>
+        <h2>{mode === 'sai' ? "Latihan sa'i selesai" : 'Umrah selesai'}</h2>
+        <p className="lead">
+          {mode === 'sai'
+            ? "Tujuh lintasan sa'i dan tahallul sudah Anda jalani."
+            : "Ihram, tawaf, shalat di Maqam Ibrahim, sa'i dan tahallul sudah Anda jalani. Semoga menjadi umrah yang mabrur."}
+        </p>
+        <div className="menu-list">
+          <button className="btn primary" onClick={() => set({ screen: 'intercity' })}>Lanjut ke Madinah</button>
+          <button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah, mal dan hotel</button>
+          <button className="btn" onClick={() => newGame('umrah')}>Ulangi umrah</button>
+          <button className="btn" onClick={toMenu}>Menu utama</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function DuaBook() {
+  const set = useGame((s) => s.set)
+  return (
+    <div className="overlay book-overlay">
+      <div className="panel book">
+        <div className="book-head">
+          <h2>Buku doa</h2>
+          <button className="btn primary" onClick={() => set({ bookOpen: false })}>Tutup</button>
+        </div>
+        <p className="note">Tiap bacaan memuat sumbernya. Tidak ada bacaan wajib khusus untuk tiap putaran tawaf atau lintasan sa&apos;i. Isi buku ini belum ditinjau pembimbing manasik.</p>
+        {CATEGORIES.map((c) => (
+          <section key={c.id}>
+            <h3>{c.label}</h3>
+            {DUA_LIST.filter((d) => d.category === c.id).map((d) => (
+              <article key={d.id} className="entry">
+                <span className="label">{d.title}{d.specific ? '' : ' · umum'}</span>
+                <div className="arabic" dir="rtl" lang="ar">{d.arabic}</div>
+                <div className="latin">{d.latin}</div>
+                <div className="meaning">{d.meaning}</div>
+                <div className="source">{d.specific ? 'Sumber' : 'Catatan'}: {d.source}</div>
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}

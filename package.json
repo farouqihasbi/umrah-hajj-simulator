@@ -1,0 +1,29 @@
+{
+  "name": "umrah-hajj-simulator-3d",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@react-three/drei": "9",
+    "@react-three/fiber": "8",
+    "@react-three/rapier": "1",
+    "next": "14",
+    "react": "18",
+    "react-dom": "18",
+    "three": "0.164.1",
+    "zustand": "4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/node": "20",
+    "@types/react": "18",
+    "@types/react-dom": "18",
+    "@types/three": "0.164.1",
+    "typescript": "5"
+  }
+}

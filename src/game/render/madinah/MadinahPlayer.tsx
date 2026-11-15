@@ -1,0 +1,302 @@
+'use client'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import type * as THREE from 'three'
+import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { BUS } from '../../config/airport'
+import { BUS_STOP, QUBA_BUS } from '../../config/madinah'
+import { RIDES, floorH, levelOf, type Ride } from '../../config/mall'
+import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
+import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
+import { MW_GROUP_STEPS } from '../../data/mw'
+
+/** langkah Tour Leader dan Mutawwif yang menuntut seluruh rombongan berkumpul */
+const TL_GROUP_STEPS = [...TL_ONLY, ...MW_GROUP_STEPS]
+import { guide } from '../../logic/navgraph'
+import { PLAYER } from '../../config/world'
+import { HOTEL_START, HOTSPOTS, exitFor, isMakkahZone, isTransit, stepsFor, stopsFor, type Hotspot, type ZoneId } from '../../data/madinahMission'
+import { PRODUCTS, SHOP } from '../../data/shop'
+import { hotelOfZone } from '../../data/hotels'
+import { IHRAM_ORDER, clothedForIhram, inIhram } from '../../logic/ihram'
+import { camRig, input, moveVector, playerPos } from '../../input/input'
+import { stepMission, type MissionTick, type Pt } from '../../logic/mission'
+import { countCat, type Wallet } from '../../logic/shop'
+import { useGame } from '../../state/store'
+import { Character } from '../Character'
+import { MUTAWWIF_LOOK, TOURLEADER_LOOK, clothingState, playerLook } from '../people/look'
+import { applyMotion, createMotion } from '../motion'
+import { AUTOPILOT } from '../Player'
+import { ritualOf, visualState } from '../../logic/outfit'
+import { SIT_VALUE as SIT } from '../Character'
+
+/** mode uji `?autopilot=qubabus`: pada langkah berangkat, karakter naik bus alih-alih berjalan */
+const AUTOBUS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autopilot') === 'qubabus'
+const TO_BUS: Pt[] = [[-21, 160], [232, 158], BUS_STOP]
+const GIFTS = ['kurma', 'parfum', 'sajadah']
+const hasAll = (bag: Record<string, number>) => GIFTS.every((c) => countCat(bag, PRODUCTS, c) > 0)
+
+/** syarat langkah bertipe tugas pada misi belanja */
+function taskDone(id: string, w: Wallet, fed: boolean, luggage: boolean): boolean {
+  // peran Tour Leader: langkah selesai hanya bila seluruh rombongan sudah di dekat pemain (dan pemain sudah di tujuan; lihat pemanggilnya)
+  if (TL_GROUP_STEPS.includes(id)) { const gr = useGame.getState().group; return gr.total > 0 && gr.near === gr.total }
+  if (id === 'klaim') return luggage
+  // misi miqat: persiapan selesai (siap berniat atau lebih), lalu langkah niat (sudah berihram)
+  if (id === 'mqsiap') return IHRAM_ORDER.indexOf(useGame.getState().ihram) >= IHRAM_ORDER.indexOf('READY_FOR_IHRAM')
+  if (id === 'mqniat') return inIhram(useGame.getState().ihram)
+  if (id === 'beli') return hasAll({ ...w.suitcase, ...w.inventory }) || GIFTS.every((c) => countCat(w.inventory, PRODUCTS, c) + countCat(w.suitcase, PRODUCTS, c) > 0)
+  if (id === 'makan') return fed
+  if (id === 'koper') return hasAll(w.suitcase)
+  // misi Tower Zamzam: cukup kurma yang dibeli, lalu disimpan di koper
+  if (id === 'belikurma') return countCat(w.inventory, PRODUCTS, 'kurma') + countCat(w.suitcase, PRODUCTS, 'kurma') > 0
+  if (id === 'simpanoleh') return countCat(w.suitcase, PRODUCTS, 'kurma') > 0
+  return false
+}
+/** uji otomatis: kerjakan tugas lewat aksi yang sama dengan yang dipakai layar belanja */
+function autoTask(id: string) {
+  const g = useGame.getState(), line = (shop: string, product: string) => ({ product, qty: 1, price: SHOP[shop].prices[product] })
+  if (id === 'beli') { g.buy('mk-kurma', [line('mk-kurma', 'ajwa')]); g.buy('mk-parfum', [line('mk-parfum', 'parfum'), line('mk-parfum', 'sajadah')]) }
+  else if (id === 'makan') { g.buy('mk-food', [line('mk-food', 'mandi'), line('mk-food', 'teh')]); useGame.getState().eat() }
+  else if (id === 'klaim') g.set({ luggage: true })
+  else if (id === 'mqsiap') { if (!clothedForIhram(g.gender === 'wanita', g.prepIhram)) g.set({ prepIhram: true }); g.ihramDo('startPrep'); g.ihramDo('ready') }
+  else if (id === 'mqniat') g.ihramDo('niat')
+  else if (id === 'belikurma') g.buy('mk-kurma', [line('mk-kurma', 'ajwa')])
+  else if (id === 'koper' || id === 'simpanoleh') for (const [p, q] of Object.entries(g.wallet.inventory)) g.packItem(p, q)
+}
+
+export function MadinahPlayer() {
+  const body = useRef<RapierRigidBody>(null)
+  const visual = useRef<THREE.Group>(null)
+  const m = useMemo(createMotion, [])
+  const live = useRef(useGame.getState().mission)
+  // sync dimulai di atas ambang supaya HUD (tombol interaksi, jarak tujuan) terisi sejak frame pertama
+  const t = useRef({ sync: 1, save: 0, tap: useGame.getState().tap, busWp: 0, did: '' })
+  const ride = useRef<{ r: Ride; t: number } | null>(null)
+  const pray = useRef(-1)
+  const { camera } = useThree()
+  const start = useMemo<[number, number]>(() => useGame.getState().savedPos ?? HOTEL_START, [])
+  const startY = useMemo(() => useGame.getState().savedY, [])
+  const cam = useGame((s) => s.cam)
+  const zone = useGame((s) => s.zone)
+  const bag = useGame((s) => Object.keys(s.wallet.inventory).length > 0)
+  const luggage = useGame((s) => s.luggage)
+  const female = useGame((s) => s.gender === 'wanita')
+  const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)
+  const cloth = useGame((s) => visualState(s.gender === 'wanita', ritualOf(s.mode, s.phase, s.ihram), s.prepIhram, clothingState(s.mode, s.phase)))
+  const avatar = useGame((s) => s.avatar)
+  const leader = useGame((s) => s.mode === 'tlQuba'), guide_ = useGame((s) => s.mode === 'mwHaram')
+  // peran Tour Leader: pria memakai seragam travel dengan rompi; wanita tetap berbusana pilihannya; keduanya membawa bendera
+  // peran Mutawwif: pria bergamis dengan kartu identitas (tidak berihram); wanita tetap berbusana pilihannya
+  const look = useMemo(() => (leader && !female ? { ...TOURLEADER_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : guide_ && !female ? { ...MUTAWWIF_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : playerLook(female, guide_ ? 'HOTEL' : cloth, wear, bodyH, avatar)), [leader, guide_, female, cloth, wear, bodyH, avatar])
+
+  useEffect(() => {
+    const room = zone === 'kamar' || zone === 'zroom' || zone === 'koridor' || zone === 'zkor', hall = zone === 'mall' || zone === 'zlobby'
+    // di pelataran Makkah menghadap Ka'bah; selain itu menghadap utara (pintu, masjid, lokasi ziarah)
+    // di bandara dan bus arah jalan ke selatan
+    camRig.yaw = zone === 'makkah' ? Math.atan2(start[0], start[1]) : isTransit(zone) ? Math.PI : 0
+    // alat uji: ?yaw=derajat mengatur arah pandang awal
+    const yawParam = new URLSearchParams(window.location.search).get('yaw')
+    if (yawParam) camRig.yaw = (Number(yawParam) * Math.PI) / 180
+    // kamera lebih mendatar daripada di Mataf supaya menara, kubah dan gedung terlihat
+    camRig.pitch = room || zone === 'bus' ? 0.35 : hall ? 0.3 : isTransit(zone) ? 0.26 : 0.2
+    camRig.dist = room ? 3 : zone === 'bus' ? 2.6 : hall || isTransit(zone) ? 6.5 : 9
+    if (new URLSearchParams(window.location.search).get('dist')) camRig.dist = Number(new URLSearchParams(window.location.search).get('dist'))
+    playerPos.x = start[0]; playerPos.z = start[1]
+    // mini-map dan label lokasi langsung benar sejak frame pertama
+    useGame.setState({ mm: [start[0], start[1], 0] })
+  }, [start, zone])
+
+  useFrame((_, rawDt) => {
+    const b = body.current
+    if (!b) return
+    const dt = Math.min(rawDt, 0.05)
+    const g = useGame.getState()
+    const pos = b.translation()
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen
+    playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
+    const tapped = g.tap !== t.current.tap
+    t.current.tap = g.tap
+    const steps = stepsFor(g.mode)
+    const level = levelOf(pos.y)
+
+    // ---------- eskalator: pemain dibawa otomatis ----------
+    if (playing && ride.current) {
+      const rd = ride.current
+      rd.t = Math.min(1, rd.t + dt / rd.r.seconds)
+      const f = rd.r.from, o = rd.r.to
+      b.setTranslation({ x: f[0] + (o[0] - f[0]) * rd.t, y: f[1] + (o[1] - f[1]) * rd.t, z: f[2] + (o[2] - f[2]) * rd.t }, true)
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      m.heading = Math.atan2(o[0] - f[0], o[2] - f[2])
+      if (rd.t >= 1) ride.current = null
+      applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt)
+      return
+    }
+    if (playing) {
+      const r = RIDES.find((q) => q.zone === g.zone && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      if (r) { ride.current = { r, t: 0 }; return }
+    }
+
+    // ---------- misi ----------
+    let tick: MissionTick | null = null
+    let consumed = false
+    let exit: Hotspot | null = null
+    const mk = isMakkahZone(g.zone)
+    if (playing && steps) {
+      const step = steps[live.current.index]
+      exit = step && step.zone !== g.zone ? exitFor(g.zone, step.zone as ZoneId) : null
+      const stops = exit ? { ...stopsFor(pos.x, pos.z), [g.zone]: exit.pos } : stopsFor(pos.x, pos.z)
+      tick = stepMission(live.current, steps, g.zone, pos.x, pos.z, dt, tapped || AUTOPILOT, stops, { level, taskDone: !!step && step.kind === 'task' && taskDone(step.id, g.wallet, g.fed, g.luggage) && (!TL_GROUP_STEPS.includes(step.id) || Math.hypot(step.route[step.route.length - 1][0] - pos.x, step.route[step.route.length - 1][1] - pos.z) < 5) })
+      live.current = tick.state
+      if (tick.event) {
+        consumed = tick.finished?.kind === 'interact'
+        const patch: Record<string, unknown> = { mission: tick.state, card: tick.finished?.card ?? null }
+        const fid = tick.finished?.id
+        if (fid === 'baca') patch.infoId = 'quba'
+        else if (fid === 'temutl' && !AUTOPILOT) patch.talk = 'tl'
+        else if ((fid === 'tlbrief' || fid === 'tlabsen' || fid === 'mwbuka') && !AUTOPILOT) patch.talk = fid
+        else if (fid === 'mutawwif' && g.mode === 'hari1' && !AUTOPILOT) patch.talk = 'mutawwif'
+        else if (fid === 'mqbrief' && !AUTOPILOT) patch.talk = 'mqtl'
+        else if (fid === 'mqmutawwif' && !AUTOPILOT) patch.talk = 'mqmw'
+        else if (fid === 'imigrasi') patch.stamped = true
+        else if (fid === 'checkin') { g.checkInAt(g.zone); if (!AUTOPILOT) patch.checkOpen = true }
+        else if (fid === 'istirahat') g.rest()
+        else if (fid === 'simpan') patch.luggage = false
+        useGame.setState(patch)
+        if (tick.event === 'done') g.missionDone()
+      } else if (AUTOPILOT && step) {
+        if (tick.viaBus && tick.near) {
+          useGame.setState({ mission: live.current })
+          if (exit && exit.action.type === 'travel') g.travelTo(exit.action.to, exit.action.by ?? 'lift', exit.action.arrive)
+          else g.travelTo(step.zone as ZoneId)
+        } else if (step.kind === 'task' && tick.near && t.current.did !== step.id) { t.current.did = step.id; autoTask(step.id) }
+      }
+    }
+    const cur = steps && !live.current.done ? steps[live.current.index] : null
+    const praying = !!cur && cur.id === 'shalat' && !!tick && tick.near && !tick.viaBus
+    // duduk di kursi bus selama perjalanan
+    const seated = !!cur && cur.id === 'perjalanan' && !!tick && tick.near && !tick.viaBus
+    pray.current = praying ? live.current.waited : seated ? SIT : -1
+    if (seated && playing) { b.setTranslation({ x: BUS.seat[0], y: 0.05, z: BUS.seat[1] - 0.05 }, true); m.heading = 0 }
+
+    // ---------- titik interaksi bebas (pintu, lift, toko, koper, halte) ----------
+    // dipilih titik yang TERDEKAT dalam jangkauan, supaya titik yang berdekatan (pintu, saklar, meja di kamar) tidak saling menutupi
+    let hot: Hotspot | null = null, hotD = 3.5
+    for (const h of HOTSPOTS) {
+      if (h.zone !== g.zone || (h.level !== undefined && h.level !== level)) continue
+      const hd = Math.hypot(h.pos[0] - pos.x, h.pos[1] - pos.z)
+      if (hd < hotD) { hot = h; hotD = hd }
+    }
+    // pintu keluar misi yang tidak ada di daftar tetap (pintu bus)
+    if (exit && isTransit(g.zone) && Math.hypot(exit.pos[0] - pos.x, exit.pos[1] - pos.z) < 3.5) hot = exit
+    if (playing && tapped && !consumed && hot) {
+      useGame.setState({ mission: live.current, savedPos: [pos.x, pos.z] })
+      const a = hot.action
+      if (a.type === 'travel') {
+        if (a.need === 'keycard' && !g.keycard) g.set({ card: { title: 'Perlu kartu kamar', body: 'Lantai kamar hanya untuk tamu hotel. Check-in dulu di resepsionis untuk mendapat kartu akses.' } })
+        // lift hotel: pemain memilih lantai di panel lift
+        else if (a.by === 'lift' && hotelOfZone(g.zone)) g.set({ liftOpen: true })
+        else g.travelTo(a.to, a.by ?? 'lift', a.arrive)
+      } else if (a.type === 'bus') {
+        // mode terpandu: bus tidak melanjutkan perjalanan melewati miqat sebelum langkah ihram selesai (pengingat belajar, bukan fatwa)
+        if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.set({ card: { title: 'Belum berihram', body: 'Di misi terpandu ini rombongan melanjutkan perjalanan ke Makkah setelah langkah ihram selesai. Selesaikan dulu persiapan dan langkah niat lewat panduan miqat. Ini pengingat untuk belajar urutan, bukan fatwa.' } })
+        else g.set({ busMenu: true })
+      } else if (a.type === 'miqat') g.set({ miqatOpen: true })
+      else if (a.type === 'shop') g.set({ shopOpen: a.id })
+      else if (a.type === 'suitcase') g.set({ suitOpen: true })
+      else if (a.type === 'wardrobe') g.set({ wardOpen: true })
+      else if (a.type === 'claim') g.set(g.luggage || !g.stamped ? { card: { title: 'Sabuk bagasi', body: g.luggage ? 'Koper Anda sudah diambil.' : 'Selesaikan pemeriksaan imigrasi lebih dulu.' } } : { claimOpen: true })
+      else if (a.type === 'checkin') { g.checkInAt(g.zone); g.set({ checkOpen: true }) }
+      else if (a.type === 'light') g.set({ roomLight: !g.roomLight })
+      else if (a.type === 'info') g.set({ card: { title: a.title, body: a.body } })
+      else if (a.type === 'warp') { b.setTranslation({ x: hot.pos[0], y: a.level * floorH(g.zone) + 0.05, z: hot.pos[1] }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true) }
+      else if (a.type === 'table') {
+        if (g.meal) { g.eat(); g.set({ card: { title: 'Selamat makan', body: `Pesanan Anda: ${g.meal.join(', ')}. Bismillah.` } }) }
+        else g.set({ card: { title: 'Meja kosong', body: 'Pesan dulu di konter food court, lalu kembali ke meja ini.' } })
+      } else { g.rest(); g.set({ card: { title: 'Istirahat', body: 'Waktu dimajukan. Lihat keluar jendela, atau turun ke lobi untuk melihat suasana pada waktu yang baru.' } }) }
+    }
+
+    // ---------- tujuan: misi, atau navigasi bebas dari peta ----------
+    let goal: Pt | null = tick?.goal ?? null, gd = tick?.dist ?? -1
+    if (!goal && g.nav && g.zone === 'city') {
+      goal = g.nav; gd = Math.hypot(goal[0] - pos.x, goal[1] - pos.z)
+      if (gd < 6) { useGame.setState({ nav: null, card: { title: 'Tiba di tujuan', body: 'Navigasi selesai.' } }); goal = null; gd = -1 }
+    }
+
+    // navigasi Masjidil Haram: rute graf dua lantai dari peta (di luar langkah misi)
+    if (!goal && g.hnav && g.zone === 'makkah') {
+      const r = guide(HARAM_NAV, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
+      if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
+      else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
+      else {
+        goal = r.guidance.next.pos; gd = r.guidance.remaining
+        const up = r.guidance.next.floor > level, hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${up ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
+        if (g.navHint !== hint) useGame.setState({ navHint: hint })
+      }
+    }
+
+    // ---------- gerak dan kamera ----------
+    let vx = 0, vz = 0
+    if (playing && !praying && !seated) {
+      if (AUTOPILOT) {
+        let ag = goal, ad = gd
+        if (cur?.id === 'pulangbus' && pos.z > 1600 && Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z) < 4) {
+          // misi hari pertama: naik bus pulang dari halte Quba
+          useGame.setState({ mission: live.current }); g.travelTo('city')
+        } else if (cur?.id === 'naikbus' && pos.z < 1000) {
+          // misi hari pertama: sudah di halte, pilih Masjid Quba
+          ag = BUS_STOP; ad = Math.hypot(BUS_STOP[0] - pos.x, BUS_STOP[1] - pos.z)
+          if (ad < 3) { useGame.setState({ mission: live.current }); g.travelTo('quba') }
+        } else if (AUTOBUS && cur?.id === 'jalan' && pos.z < 1000) {
+          // naik bus: jalan ke halte Masjid Nabawi lalu pilih Masjid Quba
+          const tb = t.current
+          let p = TO_BUS[tb.busWp]
+          if (Math.hypot(p[0] - pos.x, p[1] - pos.z) < 3) {
+            if (tb.busWp < TO_BUS.length - 1) { tb.busWp += 1; p = TO_BUS[tb.busWp] } else { useGame.setState({ mission: live.current }); g.travelTo('quba') }
+          }
+          ag = p; ad = Math.hypot(p[0] - pos.x, p[1] - pos.z)
+        }
+        const sp = g.zone === 'bus' ? 4 : (mk && g.zone !== 'makkah') || isTransit(g.zone) ? 9 : 20
+        if (ag && ad > 0.4 && !(tick?.near && !tick.event && ag === goal)) { vx = ((ag[0] - pos.x) / ad) * sp; vz = ((ag[1] - pos.z) / ad) * sp }
+      } else {
+        const [mx, my] = moveVector()
+        const sp = input.sprint ? PLAYER.sprint : PLAYER.walk
+        const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw)
+        vx = (-sy * my + cy * mx) * sp
+        vz = (-cy * my - sy * mx) * sp
+      }
+    }
+    if (praying) m.heading = 0 // menghadap kiblat (selatan)
+    applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt)
+    if (!playing) return
+
+    // ---------- salin ke store 4x per detik ----------
+    const tm = t.current
+    tm.sync += dt; tm.save += dt
+    if (tm.sync > 0.25 || tick?.event) {
+      tm.sync = 0
+      // lantai tempat pemain berdiri langsung dicatat supaya label HUD dan lift tidak tertinggal
+      if (g.savedY !== level * floorH(g.zone)) useGame.setState({ savedY: level * floorH(g.zone) })
+      let dir = 0
+      if (goal) {
+        const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw), dx = goal[0] - pos.x, dz = goal[1] - pos.z
+        dir = Math.atan2(dx * cy - dz * sy, -dx * sy - dz * cy)
+      }
+      const prompt = tick && tick.near && !tick.viaBus && cur?.kind === 'interact' ? cur.prompt ?? 'Interaksi' : hot ? hot.label : null
+      const st = useGame.getState()
+      const patch: Record<string, unknown> = { goalDist: gd, goalDir: dir, mm: [pos.x, pos.z, camRig.yaw] }
+      if (st.prompt !== prompt) patch.prompt = prompt
+      if (st.viaBus !== !!tick?.viaBus) patch.viaBus = !!tick?.viaBus
+      if (st.mission !== live.current) patch.mission = live.current
+      if ((st.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (st.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal
+      useGame.setState(patch)
+    }
+    if (tm.save > 2) { tm.save = 0; useGame.setState({ savedPos: [pos.x, pos.z], savedY: level * floorH(g.zone) }) }
+  })
+
+  return (
+    <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
+      <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
+      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
+    </RigidBody>
+  )
+}

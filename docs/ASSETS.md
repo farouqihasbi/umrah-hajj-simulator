@@ -1,0 +1,49 @@
+# Daftar aset 3D yang perlu dibuat
+
+Format: GLB (glTF 2.0), satuan meter, +Y ke atas, pivot di lantai. Taruh di `public/models/`.
+Kolom "Sekarang" adalah aset sementara di kode.
+
+## Fase 1–2: Masjidil Haram
+
+| Aset | Sekarang | Yang dibutuhkan |
+|---|---|---|
+| Ka'bah | balok bertekstur canvas (`Kaaba.tsx`) | model dengan kiswah, hizam, pintu, syadzarwan, mizab; tekstur 2K |
+| Hajar Aswad | cincin perak + bola hitam | bingkai perak detail |
+| Hijr Ismail | busur torus | dinding marmer dengan lampu |
+| Maqam Ibrahim | silinder kaca emas | kubah kaca dan kisi emas |
+| Lantai mataf | lingkaran bertekstur | ubin marmer bermotif |
+| Serambi dan lantai atas | balok dengan tekstur lengkung | modul lengkung, kolom, lantai bertingkat |
+| Menara | silinder bertingkat | model menara sesuai gaya asli |
+| Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
+| Mas'a (Safa–Marwah) | lantai, dinding rendah, tiang hijau, bukit batu poligon (`Masaa.tsx`) | galeri beratap bertingkat, bukit Safa dan Marwah, lampu hijau |
+| Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |
+| Papan penunjuk | papan teks dari canvas (Safa, Marwah, Zamzam) | signage berbahasa Arab/Inggris |
+
+## Karakter
+
+| Aset | Sekarang | Yang dibutuhkan |
+|---|---|---|
+| Jamaah pria berihram | bentuk dasar + ayunan kaki/lengan (`Character.tsx`) | model ber-rig humanoid; animasi diam, jalan, lari kecil, angkat tangan |
+| Jamaah wanita | belum ada (hanya NPC kerucut) | model ber-rig dengan busana muslimah |
+| NPC jamaah | silinder + bola (instancing) | 4–6 variasi low-poly dengan LOD |
+| Petugas, pembimbing | belum ada | model ber-rig |
+
+## Fase 3 ke atas
+
+Menara Jam dan Abraj Al-Bait (sekarang siluet balok), hotel Jabal Omar, lobi dan kamar hotel, bus, taksi, jalan, terowongan, Masjid Nabawi dengan Kubah Hijau dan payung, Masjid Quba, Qiblatain, kawasan Uhud, tenda Mina, Jamarat, Arafah, Jabal Rahmah, Muzdalifah.
+
+## Mengganti aset sementara
+
+1. Ekspor dari Blender sebagai GLB, terapkan skala dan rotasi.
+2. Simpan di `public/models/nama.glb`.
+3. Di komponen terkait (`render/Kaaba.tsx`, `render/Character.tsx`), ganti mesh dengan `useGLTF('/models/nama.glb')` dari `@react-three/drei`.
+4. Biarkan collider Rapier apa adanya; ukurannya diambil dari `config/world.ts`, bukan dari mesh.
+
+
+## Karakter GLB
+
+Satu berkas `public/assets/characters/minifig.glb`, karakter gaya mainan balok, dibuat seluruhnya oleh `tools/blender/build_minifig.py` (lihat `tools/blender/README.md`) tanpa aset pihak ketiga. Untuk mengganti dengan karakter buatan seniman, pertahankan nama klip, nama bahan dan nama simpul yang tercantum di README alat itu.
+
+## Masjidil Haram
+
+Seluruh bangunan dibangkitkan dari poligon OpenStreetMap di `config/haram.ts` dan tekstur kanvas di `render/textures.ts`. Yang layak diganti model GLB lebih dulu: Ka'bah (kiswah dengan khat asli dari sumber berizin), satu modul tiang dan lengkung serambi, satu modul gerbang utama, dua ragam menara.

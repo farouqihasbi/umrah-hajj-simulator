@@ -1,0 +1,425 @@
+# Umrah & Hajj Simulator 3D
+
+Simulasi manasik umrah dan haji 3D di browser. Repositori ini berisi **Fase 1, 2 dan 4**: kota Madinah dengan Masjid Nabawi dan misi ziarah, serta umrah lengkap di Masjidil Haram, yaitu tawaf tujuh putaran, shalat di belakang Maqam Ibrahim, Zamzam, sa'i tujuh lintasan, dan tahallul, ditambah buku doa.
+
+## Menjalankan
+
+Butuh [Bun](https://bun.sh) (atau Node.js 18+ dengan npm).
+
+```bash
+cd ~/simulator-umrah/umrah-hajj-simulator
+bun install
+bun --bun run dev        # buka http://localhost:3000
+```
+
+Dengan Node.js: `npm install` lalu `npm run dev`.
+
+Build statis (hasil di folder `out/`, bisa di-host di mana saja):
+
+```bash
+bun --bun run build
+python3 -m http.server 4173 --directory out   # buka http://localhost:4173
+```
+
+Uji logika: `bun test`.
+
+### Main di HP
+
+HP tidak bisa membuka `localhost` komputer. Pilih salah satu:
+
+- Unggah folder `out/` ke hosting statis (Vercel, Netlify, GitHub Pages), lalu buka alamatnya di HP.
+- Di jaringan Wi-Fi yang sama, buka `http://<IP-komputer>:3000`. Di WSL2 ini perlu penerusan port dari Windows.
+
+## Kontrol
+
+| | Komputer | HP |
+|---|---|---|
+| Jalan | WASD / panah | sentuh sisi kiri layar (joystick) |
+| Lari | Shift | tombol lari, atau tarik joystick jauh |
+| Putar kamera | seret mouse | geser sisi kanan layar |
+| Zoom | roda mouse | cubit dua jari |
+| Ganti kamera | C / tombol kamera | tombol kamera |
+| Interaksi (shalat, minum) | E / Enter | tombol yang muncul di layar |
+| Buku doa | B / tombol buku | tombol buku |
+| Suara pembimbing | tombol pengeras suara | tombol pengeras suara |
+| Jeda | Esc / tombol jeda | tombol jeda |
+
+## Struktur proyek
+
+```
+app/                      halaman Next.js (layout, page, CSS tema)
+src/game/
+  config/world.ts         ukuran dan posisi dunia (meter)
+  logic/tawaf.ts          aturan tawaf murni, tanpa rendering
+  logic/sai.ts            aturan sa'i murni, tanpa rendering
+  logic/*.test.ts         uji otomatis kedua aturan
+  state/store.ts          state permainan (Zustand) + simpan lokal
+  input/input.ts          keyboard, vektor gerak, kamera orbit
+  data/duas.ts            buku doa: Arab, latin, arti, sumber
+  render/                 scene 3D: Kaaba, Haram, Masaa, Crowd, Character, Player, GameCanvas
+  ui/                     Menus (termasuk buku doa dan tahallul), Hud, Controls, voice
+  Game.tsx                perakit: canvas + UI
+docs/                     daftar aset, checklist uji, roadmap
+public/models/            tempat aset GLB pengganti
+```
+
+Logika (`logic/`), tampilan 3D (`render/`), data (`data/`, `config/`) dan antarmuka (`ui/`) sengaja dipisah.
+
+## Cara kerja hitungan tawaf
+
+- Garis awal sejajar sudut Hajar Aswad (sudut timur Ka'bah).
+- Yang dihitung adalah **sudut bersih berlawanan arah jarum jam** mengelilingi pusat Ka'bah.
+- Tiap putaran punya 4 checkpoint yang harus dilalui berurutan.
+- Mundur mengurangi kemajuan, jadi bolak-balik di garis awal tidak menambah hitungan.
+- Hijr Ismail tertutup tabrakan, sehingga lintasan selalu di luarnya.
+- Keluar dari pelataran menjeda hitungan tanpa menghapus kemajuan.
+
+## Alur umrah dan hitungan sa'i
+
+Urutan misi: garis Hajar Aswad → tawaf → Maqam Ibrahim → Zamzam → Bukit Safa → sa'i → tahallul. Tiap tahap punya tiang cahaya hijau di tujuan dan panah arah di kartu pembimbing.
+
+- Safa → Marwah dihitung lintasan 1, Marwah → Safa lintasan 2, dan lintasan 7 berakhir di Marwah.
+- Hitungan bertambah hanya saat tiba di ujung yang benar **setelah** melewati titik tengah lintasan, jadi bolak-balik di satu ujung tidak dihitung.
+- Berjalan di luar dinding Mas'a menjeda hitungan.
+- Area lampu hijau ditandai di lantai dan dengan tiang hijau.
+
+Uji otomatis seluruh alur: buka `/?autopilot=1` (umrah lengkap) atau `/?autopilot=sai`. Elemen `#autotest` harus berakhir `laps=7 trips=7 phase=done screen=complete`.
+
+## Sertifikat manasik dan jalan-jalan setelah umrah
+
+Setelah tahallul pada mode **Mulai umrah**, layar selesai menampilkan sertifikat latihan manasik: pemain mengetik nama, lalu mengunduhnya sebagai PNG. Sertifikat hanya terbit bila tawaf 7 putaran dan sa'i 7 lintasan benar-benar lengkap (`logic/certificate.ts`, `earned`); latihan sa'i saja dan mode jelajah tidak mendapatkannya. Sertifikat terakhir tersimpan di localStorage dan bisa dibuka lagi dari menu utama.
+
+Dari layar yang sama pemain bisa langsung jalan-jalan: lanjut dari tempat berdiri di Masjidil Haram tanpa misi, jelajah Makkah (mal dan hotel), atau lanjut ke Madinah.
+
+Batasan: nomor sertifikat dibuat acak di perangkat dan tidak tercatat di server, jadi tidak bisa diverifikasi; nama tidak diperiksa. Sertifikat menyatakan selesai latihan simulasi, bukan bukti ibadah. Gambar digambar di kanvas oleh `ui/Certificate.tsx`.
+
+## Madinah (Fase 4)
+
+Menu "Ziarah Madinah" memulai misi 17 langkah dari lobi hotel: check-in → keluar hotel → menyeberang → halaman berpayung → Bab As-Salam → jalur Raudhah → salam di depan makam → Bab Al-Baqi' → Kubah Hijau → Baqi' → bus ke Quba, Qiblatain, Khandaq, Uhud → kembali ke hotel. "Jelajah Madinah" membuka kota tanpa misi.
+
+- Tata letak di `config/madinah.ts` diambil dari OpenStreetMap: Kubah Hijau, Raudhah, gerbang bernomor, menara, batas halaman, Baqi', dua jalan bernama, dan 27 hotel nyata pada posisinya.
+- Mesin misi umum di `logic/mission.ts` (5 uji); isi misi di `data/madinahMission.ts`.
+- Gedung kota digabung per bagian 240 m dan hanya dimuat dalam radius 560 m dari pemain.
+- Lokasi ziarah adalah kawasan kecil terpisah yang dimuat setelah perjalanan bus.
+- Tombol matahari di HUD mengganti waktu (pagi, siang, sore, malam): payung menutup, lampu jalan dan jendela menyala.
+- Setelah umrah selesai, tombol "Lanjut ke Madinah" membuka pilihan bus atau kereta cepat.
+
+Uji otomatis: `/?autopilot=madinah` harus berakhir `screen=complete step=17`. Untuk melihat satu tempat: `/?spawn=x,z&mode=madinahFree[&zone=quba][&tod=malam]`.
+
+Batasan Madinah:
+- Bangunan masjid disederhanakan menjadi dua persegi **tanpa atap** (agar kamera orang ketiga bisa melihat ke dalam); kubah geser, mihrab dan ornamen belum ada.
+- Hotel pemain ("Hotel Jamaah") fiktif. Hanya lobi dan satu kamar yang bisa dimasuki; lift berupa perpindahan layar. Ruang makan dan koridor belum ada. Hotel bernama lainnya hanya tampak luar.
+- Kendaraan dan pejalan kaki mengikuti rute tetap dan **tidak bertabrakan** dengan pemain; belum ada lampu lalu lintas.
+- Lokasi ziarah berupa model sederhana; jarak perjalanan yang ditampilkan adalah perkiraan.
+- Tiga jalan tanpa nama terverifikasi diberi nama umum ("Jalan sisi barat" dan seterusnya).
+- Ketentuan Raudhah dan pemisahan area pria/wanita disampaikan sebagai teks edukatif, bukan aturan yang dipaksakan permainan.
+- Suara lingkungan belum ada.
+
+## Masjid Quba dan Quba Avenue
+
+Masjid Quba berada di peta kota Madinah yang sama, sekitar 3 km di selatan Masjid Nabawi, dihubungkan jalur pedestrian Quba Avenue. Garis jalur, titik masjid, alun-alun Ar-Rihba, halte bus, Sumur Aris dan Jalan Al-Hijrah diambil dari OpenStreetMap (`config/madinah.ts`).
+
+- Menu "Ziarah Masjid Quba" memulai misi 8 langkah: penjelasan pembimbing → bersiap → keluar hotel → menuju Masjid Quba (jalan kaki atau bus) → halaman dalam → simulasi shalat dua rakaat → papan sejarah dan keutamaan.
+- Cara ke sana: berjalan sepanjang Quba Avenue, naik bus dari halte (menu bus → Masjid Quba), atau "Langsung ke sana" dari peta di mode Jelajah Madinah.
+- Tombol peta (M) membuka Peta Madinah: penanda semua landmark, keterangan, navigasi, dan layar sejarah Masjid Quba dalam bahasa Indonesia, Arab dan Inggris (`data/landmarks.ts`).
+- Mini-map kini mengikuti pemain (jendela 760 m).
+- Uji otomatis: `/?autopilot=quba` (jalan kaki, sekitar 4 menit) dan `/?autopilot=qubabus` harus berakhir `screen=complete step=8`.
+
+Batasan bagian ini:
+- Denah Masjid Quba (ruang shalat di sisi kiblat, halaman dalam, serambi, empat menara, kubah putih) mengikuti bentuk umum bangunan 1986 secara sederhana. **Ukuran, jumlah kubah, letak gerbang, warna karpet, interior, tempat wudhu, parkir dan toko adalah perkiraan**, dan proyek perluasan tidak digambarkan.
+- Gedung di sepanjang Quba Avenue dibuat prosedural; kios, bangku dan pohon ditempatkan berkala, bukan menurut kondisi nyata. Nama "Jalan depan Masjid Quba" adalah nama umum.
+- Jarak dan waktu jalan kaki dihitung dari panjang garis di peta ini, bukan dari sumber resmi.
+- Pembimbing mengikuti pemain tanpa tabrakan; NPC lain mengikuti rute tetap tanpa penghindaran tabrakan.
+- Simulasi shalat adalah ilustrasi gerakan sederhana (berdiri, rukuk, sujud, duduk) dan dinyatakan bukan pengganti shalat.
+- Teks sejarah tiga bahasa dan rujukan haditsnya belum ditinjau ahli.
+
+## Belanja: Abraj Al-Bait Mall, Pullman ZamZam, dan toko di Madinah
+
+Menu "Belanja oleh-oleh sebelum pulang" memulai misi 9 langkah: bersiap di kamar → lift → lobi → mal → eskalator ke lantai 1 → beli kurma, parfum dan sajadah → eskalator turun → makan di food court → kembali ke kamar → masukkan oleh-oleh ke koper. "Jelajah Makkah" kini memakai pemain yang sama, sehingga Anda bisa berjalan dari Masjidil Haram ke selatan dan masuk mal atau lobi hotel lewat pintunya.
+
+- **Ekonomi** (`logic/shop.ts`, 8 uji): saldo Riyal simulasi, batas anggaran, keranjang, kasir, struk, tas belanja, riwayat, banding harga antartoko, tawar-menawar di toko tertentu, koper dengan berat dan tiga contoh skenario bagasi.
+- **Katalog dan harga** ada di `data/shop.ts` dan bisa diubah; semuanya data simulasi.
+- **Zona Makkah:** pelataran (Masjidil Haram + eksterior Abraj Al-Bait), mal, lobi hotel, kamar. Pintu dan lift memindahkan pemain antarzona; lift kamar memerlukan kartu yang didapat saat check-in.
+- **Mal:** atrium dua lantai, eskalator naik dan turun yang membawa pemain, lift kaca, dua toko di lantai 1, food court di lantai dasar.
+- **Madinah:** empat etalase di deret hotel selatan Masjid Nabawi dan dua di Masjid Quba memakai dompet dan tas yang sama; koper juga ada di kamar Hotel Jamaah.
+- Uji otomatis: `/?autopilot=belanja` harus berakhir `screen=complete step=9 saldo=1313`.
+
+Batasan bagian ini:
+- Tata ruang mal, lobi dan kamar adalah **rekonstruksi interpretatif**, bukan denah resmi. Ukuran podium dan tinggi menara perkiraan; Menara Jam dipendekkan.
+- Hanya satu atrium, dua toko, satu food court dan satu restoran hotel. Toko tidak dimasuki; belanja dilakukan di konternya lewat layar toko. Toko di Madinah berupa etalase tepi jalan.
+- "Tampilan 3D produk" masih berupa kotak berwarna di rak dan di layar toko.
+- Makan belum beranimasi: pesanan muncul di meja, lalu tombol "Duduk dan makan" menyelesaikannya.
+- Koridor hotel belum ada; lift langsung ke kamar. NPC penjual diam di tempat.
+- Skenario bagasi adalah contoh, bukan aturan maskapai tertentu.
+
+## Bandara dan perjalanan ke hotel (Expansion Pack, modul 1)
+
+Dua misi 12 langkah, "Tiba di Jeddah" dan "Tiba di Madinah": lorong kedatangan → antre dan pemeriksaan imigrasi → sabuk bagasi → bea cukai → titik kumpul pembimbing → bus rombongan → check-in hotel → kamar.
+
+- **Aula kedatangan** (`render/transit/Airport.tsx`, ukuran di `config/airport.ts`): satu tata ruang generik dipakai untuk kedua bandara; yang berbeda hanya nama, papan, tujuan bus dan teks. Ini bukan denah terminal yang sebenarnya.
+- **Gerbang berurutan:** palang imigrasi baru terbuka setelah paspor diperiksa, dan jalur bea cukai baru terbuka setelah koper diambil.
+- **Ambil koper** (`logic/arrival.ts`, `ui/ArrivalUi.tsx`): cocokkan nomor label bagasi dengan satu dari enam koper; beberapa pengecoh hanya berbeda urutan angka. Setelah diambil, koper ikut ditarik karakter sampai diletakkan di kamar.
+- **Bus rombongan** (`render/transit/BusRide.tsx`): interior dengan kursi, jamaah, sopir dan pembimbing; pemain duduk, pemandangan bergerak sekitar 12 detik, lalu turun di depan hotel. Jeddah berlanjut ke pelataran Masjidil Haram → lobi Pullman ZamZam → kamar; Madinah ke Hotel Jamaah → kamar. Zona hotel yang dipakai adalah zona yang sudah ada.
+- **Simpan otomatis:** zona, langkah misi, status paspor, koper dan nomor label ikut tersimpan.
+- **Uji:** `bun test` (7 uji baru: label bagasi dan simulasi misi lintas zona untuk kedua kota), `/?autopilot=jeddah` dan `/?autopilot=medinah` berakhir `screen=complete step=12`. Alat lihat: `?spawn=x,z&mode=tibaJed&zone=jed|bus[&koper=1][&open=bagasi]`.
+- **Belum ada:** keberangkatan dan check-in pulang, terminal haji, pesawat, antrean yang bergerak, kemacetan atau pemberhentian di jalan, interior bus yang bisa dijelajahi saat berjalan. Jarak dan waktu tempuh di kartu adalah perkiraan. Teks imigrasi, bea cukai dan catatan miqat ditulis dari pengetahuan umum dan belum ditinjau.
+
+## Masjidil Haram pada skala asli (rekonstruksi dari OpenStreetMap)
+
+Bangunan lama (serambi persegi generik dengan delapan menara seragam) diganti. Denah sekarang diambil dari OpenStreetMap (© kontributor OpenStreetMap, ODbL; diunduh 2026-11-14), titik asal di Ka'bah, 1 unit = 1 meter. Datanya ada di `src/game/config/haram.ts`.
+
+| Komponen | Berkas | Sumber bentuk |
+|---|---|---|
+| `Kaaba` | `render/Kaaba.tsx` | ukuran 10,2 × 11,7 × 13,1 m; pintu, Hajar Aswad, Rukun Yamani, Mizab, syadzarwan, Hijr Ismail bercelah di kedua ujung (angka literatur umum) |
+| `Mataf` | `render/Haram.tsx` | poligon pelataran OSM (bukan lingkaran); tepi terdekat 63 m dari Ka'bah |
+| `MasjidilHaramMainBuilding` | `render/haram/Building.tsx` | garis luar bangunan dua lantai (21 m) termasuk perluasan Raja Fahd; serambi Mataf 9,5 m |
+| `HaramColumns`, `HaramArches` | sama | tiang serambi tiap ±5,6 m dan kisi 9 m di ruang shalat (instancing, 3 draw call); lengkung berlubang di tepi Mataf |
+| `HaramGates` | sama | 8 gerbang bernama dan bernomor di dinding bangunan utama, 2 di Mas'a, 1 papan (Raja Abdullah) |
+| `HaramMinarets` | sama | 13 menara pada posisi OSM: 9 setinggi 89 m, 4 setinggi 137,5 m |
+| `HaramEnvironment` | sama | perluasan Raja Abdullah sebagai massa tertutup |
+| `HaramLighting` | sama | lampu sorot Mataf dan menara pada subuh dan malam |
+| `SafaMarwah` (`Masaa`) | `render/Masaa.tsx` | Safa dan Marwah pada titik OSM (373 m), bangunan 30 m, plafon, tiang tepi, jalur kursi roda |
+
+- **Bisa dijelajahi:** dari pelataran luar lewat gerbang, melintasi ruang shalat bertiang di lantai dasar, sampai Mataf dan Mas'a. Atap disembunyikan selama pemain berada di bawahnya supaya kamera tetap melihat ke dalam.
+- **Waktu:** subuh, pagi, siang, sore, magrib, malam (di mode berzona; mode umrah lama tetap siang).
+- **Penyederhanaan yang disengaja:** Mas'a dibuat sejajar sumbu padahal aslinya miring ±5° dan lebarnya 32 m; sisi timur bangunan utama diluruskan mengikuti itu; semua lantai berada pada satu ketinggian.
+- **Belum dibuat:** lantai atas, atap yang bisa dipijak, tangga, eskalator, lift dan ramp di dalam masjid; tata tiang radial yang sebenarnya; kubah dan detail fasad; interior perluasan Raja Abdullah; karpet, rak mushaf, tempat wudhu; jalan, terowongan dan hotel di sekeliling masjid selain Abraj Al-Bait. Model GLB belum dipakai; semuanya geometri prosedural.
+- **Perlu divalidasi:** nomor gerbang (mengikuti OSM, sedangkan penomoran resmi pernah berubah), tinggi plafon, ukuran Hijr Ismail, letak dan panjang area lampu hijau, lebar menara Abraj. Kaligrafi kiswah hanya memuat lafaz yang memang dikenal ada pada kiswah (syahadat, "Ya Hayyu Ya Qayyum", "Allah"), tetapi bukan salinan khat tsuluts aslinya.
+- **Uji:** `/?autopilot=1` (umrah) tetap `laps=7 trips=7 screen=complete` dengan geometri baru; sa'i sekarang 7 × 373 m. Mode uji otomatis tidak lagi menggambar adegan supaya cepat di mesin tanpa GPU.
+
+## Dunia bergaya balok mainan
+
+Seluruh dunia memakai tampilan susunan balok mainan, sementara bentuk, letak dan ukuran bangunan tetap dari data yang sama (OpenStreetMap dan konfigurasi). Nama dan logo merek mainan tidak dipakai.
+
+- **`render/brickStyle.ts`** dipasang sekali untuk semua `MeshStandardMaterial`: dinding mendapat lapisan balok berselang (tinggi 0,4 m, panjang 1,6 m), lantai mendapat sambungan ubin 1,25 m tanpa tonjolan, bidang bertanda `userData.studs` (atap) mendapat deretan stud, dan kekasaran dibatasi supaya mengilap seperti plastik. Pola dihitung di shader dari posisi dunia: tanpa geometri tambahan, tanpa UV, dan tabrakan tidak berubah.
+- **Pengecualian:** `userData.noBrick` (kendaraan, kerumunan, benda kecil), material bertekstur kecuali `userData.brick` (fasad), material transparan, dan karakter.
+- **Ka'bah** (`render/Kaaba.tsx`) dibangun ulang sebagai model balok: balok hitam, sabuk emas dan deretan pelat emas, pintu emas berdaun dua, tepi atap, Hajar Aswad, Rukun Yamani, Mizab, Hijr Ismail dengan dua lampu. Kiswah bertulisan diganti pelat emas polos, jadi tidak ada lagi kaligrafi buatan.
+- **Menara Jam** (`render/Abraj.tsx`): empat muka jam, menara sudut berkubah, mahkota, permata kaca dan bulan sabit; fasad Abraj dicerahkan.
+
+Batasan: balok digambar oleh shader, bukan disusun dari pustaka komponen Blender (StandardBrick, ArchBrick, dan seterusnya belum dibuat); stud hanya gambar, bukan tonjolan nyata; lengkung, kubah, payung dan menara masih bentuk lama yang diberi pola balok; interior, kendaraan dan perabot hanya mendapat pola, belum dimodelkan ulang; pencahayaan tidak diubah, sehingga sisi yang membelakangi matahari masih gelap; performa di HP belum diukur.
+
+## Karakter jamaah bergaya mainan balok (minifigure)
+
+Semua karakter manusia memakai satu model bergaya mainan balok: kepala silinder berwajah cetak, badan trapesium, tangan capit, kaki balok. Bangunan dan lingkungan tetap realistis. Nama dan logo merek mainan apa pun tidak dipakai di dalam game; bentuknya dibuat sendiri oleh skrip.
+
+- **Berkas:** `public/assets/characters/minifig.glb` (±0,7 MB, ±13 ribu segitiga), dibuat oleh `tools/blender/build_minifig.py` tanpa aset pihak ketiga.
+- **Sendi:** hanya leher, bahu dan pinggul, seperti mainan; tidak ada lutut atau siku. Yang berkain panjang (ihram, gamis, abaya) berjalan dengan langkah berayun (`WalkR`, `JogR`, `CarryBagR`), yang bercelana melangkah bebas (`Walk`, `Jog`, `CarryBag`).
+- **Klip:** Idle, Wait, Walk/WalkR, Jog/JogR, CarryBag/CarryBagR, TurnLeft, TurnRight, Talk, Point, Wave, RaiseFlag, Shopping, Sit, StandUp, BoardBus, Ruku, Sujud, Julus.
+- **Busana sebagai simpul:** `izar`, `rida` / `rida_idtiba`, `robe_m`, `robe_f`, `hijab`, `vest`, `idcard`, `bag`, `flag`, `hair`, `beard`, `moustache`, `glasses`, `brows`, `lashes`. `render/Character.tsx` (`partsFor`, `tintFor`) memilih simpul dan warna dari `look.ts`.
+- **Aturan tampilan:** pria berihram tanpa penutup kepala, dada terbuka di balik rida'; wanita selalu berhijab dan berbusana panjang; Tour Leader berompi dengan kartu identitas, tas dan bendera yang digenggam; Mutawwif bergamis dan berjanggut.
+- **Variasi NPC:** kulit kuning klasik atau warna natural, rambut hitam atau beruban, janggut, kumis, kacamata (lansia), warna busana dan hijab, tas, kartu identitas, tinggi dan lebar badan.
+- **Kerumunan jauh:** `render/people/Figures.tsx` memakai siluet mainan balok dengan instancing (lima draw call).
+- **Warna seragam:** `VEST_COLOR` dan `FLAG_COLOR` di `look.ts`.
+
+Batasan: satu desain wajah (variasinya dari janggut, kumis, kacamata, bulu mata); warna polos tanpa tekstur atau lipatan kain; bendera tanpa tulisan; pose shalat hanya pendekatan dengan sendi mainan dan kain panjang bisa menembus lantai saat sujud atau duduk; klip Shopping, Wave, Turn, StandUp dan BoardBus sudah ada di berkas tetapi belum dipicu permainan; perilaku AI Tour Leader (menghitung anggota, memimpin rombongan) belum dibuat; belum ada NPC yang menarik koper; belum diuji di HP.
+
+Model manusia realistis sebelumnya (Human Base Meshes, `tools/blender/build_characters.py`) tidak lagi dimuat game; skripnya masih ada bila ingin dibangun ulang.
+
+## Batasan yang perlu diketahui
+
+- Bangunan adalah **aset sementara** dari bentuk dasar, bukan rekonstruksi 1:1. Ukuran Ka'bah dan letak Hijr, Maqam Ibrahim dan garis awal mengikuti referensi umum dan OpenStreetMap.
+- Bentuk pelataran dan serambi disederhanakan menjadi persegi.
+- **Lintasan sa'i dipendekkan** dari sekitar 394 m menjadi 240 m, lurus dan terbuka (aslinya galeri beratap bertingkat). Lebarnya 20 m.
+- Shalat di Maqam Ibrahim, minum Zamzam dan tahallul berupa satu tombol dengan penjelasan, tanpa animasi.
+- Suara pembimbing memakai suara bawaan browser dan belum diuji dengar.
+- Jamaah NPC belum punya tabrakan dan belum menghindari pemain.
+- Bacaan di `data/duas.ts` **belum ditinjau pembimbing manasik**.
+- Kecepatan jalan dipercepat (3,2 m/detik) supaya tujuh putaran selesai dalam beberapa menit.
+- Belum ada NPC pembimbing berwujud karakter, Supabase, PWA, hotel, kendaraan, Madinah, atau lokasi haji. Lihat `docs/ROADMAP.md`.
+
+## Latihan manasik haji (Mina, Arafah, Muzdalifah, Jamarat)
+
+Mode `haji` (menu utama: "Latihan manasik haji") memakai mesin misi yang sama dengan ziarah Madinah. Empat kawasan dimuat tersendiri dan dihubungkan bus rombongan:
+
+- **Mina**: deret tenda putih dan tenda rombongan (8 Dzulhijjah dan hari Tasyriq).
+- **Arafah**: tenda rombongan untuk wukuf, Masjid Namirah, Jabal Rahmah.
+- **Muzdalifah**: tanah lapang malam hari, kerikil, Masjid Masy'aril Haram.
+- **Jamarat**: tiga tugu (Ula, Wustha, Aqabah) dengan bak lonjong dan latar jembatan.
+
+Langkah misi ada di `src/game/data/haji.ts` (15 langkah, diuji di `haji.test.ts`; uji main: `?autopilot=haji`). Waktu berganti mengikuti kawasan.
+
+Batasan: tata letak ilustratif, bukan denah asli; jarak antarkawasan perkiraan; kartu hanya memuat urutan yang umum diajarkan, tanpa lafaz doa atau dalil, dan **perlu ditinjau pembimbing manasik**; melempar jumrah berupa satu tombol, belum ada animasi lemparan; tawaf ifadhah dan sa'i tidak dimainkan di mode ini; belum ada kerumunan di kawasan haji.
+
+## Sistem pemain (Sprint 1 dari "Advanced Player System")
+
+- **Buat Karakter** (`src/game/ui/CreateCharacter.tsx`, dari menu utama): nama, pria/wanita, warna kulit, tinggi dan bentuk badan, warna rambut, pakaian perjalanan pria, busana dan warna hijab wanita, tas selempang, kartu identitas; pratinjau 3D yang bisa diseret 360° dengan pilihan busana perjalanan atau ihram. Pilihan disimpan di perangkat (`avatar` di store) dan dipakai `playerLook`.
+- Aturan yang tidak bisa diubah pemain: pria berihram tanpa penutup kepala, wanita selalu berhijab, semua tokoh tanpa wajah.
+- **Pengaturan kenyamanan**: kepekaan kamera dan ukuran teks (menu utama dan layar jeda).
+- **Tombol baru**: I = tas dan dompet, J = jadwal (urutan misi dengan tanda selesai, di layar jeda). Kamera orang ketiga/pertama (C), zoom, joystick HP sudah ada sebelumnya.
+- Belum dibuat dari prompt itu: model rambut berbeda (GLB hanya punya satu), koper sebagai pilihan, mode rombongan dan ikut Tour Leader, kursi roda, kontras tinggi, simpan manual, multipemain.
+
+## Misi "Hari Pertama di Madinah", Tour Leader, dan titik informasi Ka'bah
+
+- **Mode `hari1`** (menu utama, paling atas): bangun di kamar → koridor lantai 5 → lift → lobi → bicara dengan Tour Leader → mengikuti rombongan ke halte → bus ke Masjid Quba → penjelasan mutawwif → bus pulang → hotel. Data di `src/game/data/hari1.ts` (9 langkah; uji main `?autopilot=hari1`).
+- **Koridor hotel** (zona `koridor`, `Koridor` di `render/madinah/Sites.tsx`): lift kini berhenti di koridor; pintu kamar 512 menuju kamar. Berlaku untuk semua misi Madinah.
+- **Rombongan** (`render/madinah/TourGroup.tsx`, logika murni di `logic/follow.ts` + uji): Tour Leader berjalan di lintasan langkah misi sambil mengangkat bendera, berhenti menunggu bila pemain tertinggal lebih dari 11 m, empat jamaah berbaris di belakangnya. NPC rombongan tanpa tabrakan dan tidak menghindari rintangan.
+- **Dialog NPC** (`ui/Talk.tsx`, isi di `TALKS`): teks pembuka dan pilihan pertanyaan untuk Tour Leader dan mutawwif.
+- **Titik informasi Ka'bah** (`data/haramInfo.ts` + uji): Hajar Aswad, pintu Ka'bah/Multazam, Rukun Yamani, Hijr Ismail, Maqam Ibrahim, Ka'bah. Tombol "Baca" muncul saat mendekat (tidak selama tawaf dan sa'i). Teks perlu ditinjau pembimbing manasik.
+
+## Interior Masjidil Haram: irisan vertikal dua lantai
+
+- **Lantai atas yang bisa dipijak** (`render/haram/Upper.tsx`): teras di atas serambi Mataf (9,5 m, bentuk C) dengan pelat tabrakan, pagar di seluruh tepi, dan pandangan ke Ka'bah. Atap serambi tidak lagi disembunyikan saat pemain berdiri di atasnya (`playerPos.y`).
+- **Dua eskalator dan satu lift** di sisi barat (`RIDES` zona `makkah` di `config/mall.ts`, titik di `data/interior.ts`); tinggi lantai per zona lewat `floorH`. Lift memakai perpindahan langsung antarlantai.
+- **Misi `interior`** ("Eksplorasi interior Masjidil Haram", 6 langkah; `?autopilot=interior`): Gerbang Umrah → papan petunjuk → eskalator → balkon → turun → Mataf.
+- Eskalator dan lift hanya berfungsi di mode yang memakai pemain Madinah/Makkah bertingkat (`interior`, `makkahFree`, `belanja`); di mode `umrah`, `sai`, dan `free` teras ada tetapi eskalator hanya hiasan.
+- Batasan: letak eskalator dan lift adalah penempatan simulasi, bukan lokasi fasilitas asli; lantai atas ruang shalat di balik fasad belum ada; belum ada peta indoor per lantai, tangga, atau NPC di lantai atas.
+
+## Navigasi Masjidil Haram (prototipe V5)
+
+- **Graf navigasi dua lantai** (`data/haramNav.ts`, 32 simpul): Mataf, lorong Gerbang Umrah dan Gerbang Raja Abdulaziz, eskalator dan lift sisi barat, teras lantai atas, Mas'a (Safa, Marwah), pelataran selatan sampai pintu hotel. Pindah lantai hanya lewat ruas eskalator (searah) atau lift.
+- **A\*** dan petunjuk langkah berikutnya di `logic/navgraph.ts` (murni, teruji): `findPath`, `nearestNode`, `guide`; pilihan `accessible` (tanpa eskalator) dan ruas `closed` untuk pengalihan rute.
+- **Uji geometri** (`haramNav.test.ts`): tiap ruas jalan kaki lantai dasar tidak menabrak tiang, Ka'bah, atau Hijr Ismail; simpul lantai atas berada di teras; semua tujuan terjangkau; rute hotel lewat Gerbang Raja Abdulaziz.
+- **Peta** (`ui/HaramNav.tsx`, tombol peta atau M di zona Makkah): denah per lantai, posisi pemain, pencarian tujuan, jenis rute, "Kembali ke hotel", batal. Petunjuk tampil sebagai tiang cahaya ke simpul berikutnya dan teks di HUD dengan sisa jarak.
+- Hanya berlaku di mode yang memakai zona `makkah` (Jelajah Makkah, setelah misi interior). Belum ada: garis jalur di lantai dunia 3D, pelacakan Tour Leader di Makkah, toilet/wudhu/Zamzam sebagai tujuan, Gerbang Raja Fahd dan gerbang lain, pengalihan rute otomatis saat permainan (hanya tersedia di logika), pemeriksaan lebar jalur.
+
+## Pengendali pemain Makkah disatukan kemampuannya
+
+`render/Player.tsx` (mode umrah, latihan sa'i, jelajah bebas) sekarang punya kemampuan yang sama dengan pengendali zona `makkah`: eskalator (`RIDES`), lift (tombol interaksi di pintu lift, lewat hitungan `tap`), lantai tersimpan (`savedY`), peta Masjidil Haram (tombol peta atau M) dan navigasi graf (`hnav`). Selama tawaf dan sa'i berjalan, eskalator, lift, titik informasi, dan navigasi dinonaktifkan supaya hitungan putaran dan lintasan tidak terganggu. Kedua berkas pengendali masih terpisah; logika bersama ada di `logic/navgraph.ts`, `config/mall.ts`, dan `data/`.
+
+## Navigasi: garis jalur di lantai, gerbang dan fasilitas tambahan
+
+- `render/NavTrail.tsx`: deretan titik hijau di lantai dari pemain ke simpul rute berikutnya di lantai yang sama (berhenti di eskalator atau lift). Tiang cahaya tujuan dibuat ramping selama navigasi peta aktif.
+- Graf (`data/haramNav.ts`) bertambah: Gerbang Raja Fahd, Al-Hudaybiyah, Al-Quds, Al-Fath, Bab Ajyad, Gerbang Ajyad (lorong dari data gerbang; bila ujung lorong masih di bawah serambi, rute menyeberang lewat celah di antara dua tiang serambi, `arcadeGap`), tempat minum Zamzam, dan Maqam Ibrahim. Toilet dan tempat wudhu belum dimasukkan karena belum ada modelnya di permainan.
+
+## Sistem peran (role): Jamaah dan Explorer
+
+- `logic/roles.ts` (+ uji): lima peran (`jamaah`, `explorer`, `tourleader`, `mutawwif`, `manager`); hak akses `canPlay(role, mode)` (tidak ada mode yang dimiliki dua peran); progres per peran `RoleProgress` dengan `mark` dan `summary` (misi selesai untuk Jamaah, tempat dikunjungi untuk Explorer; bukan nilai ibadah).
+- `ui/RoleSelect.tsx`: halaman pemilihan peran dengan pratinjau karakter 360°. Tour Leader, Mutawwif, dan Travel Manager tampil sebagai "tahap berikutnya" dan tidak bisa dipilih.
+- Menu utama mengikuti peran: Jamaah melihat 10 misi (bertanda ✓ bila selesai) dan sertifikat; Explorer melihat 11 tempat yang bisa langsung dituju (Masjidil Haram, Makkah, Madinah, Quba, Qiblatain, Khandaq, Uhud, Mina, Arafah, Muzdalifah, Jamarat).
+- Batasan: peran dan progres disimpan di perangkat (tanpa akun); sesi yang sedang berjalan masih satu slot bersama, tombol "Lanjutkan" hanya muncul bila sesi itu milik peran yang aktif; peran tidak terhubung dengan Kloterin.id.
+
+## Peran Tour Leader
+
+- Peran `tourleader` kini bisa dipilih; misinya mode `tlQuba` ("Memimpin rombongan ke Masjid Quba", 8 langkah di `data/tl.ts`; uji main `?autopilot=tl`): briefing → daftar hadir → jemput jamaah yang tertinggal → pimpin ke halte → boarding → bus ke Quba → pimpin ke halaman → serah ke mutawwif.
+- `render/madinah/LedGroup.tsx`: enam jamaah NPC mengikuti jejak langkah pemain (`pushTrail`, `trailPoint`, `stepToward`, `countNear` di `logic/follow.ts`, teruji) dengan kecepatan jalan biasa, jadi tertinggal bila pemain berlari. HUD menampilkan "Rombongan: X dari Y di dekat Anda".
+- Langkah `kehalte` dan `kumpul` hanya selesai bila pemain sudah di tujuan DAN seluruh rombongan berada dalam 14 m.
+- Pemain pria tampil berseragam travel dengan rompi dan bendera kloterin; pemain wanita memakai busana pilihannya dengan bendera.
+- Batasan: briefing dan daftar hadir berupa panel percakapan (belum ada dasbor rombongan, pembuatan jadwal, penentuan titik kumpul, atau pengumuman bebas); nama anggota adalah nama contoh; NPC tanpa tabrakan; baru satu misi.
+
+## Peran Mutawwif
+
+- Peran `mutawwif` bisa dipilih; sesinya mode `mwHaram` ("Mengenal Ka'bah bersama rombongan", 14 langkah di `data/mw.ts`; uji main `?autopilot=mw`): buka sesi → untuk tiap titik (Hajar Aswad, pintu Ka'bah, Maqam Ibrahim, Hijr Ismail, Ka'bah, Rukun Yamani; urut searah tawaf) pimpin rombongan sampai berkumpul lalu sampaikan penjelasan → tutup sesi.
+- **Tidak ada materi baru**: kartu penjelasan memakai teks `HARAM_SPOTS` apa adanya, dan `mw.test.ts` gagal bila ada kartu yang menyimpang. Materi itu masih perlu ditinjau pembimbing manasik.
+- `LedGroup` kini umum (`names`, `late`, `ctx`); rombongan di Masjidil Haram berbusana ihram/abaya. Jalur antar-titik menyusuri lingkar 25 m dari pusat dan diuji tidak menembus Ka'bah, Hijr Ismail, atau Maqam Ibrahim.
+- Belum ada: menentukan titik edukasi sendiri, membimbing simulasi tawaf/sa'i jamaah, umpan balik per jamaah, ziarah sejarah di Madinah.
+
+## Peran Travel Manager (dasbor, data contoh)
+
+- `ui/Manager.tsx`: dasbor lima tab (Paket, Jamaah, Rooming, Bus & petugas, Jadwal) yang dibuka dari menu utama saat peran Travel Manager aktif. Tidak ada mode 3D untuk peran ini.
+- `logic/manager.ts` (+ uji): `roomingList` (keluarga yang muat mendapat kamar keluarga; selain itu pria dan wanita dipisah; tidak pernah mencampur lawan jenis bukan sekeluarga), `roomingProblems` (pemeriksa), `busManifest` (keluarga tidak dipisah bila muat; kursi kurang dilaporkan di `left`), `MANAGER_TASKS` (lima tugas sebagai progres peran).
+- `data/managerSample.ts`: 36 jamaah contoh bernama fiktif, petugas contoh, jadwal contoh. **Tidak ada koneksi ke Kloterin.id dan tidak ada data sungguhan**; pengaturan tersimpan di perangkat.
+- Belum ada: mengubah daftar jamaah, mengatur jadwal sendiri, beberapa paket, monitoring kegiatan langsung, ekspor, dan integrasi API.
+
+## Variasi rambut pria
+
+`tools/blender/build_minifig.py` kini membuat tiga model rambut di `minifig.glb`: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang, menutup telinga dan tengkuk); botak = tanpa simpul rambut. Pratinjau saja: `blender --background --factory-startup --python build_minifig.py -- <folder> hair`. Di game: `HairStyle`, `HAIR_STYLES`, `hairNodes` di `render/people/look.ts` (teruji; wanita tidak pernah menampilkan rambut), pilihan "Model rambut" di layar Buat Karakter, dan jamaah NPC dekat mendapat model beragam (lansia lebih sering botak). Kerumunan jauh (`Figures.tsx`) masih memakai satu bentuk topi rambut.
+
+## Variasi hijab
+
+`minifig.glb` kini punya tiga model hijab dengan tudung yang sama dan panjang kain berbeda: `hijab_short` (instan pendek, sebatas bahu), `hijab` (sedang, menutup dada), `hijab_long` (khimar panjang sampai pinggul, menyelubungi lengan). Di game: `HijabStyle`, `HIJAB_STYLES`, `hijabNodes` di `render/people/look.ts` (teruji: wanita selalu memakai tepat satu model, pria tidak pernah), pilihan "Model hijab" di layar Buat Karakter, dan jamaah wanita NPC dekat beragam modelnya. Berkas GLB menjadi ±1,06 MB (±24,8 ribu segitiga) karena tudung digandakan untuk tiap model; simpul yang disembunyikan tidak digambar.
+
+## Kepala bulat
+
+Seluruh karakter kini berkepala bulat (bola polos, jari-jari 0,186 m) alih-alih silinder. Di `tools/blender/build_minifig.py` wajah tercetak dan simpul `brows`, `lashes`, `beard`, `moustache`, `glasses` dihapus dari model; rambut dibuat ulang sebagai tudung bola sepusat kepala (`cap`, `on_head`), dan tudung hijab disesuaikan. Kerumunan jauh (`Figures.tsx`) memakai kepala bola dan rambut setengah bola. Pratinjau: `blender ... -- <folder> head`.
+
+## Ihram pria V3 (mesh kain tersendiri)
+
+Di `tools/blender/build_minifig.py`: alat bantu `ring`, `loft`, `fold`; **izar** berupa tabung kain berlipat (lipatan dalam di keliman, menipis ke pinggang) dengan ketebalan kain, pita keliman, tepi lilitan menyerong berlipat diagonal, lipatan tegak, gulungan kain di pinggang dan selipan; **rida'** dan **rida' idtiba'** punya tudung bahu yang ikut tulang lengan, lipatan diagonal di dada dan punggung, ujung kain menjuntai, dan tepi bawah bergelombang; simpul baru **`sandal`** (sol, tali melintang, tali jepit). Pratinjau: `blender ... -- <folder> ihram` (diam, jalan, duduk, rukuk, sujud). Di game `partsFor` menampilkan `sandal` untuk pria berihram dan bergamis. Belum ada: tekstur tenun, gerak kain sekunder, dan LOD terpisah.
+
+## Tawaf dan sa'i: kaki melangkah, jalan otomatis, lari kecil otomatis, tombol istilam dan doa
+
+- **Kaki melangkah di balik kain**: klip `WalkR`, `JogR`, `CarryBagR` (karakter berkain panjang) kini mengayunkan kaki sungguhan (0,32 dan 0,46 rad; sebelumnya 0,13 dan 0,2 sehingga kaki tampak diam). Keliman izar dan gamis pria dilebarkan supaya kaki tidak terlalu menembus kain.
+- **Jalan otomatis** (`store.autoWalk`, tombol di kartu tawaf dan sa'i): tawaf menyusuri lingkaran berlawanan arah jarum jam pada jari-jari pemain (paling dekat 19,5 m dari pusat, di luar Hijr Ismail dan Maqam Ibrahim); sa'i menuju ujung lintasan berikutnya. Menggerakkan joystick atau tombol arah mengambil alih sementara.
+- **Lari kecil otomatis** (`store.autoJog`, tersimpan; hanya laki-laki): tiga putaran pertama tawaf (ramal) dan di antara dua lampu hijau saat sa'i, dengan kecepatan 4,6 m/detik. Perempuan selalu berjalan. Aturan ini mengikuti yang umum diajarkan dan perlu ditinjau pembimbing manasik.
+- **Tombol Istilam** (tawaf): karakter mengangkat tangan kanan (klip `Wave`, lewat prop `gesture`) dan doa istilam ditampilkan. **Tombol Baca doa**: menampilkan doa sesuai posisi. Bila suara pembimbing menyala, judul dan arti doa dibacakan; teks Arab tidak dibacakan mesin.
+- Logika murni di `logic/auto.ts` (teruji: tujuh putaran selesai dengan jalan otomatis). Uji main: `?autopilot=auto`.
+
+## Lemari pakaian di kamar hotel (busana terpisah dari status ihram)
+
+- Titik interaksi "Buka lemari pakaian" di kamar hotel Madinah (`kamar`) dan kamar Tower Zamzam (`zroom`); layar `ui/Wardrobe.tsx` dengan pratinjau 360° dan kategori busana, hijab/rambut, tas & aksesori, serta set tersimpan (maks. 3, `store.presets`).
+- `logic/outfit.ts` (teruji): `ritualOf` = status ihram dari tahap manasik; `visualState` = busana yang tampil; `outfitRule`; `savePreset`; `presetToApply`.
+- Aturan: berganti busana tidak pernah mengubah status ihram. Pria yang sedang berihram tetap memakai dua lembar kain sampai tahallul (pilihan terkunci). Pria yang belum berihram boleh mengenakan kain ihram sebagai persiapan (`store.prepIhram`, dilepas otomatis saat tahallul); itu bukan niat ihram. Perempuan memakai busana longgar dan hijab pilihannya, tidak harus putih.
+- Keterangan fikih di layar lemari perlu ditinjau pembimbing manasik. Uji tampilan: `?open=lemari`, `?prep=1`.
+
+## Hotel Tower Zamzam: check-in, lift, koridor, kamar (Architecture V3, irisan pertama)
+
+- **Sistem hotel umum** (`logic/hotel.ts`, `data/hotels.ts`, uji `logic/hotel.test.ts`): satu logika rooming list, check-in, kartu kamar dan lantai lift untuk hotel Makkah (`zamzam`) dan Madinah (`madinah`). Semua nama tamu, nomor kamar dan lantai adalah data contoh fiktif; tidak ada data jamaah sungguhan.
+- **Misi** `zamzam` "Check-in, istirahat dan belanja di Tower Zamzam" (`data/zamzam.ts`, 15 langkah): depan hotel → lobi → check-in → lift → koridor lantai 12 → kamar 1207 → letakkan koper → istirahat → lobi → mal → toko kurma → beli → kembali → simpan di koper. Uji main: `?autopilot=zamzam` (berakhir `step=15`).
+- **Zona baru** `zkor` (koridor lantai kamar Tower Zamzam). Rute hotel Makkah sekarang lobi ⇄ lift ⇄ koridor ⇄ pintu kamar ⇄ kamar, sama seperti hotel Madinah.
+- **Layar** (`ui/HotelUi.tsx`): hasil check-in (kartu kamar, teman sekamar contoh, rooming list) dan panel lift (pilih lantai; lantai kamar hanya terbuka dengan kartu kamar hotel itu). Penunjuk lantai dan bunyi tiba ada di layar perpindahan lift. Lift masih berupa panel dan perpindahan layar, bukan kabin 3D yang bergerak.
+- **Interior** (`render/makkah/ZamzamHotel.tsx`, perabot di `render/hotel/Furniture.tsx`): lobi dengan resepsionis, penitipan koper, titik kumpul rombongan, restoran dengan meja makan, pintu kaca otomatis, jam dinding; kamar dengan tempat tidur sesuai tipe kamar, lemari, meja, televisi, AC, cermin, rak koper, kamar mandi, saklar lampu. Semua rancangan interpretatif, bukan denah hotel sebenarnya. Perabot dirakit dari bentuk dasar di kode, belum aset GLB dari Blender.
+- Titik interaksi sekarang memilih yang terdekat dalam jangkauan. Alat uji: `?open=checkin`, `?open=lift&stay=1`.
+- Nama merek hotel di teks permainan diganti menjadi "Tower Zamzam".
+
+## Miqat Bir Ali dan status ritual ihram (Architecture V4, irisan pertama)
+
+- **Mesin status ihram** (`logic/ihram.ts`, uji `logic/ihram.test.ts`): `NOT_PREPARED → PREPARING → READY_FOR_IHRAM → IN_IHRAM → UMRAH_IN_PROGRESS → TAHALLUL_COMPLETE`. Terpisah dari busana (`prepIhram`, lemari) dan dari langkah misi. Peristiwa di luar urutan diabaikan. Tersimpan di `store.ihram`.
+- `ritualOf(mode, phase, ihram)`: di mode `miqat` dan `zamzam` status ihram mengikuti mesin ini; mode lain tetap mengikuti tahap manasiknya. Umrah dan latihan sa'i mulai `UMRAH_IN_PROGRESS`; tahallul mengubahnya ke `TAHALLUL_COMPLETE`.
+- **Misi** `miqat` "Persiapan miqat di Bir Ali" (`data/miqat.ts`, 9 langkah): Tour Leader di lobi Madinah → halte → bus → parkir Bir Ali → papan miqat → area persiapan → briefing mutawwif → langkah niat → kembali ke bus → lanjut. Layar akhir bisa lanjut ke check-in hotel Makkah dengan status ihram tetap (`continueToMakkah`). Uji main: `?autopilot=miqat` (berakhir `step=9 ihram=IN_IHRAM`).
+- **Layar panduan miqat** (`ui/Miqat.tsx`): persiapan (kain ihram boleh sejak hotel atau di Bir Ali) dan langkah niat dipisah. Teks niat dan talbiyah diambil dari buku doa (`DUAS.niat`, `DUAS.talbiyah`), tidak ditulis ulang. Audio talbiyah belum ada: menunggu rekaman yang sah dan sudah ditinjau.
+- Di misi terpandu, halte Bir Ali tidak membuka menu bus sebelum berihram (kartu pengingat belajar, bukan fatwa).
+- **Zona** `birali` (`render/madinah/BirAli.tsx`): rancangan interpretatif, bukan denah masjid sebenarnya. Ruang shalat belum bisa dimasuki. Juga jadi tujuan bus ziarah dan tempat Explorer.
+- Penjelasan miqat (kartu dan dialog) ringkas dan BELUM ditinjau pembimbing manasik. Alat uji: `?open=miqat`, `?ihram=<status>`, `?mstep=<n>`.
+- Belum ada: perjalanan darat Bir Ali → Makkah, kendaraan 3D yang bisa dinaiki, jalan raya, rest area, misi keberangkatan dari kamar (check-out), audio.
+
+## Kerumunan memakai model karakter utama; atap kubah dan payung Masjid Nabawi (Architecture V6, irisan pertama)
+
+- **Kerumunan** (`render/people/Figures.tsx`): semua jamaah NPC di kerumunan sekarang digambar dari `minifig.glb` yang sama dengan pemain (pose diam, instancing per bagian dan bahan): rambut ikal/pendek/sedang, tiga model hijab, izar dan rida, gamis, badan dan tangan yang sama. Langkah digambarkan dengan goyangan badan. Bentuk balok lama (`SimpleFigures`) hanya dipakai bila model gagal dimuat. `tintFor`/`partsFor` pindah ke `render/people/parts.ts`.
+- NPC tidak lagi berambut terang berbentuk tudung (terbaca seperti peci): uban dibuat abu-abu tua, lansia berambut ikal atau sedang, botak jarang (`people/look.ts`).
+- Biaya: tiap orang sekitar 9–10 ribu segitiga (sebelumnya beberapa ratus). Kinerja di HP belum diukur.
+- **Masjid Nabawi** (`render/madinah/Nabawi.tsx`): deretan kubah kecil keperakan di atap bagian lama, kubah besar keperakan di samping Kubah Hijau, menara tenggara berpuncak hijau (mengikuti foto udara rujukan; jumlah dan letak kubah pendekatan). Payung halaman membuka dan menutup dengan animasi sekitar 7 detik saat waktu berganti; ini skenario simulasi, bukan jadwal payung sebenarnya.
+
+## Masjidil Haram mengikuti rujukan visual model 3D (warna dan ciri bangunan)
+
+Rujukan: gambar render di halaman showcase "Masjid Al-Haram Makkah 3d Model" (CGconnect). Hanya gambarnya yang dilihat sebagai rujukan bentuk dan warna; model 3D-nya tidak diunduh atau dipakai.
+- Dinding luar bangunan utama dan perluasan utara: marmer abu-abu kebiruan berurat, lis krem, pita hias, jendela lengkung berkisi (`haramFacadeTexture` di `render/textures.ts`). Fasad yang menghadap Mataf tetap krem-emas.
+- Menara: alas marmer abu-abu, batang krem, balkon beratap hijau tembaga.
+- Atap: tiga kubah merah bata di sisi barat dan satu di ujung Safa (letak pendekatan; ikut tersembunyi saat pemain di bawah atap).
+- Gerbang: pilar marmer abu-abu, ambang krem, pinggiran atas bergerigi, pita lengkung bergaris gelap-terang.
+- Belum: serambi lama berkubah kecil di tepi Mataf, lengkung besar bertingkat di belakangnya, bangunan sayap perluasan utara dengan atap kaca biru, tiga lengkung terpisah di tiap gerbang.
+
+## Jalan dengan kaki untuk semua karakter
+
+- Kerumunan (`render/people/Figures.tsx`): kaki dan lengan tiap orang diayun di shader memakai bobot tulang model (`swingMaterial`, atribut per orang `aSwing`, ayunan `STRIDE` 0,42 rad). Goyangan badan ke kiri-kanan dihapus.
+- Karakter utama dan NPC ber-rig (`tools/blender/build_minifig.py`): klip `WalkR`/`CarryBagR` ayunan kaki 0,42 (dulu 0,32), `JogR` 0,6; goyangan pinggul ke samping dinolkan di semua klip jalan dan lari. Pada ayunan ini kaki sedikit keluar dari kain izar dan gamis saat melangkah.
+
+## Masjid Nabawi lebih detail (Architecture V7, irisan pertama)
+
+Semua di `render/madinah/NabawiParts.tsx`, dirakit di kode (belum aset GLB dari Blender):
+- **Kubah Hijau** (`GreenDome`): geometri putar khusus dengan 16 rusuk, tambur berjendela, pita emas, alas bergerigi dengan menara sudut, mustaka dan bulan sabit.
+- **Menara** (`NabawiMinaret`): satu pembangkit berparameter dengan dua ragam (`lama` berpuncak kerucut, `perluasan` tiga balkon dan mahkota bulat), pita batu gelap, balkon berpagar.
+- **Payung** (`Umbrellas`): kanopi corong berangka emas, alas dan kepala tiang, lampu tiang yang menyala malam hari; buka-tutup beranimasi untuk semua payung dalam satu perhitungan.
+- **Atap** (`NabawiRoof`): atap datar dengan 27 kubah beralas persegi (`render/madinah/domes.ts`); tersembunyi saat pemain di dalam masjid.
+- **Gerbang** (`GateDoors`): daun pintu kayu berhias emas yang terbuka ke dalam, bingkai emas.
+- **Lantai halaman**: `courtyardTexture` (ubin dua rona, bingkai, motif bintang segi delapan).
+- **Tingkat keyakinan rujukan**: `data/nabawiRef.ts` (VERIFIED / APPROXIMATED / INTERPRETATIVE) dengan uji `data/nabawiRef.test.ts`.
+- Belum: pustaka balok modular dan Geometry Nodes di Blender, LOD, interior (lengkung antar-tiang, lampu gantung, plafon), modul edukasi Raudhah dan Nusuk, audio per zona, mode inspeksi arsitektur, simpul navigasi Nabawi, pengukuran kinerja.
+- **Interior Nabawi** (`NabawiInterior`): lengkung bergaris gelap-terang antar-tiang ke dua arah, lampu gantung di puncak lengkung, alas tiang dengan kisi kuningan. Tanpa plafon (langit terlihat dari dalam). Papan `info-raudhah` memakai teks kartu misi yang sudah ada dan menegaskan kunjungan di permainan bukan izin sungguhan.
+- **Prototipe gerbang dari balok sungguhan** (`tools/blender/build_nabawi_gate.py` → `public/assets/buildings/nabawi_gate.glb`, 852 balok, 276 stud, sekitar 48 ribu segitiga, 2,7 MB): tiap balok geometri sendiri dengan sudut berpinggul, disusun berselang seperti pasangan bata; stud hanya di sisi atas yang terbuka. Dipasang di gerbang 38 (Bilal) lewat `BrickGate` + `BrickGateColliders`. Gerbang lain masih dinding berpola balok dari shader. Bentuknya rancangan bergaya balok, bukan salinan gerbang asli. Belum ada LOD dan kompresi untuk berkas ini.
+
+## Pustaka balok dan alat ukur beban gambar (Architecture V8, irisan pertama)
+
+- **Pustaka komponen balok** (`tools/blender/build_brick_library.py`): pembangkit tiang (`column`: umpak, lapis kisi, batang dari balok melengkung berselang, pita hias, kepala tiang; parameter tinggi, jari-jari, lebar umpak, jumlah balok per lapis, jarak pita) dan pembangkit lengkung (`arch`: batu baji berselang gelap-terang di busur elips; parameter bentang, tinggi, tebal, kedalaman, jumlah batu). Hasil: `public/assets/buildings/brick_column.glb` (117 balok, 7.740 segitiga), `brick_arch.glb` (15 batu, 660 segitiga), dan metadata bergaya BIM `src/game/data/bricklib.json` (id, kategori, dimensi, bahan, jumlah balok dan segitiga, LOD, tabrakan, interaksi, tingkat keyakinan). Belum memakai Geometry Nodes; pembangkitnya fungsi Python berparameter.
+- **Di permainan**: `InstancedGlb` (satu draw call per bahan) memasang dua belas tiang balok dan lengkung balok di segmen koridor di belakang gerbang 38 (`isProtoColumn`). Di luar segmen itu tiang dan lengkung tetap versi sederhana.
+- **Alat ukur** `?stats=1`: draw call dan segitiga per frame di sudut kiri bawah (juga di atribut `<html data-calls data-tris>`).
+- **Hasil ukur (2026-11-15, peramban tanpa layar, termasuk lintasan bayangan)**: koridor Nabawi kualitas sedang 247 draw call, 1,91 juta segitiga (2,16 juta saat semua lengkung memakai versi balok); Mataf kualitas sedang 250 draw call, 1,98 juta segitiga; Mataf pada lebar layar HP (kualitas rendah) 248 draw call, 0,90 juta segitiga. Penyumbang terbesar adalah kerumunan yang memakai model karakter utama (sekitar 9 ribu segitiga per orang). FPS di perangkat nyata belum diukur.
+- Belum dari V8: dinding, lantai, plafon dan kubah interior dari balok; pintu yang bisa dibuka-tutup; jendela; area wudhu; tangga dan ramp; peningkatan lift dan eskalator; audio per zona; pemuatan interior bertahap; LOD.
+
+## Perjalanan umrah berbab (Architecture V10, irisan pertama)
+
+- **Bab** (`logic/journey.ts`, uji `logic/journey.test.ts`): delapan bab menyambung misi yang ada: `tibaMed` → `hari1` → `madinah` → `miqat` → `keMakkah` → `zamzam` → `interior` → `umrah`. Status bab `LOCKED/AVAILABLE/ACTIVE/COMPLETED`; bab berikutnya terbuka setelah bab sebelumnya selesai. Tersimpan di `store.journey`.
+- **Yang terbawa antarbab**: dompet, tas dan koper (`carriesWallet`), serta status ihram (`ihramForChapter`: belum berihram sampai bab miqat, berihram di bus, hotel dan pengenalan Masjidil Haram, lalu umrah berlangsung). Misi yang dimulai dari daftar misi biasa berada di luar perjalanan dan tidak mengubah progres bab.
+- **Bab baru** `keMakkah` (`data/keMakkah.ts`): perjalanan bus Bir Ali → Makkah di dalam bus (dipersingkat), menggantikan lompatan langsung. Jalan raya belum berupa dunia yang bisa dijelajahi.
+- **Layar** (`ui/Journey.tsx`): daftar bab dari menu utama, dan layar selesai bab dengan tombol ke bab berikutnya.
+- **Simpanan berversi**: `SAVE_VERSION` dan `migrateSave` (field baru diisi nilai aman, progres lama tidak dihapus).
+- **Uji ujung ke ujung**: `?autopilot=journey` menjalankan kedelapan bab berturut-turut (berakhir `bab=8 laps=7 trips=7 ihram=TAHALLUL_COMPLETE`; butuh `--virtual-time-budget` sekitar 6.000.000). Alat uji `?perjalanan=<n>`.
+- Belum dari V10: pengelola wilayah dan pemuatan bertahap, koordinat geografis per wilayah, perencana rute global, kendaraan dan NPC yang tersimpan, jam dunia dan jadwal, audio, registri aset, layar muat kontekstual, simpanan awan. Belum dari V9: seluruh pembangkit kota.
+- Fasad bertingkat yang menghadap Mataf (`haramInnerTexture`): lengkung runcing besar berongga gelap dengan pagar, deret jendela kecil, medali hijau; satu bentang 9 m. Mengikuti gambar pratinjau publik model rujukan; model berbayar itu sendiri tidak diunduh atau disalin.
+
+## Lantai 2 bangunan utama Masjidil Haram
+
+- `render/haram/Floor2.tsx` (`HaramFloor2`): pelat lantai yang bisa dipijak di seluruh bangunan utama di luar cincin teras (tabrakan trimesh, 9,5 m), deret lengkung sungguhan di sepanjang `RING_OUTER` (bentang 9 m) yang menggantikan fasad bergambar, tiang kisi 18 m, karpet hijau, pagar balkon di tiga ruas sisi timur, dan dinding penutup ke arah Mas'a.
+- Masuk dari teras lewat lengkung: tepi teras yang berimpit dengan deret lengkung tidak lagi berpagar (`render/haram/Upper.tsx`). Teras dicapai dengan eskalator atau lift yang sudah ada.
+- `config/haram.ts`: `inMainHall`, `ringRuns`, `ringPiers`, `floor2Columns`, `F2_BAY`; uji `config/haramFloor2.test.ts`.
+- `HideWhenInside` punya `insideUpper`: atap dan kubahnya disembunyikan selama pemain berada di ruang lantai 2. Tanpa plafon. Bukaan gerbang diberi tabrakan di ketinggian lantai 2.
+- Rancangan permainan (interpretatif): tata ruang, kisi tiang dan warna karpet bukan denah lantai atas yang sebenarnya. Belum ada: simpul navigasi peta untuk lantai 2, lengkung antar-tiang, lantai 3 dan atap yang bisa dipijak, akses tangga dari gerbang.

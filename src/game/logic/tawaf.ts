@@ -1,0 +1,93 @@
+// Logika tawaf murni (tanpa rendering) supaya bisa diuji terpisah.
+// Putaran dihitung dari sudut bersih berlawanan arah jarum jam mengelilingi Ka'bah,
+// dengan empat checkpoint berurutan per putaran.
+
+export const TOTAL_LAPS = 7
+export const CHECKPOINTS = 4
+const TWO_PI = Math.PI * 2
+const QUARTER = Math.PI / 2
+/** lompatan sudut lebih besar dari ini per langkah dianggap teleport dan tidak dihitung */
+const MAX_STEP = 0.6
+
+export interface TawafState {
+  /** sudut terakhir relatif garis Hajar Aswad; null = belum ada sampel */
+  lastAngle: number | null
+  /** sudut bersih putaran berjalan (radian). Bisa negatif jika mundur melewati garis awal. */
+  lapAngle: number
+  /** checkpoint yang sudah dilalui di putaran berjalan (0..4) */
+  checkpoint: number
+  laps: number
+  /** detik berturut-turut bergerak searah jarum jam */
+  wrongWay: number
+  done: boolean
+}
+
+export type TawafEvent = 'lap' | 'checkpoint' | 'done' | 'outside' | null
+
+export interface TawafConfig {
+  /** sudut matematis garis awal (arah Hajar Aswad dari pusat) */
+  startAngle: number
+  inner: number
+  outer: number
+}
+
+export const newTawaf = (): TawafState => ({ lastAngle: null, lapAngle: 0, checkpoint: 0, laps: 0, wrongWay: 0, done: false })
+
+export function normAngle(a: number): number {
+  while (a > Math.PI) a -= TWO_PI
+  while (a <= -Math.PI) a += TWO_PI
+  return a
+}
+
+/** sudut posisi (x,z) relatif garis awal, positif = berlawanan arah jarum jam dilihat dari atas */
+export function relAngle(x: number, z: number, startAngle: number): number {
+  return normAngle(Math.atan2(-z, x) - startAngle)
+}
+
+/** kemajuan total 0..1 */
+export function tawafProgress(s: TawafState): number {
+  if (s.done) return 1
+  return Math.min(1, (s.laps + Math.max(0, Math.min(s.lapAngle, TWO_PI)) / TWO_PI) / TOTAL_LAPS)
+}
+
+/**
+ * Majukan state tawaf dengan posisi pemain saat ini.
+ * Mengembalikan state baru dan kejadian (jika ada). Tidak mengubah state lama.
+ */
+export function stepTawaf(prev: TawafState, x: number, z: number, dt: number, cfg: TawafConfig): { state: TawafState; event: TawafEvent } {
+  if (prev.done) return { state: prev, event: null }
+  const r = Math.hypot(x, z)
+  if (r > cfg.outer || r < cfg.inner * 0.5) {
+    // di luar pelataran tawaf: hitungan dijeda, kemajuan tidak hilang
+    return { state: prev.lastAngle === null ? prev : { ...prev, lastAngle: null }, event: 'outside' }
+  }
+  const a = relAngle(x, z, cfg.startAngle)
+  if (prev.lastAngle === null) return { state: { ...prev, lastAngle: a }, event: null }
+  const d = normAngle(a - prev.lastAngle)
+  if (Math.abs(d) > MAX_STEP) return { state: { ...prev, lastAngle: a }, event: null }
+
+  const s: TawafState = { ...prev, lastAngle: a }
+  // utang mundur dibatasi satu putaran; batas ini tidak bisa dipakai untuk mencuri kemajuan
+  s.lapAngle = Math.max(-TWO_PI, s.lapAngle + d)
+  if (d < -1e-5) s.wrongWay += dt
+  else if (d > 1e-5) s.wrongWay = Math.max(0, s.wrongWay - dt * 2)
+
+  let event: TawafEvent = null
+  // checkpoint harus dilalui satu per satu, berurutan
+  if (s.checkpoint < CHECKPOINTS - 1 && s.lapAngle >= (s.checkpoint + 1) * QUARTER) {
+    s.checkpoint += 1
+    event = 'checkpoint'
+  }
+  if (s.lapAngle >= TWO_PI && s.checkpoint >= CHECKPOINTS - 1) {
+    s.laps += 1
+    s.lapAngle -= TWO_PI
+    s.checkpoint = 0
+    s.wrongWay = 0
+    event = 'lap'
+    if (s.laps >= TOTAL_LAPS) {
+      s.done = true
+      event = 'done'
+    }
+  }
+  return { state: s, event }
+}

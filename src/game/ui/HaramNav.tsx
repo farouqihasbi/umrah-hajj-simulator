@@ -1,0 +1,87 @@
+'use client'
+import { useMemo, useState } from 'react'
+import { MAIN_OUTER, MATAF_POLY, RING_ROOF, type Pt } from '../config/haram'
+import { ABRAJ, KAABA, MASAA, kaabaToWorld } from '../config/world'
+import { FLOOR_NAME, HARAM_NAV, HOTEL_NODE, NAV_PLACES } from '../data/haramNav'
+import { guide } from '../logic/navgraph'
+import { useGame } from '../state/store'
+
+// denah: x timur ke kanan, z selatan ke bawah
+const VB = { x0: -260, z0: -310, w: 420, h: 640 }
+const pts = (p: Pt[]) => p.map(([x, z]) => `${x},${z}`).join(' ')
+const byId = new Map(HARAM_NAV.nodes.map((n) => [n.id, n]))
+const KAABA_PTS = pts([[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => kaabaToWorld((a * KAABA.sizeX) / 2, (b * KAABA.sizeZ) / 2)))
+
+/** peta dan pemilih tujuan Masjidil Haram: pilih lantai, cari tempat, mulai navigasi, atau kembali ke hotel */
+export function HaramNavScreen() {
+  const set = useGame((s) => s.set)
+  const mm = useGame((s) => s.mm), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
+  const hnav = useGame((s) => s.hnav), access = useGame((s) => s.navAccess)
+  const [floor, setFloor] = useState(floorNow)
+  const [q, setQ] = useState('')
+  const list = NAV_PLACES.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()) || p.cat.toLowerCase().includes(q.trim().toLowerCase()))
+  const route = useMemo(() => {
+    if (!hnav) return null
+    const r = guide(HARAM_NAV, mm[0], mm[1], floorNow, hnav.to, { accessible: access })
+    return r && !r.arrived ? r.guidance : null
+  }, [hnav, access, mm, floorNow])
+  const go = (to: string) => {
+    const r = guide(HARAM_NAV, mm[0], mm[1], floorNow, to, { accessible: access })
+    if (!r) set({ navOpen: false, hnav: null, card: { title: 'Tidak ada rute', body: 'Belum ada jalur yang bisa dilalui ke tujuan itu dari posisi Anda dengan pengaturan rute sekarang.' } })
+    else set({ navOpen: false, hnav: r.arrived ? null : { to }, card: r.arrived ? { title: 'Anda sudah di tujuan', body: NAV_PLACES.find((p) => p.id === to)?.name ?? '' } : null })
+  }
+  const seg = (ids: string[]) => ids.map((id) => byId.get(id)!).filter((n) => n.floor === floor)
+  return (
+    <div className="overlay book-overlay">
+      <div className="panel map-panel">
+        <div className="book-head">
+          <h2>Peta Masjidil Haram</h2>
+          <button className="btn primary" onClick={() => set({ navOpen: false })}>Tutup</button>
+        </div>
+        <div className="map-grid nav-grid">
+          <svg className="map-svg" viewBox={`${VB.x0} ${VB.z0} ${VB.w} ${VB.h}`} role="img" aria-label={`Denah ${FLOOR_NAME[floor]} Masjidil Haram dengan posisi pemain dan tujuan`}>
+            <rect x={VB.x0} y={VB.z0} width={VB.w} height={VB.h} fill="#eef2f0" />
+            <rect x={ABRAJ.x0} y={ABRAJ.z0} width={ABRAJ.x1 - ABRAJ.x0} height={VB.z0 + VB.h - ABRAJ.z0} fill="#cfd8d4" />
+            <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} fill={floor === 0 ? '#e0efea' : '#e6e9e7'} stroke="#9fb3ac" />
+            <polygon points={pts(MAIN_OUTER)} fill={floor === 0 ? '#fafcfb' : '#e6e9e7'} stroke="#7f968e" strokeWidth={1.5} />
+            {floor === 1 && <polygon points={pts(RING_ROOF)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}
+            <polygon points={pts(MATAF_POLY)} fill={floor === 0 ? '#ffffff' : '#dfe6e3'} stroke="#D4A646" strokeWidth={1.5} />
+            <polygon points={KAABA_PTS} fill="#14231f" />
+            {HARAM_NAV.edges.filter((e) => e.kind === 'walk').map((e) => { const a = byId.get(e.a)!, b = byId.get(e.b)!; return a.floor === floor ? <line key={`${e.a}-${e.b}`} x1={a.pos[0]} y1={a.pos[1]} x2={b.pos[0]} y2={b.pos[1]} stroke="#b9c7c1" strokeWidth={1.6} strokeDasharray="4 4" /> : null })}
+            {route && seg(route.path).length > 0 && <polyline points={pts([...(floorNow === floor ? [[mm[0], mm[1]] as Pt] : []), ...seg(route.path).map((n) => n.pos)])} fill="none" stroke="#0E4F45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />}
+            {NAV_PLACES.map((p) => { const n = byId.get(p.id)!; return n.floor === floor ? <circle key={p.id} cx={n.pos[0]} cy={n.pos[1]} r={hnav?.to === p.id ? 9 : 6} fill={hnav?.to === p.id ? '#D4A646' : '#0E4F45'} stroke="#fff" strokeWidth={2}><title>{p.name}</title></circle> : null })}
+            {floorNow === floor && <g transform={`translate(${mm[0]} ${mm[1]})`}><circle r={9} fill="#e02b20" stroke="#fff" strokeWidth={3} /><title>Posisi Anda</title></g>}
+          </svg>
+          <div className="map-side">
+            <div className="quality">
+              <span className="label">Lantai · Anda di {FLOOR_NAME[floorNow].toLowerCase()}</span>
+              <div className="seg">{FLOOR_NAME.map((f, i) => <button key={f} className={floor === i ? 'on' : ''} aria-pressed={floor === i} onClick={() => setFloor(i)}>{f}</button>)}</div>
+            </div>
+            <button className="btn primary" onClick={() => go(HOTEL_NODE)}>Kembali ke hotel</button>
+            {hnav && <button className="btn" onClick={() => set({ hnav: null })}>Batalkan navigasi{route ? ` (sisa ±${Math.round(route.remaining)} m)` : ''}</button>}
+            <label className="cert-name">
+              <span className="label">Cari tujuan</span>
+              <input type="search" value={q} placeholder="mis. Safa, gerbang, lift" onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <div className="quality">
+              <span className="label">Jenis rute</span>
+              <div className="seg">
+                <button className={!access ? 'on' : ''} aria-pressed={!access} onClick={() => set({ navAccess: false })}>Biasa</button>
+                <button className={access ? 'on' : ''} aria-pressed={access} onClick={() => set({ navAccess: true })}>Tanpa eskalator (lift)</button>
+              </div>
+            </div>
+            <ul className="nav-list">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <button className="btn" onClick={() => go(p.id)}>{p.name}<small>{p.cat} · {FLOOR_NAME[byId.get(p.id)!.floor]}{p.note ? ` · ${p.note}` : ''}</small></button>
+                </li>
+              ))}
+              {!list.length && <li className="note">Tidak ada tempat yang cocok dengan pencarian.</li>}
+            </ul>
+            <p className="note">Denah dan letak fasilitas mengikuti model permainan, bukan denah resmi. Titik merah: posisi Anda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

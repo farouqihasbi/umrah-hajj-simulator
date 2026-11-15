@@ -1,0 +1,164 @@
+'use client'
+import { Wardrobe } from './ui/Wardrobe'
+import { useEffect, useState } from 'react'
+import { bindKeyboard, camRig } from './input/input'
+import { CreateCharacter } from './ui/CreateCharacter'
+import { TalkPanel } from './ui/Talk'
+import { RoleSelect } from './ui/RoleSelect'
+import { ManagerScreen } from './ui/Manager'
+import { HaramNavScreen } from './ui/HaramNav'
+import { GameCanvas } from './render/GameCanvas'
+import { AUTOPILOT } from './render/Player'
+import { isMadinah, useGame, type Mode, type TimeOfDay } from './state/store'
+import type { ZoneId } from './data/madinahMission'
+import { BusMenu, InfoScreen, IntercityScreen, MadinahHud, MapScreen, TravelOverlay } from './ui/MadinahUi'
+import { BagScreen, ShopScreen, SuitcaseScreen } from './ui/ShopUi'
+import { CheckInScreen, LiftPanel } from './ui/HotelUi'
+import { MiqatScreen } from './ui/Miqat'
+import { JourneyScreen } from './ui/Journey'
+import { nextChapter } from './logic/journey'
+import { BaggageScreen } from './ui/ArrivalUi'
+import { isTransit } from './data/madinahMission'
+import { Controls } from './ui/Controls'
+import { Hud } from './ui/Hud'
+import { CertificateScreen } from './ui/Certificate'
+import { CompleteScreen, DuaBook, MainMenu, PauseMenu, TahallulScreen, TawafDoneScreen } from './ui/Menus'
+
+export default function Game() {
+  const screen = useGame((s) => s.screen)
+  const bookOpen = useGame((s) => s.bookOpen)
+  const certOpen = useGame((s) => s.certOpen)
+  const laps = useGame((s) => s.tawaf.laps)
+  const trips = useGame((s) => s.sai.trips)
+  const phase = useGame((s) => s.phase)
+  const mode = useGame((s) => s.mode)
+  const busMenu = useGame((s) => s.busMenu)
+  const travel = useGame((s) => s.travel)
+  const mStep = useGame((s) => s.mission.index)
+  const zone = useGame((s) => s.zone)
+  const pos = useGame((s) => s.mm)
+  const savedY = useGame((s) => s.savedY)
+  const saldo = useGame((s) => s.wallet.balance)
+  const mapOpen = useGame((s) => s.mapOpen)
+  const infoId = useGame((s) => s.infoId)
+  const shopOpen = useGame((s) => s.shopOpen)
+  const suitOpen = useGame((s) => s.suitOpen)
+  const wardOpen = useGame((s) => s.wardOpen)
+  const bagOpen = useGame((s) => s.bagOpen)
+  const claimOpen = useGame((s) => s.claimOpen)
+  const luggage = useGame((s) => s.luggage)
+  const checkOpen = useGame((s) => s.checkOpen), liftOpen = useGame((s) => s.liftOpen), stayRoom = useGame((s) => s.stay?.room ?? '-'), miqatOpen = useGame((s) => s.miqatOpen), ihram = useGame((s) => s.ihram), journeyOpen = useGame((s) => s.journeyOpen), bab = useGame((s) => s.journey.done.length)
+  // tunggu state tersimpan dimuat dari localStorage sebelum menggambar
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    setReady(true)
+    const st = useGame.getState()
+    // selalu buka di menu; sesi sebelumnya dilanjutkan lewat tombol "Lanjutkan"
+    st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false })
+    const auto = new URLSearchParams(window.location.search).get('autopilot')
+    if (AUTOPILOT) st.newGame(auto === 'miqat' ? 'miqat' : auto === 'zamzam' ? 'zamzam' : auto === 'mw' ? 'mwHaram' : auto === 'tl' ? 'tlQuba' : auto === 'interior' ? 'interior' : auto === 'hari1' ? 'hari1' : auto === 'haji' ? 'haji' : auto === 'sai' ? 'sai' : auto === 'madinah' ? 'madinah' : auto === 'quba' || auto === 'qubabus' ? 'quba' : auto === 'belanja' ? 'belanja' : auto === 'jeddah' ? 'tibaJed' : auto === 'medinah' ? 'tibaMed' : 'umrah')
+    // uji main `?autopilot=journey`: delapan bab perjalanan dijalankan berturut-turut dari bab 1
+    if (auto === 'journey') { st.resetJourney(); useGame.getState().startChapter('c1') }
+    // alat uji: ?tap=1 menekan tombol interaksi sekali setelah dunia dimuat (untuk memeriksa lift, kartu informasi, dialog)
+    const tapAt = Number(new URLSearchParams(window.location.search).get('tap'))
+    if (tapAt) setTimeout(() => useGame.getState().interact(), tapAt > 1 ? tapAt : 6000)
+    // alat uji: ?char=1 membuka layar Buat Karakter (?char=wanita memilih karakter wanita)
+    const ch = new URLSearchParams(window.location.search).get('char')
+    // alat uji: ?perjalanan=1 membuka daftar bab; ?perjalanan=3 menandai tiga bab pertama selesai
+    const pj = Number(new URLSearchParams(window.location.search).get('perjalanan'))
+    if (pj) useGame.setState({ journeyOpen: true, journey: { active: false, current: null, done: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'].slice(0, pj > 1 ? pj : 0) } })
+    // alat uji: ?role=1 membuka layar pemilihan peran; ?asrole=explorer memilih peran untuk sesi ini
+    if (new URLSearchParams(window.location.search).get('role')) useGame.setState({ roleOpen: true })
+    const asRole = new URLSearchParams(window.location.search).get('asrole')
+    if (asRole === 'manager') useGame.setState({ role: 'manager', mgrOpen: new URLSearchParams(window.location.search).get('dasbor') === '1' })
+    if (asRole === 'explorer' || asRole === 'tourleader' || asRole === 'mutawwif') useGame.setState({ role: asRole })
+    // alat uji: ?hair=pendek|sedang|botak memilih model rambut pemain
+    const hs = new URLSearchParams(window.location.search).get('hair')
+    if (hs === 'ikal' || hs === 'pendek' || hs === 'sedang' || hs === 'botak') useGame.setState({ avatar: { ...useGame.getState().avatar, hairStyle: hs } })
+    // alat uji: ?hijab=pendek|sedang|panjang memilih model hijab pemain
+    const hj = new URLSearchParams(window.location.search).get('hijab')
+    if (hj === 'pendek' || hj === 'sedang' || hj === 'panjang') useGame.setState({ avatar: { ...useGame.getState().avatar, hijabStyle: hj } })
+    if (ch) useGame.setState({ charOpen: true, ...(ch === 'wanita' ? { gender: 'wanita' as const } : {}) })
+    // uji main `?autopilot=auto`: umrah penuh dengan fitur jalan otomatis menyala
+    if (auto === 'auto') useGame.setState({ autoWalk: true })
+    // alat uji: ?spawn=x,z[&mode=...][&zone=...][&tod=...] langsung memulai di titik itu
+    const q = new URLSearchParams(window.location.search), sp = q.get('spawn')?.split(',').map(Number)
+    if (sp && sp.length === 2 && sp.every(Number.isFinite)) {
+      const m = q.get('mode')
+      const modes: Mode[] = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah']
+      st.newGame(modes.includes(m as Mode) ? (m as Mode) : 'free')
+      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone, tod: (q.get('tod') as TimeOfDay) ?? 'siang', ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
+    }
+    // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
+    if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
+    // alat uji: ?ihram=READY_FOR_IHRAM mengatur status ritual; ?mstep=5 mengatur langkah misi
+    if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
+    if (q.get('mstep')) useGame.setState({ mission: { ...useGame.getState().mission, index: Number(q.get('mstep')) } })
+    return bindKeyboard({
+      escape: () => { const s = useGame.getState(); if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
+      cam: () => { const s = useGame.getState(); s.set({ cam: s.cam === 'third' ? 'first' : 'third' }) },
+      interact: () => useGame.getState().interact(),
+      map: () => { const s = useGame.getState(); if (s.screen === 'playing' && (!isMadinah(s.mode) || s.zone === 'makkah') && !s.travel && !s.bookOpen) { s.set({ navOpen: !s.navOpen }); return } if (s.screen === 'playing' && isMadinah(s.mode) && s.mode !== 'haji' && !isTransit(s.zone) && !s.travel && !s.busMenu) s.set({ mapOpen: !s.mapOpen }) },
+      book: () => { const s = useGame.getState(); if (s.screen === 'playing' || s.screen === 'menu') s.set({ bookOpen: !s.bookOpen }) },
+      // I = tas dan dompet (mode yang punya dompet); J = jadwal, ditampilkan di layar jeda
+      bag: () => { const s = useGame.getState(); if (s.screen === 'playing' && isMadinah(s.mode) && !s.travel && !s.busMenu && !s.mapOpen) s.set({ bagOpen: !s.bagOpen }) },
+      schedule: () => { const s = useGame.getState(); if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
+    })
+  }, [])
+
+  const talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
+  // pengaturan pemain: kepekaan kamera dan ukuran teks
+  const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize), charOpen = useGame((s) => s.charOpen)
+  useEffect(() => { camRig.sens = sens }, [sens])
+  useEffect(() => { document.documentElement.style.fontSize = `${Math.round(16 * textSize)}px` }, [textSize])
+
+  // mode uji: lewati layar antar-tahap secara otomatis
+  useEffect(() => {
+    if (!AUTOPILOT) return
+    const s = useGame.getState()
+    if (screen === 'tawafDone') s.continueAfterTawaf()
+    else if (screen === 'tahallul') s.doTahallul()
+    if (infoId) s.set({ infoId: null })
+    // perjalanan berbab: begitu satu bab selesai, uji main lanjut ke bab berikutnya
+    if (screen === 'complete' && s.journey.active) { const n = nextChapter(s.journey); if (n) s.startChapter(n.id) }
+  }, [screen, infoId])
+
+  if (!ready) return <div className="loading"><img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} />Memuat…</div>
+  const playing = screen === 'playing' && !talk && !navOpen && !bookOpen && !busMenu && !travel && !mapOpen && !infoId && !shopOpen && !suitOpen && !wardOpen && !bagOpen && !claimOpen && !checkOpen && !liftOpen && !miqatOpen
+  return (
+    <main className="game">
+      <GameCanvas />
+      {playing && <Controls />}
+      {playing && <div className="brand-chip"><img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} /></div>}
+      {playing && (isMadinah(mode) ? <MadinahHud /> : <Hud />)}
+      {screen === 'playing' && busMenu && <BusMenu />}
+      {screen === 'playing' && <TravelOverlay />}
+      {screen === 'intercity' && <IntercityScreen />}
+      {screen === 'playing' && mapOpen && isMadinah(mode) && <MapScreen />}
+      {infoId && <InfoScreen />}
+      {screen === 'playing' && talk && <TalkPanel key={talk} />}
+      {screen === 'playing' && navOpen && <HaramNavScreen />}
+      {screen === 'playing' && shopOpen && <ShopScreen key={shopOpen} />}
+      {screen === 'playing' && suitOpen && <SuitcaseScreen />}
+      {screen === 'playing' && wardOpen && <Wardrobe />}
+      {screen === 'playing' && bagOpen && <BagScreen />}
+      {screen === 'playing' && claimOpen && <BaggageScreen />}
+      {screen === 'playing' && checkOpen && <CheckInScreen />}
+      {screen === 'playing' && liftOpen && <LiftPanel />}
+      {screen === 'playing' && miqatOpen && <MiqatScreen />}
+      {screen === 'menu' && !bookOpen && !certOpen && !charOpen && !roleOpen && !mgrOpen && !journeyOpen && <MainMenu />}
+      {screen === 'menu' && journeyOpen && <JourneyScreen />}
+      {screen === 'menu' && mgrOpen && <ManagerScreen />}
+      {screen === 'menu' && roleOpen && <RoleSelect />}
+      {screen === 'menu' && charOpen && <CreateCharacter />}
+      {screen === 'menu' && certOpen && <CertificateScreen />}
+      {screen === 'paused' && <PauseMenu />}
+      {screen === 'tawafDone' && <TawafDoneScreen />}
+      {screen === 'tahallul' && <TahallulScreen />}
+      {screen === 'complete' && <CompleteScreen />}
+      {bookOpen && <DuaBook />}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab}`}</div>}
+    </main>
+  )
+}

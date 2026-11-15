@@ -1,0 +1,117 @@
+# Checklist uji Fase 1–2
+
+## Otomatis
+
+- [x] `bun test`: 7 uji logika tawaf (7 putaran selesai, bolak-balik di garis awal, searah jarum jam, mundur-maju, teleport, keluar pelataran).
+- [x] `bun test`: 7 uji logika sa'i (berakhir di Marwah, bolak-balik di satu ujung, berbalik sebelum tengah, teleport, di luar lintasan, keluar-masuk).
+- [x] `bun --bun run build`: kompilasi dan pemeriksaan tipe TypeScript.
+- [x] Uji main otomatis: buka `/?autopilot=1`. Karakter berjalan sendiri lewat fisika melalui semua tahap, dan elemen `#autotest` harus berakhir `laps=7 trips=7 phase=done screen=complete`.
+
+## Manual, komputer (belum dilakukan)
+
+- [ ] Menu utama muncul, tombol "Mulai tawaf" memulai permainan.
+- [ ] WASD menggerakkan karakter relatif terhadap arah kamera; Shift mempercepat.
+- [ ] Seret mouse memutar kamera, roda mouse zoom, C berpindah orang pertama/ketiga.
+- [ ] Karakter tidak menembus Ka'bah, Hijr Ismail, Maqam Ibrahim, serambi, menara.
+- [ ] Masuk garis Hajar Aswad memunculkan penghitung 0/7.
+- [ ] Satu putaran penuh berlawanan arah jarum jam menambah hitungan satu.
+- [ ] Berjalan searah jarum jam memunculkan peringatan arah salah.
+- [ ] Keluar pelataran memunculkan peringatan jeda.
+- [ ] Putaran ketujuh memunculkan layar selesai.
+- [ ] Esc menjeda; "Simpan & ke menu utama" lalu "Lanjutkan tawaf" memulihkan posisi dan hitungan.
+- [ ] Muat ulang halaman: tombol "Lanjutkan tawaf (n/7)" tersedia.
+
+## Manual, Fase 2 (belum dilakukan)
+
+- [ ] Setelah tawaf, layar "Tawaf selesai" muncul dan tombolnya membawa ke misi Maqam Ibrahim.
+- [ ] Di belakang Maqam Ibrahim muncul tombol "Shalat dua rakaat"; E atau klik melanjutkan ke Zamzam.
+- [ ] Di tempat Zamzam muncul tombol "Minum air Zamzam"; setelahnya misi menuju Safa.
+- [ ] Panah di kartu pembimbing menunjuk ke arah tujuan saat kamera diputar.
+- [ ] Rute ke Safa lewat gerbang timur dan celah dinding Mas'a bisa dilalui; dinding Mas'a tidak bisa ditembus.
+- [ ] Tiba di Safa memunculkan penghitung 0/7 lintasan; tiba di Marwah menambah satu.
+- [ ] Bolak-balik di Marwah tidak menambah hitungan; keluar dari Mas'a memunculkan peringatan jeda.
+- [ ] Di area lampu hijau muncul keterangan lari kecil dan doa terkait.
+- [ ] Lintasan ketujuh memunculkan layar Tahallul, lalu layar "Umrah selesai".
+- [ ] Buku doa terbuka dari menu dan dari HUD (B), bisa digulir, dan tertutup dengan tombol atau Esc.
+- [ ] Tombol suara membacakan misi dalam bahasa Indonesia.
+- [ ] Menutup dan membuka lagi di tengah sa'i: "Lanjutkan" memulihkan posisi dan hitungan.
+
+## Madinah
+
+- [x] `bun test`: 5 uji mesin misi (interaksi butuh dekat, rute bertitik, menunggu, lewat halte, zona tanpa halte).
+- [x] `/?autopilot=madinah` berakhir `screen=complete step=17 zone=city`.
+- [ ] Manual: mulai di lobi, check-in dengan E, keluar lewat pintu, menyeberang di zebra cross.
+- [ ] Manual: tidak bisa menembus gedung, pagar halaman, dinding masjid, tiang payung, kamar makam.
+- [ ] Manual: panah dan mini-map menunjuk tujuan; tiang hijau terlihat.
+- [ ] Manual: tombol izin Raudhah, bilah tunggu antre, kartu keterangan dan doa muncul.
+- [ ] Manual: halte membuka menu bus; tiap tujuan memuat kawasannya; kembali ke kota.
+- [ ] Manual: lift ke kamar dan kembali; "Istirahat" memajukan waktu.
+- [ ] Manual: tombol waktu mengubah cahaya; malam menyalakan lampu dan menutup payung.
+- [ ] Manual: "Lanjut ke Madinah" setelah umrah memulai misi Madinah.
+
+## Masjid Quba
+
+- [x] `bun test`: 2 uji tambahan mesin misi (rute ke halte terdekat, melompati titik rute setelah naik bus).
+- [x] `/?autopilot=quba` dan `/?autopilot=qubabus` berakhir `screen=complete step=8`.
+- [ ] Manual: pembimbing mengikuti pemain; kartu penjelasan muncul di lobi.
+- [ ] Manual: berjalan sepanjang Quba Avenue; papan jarak menurun; mini-map menunjukkan jalur.
+- [ ] Manual: naik bus dari halte ke Masjid Quba, penanda tujuan langsung pindah ke dekat masjid.
+- [ ] Manual: masuk gerbang barat, tidak bisa menembus dinding dan pilar.
+- [ ] Manual: tombol shalat memutar ilustrasi gerakan; pemain tidak bisa bergerak selama itu.
+- [ ] Manual: layar sejarah terbuka, tiga bahasa bisa dipilih, teks Arab tampil kanan-ke-kiri.
+- [ ] Manual: Peta Madinah (M): pilih landmark, "Navigasi ke sini", dan "Langsung ke sana" di mode jelajah.
+
+## Belanja
+
+- [x] `bun test`: 8 uji ekonomi (keranjang, bayar, saldo kurang, makanan, anggaran, banding harga, tawar-menawar, koper) dan 2 uji mesin misi (langkah tugas, lantai).
+- [x] `/?autopilot=belanja` berakhir `screen=complete step=9 saldo=1313`.
+- [ ] Manual: di "Jelajah Makkah", berjalan dari pelataran ke pintu mal dan pintu hotel; tombol masuk muncul.
+- [ ] Manual: eskalator naik dan turun membawa pemain; lift kaca berpindah lantai; pagar atrium menahan pemain.
+- [ ] Manual: layar toko: lihat barang, tambah/kurangi, bayar, struk; saldo berkurang; barang masuk tas.
+- [ ] Manual: banding harga tampil; saldo kurang ditolak; peringatan batas anggaran muncul.
+- [ ] Manual: food court: pesan, pesanan muncul di meja, "Duduk dan makan".
+- [ ] Manual: lift kamar ditolak tanpa kartu; check-in memberi kartu.
+- [ ] Manual: koper: masukkan/keluarkan barang, ganti skenario bagasi, peringatan kelebihan berat.
+- [ ] Manual: toko di Madinah dan Quba memakai dompet yang sama; tawar-menawar di toko pasar.
+
+## Bandara dan perjalanan ke hotel
+
+- [x] `bun test`: 3 uji label bagasi dan 4 uji misi kedatangan (kedua kota lintas zona, urutan langkah, koper wajib diambil).
+- [x] `/?autopilot=jeddah` berakhir `screen=complete step=12 zone=zroom`; `/?autopilot=medinah` berakhir `screen=complete step=12 zone=kamar`.
+- [x] Regresi: umrah, belanja (saldo 1313) dan Madinah 17 langkah masih selesai.
+- [ ] Manual: palang imigrasi menahan pemain sebelum paspor diperiksa, lalu terbuka.
+- [ ] Manual: layar ambil koper: pilihan salah ditolak, pilihan benar menutup layar dan koper terlihat ditarik.
+- [ ] Manual: jalur bea cukai tertutup tanpa koper; dinding, loket dan sabuk bagasi tidak bisa ditembus.
+- [ ] Manual: tombol naik bus muncul di samping bus; di dalam bus tombol duduk, pemandangan bergerak, lalu tombol turun.
+- [ ] Manual: check-in memberi kartu kamar; lift membawa ke kamar; koper diletakkan dan layar selesai muncul.
+- [ ] Manual: keluar ke menu di tengah misi lalu "Lanjutkan" kembali ke zona dan langkah yang sama.
+
+## Masjidil Haram skala asli dan karakter
+
+- [x] `bun test`: 43 uji (5 baru untuk variasi karakter: wanita selalu berhijab dan tidak berihram, pria berihram mayoritas di Masjidil Haram, keragaman usia/kulit/tinggi).
+- [x] Uji otomatis setelah perubahan: umrah (7 putaran, 7 lintasan), sa'i, Madinah 17 langkah, Quba bus, tiba Jeddah, tiba Madinah, belanja: semuanya `screen=complete`.
+- [ ] Manual: masuk dari Gerbang Raja Abdulaziz ke Mataf tanpa tersangkut; tiang, dinding dan menara tidak bisa ditembus.
+- [ ] Manual: kamera di bawah atap tidak terhalang; atap muncul lagi saat keluar ke Mataf atau pelataran.
+- [ ] Manual: Hijr Ismail tidak bisa dimasuki; tawaf di luar Hijr tetap terhitung.
+- [ ] Manual: sa'i penuh 7 lintasan pada panjang asli; catat lama waktunya dengan berjalan dan berlari.
+- [ ] Manual: ganti waktu (enam pilihan) di Jelajah Makkah; periksa tampilan malam.
+- [ ] Manual: pilih karakter Wanita lalu Pria di menu; periksa busana di umrah, hotel, bandara.
+- [ ] Manual, HP: catat FPS di Mataf dan di ruang shalat bertiang pada preset Rendah.
+
+## Karakter GLB
+
+- [x] Enam karakter dibangun dan diekspor oleh Blender 5.2.1; pratinjau depan, samping, belakang, wajah dan duduk diperiksa lewat gambar render.
+- [x] `bun test`: 46 uji (termasuk status pakaian dan peran Tour Leader/Mutawwif).
+- [x] Tujuh uji otomatis (umrah, sa'i, Madinah, Quba bus, tiba Jeddah, tiba Madinah, belanja) tetap `screen=complete` dengan GLB terpasang.
+- [ ] Manual: animasi jalan, lari, duduk di bus, dan ilustrasi shalat di Quba; periksa kain yang menembus badan.
+- [ ] Manual: pria berihram selama umrah, idtiba' hanya saat tawaf, berganti gamis setelah tahallul.
+- [ ] Manual: lima pilihan busana wanita dan tiga pilihan tinggi badan.
+- [ ] Manual, HP: FPS di bandara dan Mas'a (banyak NPC LOD1).
+
+## Manual, HP (belum dilakukan)
+
+- [ ] Joystick muncul saat menyentuh sisi kiri; karakter bergerak.
+- [ ] Geser sisi kanan memutar kamera; cubit untuk zoom.
+- [ ] Tombol lari, kamera dan jeda bisa ditekan.
+- [ ] UI tidak terpotong pada layar potret dan lanskap.
+- [ ] Catat FPS pada preset Rendah dan Sedang di perangkat nyata.

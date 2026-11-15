@@ -1,0 +1,21 @@
+/**
+ * Tingkat keyakinan tiap bagian model Masjid Nabawi terhadap bangunan aslinya.
+ * VERIFIED: posisi atau bentuk diambil dari data peta terbuka. APPROXIMATED: mengikuti foto rujukan, tetapi jumlah, ukuran atau letak rincinya pendekatan.
+ * INTERPRETATIVE: rancangan permainan untuk kebutuhan simulasi. Tidak ada ukuran di permainan yang boleh disebut ukuran bangunan sebenarnya.
+ */
+export type Confidence = 'VERIFIED' | 'APPROXIMATED' | 'INTERPRETATIVE'
+export interface RefNote { id: string; name: string; confidence: Confidence; note: string }
+export const NABAWI_REF: RefNote[] = [
+  { id: 'footprint', name: 'Denah luar bangunan dan halaman', confidence: 'VERIFIED', note: 'Garis luar dari OpenStreetMap, disederhanakan menjadi persegi panjang.' },
+  { id: 'gates', name: 'Letak dan nomor gerbang', confidence: 'APPROXIMATED', note: 'Nama dan nomor dari data peta terbuka; perlu dicocokkan dengan papan gerbang terbaru.' },
+  { id: 'greendome', name: 'Kubah Hijau', confidence: 'APPROXIMATED', note: 'Letak di sudut tenggara bagian lama; bentuk, jumlah rusuk dan jendela tambur mengikuti foto, bukan gambar teknik.' },
+  { id: 'olddomes', name: 'Kubah kecil atap bagian lama', confidence: 'APPROXIMATED', note: 'Susunan kisi mengikuti foto udara; jumlah dan letak tiap kubah pendekatan.' },
+  { id: 'slidingdomes', name: 'Kubah atap perluasan (27 buah)', confidence: 'APPROXIMATED', note: 'Jumlah 27 sesuai yang umum disebut; susunan tiga baris sembilan lajur adalah pendekatan, dan kubah tidak bergeser di permainan.' },
+  { id: 'minarets', name: 'Menara (10 buah, dua ragam)', confidence: 'APPROXIMATED', note: 'Letak dari data peta; tinggi, jumlah balkon dan ornamen adalah pendekatan.' },
+  { id: 'umbrellas', name: 'Payung halaman', confidence: 'APPROXIMATED', note: 'Kisi 30 m di halaman; jumlah dan letak tiap payung pendekatan. Waktu buka-tutup adalah skenario permainan.' },
+  { id: 'courtyardfloor', name: 'Pola lantai halaman', confidence: 'INTERPRETATIVE', note: 'Motif geometris bergaya balok, bukan pola lantai asli.' },
+  { id: 'roof', name: 'Atap datar ruang shalat', confidence: 'INTERPRETATIVE', note: 'Atap penuh tanpa dua halaman dalam yang ada pada bangunan asli.' },
+  { id: 'interior', name: 'Tiang dan karpet ruang shalat', confidence: 'INTERPRETATIVE', note: 'Kisi tiang 18 m dan karpet merah untuk kebutuhan simulasi.' },
+  { id: 'gatedoors', name: 'Daun pintu gerbang', confidence: 'INTERPRETATIVE', note: 'Pintu kayu berhias emas yang selalu terbuka; ornamen aslinya tidak ditiru.' },
+  { id: 'raudhah', name: 'Raudhah (karpet hijau)', confidence: 'APPROXIMATED', note: 'Letak di antara mimbar dan kamar makam; batas pastinya pendekatan. Kunjungan di permainan bukan izin kunjungan sungguhan.' },
+]

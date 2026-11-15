@@ -1,0 +1,72 @@
+{
+ "note": "Pustaka komponen balok. Ukuran adalah ukuran permainan, bukan ukuran bangunan asli.",
+ "brick_height_m": 0.4,
+ "bevel_m": 0.03,
+ "components": [
+  {
+   "file": "brick_column.glb",
+   "name": "Tiang balok",
+   "category": "column",
+   "generator": "column",
+   "collision": "cylinder r=0.75 (dipasang di permainan)",
+   "interaction": "none",
+   "parameters": {
+    "height": 9.6,
+    "shaft_r": 0.55,
+    "pedestal_w": 1.6,
+    "wedges": 6,
+    "band_every": 6
+   },
+   "id": "NB-COL-01",
+   "bricks": 117,
+   "triangles": 7740,
+   "materials": [
+    "beige",
+    "gold",
+    "ivory"
+   ],
+   "dimensions_m": [
+    2.0,
+    2.0,
+    9.6
+   ],
+   "lod": 0,
+   "building": "nabawi",
+   "level": "L0",
+   "confidence": "INTERPRETATIVE",
+   "units": "meter"
+  },
+  {
+   "file": "brick_arch.glb",
+   "name": "Lengkung balok",
+   "category": "arch",
+   "generator": "arch",
+   "collision": "none",
+   "interaction": "none",
+   "parameters": {
+    "half_span": 8.3,
+    "rise": 1.9,
+    "thickness": 0.7,
+    "depth": 0.9,
+    "segments": 15
+   },
+   "id": "NB-ARC-01",
+   "bricks": 15,
+   "triangles": 660,
+   "materials": [
+    "grey",
+    "ivory"
+   ],
+   "dimensions_m": [
+    17.28,
+    0.9,
+    2.22
+   ],
+   "lod": 0,
+   "building": "nabawi",
+   "level": "L0",
+   "confidence": "INTERPRETATIVE",
+   "units": "meter"
+  }
+ ]
+}

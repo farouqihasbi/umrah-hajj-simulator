@@ -1,0 +1,288 @@
+'use client'
+import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
+import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
+import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
+import { INTERIOR } from '../data/interior'
+import { guide } from '../logic/navgraph'
+import { PACE, autoTawafVelocity, ritualPace } from '../logic/auto'
+import { ritualOf, visualState } from '../logic/outfit'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import * as THREE from 'three'
+import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { MAQAM_PRAY, MASAA, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND } from '../config/world'
+import { camRig, input, moveVector, playerPos } from '../input/input'
+import { END_EPS, inCorridor, inGreenZone, newSai, saiT, stepSai, type SaiState } from '../logic/sai'
+import { newTawaf, relAngle, stepTawaf } from '../logic/tawaf'
+import { useGame, type Phase } from '../state/store'
+import { Character } from './Character'
+import { clothingState, playerLook } from './people/look'
+
+const TAWAF_CFG = { startAngle: START_ANGLE, inner: MATAF.inner, outer: MATAF.outer }
+export const SAI_CFG = { x0: MASAA.x0, x1: MASAA.x1, safaZ: MASAA.safaZ, marwahZ: MASAA.marwahZ, greenZ0: MASAA.greenZ0, greenZ1: MASAA.greenZ1 }
+/** titik di garis awal yang dituju pemain */
+const START_R = 20
+export const START_POINT: [number, number] = [Math.cos(START_ANGLE) * START_R, -Math.sin(START_ANGLE) * START_R]
+/** mode uji: ?autopilot=1 membuat karakter berjalan sendiri (dipakai pengujian otomatis) */
+export const AUTOPILOT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('autopilot')
+const INTERACT_R = 3.2
+
+type Pt = [number, number]
+/** rute (daftar titik) untuk tiap tahap; titik terakhir adalah tujuan tahap itu */
+function routeFor(phase: Phase, sai: SaiState): Pt[] | null {
+  switch (phase) {
+    case 'toStart': return [START_POINT]
+    case 'maqam': return [MAQAM_PRAY]
+    case 'zamzam': return [ZAMZAM_STAND]
+    case 'toSafa': return ROUTE_TO_SAFA
+    case 'sai': return [[MASAA_MID_X, sai.heading === 'marwah' ? MASAA.marwahZ + 2 : MASAA.safaZ - 2]]
+    default: return null
+  }
+}
+/** titik rute pertama yang masih relevan bila pemain sudah berada di tengah jalan menuju Safa */
+function safaRouteStart(x: number, z: number): number {
+  if (x > MASAA.x0 - 2) return ROUTE_TO_SAFA.length - 1
+  if (x > 54 && Math.abs(z) < 4) return x > 90 ? 4 : x > 70 ? 3 : 2
+  return 0
+}
+
+export function Player() {
+  const body = useRef<RapierRigidBody>(null)
+  const visual = useRef<THREE.Group>(null)
+  const speed = useRef(0)
+  const heading = useRef(Math.PI)
+  // sync dimulai di atas ambang supaya HUD (jarak tujuan, titik informasi) terisi sejak frame pertama
+  const timers = useRef({ sync: 1, save: 0 })
+  const snap = useRef(true)
+  // eskalator yang sedang dinaiki, dan hitungan tombol interaksi terakhir (untuk lift)
+  const ride = useRef<{ r: Ride; t: number } | null>(null)
+  const lastTap = useRef(useGame.getState().tap)
+  // isyarat tangan saat istilam: sisa detik, dipicu tombol Istilam di HUD
+  const gesture = useRef(0), lastGesture = useRef(useGame.getState().gestureN)
+  const startY = useMemo(() => useGame.getState().savedY, [])
+  const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
+  // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
+  const live = useRef({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai })
+  const { camera } = useThree()
+  const tmp = useMemo(() => ({ target: new THREE.Vector3(), look: new THREE.Vector3() }), [])
+  const start = useMemo<Pt>(() => useGame.getState().savedPos ?? SPAWN, [])
+  const cam = useGame((s) => s.cam)
+  const female = useGame((s) => s.gender === 'wanita')
+  const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)
+  const cloth = useGame((s) => visualState(s.gender === 'wanita', ritualOf(s.mode, s.phase, s.ihram), s.prepIhram, clothingState(s.mode, s.phase)))
+  const tawaf = useGame((s) => s.phase === 'tawaf')
+  const avatar = useGame((s) => s.avatar)
+  const look = useMemo(() => playerLook(female, cloth, wear, bodyH, avatar), [female, cloth, wear, bodyH, avatar])
+
+  useEffect(() => {
+    // arahkan kamera awal ke Ka'bah
+    // di dalam Mas'a: pandang sepanjang lintasan ke arah Safa
+    camRig.yaw = start[0] > MASAA.x0 && start[0] < MASAA.x1 ? Math.PI : Math.atan2(start[0], start[1])
+    // alat uji: ?dist=meter dan ?yaw=derajat mengatur kamera awal
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('dist')) camRig.dist = Number(q.get('dist'))
+    if (q.get('yaw')) camRig.yaw = (Number(q.get('yaw')) * Math.PI) / 180
+    if (q.get('pitch')) camRig.pitch = Number(q.get('pitch'))
+    playerPos.x = start[0]; playerPos.z = start[1]
+  }, [start])
+
+  useFrame((_, rawDt) => {
+    const b = body.current
+    if (!b) return
+    const dt = Math.min(rawDt, 0.05)
+    const g = useGame.getState()
+    const pos = b.translation()
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen
+    playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
+    const level = levelOf(pos.y), ritual = g.mode !== 'free' && (g.phase === 'tawaf' || g.phase === 'sai')
+
+    // ---------- tujuan saat ini ----------
+    const n = nav.current
+    if (n.phase !== g.phase) { n.phase = g.phase; n.wp = g.phase === 'toSafa' ? safaRouteStart(pos.x, pos.z) : 0 }
+    const route = g.mode === 'free' ? null : routeFor(g.phase, live.current.sai)
+    let goal: Pt | null = route ? route[Math.min(n.wp, route.length - 1)] : null
+    let gd = goal ? Math.hypot(goal[0] - pos.x, goal[1] - pos.z) : -1
+    if (goal && route && n.wp < route.length - 1 && gd < 3) {
+      n.wp += 1; goal = route[n.wp]; gd = Math.hypot(goal[0] - pos.x, goal[1] - pos.z)
+    }
+
+    // navigasi dari peta Masjidil Haram: selama aktif, tiang cahaya menunjuk simpul rute berikutnya (tidak selama tawaf dan sa'i)
+    if (g.hnav && !ritual) {
+      const r = guide(HARAM_NAV, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
+      if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
+      else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
+      else if (!AUTOPILOT) {
+        goal = r.guidance.next.pos; gd = r.guidance.remaining
+        const hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${r.guidance.next.floor > level ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
+        if (g.navHint !== hint) useGame.setState({ navHint: hint })
+      }
+    }
+
+    // ---------- eskalator dan lift (lantai dasar ⇄ teras lantai atas) ----------
+    if (playing && !ride.current && !ritual) {
+      const r = RIDES.find((q) => q.zone === 'makkah' && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      if (r) ride.current = { r, t: 0 }
+    }
+    const tapped = g.tap !== lastTap.current
+    lastTap.current = g.tap
+    const atLift = !ritual && Math.hypot(INTERIOR.liftDoor[0] - pos.x, INTERIOR.liftDoor[1] - pos.z) < 3.5
+    if (playing && tapped && atLift && !ride.current) {
+      b.setTranslation({ x: INTERIOR.liftDoor[0], y: (level ? 0 : 1) * floorH('makkah') + 0.05, z: INTERIOR.liftDoor[1] }, true)
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    }
+
+    // ---------- gerak ----------
+    let vx = 0, vz = 0
+    if (playing && ride.current) {
+      const rd = ride.current, f = rd.r.from, o = rd.r.to
+      rd.t = Math.min(1, rd.t + dt / rd.r.seconds)
+      b.setTranslation({ x: f[0] + (o[0] - f[0]) * rd.t, y: f[1] + (o[1] - f[1]) * rd.t, z: f[2] + (o[2] - f[2]) * rd.t }, true)
+      heading.current = Math.atan2(o[0] - f[0], o[2] - f[2])
+      if (rd.t >= 1) ride.current = null
+    } else if (playing) {
+      // uji `?autopilot=auto`: tawaf dan sa'i dijalankan oleh fitur jalan otomatis milik pemain, bukan oleh pengemudi uji
+      if (AUTOPILOT && !(g.autoWalk && ritual)) {
+        if (g.phase === 'tawaf') {
+          // tangen berlawanan arah jarum jam + koreksi radius
+          const r = Math.hypot(pos.x, pos.z) || 1, k = (START_R - r) * 0.5
+          vx = (pos.z / r) * 22 + (pos.x / r) * k; vz = (-pos.x / r) * 22 + (pos.z / r) * k
+        } else if (goal && gd > 0.4) {
+          vx = ((goal[0] - pos.x) / gd) * 20; vz = ((goal[1] - pos.z) / gd) * 20
+        }
+      } else {
+        const [mx, my] = moveVector()
+        // lari kecil otomatis (laki-laki): tiga putaran pertama tawaf dan area lampu hijau sa'i
+        const pace = ritual ? ritualPace({ phase: g.phase, male: !female, laps: live.current.tawaf.laps, inGreen: g.inGreen, autoJog: g.autoJog }) : 'walk'
+        const base = pace === 'jog' ? PACE.jog : PLAYER.walk
+        if (Math.hypot(mx, my) < 0.05 && g.autoWalk && ritual) {
+          // jalan otomatis: tawaf menyusuri lingkaran berlawanan arah jarum jam; sa'i menuju ujung lintasan berikutnya
+          if (g.phase === 'tawaf') [vx, vz] = autoTawafVelocity(pos.x, pos.z, base, undefined, MATAF.outer - 3)
+          else if (goal && gd > 0.4) { vx = ((goal[0] - pos.x) / gd) * base; vz = ((goal[1] - pos.z) / gd) * base }
+        } else {
+          const sp = input.sprint ? PLAYER.sprint : base
+          const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw)
+          // maju = menjauhi kamera; kanan = kanan layar
+          vx = (-sy * my + cy * mx) * sp
+          vz = (-cy * my - sy * mx) * sp
+        }
+      }
+    }
+    if (g.gestureN !== lastGesture.current) { lastGesture.current = g.gestureN; gesture.current = 2.6 }
+    if (gesture.current > 0) gesture.current -= dt
+    const lv = b.linvel()
+    b.setLinvel({ x: vx, y: ride.current ? 0 : lv.y, z: vz }, true)
+    const v = Math.hypot(vx, vz)
+    speed.current += (v - speed.current) * Math.min(1, dt * 10)
+    if (v > 0.2) {
+      const want = Math.atan2(vx, vz)
+      let d = want - heading.current
+      while (d > Math.PI) d -= Math.PI * 2
+      while (d < -Math.PI) d += Math.PI * 2
+      heading.current += d * Math.min(1, dt * 10)
+    }
+    if (visual.current) {
+      visual.current.rotation.y = heading.current
+      visual.current.visible = cam === 'third'
+    }
+
+    // ---------- kamera ----------
+    const head = PLAYER.height - 0.15
+    if (cam === 'first') {
+      camera.position.set(pos.x, pos.y + head, pos.z)
+      tmp.look.set(pos.x - Math.sin(camRig.yaw) * 10, pos.y + head + (0.42 - camRig.pitch) * 8, pos.z - Math.cos(camRig.yaw) * 10)
+    } else {
+      const ch = Math.cos(camRig.pitch) * camRig.dist
+      tmp.target.set(pos.x + Math.sin(camRig.yaw) * ch, pos.y + 1.2 + Math.sin(camRig.pitch) * camRig.dist, pos.z + Math.cos(camRig.yaw) * ch)
+      // frame pertama: langsung di belakang pemain, tanpa terbang dari posisi awal kamera
+      if (snap.current) { camera.position.copy(tmp.target); snap.current = false } else camera.position.lerp(tmp.target, Math.min(1, dt * 12))
+      tmp.look.set(pos.x, pos.y + 1.35, pos.z)
+    }
+    camera.lookAt(tmp.look)
+
+    if (!playing) return
+
+    // ---------- misi ----------
+    const t = timers.current
+    t.sync += dt; t.save += dt
+    const tick = t.sync > 0.25
+    let near = false
+    switch (g.mode === 'free' ? 'done' : g.phase) {
+      case 'toStart': {
+        const r = Math.hypot(pos.x, pos.z)
+        if (Math.abs(relAngle(pos.x, pos.z, START_ANGLE)) < 0.07 && r > MATAF.inner && r < MATAF.outer) {
+          live.current.tawaf = newTawaf()
+          g.set({ phase: 'tawaf', tawaf: live.current.tawaf })
+        }
+        break
+      }
+      case 'tawaf': {
+        const { state, event } = stepTawaf(live.current.tawaf, pos.x, pos.z, dt, TAWAF_CFG)
+        live.current.tawaf = state
+        const wrong = state.wrongWay > 1.2, outside = event === 'outside'
+        if (event === 'lap' || event === 'checkpoint' || event === 'done' || wrong !== g.wrongWay || outside !== g.outside || tick) {
+          g.set({ tawaf: state, wrongWay: wrong, outside })
+          if (event === 'done') g.tawafDone()
+        }
+        break
+      }
+      case 'maqam':
+      case 'zamzam':
+        near = gd >= 0 && gd < INTERACT_R
+        if (AUTOPILOT && near) { useGame.setState({ near: true }); useGame.getState().interact() }
+        break
+      case 'toSafa':
+        if (inCorridor(pos.x, pos.z, SAI_CFG) && saiT(pos.z, SAI_CFG) <= END_EPS) {
+          live.current.sai = newSai()
+          g.set({ phase: 'sai', sai: live.current.sai })
+        }
+        break
+      case 'sai': {
+        const { state, event } = stepSai(live.current.sai, pos.x, pos.z, dt, SAI_CFG)
+        live.current.sai = state
+        const wrong = state.wrongWay > 1.5, outside = event === 'outside'
+        const green = !outside && inGreenZone(pos.z, SAI_CFG)
+        if (event === 'trip' || event === 'done' || wrong !== g.wrongWay || outside !== g.outside || green !== g.inGreen || tick) {
+          g.set({ sai: state, wrongWay: wrong, outside, inGreen: green })
+          if (event === 'done') g.saiDone()
+        }
+        break
+      }
+    }
+
+    if (tick) {
+      t.sync = 0
+      // arah tujuan relatif arah pandang kamera, untuk panah di HUD
+      let dir = 0
+      if (goal) {
+        const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw), dx = goal[0] - pos.x, dz = goal[1] - pos.z
+        dir = Math.atan2(dx * cy - dz * sy, -dx * sy - dz * cy)
+      }
+      const cur = useGame.getState()
+      const patch: Record<string, unknown> = { goalDist: gd, goalDir: dir, mm: [pos.x, pos.z, camRig.yaw] }
+      if (cur.near !== near) patch.near = near
+      // lantai tempat pemain berdiri langsung dicatat supaya label lift dan peta tidak tertinggal
+      if (cur.savedY !== level * floorH('makkah')) patch.savedY = level * floorH('makkah')
+      // titik informasi edukatif; tidak ditawarkan selama tawaf dan sa'i supaya tidak mengganggu
+      const spot = ritual || near ? null : atLift ? 'lift' : spotNear(pos.x, pos.z)?.id ?? null
+      if (cur.spot !== spot) patch.spot = spot
+      // kartu titik informasi ditutup saat pemain menjauh; kartu lain (mis. tiba di tujuan) dibiarkan
+      if (!spot && !near && cur.card && HARAM_SPOTS.some((x) => x.title === cur.card!.title)) patch.card = null
+      if ((cur.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (cur.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal
+      useGame.setState(patch)
+    }
+    if (t.save > 2) {
+      t.save = 0
+      useGame.setState({ savedPos: [pos.x, pos.z], savedY: level * floorH('makkah') })
+    }
+  })
+
+  return (
+    <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
+      <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
+      <group ref={visual}>
+        <Character speed={speed} look={look} hero idtiba={tawaf && !female} gesture={gesture} />
+      </group>
+    </RigidBody>
+  )
+}

@@ -1,0 +1,325 @@
+import * as THREE from 'three'
+
+function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat = false) {
+  const c = document.createElement('canvas')
+  c.width = w; c.height = h
+  draw(c.getContext('2d')!, w, h)
+  const t = new THREE.CanvasTexture(c)
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number) {
+  const d = g.getImageData(0, 0, w, h), p = d.data
+  for (let i = 0; i < p.length; i += 4) { const n = (Math.random() - 0.5) * amount; p[i] += n; p[i + 1] += n; p[i + 2] += n }
+  g.putImageData(d, 0, 0)
+}
+const AR = "'Amiri','Traditional Arabic','Scheherazade New',serif"
+
+/** kain kiswah: hitam dengan sabuk kaligrafi emas (hizam) */
+export function kiswahTexture() {
+  return canvasTexture(1024, 1024, (g, w, h) => {
+    g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, w, h)
+    g.strokeStyle = 'rgba(255,255,255,.035)'
+    for (let x = 0; x < w; x += 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
+    g.textAlign = 'center'
+    g.fillStyle = 'rgba(255,255,255,.035)'; g.font = `700 70px ${AR}`
+    for (let y = 520; y < 960; y += 110) for (let x = 100; x < w; x += 250) g.fillText('الله', x + ((y / 110) % 2 ? 110 : 0), y)
+    g.fillStyle = '#d4af37'; g.fillRect(0, 228, w, 9); g.fillRect(0, 392, w, 9)
+    g.font = `700 92px ${AR}`
+    g.fillText('لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ', w / 2, 345, w - 60)
+    g.strokeStyle = '#d4af37'; g.lineWidth = 5; g.font = `700 44px ${AR}`
+    for (let i = 0; i < 4; i++) {
+      const x = 50 + i * 240
+      g.strokeRect(x, 436, 200, 78)
+      g.fillText('يَا حَيُّ يَا قَيُّومُ', x + 100, 490, 180)
+    }
+    g.fillStyle = '#cfc6b0'; g.fillRect(0, h - 26, w, 26)
+  })
+}
+
+export function doorTexture() {
+  return canvasTexture(256, 512, (g, w, h) => {
+    const l = g.createLinearGradient(0, 0, w, h)
+    l.addColorStop(0, '#f8e089'); l.addColorStop(0.5, '#c9981f'); l.addColorStop(1, '#f1d576')
+    g.fillStyle = l; g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#7a5a10'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16)
+    g.lineWidth = 3; g.strokeRect(28, 28, w - 56, h - 56)
+    g.beginPath(); g.moveTo(w / 2, 28); g.lineTo(w / 2, h - 28); g.stroke()
+    g.fillStyle = '#7a5a10'; g.font = `700 38px ${AR}`; g.textAlign = 'center'
+    for (let y = 100; y < h - 40; y += 76) g.fillText('اللهُ جَلَّ جَلَالُهُ', w / 2, y, 180)
+  })
+}
+
+/** ubin marmer; satu ubin = satu pengulangan */
+export function marbleTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#f3efe6'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 8)
+    g.strokeStyle = 'rgba(150,138,115,.25)'; g.lineWidth = 1.2
+    for (let i = 0; i < 7; i++) {
+      g.beginPath(); g.moveTo(Math.random() * w, 0)
+      g.bezierCurveTo(Math.random() * w, h * 0.3, Math.random() * w, h * 0.6, Math.random() * w, h); g.stroke()
+    }
+    g.strokeStyle = 'rgba(130,115,85,.55)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h)
+  }, true)
+}
+
+/** lantai mataf: putih dengan lingkar-lingkar konsentris */
+export function matafTexture() {
+  return canvasTexture(1024, 1024, (g, w, h) => {
+    const r = g.createRadialGradient(512, 512, 30, 512, 512, 512)
+    r.addColorStop(0, '#f3efe5'); r.addColorStop(0.7, '#ebe4d5'); r.addColorStop(1, '#dbd0b8')
+    g.fillStyle = r; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 7)
+    g.strokeStyle = 'rgba(160,140,100,.45)'; g.lineWidth = 3
+    for (let k = 1; k < 9; k++) { g.beginPath(); g.arc(512, 512, k * 56, 0, 7); g.stroke() }
+    g.strokeStyle = '#cdb26a'; g.lineWidth = 12; g.beginPath(); g.arc(512, 512, 504, 0, 7); g.stroke()
+  })
+}
+
+/** lantai Mataf: marmer putih dengan sambungan melingkar tiap 4 m dan sambungan jari-jari; 1 tekstur = 200 m x 200 m, pusat di Ka'bah */
+export function matafFloorTexture() {
+  const t = canvasTexture(2048, 2048, (g, w, h) => {
+    g.fillStyle = '#f2efe8'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 6)
+    const c = w / 2, m = w / 200
+    for (let r = 8; r < 140; r += 4) {
+      g.strokeStyle = r % 16 === 0 ? 'rgba(150,140,120,.55)' : 'rgba(170,160,140,.3)'; g.lineWidth = r % 16 === 0 ? 2.5 : 1.2
+      g.beginPath(); g.arc(c, c, r * m, 0, 7); g.stroke()
+    }
+    g.strokeStyle = 'rgba(170,160,140,.28)'; g.lineWidth = 1.2
+    for (let k = 0; k < 72; k++) { const a = (k / 72) * Math.PI * 2; g.beginPath(); g.moveTo(c + Math.cos(a) * 12 * m, c + Math.sin(a) * 12 * m); g.lineTo(c + Math.cos(a) * 140 * m, c + Math.sin(a) * 140 * m); g.stroke() }
+  }, true)
+  t.repeat.set(1 / 200, 1 / 200); t.offset.set(0.5, 0.5)
+  return t
+}
+
+/** panel lengkung serambi dengan bukaan tembus pandang (alpha); satu lengkung = satu pengulangan */
+export function archCutTexture() {
+  return canvasTexture(128, 256, (g, w, h) => {
+    g.fillStyle = '#efe9db'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 8)
+    g.fillStyle = '#cdb26a'; g.fillRect(0, 0, w, 8)
+    g.fillStyle = 'rgba(120,105,80,.25)'; g.fillRect(0, 44, w, 3)
+    const path = () => { g.beginPath(); g.moveTo(14, h); g.lineTo(14, 122); g.ellipse(64, 122, 50, 58, 0, Math.PI, 0); g.lineTo(114, h); g.closePath() }
+    // batu lengkung berselang warna di sekeliling bukaan
+    for (let k = 0; k < 11; k++) { g.fillStyle = k % 2 ? '#b9b3a6' : '#f4f0e6'; g.beginPath(); g.moveTo(64, 122); g.ellipse(64, 122, 60, 68, 0, Math.PI + (k * Math.PI) / 11, Math.PI + ((k + 1) * Math.PI) / 11); g.closePath(); g.fill() }
+    g.globalCompositeOperation = 'destination-out'; path(); g.fill()
+    g.globalCompositeOperation = 'source-over'
+  }, true)
+}
+
+/** deret lengkung serambi bergaya balok: dinding putih, pita emas, bukaan bercahaya hangat dengan lentera; satu lengkung = satu pengulangan */
+export function arcadeTexture() {
+  return canvasTexture(128, 256, (g, w, h) => {
+    g.fillStyle = '#f8f5ee'; g.fillRect(0, 0, w, h)
+    g.fillStyle = '#D4A646'; g.fillRect(0, 0, w, 12)
+    g.fillStyle = '#F3D48A'; g.fillRect(0, 58, w, 6)
+    const l = g.createLinearGradient(0, 100, 0, h)
+    l.addColorStop(0, '#ffe2a0'); l.addColorStop(0.55, '#f0b95c'); l.addColorStop(1, '#a9773a')
+    g.fillStyle = l; g.beginPath(); g.moveTo(22, h); g.lineTo(22, 146); g.arc(64, 146, 42, Math.PI, 0); g.lineTo(106, h); g.fill()
+    g.strokeStyle = '#D4A646'; g.lineWidth = 7; g.stroke()
+    // lentera gantung
+    g.fillStyle = '#8a6a1c'; g.fillRect(63, 104, 2, 30)
+    g.fillStyle = '#fff6d8'; g.fillRect(56, 134, 16, 20)
+    g.strokeStyle = '#b8902a'; g.lineWidth = 3; g.strokeRect(56, 134, 16, 20)
+  }, true)
+}
+
+/**
+ * fasad luar Masjidil Haram: marmer abu-abu kebiruan berurat, lis krem di atas, pita hias, dan jendela lengkung berkisi di tiap bentang.
+ * Satu pengulangan = satu bentang lengkung. Warna dan susunannya mengikuti rujukan visual bangunan; polanya pendekatan, bukan salinan ornamen asli.
+ */
+export function haramFacadeTexture() {
+  return canvasTexture(128, 256, (g, w, h) => {
+    let s = 4711
+    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+    // balok marmer berselang-seling dengan urat
+    for (let row = 0; row < 8; row++) for (let col = -1; col < 4; col++) {
+      const x = col * 32 + (row % 2) * 16, y = row * 32, v = 132 + Math.floor(r() * 34)
+      g.fillStyle = `rgb(${v},${v + 8},${v + 22})`; g.fillRect(x, y, 32, 32)
+      g.strokeStyle = 'rgba(245,247,250,.55)'; g.lineWidth = 1.2
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + r() * 32, y); g.bezierCurveTo(x + r() * 32, y + 10, x + r() * 32, y + 22, x + r() * 32, y + 32); g.stroke() }
+      g.strokeStyle = 'rgba(40,48,62,.35)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, 31, 31)
+    }
+    // lis krem bergerigi di puncak dan pita hias di bawahnya
+    g.fillStyle = '#f1e7c9'; g.fillRect(0, 0, w, 16)
+    g.fillStyle = '#d9c692'; for (let x = 0; x < w; x += 16) g.fillRect(x + 2, 3, 12, 6)
+    g.fillStyle = '#e9dcb8'; g.fillRect(0, 72, w, 12)
+    g.fillStyle = '#0E4F45'; g.fillRect(0, 84, w, 3)
+    g.fillStyle = '#b9a56a'; for (let x = 0; x < w; x += 8) { g.beginPath(); g.moveTo(x, 82); g.lineTo(x + 4, 74); g.lineTo(x + 8, 82); g.fill() }
+    // jendela lengkung berkisi dengan bingkai krem
+    g.fillStyle = '#f1e7c9'; g.beginPath(); g.moveTo(38, 232); g.lineTo(38, 150); g.quadraticCurveTo(38, 112, 64, 102); g.quadraticCurveTo(90, 112, 90, 150); g.lineTo(90, 232); g.fill()
+    g.fillStyle = '#3a2c1a'; g.beginPath(); g.moveTo(44, 228); g.lineTo(44, 152); g.quadraticCurveTo(44, 120, 64, 112); g.quadraticCurveTo(84, 120, 84, 152); g.lineTo(84, 228); g.fill()
+    g.strokeStyle = '#c9a45a'; g.lineWidth = 1.5
+    for (let k = -6; k < 8; k++) { g.beginPath(); g.moveTo(44 + k * 8, 228); g.lineTo(84 + k * 8, 112); g.stroke(); g.beginPath(); g.moveTo(84 - k * 8, 228); g.lineTo(44 - k * 8, 112); g.stroke() }
+    // rapikan kisi yang keluar dari bukaan jendela
+    g.fillStyle = `rgb(140,148,162)`; g.fillRect(0, 100, 37, 134); g.fillRect(91, 100, 37, 134)
+    g.fillStyle = '#e9dcb8'; g.fillRect(0, 236, w, 8)
+  }, true)
+}
+
+/**
+ * fasad bertingkat yang menghadap Mataf: batu abu-abu muda dengan lengkung runcing besar berongga gelap, pagar di tiap bukaan,
+ * medali bundar di antara lengkung, dan deret jendela kecil krem-cokelat di tingkat atas. Satu pengulangan = satu bentang lengkung.
+ * Mengikuti rujukan visual bangunan; susunannya pendekatan bergaya balok, bukan salinan ornamen asli.
+ */
+export function haramInnerTexture() {
+  return canvasTexture(256, 320, (g, w, h) => {
+    g.fillStyle = '#d9d6cf'; g.fillRect(0, 0, w, h)
+    // sambungan balok batu
+    g.strokeStyle = 'rgba(70,74,82,.22)'; g.lineWidth = 1
+    for (let y = 0; y < h; y += 20) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (y / 20) % 2 ? 32 : 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 20); g.stroke() } }
+    // tingkat atas: lis krem dan deret jendela kecil
+    g.fillStyle = '#efe6c8'; g.fillRect(0, 0, w, 14)
+    g.fillStyle = '#e6d9b4'; g.fillRect(0, 14, w, 62)
+    for (let k = 0; k < 4; k++) {
+      const x = 12 + k * 64
+      g.fillStyle = '#b9762c'; g.fillRect(x, 44, 40, 26)
+      g.fillStyle = '#2c2218'; g.fillRect(x + 6, 48, 28, 16)
+      g.fillStyle = '#efe6c8'; g.beginPath(); g.moveTo(x, 44); g.quadraticCurveTo(x + 20, 18, x + 40, 44); g.fill()
+      g.fillStyle = '#c9a45a'; g.beginPath(); g.moveTo(x + 8, 44); g.quadraticCurveTo(x + 20, 28, x + 32, 44); g.fill()
+    }
+    g.fillStyle = '#efe6c8'; g.fillRect(0, 76, w, 10)
+    g.fillStyle = '#8f98a8'; g.fillRect(0, 86, w, 4)
+    // lengkung runcing besar: rongga gelap dengan bingkai batu
+    const arch = (inset: number) => { g.beginPath(); g.moveTo(30 + inset, h); g.lineTo(30 + inset, 190); g.quadraticCurveTo(34 + inset, 128 + inset, w / 2, 106 + inset); g.quadraticCurveTo(w - 34 - inset, 128 + inset, w - 30 - inset, 190); g.lineTo(w - 30 - inset, h); g.closePath() }
+    g.fillStyle = '#c4c0b8'; arch(0); g.fill()
+    g.fillStyle = '#17191d'; arch(10); g.fill()
+    // lantai-lantai di balik lengkung dan pagar
+    g.fillStyle = '#3a3d44'; g.fillRect(40, 214, w - 80, 6)
+    g.fillStyle = '#d9d6cf'; g.fillRect(40, 220, w - 80, 22)
+    g.strokeStyle = '#8f98a8'; g.lineWidth = 2; g.strokeRect(46, 224, w - 92, 14)
+    g.fillStyle = '#c4c0b8'; g.fillRect(40, 300, w - 80, 20)
+    // medali di antara lengkung (di sambungan pengulangan)
+    for (const x of [0, w]) { g.fillStyle = '#2f7d4f'; g.beginPath(); g.arc(x, 128, 12, 0, 7); g.fill(); g.strokeStyle = '#d2b46a'; g.lineWidth = 3; g.stroke() }
+  }, true)
+}
+
+/** papan nama: baris pertama latin, baris kedua (opsional) Arab */
+export function signTexture(lines: string[], color = '#0A3A33', fg = '#FAFCFB') {
+  const h = lines.length > 1 ? 224 : 128
+  return canvasTexture(512, h, (g, w) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#D4A646'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10)
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    lines.forEach((t, i) => {
+      g.fillStyle = i ? '#F3D48A' : fg
+      g.font = i ? `700 76px ${AR}` : "800 70px 'Plus Jakarta Sans','Segoe UI',sans-serif"
+      g.fillText(t, w / 2, (h * (i + 0.5)) / lines.length + (lines.length > 1 ? (i ? -8 : 8) : 4), w - 50)
+    })
+  })
+}
+
+// ---------- Madinah ----------
+/**
+ * lantai halaman Masjid Nabawi: ubin halus bersambungan dengan dua rona, bingkai abu-abu, dan motif geometris di tengah tiap petak.
+ * Satu pengulangan = satu petak 12 m. Motifnya pendekatan bergaya balok, bukan salinan pola lantai asli.
+ */
+export function courtyardTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#f4efe3'; g.fillRect(0, 0, w, h)
+    // ubin berselang rona
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? '#f7f3ea' : '#ece5d5'; g.fillRect(c * 32, r * 32, 32, 32) }
+    // bingkai petak
+    g.fillStyle = '#b9b3a6'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h)
+    g.fillStyle = '#d9d2c2'; g.fillRect(10, 10, w - 20, 6); g.fillRect(10, h - 16, w - 20, 6); g.fillRect(10, 10, 6, h - 20); g.fillRect(w - 16, 10, 6, h - 20)
+    // motif bintang segi delapan di tengah
+    g.save(); g.translate(w / 2, h / 2)
+    g.fillStyle = '#c9c1ae'; g.fillRect(-46, -46, 92, 92); g.rotate(Math.PI / 4); g.fillRect(-46, -46, 92, 92)
+    g.fillStyle = '#f7f3ea'; g.fillRect(-30, -30, 60, 60); g.rotate(-Math.PI / 4); g.fillRect(-30, -30, 60, 60)
+    g.fillStyle = '#9aa58e'; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill()
+    g.restore()
+    // sambungan ubin
+    g.strokeStyle = 'rgba(90,84,70,.28)'; g.lineWidth = 1
+    for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke() }
+  }, true)
+}
+/** fasad gedung: satu ubin = 4x4 jendela (16 m x 14 m) */
+export function facadeTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 10)
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const x = c * 64 + 14, y = r * 64 + 12, l = g.createLinearGradient(x, y, x + 36, y + 40)
+      l.addColorStop(0, '#b9d6ea'); l.addColorStop(0.5, '#7fa6c4'); l.addColorStop(1, '#5a7f9e')
+      g.fillStyle = l; g.fillRect(x, y, 36, 40)
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y + 40, 36, 4)
+    }
+    g.fillStyle = 'rgba(0,0,0,.07)'; for (let r = 0; r < 4; r++) g.fillRect(0, r * 64 + 60, w, 3)
+  }, true)
+}
+/** lampu jendela malam hari, sebagian menyala */
+export function facadeLights() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h)
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = Math.random() < 0.62 ? '#ffdf9a' : '#15130d'; g.fillRect(c * 64 + 14, r * 64 + 12, 36, 40) }
+  }, true)
+}
+/** aspal dengan garis tengah putus-putus; satu ubin = 20 m searah jalan */
+export function roadTexture() {
+  return canvasTexture(256, 128, (g, w, h) => {
+    g.fillStyle = '#3b3e45'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 20)
+    g.fillStyle = '#e9e6da'; g.fillRect(0, 6, w, 3); g.fillRect(0, h - 9, w, 3)
+    g.fillStyle = '#f1d04a'; g.fillRect(40, h / 2 - 3, 120, 6)
+  }, true)
+}
+export function zebraTexture() {
+  return canvasTexture(32, 64, (g, w, h) => {
+    g.fillStyle = '#3b3e45'; g.fillRect(0, 0, w, h)
+    g.fillStyle = '#f1efe6'; g.fillRect(0, 0, w, h / 2)
+  }, true)
+}
+export function carpetTexture(base: string, line: string) {
+  return canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 12)
+    g.strokeStyle = line; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12)
+    g.beginPath(); g.moveTo(64, 20); g.lineTo(100, 64); g.lineTo(64, 108); g.lineTo(28, 64); g.closePath(); g.stroke()
+  }, true)
+}
+
+/** pemandangan dari jendela kamar ke arah Masjidil Haram (lukisan sederhana) */
+export function haramViewTexture(night: boolean) {
+  return canvasTexture(512, 256, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h * 0.6)
+    sky.addColorStop(0, night ? '#070c26' : '#7fb4e6'); sky.addColorStop(1, night ? '#1a2146' : '#dbe9f3')
+    g.fillStyle = sky; g.fillRect(0, 0, w, h)
+    g.fillStyle = night ? '#3b3a44' : '#e9e2d0'; g.fillRect(0, h * 0.55, w, h * 0.45)
+    g.fillStyle = night ? '#55525c' : '#f6f2e8'; g.beginPath(); g.ellipse(w / 2, h * 0.8, 190, 46, 0, 0, 7); g.fill()
+    g.fillStyle = night ? '#4a4852' : '#d8cfb8'; g.fillRect(0, h * 0.5, w, 14)
+    for (const x of [40, 130, 380, 470]) { g.fillStyle = night ? '#6a6872' : '#f1ecdf'; g.fillRect(x, h * 0.2, 8, h * 0.34); g.fillStyle = '#D4A646'; g.fillRect(x - 2, h * 0.17, 12, 10) }
+    g.fillStyle = '#0a0a0c'; g.fillRect(w / 2 - 22, h * 0.62, 44, 50)
+    g.fillStyle = '#d4af37'; g.fillRect(w / 2 - 22, h * 0.67, 44, 5)
+  })
+}
+
+
+// ---------- kain karakter ----------
+let _towel: THREE.CanvasTexture | null = null, _fold: THREE.CanvasTexture | null = null
+/** kain ihram: handuk putih dengan rusuk halus dan beberapa lipatan */
+export function towelTexture() {
+  return (_towel ??= canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h)
+    for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(120,115,100,.10)'; g.fillRect(0, y, w, 1.5) }
+    grain(g, w, h, 16)
+    g.strokeStyle = 'rgba(110,105,92,.22)'; g.lineWidth = 3
+    for (const x of [18, 52, 79, 108]) { g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, h * 0.3, x - 8, h * 0.7, x + 3, h); g.stroke() }
+  }, true))
+}
+/** kain busana: lipatan tegak halus; warnanya dari material */
+export function foldTexture() {
+  return (_fold ??= canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 8)
+    for (let i = 0; i < 9; i++) {
+      const x = 6 + i * 14 + (i % 2) * 3
+      const l = g.createLinearGradient(x - 5, 0, x + 5, 0)
+      l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(0.5, 'rgba(0,0,0,.13)'); l.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = l; g.fillRect(x - 5, 0, 10, h)
+    }
+  }, true))
+}

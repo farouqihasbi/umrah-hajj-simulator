@@ -1,0 +1,836 @@
+{
+  "app/layout.tsx": {
+    "mtime": 1794693527.8014219,
+    "seen": 1794738010.6622136,
+    "ast_hash": "87e376e3ce0a5b77617f781ac227cf55",
+    "semantic_hash": "87e376e3ce0a5b77617f781ac227cf55"
+  },
+  "app/page.tsx": {
+    "mtime": 1794693527.8014982,
+    "seen": 1794738010.6622195,
+    "ast_hash": "6e6400b758e377637f6a68f37ed5b8c9",
+    "semantic_hash": "6e6400b758e377637f6a68f37ed5b8c9"
+  },
+  "next.config.mjs": {
+    "mtime": 1794612203.8994508,
+    "seen": 1794738010.662222,
+    "ast_hash": "beeb4f26735725bdaafdff807938ed14",
+    "semantic_hash": "beeb4f26735725bdaafdff807938ed14"
+  },
+  "package.json": {
+    "mtime": 1794612159.2760901,
+    "seen": 1794738010.662223,
+    "ast_hash": "43f6467004fe216363e9c201d5358706",
+    "semantic_hash": "43f6467004fe216363e9c201d5358706"
+  },
+  "src/game/Game.tsx": {
+    "mtime": 1794733893.1908245,
+    "seen": 1794738010.662224,
+    "ast_hash": "0648f47db8fd29e2f46c66f713117fa1",
+    "semantic_hash": "0648f47db8fd29e2f46c66f713117fa1"
+  },
+  "src/game/config/airport.ts": {
+    "mtime": 1794639876.6403275,
+    "seen": 1794738010.662225,
+    "ast_hash": "aa7e58c925ecb25df58efa45b63e7ff8",
+    "semantic_hash": "aa7e58c925ecb25df58efa45b63e7ff8"
+  },
+  "src/game/config/haram.ts": {
+    "mtime": 1794735858.1048768,
+    "seen": 1794738010.662226,
+    "ast_hash": "30f77e45ddc8be04d2475cb476e54c6d",
+    "semantic_hash": "30f77e45ddc8be04d2475cb476e54c6d"
+  },
+  "src/game/config/haramFloor2.test.ts": {
+    "mtime": 1794735858.1062596,
+    "seen": 1794738010.6622267,
+    "ast_hash": "1f5249c2314b5017543a8f0fc6c64032",
+    "semantic_hash": "1f5249c2314b5017543a8f0fc6c64032"
+  },
+  "src/game/config/madinah.ts": {
+    "mtime": 1794625686.9534652,
+    "seen": 1794738010.6622274,
+    "ast_hash": "cbd38fd3c32d4c411442ec0778ecd012",
+    "semantic_hash": "cbd38fd3c32d4c411442ec0778ecd012"
+  },
+  "src/game/config/mall.ts": {
+    "mtime": 1794700187.3919547,
+    "seen": 1794738010.662228,
+    "ast_hash": "f33d4d4dfb9897ccf48daf5f72a73d10",
+    "semantic_hash": "f33d4d4dfb9897ccf48daf5f72a73d10"
+  },
+  "src/game/config/world.ts": {
+    "mtime": 1794643551.1522968,
+    "seen": 1794738010.662229,
+    "ast_hash": "2455ec65972b341d358a9d2eb3422aa1",
+    "semantic_hash": "2455ec65972b341d358a9d2eb3422aa1"
+  },
+  "src/game/data/arrival.ts": {
+    "mtime": 1794723441.0422995,
+    "seen": 1794738010.6622298,
+    "ast_hash": "44f8c78328f9997214482ea238062af3",
+    "semantic_hash": "44f8c78328f9997214482ea238062af3"
+  },
+  "src/game/data/bricklib.json": {
+    "mtime": 1794732572.9415948,
+    "seen": 1794738010.6622305,
+    "ast_hash": "ecc033c4bc2eeb6988a29f3ad0c8c5bc",
+    "semantic_hash": "ecc033c4bc2eeb6988a29f3ad0c8c5bc"
+  },
+  "src/game/data/bricklib.test.ts": {
+    "mtime": 1794732572.9635873,
+    "seen": 1794738010.6622312,
+    "ast_hash": "03c0cf751375763edea5dcd8b8925e54",
+    "semantic_hash": "03c0cf751375763edea5dcd8b8925e54"
+  },
+  "src/game/data/duas.ts": {
+    "mtime": 1794623143.8180978,
+    "seen": 1794738010.662232,
+    "ast_hash": "e67f6fe7ff5dc6ec1819501df033be4f",
+    "semantic_hash": "e67f6fe7ff5dc6ec1819501df033be4f"
+  },
+  "src/game/data/haji.test.ts": {
+    "mtime": 1794695038.958019,
+    "seen": 1794738010.6622326,
+    "ast_hash": "d30549bbcfefb292791533eaac6b5484",
+    "semantic_hash": "d30549bbcfefb292791533eaac6b5484"
+  },
+  "src/game/data/haji.ts": {
+    "mtime": 1794695198.09356,
+    "seen": 1794738010.6622334,
+    "ast_hash": "e73f1e01306ba8963e29bbb6c17c172e",
+    "semantic_hash": "e73f1e01306ba8963e29bbb6c17c172e"
+  },
+  "src/game/data/haramInfo.test.ts": {
+    "mtime": 1794697765.9168556,
+    "seen": 1794738010.6622338,
+    "ast_hash": "1c12c6ef1a9adfd7be31cb80f7c5992e",
+    "semantic_hash": "1c12c6ef1a9adfd7be31cb80f7c5992e"
+  },
+  "src/game/data/haramInfo.ts": {
+    "mtime": 1794697765.9128237,
+    "seen": 1794738010.6622345,
+    "ast_hash": "133857c627ecba985d37a45aceb17f95",
+    "semantic_hash": "133857c627ecba985d37a45aceb17f95"
+  },
+  "src/game/data/haramNav.test.ts": {
+    "mtime": 1794703049.2710457,
+    "seen": 1794738010.6622357,
+    "ast_hash": "6f101f5bcc8e1dfa96252a5e8cb89c91",
+    "semantic_hash": "6f101f5bcc8e1dfa96252a5e8cb89c91"
+  },
+  "src/game/data/haramNav.ts": {
+    "mtime": 1794723441.0425406,
+    "seen": 1794738010.6622362,
+    "ast_hash": "bc6987c3a85ec765aeebe36ef2b72824",
+    "semantic_hash": "bc6987c3a85ec765aeebe36ef2b72824"
+  },
+  "src/game/data/hari1.ts": {
+    "mtime": 1794696496.4540095,
+    "seen": 1794738010.662237,
+    "ast_hash": "1d5abc300f0c38b2406f85c69436987a",
+    "semantic_hash": "1d5abc300f0c38b2406f85c69436987a"
+  },
+  "src/game/data/hotels.ts": {
+    "mtime": 1794723396.9539523,
+    "seen": 1794738010.662238,
+    "ast_hash": "d8779ee0241488b2838f20c11624ff73",
+    "semantic_hash": "d8779ee0241488b2838f20c11624ff73"
+  },
+  "src/game/data/interior.ts": {
+    "mtime": 1794700187.392404,
+    "seen": 1794738010.6622388,
+    "ast_hash": "b7f7ada90964439dedd8508a8aa8b2eb",
+    "semantic_hash": "b7f7ada90964439dedd8508a8aa8b2eb"
+  },
+  "src/game/data/keMakkah.ts": {
+    "mtime": 1794733589.1282747,
+    "seen": 1794738010.6622396,
+    "ast_hash": "8135529614387091e4e6f63b4841d291",
+    "semantic_hash": "8135529614387091e4e6f63b4841d291"
+  },
+  "src/game/data/landmarks.ts": {
+    "mtime": 1794625686.9561186,
+    "seen": 1794738010.66224,
+    "ast_hash": "710ba055298df75df72567e47559ea2c",
+    "semantic_hash": "710ba055298df75df72567e47559ea2c"
+  },
+  "src/game/data/madinahMission.ts": {
+    "mtime": 1794733589.1358283,
+    "seen": 1794738010.6622407,
+    "ast_hash": "8400a7133b101896d8b0311c48694339",
+    "semantic_hash": "8400a7133b101896d8b0311c48694339"
+  },
+  "src/game/data/managerSample.ts": {
+    "mtime": 1794707792.9421306,
+    "seen": 1794738010.6622415,
+    "ast_hash": "47d620ca780228341b15875aca0a9bfa",
+    "semantic_hash": "47d620ca780228341b15875aca0a9bfa"
+  },
+  "src/game/data/miqat.ts": {
+    "mtime": 1794725429.332371,
+    "seen": 1794738010.6622424,
+    "ast_hash": "93023e9b2a91e8305a6df0f3421de9ab",
+    "semantic_hash": "93023e9b2a91e8305a6df0f3421de9ab"
+  },
+  "src/game/data/mw.test.ts": {
+    "mtime": 1794707255.002281,
+    "seen": 1794738010.662243,
+    "ast_hash": "2a3c19dabd2a7b34a95512a885e398ea",
+    "semantic_hash": "2a3c19dabd2a7b34a95512a885e398ea"
+  },
+  "src/game/data/mw.ts": {
+    "mtime": 1794707255.0015829,
+    "seen": 1794738010.6622436,
+    "ast_hash": "98a64be08df81ed1c39bab401bdd2267",
+    "semantic_hash": "98a64be08df81ed1c39bab401bdd2267"
+  },
+  "src/game/data/nabawiRef.test.ts": {
+    "mtime": 1794731180.3425462,
+    "seen": 1794738010.6622443,
+    "ast_hash": "d785980c1b5ebaaf7a73592d2c06d56e",
+    "semantic_hash": "d785980c1b5ebaaf7a73592d2c06d56e"
+  },
+  "src/game/data/nabawiRef.ts": {
+    "mtime": 1794728980.5240233,
+    "seen": 1794738010.6622448,
+    "ast_hash": "c625a35ae4b95de0fb49c27d4df38fb4",
+    "semantic_hash": "c625a35ae4b95de0fb49c27d4df38fb4"
+  },
+  "src/game/data/shop.ts": {
+    "mtime": 1794628505.7865484,
+    "seen": 1794738010.6622458,
+    "ast_hash": "49e6ad9ba4ad6143b1fd2c130d7dc25e",
+    "semantic_hash": "49e6ad9ba4ad6143b1fd2c130d7dc25e"
+  },
+  "src/game/data/tl.ts": {
+    "mtime": 1794705299.8042724,
+    "seen": 1794738010.6622462,
+    "ast_hash": "aa998f14ca051641c148d31dff6f200f",
+    "semantic_hash": "aa998f14ca051641c148d31dff6f200f"
+  },
+  "src/game/data/zamzam.ts": {
+    "mtime": 1794723398.0499523,
+    "seen": 1794738010.662247,
+    "ast_hash": "cb52150d739ca97ce17c8388e85254d3",
+    "semantic_hash": "cb52150d739ca97ce17c8388e85254d3"
+  },
+  "src/game/input/input.ts": {
+    "mtime": 1794699314.5404663,
+    "seen": 1794738010.6622477,
+    "ast_hash": "1278ba97dcb39edc5c512bd0eed0a224",
+    "semantic_hash": "1278ba97dcb39edc5c512bd0eed0a224"
+  },
+  "src/game/logic/arrival.test.ts": {
+    "mtime": 1794723714.512308,
+    "seen": 1794738010.6622484,
+    "ast_hash": "ee154a4e96d893fb11dffb0e6154ecef",
+    "semantic_hash": "ee154a4e96d893fb11dffb0e6154ecef"
+  },
+  "src/game/logic/arrival.ts": {
+    "mtime": 1794639877.1403272,
+    "seen": 1794738010.6622493,
+    "ast_hash": "ed89560174c4c89cc01ff99de9b5335f",
+    "semantic_hash": "ed89560174c4c89cc01ff99de9b5335f"
+  },
+  "src/game/logic/auto.test.ts": {
+    "mtime": 1794717690.175482,
+    "seen": 1794738010.6622498,
+    "ast_hash": "89c2a0e49b613a2df655e6d23fe53f94",
+    "semantic_hash": "89c2a0e49b613a2df655e6d23fe53f94"
+  },
+  "src/game/logic/auto.ts": {
+    "mtime": 1794717690.171482,
+    "seen": 1794738010.6622505,
+    "ast_hash": "cf2e620467c67c8aad19fb2719dfec9b",
+    "semantic_hash": "cf2e620467c67c8aad19fb2719dfec9b"
+  },
+  "src/game/logic/certificate.test.ts": {
+    "mtime": 1794674284.211109,
+    "seen": 1794738010.6622512,
+    "ast_hash": "3996ba6eff140ae4790be6bd6bc95f1d",
+    "semantic_hash": "3996ba6eff140ae4790be6bd6bc95f1d"
+  },
+  "src/game/logic/certificate.ts": {
+    "mtime": 1794674283.5911093,
+    "seen": 1794738010.6622517,
+    "ast_hash": "8331855ec7ee86de9d264285d573340f",
+    "semantic_hash": "8331855ec7ee86de9d264285d573340f"
+  },
+  "src/game/logic/follow.test.ts": {
+    "mtime": 1794704853.8654034,
+    "seen": 1794738010.6622531,
+    "ast_hash": "9723103051849490736641fa03dc675e",
+    "semantic_hash": "9723103051849490736641fa03dc675e"
+  },
+  "src/game/logic/follow.ts": {
+    "mtime": 1794704853.8645785,
+    "seen": 1794738010.6622539,
+    "ast_hash": "c43fac26b3b333eac66f79847033021b",
+    "semantic_hash": "c43fac26b3b333eac66f79847033021b"
+  },
+  "src/game/logic/hotel.test.ts": {
+    "mtime": 1794723727.6502852,
+    "seen": 1794738010.6622546,
+    "ast_hash": "b81c8695b19d61a85d64f5a7861929b7",
+    "semantic_hash": "b81c8695b19d61a85d64f5a7861929b7"
+  },
+  "src/game/logic/hotel.ts": {
+    "mtime": 1794723396.3659523,
+    "seen": 1794738010.6622553,
+    "ast_hash": "1da3e193a102b06ab8f0fed2a8d346ec",
+    "semantic_hash": "1da3e193a102b06ab8f0fed2a8d346ec"
+  },
+  "src/game/logic/ihram.test.ts": {
+    "mtime": 1794725429.330687,
+    "seen": 1794738010.6622562,
+    "ast_hash": "71a421abaf086cb7d96e11ef88b86afe",
+    "semantic_hash": "71a421abaf086cb7d96e11ef88b86afe"
+  },
+  "src/game/logic/ihram.ts": {
+    "mtime": 1794725429.3288467,
+    "seen": 1794738010.662257,
+    "ast_hash": "2ed535116e0552ae5de59a2c9be8ec2d",
+    "semantic_hash": "2ed535116e0552ae5de59a2c9be8ec2d"
+  },
+  "src/game/logic/journey.test.ts": {
+    "mtime": 1794733637.1582427,
+    "seen": 1794738010.6622577,
+    "ast_hash": "24e659d31dce64500f9106a9f95a810e",
+    "semantic_hash": "24e659d31dce64500f9106a9f95a810e"
+  },
+  "src/game/logic/journey.ts": {
+    "mtime": 1794733589.1247087,
+    "seen": 1794738010.6622584,
+    "ast_hash": "3fdadaf7df1a50db262ff989f55c601d",
+    "semantic_hash": "3fdadaf7df1a50db262ff989f55c601d"
+  },
+  "src/game/logic/manager.test.ts": {
+    "mtime": 1794707792.9445348,
+    "seen": 1794738010.662259,
+    "ast_hash": "f0b7489d72d13ad98bdabb584b6459a8",
+    "semantic_hash": "f0b7489d72d13ad98bdabb584b6459a8"
+  },
+  "src/game/logic/manager.ts": {
+    "mtime": 1794707792.9381306,
+    "seen": 1794738010.66226,
+    "ast_hash": "e726879ee6f0a0b9fd39ff7c4d2f6704",
+    "semantic_hash": "e726879ee6f0a0b9fd39ff7c4d2f6704"
+  },
+  "src/game/logic/mission.test.ts": {
+    "mtime": 1794628505.8031192,
+    "seen": 1794738010.6622608,
+    "ast_hash": "2a884f3bbf561ce62bacce4b2ba84d9e",
+    "semantic_hash": "2a884f3bbf561ce62bacce4b2ba84d9e"
+  },
+  "src/game/logic/mission.ts": {
+    "mtime": 1794628505.8029006,
+    "seen": 1794738010.6622612,
+    "ast_hash": "13ffac84941197a29c8425a14f77f261",
+    "semantic_hash": "13ffac84941197a29c8425a14f77f261"
+  },
+  "src/game/logic/navgraph.ts": {
+    "mtime": 1794701618.5157907,
+    "seen": 1794738010.662262,
+    "ast_hash": "8f2bba34b37535c751e72a301b68c72c",
+    "semantic_hash": "8f2bba34b37535c751e72a301b68c72c"
+  },
+  "src/game/logic/outfit.test.ts": {
+    "mtime": 1794718848.9147992,
+    "seen": 1794738010.6622627,
+    "ast_hash": "a655205f12183d7d4f016ae57c2b60ef",
+    "semantic_hash": "a655205f12183d7d4f016ae57c2b60ef"
+  },
+  "src/game/logic/outfit.ts": {
+    "mtime": 1794733589.1365016,
+    "seen": 1794738010.6622636,
+    "ast_hash": "6d1d6ef9aebb9e9c359c8a352dd79f6d",
+    "semantic_hash": "6d1d6ef9aebb9e9c359c8a352dd79f6d"
+  },
+  "src/game/logic/roles.test.ts": {
+    "mtime": 1794733589.1363184,
+    "seen": 1794738010.6622643,
+    "ast_hash": "df9d847f03e1a6e5f3e11ff09d830eb9",
+    "semantic_hash": "df9d847f03e1a6e5f3e11ff09d830eb9"
+  },
+  "src/game/logic/roles.ts": {
+    "mtime": 1794733589.1361458,
+    "seen": 1794738010.662265,
+    "ast_hash": "3c2de1886a42c9edf8444499677f1648",
+    "semantic_hash": "3c2de1886a42c9edf8444499677f1648"
+  },
+  "src/game/logic/sai.test.ts": {
+    "mtime": 1794619334.4756362,
+    "seen": 1794738010.6622658,
+    "ast_hash": "877f916e6bb6ea10c0fe3e1708c71778",
+    "semantic_hash": "877f916e6bb6ea10c0fe3e1708c71778"
+  },
+  "src/game/logic/sai.ts": {
+    "mtime": 1794619325.03378,
+    "seen": 1794738010.6622667,
+    "ast_hash": "f154a07d7d43f52f840885a17e896093",
+    "semantic_hash": "f154a07d7d43f52f840885a17e896093"
+  },
+  "src/game/logic/shop.test.ts": {
+    "mtime": 1794628611.5728626,
+    "seen": 1794738010.6622674,
+    "ast_hash": "16c5b15cf105184330fe666abc97ccf4",
+    "semantic_hash": "16c5b15cf105184330fe666abc97ccf4"
+  },
+  "src/game/logic/shop.ts": {
+    "mtime": 1794628505.7793756,
+    "seen": 1794738010.662268,
+    "ast_hash": "fad1e6a33411de7a2488a0f8f9504f80",
+    "semantic_hash": "fad1e6a33411de7a2488a0f8f9504f80"
+  },
+  "src/game/logic/tawaf.test.ts": {
+    "mtime": 1794612203.9053843,
+    "seen": 1794738010.6622686,
+    "ast_hash": "547880e4cec6d6ceb2a4be1e651d0624",
+    "semantic_hash": "547880e4cec6d6ceb2a4be1e651d0624"
+  },
+  "src/game/logic/tawaf.ts": {
+    "mtime": 1794612203.9035578,
+    "seen": 1794738010.6622694,
+    "ast_hash": "ec4802a6117922851b41fa117ba28e7d",
+    "semantic_hash": "ec4802a6117922851b41fa117ba28e7d"
+  },
+  "src/game/render/Abraj.tsx": {
+    "mtime": 1794693538.1677072,
+    "seen": 1794738010.6622703,
+    "ast_hash": "c6275f3dfd85fd126ab9ba194c66442c",
+    "semantic_hash": "c6275f3dfd85fd126ab9ba194c66442c"
+  },
+  "src/game/render/Character.tsx": {
+    "mtime": 1794726266.5001152,
+    "seen": 1794738010.662271,
+    "ast_hash": "eb763132f6b7573772bb46427ece2e50",
+    "semantic_hash": "eb763132f6b7573772bb46427ece2e50"
+  },
+  "src/game/render/Crowd.tsx": {
+    "mtime": 1794643957.020665,
+    "seen": 1794738010.6622717,
+    "ast_hash": "5114490217e198b826efb7aafa825f23",
+    "semantic_hash": "5114490217e198b826efb7aafa825f23"
+  },
+  "src/game/render/GameCanvas.tsx": {
+    "mtime": 1794732666.889984,
+    "seen": 1794738010.6622722,
+    "ast_hash": "38d9bbab53ae535188a66f4a4e4859ac",
+    "semantic_hash": "38d9bbab53ae535188a66f4a4e4859ac"
+  },
+  "src/game/render/Haram.tsx": {
+    "mtime": 1794735858.106217,
+    "seen": 1794738010.6622732,
+    "ast_hash": "5ccca1f636455e93b68335f9527b043f",
+    "semantic_hash": "5ccca1f636455e93b68335f9527b043f"
+  },
+  "src/game/render/Kaaba.tsx": {
+    "mtime": 1794693538.1677647,
+    "seen": 1794738010.6622741,
+    "ast_hash": "0e951ac34c75ee72fe0c77bb11dcff84",
+    "semantic_hash": "0e951ac34c75ee72fe0c77bb11dcff84"
+  },
+  "src/game/render/Masaa.tsx": {
+    "mtime": 1794693538.168242,
+    "seen": 1794738010.6622748,
+    "ast_hash": "e52ee22b7427fa34bd34bd1653a5385b",
+    "semantic_hash": "e52ee22b7427fa34bd34bd1653a5385b"
+  },
+  "src/game/render/NavTrail.tsx": {
+    "mtime": 1794703017.955416,
+    "seen": 1794738010.6622753,
+    "ast_hash": "28fee94dc8e0b22d1da125adbd65b39f",
+    "semantic_hash": "28fee94dc8e0b22d1da125adbd65b39f"
+  },
+  "src/game/render/Player.tsx": {
+    "mtime": 1794725490.1595674,
+    "seen": 1794738010.662276,
+    "ast_hash": "253bcc622fa762969cfb7d5645e4ae4d",
+    "semantic_hash": "253bcc622fa762969cfb7d5645e4ae4d"
+  },
+  "src/game/render/brickStyle.ts": {
+    "mtime": 1794692789.078912,
+    "seen": 1794738010.6622767,
+    "ast_hash": "0c0bef8f93bbeb1321af5baaeb2a635b",
+    "semantic_hash": "0c0bef8f93bbeb1321af5baaeb2a635b"
+  },
+  "src/game/render/haram/Building.tsx": {
+    "mtime": 1794735858.1056907,
+    "seen": 1794738010.662278,
+    "ast_hash": "aa69704ac613d114bb70b35838765931",
+    "semantic_hash": "aa69704ac613d114bb70b35838765931"
+  },
+  "src/game/render/haram/Floor2.tsx": {
+    "mtime": 1794735858.1049974,
+    "seen": 1794738010.6622784,
+    "ast_hash": "d09655bf3d422c867d5f6e0a6377a79a",
+    "semantic_hash": "d09655bf3d422c867d5f6e0a6377a79a"
+  },
+  "src/game/render/haram/Upper.tsx": {
+    "mtime": 1794735858.1059697,
+    "seen": 1794738010.6622794,
+    "ast_hash": "61b37013f5f14b49d779fcc2fb241e72",
+    "semantic_hash": "61b37013f5f14b49d779fcc2fb241e72"
+  },
+  "src/game/render/haram/geo.ts": {
+    "mtime": 1794692644.681799,
+    "seen": 1794738010.66228,
+    "ast_hash": "04c60289f9980cc6358152d3b02961b2",
+    "semantic_hash": "04c60289f9980cc6358152d3b02961b2"
+  },
+  "src/game/render/hotel/Furniture.tsx": {
+    "mtime": 1794724260.0448966,
+    "seen": 1794738010.6622808,
+    "ast_hash": "558c2aab4da62abe0805bd9e21d63f0e",
+    "semantic_hash": "558c2aab4da62abe0805bd9e21d63f0e"
+  },
+  "src/game/render/madinah/BirAli.tsx": {
+    "mtime": 1794725546.62341,
+    "seen": 1794738010.6622815,
+    "ast_hash": "2f02bbe8def1d44ab82325ee0559ad17",
+    "semantic_hash": "2f02bbe8def1d44ab82325ee0559ad17"
+  },
+  "src/game/render/madinah/City.tsx": {
+    "mtime": 1794677612.440142,
+    "seen": 1794738010.6622822,
+    "ast_hash": "1fd22884519bd90d5826979a8c5cf63f",
+    "semantic_hash": "1fd22884519bd90d5826979a8c5cf63f"
+  },
+  "src/game/render/madinah/LedGroup.tsx": {
+    "mtime": 1794707285.6191547,
+    "seen": 1794738010.6622827,
+    "ast_hash": "b5b28999b2efe8d1f8ff954c851baaea",
+    "semantic_hash": "b5b28999b2efe8d1f8ff954c851baaea"
+  },
+  "src/game/render/madinah/MadinahPlayer.tsx": {
+    "mtime": 1794725490.1602037,
+    "seen": 1794738010.6622834,
+    "ast_hash": "53e4894fa2890278058f4a927d0ad62f",
+    "semantic_hash": "53e4894fa2890278058f4a927d0ad62f"
+  },
+  "src/game/render/madinah/MadinahWorld.tsx": {
+    "mtime": 1794725490.1602476,
+    "seen": 1794738010.6622844,
+    "ast_hash": "47ef85522c277b2d05d4b7d3feb7d7ed",
+    "semantic_hash": "47ef85522c277b2d05d4b7d3feb7d7ed"
+  },
+  "src/game/render/madinah/Nabawi.tsx": {
+    "mtime": 1794732572.963006,
+    "seen": 1794738010.6622856,
+    "ast_hash": "c676548276b3d0a0fa9222a75b3dcfd9",
+    "semantic_hash": "c676548276b3d0a0fa9222a75b3dcfd9"
+  },
+  "src/game/render/madinah/NabawiParts.tsx": {
+    "mtime": 1794732733.3355787,
+    "seen": 1794738010.6622863,
+    "ast_hash": "cd1f8535a7337970b236c199b1f8f50b",
+    "semantic_hash": "cd1f8535a7337970b236c199b1f8f50b"
+  },
+  "src/game/render/madinah/Quba.tsx": {
+    "mtime": 1794693538.1679816,
+    "seen": 1794738010.662287,
+    "ast_hash": "6f746e4d25773f3ec39d732d3403257d",
+    "semantic_hash": "6f746e4d25773f3ec39d732d3403257d"
+  },
+  "src/game/render/madinah/Sites.tsx": {
+    "mtime": 1794725490.1608794,
+    "seen": 1794738010.662288,
+    "ast_hash": "7a4c84e76b0205aafc751eedf50b9583",
+    "semantic_hash": "7a4c84e76b0205aafc751eedf50b9583"
+  },
+  "src/game/render/madinah/TourGroup.tsx": {
+    "mtime": 1794696541.3495188,
+    "seen": 1794738010.6622887,
+    "ast_hash": "27ac1b0e40f29877ffe0fefcbbfcf2af",
+    "semantic_hash": "27ac1b0e40f29877ffe0fefcbbfcf2af"
+  },
+  "src/game/render/madinah/domes.ts": {
+    "mtime": 1794728980.5241213,
+    "seen": 1794738010.6622894,
+    "ast_hash": "50df291b01229693aafaca76e4c9b050",
+    "semantic_hash": "50df291b01229693aafaca76e4c9b050"
+  },
+  "src/game/render/madinah/geometry.ts": {
+    "mtime": 1794623126.5847678,
+    "seen": 1794738010.6622922,
+    "ast_hash": "806edf40085b9ea67289df38f0c048a0",
+    "semantic_hash": "806edf40085b9ea67289df38f0c048a0"
+  },
+  "src/game/render/madinah/parts.tsx": {
+    "mtime": 1794693538.1674929,
+    "seen": 1794738010.662293,
+    "ast_hash": "42af2d8510964f479b34e302f3784cd4",
+    "semantic_hash": "42af2d8510964f479b34e302f3784cd4"
+  },
+  "src/game/render/makkah/Mall.tsx": {
+    "mtime": 1794699314.541119,
+    "seen": 1794738010.6622937,
+    "ast_hash": "9e803e7bb4bc983220ac2c91680a61e4",
+    "semantic_hash": "9e803e7bb4bc983220ac2c91680a61e4"
+  },
+  "src/game/render/makkah/ZamzamHotel.tsx": {
+    "mtime": 1794724260.0457237,
+    "seen": 1794738010.6622944,
+    "ast_hash": "50b8514b1cc4b18ad30b70cfd566abeb",
+    "semantic_hash": "50b8514b1cc4b18ad30b70cfd566abeb"
+  },
+  "src/game/render/motion.ts": {
+    "mtime": 1794623126.5877755,
+    "seen": 1794738010.662295,
+    "ast_hash": "45390551610b1d697536028355e54bc1",
+    "semantic_hash": "45390551610b1d697536028355e54bc1"
+  },
+  "src/game/render/people/Figures.tsx": {
+    "mtime": 1794732794.5135942,
+    "seen": 1794738010.6622958,
+    "ast_hash": "3d84308209a6731a752c11b0a4b3a1f1",
+    "semantic_hash": "3d84308209a6731a752c11b0a4b3a1f1"
+  },
+  "src/game/render/people/Procedural.tsx": {
+    "mtime": 1794693538.1683228,
+    "seen": 1794738010.6622965,
+    "ast_hash": "db9cd4590e9681b80551a6b7c19af09b",
+    "semantic_hash": "db9cd4590e9681b80551a6b7c19af09b"
+  },
+  "src/game/render/people/Wheelchair.tsx": {
+    "mtime": 1794648102.710124,
+    "seen": 1794738010.6622972,
+    "ast_hash": "99738795f57669ac4362272ad8640002",
+    "semantic_hash": "99738795f57669ac4362272ad8640002"
+  },
+  "src/game/render/people/look.test.ts": {
+    "mtime": 1794709829.988505,
+    "seen": 1794738010.6622982,
+    "ast_hash": "9ac884f47ac5f8c7d53f5e9d3ce91253",
+    "semantic_hash": "9ac884f47ac5f8c7d53f5e9d3ce91253"
+  },
+  "src/game/render/people/look.ts": {
+    "mtime": 1794726323.577369,
+    "seen": 1794738010.662299,
+    "ast_hash": "0385165ba516a1379145e4439211c755",
+    "semantic_hash": "0385165ba516a1379145e4439211c755"
+  },
+  "src/game/render/people/parts.ts": {
+    "mtime": 1794726266.5001755,
+    "seen": 1794738010.6622994,
+    "ast_hash": "338bf1c47eabe69399a9dff2868a773c",
+    "semantic_hash": "338bf1c47eabe69399a9dff2868a773c"
+  },
+  "src/game/render/textures.ts": {
+    "mtime": 1794734650.502409,
+    "seen": 1794738010.6623,
+    "ast_hash": "e9cc92204437e74d5a2052b5a2ce3e65",
+    "semantic_hash": "e9cc92204437e74d5a2052b5a2ce3e65"
+  },
+  "src/game/render/transit/Airport.tsx": {
+    "mtime": 1794693538.1681619,
+    "seen": 1794738010.6623006,
+    "ast_hash": "3be68da345d26d43bc2fbbfec863eec6",
+    "semantic_hash": "3be68da345d26d43bc2fbbfec863eec6"
+  },
+  "src/game/render/transit/BusRide.tsx": {
+    "mtime": 1794677612.4410212,
+    "seen": 1794738010.6623015,
+    "ast_hash": "4ff5408a4be1047b7aeec68818ba4e26",
+    "semantic_hash": "4ff5408a4be1047b7aeec68818ba4e26"
+  },
+  "src/game/state/store.ts": {
+    "mtime": 1794733589.1370165,
+    "seen": 1794738010.6623023,
+    "ast_hash": "28579b0580bcd6b2c22df6953bda9a17",
+    "semantic_hash": "28579b0580bcd6b2c22df6953bda9a17"
+  },
+  "src/game/ui/ArrivalUi.tsx": {
+    "mtime": 1794640078.2362733,
+    "seen": 1794738010.662303,
+    "ast_hash": "ffb3135636cd49b573d6c7f082aee552",
+    "semantic_hash": "ffb3135636cd49b573d6c7f082aee552"
+  },
+  "src/game/ui/Certificate.tsx": {
+    "mtime": 1794693527.8017423,
+    "seen": 1794738010.6623037,
+    "ast_hash": "8c67d2f6e8eb8067be1d07483b367a8f",
+    "semantic_hash": "8c67d2f6e8eb8067be1d07483b367a8f"
+  },
+  "src/game/ui/Controls.tsx": {
+    "mtime": 1794612465.9360068,
+    "seen": 1794738010.6623044,
+    "ast_hash": "b20e684b5db78a073ec92c25bbf3a479",
+    "semantic_hash": "b20e684b5db78a073ec92c25bbf3a479"
+  },
+  "src/game/ui/CreateCharacter.tsx": {
+    "mtime": 1794709829.9880767,
+    "seen": 1794738010.662305,
+    "ast_hash": "97c38a2291709457d08cd6a622deddaa",
+    "semantic_hash": "97c38a2291709457d08cd6a622deddaa"
+  },
+  "src/game/ui/HaramNav.tsx": {
+    "mtime": 1794701757.815753,
+    "seen": 1794738010.662306,
+    "ast_hash": "4c7079d557667922ee7441edfb2e9218",
+    "semantic_hash": "4c7079d557667922ee7441edfb2e9218"
+  },
+  "src/game/ui/HotelUi.tsx": {
+    "mtime": 1794723510.6419199,
+    "seen": 1794738010.6623065,
+    "ast_hash": "637e9726efceccd6a34ca3da18d137e6",
+    "semantic_hash": "637e9726efceccd6a34ca3da18d137e6"
+  },
+  "src/game/ui/Hud.tsx": {
+    "mtime": 1794717732.7403963,
+    "seen": 1794738010.6623073,
+    "ast_hash": "4ceb39e6db740ac2481200785e509c42",
+    "semantic_hash": "4ceb39e6db740ac2481200785e509c42"
+  },
+  "src/game/ui/Journey.tsx": {
+    "mtime": 1794733637.1452415,
+    "seen": 1794738010.662308,
+    "ast_hash": "68cb90d09e648a27915d689e60445b58",
+    "semantic_hash": "68cb90d09e648a27915d689e60445b58"
+  },
+  "src/game/ui/MadinahUi.tsx": {
+    "mtime": 1794725490.1607041,
+    "seen": 1794738010.662309,
+    "ast_hash": "cea1bd32340d45e8e16b6364ff5dddf9",
+    "semantic_hash": "cea1bd32340d45e8e16b6364ff5dddf9"
+  },
+  "src/game/ui/Manager.tsx": {
+    "mtime": 1794707880.9098032,
+    "seen": 1794738010.6623094,
+    "ast_hash": "2de7d1a31748d80d1c583108b97a3dde",
+    "semantic_hash": "2de7d1a31748d80d1c583108b97a3dde"
+  },
+  "src/game/ui/Menus.tsx": {
+    "mtime": 1794733637.1584606,
+    "seen": 1794738010.6623101,
+    "ast_hash": "dc8b253f04f4896d9924dcdb412d6a89",
+    "semantic_hash": "dc8b253f04f4896d9924dcdb412d6a89"
+  },
+  "src/game/ui/Miqat.tsx": {
+    "mtime": 1794725547.1514099,
+    "seen": 1794738010.6623108,
+    "ast_hash": "814f596fe8b257acd33522a79542e205",
+    "semantic_hash": "814f596fe8b257acd33522a79542e205"
+  },
+  "src/game/ui/RoleSelect.tsx": {
+    "mtime": 1794707850.0180478,
+    "seen": 1794738010.662312,
+    "ast_hash": "2bea1b03f995a62a4d997e7d6afac63d",
+    "semantic_hash": "2bea1b03f995a62a4d997e7d6afac63d"
+  },
+  "src/game/ui/ShopUi.tsx": {
+    "mtime": 1794628936.0175276,
+    "seen": 1794738010.6623127,
+    "ast_hash": "eb6be8cc92197dbf9e3aa8f814de29b8",
+    "semantic_hash": "eb6be8cc92197dbf9e3aa8f814de29b8"
+  },
+  "src/game/ui/Talk.tsx": {
+    "mtime": 1794725490.1605303,
+    "seen": 1794738010.6623135,
+    "ast_hash": "8d389221aee42319a95093fb660ffa55",
+    "semantic_hash": "8d389221aee42319a95093fb660ffa55"
+  },
+  "src/game/ui/Wardrobe.tsx": {
+    "mtime": 1794725490.1593323,
+    "seen": 1794738010.662314,
+    "ast_hash": "688b22894e4151dd7a2192040c52d8b2",
+    "semantic_hash": "688b22894e4151dd7a2192040c52d8b2"
+  },
+  "src/game/ui/voice.ts": {
+    "mtime": 1794619483.7861187,
+    "seen": 1794738010.6623147,
+    "ast_hash": "c8041a07f2e5db35a3b3f5481dbdb2aa",
+    "semantic_hash": "c8041a07f2e5db35a3b3f5481dbdb2aa"
+  },
+  "tools/blender/build_brick_library.py": {
+    "mtime": 1794732488.5095472,
+    "seen": 1794738010.6623156,
+    "ast_hash": "cd8e6905d793ff2688e1e9d4903c27dd",
+    "semantic_hash": "cd8e6905d793ff2688e1e9d4903c27dd"
+  },
+  "tools/blender/build_characters.py": {
+    "mtime": 1794648230.1580832,
+    "seen": 1794738010.6623163,
+    "ast_hash": "793aeffe62364b7b572ade95187e5761",
+    "semantic_hash": "793aeffe62364b7b572ade95187e5761"
+  },
+  "tools/blender/build_minifig.py": {
+    "mtime": 1794728026.8680434,
+    "seen": 1794738010.662317,
+    "ast_hash": "e13c9df64daede27d19f841d33e4a6da",
+    "semantic_hash": "e13c9df64daede27d19f841d33e4a6da"
+  },
+  "tools/blender/build_nabawi_gate.py": {
+    "mtime": 1794732079.3288038,
+    "seen": 1794738010.6623175,
+    "ast_hash": "eb9e14c1c87e09665837a96c92afacc9",
+    "semantic_hash": "eb9e14c1c87e09665837a96c92afacc9"
+  },
+  "tsconfig.json": {
+    "mtime": 1794612203.896268,
+    "seen": 1794738010.6623182,
+    "ast_hash": "35b309597b04934f32354add04470683",
+    "semantic_hash": "35b309597b04934f32354add04470683"
+  },
+  "README.md": {
+    "mtime": 1794736212.612552,
+    "seen": 1794738010.6623192,
+    "ast_hash": "a2b5c2ed17423a8bdfe0aa0e6bb29e9e",
+    "semantic_hash": "a2b5c2ed17423a8bdfe0aa0e6bb29e9e"
+  },
+  "docs/ASSETS.md": {
+    "mtime": 1794677319.8028991,
+    "seen": 1794738010.66232,
+    "ast_hash": "79ab4554c769978cca041c72208e5612",
+    "semantic_hash": "79ab4554c769978cca041c72208e5612"
+  },
+  "docs/ROADMAP.md": {
+    "mtime": 1794644162.0380852,
+    "seen": 1794738010.6623204,
+    "ast_hash": "2a80aee85300e724bcd3550a657d61dd",
+    "semantic_hash": "2a80aee85300e724bcd3550a657d61dd"
+  },
+  "docs/TEST-CHECKLIST.md": {
+    "mtime": 1794648230.1695993,
+    "seen": 1794738010.662321,
+    "ast_hash": "1e03e6a187f695f5df957a3a9efbe3ca",
+    "semantic_hash": "1e03e6a187f695f5df957a3a9efbe3ca"
+  },
+  "public/models/README.txt": {
+    "mtime": 1794612823.0197372,
+    "seen": 1794738010.6623218,
+    "ast_hash": "f00c4f21f58138365e34ce371295ced0",
+    "semantic_hash": "f00c4f21f58138365e34ce371295ced0"
+  },
+  "tools/blender/README.md": {
+    "mtime": 1794716029.615434,
+    "seen": 1794738010.6623228,
+    "ast_hash": "26a468bb16b884093ef1b232c480f980",
+    "semantic_hash": "26a468bb16b884093ef1b232c480f980"
+  },
+  "app/icon.svg": {
+    "mtime": 1794693491.6897335,
+    "seen": 1794738010.6623235,
+    "ast_hash": "d1f900893348292e9eea5ec537268cb2",
+    "semantic_hash": "d1f900893348292e9eea5ec537268cb2"
+  },
+  "public/assets/brand/kloterin-light.svg": {
+    "mtime": 1794694104.6565962,
+    "seen": 1794738010.6623242,
+    "ast_hash": "82417cd89347fe19d2d0d7c72eab8061",
+    "semantic_hash": "82417cd89347fe19d2d0d7c72eab8061"
+  },
+  "public/assets/brand/kloterin-mark.svg": {
+    "mtime": 1794694104.6568258,
+    "seen": 1794738010.662325,
+    "ast_hash": "f9b0a78f517f52650b78533ffd181c77",
+    "semantic_hash": "f9b0a78f517f52650b78533ffd181c77"
+  },
+  "public/assets/brand/kloterin.svg": {
+    "mtime": 1794694104.656301,
+    "seen": 1794738010.6623259,
+    "ast_hash": "074f8e2737ef02642fd8b5474d5a4c93",
+    "semantic_hash": "074f8e2737ef02642fd8b5474d5a4c93"
+  }
+}
