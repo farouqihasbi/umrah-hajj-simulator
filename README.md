@@ -433,3 +433,12 @@ Semua di `render/madinah/NabawiParts.tsx`, dirakit di kode (belum aset GLB dari 
 - **Migrasi** (`migrateOrder` di `logic/journey.ts`, `SAVE_VERSION` 3): id bab `c2` dan `c3` berganti arti, jadi simpanan versi 1–2 diterjemahkan. Quba selesai tetapi Nabawi belum → bab Nabawi belum selesai dan `journey.qubaDone` dipasang, sehingga bab Ziarah mulai dari Qiblatain. Di tengah bab Quba → lanjut di langkah yang sama pada bab Ziarah, sesudahnya bab Nabawi. Di tengah bab lama → dipetakan ke misi dan langkah yang setara. Bab kini terbuka hanya bila semua bab sebelumnya selesai.
 - **Uji**: `logic/save.test.ts` dan `state/store.migrate.test.ts` memakai 19 simpanan asli di `logic/fixtures/saves-v1/`; `?autopilot=nabawi`, `?autopilot=madinah`, `?autopilot=journey`.
 - **Batasan**: simpanan lama yang berhenti saat berjalan dari Baqi' menuju Quba kini menuju halte untuk ke Qiblatain; penunjuk arahnya garis lurus ke halte (tidak mengikuti jalan). Langkah lama 14–17 tidak tertangkap sebagai simpanan asli dan diuji dengan nomor langkah.
+
+## V12 fase A–D: NPC penting dan rombongan (data dan logika; belum tampil di dunia)
+
+- **Identitas** (`data/npc.ts`): satu rombongan fiktif berisi 10 jamaah (sepuluh nama pertama data contoh Travel Manager), satu Tour Leader, satu mutawwif, satu pengemudi. Tiap NPC punya id tetap, profil mobilitas yang ditetapkan untuk simulasi, dan pendamping bila memakai kursi roda. Daftar anggota misi peran Tour Leader dan Mutawwif berasal dari daftar ini.
+- **Kamar dan kursi** (`logic/npc.ts`): kamar bersama dan kursi bus memakai aturan `logic/manager.ts`; `identityProblems` memeriksa konsistensinya.
+- **Mesin perilaku** (`logic/npcBehavior.ts`): 19 state; transisi hanya lewat tabel dengan syarat dunia. Status ihram per NPC lewat `npcRitual`, terpisah dari busana.
+- **GroupDirector** (`logic/group.ts`): titik kumpul, kehadiran, boarding, manifest, keberangkatan, perpindahan kawasan (bus atau sambungan pintu/lift yang ada), check-in dan kamar. `groupStatus` hanyalah ringkasan.
+- **Simpanan versi 4** (`logic/partySave.ts`, field `party` di store): state rombongan tersimpan. `partyForChapter` memberi keadaan rombongan yang koheren di awal tiap bab; memulai dan menyelesaikan bab memakainya.
+- **Batasan sekarang**: NPC beridentitas belum digambar, dan state mereka hanya berubah di awal dan akhir bab, belum oleh kejadian di tengah bab. Petugas (Tour Leader, mutawwif) tidak dimodelkan berihram. Jadwal mengikuti bab, bukan jam.

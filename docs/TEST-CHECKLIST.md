@@ -149,3 +149,13 @@ Setelah fase 1–3 (knowledge base, mesin tanya-jawab, peta cerita; hanya berkas
   - `madinah`: sengaja berubah, `step=17` → `step=11`; `nabawi` (baru): `step=13`.
 - [x] Tangkapan layar: Tour Leader dan rombongan tampil di lobi pada misi Ziarah; teks langkah Baqi' untuk karakter perempuan.
 - [ ] Belum diuji: kartu penjelasan Baqi' untuk karakter perempuan di layar (hanya uji unit), simpanan dari peramban pemain sungguhan, dan langkah lama 14–17 sebagai simpanan asli (diuji dengan nomor langkah).
+
+## Setelah V12 fase A–D: identitas NPC, mesin perilaku, GroupDirector, simpanan versi 4 (2026-11-15)
+
+- [x] `bun test`: 308 lulus, 0 gagal (31 berkas); `tsc --noEmit` bersih; `next build` berhasil.
+- [x] Fase A (`logic/npc.test.ts`): 13 NPC beridentitas unik; kamar bersama tanpa melampaui kapasitas dan tanpa mencampur pria dan wanita bukan sekeluarga; kursi bus tanpa ganda.
+- [x] Fase B (`logic/npcBehavior.test.ts`): 19 state semuanya terjangkau dan bisa ditinggalkan; peristiwa yang tidak berlaku ditolak; NPC tidak naik bila bus belum tiba atau boarding belum dibuka, tidak turun selama bus berjalan.
+- [x] Fase C (`logic/group.test.ts`): rombongan tidak berjalan, boarding tidak dibuka, dan bus tidak berangkat selama ada yang belum hadir atau belum duduk; langkah ritual satu jamaah tidak mengubah jamaah lain; skenario Madinah → Bir Ali → Makkah → hotel → kamar dengan 10 jamaah di tingkat logika.
+- [x] Fase D: migrasi ke versi 4 dengan 33 simpanan asli (19 versi 1, 6 versi 2, 8 versi 3) lewat `migrateParty` dan lewat store; di peramban 12 simpanan versi 3 asli tersimpan ulang sebagai versi 4 tanpa field lama berubah, dan rombongan sesuai progres tiap simpanan.
+- [x] Delapan belas autopilot dibandingkan dengan build sebelum fase A: 17 sama persis; `sai` sama kecuali posisi akhir bergeser 4 m (selisih antar-jalan yang sudah tercatat sebelumnya).
+- [ ] Belum ada di dunia: NPC beridentitas belum digambar dan state mereka belum digerakkan permainan di tengah bab (fase E–G). Layar check-in hotel masih memakai daftar tamu contoh yang lama (fase H).
