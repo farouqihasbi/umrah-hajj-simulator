@@ -115,3 +115,15 @@
 - [ ] Tombol lari, kamera dan jeda bisa ditekan.
 - [ ] UI tidak terpotong pada layar potret dan lanskap.
 - [ ] Catat FPS pada preset Rendah dan Sedang di perangkat nyata.
+
+## Kondisi awal sebelum V11 (2026-11-15, commit `d17c4e8`)
+
+Pembanding untuk tiap fase V11. Dijalankan pada build `out/` sebelum ada kode V11, Chrome headless dengan `--virtual-time-budget` dan `--dump-dom`.
+
+- [x] `bun test`: 128 lulus, 0 gagal (22 berkas).
+- [x] `/?autopilot=1` berakhir `laps=7 trips=7 phase=done screen=complete ihram=TAHALLUL_COMPLETE`.
+- [x] `/?autopilot=sai` berakhir `trips=7 phase=done screen=complete ihram=TAHALLUL_COMPLETE`.
+- [x] `/?autopilot=miqat` berakhir `screen=complete step=9 zone=birali ihram=IN_IHRAM`.
+- [x] `/?autopilot=journey` berakhir `bab=8 laps=7 trips=7 screen=complete saldo=1440 kamar=1207 ihram=TAHALLUL_COMPLETE`.
+
+Setelah fase 1–3 (knowledge base, mesin tanya-jawab, peta cerita; hanya berkas baru yang belum dipakai permainan): `bun test` 155 lulus, 0 gagal (25 berkas); `tsc --noEmit` bersih. Autopilot tidak dijalankan ulang karena build permainan tidak berubah.
