@@ -1,0 +1,9 @@
+<!doctype html><body><script>
+// memainkan permainan di iframe (asal yang sama) lalu menyalin simpanannya; tidak bergantung pada profil peramban yang bertahan
+var q=new URLSearchParams(location.search), ms=Number(q.get('ms')||3000), save=q.get('save')
+function start(){var f=document.createElement('iframe');f.src='/'+(q.get('q')||'');f.style.cssText='width:1000px;height:700px';document.body.appendChild(f)
+ setTimeout(function(){var v=localStorage.getItem('umrah-hajj-sim-v4'),a='';try{a=f.contentDocument.getElementById('autotest').textContent}catch(e){}
+  var o=document.createElement('pre');o.id='out';o.textContent='AUTO:'+a+':AUTOEND B64:'+(v?btoa(unescape(encodeURIComponent(v))):'')+':END';document.body.appendChild(o);f.remove()},ms)}
+localStorage.removeItem('umrah-hajj-sim-v4')
+if(save){fetch(save).then(function(r){return r.text()}).then(function(t){localStorage.setItem('umrah-hajj-sim-v4',t);start()})}else start()
+</script></body>
