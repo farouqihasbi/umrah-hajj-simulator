@@ -346,3 +346,9 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 /* ---------- V11 fase 9: mode latihan manasik ---------- */
 .btn.chapter.completed .no { background: var(--ok); color: #fff; }
 .practice .stepper { margin-bottom: 10px; }
+
+/* ---------- V11 fase 10: mutawwif pendamping ---------- */
+.banner.guide { background: rgba(250,252,251,.96); color: var(--ink); border: 1.5px solid var(--gold); font-weight: 500; max-width: min(620px, 92vw); text-align: left; line-height: 1.45; }
+.banner.guide b { display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); font-weight: 800; }
+.banner.guide span { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.banner.guide small { font-size: .68rem; color: var(--mut); }

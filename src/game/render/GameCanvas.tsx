@@ -8,6 +8,7 @@ import { playerPos } from '../input/input'
 import { QUALITY, isMadinah, useGame } from '../state/store'
 import { MadinahWorld } from './madinah/MadinahWorld'
 import { Crowd } from './Crowd'
+import { Companion } from './haram/Companion'
 import { Haram } from './Haram'
 import { Kaaba } from './Kaaba'
 import { Masaa } from './Masaa'
@@ -116,6 +117,7 @@ export function GameCanvas() {
               <Player key={runId} />
             </Physics>
             <Crowd count={q.crowd} shadows={quality === 'high'} />
+            <Companion />
             <GoalMarker />
             <NavTrail />
           </Suspense>

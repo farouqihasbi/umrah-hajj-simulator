@@ -1,6 +1,6 @@
 'use client'
 import { HARAM_SPOTS } from '../data/haramInfo'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { YAMANI, START_ANGLE } from '../config/world'
 import { DUAS, type Dua } from '../data/duas'
 import { TOTAL_TRIPS, saiProgress, type SaiState } from '../logic/sai'
@@ -11,8 +11,12 @@ import { speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
+import { COMPANION_LINES, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
 
 const TWO_PI = Math.PI * 2
+/** kalimat pendamping yang sudah disampaikan pada permainan ini (tiap kalimat cukup sekali, walau HUD dipasang ulang) */
+const told = { run: -1, cues: new Set<string>() }
+const toldAlready = (run: number, cue: string) => told.run === run && told.cues.has(cue)
 /** sudut Rukun Yamani diukur dari garis awal, searah tawaf (0..2π) */
 const YAMANI_REL = (relAngle(YAMANI[0], YAMANI[1], START_ANGLE) + TWO_PI) % TWO_PI
 
@@ -86,9 +90,25 @@ export function Hud() {
   const hasGoal = p !== 'tawaf' && p !== 'done' && goalDist >= 0
 
   // pembimbing suara: bacakan misi setiap kali berganti
+  // mutawwif pendamping: satu kalimat knowledge base tiap tahap, tampil sebentar di HUD dan ikut dibacakan bila suara menyala
+  const companion = useGame((s) => hasCompanion(s.mode, s.role)), runId = useGame((s) => s.runId)
+  const cue = companion ? companionCue(p, inGreen) : null
+  const fresh = cue !== null && !toldAlready(runId, cue)
+  const [bubble, setBubble] = useState<CompanionCue | null>(null)
   useEffect(() => {
-    if (voice) speak(mission)
+    if (!cue || toldAlready(runId, cue)) return
+    if (told.run !== runId) { told.run = runId; told.cues = new Set() }
+    told.cues.add(cue)
+    setBubble(cue)
+    const id = setTimeout(() => setBubble(null), 14000)
+    return () => { clearTimeout(id); setBubble(null) }
+  }, [cue, runId])
+
+  useEffect(() => {
+    if (voice) speak(fresh && cue ? `${mission}. ${COMPANION_LINES[cue].text}` : mission)
     return stopSpeaking
+    // `fresh` sengaja tidak menjadi pemicu: kalimat pendamping hanya ikut dibacakan saat tujuan berganti
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice, mission])
 
   return (
@@ -146,6 +166,12 @@ export function Hud() {
         </div>
       )}
 
+      {bubble && (
+        <div className="banner guide" data-cue={bubble}>
+          <b>Mutawwif</b>{COMPANION_LINES[bubble].text}
+          <span><button className="nav-cancel" onClick={() => set({ askOpen: true })}>Tanya mutawwif</button><small>materi belum ditinjau pembimbing manasik</small></span>
+        </div>
+      )}
       {wrongWay && p === 'tawaf' && <div className="banner warn">Arah salah. Berbaliklah: Ka&apos;bah harus berada di sebelah kiri Anda.</div>}
       {outside && p === 'tawaf' && <div className="banner">Anda di luar pelataran tawaf. Hitungan dijeda sampai Anda kembali.</div>}
       {wrongWay && p === 'sai' && <div className="banner warn">Anda menjauhi tujuan lintasan ini. Tujuan: {sai.heading === 'marwah' ? 'Marwah (utara)' : 'Safa (selatan)'}.</div>}

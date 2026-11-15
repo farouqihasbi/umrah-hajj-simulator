@@ -19,6 +19,7 @@ import { JourneyScreen } from './ui/Journey'
 import { AskPanel } from './ui/Ask'
 import { JournalScreen } from './ui/Journal'
 import { PracticeScreen } from './ui/Practice'
+import { companionStats } from './render/haram/Companion'
 import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
@@ -177,7 +178,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'}`}</div>}
     </main>
   )
 }
