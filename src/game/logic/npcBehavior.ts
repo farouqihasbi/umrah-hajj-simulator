@@ -7,6 +7,8 @@ import { ihramNext, inIhram, type IhramEvent, type IhramState } from './ihram'
  *   menyimpan state yang ditinggalkan di `resume` lalu kembali ke sana.
  * - Transisi hanya terjadi lewat tabel `RULES`. Peristiwa yang tidak ada di tabel untuk state sekarang DITOLAK dan
  *   NPC tidak berubah, sehingga tidak ada pergantian state yang saling bertentangan (mis. dari dalam bus langsung tawaf).
+ * - Kawasan NPC hanya berubah lewat empat peristiwa: duduk di bus, turun dari bus, tiba di titik kumpul, dan tiba di kamar.
+ *   Dua yang terakhir hanya ke kawasan yang diberikan GroupDirector setelah memeriksa bahwa ada jalan kaki ke sana.
  * - Syarat dunia (`World`) dicek di tiap transisi: NPC tidak naik bila bus belum ada di tempatnya atau boarding belum
  *   dibuka, tidak mengikuti Tour Leader bila rombongan belum lengkap, tidak turun bila bus masih berjalan.
  * - Status ihram milik tiap NPC sendiri dan hanya berubah lewat `npcRitual` (mesin `logic/ihram.ts` yang sama dengan
@@ -71,8 +73,12 @@ export interface World {
   hasRoom: boolean
   /** kawasan tempat tawaf dan sa'i dilakukan */
   haramRegion: string
+  /** kawasan titik kumpul yang bisa dicapai NPC ini dengan berjalan kaki (sudah diperiksa GroupDirector); null = tetap di kawasannya */
+  meetingRegion: string | null
+  /** kawasan kamar NPC ini (dicatat, tidak digambar); null = tidak berpindah kawasan */
+  roomRegion: string | null
 }
-export const NO_WORLD: World = { vehicleRegion: null, boardingOpen: false, groupComplete: false, seatFree: true, hotelLobby: null, hasRoom: false, haramRegion: 'makkah' }
+export const NO_WORLD: World = { vehicleRegion: null, boardingOpen: false, groupComplete: false, seatFree: true, hotelLobby: null, hasRoom: false, haramRegion: 'makkah', meetingRegion: null, roomRegion: null }
 
 export type NpcEvent =
   | 'walk' | 'stop' | 'callToMeet' | 'arrivedMeeting' | 'followLeader' | 'leaderStopped'
@@ -95,7 +101,7 @@ const RULES: Partial<Record<BehaviorState, Partial<Record<NpcEvent, Rule>>>> = {
   RESTING: { restOver: { to: 'IDLE' }, callToMeet: { to: 'MOVING_TO_MEETING_POINT' } },
   SHOPPING: { shoppingDone: { to: 'IDLE' }, callToMeet: { to: 'MOVING_TO_MEETING_POINT' } },
   VISITING_LANDMARK: { visitDone: { to: 'WAITING_FOR_GROUP' }, callToMeet: { to: 'MOVING_TO_MEETING_POINT' } },
-  MOVING_TO_MEETING_POINT: { arrivedMeeting: { to: 'WAITING_FOR_GROUP' } },
+  MOVING_TO_MEETING_POINT: { arrivedMeeting: { to: 'WAITING_FOR_GROUP', apply: (n, w) => ({ region: w.meetingRegion ?? n.region }) } },
   WAITING_FOR_GROUP: {
     followLeader: { to: 'FOLLOWING_LEADER', guard: (_, w) => (w.groupComplete ? null : 'Rombongan belum lengkap') },
     startBoarding: { to: 'BOARDING_BUS', guard: (n, w) => busHere(n, w) ?? (w.boardingOpen ? null : 'Boarding belum dibuka') },
@@ -113,7 +119,7 @@ const RULES: Partial<Record<BehaviorState, Partial<Record<NpcEvent, Rule>>>> = {
   RIDING_VEHICLE: { exitVehicle: { to: 'EXITING_VEHICLE', guard: (_, w) => (w.vehicleRegion === null ? 'Bus masih berjalan' : null) } },
   EXITING_VEHICLE: { exited: { to: 'WAITING_FOR_GROUP', guard: (_, w) => (w.vehicleRegion === null ? 'Bus masih berjalan' : null), apply: (_, w) => ({ boarded: false, region: w.vehicleRegion! }) } },
   HOTEL_CHECK_IN: { checkedIn: { to: 'GOING_TO_ROOM', guard: (_, w) => (w.hasRoom ? null : 'Belum ada penugasan kamar'), apply: (n) => ({ checkedIn: n.region }) } },
-  GOING_TO_ROOM: { roomReached: { to: 'RESTING' } },
+  GOING_TO_ROOM: { roomReached: { to: 'RESTING', apply: (n, w) => ({ region: w.roomRegion ?? n.region }) } },
   LEARNING_MANASIK: { learningDone: { to: 'WAITING_FOR_GROUP' } },
   TAWAF: { tawafDone: { to: 'WAITING_FOR_GROUP', apply: () => ({ tawafDone: true }) } },
   SAI: { saiDone: { to: 'WAITING_FOR_GROUP', apply: () => ({ saiDone: true }) } },

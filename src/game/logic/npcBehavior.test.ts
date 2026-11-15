@@ -69,6 +69,10 @@ describe('mesin perilaku NPC', () => {
       const n = at(s, { ihram: 'IN_IHRAM', tawafDone: true }), res = npcStep(n, e, world({ vehicleRegion: 'city', boardingOpen: true, groupComplete: true, hotelLobby: 'city', hasRoom: true, haramRegion: 'city' }))
       if (res.ok && res.npc.region !== n.region) expect(['seated', 'exited']).toContain(e)
     }
+    // tiba di titik kumpul dan tiba di kamar hanya memindahkan kawasan bila GroupDirector memberikannya
+    expect(run(at('MOVING_TO_MEETING_POINT', { region: 'zkor' }), world({ meetingRegion: 'zlobby' }), 'arrivedMeeting').region).toBe('zlobby')
+    expect(run(at('MOVING_TO_MEETING_POINT', { region: 'zkor' }), NO_WORLD, 'arrivedMeeting').region).toBe('zkor')
+    expect(run(at('GOING_TO_ROOM', { region: 'zlobby' }), world({ roomRegion: 'room:zamzam:1201' }), 'roomReached').region).toBe('room:zamzam:1201')
   })
   test('rombongan belum lengkap: NPC tetap menunggu, tidak mengikuti Tour Leader', () => {
     const n = at('WAITING_FOR_GROUP')
