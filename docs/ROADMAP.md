@@ -49,7 +49,8 @@ Tiap modul baru dianggap selesai bila punya gameplay, tabrakan, UI, simpan otoma
 Rencana: fase 0–11, tiap fase satu commit dan diakhiri uji. Selesai: fase 0 (kondisi awal), 1 (knowledge base, semua topik belum ditinjau), 2 (mesin tanya-jawab), 3 (peta cerita 13 bab), 4 (skema simpanan versi 2).
 Berikutnya: fase 5 subtitle dan suara, 6 panel tanya pembimbing, 7 latihan tahallul, 8 jurnal dan HUD bab, 9 mode latihan manasik, 10 mutawwif pendamping di Masjidil Haram, 11 uji ujung ke ujung.
 
-### Dicatat untuk dikerjakan setelah fase 4 (permintaan pemilik proyek, 2026-11-15; BELUM dikerjakan)
+### Urutan Madinah (permintaan pemilik proyek, 2026-11-15; SELESAI, lihat README "Urutan Madinah")
+Catatan awal sebelum dikerjakan:
 **Urutan Madinah diubah menjadi Masjid Nabawi dulu, baru Quba**, mengikuti urutan ziarah yang umum di lapangan. Sekarang bab perjalanan c2 (`hari1`: hari pertama bersama rombongan ke Masjid Quba) dimainkan sebelum c3 (`madinah`: Masjid Nabawi dan ziarah).
 Yang terdampak dan perlu diputuskan saat mengerjakannya:
 - `logic/journey.ts` `CHAPTERS`: urutan c2 dan c3. Id bab tersimpan di simpanan pemain (`journey.done`, `journey.current`), jadi perlu aturan migrasi untuk simpanan yang sudah menyelesaikan c2 tetapi belum c3.

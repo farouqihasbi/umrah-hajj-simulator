@@ -9,7 +9,7 @@ export interface RoleDef { id: RoleId; name: string; tagline: string; /** sudah 
 
 export const ROLES: RoleDef[] = [
   { id: 'jamaah', name: 'Jamaah', tagline: 'Menjalani perjalanan umrah dan latihan haji lewat misi berurutan.', available: true,
-    modes: ['hari1', 'tibaJed', 'tibaMed', 'umrah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah'] },
+    modes: ['nabawi', 'hari1', 'tibaJed', 'tibaMed', 'umrah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah'] },
   { id: 'explorer', name: 'Explorer', tagline: 'Menjelajah Makkah, Madinah, dan kawasan haji tanpa misi wajib.', available: true,
     modes: ['free', 'makkahFree', 'madinahFree'] },
   { id: 'tourleader', name: 'Tour Leader', tagline: 'Memimpin rombongan: briefing, daftar hadir, titik kumpul, dan boarding bus.', available: true, modes: ['tlQuba'] },
@@ -31,7 +31,8 @@ export const JAMAAH_MISSIONS: { mode: string; label: string }[] = [
   { mode: 'belanja', label: 'Belanja oleh-oleh sebelum pulang (Abraj Al-Bait Mall)' },
   { mode: 'tibaMed', label: 'Tiba di Madinah: bandara → bus → hotel Madinah' },
   { mode: 'hari1', label: 'Hari pertama di Madinah: kamar → lobi → Tour Leader → bus → Masjid Quba' },
-  { mode: 'madinah', label: 'Ziarah Madinah (mulai dari hotel)' },
+  { mode: 'nabawi', label: "Masjid Nabawi: halaman → Raudhah → salam → pintu Baqi'" },
+  { mode: 'madinah', label: 'Ziarah Madinah bersama rombongan: Quba → Qiblatain → Khandaq → Uhud' },
   { mode: 'keMakkah', label: 'Perjalanan bus Bir Ali → Makkah (dalam keadaan berihram)' },
   { mode: 'miqat', label: 'Persiapan miqat di Bir Ali: hotel Madinah → bus → Dzul Hulaifah → niat ihram' },
   { mode: 'quba', label: 'Ziarah Masjid Quba — masjid pertama dalam Islam' },

@@ -11,6 +11,7 @@ import { TIMES, useGame, type TimeOfDay } from '../state/store'
 import { speak, stopSpeaking } from './voice'
 import { floorOfZone, hotelOfZone } from '../data/hotels'
 import { liftIndicator } from '../logic/hotel'
+import { stepView } from '../logic/mission'
 import { IHRAM_LABEL } from '../logic/ihram'
 
 const TOD_ICON: Record<TimeOfDay, string> = { subuh: '🌄', pagi: '🌅', siang: '☀️', sore: '🌇', magrib: '🌆', malam: '🌙' }
@@ -91,11 +92,12 @@ export function MadinahHud() {
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
   const steps = stepsFor(mode)
   const step = steps && !mission.done ? steps[mission.index] : null
+  const female = useGame((s) => s.gender === 'wanita')
   const mk = isMakkahZone(zone)
   const balance = useGame((s) => s.wallet.balance)
   const bagCount = useGame((s) => Object.values(s.wallet.inventory).reduce((a, b) => a + b, 0))
   const exit = step && viaBus ? exitFor(zone, step.zone as ZoneId) : null
-  const text = exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : step.text
+  const text = exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
   const where = zone !== 'city' ? ZONES[zone].name : mm[1] > 2900 ? 'Kawasan Masjid Quba' : mm[1] > 300 && mm[0] < 560 ? 'Quba Avenue' : ZONES.city.name
   const dua = card?.dua ? DUAS[card.dua] : null
   const waiting = step?.kind === 'wait' && !viaBus && mission.waited > 0
@@ -241,7 +243,7 @@ export function IntercityScreen() {
   const [by, setBy] = useState<'bus' | 'kereta' | null>(null)
   useEffect(() => {
     if (!by) return
-    const id = setTimeout(() => newGame('madinah'), 3600)
+    const id = setTimeout(() => newGame('nabawi'), 3600)
     return () => clearTimeout(id)
   }, [by, newGame])
   if (by) {

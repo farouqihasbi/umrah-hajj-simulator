@@ -12,13 +12,19 @@ export interface Step {
   route: Pt[]
   /** rute ke halte bila langkah ini dimulai dari zona `city` */
   busRoute?: Pt[]
+  /** rute lain ke halte (mis. dari lobi hotel); dipakai yang titik akhirnya adalah halte tempat pemain akan naik */
+  busRoutes?: Pt[][]
   prompt?: string
   waitSec?: number
   radius?: number
   /** lantai tempat tujuan berada (0 = dasar, 1 = atas); kosong = lantai mana pun */
   level?: number
   card?: { title: string; body: string; dua?: string }
+  /** teks dan kartu pengganti bila karakter pemain perempuan (mis. langkah Baqi') */
+  female?: { text?: string; card?: { title: string; body: string; dua?: string } }
 }
+/** teks dan kartu sebuah langkah untuk karakter pemain: varian `female` dipakai bila ada dan pemainnya perempuan */
+export const stepView = (st: Step, female: boolean): { text: string; card: Step['card'] } => ({ text: (female && st.female?.text) || st.text, card: (female && st.female?.card) || st.card })
 export interface MissionState { index: number; wp: number; waited: number; zone: string; done: boolean }
 export const newMission = (): MissionState => ({ index: 0, wp: 0, waited: 0, zone: '', done: false })
 
@@ -54,8 +60,8 @@ export function stepMission(
     const bus = busStops[zone]
     if (!bus) return idle(s)
     // rute khusus ke halte hanya dipakai bila berakhir di halte terdekat itu
-    const br = step.busRoute, end = br ? br[br.length - 1] : null
-    route = br && end && end[0] === bus[0] && end[1] === bus[1] ? br : [bus]
+    const br = [step.busRoute, ...(step.busRoutes ?? [])].find((r) => !!r && r[r.length - 1][0] === bus[0] && r[r.length - 1][1] === bus[1])
+    route = br ?? [bus]
   } else route = step.route
   let wp = Math.min(s.wp, route.length - 1)
   let goal = route[wp], dist = Math.hypot(goal[0] - x, goal[1] - z)

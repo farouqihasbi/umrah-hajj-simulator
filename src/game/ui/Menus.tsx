@@ -6,11 +6,12 @@ import { CertificateCard } from './Certificate'
 import { ShoppingSummary } from './ShopUi'
 import { MiqatSummary } from './Miqat'
 import { ChapterDone } from './Journey'
+import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
 
-const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
 
 /** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
 function CharacterRow() {
@@ -44,9 +45,10 @@ function ComfortPicker() {
 /** jadwal: urutan langkah misi yang sedang dijalani, dengan tanda selesai */
 function Schedule() {
   const mode = useGame((s) => s.mode), index = useGame((s) => s.mission.index), done = useGame((s) => s.mission.done), phase = useGame((s) => s.phase)
+  const female = useGame((s) => s.gender === 'wanita')
   const steps = stepsFor(mode)
   const rows: [string, 'done' | 'cur' | 'next'][] = steps
-    ? steps.map((st, i) => [st.text, done || i < index ? 'done' : i === index ? 'cur' : 'next'])
+    ? steps.map((st, i) => [stepView(st, female).text, done || i < index ? 'done' : i === index ? 'cur' : 'next'])
     : mode === 'umrah' || mode === 'sai'
       ? (Object.keys(PHASE_LABEL) as (keyof typeof PHASE_LABEL)[]).filter((p) => p !== 'done' && (mode === 'umrah' || p === 'toSafa' || p === 'sai' || p === 'tahallul')).map((p, i, a) => [PHASE_LABEL[p], phase === 'done' || a.indexOf(phase as typeof p) > i ? 'done' : p === phase ? 'cur' : 'next'])
       : []
@@ -290,7 +292,7 @@ export function CompleteScreen() {
           <p className="lead">Anda bangun di kamar hotel, turun lewat koridor dan lift, bertemu Tour Leader di lobi, mengikuti rombongan ke halte, naik bus ke Masjid Quba, mendengar penjelasan mutawwif, lalu kembali ke hotel.</p>
           <div className="menu-list">
             <button className="btn primary" onClick={() => set({ mode: 'madinahFree', screen: 'playing' })}>Lanjut menjelajah Madinah dari sini</button>
-            <button className="btn" onClick={() => newGame('madinah')}>Lanjut: ziarah Madinah</button>
+            <button className="btn" onClick={() => newGame('nabawi')}>Lanjut: Masjid Nabawi</button>
             <button className="btn" onClick={() => newGame('hari1')}>Ulangi hari pertama</button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
@@ -315,13 +317,30 @@ export function CompleteScreen() {
       </div>
     )
   }
+  if (mode === 'nabawi') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Kunjungan Masjid Nabawi selesai</h2>
+          <p className="lead">Anda masuk halaman Masjid Nabawi, berjalan di bawah payung, mengunjungi Raudhah, mengucap salam kepada Rasulullah ﷺ, melihat Kubah Hijau, menuju Baqi&apos;, lalu kembali ke hotel.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('madinah')}>Lanjut: ziarah Madinah bersama rombongan</button>
+            <button className="btn" onClick={() => newGame('madinahFree')}>Jelajah Madinah</button>
+            <button className="btn" onClick={() => newGame('nabawi')}>Ulangi kunjungan</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
   if (mode === 'madinah') {
     return (
       <div className="overlay">
         <div className="panel">
           <p className="eyebrow">Misi selesai</p>
           <h2>Ziarah Madinah selesai</h2>
-          <p className="lead">Anda sudah shalat di Masjid Nabawi, mengunjungi Raudhah, mengucap salam kepada Rasulullah ﷺ, dan berziarah ke Baqi&apos;, Quba, Qiblatain, Khandaq dan Uhud, lalu kembali ke hotel.</p>
+          <p className="lead">Anda berangkat bersama Tour Leader dan rombongan, naik bus ke Masjid Quba, mendengar penjelasan mutawwif, lalu berziarah ke Qiblatain, Khandaq dan Uhud, dan kembali ke hotel.</p>
           <div className="menu-list">
             <button className="btn primary" onClick={() => newGame('madinahFree')}>Jelajah Madinah</button>
             <button className="btn" onClick={() => newGame('madinah')}>Ulangi ziarah</button>

@@ -19,7 +19,7 @@ import { PRODUCTS, SHOP } from '../../data/shop'
 import { hotelOfZone } from '../../data/hotels'
 import { IHRAM_ORDER, clothedForIhram, inIhram } from '../../logic/ihram'
 import { camRig, input, moveVector, playerPos } from '../../input/input'
-import { stepMission, type MissionTick, type Pt } from '../../logic/mission'
+import { stepMission, stepView, type MissionTick, type Pt } from '../../logic/mission'
 import { countCat, type Wallet } from '../../logic/shop'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
@@ -148,12 +148,12 @@ export function MadinahPlayer() {
       live.current = tick.state
       if (tick.event) {
         consumed = tick.finished?.kind === 'interact'
-        const patch: Record<string, unknown> = { mission: tick.state, card: tick.finished?.card ?? null }
+        const patch: Record<string, unknown> = { mission: tick.state, card: (tick.finished ? stepView(tick.finished, g.gender === 'wanita').card : null) ?? null }
         const fid = tick.finished?.id
         if (fid === 'baca') patch.infoId = 'quba'
         else if (fid === 'temutl' && !AUTOPILOT) patch.talk = 'tl'
         else if ((fid === 'tlbrief' || fid === 'tlabsen' || fid === 'mwbuka') && !AUTOPILOT) patch.talk = fid
-        else if (fid === 'mutawwif' && g.mode === 'hari1' && !AUTOPILOT) patch.talk = 'mutawwif'
+        else if (fid === 'mutawwif' && (g.mode === 'hari1' || g.mode === 'madinah') && !AUTOPILOT) patch.talk = 'mutawwif'
         else if (fid === 'mqbrief' && !AUTOPILOT) patch.talk = 'mqtl'
         else if (fid === 'mqmutawwif' && !AUTOPILOT) patch.talk = 'mqmw'
         else if (fid === 'imigrasi') patch.stamped = true

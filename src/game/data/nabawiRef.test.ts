@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { NABAWI_REF } from './nabawiRef'
 import { SLIDING_DOMES } from '../render/madinah/domes'
 import { MQ } from '../config/madinah'
-import { HOTSPOTS, MADINAH_STEPS } from './madinahMission'
+import { HOTSPOTS, NABAWI_STEPS } from './madinahMission'
 
 describe('rujukan Masjid Nabawi', () => {
   test('tiap bagian punya tingkat keyakinan dan catatan; id unik', () => {
@@ -18,7 +18,7 @@ describe('rujukan Masjid Nabawi', () => {
   test('papan Raudhah memakai teks kartu misi yang sudah ada dan menegaskan bukan izin sungguhan', () => {
     const board = HOTSPOTS.find((h) => h.id === 'info-raudhah')
     const body = board && board.action.type === 'info' ? board.action.body : ''
-    for (const id of ['izin', 'raudhah']) expect(body).toContain(MADINAH_STEPS.find((s) => s.id === id)!.card!.body)
+    for (const id of ['izin', 'raudhah']) expect(body).toContain(NABAWI_STEPS.find((s) => s.id === id)!.card!.body)
     expect(body).toContain('bukan izin masuk Raudhah yang sebenarnya')
   })
 })

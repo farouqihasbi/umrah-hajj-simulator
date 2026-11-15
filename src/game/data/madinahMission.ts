@@ -3,7 +3,7 @@ import { AP_CLAIM, AP_SPAWN, BUS } from '../config/airport'
 import type { Pt, Step } from '../logic/mission'
 import { ARRIVAL_STEPS, airportExit, busExit } from './arrival'
 import { HAJI_STEPS, HAJI_ZONES } from './haji'
-import { HARI1_STEPS } from './hari1'
+import { H1, H1_TO_HOTEL, HARI1_STEPS } from './hari1'
 import { HOTELS } from './hotels'
 import { ZAMZAM_STEPS } from './zamzam'
 import { MIQAT, MIQAT_STEPS } from './miqat'
@@ -176,8 +176,12 @@ const QUBA_TO_BUS: Pt[] = [[606, 3070], [586, 3070], [565, 3100], QUBA_BUS]
 
 const site = (id: ZoneId, text: string, goal: Pt, card: Step['card'], busRoute?: Pt[]): Step => ({ id, zone: id, kind: 'reach', text, route: [[0, 60], goal], busRoute, card })
 
-/** Misi Madinah: dari check-in hotel sampai kembali ke hotel. Rute mengikuti lajur di antara tiang payung. */
-export const MADINAH_STEPS: Step[] = [
+/**
+ * Misi "Masjid Nabawi" (mode `nabawi`, bab 2 perjalanan): dari check-in hotel sampai pintu Baqi', lalu kembali ke hotel.
+ * Dua belas langkah pertama sama persis dengan dua belas langkah pertama misi Madinah lama (sebelum dipecah), supaya
+ * simpanan lama bisa dilanjutkan di langkah yang sama. Rute mengikuti lajur di antara tiang payung.
+ */
+export const NABAWI_STEPS: Step[] = [
   { id: 'checkin', zone: 'city', kind: 'interact', text: 'Check-in di meja resepsionis hotel', route: [[-34, 236]], prompt: 'Check-in',
     card: { title: 'Check-in selesai', body: 'Kunci kamar sudah diterima. Lift di sisi timur lobi menuju kamar; Anda bisa beristirahat di sana kapan saja.' } },
   { id: 'keluar', zone: 'city', kind: 'reach', text: 'Keluar dari hotel lewat pintu utama', route: [[-21, 222], [-21, 206]] },
@@ -198,14 +202,31 @@ export const MADINAH_STEPS: Step[] = [
   { id: 'kubah', zone: 'city', kind: 'reach', text: 'Lihat Kubah Hijau dari halaman selatan', route: [[80, 6]],
     card: { title: 'Kubah Hijau', body: 'Kubah di atas kamar tempat Rasulullah ﷺ dimakamkan bersama Abu Bakar dan Umar. Letaknya di sudut tenggara bangunan masjid.' } },
   { id: 'baqi', zone: 'city', kind: 'reach', text: "Menuju pintu Pemakaman Baqi' di timur halaman", route: [[320, 6], [364, 6]],
-    card: { title: "Baqi' Al-Gharqad", body: 'Pemakaman utama Madinah. Banyak sahabat dan keluarga Nabi ﷺ dimakamkan di sini. Ziarah di dalamnya mengikuti jam dan ketentuan yang berlaku; di simulasi ini kunjungan sampai pintunya.', dua: 'baqi' } },
-  { id: 'quba', zone: 'city', kind: 'reach', radius: 6, text: 'Menuju Masjid Quba: jalan kaki lewat Quba Avenue, atau naik bus di halte',
-    route: [[320, 6], [240, 6], [240, 116], [240, 150], [-336, 150], ...AVENUE, ...QUBA_ENTRY],
-    card: { title: 'Masjid Quba', body: 'Masjid pertama yang dibangun dalam Islam, saat Rasulullah ﷺ tiba di Madinah. Anda berada di halaman dalamnya.', dua: 'quba' } },
-  site('qiblatain', 'Kunjungi Masjid Qiblatain', [0, 14], { title: 'Masjid Qiblatain', body: "Masjid dua kiblat. Di sini turun perintah memindahkan kiblat dari Baitul Maqdis ke Ka'bah.", dua: 'qiblatain' }, QUBA_TO_BUS),
+    card: { title: "Baqi' Al-Gharqad", body: 'Pemakaman utama Madinah. Banyak sahabat dan keluarga Nabi ﷺ dimakamkan di sini. Ziarah di dalamnya mengikuti jam dan ketentuan yang berlaku; di simulasi ini kunjungan sampai pintunya.', dua: 'baqi' },
+    // karakter perempuan: keterangan praktik di lapangan dari pemilik proyek (2026-11-15), BELUM ditinjau pembimbing manasik; bukan fatwa
+    female: { text: "Menuju pagar luar Pemakaman Baqi' di timur halaman",
+      card: { title: "Baqi' Al-Gharqad: dari luar pagar", body: 'Pemakaman utama Madinah. Banyak sahabat dan keluarga Nabi ﷺ dimakamkan di sini. Mutawwif menjelaskan: di lapangan, jamaah perempuan umumnya tidak masuk ke area pemakaman dan mendoakan dari luar pagar. Ketentuannya mengikuti petugas setempat dan bisa berubah; ikuti arahan pembimbing rombongan Anda.', dua: 'baqi' } } },
+  { id: 'pulangnb', zone: 'city', kind: 'reach', text: 'Kembali ke hotel', route: [[320, 6], [240, 6], [240, 116], [240, 150], [-21, 160], [-21, 206], [-21, 226]],
+    card: { title: 'Tiba di hotel', body: 'Kunjungan ke Masjid Nabawi selesai. Berikutnya ziarah Madinah bersama rombongan.' } },
+]
+/** jumlah langkah misi Madinah lama yang kini menjadi misi Masjid Nabawi (check-in sampai pintu Baqi') */
+export const NABAWI_KEPT = NABAWI_STEPS.length - 1
+
+/**
+ * Misi "Ziarah Madinah bersama rombongan" (mode `madinah`, bab 3 perjalanan): bagian Quba memakai tujuh langkah pertama
+ * misi "Hari Pertama" (kamar → lobi → Tour Leader → bus rombongan → Masjid Quba → mutawwif), lalu Qiblatain, Khandaq,
+ * Uhud, dan kembali ke hotel. Tujuh langkah pertama sengaja sama dengan `HARI1_STEPS` supaya simpanan lama yang
+ * berhenti di tengah bab Quba bisa dilanjutkan di langkah yang sama.
+ */
+export const ZIARAH_QUBA_STEPS = 7
+export const MADINAH_STEPS: Step[] = [
+  { ...HARI1_STEPS[0], card: { title: 'Jadwal hari ini', body: 'Ziarah bersama rombongan: berkumpul di lobi dengan Tour Leader, naik bus ke Masjid Quba, lalu Masjid Qiblatain, kawasan Khandaq dan Gunung Uhud. Tekan J kapan saja untuk melihat jadwal. Pintu kamar ada di sisi timur.' } },
+  ...HARI1_STEPS.slice(1, ZIARAH_QUBA_STEPS),
+  // Qiblatain dicapai dari halte Quba; rute kedua (lobi hotel → halte kota) dipakai simpanan lama yang memulai bab ini sesudah Quba
+  { ...site('qiblatain', 'Kunjungi Masjid Qiblatain', [0, 14], { title: 'Masjid Qiblatain', body: "Masjid dua kiblat. Di sini turun perintah memindahkan kiblat dari Baitul Maqdis ke Ka'bah.", dua: 'qiblatain' }, QUBA_TO_BUS), busRoutes: [[...H1.toBus.slice(0, -1), BUS_STOP]] },
   site('khandaq', 'Kunjungi kawasan Khandaq (Masjid Tujuh)', [0, 14], { title: 'Kawasan Khandaq', body: 'Lokasi Perang Khandaq (Ahzab) tahun 5 H di kaki Jabal Sala\'. Masjid-masjid kecil di sini menandai pos para sahabat, di antaranya Masjid Al-Fath.' }),
   site('uhud', 'Kunjungi makam Syuhada Uhud', [-20, -8], { title: 'Gunung Uhud', body: 'Lokasi Perang Uhud tahun 3 H. Di depan Anda makam para syuhada, termasuk Hamzah bin Abdul Muththalib. Bukit kecil di dekatnya adalah Jabal Rumat, pos pasukan pemanah.', dua: 'uhud' }),
-  { id: 'pulang', zone: 'city', kind: 'reach', text: 'Kembali ke hotel', route: [[-21, 160], [-21, 206], [-21, 226]],
+  { id: 'pulang', zone: 'city', kind: 'reach', text: 'Kembali ke hotel bersama rombongan', route: H1_TO_HOTEL.slice(1),
     card: { title: 'Tiba di hotel', body: 'Rangkaian ziarah hari ini selesai.' } },
 ]
 
@@ -250,4 +271,4 @@ export const BELANJA_STEPS: Step[] = [
 
 /** langkah misi untuk mode permainan; null bila mode itu tanpa misi */
 export const stepsFor = (mode: string): Step[] | null =>
-  (mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)
+  (mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)

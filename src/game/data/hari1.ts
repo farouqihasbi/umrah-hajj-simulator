@@ -48,6 +48,9 @@ export function leadPlan(stepId: string | null, playerZ: number): LeadPlan {
     case 'mutawwif': return { path: H1.toQuba, mode: 'walk' }
     case 'pulangbus': return quba ? { path: H1_FROM_QUBA, mode: 'walk' } : { path: H1_TO_HOTEL, mode: 'start' }
     case 'hotel': return { path: H1_TO_HOTEL, mode: 'walk' }
+    // misi Ziarah Madinah: setelah Quba rombongan kembali ke bus, dan di akhir ziarah berjalan pulang ke hotel
+    case 'qiblatain': return quba ? { path: H1_FROM_QUBA, mode: 'walk' } : { path: H1_TO_HOTEL, mode: 'start' }
+    case 'pulang': return { path: H1_TO_HOTEL, mode: 'walk' }
     case null: return { path: H1_TO_HOTEL, mode: 'end' }
     default: return { path: H1.toBus, mode: 'start' }
   }

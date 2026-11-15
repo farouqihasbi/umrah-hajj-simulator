@@ -73,7 +73,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
   const paused = useGame((s) => s.screen !== 'playing' || s.bookOpen || !!s.travel || s.busMenu || s.mapOpen || !!s.infoId || !!s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || !!s.talk || s.navOpen)
   const quality = useGame((s) => s.quality)
   const guided = useGame((s) => s.mode === 'quba')
-  const group = useGame((s) => s.mode === 'hari1')
+  const group = useGame((s) => s.mode === 'hari1' || s.mode === 'madinah')
   const led = useGame((s) => s.mode === 'tlQuba')
   const taught = useGame((s) => s.mode === 'mwHaram')
   const miqat = useGame((s) => s.mode === 'miqat')

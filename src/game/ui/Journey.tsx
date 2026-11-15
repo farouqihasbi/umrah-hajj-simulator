@@ -1,6 +1,6 @@
 'use client'
 import { IHRAM_LABEL } from '../logic/ihram'
-import { CHAPTERS, chapterById, chapterStatus, nextChapter, type ChapterStatus } from '../logic/journey'
+import { CHAPTERS, ZIARAH_CHAPTER, chapterById, chapterStatus, nextChapter, type ChapterStatus } from '../logic/journey'
 import { useGame } from '../state/store'
 
 const STATUS: Record<ChapterStatus, string> = { LOCKED: 'terkunci', AVAILABLE: 'terbuka', ACTIVE: 'sedang dimainkan', COMPLETED: 'selesai' }
@@ -14,7 +14,7 @@ export function JourneyScreen() {
     <div className="overlay book-overlay">
       <div className="panel book journey" role="dialog" aria-label="Perjalanan umrah lengkap">
         <div className="book-head"><h2>Perjalanan umrah lengkap</h2><button className="btn primary" onClick={() => set({ journeyOpen: false })}>Tutup</button></div>
-        <p className="lead">Delapan bab dari tiba di Madinah sampai tahallul di Makkah. Bab berikutnya terbuka setelah bab sebelumnya selesai. Barang bawaan dan status ihram terbawa dari bab ke bab.</p>
+        <p className="lead">Delapan bab dari tiba di Madinah sampai tahallul di Makkah. Bab berikutnya terbuka setelah semua bab sebelumnya selesai. Barang bawaan dan status ihram terbawa dari bab ke bab.</p>
         <div className="card"><span className="label">Progres</span><b>{journey.done.length} dari {CHAPTERS.length} bab selesai</b>
           {journey.done.length > 0 && <div className="source">Status ihram terakhir: {IHRAM_LABEL[ihram]}</div>}</div>
         <div className="chapters">
@@ -23,7 +23,7 @@ export function JourneyScreen() {
             return (
               <button key={c.id} className={`btn chapter ${st.toLowerCase()}${next?.id === c.id ? ' primary' : ''}`} disabled={st === 'LOCKED'} data-status={st} onClick={() => start(c.id)}>
                 <span className="no">{st === 'COMPLETED' ? '✓' : i + 1}</span>
-                <span><b>{c.title}</b><small>{c.summary}</small><small className="st">{STATUS[st]}{st === 'COMPLETED' ? ' · bisa diulang' : ''}</small></span>
+                <span><b>{c.title}</b><small>{c.summary}</small><small className="st">{STATUS[st]}{st === 'COMPLETED' ? ' · bisa diulang' : ''}{c.id === ZIARAH_CHAPTER && journey.qubaDone && st !== 'COMPLETED' ? ' · Quba sudah dikunjungi di simpanan lama, bab ini mulai dari Qiblatain' : ''}</small></span>
               </button>
             )
           })}

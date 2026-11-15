@@ -48,7 +48,7 @@ export function ArrivalSummary() {
         <div className="menu-list">
           {jed
             ? <><button className="btn primary" onClick={() => newGame('umrah')}>Mulai umrah di Masjidil Haram</button><button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah, mal dan hotel</button></>
-            : <><button className="btn primary" onClick={() => newGame('madinah')}>Mulai ziarah Madinah</button><button className="btn" onClick={() => newGame('madinahFree')}>Jelajah Madinah</button></>}
+            : <><button className="btn primary" onClick={() => newGame('nabawi')}>Mulai dari Masjid Nabawi</button><button className="btn" onClick={() => newGame('madinahFree')}>Jelajah Madinah</button></>}
           <button className="btn" onClick={() => newGame(mode)}>Ulangi kedatangan</button>
           <button className="btn" onClick={toMenu}>Menu utama</button>
         </div>

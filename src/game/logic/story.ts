@@ -13,9 +13,9 @@ import { CHAPTERS, canStart, chapterById, type Journey } from './journey'
  * atau hanya sampai langkah misi / fase umrah tertentu. Beberapa bab cerita bisa berbagi satu bab perjalanan
  * (mis. tawaf, sa'i, tahallul dan penutup semuanya berada di c8).
  *
- * Catatan urutan: di permainan, hari pertama bersama rombongan ke Masjid Quba (c2) dimainkan SEBELUM misi Masjid
- * Nabawi (c3). Karena itu CH04 (ziarah) bisa berstatus ACTIVE lebih dulu daripada CH03 selesai; peta ini melaporkan
- * keadaan yang sebenarnya, tidak memaksakan urutan yang tidak ada di permainan.
+ * Urutan Madinah: Masjid Nabawi (c2, CH03) lalu Ziarah Madinah bersama rombongan (c3, CH04; Quba termasuk di dalamnya).
+ * Satu pengecualian: simpanan lama yang berhenti di tengah bab Quba pada urutan lama melanjutkan bab Ziarah lebih dulu,
+ * sehingga CH04 bisa selesai sebelum CH03. Peta ini melaporkan keadaan itu apa adanya.
  */
 export type Npc = 'TOUR_LEADER' | 'MUTAWWIF' | 'RESEPSIONIS' | 'PENGEMUDI' | 'PETUGAS'
 export const NPC_LABEL: Record<Npc, string> = { TOUR_LEADER: 'Tour Leader', MUTAWWIF: 'Mutawwif', RESEPSIONIS: 'Resepsionis hotel', PENGEMUDI: 'Pengemudi bus', PETUGAS: 'Petugas' }
@@ -54,13 +54,13 @@ export const STORY: StoryChapter[] = [
   { id: 'CH02', missionId: 'M02_MADINAH_HOTEL', title: 'Hotel di Madinah', location: 'Hotel Madinah', npc: ['RESEPSIONIS'], prerequisites: ['CH01'], topics: [],
     objectives: ['Check-in di resepsionis', 'Naik lift ke lantai kamar', 'Menyimpan koper di kamar'],
     parts: [{ c: 'c1' }], completion: 'Koper sudah disimpan di kamar.' },
-  { id: 'CH03', missionId: 'M03_MASJID_NABAWI', title: 'Masjid Nabawi', location: 'Masjid Nabawi', npc: ['PETUGAS'], prerequisites: ['CH02'], topics: ['adabNabawi'],
-    objectives: ['Masuk halaman dan berjalan di bawah payung', 'Menuju Bab As-Salam', 'Mengunjungi Raudhah (simulasi izin)', 'Mengucap salam di depan makam Rasulullah ﷺ'],
-    parts: [{ c: 'c3', untilStep: 'baqigate' }], completion: 'Keluar dari masjid lewat Bab Al-Baqi\'.' },
-  { id: 'CH04', missionId: 'M04_MADINAH_ZIARAH', title: 'Ziarah Madinah', location: 'Quba, Baqi\', Qiblatain, Khandaq, Uhud', npc: ['TOUR_LEADER', 'MUTAWWIF', 'PENGEMUDI'], prerequisites: ['CH02'], topics: ['adabNabawi'],
-    objectives: ['Mengikuti Tour Leader dan rombongan ke Masjid Quba', 'Mendengar penjelasan mutawwif', 'Berziarah ke Baqi\', Qiblatain, Khandaq dan Uhud', 'Kembali ke hotel'],
-    parts: [{ c: 'c2' }, { c: 'c3' }], completion: 'Seluruh tempat ziarah dikunjungi dan rombongan kembali ke hotel.' },
-  { id: 'CH05', missionId: 'M05_DEPARTURE_PREP', title: 'Persiapan berangkat', location: 'Hotel Madinah', npc: ['TOUR_LEADER'], prerequisites: ['CH03', 'CH04'], topics: ['ihram'],
+  { id: 'CH03', missionId: 'M03_MASJID_NABAWI', title: 'Masjid Nabawi', location: 'Masjid Nabawi', npc: ['PETUGAS', 'RESEPSIONIS'], prerequisites: ['CH02'], topics: ['adabNabawi'],
+    objectives: ['Masuk halaman dan berjalan di bawah payung', 'Menuju Bab As-Salam', 'Mengunjungi Raudhah (simulasi izin)', 'Mengucap salam di depan makam Rasulullah ﷺ', 'Melihat Kubah Hijau dan menuju Baqi\'', 'Kembali ke hotel'],
+    parts: [{ c: 'c2' }], completion: 'Kembali ke hotel setelah dari pintu Baqi\'.' },
+  { id: 'CH04', missionId: 'M04_MADINAH_ZIARAH', title: 'Ziarah Madinah', location: 'Quba, Qiblatain, Khandaq, Uhud', npc: ['TOUR_LEADER', 'MUTAWWIF', 'PENGEMUDI'], prerequisites: ['CH03'], topics: ['adabNabawi'],
+    objectives: ['Mengikuti Tour Leader dan rombongan naik bus ke Masjid Quba', 'Mendengar penjelasan mutawwif', 'Berziarah ke Qiblatain, Khandaq dan Uhud', 'Kembali ke hotel'],
+    parts: [{ c: 'c3' }], completion: 'Seluruh tempat ziarah dikunjungi dan rombongan kembali ke hotel.' },
+  { id: 'CH05', missionId: 'M05_DEPARTURE_PREP', title: 'Persiapan berangkat', location: 'Hotel Madinah', npc: ['TOUR_LEADER'], prerequisites: ['CH04'], topics: ['ihram'],
     objectives: ['Mendengar pengumuman Tour Leader di lobi', 'Menuju titik keberangkatan bus'],
     parts: [{ c: 'c4', untilStep: 'mqhalte' }], completion: 'Tiba di titik keberangkatan bus.' },
   { id: 'CH06', missionId: 'M06_BIR_ALI_MIQAT', title: 'Miqat di Bir Ali', location: 'Masjid Dzul Hulaifah (Bir Ali)', npc: ['TOUR_LEADER', 'MUTAWWIF', 'PENGEMUDI'], prerequisites: ['CH05'], topics: ['miqat', 'ihram', 'talbiyah', 'larangan'],

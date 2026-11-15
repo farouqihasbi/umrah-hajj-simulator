@@ -97,7 +97,7 @@ export function clothingState(mode: string, phase: string): ClothingState {
   if (mode === 'tibaJed' || mode === 'haji' || mode === 'interior') return 'IHRAM'
   if (mode === 'tibaMed' || mode === 'makkahFree') return 'HOTEL'
   if (mode === 'belanja') return 'SHOPPING'
-  if (mode === 'madinah' || mode === 'quba' || mode === 'hari1' || mode === 'tlQuba') return 'ZIARAH'
+  if (mode === 'madinah' || mode === 'nabawi' || mode === 'quba' || mode === 'hari1' || mode === 'tlQuba') return 'ZIARAH'
   return 'MADINAH'
 }
 

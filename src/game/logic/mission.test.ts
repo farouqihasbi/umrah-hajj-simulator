@@ -92,3 +92,33 @@ describe('misi', () => {
     expect(r.goal).toBe(null)
   })
 })
+
+describe('langkah Baqi\' untuk karakter perempuan', () => {
+  test('teks dan kartu berbeda menurut gender; langkah lain sama', async () => {
+    const { NABAWI_STEPS } = await import('../data/madinahMission')
+    const { stepView } = await import('./mission')
+    const baqi = NABAWI_STEPS.find((s) => s.id === 'baqi')!
+    const pria = stepView(baqi, false), wanita = stepView(baqi, true)
+    expect(pria.text).toContain('pintu Pemakaman'); expect(pria.card?.body).toContain('sampai pintunya')
+    expect(wanita.text).toContain('pagar luar'); expect(wanita.card?.body).toContain('mendoakan dari luar pagar'); expect(wanita.card?.body).toContain('ikuti arahan pembimbing')
+    expect(wanita.card?.dua).toBe(pria.card?.dua)
+    // tujuan langkahnya sama untuk keduanya: di simulasi kunjungan memang hanya sampai pintu
+    for (const s of NABAWI_STEPS) if (s.id !== 'baqi') expect(stepView(s, true)).toEqual(stepView(s, false))
+  })
+})
+
+describe('rute ke halte', () => {
+  test('bila ada beberapa rute ke halte, dipakai yang berakhir di halte tempat pemain akan naik', async () => {
+    const { MADINAH_STEPS, stopsFor } = await import('../data/madinahMission')
+    const { ZIARAH } = await import('./journey')
+    const { stepMission, newMission } = await import('./mission')
+    const st = { ...newMission(), index: ZIARAH.afterQuba }
+    expect(MADINAH_STEPS[st.index].id).toBe('qiblatain')
+    // dari lobi hotel Madinah: penunjuk arah mengikuti pintu hotel, bukan garis lurus menembus dinding
+    const lobi = stepMission(st, MADINAH_STEPS, 'city', -10, 236, 0.1, false, stopsFor(-10, 236))
+    expect(lobi.viaBus).toBe(true); expect(lobi.goal).toEqual([-12, 232])
+    // dari halaman Masjid Quba: rute ke halte Quba seperti sebelumnya
+    const quba = stepMission(st, MADINAH_STEPS, 'city', 634, 3066, 0.1, false, stopsFor(634, 3066))
+    expect(quba.viaBus).toBe(true); expect(quba.goal).toEqual([606, 3070])
+  })
+})

@@ -39,7 +39,7 @@
 ## Madinah
 
 - [x] `bun test`: 5 uji mesin misi (interaksi butuh dekat, rute bertitik, menunggu, lewat halte, zona tanpa halte).
-- [x] `/?autopilot=madinah` berakhir `screen=complete step=17 zone=city`.
+- [x] `/?autopilot=nabawi` berakhir `screen=complete step=13 zone=city`; `/?autopilot=madinah` (Ziarah Madinah bersama rombongan, sejak urutan Madinah diubah) berakhir `screen=complete step=11 zone=city`. Sebelum itu misi `madinah` berisi 17 langkah.
 - [ ] Manual: mulai di lobi, check-in dengan E, keluar lewat pintu, menyeberang di zebra cross.
 - [ ] Manual: tidak bisa menembus gedung, pagar halaman, dinding masjid, tiang payung, kamar makam.
 - [ ] Manual: panah dan mini-map menunjuk tujuan; tiang hijau terlihat.
@@ -136,3 +136,16 @@ Setelah fase 1–3 (knowledge base, mesin tanya-jawab, peta cerita; hanya berkas
 - [x] Tujuh belas autopilot dijalankan pada build lama (`d17c4e8`) dan build fase 4; baris `#autotest` sama persis, termasuk posisi akhir:
   `1`, `sai`, `auto`, `miqat`, `zamzam`, `mw`, `tl`, `interior`, `hari1`, `haji`, `madinah`, `quba`, `qubabus`, `belanja`, `jeddah`, `medinah`, `journey`.
 - [ ] Belum diuji: simpanan dari peramban pemain sungguhan (cara menambahkannya ada di `fixtures/saves-v1/README.md`), dan simpanan dari versi sebelum skema versi 1.
+
+## Setelah urutan Madinah diubah: skema simpanan versi 3 (2026-11-15)
+
+- [x] `bun test`: 213 lulus, 0 gagal (27 berkas); `tsc --noEmit` bersih; `next build` berhasil.
+- [x] Migrasi dengan 19 simpanan versi 1 asli (`logic/fixtures/saves-v1/`, sembilan di antaranya keadaan bab Madinah urutan lama) lewat `migrateSave` dan lewat store.
+- [x] Migrasi di peramban: 9 simpanan v1 asli dan 8 simpanan v2 asli (ditulis build fase 4) dibuka dengan build baru; semuanya tersimpan ulang sebagai versi 3 dan cocok dengan hasil `migrateSave`.
+- [x] Hasil migrasi bisa dimainkan sampai selesai (autopilot dari keadaan itu): Ziarah dari langkah 5, Ziarah langsung dari Qiblatain (kasus "Quba sudah selesai"), Nabawi dari langkah 3, Nabawi dari langkah Baqi'.
+- [x] Delapan belas autopilot pada build baru dibandingkan dengan build `d17c4e8`:
+  - sama persis: `auto`, `belanja`, `haji`, `hari1`, `interior`, `jeddah`, `journey`, `medinah`, `miqat`, `mw`, `quba`, `qubabus`, `tl`, `zamzam`;
+  - `1` dan `sai`: sama kecuali posisi akhir bergeser 2–3 m (karakter masih bergerak setelah misi selesai; pada fase 0 selisih yang sama muncul antar dua kali jalan di build yang sama);
+  - `madinah`: sengaja berubah, `step=17` → `step=11`; `nabawi` (baru): `step=13`.
+- [x] Tangkapan layar: Tour Leader dan rombongan tampil di lobi pada misi Ziarah; teks langkah Baqi' untuk karakter perempuan.
+- [ ] Belum diuji: kartu penjelasan Baqi' untuk karakter perempuan di layar (hanya uji unit), simpanan dari peramban pemain sungguhan, dan langkah lama 14–17 sebagai simpanan asli (diuji dengan nomor langkah).

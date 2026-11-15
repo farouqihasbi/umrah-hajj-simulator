@@ -104,7 +104,7 @@ Menu "Ziarah Madinah" memulai misi 17 langkah dari lobi hotel: check-in → kelu
 - Tombol matahari di HUD mengganti waktu (pagi, siang, sore, malam): payung menutup, lampu jalan dan jendela menyala.
 - Setelah umrah selesai, tombol "Lanjut ke Madinah" membuka pilihan bus atau kereta cepat.
 
-Uji otomatis: `/?autopilot=madinah` harus berakhir `screen=complete step=17`. Untuk melihat satu tempat: `/?spawn=x,z&mode=madinahFree[&zone=quba][&tod=malam]`.
+Uji otomatis: `/?autopilot=nabawi` harus berakhir `screen=complete step=13` dan `/?autopilot=madinah` `screen=complete step=11` (misi dipecah, lihat "Urutan Madinah" di bawah). Untuk melihat satu tempat: `/?spawn=x,z&mode=madinahFree[&zone=quba][&tod=malam]`.
 
 Batasan Madinah:
 - Bangunan masjid disederhanakan menjadi dua persegi **tanpa atap** (agar kamera orang ketiga bisa melihat ke dalam); kubah geser, mihrab dan ornamen belum ada.
@@ -423,3 +423,13 @@ Semua di `render/madinah/NabawiParts.tsx`, dirakit di kode (belum aset GLB dari 
 - `config/haram.ts`: `inMainHall`, `ringRuns`, `ringPiers`, `floor2Columns`, `F2_BAY`; uji `config/haramFloor2.test.ts`.
 - `HideWhenInside` punya `insideUpper`: atap dan kubahnya disembunyikan selama pemain berada di ruang lantai 2. Tanpa plafon. Bukaan gerbang diberi tabrakan di ketinggian lantai 2.
 - Rancangan permainan (interpretatif): tata ruang, kisi tiang dan warna karpet bukan denah lantai atas yang sebenarnya. Belum ada: simpul navigasi peta untuk lantai 2, lengkung antar-tiang, lantai 3 dan atap yang bisa dipijak, akses tangga dari gerbang.
+
+## Urutan Madinah: Masjid Nabawi dulu, baru ziarah (skema simpanan versi 3)
+
+- **Bab 2 = misi `nabawi`** ("Masjid Nabawi", 13 langkah, `NABAWI_STEPS`): dua belas langkah pertama misi Madinah lama tanpa diubah (check-in → halaman → payung → Bab As-Salam → Raudhah → salam → Bab Al-Baqi' → Kubah Hijau → pintu Baqi'), lalu kembali ke hotel.
+- **Bab 3 = misi `madinah`** ("Ziarah Madinah bersama rombongan", 11 langkah, `MADINAH_STEPS`): tujuh langkah pertama misi `hari1` (kamar → lobi → Tour Leader → bus rombongan → Masjid Quba → mutawwif), lalu Qiblatain, Khandaq, Uhud, pulang. Tour Leader dan rombongan (`TourGroup`) tampil juga di misi ini.
+- Misi `hari1` tetap ada sebagai misi lepas di menu; langkah jalan kaki sendiri ke Quba tetap ada di misi lepas `quba`.
+- **Langkah Baqi' untuk karakter perempuan**: teks langkah dan kartu berbeda (`Step.female`, `stepView`): mendoakan dari luar pagar. Keterangan ini praktik di lapangan menurut pemilik proyek dan belum ditinjau pembimbing manasik.
+- **Migrasi** (`migrateOrder` di `logic/journey.ts`, `SAVE_VERSION` 3): id bab `c2` dan `c3` berganti arti, jadi simpanan versi 1–2 diterjemahkan. Quba selesai tetapi Nabawi belum → bab Nabawi belum selesai dan `journey.qubaDone` dipasang, sehingga bab Ziarah mulai dari Qiblatain. Di tengah bab Quba → lanjut di langkah yang sama pada bab Ziarah, sesudahnya bab Nabawi. Di tengah bab lama → dipetakan ke misi dan langkah yang setara. Bab kini terbuka hanya bila semua bab sebelumnya selesai.
+- **Uji**: `logic/save.test.ts` dan `state/store.migrate.test.ts` memakai 19 simpanan asli di `logic/fixtures/saves-v1/`; `?autopilot=nabawi`, `?autopilot=madinah`, `?autopilot=journey`.
+- **Batasan**: simpanan lama yang berhenti saat berjalan dari Baqi' menuju Quba kini menuju halte untuk ke Qiblatain; penunjuk arahnya garis lurus ke halte (tidak mengikuti jalan). Langkah lama 14–17 tidak tertangkap sebagai simpanan asli dan diuji dengan nomor langkah.

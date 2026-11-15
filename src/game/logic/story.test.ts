@@ -58,14 +58,21 @@ describe('peta cerita 13 bab', () => {
     // misi yang sama di luar perjalanan berbab tidak menggerakkan peta cerita
     expect(storyStatus(STORY[0], input({ mode: 'tibaMed', missionIndex: bus + 1 }))).toBe('AVAILABLE')
   })
-  test('Madinah: hari pertama ke Quba (c2) adalah bagian ziarah dan dimainkan sebelum misi Masjid Nabawi (c3)', () => {
+  test('Madinah: Masjid Nabawi (c2) lebih dulu, lalu Ziarah Madinah (c3) yang memuat Quba', () => {
+    expect(chapterById('c2')?.mode).toBe('nabawi'); expect(chapterById('c3')?.mode).toBe('madinah')
+    expect(stepIndex('madinah', 'mutawwif')).toBeLessThan(stepIndex('madinah', 'qiblatain'))
     let s = at('c2', { missionIndex: 3 })
-    expect(currentStory(s)?.id).toBe('CH04'); expect(storyStatus(storyById('CH03')!, s)).toBe('LOCKED')
-    s = at('c3', { missionIndex: 1 })
     expect(currentStory(s)?.id).toBe('CH03'); expect(storyStatus(storyById('CH04')!, s)).toBe('LOCKED')
-    s = at('c3', { missionIndex: stepIndex('madinah', 'baqigate') + 1 })
+    s = at('c3', { missionIndex: 1 })
     expect(storyStatus(storyById('CH03')!, s)).toBe('COMPLETED'); expect(currentStory(s)?.id).toBe('CH04')
     expect(storyPlay(storyById('CH04')!, s)).toBe('c3')
+  })
+  test('simpanan lama di tengah bab Quba: bab Ziarah aktif lebih dulu, bab Nabawi tetap ditawarkan sesudahnya', () => {
+    const s = input({ journey: { active: true, current: 'c3', done: ['c1'] }, mode: 'madinah', missionIndex: 3 })
+    expect(currentStory(s)?.id).toBe('CH04'); expect(storyStatus(storyById('CH03')!, s)).toBe('AVAILABLE')
+    const after = input({ journey: { active: false, current: null, done: ['c1', 'c3'] } })
+    expect(storyStatus(storyById('CH04')!, after)).toBe('COMPLETED'); expect(storyStatus(storyById('CH03')!, after)).toBe('AVAILABLE')
+    expect(storyStatus(storyById('CH05')!, after)).toBe('LOCKED'); expect(storyPlay(storyById('CH03')!, after)).toBe('c2')
   })
   test('miqat: persiapan berangkat selesai di halte, bab Bir Ali selesai bersama bab perjalanannya', () => {
     let s = at('c4', { missionIndex: 0 })
@@ -102,6 +109,7 @@ describe('peta cerita 13 bab', () => {
   })
   test('simpanan lama (skema versi 1) terbaca tanpa perubahan: tiga bab perjalanan selesai', () => {
     const old = migrateSave({ journey: { active: false, current: 'c3', done: ['c1', 'c2', 'c3'] }, ihram: 'NOT_PREPARED' }, 1)
+    expect(old.journey).toEqual({ active: false, current: null, done: ['c1', 'c2', 'c3'] })
     const s = input({ journey: old.journey as Journey })
     expect(statuses(s)).toMatchObject({ CH01: 'COMPLETED', CH02: 'COMPLETED', CH03: 'COMPLETED', CH04: 'COMPLETED', CH05: 'AVAILABLE', CH06: 'LOCKED', CH13: 'LOCKED' })
     expect(storyPlay(storyById('CH05')!, s)).toBe('c4')

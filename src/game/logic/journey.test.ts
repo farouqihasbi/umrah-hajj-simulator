@@ -26,6 +26,18 @@ describe('perjalanan umrah berbab', () => {
     expect(nextChapter(j)).toBeNull()
     expect(CHAPTERS.every((c) => canStart(j, c.id))).toBe(true)
   })
+  test('bab terbuka hanya bila semua bab sebelumnya selesai, juga bila bab 3 selesai lebih dulu daripada bab 2', () => {
+    const j: Journey = { active: false, current: null, done: ['c1', 'c3'] }
+    expect(chapterStatus(j, 'c2')).toBe('AVAILABLE'); expect(chapterStatus(j, 'c3')).toBe('COMPLETED'); expect(chapterStatus(j, 'c4')).toBe('LOCKED')
+    expect(nextChapter(j)?.id).toBe('c2'); expect(canStart(j, 'c4')).toBe(false)
+    expect(chapterStatus({ ...j, done: ['c1', 'c3', 'c2'] }, 'c4')).toBe('AVAILABLE')
+  })
+  test('tanda Quba dari simpanan lama bertahan sampai bab Ziarah selesai', () => {
+    const j: Journey = { active: true, current: 'c2', done: ['c1'], qubaDone: true }
+    const nabawi = completeChapter(j, 'nabawi')
+    expect(nabawi).toEqual({ active: true, current: 'c2', done: ['c1', 'c2'], qubaDone: true })
+    expect(completeChapter({ ...nabawi, current: 'c3' }, 'madinah')).toEqual({ active: true, current: 'c3', done: ['c1', 'c2', 'c3'] })
+  })
   test('bab hanya selesai bila mode yang selesai adalah mode bab itu, dan tidak tercatat ganda', () => {
     const j = play(newJourney(), 'c1')
     expect(completeChapter(j, 'umrah')).toBe(j)
@@ -50,8 +62,8 @@ describe('perjalanan umrah berbab', () => {
     const old = migrateSave({ mode: 'umrah', tawaf: { laps: 3 } }, 0)
     expect(old.mode).toBe('umrah'); expect(old.tawaf).toEqual({ laps: 3 })
     expect(old.journey).toEqual({ active: false, current: null, done: [] }); expect(old.ihram).toBe('NOT_PREPARED'); expect(old.stay).toBeNull()
-    const kept = migrateSave({ journey: { active: true, current: 'c2', done: ['c1', 'zz'] }, ihram: 'IN_IHRAM' }, 0)
-    expect(kept.journey).toEqual({ active: true, current: 'c2', done: ['c1'] }); expect(kept.ihram).toBe('IN_IHRAM')
+    const kept = migrateSave({ journey: { active: true, current: 'c5', done: ['c1', 'zz'] }, ihram: 'IN_IHRAM' }, 0)
+    expect(kept.journey).toEqual({ active: true, current: 'c5', done: ['c1'] }); expect(kept.ihram).toBe('IN_IHRAM')
     expect(migrateSave(null, 0).journey).toEqual({ active: false, current: null, done: [] })
   })
 })

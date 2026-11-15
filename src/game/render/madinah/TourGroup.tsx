@@ -2,7 +2,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type * as THREE from 'three'
-import { H1, HARI1_STEPS, leadPlan } from '../../data/hari1'
+import { H1, leadPlan } from '../../data/hari1'
+import { stepsFor } from '../../data/madinahMission'
 import { playerPos } from '../../input/input'
 import { followerAt, leadStep, pathLength, pointAt } from '../../logic/follow'
 import type { Pt } from '../../logic/mission'
@@ -13,7 +14,7 @@ import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook } from '../people/look'
 const MEMBERS = 4
 
 /**
- * Tour Leader dan rombongan NPC untuk misi "Hari Pertama di Madinah" (tanpa tabrakan).
+ * Tour Leader dan rombongan NPC untuk misi "Hari Pertama di Madinah" dan "Ziarah Madinah bersama rombongan" (tanpa tabrakan).
  * Tour Leader berjalan di lintasan langkah misi sambil mengangkat bendera, berhenti menunggu bila pemain tertinggal,
  * dan anggota rombongan berbaris di belakangnya. Mutawwif menunggu di halaman Masjid Quba.
  */
@@ -24,7 +25,7 @@ export function TourGroup() {
   const still = useRef(0)
   const st = useRef<{ path: Pt[] | null; s: number }>({ path: null, s: 0 })
   useFrame((_, dt) => {
-    const g = useGame.getState(), cur = g.mission.done ? null : HARI1_STEPS[g.mission.index]?.id ?? null
+    const g = useGame.getState(), cur = g.mission.done ? null : stepsFor(g.mode)?.[g.mission.index]?.id ?? null
     const plan = leadPlan(cur, playerPos.z), t = st.current
     if (t.path !== plan.path) { t.path = plan.path; t.s = plan.mode === 'end' ? pathLength(plan.path) : 0 }
     let moving = false
