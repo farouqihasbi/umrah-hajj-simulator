@@ -44,3 +44,15 @@ Tiap modul baru dianggap selesai bila punya gameplay, tabrakan, UI, simpan otoma
 
 ## Yang sudah ada di luar repositori ini
 `../game-tawaf.html` adalah versi satu-berkas (Three.js) yang sudah memuat tiga peta: Makkah, Madinah, dan Arafah–Mina, dengan tawaf, sa'i, tahallul, ziarah, dan lempar jumrah. Tata letak dan teksnya bisa menjadi bahan untuk Fase 2–5.
+
+## V11: Advanced Mission, Manasik Interaktif dan Mutawwif (dikerjakan per fase)
+Rencana: fase 0–11, tiap fase satu commit dan diakhiri uji. Selesai: fase 0 (kondisi awal), 1 (knowledge base, semua topik belum ditinjau), 2 (mesin tanya-jawab), 3 (peta cerita 13 bab), 4 (skema simpanan versi 2).
+Berikutnya: fase 5 subtitle dan suara, 6 panel tanya pembimbing, 7 latihan tahallul, 8 jurnal dan HUD bab, 9 mode latihan manasik, 10 mutawwif pendamping di Masjidil Haram, 11 uji ujung ke ujung.
+
+### Dicatat untuk dikerjakan setelah fase 4 (permintaan pemilik proyek, 2026-11-15; BELUM dikerjakan)
+**Urutan Madinah diubah menjadi Masjid Nabawi dulu, baru Quba**, mengikuti urutan ziarah yang umum di lapangan. Sekarang bab perjalanan c2 (`hari1`: hari pertama bersama rombongan ke Masjid Quba) dimainkan sebelum c3 (`madinah`: Masjid Nabawi dan ziarah).
+Yang terdampak dan perlu diputuskan saat mengerjakannya:
+- `logic/journey.ts` `CHAPTERS`: urutan c2 dan c3. Id bab tersimpan di simpanan pemain (`journey.done`, `journey.current`), jadi perlu aturan migrasi untuk simpanan yang sudah menyelesaikan c2 tetapi belum c3.
+- Misi `madinah` (c3) sendiri memuat Masjid Nabawi sampai Bab Al-Baqi' lalu ziarah termasuk Quba; perlu diputuskan apakah cukup menukar urutan bab atau memecah misinya.
+- `logic/story.ts`: CH03 dan CH04 serta catatan urutan di kepala berkas; uji `story.test.ts` yang sekarang menegaskan urutan Quba lebih dulu.
+- Teks `data/hari1.ts` ("hari pertama"), `ihramForChapter`, autopilot `?autopilot=journey`, dan README.

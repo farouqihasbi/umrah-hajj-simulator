@@ -127,3 +127,12 @@ Pembanding untuk tiap fase V11. Dijalankan pada build `out/` sebelum ada kode V1
 - [x] `/?autopilot=journey` berakhir `bab=8 laps=7 trips=7 screen=complete saldo=1440 kamar=1207 ihram=TAHALLUL_COMPLETE`.
 
 Setelah fase 1–3 (knowledge base, mesin tanya-jawab, peta cerita; hanya berkas baru yang belum dipakai permainan): `bun test` 155 lulus, 0 gagal (25 berkas); `tsc --noEmit` bersih. Autopilot tidak dijalankan ulang karena build permainan tidak berubah.
+
+## Setelah V11 fase 4: skema simpanan versi 2 (2026-11-15, commit `e001ee0`)
+
+- [x] `bun test`: 181 lulus, 0 gagal (27 berkas); `tsc --noEmit` bersih; `next build` berhasil.
+- [x] Migrasi v1→v2 dengan simpanan asli: sepuluh simpanan yang ditulis build `d17c4e8` (di `src/game/logic/fixtures/saves-v1/`) diuji lewat `migrateSave` (`logic/save.test.ts`) dan lewat store yang sebenarnya (`state/store.migrate.test.ts`). Semua field versi 1 sama persis sesudah migrasi.
+- [x] Migrasi di peramban: build baru dibuka dengan sepuluh profil Chrome yang berisi simpanan v1; simpanan tertulis ulang sebagai versi 2 tanpa satu pun field lama berubah.
+- [x] Tujuh belas autopilot dijalankan pada build lama (`d17c4e8`) dan build fase 4; baris `#autotest` sama persis, termasuk posisi akhir:
+  `1`, `sai`, `auto`, `miqat`, `zamzam`, `mw`, `tl`, `interior`, `hari1`, `haji`, `madinah`, `quba`, `qubabus`, `belanja`, `jeddah`, `medinah`, `journey`.
+- [ ] Belum diuji: simpanan dari peramban pemain sungguhan (cara menambahkannya ada di `fixtures/saves-v1/README.md`), dan simpanan dari versi sebelum skema versi 1.
