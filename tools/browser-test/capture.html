@@ -2,8 +2,11 @@
 // memainkan permainan di iframe (asal yang sama) lalu menyalin simpanannya; tidak bergantung pada profil peramban yang bertahan
 var q=new URLSearchParams(location.search), ms=Number(q.get('ms')||3000), save=q.get('save')
 function start(){var f=document.createElement('iframe');f.src='/'+(q.get('q')||'');f.style.cssText='width:1000px;height:700px';document.body.appendChild(f)
+ // klik=a|b|c : setelah permainan termuat, tekan berurutan tombol yang teksnya memuat a, lalu b, lalu c (tiap `jeda` ms); yang tidak ketemu dicatat
+ var klik=(q.get('klik')||'').split('|').filter(Boolean), jeda=Number(q.get('jeda')||700), miss=[]
+ klik.forEach(function(t,i){setTimeout(function(){var b=[].slice.call(f.contentDocument.querySelectorAll('button')).filter(function(x){return !x.disabled&&x.textContent.indexOf(t)>=0})[0];if(b)b.click();else miss.push(t)},Number(q.get('mulai')||5000)+i*jeda)})
  setTimeout(function(){var v=localStorage.getItem('umrah-hajj-sim-v4'),a='';try{a=f.contentDocument.getElementById('autotest').textContent}catch(e){}
-  var o=document.createElement('pre');o.id='out';o.textContent='AUTO:'+a+':AUTOEND B64:'+(v?btoa(unescape(encodeURIComponent(v))):'')+':END';document.body.appendChild(o);f.remove()},ms)}
+  var o=document.createElement('pre');o.id='out';o.textContent='AUTO:'+(a||(klik.length?'klik='+klik.length+' gagal='+miss.join(','):''))+':AUTOEND B64:'+(v?btoa(unescape(encodeURIComponent(v))):'')+':END';document.body.appendChild(o);f.remove()},ms)}
 localStorage.removeItem('umrah-hajj-sim-v4')
 if(save){fetch(save).then(function(r){return r.text()}).then(function(t){localStorage.setItem('umrah-hajj-sim-v4',t);start()})}else start()
 </script></body>

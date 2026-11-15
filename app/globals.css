@@ -306,3 +306,19 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .ask-row input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--char-2); background: #fff; font: inherit; color: var(--ink); -webkit-user-select: text; user-select: text; }
 .ask-row input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .ask-row .btn { text-align: center; }
+
+/* ---------- V11 fase 7: latihan tahallul ---------- */
+.stepper { list-style: none; display: flex; gap: 6px; margin: 12px 0 4px; padding: 0; counter-reset: st; }
+.stepper li { flex: 1; counter-increment: st; padding: 7px 8px; border-radius: 10px; background: var(--ivory-2); color: var(--mut); font-weight: 700; font-size: .8rem; text-align: center; }
+.stepper li::before { content: counter(st) ". "; }
+.stepper li.cur { background: var(--gold); color: var(--char); }
+.stepper li.done { background: var(--ok); color: #fff; }
+.stepper li.done::before { content: "✓ "; }
+.tahallul .help li.mine { font-weight: 600; color: var(--char); }
+.tahallul .quiz-no { margin-top: 14px; }
+.tahallul .quiz-q { font-weight: 700; font-size: 1.08rem; color: var(--char); }
+.btn.option small { display: block; font-weight: 500; opacity: .85; margin-top: 2px; }
+.btn.option.right { background: #d9f1e8; border-color: var(--ok); }
+.btn.option.wrong { background: #fbe4e2; border-color: var(--warn); }
+.tahallul .quiz-result { box-shadow: none; min-height: 58px; }
+.tahallul > .source { margin-top: 8px; }

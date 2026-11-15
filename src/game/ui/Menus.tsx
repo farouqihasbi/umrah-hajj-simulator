@@ -169,27 +169,6 @@ export function TawafDoneScreen() {
   )
 }
 
-export function TahallulScreen() {
-  const done = useGame((s) => s.doTahallul)
-  return (
-    <div className="overlay">
-      <div className="panel">
-        <p className="eyebrow">Sa&apos;i selesai di Marwah</p>
-        <h2>Tahallul</h2>
-        <p className="lead">Tujuh lintasan sudah lengkap. Umrah ditutup dengan tahallul, yaitu mencukur atau memotong rambut. Setelah itu larangan ihram berakhir.</p>
-        <ul className="help">
-          <li><b>Laki-laki:</b> mencukur habis (lebih utama) atau memendekkan rambut secara merata di seluruh kepala.</li>
-          <li><b>Perempuan:</b> memotong ujung rambut kira-kira sepanjang satu ruas jari.</li>
-        </ul>
-        <div className="menu-list">
-          <button className="btn primary" onClick={done}>✂️ Lakukan tahallul</button>
-        </div>
-        <p className="note">Ini simulasi. Rincian fikihnya ikuti arahan pembimbing manasik Anda.</p>
-      </div>
-    </div>
-  )
-}
-
 export function CompleteScreen() {
   const newGame = useGame((s) => s.newGame)
   const toMenu = useGame((s) => s.toMenu)

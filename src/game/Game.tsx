@@ -24,7 +24,8 @@ import { isTransit } from './data/madinahMission'
 import { Controls } from './ui/Controls'
 import { Hud } from './ui/Hud'
 import { CertificateScreen } from './ui/Certificate'
-import { CompleteScreen, DuaBook, MainMenu, PauseMenu, TahallulScreen, TawafDoneScreen } from './ui/Menus'
+import { CompleteScreen, DuaBook, MainMenu, PauseMenu, TawafDoneScreen } from './ui/Menus'
+import { TahallulScreen } from './ui/Tahallul'
 
 export default function Game() {
   const screen = useGame((s) => s.screen)
@@ -95,6 +96,7 @@ export default function Game() {
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
     // alat uji: ?ihram=READY_FOR_IHRAM mengatur status ritual; ?mstep=5 mengatur langkah misi
+    if (q.get('layar') === 'tahallul') { st.newGame(q.get('mode') === 'sai' ? 'sai' : 'umrah'); useGame.setState({ screen: 'tahallul', phase: 'tahallul', ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}) }) }
     if (q.get('voice')) useGame.setState({ voice: true })
     if (q.get('tanya')) useGame.setState({ askOpen: true })
     if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
