@@ -57,3 +57,19 @@ Yang terdampak dan perlu diputuskan saat mengerjakannya:
 - Misi `madinah` (c3) sendiri memuat Masjid Nabawi sampai Bab Al-Baqi' lalu ziarah termasuk Quba; perlu diputuskan apakah cukup menukar urutan bab atau memecah misinya.
 - `logic/story.ts`: CH03 dan CH04 serta catatan urutan di kepala berkas; uji `story.test.ts` yang sekarang menegaskan urutan Quba lebih dulu.
 - Teks `data/hari1.ts` ("hari pertama"), `ihramForChapter`, autopilot `?autopilot=journey`, dan README.
+
+## V12: NPC beridentitas, rombongan dan crowd (dikerjakan per fase, digabung dengan sisa V11)
+Disetujui pemilik proyek 2026-11-15. Tiap fase satu commit, diakhiri uji dan laporan.
+
+Urutan gabungan:
+1. **V12 A–D** (data dan logika saja): A identitas NPC · B mesin perilaku · C GroupDirector · D simpanan versi 4. Berhenti untuk laporan.
+2. **V11 5–8**: subtitle dan suara · panel tanya pembimbing · latihan tahallul · jurnal dan HUD bab.
+3. **V11 9–11**: mode latihan manasik · mutawwif pendamping di Masjidil Haram · uji ujung ke ujung.
+4. **Model crowd ringan**, sebelum V12 fase E. Target utama HP kelas menengah.
+5. **V12 E–K**: E NPC beridentitas di dunia · F boarding dan manifest · G misi rombongan Madinah → Bir Ali → Makkah · H rooming di hotel · I crowd tawaf dan sa'i · J jamaah terpisah dan bantuan · K percakapan dengan jamaah, pengemudi, resepsionis.
+
+Ketentuan:
+- NPC penting: 10 jamaah fiktif, satu Tour Leader, satu mutawwif, satu pengemudi. Jumlah baru dinaikkan setelah misi rombongan lulus.
+- **Uji wajib fase I (Hijr Ismail)**: tawaf yang melewati bagian dalam Hijr Ismail tidak sah, jadi tidak boleh ada satu pun NPC tawaf yang berjalan di dalam area Hijr Ismail (termasuk dindingnya) atau di dalam Ka'bah. Ini diuji pada seluruh jalur NPC, bukan pada contoh.
+- Status ihram tetap per NPC; status rombongan hanya ringkasan.
+- Di luar rencana: World Clock berbasis jam, jalan raya antarkota, NPC berjalan lintas kawasan satu per satu, klip animasi baru, audio rekaman, Supabase, pengukuran FPS di perangkat nyata.
