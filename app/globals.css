@@ -278,3 +278,11 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .btn.chapter small { display: block; font-weight: 500; opacity: .85; margin-top: 2px; }
 .btn.chapter small.st { text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; font-weight: 800; }
 .btn.chapter:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- V11 fase 5: subtitle dan pengaturan suara ---------- */
+.subtitle { margin-top: auto; align-self: center; max-width: min(720px, 92vw); padding: 8px 16px; border-radius: 12px; background: rgba(8,23,20,.86); color: #fff; font-weight: 600; line-height: 1.45; text-align: center; pointer-events: none; text-wrap: balance; }
+.subtitle b { display: block; font-size: .68em; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-2); }
+.subtitle ~ .interact, .subtitle ~ .dua { margin-top: 0; }
+.quality .seg + .seg { margin-top: 6px; }
+.seg button:disabled { opacity: .45; }
+.voice-note { display: block; margin-top: 6px; font-size: .74rem; line-height: 1.4; color: var(--mut); }

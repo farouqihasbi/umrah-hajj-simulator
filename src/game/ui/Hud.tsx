@@ -9,6 +9,7 @@ import { input } from '../input/input'
 import { useGame, type Phase } from '../state/store'
 import { speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
+import { Subtitle } from './Subtitle'
 
 const TWO_PI = Math.PI * 2
 /** sudut Rukun Yamani diukur dari garis awal, searah tawaf (0..2π) */
@@ -148,6 +149,7 @@ export function Hud() {
       {outside && p === 'sai' && <div className="banner">Anda di luar lintasan Mas&apos;a. Hitungan dijeda sampai Anda kembali.</div>}
       {inGreen && p === 'sai' && !wrongWay && <div className="banner green">Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari).</div>}
 
+      <Subtitle />
       {near && (p === 'maqam' || p === 'zamzam') && (
         <button className="interact" onClick={interact}>{p === 'maqam' ? 'Shalat dua rakaat' : 'Minum air Zamzam'} <kbd>E</kbd></button>
       )}

@@ -7,7 +7,8 @@
 #   run.sh capture '<query>' <ms> <keluar> mainkan /<query> selama <ms> (waktu virtual), simpan localStorage ke <keluar>
 #   run.sh migrate <simpanan.json> <keluar> suntik simpanan lama, muat permainan, simpan hasilnya ke <keluar>
 #   run.sh shot '<query>' <keluar.png> [lebar] [tinggi]  tangkapan layar
-# Variabel: OUT_DIR (bawaan: out/ proyek), PORT (bawaan: 4180), CHROME.
+#   run.sh dom '<query>' [budget]          cetak DOM halaman /<query> setelah [budget] ms waktu virtual (bawaan 12000)
+# Variabel: OUT_DIR (bawaan: out/ proyek), PORT (bawaan: 4180), CHROME, BUDGET (waktu virtual untuk shot, bawaan 12000).
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 CHROME="${CHROME:-/mnt/c/Program Files/Google/Chrome/Application/chrome.exe}"
@@ -24,6 +25,7 @@ case "$1" in
   auto) chrome --virtual-time-budget="${3:-1500000}" --dump-dom "http://localhost:$PORT/?autopilot=$2" | grep -o 'id="autotest"[^<]*' | sed 's/.*hidden="">//' ;;
   capture) chrome --virtual-time-budget=$(( $3 + 6000 )) --dump-dom "http://localhost:$PORT/capture.html?q=$(enc "$2")&ms=$3" | python3 "$HERE/parse_out.py" "$4" ;;
   migrate) cp "$2" "$WORK/site/_save.json"; chrome --virtual-time-budget=10000 --dump-dom "http://localhost:$PORT/capture.html?save=/_save.json&ms=4000" | python3 "$HERE/parse_out.py" "$3" ;;
-  shot) chrome --window-size="${4:-1280},${5:-720}" --virtual-time-budget=12000 --screenshot="$(wslpath -w "$WORK/shot.png")" "http://localhost:$PORT/$2" >/dev/null; cp "$WORK/shot.png" "$3"; echo "tersimpan: $3" ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  shot) chrome --window-size="${4:-1280},${5:-720}" --virtual-time-budget="${BUDGET:-12000}" --screenshot="$(wslpath -w "$WORK/shot.png")" "http://localhost:$PORT/$2" >/dev/null; cp "$WORK/shot.png" "$3"; echo "tersimpan: $3" ;;
+  dom) chrome --virtual-time-budget="${3:-12000}" --dump-dom "http://localhost:$PORT/$2" ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac

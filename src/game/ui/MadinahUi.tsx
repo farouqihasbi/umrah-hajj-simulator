@@ -9,6 +9,7 @@ import { input } from '../input/input'
 import { AUTOPILOT } from '../render/Player'
 import { TIMES, useGame, type TimeOfDay } from '../state/store'
 import { speak, stopSpeaking } from './voice'
+import { Subtitle } from './Subtitle'
 import { floorOfZone, hotelOfZone } from '../data/hotels'
 import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
@@ -135,6 +136,7 @@ export function MadinahHud() {
       <MiniMap />
       {step?.id === 'perjalanan' && waiting && <div className="banner">Bus sedang berjalan. Waktu tempuh di permainan dipersingkat.</div>}
       {step?.id === 'shalat' && waiting && <div className="banner">Ilustrasi gerakan shalat untuk belajar. Ini bukan pengganti shalat yang sesungguhnya.</div>}
+      <Subtitle />
       {prompt && <button className="interact" onClick={interact}>{prompt} <kbd>E</kbd></button>}
       {card && (
         <div className="card dua">

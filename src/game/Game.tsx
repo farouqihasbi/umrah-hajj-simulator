@@ -55,7 +55,7 @@ export default function Game() {
     setReady(true)
     const st = useGame.getState()
     // selalu buka di menu; sesi sebelumnya dilanjutkan lewat tombol "Lanjutkan"
-    st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false })
+    st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, sub: null })
     const auto = new URLSearchParams(window.location.search).get('autopilot')
     if (AUTOPILOT) st.newGame(auto === 'miqat' ? 'miqat' : auto === 'zamzam' ? 'zamzam' : auto === 'mw' ? 'mwHaram' : auto === 'tl' ? 'tlQuba' : auto === 'interior' ? 'interior' : auto === 'hari1' ? 'hari1' : auto === 'haji' ? 'haji' : auto === 'sai' ? 'sai' : auto === 'madinah' ? 'madinah' : auto === 'nabawi' ? 'nabawi' : auto === 'quba' || auto === 'qubabus' ? 'quba' : auto === 'belanja' ? 'belanja' : auto === 'jeddah' ? 'tibaJed' : auto === 'medinah' ? 'tibaMed' : 'umrah')
     // uji main `?autopilot=journey`: delapan bab perjalanan dijalankan berturut-turut dari bab 1
@@ -93,6 +93,7 @@ export default function Game() {
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
     // alat uji: ?ihram=READY_FOR_IHRAM mengatur status ritual; ?mstep=5 mengatur langkah misi
+    if (q.get('voice')) useGame.setState({ voice: true })
     if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
     if (q.get('mstep')) useGame.setState({ mission: { ...useGame.getState().mission, index: Number(q.get('mstep')) } })
     return bindKeyboard({

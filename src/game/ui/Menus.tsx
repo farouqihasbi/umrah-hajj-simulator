@@ -6,6 +6,7 @@ import { CertificateCard } from './Certificate'
 import { ShoppingSummary } from './ShopUi'
 import { MiqatSummary } from './Miqat'
 import { ChapterDone } from './Journey'
+import { VoicePicker } from './Subtitle'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
@@ -120,6 +121,7 @@ export function MainMenu() {
         <CharacterRow />
         <QualityPicker />
         <ComfortPicker />
+        <VoicePicker />
         <ul className="help">
           <li><b>Komputer:</b> WASD / panah untuk jalan, Shift lari, seret mouse untuk memutar kamera, roda mouse zoom, E interaksi, B buku doa, C ganti kamera (orang ketiga atau pertama), M peta, I tas, J jadwal, Esc jeda.</li>
           <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
@@ -145,6 +147,7 @@ export function PauseMenu() {
         <Schedule />
         <QualityPicker />
         <ComfortPicker />
+        <VoicePicker />
       </div>
     </div>
   )

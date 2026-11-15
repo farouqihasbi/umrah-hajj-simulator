@@ -22,6 +22,7 @@ import { newMission, type MissionState } from '../logic/mission'
 import { checkout, newWallet, pack, type CartLine, type CheckoutResult, type Wallet } from '../logic/shop'
 import { newSai, type SaiState } from '../logic/sai'
 import { newTawaf, type TawafState } from '../logic/tawaf'
+import type { SubLine } from '../logic/subtitle'
 
 export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
@@ -143,6 +144,8 @@ interface GameState {
   subs: boolean
   subSize: number
   voiceVol: number
+  /** penggal subtitle yang sedang tampil (teks yang sedang dibacakan suara pembimbing); null = tidak ada */
+  sub: SubLine | null
   /** rombongan NPC penting: state tiap NPC dan ringkasan rombongan (skema simpanan versi 4; lihat logic/group.ts) */
   party: Party
   startChapter: (id: string) => void
@@ -219,7 +222,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null,
 }
 
 export const useGame = create<GameState>()(
