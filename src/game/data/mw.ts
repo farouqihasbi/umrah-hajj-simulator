@@ -2,6 +2,7 @@ import { BLACK_STONE } from '../config/world'
 import type { Pt, Step } from '../logic/mission'
 import { HARAM_SPOTS, type InfoSpot } from './haramInfo'
 import type { Talk } from './hari1'
+import { LED_MEMBER_IDS, shortNames } from './npc'
 
 /**
  * Peran Mutawwif, sesi "Mengenal Ka'bah bersama rombongan": pemain memimpin rombongan dari satu titik edukasi ke titik
@@ -9,7 +10,7 @@ import type { Talk } from './hari1'
  * ISI PENJELASAN TIDAK DIBUAT DI SINI: tiap kartu memakai teks `HARAM_SPOTS` apa adanya (uji `mw.test.ts` menjaganya).
  * Materi itu sendiri masih perlu ditinjau pembimbing manasik.
  */
-export const MW_MEMBERS = ['Pak Ahmad', 'Bu Siti', 'Pak Budi', 'Bu Aminah', 'Pak Rahmat', 'Bu Fatimah']
+export const MW_MEMBERS = shortNames(LED_MEMBER_IDS)
 const angle = (p: Pt) => Math.atan2(-p[1], p[0])
 const polar = (r: number, a: number): Pt => [Math.cos(a) * r, -Math.sin(a) * r]
 /** jari-jari lingkar jalan rombongan di pelataran, di luar Ka'bah, Hijr Ismail dan Maqam Ibrahim */

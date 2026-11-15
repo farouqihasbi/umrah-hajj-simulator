@@ -1,13 +1,15 @@
 import { BUS_STOP } from '../config/madinah'
 import type { Pt, Step } from '../logic/mission'
 import { H1, type Talk } from './hari1'
+import { LED_MEMBER_IDS, shortNames } from './npc'
 
 /**
  * Peran Tour Leader, misi "Memimpin rombongan ke Masjid Quba": briefing, periksa kehadiran, menjemput jamaah yang
  * tertinggal, memimpin rombongan ke halte, boarding, lalu memimpin ke halaman Masjid Quba dan menyerahkan sesi
  * kepada mutawwif. Nama anggota rombongan adalah nama contoh, bukan data jamaah sungguhan.
  */
-export const TL_MEMBERS = ['Pak Ahmad', 'Bu Siti', 'Pak Budi', 'Bu Aminah', 'Pak Rahmat', 'Bu Fatimah']
+/** enam jamaah dari rombongan NPC yang sama dengan di dunia (`data/npc.ts`) */
+export const TL_MEMBERS = shortNames(LED_MEMBER_IDS)
 /** anggota terakhir belum bergabung sampai dijemput (langkah `jemput` selesai) */
 export const TL_STRAGGLER = TL_MEMBERS.length - 1
 export const TL = { start: [-13, 231] as Pt, straggler: [-31, 238.5] as Pt, quba: [630, 3068] as Pt }
