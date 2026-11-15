@@ -27,7 +27,7 @@ const KEYMAP: Record<string, keyof typeof input.keys> = {
   w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right',
 }
 
-export function bindKeyboard(on: { escape: () => void; cam: () => void; interact: () => void; book: () => void; map?: () => void; bag?: () => void; schedule?: () => void }): () => void {
+export function bindKeyboard(on: { escape: () => void; cam: () => void; interact: () => void; book: () => void; map?: () => void; bag?: () => void; schedule?: () => void; ask?: () => void }): () => void {
   const down = (e: KeyboardEvent) => {
     // sedang mengetik di kolom isian (mis. nama di sertifikat): jangan jadikan perintah game
     const t = e.target as HTMLElement | null
@@ -43,6 +43,7 @@ export function bindKeyboard(on: { escape: () => void; cam: () => void; interact
     else if (k === 'm') on.map?.()
     else if (k === 'i') on.bag?.()
     else if (k === 'j') on.schedule?.()
+    else if (k === 't') on.ask?.()
   }
   const up = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase()

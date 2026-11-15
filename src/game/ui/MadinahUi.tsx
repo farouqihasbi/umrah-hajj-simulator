@@ -10,6 +10,7 @@ import { AUTOPILOT } from '../render/Player'
 import { TIMES, useGame, type TimeOfDay } from '../state/store'
 import { speak, stopSpeaking } from './voice'
 import { Subtitle } from './Subtitle'
+import { askAvailable } from '../logic/ask'
 import { floorOfZone, hotelOfZone } from '../data/hotels'
 import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
@@ -120,11 +121,12 @@ export function MadinahHud() {
           {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
           {waiting && <div className="bar"><i style={{ width: `${Math.min(100, (mission.waited / (step?.waitSec ?? 3)) * 100)}%` }} /></div>}
         </div>
-        <div className="hud-buttons six">
+        <div className={askAvailable(mode) ? 'hud-buttons seven' : 'hud-buttons six'}>
           {zone === 'makkah' ? null : mk || isTransit(zone) || isHajiZone(zone)
             ? <button className="icon" aria-label="Dompet dan tas belanja" title="Dompet dan tas belanja" onClick={() => set({ bagOpen: true })}>👜</button>
             : <button className="icon" aria-label="Peta Madinah" title="Peta Madinah (M)" onClick={() => set({ mapOpen: true })}>🗺️</button>}
           {zone === 'makkah' && <button className="icon" aria-label="Peta Masjidil Haram" title="Peta Masjidil Haram (M)" onClick={() => set({ navOpen: true })}>🗺️</button>}
+          {askAvailable(mode) && <button className="icon" aria-label="Tanya pembimbing" title="Tanya pembimbing (T)" onClick={() => set({ askOpen: true })}>💬</button>}
           <button className="icon" aria-label="Buku doa" title="Buku doa (B)" onClick={() => set({ bookOpen: true })}>📖</button>
           <button className={voice ? 'icon on' : 'icon'} aria-label="Suara pembimbing" aria-pressed={voice} title="Suara pembimbing" onClick={() => set({ voice: !voice })}>{voice ? '🔊' : '🔇'}</button>
           <button className="icon" aria-label={`Waktu: ${tod}. Ganti waktu`} title={`Waktu: ${tod} (ganti)`} onClick={rest}>{TOD_ICON[tod]}</button>

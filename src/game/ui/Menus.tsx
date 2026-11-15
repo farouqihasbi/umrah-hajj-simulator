@@ -123,7 +123,7 @@ export function MainMenu() {
         <ComfortPicker />
         <VoicePicker />
         <ul className="help">
-          <li><b>Komputer:</b> WASD / panah untuk jalan, Shift lari, seret mouse untuk memutar kamera, roda mouse zoom, E interaksi, B buku doa, C ganti kamera (orang ketiga atau pertama), M peta, I tas, J jadwal, Esc jeda.</li>
+          <li><b>Komputer:</b> WASD / panah untuk jalan, Shift lari, seret mouse untuk memutar kamera, roda mouse zoom, E interaksi, B buku doa, C ganti kamera (orang ketiga atau pertama), M peta, I tas, J jadwal, T tanya pembimbing, Esc jeda.</li>
           <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
         </ul>
         <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1; lintasan sa&apos;i dipendekkan. Materi doa belum ditinjau pembimbing manasik.</p>

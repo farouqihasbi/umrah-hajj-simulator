@@ -146,6 +146,8 @@ interface GameState {
   voiceVol: number
   /** penggal subtitle yang sedang tampil (teks yang sedang dibacakan suara pembimbing); null = tidak ada */
   sub: SubLine | null
+  /** panel tanya pembimbing terbuka */
+  askOpen: boolean
   /** rombongan NPC penting: state tiap NPC dan ringkasan rombongan (skema simpanan versi 4; lihat logic/group.ts) */
   party: Party
   startChapter: (id: string) => void
@@ -222,7 +224,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false,
 }
 
 export const useGame = create<GameState>()(
@@ -326,12 +328,12 @@ export const useGame = create<GameState>()(
         })),
       pause: () => set((s) => (s.screen === 'playing' ? { screen: 'paused' } : {})),
       unpause: () => set((s) => (s.screen === 'paused' ? { screen: 'playing' } : {})),
-      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false }),
+      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false }),
       tawafDone: () => set({ screen: 'tawafDone', wrongWay: false, outside: false }),
       continueAfterTawaf: () => set({ screen: 'playing', phase: 'maqam' }),
       interact: () => {
         const s = get()
-        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen) return
+        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen) return
         if (isMadinah(s.mode)) { if (s.prompt) set({ tap: s.tap + 1 }); return }
         if (!s.near) {
           // lift Masjidil Haram: pengendali pemain yang memindahkan lantai saat hitungan `tap` berubah

@@ -286,3 +286,23 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .quality .seg + .seg { margin-top: 6px; }
 .seg button:disabled { opacity: .45; }
 .voice-note { display: block; margin-top: 6px; font-size: .74rem; line-height: 1.4; color: var(--mut); }
+
+/* ---------- V11 fase 6: panel tanya pembimbing ---------- */
+.hud-buttons.seven { grid-template-columns: repeat(7, 46px); }
+@media (max-width: 820px) { .hud-buttons.seven { grid-template-columns: repeat(4, 42px); } }
+.ask .seg button small { display: block; font-weight: 500; font-size: .7rem; opacity: .85; }
+.ask .answer { margin: 12px 0; min-height: 96px; }
+.answer-text { line-height: 1.55; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.badge { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--ivory-2); color: var(--char-2); font-size: .72rem; font-weight: 700; }
+.badge.warn { background: #fdf0d2; color: #7a4f00; }
+.badge.ok { background: #d9f1e8; color: var(--ok); }
+.ask .answer .btn { justify-self: start; padding: 8px 14px; font-size: .88rem; }
+.ask .questions { margin: 12px 0; gap: 8px; }
+.ask .questions .btn { padding: 10px 14px; font-size: .92rem; }
+.ask .questions .btn[aria-pressed="true"] { background: var(--ivory-2); }
+.ask .questions .btn.more { border-style: dashed; }
+.ask-form { margin: 12px 0; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--char-2); background: #fff; font: inherit; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.ask-row input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.ask-row .btn { text-align: center; }

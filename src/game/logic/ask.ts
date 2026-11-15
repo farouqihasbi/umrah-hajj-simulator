@@ -146,3 +146,34 @@ export function stageOf(mode: string, phase: string): Stage {
   if (['zamzam', 'interior', 'makkahFree', 'free', 'mwHaram', 'tibaJed', 'belanja'].includes(mode)) return 'makkah'
   return 'madinah'
 }
+
+/** mode yang tidak punya panel tanya: pemain sendiri yang menjadi pembimbing, atau materinya belum ada di knowledge base (haji) */
+const NO_ASK = ['tlQuba', 'mwHaram', 'haji']
+export const askAvailable = (mode: string): boolean => !NO_ASK.includes(mode)
+/** pembimbing yang dibuka lebih dulu: mutawwif pada tahap manasik, Tour Leader pada tahap perjalanan dan kota */
+export const defaultGuide = (stage: Stage): Guide => (stage === 'madinah' || stage === 'makkah' || stage === 'perjalanan' ? 'tourleader' : 'mutawwif')
+
+/** tujuan sekarang dan langkah berikutnya dari daftar langkah misi; teksnya sama dengan yang tampil di HUD dan jadwal */
+export function opsFromSteps(steps: { text: string; female?: { text?: string } }[] | null | undefined, index: number, done: boolean, female: boolean): Pick<OpsContext, 'objective' | 'next'> {
+  if (!steps || done) return {}
+  const text = (st: { text: string; female?: { text?: string } }) => (female && st.female?.text) || st.text
+  return { objective: steps[index] ? text(steps[index]) : undefined, next: steps.slice(index + 1).map(text) }
+}
+
+/** jumlah maksimum pertanyaan yang dicatat */
+export const ASKED_MAX = 300
+/**
+ * Catatan "pernah ditanyakan" untuk jurnal: hanya id pertanyaan yang sudah tertulis di permainan.
+ * Teks yang diketik pemain TIDAK disimpan (bisa memuat keadaan pribadi), begitu juga jawaban keterbatasan dan cadangan.
+ */
+export function recordAsked(asked: string[], a: Answer): string[] {
+  if (!a.qaId || (a.kind !== 'kb' && a.kind !== 'ops') || asked.includes(a.qaId)) return asked
+  return [...asked, a.qaId].slice(-ASKED_MAX)
+}
+/** teks pertanyaan dari id yang tercatat; null bila id tidak dikenal lagi */
+export function askedQuestion(id: string): { guide: Guide; q: string } | null {
+  const kb = KB_QA.find((x) => x.qa.id === id)
+  if (kb) return { guide: 'mutawwif', q: kb.qa.q }
+  const tl = TL_QA.find((x) => x.id === id)
+  return tl ? { guide: 'tourleader', q: tl.q } : null
+}

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { KB, KB_BY_ID, KB_QA, STAGES } from '../data/kb'
-import { FALLBACK_TEXT, LIMIT_TEXT, TL_QA, askById, askFree, limitReason, matchKb, normalize, stageOf, suggestions } from './ask'
+import { ASKED_MAX, FALLBACK_TEXT, LIMIT_TEXT, TL_QA, askAvailable, askById, askFree, askedQuestion, defaultGuide, limitReason, matchKb, normalize, opsFromSteps, recordAsked, stageOf, suggestions } from './ask'
 
 /** semua teks yang boleh keluar sebagai jawaban manasik: jawaban tanya-jawab dan ringkasan topik di knowledge base */
 const KB_TEXTS = new Set([...KB_QA.map((x) => x.qa.a), ...KB.map((t) => t.summary)])
@@ -93,5 +93,41 @@ describe('tanya-jawab pembimbing', () => {
       const a = askFree('mutawwif', q)
       for (const v of Object.values(a)) expect(['string', 'boolean', 'undefined']).toContain(typeof v)
     }
+  })
+  test('panel hanya tersedia di mode yang punya materi, dan pembimbing awal mengikuti tahap', () => {
+    for (const m of ['umrah', 'sai', 'miqat', 'nabawi', 'madinah', 'zamzam', 'keMakkah', 'tibaMed', 'free']) expect(askAvailable(m)).toBe(true)
+    for (const m of ['tlQuba', 'mwHaram', 'haji']) expect(askAvailable(m)).toBe(false)
+    expect(defaultGuide('tawaf')).toBe('mutawwif'); expect(defaultGuide('miqat')).toBe('mutawwif'); expect(defaultGuide('perjalanan')).toBe('tourleader')
+  })
+  test('Tour Leader membaca tujuan dan jadwal dari daftar langkah yang sama dengan HUD', () => {
+    const steps = [{ text: 'A' }, { text: 'B', female: { text: 'B perempuan' } }, { text: 'C' }]
+    expect(opsFromSteps(steps, 1, false, false)).toEqual({ objective: 'B', next: ['C'] })
+    expect(opsFromSteps(steps, 1, false, true)).toEqual({ objective: 'B perempuan', next: ['C'] })
+    expect(opsFromSteps(steps, 3, false, false)).toEqual({ objective: undefined, next: [] })
+    expect(opsFromSteps(steps, 1, true, false)).toEqual({})
+    expect(opsFromSteps(null, 0, false, false)).toEqual({})
+    expect(askById('tourleader', 'tl-sekarang', opsFromSteps(steps, 0, false, false)).text).toContain('A')
+  })
+  test('yang dicatat hanya id pertanyaan tertulis; teks yang diketik, keterbatasan dan cadangan tidak pernah disimpan', () => {
+    let asked: string[] = []
+    asked = recordAsked(asked, askById('mutawwif', 'tahallul-apa'))
+    asked = recordAsked(asked, askById('mutawwif', 'tahallul-apa'))
+    asked = recordAsked(asked, askById('tourleader', 'tl-kumpul'))
+    expect(asked).toEqual(['tahallul-apa', 'tl-kumpul'])
+    const before = asked
+    for (const q of ['saya sedang haid, bolehkah tawaf', 'apa hukumnya', 'resep nasi goreng', 'nama saya Fulan dan saya sakit']) {
+      asked = recordAsked(asked, askFree('mutawwif', q))
+      expect(asked).toBe(before)
+    }
+    const free = askFree('mutawwif', 'apa itu tahallul')
+    expect(free.kind).toBe('kb')
+    for (const id of recordAsked([], free)) expect(askedQuestion(id)).not.toBeNull()
+    expect(recordAsked(Array.from({ length: ASKED_MAX }, (_, i) => `x${i}`), askById('mutawwif', 'sai-hitung')).length).toBe(ASKED_MAX)
+  })
+  test('id yang tercatat bisa ditampilkan lagi sebagai pertanyaan; id yang tidak dikenal diabaikan', () => {
+    expect(askedQuestion('tahallul-apa')).toEqual({ guide: 'mutawwif', q: 'Apa itu tahallul?' })
+    expect(askedQuestion('tl-kumpul')?.guide).toBe('tourleader')
+    expect(askedQuestion('tidak-ada')).toBeNull()
+    for (const { qa } of KB_QA) expect(askedQuestion(qa.id)?.q).toBe(qa.q)
   })
 })

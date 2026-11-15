@@ -103,8 +103,9 @@ export function Hud() {
             <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>
           )}
         </div>
-        <div className="hud-buttons five">
+        <div className="hud-buttons six">
           <button className="icon" aria-label="Peta Masjidil Haram" title="Peta Masjidil Haram (M)" onClick={() => set({ navOpen: true })}>🗺️</button>
+          <button className="icon" aria-label="Tanya pembimbing" title="Tanya pembimbing (T)" onClick={() => set({ askOpen: true })}>💬</button>
           <button className="icon" aria-label="Buku doa" title="Buku doa (B)" onClick={() => set({ bookOpen: true })}>📖</button>
           <button className={voice ? 'icon on' : 'icon'} aria-label="Suara pembimbing" aria-pressed={voice} title="Suara pembimbing" onClick={() => set({ voice: !voice })}>{voice ? '🔊' : '🔇'}</button>
           <button className="icon" aria-label="Ganti kamera" title="Ganti kamera (C)" onClick={() => set({ cam: cam === 'third' ? 'first' : 'third' })}>🎥</button>
