@@ -159,3 +159,13 @@ Setelah fase 1–3 (knowledge base, mesin tanya-jawab, peta cerita; hanya berkas
 - [x] Fase D: migrasi ke versi 4 dengan 33 simpanan asli (19 versi 1, 6 versi 2, 8 versi 3) lewat `migrateParty` dan lewat store; di peramban 12 simpanan versi 3 asli tersimpan ulang sebagai versi 4 tanpa field lama berubah, dan rombongan sesuai progres tiap simpanan.
 - [x] Delapan belas autopilot dibandingkan dengan build sebelum fase A: 17 sama persis; `sai` sama kecuali posisi akhir bergeser 4 m (selisih antar-jalan yang sudah tercatat sebelumnya).
 - [ ] Belum ada di dunia: NPC beridentitas belum digambar dan state mereka belum digerakkan permainan di tengah bab (fase E–G). Layar check-in hotel masih memakai daftar tamu contoh yang lama (fase H).
+
+## Setelah V11 fase 5–8: subtitle dan suara, tanya pembimbing, latihan tahallul, jurnal (2026-11-16)
+
+Pembanding: build commit `d6d4612` (sebelum fase 5). Tiap fase: `bun test`, `tsc --noEmit`, `next build`, lalu 18 autopilot pada build fase itu.
+
+- [x] Fase 5 (`4b2442f`): `bun test` 319 lulus, 0 gagal (32 berkas). 18 autopilot sama persis dengan pembanding. Subtitle tampil di DOM dan di tangkapan layar dengan `?voice=1`, hilang setelah waktu bacanya; tanpa suara tidak ada subtitle.
+- [x] Fase 6 (`4231be3`): `bun test` 323 lulus. 18 autopilot sama persis. Tangkapan layar: jawaban knowledge base dengan tanda belum ditinjau (`?tanya=tawaf-hijr`), jawaban Tour Leader dari langkah misi (`?tanya=tl-sekarang`), penjelasan keterbatasan untuk pertanyaan keadaan pribadi, pengalihan ke Tour Leader; tombol tidak ada di mode haji.
+- [x] Fase 7 (`fb40339`): `bun test` 336 lulus. 18 autopilot sama persis. Alur lewat tombol (`run.sh click`): urutan benar untuk karakter pria dan wanita berakhir `ihram=TAHALLUL_COMPLETE` dan `learned=['tahallul']`; berhenti sebelum "Lakukan" tetap `UMRAH_IN_PROGRESS`; setelah jawaban salah, tombol lanjut dan "Lakukan" tidak tersedia.
+- [x] Fase 8 (`77bc74d`): `bun test` 347 lulus, 0 gagal (34 berkas). 18 autopilot: 17 sama persis selain tambahan `cerita=`; `1` sama kecuali posisi akhir bergeser 2 m (selisih antar-jalan yang sudah tercatat). `journey` berakhir `bab=8 cerita=13`, lainnya `cerita=0`. Jurnal (`?perjalanan=4&jurnal=isi`): 6 dari 13 bab cerita selesai, materi, pertanyaan dan catatan tampil; catatan tersimpan. Penanda "Bab 4/13 · Ziarah Madinah" tampil di HUD saat autopilot perjalanan.
+- [ ] Belum diuji: suara terdengar di perangkat nyata; mengetik sungguhan di kolom pertanyaan dan catatan jurnal; tampilan lebar HP; tombol `T` dan Esc lewat papan ketik; subtitle di HUD Masjidil Haram (yang diperiksa HUD Madinah); autopilot yang melewati latihan tahallul lewat tombolnya (fase 11).
