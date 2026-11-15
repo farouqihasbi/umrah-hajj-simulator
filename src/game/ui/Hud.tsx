@@ -10,6 +10,7 @@ import { useGame, type Phase } from '../state/store'
 import { speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
 import { Subtitle } from './Subtitle'
+import { StoryChip } from './Journal'
 
 const TWO_PI = Math.PI * 2
 /** sudut Rukun Yamani diukur dari garis awal, searah tawaf (0..2π) */
@@ -94,6 +95,7 @@ export function Hud() {
     <div className="hud" data-spot={spot ?? ''} data-card={card ? card.title : ''} data-floor={floorNow}>
       <div className="hud-top">
         <div className="card mission">
+          <StoryChip />
           <span className="label">Pembimbing</span>
           <b>{mission}</b>
           {hnav && p !== 'tawaf' && p !== 'sai' && (

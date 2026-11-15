@@ -29,6 +29,7 @@ export function JourneyScreen() {
           })}
         </div>
         <div className="menu-list">
+          <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan: 13 bab cerita, materi dan catatan</button>
           {journey.done.length > 0 && <button className="btn" onClick={reset}>Mulai ulang perjalanan dari bab 1</button>}
         </div>
         <p className="note">Progres bab adalah catatan belajar, bukan nilai ibadah. Perjalanan antarkota disimulasikan di dalam bus dan dipersingkat. Materi manasik di tiap bab belum ditinjau pembimbing manasik.</p>
@@ -53,6 +54,7 @@ export function ChapterDone() {
           {next && <button className="btn primary" onClick={() => start(next.id)}>Lanjut ke bab {CHAPTERS.indexOf(next) + 1}: {next.title}</button>}
           {cur && <button className="btn" onClick={() => start(cur.id)}>Ulangi bab ini</button>}
           <button className="btn" onClick={() => { toMenu(); set({ journeyOpen: true }) }}>Daftar bab</button>
+          <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>
           <button className="btn" onClick={toMenu}>Menu utama</button>
         </div>
       </div>

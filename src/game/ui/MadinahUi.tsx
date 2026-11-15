@@ -10,6 +10,7 @@ import { AUTOPILOT } from '../render/Player'
 import { TIMES, useGame, type TimeOfDay } from '../state/store'
 import { speak, stopSpeaking } from './voice'
 import { Subtitle } from './Subtitle'
+import { StoryChip } from './Journal'
 import { askAvailable } from '../logic/ask'
 import { floorOfZone, hotelOfZone } from '../data/hotels'
 import { liftIndicator } from '../logic/hotel'
@@ -113,6 +114,7 @@ export function MadinahHud() {
     <div className="hud">
       <div className="hud-top">
         <div className="card mission">
+          <StoryChip />
           <span className="label">{where}{step && steps ? ` · langkah ${mission.index + 1}/${steps.length}` : ''}</span>
           <b>{text}</b>
           {(mode === 'tlQuba' || mode === 'mwHaram') && group.total > 0 && <span className="goal floor">Rombongan: {group.near} dari {group.total} di dekat Anda{group.near < group.total ? ' · tunggu yang tertinggal' : ''}</span>}

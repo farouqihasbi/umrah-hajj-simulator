@@ -114,6 +114,7 @@ export function MainMenu() {
             <button key={p.id} className="btn" onClick={() => explore(p.id)}>{done.includes(p.id) ? '✓ ' : ''}{p.label}{done.includes(p.id) && <small className="done-note">sudah dikunjungi</small>}</button>
           ))}
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
+          {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan<small className="done-note">Bab cerita, materi, pertanyaan dan catatan saya</small></button>}
           {role === 'jamaah' && (cert
             ? <button className="btn" onClick={() => set({ certOpen: true })}>Sertifikat manasik saya</button>
             : <button className="btn" disabled>Sertifikat manasik · selesaikan misi umrah dulu</button>)}
@@ -135,6 +136,7 @@ export function MainMenu() {
 export function PauseMenu() {
   const unpause = useGame((s) => s.unpause)
   const toMenu = useGame((s) => s.toMenu)
+  const set = useGame((s) => s.set)
   return (
     <div className="overlay">
       <div className="panel">
@@ -142,6 +144,7 @@ export function PauseMenu() {
         <p className="lead">Progres tersimpan otomatis di perangkat ini.</p>
         <div className="menu-list">
           <button className="btn primary" onClick={unpause}>Lanjut</button>
+          <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>
           <button className="btn" onClick={toMenu}>Simpan &amp; ke menu utama</button>
         </div>
         <Schedule />
