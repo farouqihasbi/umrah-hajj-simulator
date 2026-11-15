@@ -150,6 +150,8 @@ interface GameState {
   askOpen: boolean
   /** jurnal perjalanan terbuka (bisa dari menu utama, layar jeda, atau saat bermain) */
   journalOpen: boolean
+  /** layar latihan manasik terbuka (dari menu utama) */
+  practiceOpen: boolean
   /** rombongan NPC penting: state tiap NPC dan ringkasan rombongan (skema simpanan versi 4; lihat logic/group.ts) */
   party: Party
   startChapter: (id: string) => void
@@ -226,7 +228,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
 }
 
 export const useGame = create<GameState>()(
@@ -330,7 +332,7 @@ export const useGame = create<GameState>()(
         })),
       pause: () => set((s) => (s.screen === 'playing' ? { screen: 'paused' } : {})),
       unpause: () => set((s) => (s.screen === 'paused' ? { screen: 'playing' } : {})),
-      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false }),
+      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false, practiceOpen: false }),
       tawafDone: () => set({ screen: 'tawafDone', wrongWay: false, outside: false }),
       continueAfterTawaf: () => set({ screen: 'playing', phase: 'maqam' }),
       interact: () => {

@@ -18,6 +18,7 @@ import { MiqatScreen } from './ui/Miqat'
 import { JourneyScreen } from './ui/Journey'
 import { AskPanel } from './ui/Ask'
 import { JournalScreen } from './ui/Journal'
+import { PracticeScreen } from './ui/Practice'
 import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
@@ -60,7 +61,7 @@ export default function Game() {
     setReady(true)
     const st = useGame.getState()
     // selalu buka di menu; sesi sebelumnya dilanjutkan lewat tombol "Lanjutkan"
-    st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, sub: null, askOpen: false, journalOpen: false })
+    st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false })
     const auto = new URLSearchParams(window.location.search).get('autopilot')
     if (AUTOPILOT) st.newGame(auto === 'miqat' ? 'miqat' : auto === 'zamzam' ? 'zamzam' : auto === 'mw' ? 'mwHaram' : auto === 'tl' ? 'tlQuba' : auto === 'interior' ? 'interior' : auto === 'hari1' ? 'hari1' : auto === 'haji' ? 'haji' : auto === 'sai' ? 'sai' : auto === 'madinah' ? 'madinah' : auto === 'nabawi' ? 'nabawi' : auto === 'quba' || auto === 'qubabus' ? 'quba' : auto === 'belanja' ? 'belanja' : auto === 'jeddah' ? 'tibaJed' : auto === 'medinah' ? 'tibaMed' : 'umrah')
     // uji main `?autopilot=journey`: delapan bab perjalanan dijalankan berturut-turut dari bab 1
@@ -101,11 +102,12 @@ export default function Game() {
     if (q.get('layar') === 'tahallul') { st.newGame(q.get('mode') === 'sai' ? 'sai' : 'umrah'); useGame.setState({ screen: 'tahallul', phase: 'tahallul', ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}) }) }
     if (q.get('voice')) useGame.setState({ voice: true })
     if (q.get('tanya')) useGame.setState({ askOpen: true })
+    if (q.get('latihan')) useGame.setState({ practiceOpen: true, ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : {}) })
     if (q.get('jurnal')) useGame.setState({ journalOpen: true, ...(q.get('jurnal') === 'isi' ? { learned: ['tahallul', 'ihram'], asked: ['miqat-apa', 'tl-kumpul', 'tahallul-apa'], notes: 'Tanya pembimbing: jadwal manasik berikutnya.' } : {}) })
     if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
     if (q.get('mstep')) useGame.setState({ mission: { ...useGame.getState().mission, index: Number(q.get('mstep')) } })
     return bindKeyboard({
-      escape: () => { const s = useGame.getState(); if (s.journalOpen) s.set({ journalOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
+      escape: () => { const s = useGame.getState(); if (s.journalOpen) s.set({ journalOpen: false }); else if (s.bookOpen && s.practiceOpen) s.set({ bookOpen: false }); else if (s.practiceOpen) s.set({ practiceOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
       cam: () => { const s = useGame.getState(); s.set({ cam: s.cam === 'third' ? 'first' : 'third' }) },
       interact: () => useGame.getState().interact(),
       map: () => { const s = useGame.getState(); if (s.screen === 'playing' && (!isMadinah(s.mode) || s.zone === 'makkah') && !s.travel && !s.bookOpen) { s.set({ navOpen: !s.navOpen }); return } if (s.screen === 'playing' && isMadinah(s.mode) && s.mode !== 'haji' && !isTransit(s.zone) && !s.travel && !s.busMenu) s.set({ mapOpen: !s.mapOpen }) },
@@ -119,6 +121,7 @@ export default function Game() {
 
   const askOpen = useGame((s) => s.askOpen)
   const journalOpen = useGame((s) => s.journalOpen)
+  const practiceOpen = useGame((s) => s.practiceOpen)
   const cerita = useGame((s) => storyProgress({ journey: s.journey, mode: s.mode, missionIndex: s.mission.index, missionDone: s.mission.done, phase: s.phase, ihram: s.ihram }).done)
   const talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
   // pengaturan pemain: kepekaan kamera dan ukuran teks
@@ -161,7 +164,8 @@ export default function Game() {
       {screen === 'playing' && checkOpen && <CheckInScreen />}
       {screen === 'playing' && liftOpen && <LiftPanel />}
       {screen === 'playing' && miqatOpen && <MiqatScreen />}
-      {screen === 'menu' && !bookOpen && !certOpen && !charOpen && !roleOpen && !mgrOpen && !journeyOpen && !journalOpen && <MainMenu />}
+      {screen === 'menu' && !bookOpen && !certOpen && !charOpen && !roleOpen && !mgrOpen && !journeyOpen && !journalOpen && !practiceOpen && <MainMenu />}
+      {screen === 'menu' && practiceOpen && !journalOpen && <PracticeScreen />}
       {screen === 'menu' && journeyOpen && !journalOpen && <JourneyScreen />}
       {screen === 'menu' && mgrOpen && <ManagerScreen />}
       {screen === 'menu' && roleOpen && <RoleSelect />}

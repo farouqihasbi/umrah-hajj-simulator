@@ -55,7 +55,7 @@ export function JournalScreen() {
         <section>
           <h3>Materi yang sudah dicapai</h3>
           {topics.length === 0 && <p className="note">Belum ada. Materi muncul di sini begitu bab yang memuatnya dijalani.</p>}
-          {topics.length > 0 && <p className="note">Saat ini soal pemahaman baru ada untuk topik tahallul (di akhir sa&apos;i). Soal untuk topik lain menyusul di mode latihan manasik.</p>}
+          {topics.length > 0 && <p className="note">Soal pemahaman tiap topik ada di menu utama, &quot;Latihan manasik&quot;. Soal tahallul juga muncul di akhir sa&apos;i.</p>}
           {topics.map((t) => (
             <article key={t.id} className="entry" data-topic={t.id}>
               <span className="label">{t.topic} · {t.learned ? 'soal pemahaman lulus' : 'soal pemahaman belum dikerjakan'}</span>

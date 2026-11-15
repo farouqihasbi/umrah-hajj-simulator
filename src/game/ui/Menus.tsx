@@ -1,5 +1,6 @@
 'use client'
 import { CATEGORIES, DUA_LIST } from '../data/duas'
+import { KB } from '../data/kb'
 import { stepsFor } from '../data/madinahMission'
 import { ArrivalSummary } from './ArrivalUi'
 import { CertificateCard } from './Certificate'
@@ -89,6 +90,7 @@ export function MainMenu() {
   const role = useGame((s) => s.role), progress = useGame((s) => s.progress), explore = useGame((s) => s.explore)
   const sum = summary(progress, role), done = progress[role]
   const journeyDone = useGame((s) => s.journey.done.length)
+  const learnedN = useGame((s) => KB.filter((t) => s.learned.includes(t.id)).length)
   return (
     <div className="overlay">
       <div className="panel menu">
@@ -114,6 +116,7 @@ export function MainMenu() {
             <button key={p.id} className="btn" onClick={() => explore(p.id)}>{done.includes(p.id) ? '✓ ' : ''}{p.label}{done.includes(p.id) && <small className="done-note">sudah dikunjungi</small>}</button>
           ))}
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
+          {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik: {learnedN} dari {KB.length} topik<small className="done-note">Baca materi, jawab soal pemahaman, lalu praktik</small></button>}
           {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan<small className="done-note">Bab cerita, materi, pertanyaan dan catatan saya</small></button>}
           {role === 'jamaah' && (cert
             ? <button className="btn" onClick={() => set({ certOpen: true })}>Sertifikat manasik saya</button>
