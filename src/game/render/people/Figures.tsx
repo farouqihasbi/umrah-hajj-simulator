@@ -4,7 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { makeLook, type Ctx, type Look } from './look'
-import { CHARACTER_URL, partsFor, tintFor } from './parts'
+import { CROWD_URL, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
   /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah */
@@ -158,12 +158,12 @@ vec3 swingBone(vec3 p, float idx, float a) {
 }
 
 /**
- * Kerumunan yang memakai model karakter utama (minifig.glb) dalam pose diam: rambut, hijab, kain ihram, gamis, dan badan yang sama dengan pemain,
- * digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri.
+ * Kerumunan yang memakai versi ringan model karakter utama (minifig_crowd.glb, sekitar 1,1–1,5 ribu segitiga per orang; model pemain sekitar 9 ribu)
+ * dalam pose diam: rambut, hijab, kain ihram, gamis, dan badan yang sama bentuknya dengan pemain, digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri.
  * Tiap orang melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */
 const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0 }, ref) {
-  const gltf = useGLTF(CHARACTER_URL)
+  const gltf = useGLTF(CROWD_URL)
   const buckets = useMemo(() => bucketsOf(gltf.scene), [gltf.scene])
   const plan = useMemo(() => {
     const members: number[][] = buckets.map(() => [])

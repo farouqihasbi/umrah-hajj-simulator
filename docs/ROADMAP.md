@@ -65,7 +65,7 @@ Urutan gabungan:
 1. **V12 A–D — selesai** (data dan logika saja): A identitas NPC · B mesin perilaku · C GroupDirector · D simpanan versi 4.
 2. **V11 5–8 — selesai 2026-11-16**: subtitle dan suara · panel tanya pembimbing · latihan tahallul · jurnal dan HUD bab. Berhenti untuk laporan.
 3. **V11 9–11 — selesai 2026-11-16**: mode latihan manasik · mutawwif pendamping di Masjidil Haram · uji ujung ke ujung. Berhenti untuk laporan.
-4. **Model crowd ringan**, sebelum V12 fase E. Target utama HP kelas menengah.
+4. **Model crowd ringan — selesai 2026-11-16**: kerumunan memakai `minifig_crowd.glb` (sekitar 1,1–1,5 ribu segitiga per orang, sebelumnya sekitar 9 ribu). Mataf di lebar layar HP 931 ribu → 286 ribu segitiga. Lihat README "Model crowd ringan". Berhenti untuk laporan. Sisa: FPS di HP sungguhan belum diukur; jumlah draw call belum dikurangi.
 5. **V12 E–K**: E NPC beridentitas di dunia · F boarding dan manifest · G misi rombongan Madinah → Bir Ali → Makkah · H rooming di hotel · I crowd tawaf dan sa'i · J jamaah terpisah dan bantuan · K percakapan dengan jamaah, pengemudi, resepsionis.
 
 Ketentuan:

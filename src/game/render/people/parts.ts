@@ -2,6 +2,8 @@ import { FLAG_COLOR, VEST_COLOR, hairNodes, hijabNodes, type Look } from './look
 
 /** satu berkas untuk semua karakter (tools/blender/build_minifig.py): badan mainan balok + busana dan aksesori sebagai simpul */
 export const CHARACTER_URL = '/assets/characters/minifig.glb'
+/** model yang sama dengan jumlah segitiga jauh lebih sedikit, khusus kerumunan (tools/assets/build_crowd_lod.mjs); simpul, bahan dan tulangnya sama */
+export const CROWD_URL = '/assets/characters/minifig_crowd.glb'
 const SHOE = '#1c1b19'
 
 /** warna tiap bahan menurut busana: pria berihram bertelanjang dada di balik rida', yang lain berlengan panjang */

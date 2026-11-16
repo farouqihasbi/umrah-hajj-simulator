@@ -462,3 +462,20 @@ Semua di `render/madinah/NabawiParts.tsx`, dirakit di kode (belum aset GLB dari 
 - **Uji ujung ke ujung di tingkat store** (`state/e2e.test.ts`): delapan bab dijalankan lewat aksi store untuk karakter pria dan wanita, sambil bertanya kepada kedua pembimbing, mengerjakan latihan, dan menulis catatan di tiap bab dan tiap fase umrah. Yang dijaga: status ritual dan progres hanya berubah oleh langkah manasik.
 - **Alat uji**: `?latihan=1|<topik>`, `&lstage=soal`.
 - **Batasan sekarang**: pendamping belum ada di bab "Mengenal Masjidil Haram" (dunia berzona memakai pengendali pemain yang lain) dan belum beridentitas NPC V12. Ia tidak menghindari kerumunan atau tiang, hanya Ka'bah dan Hijr Ismail. Kalimatnya tampil sekali per tahap. Gerak pendamping hanya diperiksa lewat tangkapan layar diam dan angka `#autotest`, belum ditonton. Semua materi manasik dan soal tetap belum ditinjau pembimbing manasik.
+
+## Model crowd ringan (2026-11-16)
+
+- **Masalah**: tiap orang di kerumunan digambar dari model pemain (`minifig.glb`, sekitar 9 ribu segitiga per orang), sehingga kerumunan menjadi beban gambar terbesar.
+- **Perubahan**: kerumunan sekarang memakai `public/assets/characters/minifig_crowd.glb`, versi yang disederhanakan dari model yang sama. Simpul, bahan dan tulangnya sama, jadi rambut, hijab, kain ihram, warna per orang dan ayunan kaki-lengan di shader tetap berjalan dengan kode yang sama (`render/people/Figures.tsx`, `CROWD_URL` di `render/people/parts.ts`). Pemain, pembimbing dan NPC ber-rig tetap memakai model penuh. Bila berkas ringan gagal dimuat, kerumunan jatuh ke bentuk balok sederhana seperti sebelumnya.
+- **Pembuatnya**: `bun tools/assets/build_crowd_lod.mjs [rasio] [galat]` (bawaan 0,12 dan 0,05; memakai `@gltf-transform` dan `meshoptimizer` sebagai devDependencies). Normal dibuang, titik disatukan menurut letak, disederhanakan, lalu normal dihitung ulang dengan batas sudut 40°; klip animasi dan simpul yang tidak dipakai kerumunan dibuang. Hasil: 30.330 → 3.741 segitiga untuk seluruh bagian, 314 KB (model penuh 1,4 MB). **Jalankan ulang setiap kali `minifig.glb` dibangun ulang.**
+- **Per orang**: pria berihram sekitar 1,5 ribu segitiga (badan 480, rambut ikal 277, izar 530, rida' 193); wanita sekitar 1,1 ribu (badan 480, hijab 608, gamis 24). Uji `render/people/crowdModel.test.ts` menjaga anggaran ini (paling banyak 1.800 per orang, rata-rata di bawah 1.500), kesamaan tulang, dan kelengkapan bagian busana.
+- **Hasil ukur `?stats=1`** (peramban tanpa layar, `?spawn=0,40&mode=free&stats=1`, termasuk lintasan bayangan pada kualitas sedang):
+
+  | Tempat dan ukuran layar | Sebelum | Sesudah |
+  |---|---|---|
+  | Mataf, 390×844 (kualitas rendah, 60 orang tawaf + 20 sa'i) | 196 draw call, 931.294 segitiga | 188 draw call, 286.405 segitiga |
+  | Mataf, 1280×720 (kualitas sedang, 140 + 47 orang) | 220 draw call, 1.916.512 segitiga | 222 draw call, 416.821 segitiga |
+
+  Jumlah draw call tidak berubah berarti (selisihnya dari letak orang yang acak tiap muat); yang turun adalah segitiga, sekitar 69% di lebar HP dan 78% di desktop.
+- **Yang dikorbankan**: dari dekat, orang di kerumunan lebih bersudut daripada pemain (rambut ikal dan hijab paling terlihat). Diperiksa lewat tangkapan layar diam di Mataf; gerak tidak ditonton.
+- **Belum**: FPS di HP sungguhan; pengurangan draw call (kerumunan masih satu draw call per bagian dan bahan, dua kali karena Mataf dan Mas'a terpisah); model penuh untuk beberapa orang terdekat; pengukuran di Madinah.
