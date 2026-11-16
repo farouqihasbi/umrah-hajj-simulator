@@ -22,7 +22,7 @@ import { camRig, input, moveVector, playerPos } from '../../input/input'
 import { stepMission, stepView, type MissionTick, type Pt } from '../../logic/mission'
 import { countCat, type Wallet } from '../../logic/shop'
 import { useGame } from '../../state/store'
-import { Character } from '../Character'
+import { Character, type Act } from '../Character'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, clothingState, playerLook } from '../people/look'
 import { applyMotion, createMotion } from '../motion'
 import { AUTOPILOT } from '../Player'
@@ -80,6 +80,7 @@ export function MadinahPlayer() {
   const bag = useGame((s) => Object.keys(s.wallet.inventory).length > 0)
   const luggage = useGame((s) => s.luggage)
   // di bandara, paspor dan tiket dipegang sampai pemeriksaan imigrasi selesai
+  const act = useRef<Act | null>(null), wasSeated = useRef(false), exitT = useRef(0)
   const docs = useGame((s) => s.mode.startsWith('tiba') && !s.stamped)
   const female = useGame((s) => s.gender === 'wanita')
   const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)
@@ -177,6 +178,11 @@ export function MadinahPlayer() {
     // duduk di kursi bus selama perjalanan
     const seated = !!cur && cur.id === 'perjalanan' && !!tick && tick.near && !tick.viaBus
     pray.current = praying ? live.current.waited : seated ? SIT : -1
+    // klip tindakan: mengikuti panel atau perpindahan yang sedang berlangsung; turun bus dimainkan sebentar setelah bangkit dari kursi
+    if (wasSeated.current && !seated) exitT.current = 1
+    wasSeated.current = seated; exitT.current = Math.max(0, exitT.current - dt)
+    act.current = g.travel?.by === 'door' ? 'OpenDoor' : g.liftOpen || g.travel?.by === 'lift' ? 'UseLift' : g.checkOpen ? 'CheckIn' : g.busMenu || g.travel?.by === 'bus' ? 'BoardBus' : g.shopOpen ? 'Shopping'
+      : leader && cur?.id === 'tlabsen' && tick?.near ? 'Manifest' : leader && cur?.id === 'tlbrief' && tick?.near ? 'Brief' : exitT.current > 0 ? 'ExitBus' : null
     if (seated && playing) { b.setTranslation({ x: BUS.seat[0], y: 0.05, z: BUS.seat[1] - 0.05 }, true); m.heading = 0 }
 
     // ---------- titik interaksi bebas (pintu, lift, toko, koper, halte) ----------
@@ -298,7 +304,7 @@ export function MadinahPlayer() {
   return (
     <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
       <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
-      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} docs={docs} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
+      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} docs={docs} act={act} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
     </RigidBody>
   )
 }

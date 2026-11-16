@@ -56,6 +56,8 @@ function addLogos(s: THREE.Object3D, flag: THREE.Object3D | null) {
   }
 }
 
+/** klip tindakan perjalanan dan Tour Leader di minifig.glb */
+export type Act = 'UseLift' | 'OpenDoor' | 'CheckIn' | 'BoardBus' | 'ExitBus' | 'Shopping' | 'Manifest' | 'Brief'
 interface Props {
   speed: MutableRefObject<number>; outfit?: 'ihram' | 'thobe' | 'staff'; pray?: MutableRefObject<number>; bag?: boolean; luggage?: boolean
   /** memegang dokumen perjalanan (paspor dan tiket) di tangan kiri */
@@ -66,6 +68,8 @@ interface Props {
   idtiba?: boolean
   /** klip yang dipaksa saat diam */
   pose?: 'Talk' | 'Point' | 'RaiseFlag' | 'Wait' | 'Wave' | 'Shopping'
+  /** klip yang dimainkan selama nilainya terisi (menekan tombol lift, membuka pintu, check-in, naik/turun bus, manifest, briefing); mengalahkan jalan dan diam */
+  act?: MutableRefObject<Act | null>
   /** sisa detik isyarat tangan (istilam): selama > 0, tangan kanan diangkat walaupun sedang berjalan */
   gesture?: MutableRefObject<number>
 }
@@ -73,7 +77,7 @@ interface Props {
 /** berkain panjang: langkah berayun dengan kaki nyaris diam, karena kaki mainan tidak bisa melangkah di balik kain */
 const longCloth = (L: Look) => L.female || L.outfit === 'ihram' || L.outfit === 'gamis'
 
-function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, L, hero, idtiba = false, pose, gesture }: Props & { L: Look; hero: boolean }) {
+function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, L, hero, idtiba = false, pose, gesture, act }: Props & { L: Look; hero: boolean }) {
   const gltf = useGLTF(URL)
   const group = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
@@ -101,6 +105,9 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   }, [gltf.scene, L, hero, idtiba])
   const { actions } = useAnimations(gltf.animations, group)
   const cur = useRef('')
+  const papers = useMemo(() => scene.getObjectByName('docs') ?? null, [scene])
+  // bendera diturunkan saat Tour Leader memeriksa manifest (tangan kanan dipakai menunjuk daftar)
+  const banner = useMemo(() => scene.getObjectByName('flag') ?? null, [scene])
 
   useEffect(() => {
     const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs })
@@ -114,8 +121,13 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     if (p === SIT_VALUE) name = 'Sit'
     else if (p >= 0) { const r = p % RAKAAT; name = r > 1.2 && r <= 2.2 ? 'Ruku' : r > 2.7 && r <= 3.7 ? 'Sujud' : r > 3.7 ? 'Julus' : 'Idle' }
     else if (v > 4.2) name = 'Jog' + R
-    else if (v > 0.25) name = (bag || luggage ? 'CarryBag' : 'Walk') + R
+    else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag ? 'CarryBag' : 'Walk') + R
     else if (pose) name = pose
+    else if (luggage) name = 'HoldSuitcase'
+    if (p < 0 && act?.current && actions[act.current]) name = act.current
+    // kertas di tangan kiri saat memeriksa manifest atau menyerahkan dokumen check-in
+    if (banner) banner.visible = pose === 'RaiseFlag' && name !== 'Manifest'
+    if (papers) papers.visible = !bag && (docs || name === 'Manifest' || name === 'CheckIn')
     if (p < 0 && gesture && gesture.current > 0) name = 'Wave'
     const next = actions[name]
     if (next && cur.current !== name) {
@@ -124,7 +136,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       prev?.fadeOut(0.2)
       cur.current = name
     }
-    if (next) next.timeScale = name.startsWith('Walk') || name.startsWith('CarryBag') ? Math.max(0.7, Math.min(2, v / 1.3)) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+    if (next) next.timeScale = name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2, v / 1.3)) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
   })
 
   const s = (CHAR_H * L.h) / MODEL_H, wx = s * (0.97 + (L.w - 1) * 0.3)
@@ -132,9 +144,13 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     <group ref={group}>
       <primitive object={scene} scale={[wx, s, wx]} />
       {luggage && (
-        <group position={[0.48, 0, -0.2]}>
-          <mesh position={[0, 0.4, 0]} castShadow><boxGeometry args={[0.3, 0.62, 0.44]} /><meshStandardMaterial color="#3f5a72" roughness={0.45} /></mesh>
-          <mesh position={[0, 0.84, -0.16]}><boxGeometry args={[0.2, 0.3, 0.03]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>
+        // koper beroda ditarik miring di belakang kanan; gagangnya sampai ke tangan kanan (klip PullSuitcase/HoldSuitcase)
+        <group position={[-0.335 * wx, 0.05 * s, -0.62 * s]} rotation={[0.66, 0, 0]} scale={s}>
+          <mesh position={[0, 0.31, -0.02]} castShadow><boxGeometry args={[0.36, 0.56, 0.24]} /><meshStandardMaterial color="#3f5a72" roughness={0.45} /></mesh>
+          <mesh position={[0, 0.31, -0.145]}><boxGeometry args={[0.28, 0.44, 0.02]} /><meshStandardMaterial color="#35495c" roughness={0.5} /></mesh>
+          {[-0.09, 0.09].map((x) => <mesh key={x} position={[x, 0.68, 0.06]}><boxGeometry args={[0.018, 0.2, 0.018]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>)}
+          <mesh position={[0, 0.78, 0.06]}><boxGeometry args={[0.22, 0.03, 0.03]} /><meshStandardMaterial color="#2b2a28" roughness={0.5} /></mesh>
+          {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0.0, 0.07]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.045, 0.045, 0.04, 12]} /><meshStandardMaterial color="#1c1b19" roughness={0.6} /></mesh>)}
         </group>
       )}
     </group>

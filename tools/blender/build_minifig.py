@@ -495,6 +495,18 @@ SIT = {'leg_L': (-PI / 2, 0, 0), 'leg_R': (-PI / 2, 0, 0), 'skirt': (-PI / 2, 0,
 clip('Sit', 60, lambda t: ({**SIT, 'head': (0, 0, 0.1 * S(TAU * t))}, (0, 0.06, 0)))
 clip('StandUp', 24, lambda t: ({k: tuple(v * (1 - t) for v in r) for k, r in SIT.items()}, (0, 0.06 * (1 - t), 0)))
 clip('BoardBus', 30, lambda t: gait(t, 0.5, 0.3, 0.04, 0.04, 0.05, 0.05, {'arm_R': (-0.9, 0, 0)}))
+# perjalanan: menarik koper dengan tangan kanan (lengan kanan tertahan ke belakang memegang gagang), turun bus, menekan tombol lift,
+# membuka pintu kamar, menyerahkan dokumen saat check-in; Tour Leader: memeriksa manifest dan briefing rombongan
+PULL = {'arm_R': (0.5, 0, 0)}
+clip('HoldSuitcase', 120, lambda t: ({**PULL, 'head': (0, 0, 0.1 * S(TAU * t)), 'arm_L': (0.04 * S(TAU * t * 2), 0, 0)}, (0, 0, 0)))
+clip('PullSuitcase', 30, lambda t: gait(t, 0.5, 0.45, 0.0, 0.03, 0.014, 0.04, PULL))
+clip('PullSuitcaseR', 30, lambda t: gait(t, 0.42, 0.45, 0.0, 0.03, 0.014, 0.04, PULL))
+clip('ExitBus', 30, lambda t: gait(t, 0.45, 0.2, 0.0, 0.04, 0.05, -0.04, {'arm_L': (-0.9, 0, 0), 'head': (0.2, 0, 0)}))
+clip('UseLift', 60, lambda t: ({'arm_R': (-1.3 - 0.14 * max(0, S(TAU * t * 2)), 0, 0), 'head': (0.06, 0, -0.1), 'hips': (0.03, 0, -0.06)}, (0, 0, 0)))
+clip('OpenDoor', 40, lambda t: ({'arm_R': (-1.05 + 0.3 * S(TAU * t), 0, 0), 'hips': (0.06 * S(PI * t), 0, -0.12 * S(PI * t)), 'head': (0.08, 0, 0), **legs(0.12 * S(PI * t))}, (0, 0, 0)))
+clip('CheckIn', 90, lambda t: ({'arm_L': (-1.0 - 0.18 * S(TAU * t * 2), 0, 0), 'head': (0.08 * S(TAU * t * 2), 0, 0.06 * S(TAU * t)), 'hips': (0.03, 0, 0)}, (0, 0, 0)))
+clip('Manifest', 120, lambda t: ({'arm_L': (-0.95, 0, 0), 'arm_R': (-0.8 - 0.2 * S(TAU * t * 4), 0, 0), 'head': (0.3, 0, 0.18 * S(TAU * t))}, (0, 0, 0)))
+clip('Brief', 120, lambda t: ({'arm_R': (-1.0 - 0.45 * S(TAU * t * 3), 0, 0), 'arm_L': (-0.6 - 0.4 * S(TAU * t * 3 + 2), 0, 0), 'head': (0, 0, 0.45 * S(TAU * t)), 'hips': (0, 0, 0.15 * S(TAU * t))}, (0, 0, 0)))
 # ilustrasi gerakan shalat dengan sendi mainan: membungkuk dari pinggang, duduk dengan kaki terlipat ke belakang
 KNEEL = {'leg_L': (PI / 2, 0, 0), 'leg_R': (PI / 2, 0, 0), 'skirt': (PI / 2, 0, 0)}
 clip('Ruku', 30, lambda t: ({'torso': (1.35, 0, 0), 'arm_L': (-1.2, 0, 0), 'arm_R': (-1.2, 0, 0), 'head': (-0.3, 0, 0)}, (0, 0, 0)))
@@ -574,6 +586,10 @@ if PREVIEW:
     # `-- <folder> aksesori` merender ransel, dokumen, tas tangan dan tas belanja
     if argv[1] == 'aksesori':
         shots = [('ransel', 'front', 'Idle', 1, 0.6), ('ransel', 'back', 'Idle', 1, 2.5), ('tas_tangan', 'front', 'Idle', 1, 0.7), ('tas_belanja', 'walk', 'WalkR', 9, 0.9)]
+    # `-- <folder> perjalanan` merender klip perjalanan dan Tour Leader
+    if argv[1] == 'perjalanan':
+        shots = [('ransel', 'tarik', 'PullSuitcaseR', 9, 1.2), ('ransel', 'lift', 'UseLift', 9, 1.0), ('ransel', 'pintu', 'OpenDoor', 11, 1.0), ('ransel', 'checkin', 'CheckIn', 9, -1.0),
+                 ('tourleader', 'manifest', 'Manifest', 9, -0.6), ('tourleader', 'brief', 'Brief', 11, 0.5), ('ransel', 'turun', 'ExitBus', 9, 1.0)]
     for kind, tag, act, fr, ang in shots:
         dress(kind)
         rig.animation_data.action = bpy.data.actions[act]

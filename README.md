@@ -490,4 +490,11 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - **Barang bawaan**: tas belanja tampil saat ada barang di inventori (menggantikan kotak kuning di samping badan); dokumen perjalanan tampil di bandara sampai pemeriksaan imigrasi selesai. Tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan (`partsFor(..., carry)`, uji di `people/look.test.ts`).
 - Kerumunan tidak memakai simpul-simpul ini (dibuang dari `minifig_crowd.glb`).
 - Alat uji `?acc=ransel,tas`. Diperiksa lewat pratinjau Blender (ransel, tas tangan, tas belanja, dokumen) dan satu tangkapan layar Buat Karakter; dokumen di bandara belum dilihat di dalam permainan.
-- Ransel menembus kain khimar panjang di punggung; koper masih kotak di samping badan sampai bagian 2.
+- Ransel menembus kain khimar panjang di punggung.
+
+### Bagian 2: animasi perjalanan
+- **Klip baru di `minifig.glb`** (sekarang 31 klip): `HoldSuitcase`, `PullSuitcase`, `PullSuitcaseR`, `ExitBus`, `UseLift`, `OpenDoor`, `CheckIn`, `Manifest`, `Brief`.
+- **Koper**: koper beroda ditarik miring di belakang tangan kanan dengan gagang sampai ke tangan (sebelumnya kotak di samping badan); berjalan memakai `PullSuitcase`, diam memakai `HoldSuitcase`.
+- **Klip tindakan** (`act` di `Character`, diisi `MadinahPlayer`): menekan tombol lift saat panel lift terbuka dan selama pindah lantai, membuka pintu saat masuk/keluar kamar, menyerahkan dokumen saat check-in, `BoardBus` saat memilih tujuan bus dan selama perpindahan, `ExitBus` satu detik setelah bangkit dari kursi bus, `Shopping` saat toko terbuka. Tour Leader: `Manifest` di langkah periksa kehadiran (bendera diturunkan, kertas di tangan kiri) dan `Brief` di langkah briefing.
+- Diperiksa: pratinjau Blender untuk lift dan manifest, satu tangkapan layar koper ditarik di Madinah, autopilot `jeddah`, `tl`, `madinah`, `hari1`, `belanja`, `miqat` selesai. Gerak klip tidak ditonton; pratinjau pintu, check-in, turun bus dan briefing dirender tetapi tidak dilihat satu per satu.
+- Belum: `TurnLeft`, `TurnRight` dan `StandUp` masih belum dipakai; klip tindakan hanya untuk pemain di dunia Madinah/hotel/bandara (`MadinahPlayer`), belum untuk NPC.
