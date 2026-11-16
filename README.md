@@ -634,3 +634,19 @@ Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tu
 - **Juga**: jamaah sa'i menyingkir dari pemain dan memakai tingkat detail animasi yang sama dengan kerumunan tawaf.
 - **Diperiksa**: satu tangkapan layar Mas'a (lajur timur dan barat berlawanan arah, jalur tengah kosong); 475 uji lulus; autopilot `sai` selesai.
 - **Belum**: lari kecil tidak punya klip sendiri di model kerumunan (yang berubah kecepatan, irama langkah dan pantulan); orang yang menyeberang di titik balik tidak saling menghindar; gerak lari kecil belum dilihat bergerak, hanya lewat uji.
+
+### Fase I: uji regresi, pengukuran, preview (2026-11-17)
+- **Uji regresi**: 18 autopilot dijalankan pada build yang sama dan semuanya selesai (`screen=complete`): `1` (umrah, 7 putaran dan 7 lintasan), `sai`, `jelajah`, `interior`, `mw`, `tl`, `miqat`, `zamzam`, `hari1`, `haji`, `madinah`, `nabawi`, `quba`, `qubabus`, `belanja`, `jeddah`, `medinah`, `journey` (8 bab, 13 cerita). Autopilot `walk` tidak dijalankan (perlu titik awal dan tujuan). 475 uji unit lulus; `tsc` bersih.
+- **Beban gambar** pada lebar HP 390×844, kualitas rendah, Zuhur kecuali disebut, headless (`?stats=1`):
+
+  | Titik | Parameter | Draw call | Segitiga |
+  |---|---|---|---|
+  | Mataf | `?spawn=0,40&mode=free` | 193 | 281.886 |
+  | Mataf, Isya | `…&tod=isya` | 192 | 300.497 |
+  | Dekat Ka'bah | `?spawn=14,18&mode=free` | 210 | 281.566 |
+  | Depan Gerbang Raja Abdulaziz | `?spawn=-49,208&mode=free&dist=26&pitch=0.02` | 293 | 281.542 |
+  | Lorong Gerbang Raja Abdulaziz | `?spawn=-35,154&mode=free&dist=7&pitch=0.12&yaw=0` | 301 | 236.195 |
+  | Mas'a | `?spawn=112,20&mode=free` | 152 | 223.900 |
+
+  Sebelum Haram V2 (setelah model kerumunan ringan), Mataf 196 draw call / 286.405 segitiga. Jadi fase A sampai H tidak menambah beban di Mataf.
+- **Yang tidak diukur**: FPS. Angka di atas adalah jumlah gambar per frame di Chrome headless, bukan kelancaran di HP. Target performa belum bisa dinyatakan tercapai sebelum diuji di perangkat sungguhan.
