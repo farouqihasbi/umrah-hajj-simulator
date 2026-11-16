@@ -6,7 +6,7 @@
 # Hasil: minifig.glb berisi satu badan dan semua busana/aksesori sebagai simpul yang bisa ditampilkan atau disembunyikan.
 # Ihram pria V3: izar berlipat dengan gulungan pinggang, rida' dan rida' idtiba' dengan tudung bahu, lipatan dan ujung kain, serta `sandal`.
 # Hijab enam model: `hijab_short` (instan pendek), `hijab` (sedang), `hijab_long` (khimar panjang), `hijab_square` (segi empat), `hijab_travel` (travel ringkas), `hijab_waist` (panjang sampai pinggang).
-# Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel; `backpack_out` di luar kain hijab), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` di tangan kanan.
+# Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel; `backpack_out` di luar kain hijab), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` dan `cup` (gelas) di tangan kanan.
 # Rambut pria tiga model: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang); botak = tanpa simpul rambut.
 import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix, Euler
@@ -375,6 +375,8 @@ hx, hz = -0.335, 0.615
 emit('flag', rod((hx, 0.12, hz), (hx, -1.0, hz), 0.017, 10), 'acc', 'arm_R')
 emit('flag', ball((hx, -1.0, hz), 0.03, (1, 1, 1), 10, 6), 'acc', 'arm_R')
 emit('flag', box((hx - 0.2, -0.82, hz), (0.4, 0.3, 0.008), 0.0), 'flag', 'arm_R', False)
+# gelas di tangan kanan (klip Drink): sumbunya searah capit tangan, jadi tegak ketika lengan terangkat ke depan
+emit('cup', rod((hx, -0.03, hz), (hx, -0.18, hz), 0.04, 12, 0.052), 'card', 'arm_R')
 
 # ransel di punggung (ikut badan): badan tas, saku depan, tutup atas, dan dua tali bahu yang melingkar ke dada.
 # Dua simpul: `backpack` menempel di punggung (pria, dan hijab travel yang berakhir di atas tas), `backpack_out` untuk hijab
@@ -523,6 +525,14 @@ clip('OpenDoor', 40, lambda t: ({'arm_R': (-1.05 + 0.3 * S(TAU * t), 0, 0), 'hip
 clip('CheckIn', 90, lambda t: ({'arm_L': (-1.0 - 0.18 * S(TAU * t * 2), 0, 0), 'head': (0.08 * S(TAU * t * 2), 0, 0.06 * S(TAU * t)), 'hips': (0.03, 0, 0)}, (0, 0, 0)))
 clip('Manifest', 120, lambda t: ({'arm_L': (-0.95, 0, 0), 'arm_R': (-0.8 - 0.2 * S(TAU * t * 4), 0, 0), 'head': (0.3, 0, 0.18 * S(TAU * t))}, (0, 0, 0)))
 clip('Brief', 120, lambda t: ({'arm_R': (-1.0 - 0.45 * S(TAU * t * 3), 0, 0), 'arm_L': (-0.6 - 0.4 * S(TAU * t * 3 + 2), 0, 0), 'head': (0, 0, 0.45 * S(TAU * t)), 'hips': (0, 0, 0.15 * S(TAU * t))}, (0, 0, 0)))
+# minum (tempat air Zamzam): lengan kanan mengangkat gelas ke depan kepala, kepala sedikit menengadah, lalu turun lagi
+def drink(t):
+    k = min(1, t / 0.25) if t < 0.7 else max(0, (1 - t) / 0.3)
+    k = k * k * (3 - 2 * k)
+    return {'arm_R': (-(1.95 + 0.06 * S(TAU * t * 3)) * k, 0, 0), 'head': (-0.22 * k, 0, 0), 'hips': (-0.03 * k, 0, 0)}, (0, 0, 0)
+
+
+clip('Drink', 96, drink)
 # ilustrasi gerakan shalat dengan sendi mainan: membungkuk dari pinggang, duduk dengan kaki terlipat ke belakang
 KNEEL = {'leg_L': (PI / 2, 0, 0), 'leg_R': (PI / 2, 0, 0), 'skirt': (PI / 2, 0, 0)}
 clip('Ruku', 30, lambda t: ({'torso': (1.35, 0, 0), 'arm_L': (-1.2, 0, 0), 'arm_R': (-1.2, 0, 0), 'head': (-0.3, 0, 0)}, (0, 0, 0)))
@@ -547,6 +557,7 @@ LOOKS = {
     **{k: dict(show=[k, 'robe_f'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE, hijab='#b9a3a8')) for k in ('hijab_square', 'hijab_travel', 'hijab_waist')},
     **{'pack_' + k: dict(show=[k, 'robe_f', 'backpack' if k == 'hijab_travel' else 'backpack_out'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE, hijab='#b9a3a8')) for k in ('hijab', 'hijab_short', 'hijab_long', 'hijab_square', 'hijab_travel', 'hijab_waist')},
     'pack_ihram': dict(show=['hair', 'izar', 'rida', 'sandal', 'backpack'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
+    'minum': dict(show=['hair', 'izar', 'rida', 'sandal', 'cup'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'ransel': dict(show=['hair', 'robe_m', 'backpack', 'docs'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=YELLOW, cloth=WHITE)),
     'tas_tangan': dict(show=['hijab', 'robe_f', 'handbag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
     'tas_belanja': dict(show=['hijab', 'robe_f', 'shopbag', 'backpack'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
@@ -612,6 +623,9 @@ if PREVIEW:
     if argv[1] == 'ransel':
         shots = [(k, t, act, fr, a) for k in ('pack_hijab_long', 'pack_hijab', 'pack_hijab_waist', 'pack_hijab_square', 'pack_hijab_short', 'pack_hijab_travel', 'pack_ihram') for t, act, fr, a in (('side', 'Idle', 1, 1.57), ('back', 'Idle', 1, 2.6))]
         shots += [('pack_hijab_long', 'walk', 'WalkR', 9, 2.0), ('pack_hijab_long', 'sit', 'Sit', 1, 1.8)]
+    # `-- <folder> minum` merender klip minum dengan gelas di tangan kanan
+    if argv[1] == 'minum':
+        shots = [('minum', 'depan', 'Drink', 49, 0.7), ('minum', 'samping', 'Drink', 49, 1.57), ('minum', 'awal', 'Drink', 13, 1.2)]
     # `-- <folder> perjalanan` merender klip perjalanan dan Tour Leader
     if argv[1] == 'perjalanan':
         shots = [('ransel', 'tarik', 'PullSuitcaseR', 9, 1.2), ('ransel', 'lift', 'UseLift', 9, 1.0), ('ransel', 'pintu', 'OpenDoor', 11, 1.0), ('ransel', 'checkin', 'CheckIn', 9, -1.0),

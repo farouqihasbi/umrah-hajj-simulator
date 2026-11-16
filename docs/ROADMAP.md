@@ -81,7 +81,7 @@ Tiap fase satu commit, diakhiri uji dan laporan. Keputusan: kiswah V2 pita emas 
 - **C — selesai 2026-11-16**: tangga, ramp, navigasi lantai 2, akses bertahap per zona. Berhenti untuk laporan.
 - **D — selesai 2026-11-16**: Ka'bah V2 dari balok sungguhan (`kaaba.glb`, 14 ribu segitiga, tanpa tulisan), dua tingkat detail dan cadangan prosedural. Berhenti untuk laporan.
 - **E — selesai 2026-11-17**: empat gerbang utama dari balok sungguhan (`gate_<id>.glb`, 7–8 ribu segitiga, diunduh saat mendekat), dua tingkat detail; Gerbang Raja Abdullah berpintu tertutup; Bab As-Salam jadi tujuan peta. Jamaah di gerbang masuk fase H. Berhenti untuk laporan.
-- F: fasilitas (rak mushaf, penitipan sandal, Zamzam dengan animasi minum, papan arah).
+- **F — selesai 2026-11-17**: fasilitas interaktif di lantai dasar (`data/haramFacilities.ts`): tempat minum Zamzam dengan klip minum (`Drink`, gelas di tangan), rak sandal (simpan/ambil, nomor rak simulasi), rak mushaf (buka buku doa), papan arah yang isinya dihitung dari graf navigasi. Letak dan bentuk penempatan simulasi; teks belum ditinjau pembimbing manasik. Berhenti untuk laporan.
 - G: tujuh waktu, lampu dalam masjid, kepadatan jamaah menurut waktu.
 - H: kerumunan cerdas dan petugas (bersama V12 fase I, termasuk uji Hijr Ismail).
 - I: uji regresi seluruh autopilot, ukur `?stats=1`, deploy preview untuk HP.

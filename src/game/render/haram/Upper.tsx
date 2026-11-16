@@ -51,10 +51,7 @@ export function HaramUpper() {
           <Plaque lines={['LIFT']} position={[lx + 1.53, y + 2.75, lz]} ry={Math.PI / 2} width={1.5} />
         </group>
       ))}
-      {/* papan petunjuk arah di lorong Gerbang Umrah */}
-      <mesh position={[INTERIOR.board[0], 1.2, INTERIOR.board[1]]}><boxGeometry args={[0.25, 2.4, 0.25]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh>
-      <Plaque lines={['LURUS: MATAF']} position={[INTERIOR.board[0], 3.3, INTERIOR.board[1] + 0.15]} ry={0} width={4.4} />
-      <Plaque lines={['KANAN: ESKALATOR · LIFT']} position={[INTERIOR.board[0], 2.5, INTERIOR.board[1] + 0.15]} ry={0} width={4.4} />
+      {/* papan arah di lorong Gerbang Umrah digambar render/haram/Facilities.tsx bersama papan arah lainnya */}
     </>
   )
 }

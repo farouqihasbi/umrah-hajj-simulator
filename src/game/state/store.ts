@@ -1,5 +1,7 @@
 import type { OutfitPreset } from '../logic/outfit'
 import { DEFAULT_AVATAR, type Avatar } from '../render/people/look'
+import { boardCard } from '../data/haramBoard'
+import { facilityAction, facilityById } from '../data/haramFacilities'
 import { HARAM_SPOTS } from '../data/haramInfo'
 import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
@@ -52,7 +54,8 @@ export const isMadinah = (m: Mode) => m === 'nabawi' || m === 'keMakkah' || m ==
 /** mode Madinah yang punya misi berlangkah */
 export const hasMission = (m: Mode) => m === 'jelajah' || m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || m === 'madinah' || m === 'quba' || m === 'belanja' || isArrival(m)
 
-export interface Card { title: string; body: string; dua?: string }
+/** kartu keterangan; `book` menambah tombol buku doa, `go` menambah tombol navigasi ke simpul peta Masjidil Haram */
+export interface Card { title: string; body: string; dua?: string; book?: boolean; go?: { to: string; label: string }[] }
 interface GameState {
   screen: Screen
   mode: Mode
@@ -95,8 +98,11 @@ interface GameState {
   talk: string | null
   /** peran Tour Leader: jumlah anggota rombongan yang berada di dekat pemain */
   group: { near: number; total: number }
-  /** titik informasi di sekitar Ka'bah yang sedang berada dalam jangkauan (kunci HARAM_SPOTS) */
+  /** titik informasi di sekitar Ka'bah yang sedang berada dalam jangkauan (kunci HARAM_SPOTS), 'lift', atau fasilitas ('f:' + id di data/haramFacilities.ts) */
   spot: string | null
+  /** rak tempat sandal dititipkan (id fasilitas) dan hitungan minum Zamzam (memicu klip minum pada pemain) */
+  shoes: string | null
+  drinkN: number
   /** jalan otomatis saat tawaf dan sa'i; lari kecil otomatis (laki-laki); doa yang ditampilkan lewat tombol; hitungan isyarat istilam */
   autoWalk: boolean
   autoJog: boolean
@@ -230,7 +236,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, drinkN: 0, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
 }
 
 export const useGame = create<GameState>()(
@@ -273,6 +279,7 @@ export const useGame = create<GameState>()(
       mm: [0, 0, 0],
       wallet: newWallet(),
       keycard: false,
+      shoes: null,
       stay: null,
       roomLight: true,
       ihram: 'NOT_PREPARED',
@@ -311,7 +318,7 @@ export const useGame = create<GameState>()(
           // misi yang dimulai dari daftar misi biasa berada di luar perjalanan berbab (startChapter mengaktifkannya kembali)
           journey: { ...s.journey, active: false },
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
-          tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0,
+          tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null,
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
           ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
           zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
@@ -346,13 +353,20 @@ export const useGame = create<GameState>()(
         if (!s.near) {
           // lift Masjidil Haram: pengendali pemain yang memindahkan lantai saat hitungan `tap` berubah
           if (s.spot === 'lift') { set({ tap: s.tap + 1 }); return }
+          // fasilitas: minum Zamzam, rak mushaf, simpan/ambil sandal, papan arah
+          const fac = s.spot?.startsWith('f:') ? facilityById(s.spot.slice(2)) : undefined
+          if (fac) {
+            const r = fac.kind === 'board' ? { card: boardCard(fac) } : facilityAction(fac, s.shoes)
+            set({ card: r.card, ...('shoes' in r && r.shoes !== undefined ? { shoes: r.shoes } : {}), ...('drink' in r && r.drink ? { drinkN: s.drinkN + 1 } : {}) })
+            return
+          }
           // di luar titik misi: tombol interaksi membuka titik informasi terdekat
           const sp = HARAM_SPOTS.find((x) => x.id === s.spot)
           if (sp) set({ card: { title: sp.title, body: sp.body, dua: sp.dua } })
           return
         }
         if (s.phase === 'maqam') set({ phase: 'zamzam', near: false })
-        else if (s.phase === 'zamzam') set({ phase: 'toSafa', near: false })
+        else if (s.phase === 'zamzam') set({ phase: 'toSafa', near: false, drinkN: s.drinkN + 1 })
       },
       saiDone: () => set({ screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
@@ -398,7 +412,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

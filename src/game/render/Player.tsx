@@ -1,5 +1,6 @@
 'use client'
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
+import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
 import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
@@ -18,7 +19,7 @@ import { camRig, input, moveVector, playerPos } from '../input/input'
 import { END_EPS, inCorridor, inGreenZone, newSai, saiT, stepSai, type SaiState } from '../logic/sai'
 import { newTawaf, relAngle, stepTawaf } from '../logic/tawaf'
 import { useGame, type Phase } from '../state/store'
-import { Character } from './Character'
+import { Character, type Act } from './Character'
 import { useCamClip } from './camClip'
 import { clothingState, playerLook } from './people/look'
 
@@ -52,6 +53,9 @@ function safaRouteStart(x: number, z: number): number {
   return 0
 }
 
+/** alat uji: ?minum=1 membuat pemain terus memainkan klip minum saat diam (untuk tangkapan layar) */
+const FORCE_DRINK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('minum')
+
 export function Player() {
   const body = useRef<RapierRigidBody>(null)
   const visual = useRef<THREE.Group>(null)
@@ -65,6 +69,9 @@ export function Player() {
   const lastTap = useRef(useGame.getState().tap), walkIdx = useRef(0)
   // isyarat tangan saat istilam: sisa detik, dipicu tombol Istilam di HUD
   const gesture = useRef(0), lastGesture = useRef(useGame.getState().gestureN)
+  // klip minum: dimainkan sekali (±3,2 detik) tiap hitungan minum bertambah, dan dibatalkan bila pemain berjalan
+  const act = useRef<Act | null>(null), drinkLeft = useRef(0), lastDrink = useRef(useGame.getState().drinkN)
+  const barefoot = useGame((s) => !!s.shoes)
   const startY = useMemo(() => useGame.getState().savedY, [])
   const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
@@ -196,6 +203,9 @@ export function Player() {
     }
     if (g.gestureN !== lastGesture.current) { lastGesture.current = g.gestureN; gesture.current = 2.6 }
     if (gesture.current > 0) gesture.current -= dt
+    if (g.drinkN !== lastDrink.current) { lastDrink.current = g.drinkN; drinkLeft.current = 3.2 }
+    if (drinkLeft.current > 0) { drinkLeft.current = speed.current > 0.25 ? 0 : drinkLeft.current - dt }
+    act.current = drinkLeft.current > 0 || (FORCE_DRINK && speed.current < 0.25) ? 'Drink' : null
     const lv = b.linvel()
     b.setLinvel({ x: vx, y: ride.current ? 0 : lv.y, z: vz }, true)
     const v = Math.hypot(vx, vz)
@@ -297,10 +307,11 @@ export function Player() {
       // lantai tempat pemain berdiri langsung dicatat supaya label lift dan peta tidak tertinggal
       if (cur.savedY !== level * floorH('makkah')) patch.savedY = level * floorH('makkah')
       // titik informasi edukatif; tidak ditawarkan selama tawaf dan sa'i supaya tidak mengganggu
-      const spot = ritual || near ? null : atLift ? 'lift' : spotNear(pos.x, pos.z)?.id ?? null
+      const fac = ritual || near || atLift ? null : facilityNear(pos.x, pos.z, level)
+      const spot = ritual || near ? null : atLift ? 'lift' : fac ? `f:${fac.id}` : spotNear(pos.x, pos.z)?.id ?? null
       if (cur.spot !== spot) patch.spot = spot
       // kartu titik informasi ditutup saat pemain menjauh; kartu lain (mis. tiba di tujuan) dibiarkan
-      if (!spot && !near && cur.card && HARAM_SPOTS.some((x) => x.title === cur.card!.title)) patch.card = null
+      if (!spot && !near && cur.card && (HARAM_SPOTS.some((x) => x.title === cur.card!.title) || FACILITY_TITLES.has(cur.card.title))) patch.card = null
       if ((cur.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (cur.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal
       useGame.setState(patch)
     }
@@ -314,7 +325,7 @@ export function Player() {
     <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
       <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
       <group ref={visual}>
-        <Character speed={speed} look={look} hero idtiba={tawaf && !female} gesture={gesture} />
+        <Character speed={speed} look={look} hero idtiba={tawaf && !female} gesture={gesture} act={act} barefoot={barefoot} />
       </group>
     </RigidBody>
   )

@@ -3,6 +3,7 @@ import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
 import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND } from '../config/world'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
+import { FACILITIES } from './haramFacilities'
 import { INTERIOR } from './interior'
 
 /**
@@ -47,6 +48,22 @@ for (const [id, ring] of EXTRA_GATES) {
   }
 }
 
+/**
+ * Fasilitas (data/haramFacilities.ts): simpul di tempat pemain berdiri. Fasilitas di satu lorong dirangkai berurutan dari gerbang
+ * ke ujung dalam lorong (gerbang – f1 – f2 – … – ujung), sehingga rute antarfasilitas tidak perlu memutar lewat ujung lorong.
+ */
+const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
+{
+  const groups = new Map<string, typeof FACILITIES>()
+  for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
+  for (const [key, list] of groups) {
+    const [a, b] = key.split('|'), from = a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : gate(a.slice(2)).pos
+    const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
+    chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
+    facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
+  }
+}
+
 export const HARAM_NAV: NavGraph = {
   nodes: [
     // pelataran Mataf (lingkar luar, jauh dari Ka'bah dan Hijr Ismail)
@@ -70,7 +87,7 @@ export const HARAM_NAV: NavGraph = {
     // lorong timur ke Mas'a, Safa dan Marwah
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1]), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1]),
-    ...gateNodes,
+    ...gateNodes, ...facNodes,
     n('masaa_w', 92, 0), n('masaa', 104, 0), n('safa', MASAA_MID_X, MASAA.safaZ - 4), n('masaa_mid', MASAA_MID_X, 0), n('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
     // Bab As-Salam di dinding timur Mas'a: simpul di lintasan sejajar gerbang, lalu simpul di ambang gerbang
     n('masaa_salam', MASAA_MID_X, SALAM.pos[1]), n('g_salam', MASAA.x1 + 0.5, SALAM.pos[1]),
@@ -84,7 +101,7 @@ export const HARAM_NAV: NavGraph = {
       ['umrah', 'ramp_lane_n'], ['ramp_lane_n', 'umrah_a'], ['ramp_lane_n', 'ramp_lane_s'], ['ramp_lane_s', 'ramp_0'], ['ramp_1', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
       ['mataf_s', 'abdulaziz_a'], ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
       ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
-    ...gateEdges,
+    ...gateEdges, ...facEdges,
     { a: 'zamzam', b: 'mataf_e', kind: 'walk' }, { a: 'zamzam', b: 'hajar', kind: 'walk' }, { a: 'maqam', b: 'hajar', kind: 'walk' },
     { a: 'esc_up_0', b: 'esc_up_1', kind: 'escalator', oneWay: true },
     { a: 'esc_dn_1', b: 'esc_dn_0', kind: 'escalator', oneWay: true },
@@ -102,7 +119,7 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'marwah', name: 'Marwah', cat: 'Ibadah' },
   { id: 'balkon', name: "Balkon lantai atas (pandangan ke Ka'bah)", cat: 'Pandangan' },
   { id: 'maqam', name: 'Maqam Ibrahim (tempat shalat di belakangnya)', cat: 'Ibadah' },
-  { id: 'zamzam', name: 'Tempat minum Zamzam', cat: 'Fasilitas' },
+  ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
   { id: 'umrah', name: 'Gerbang Umrah (40)', cat: 'Gerbang' },
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map(([id]): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),

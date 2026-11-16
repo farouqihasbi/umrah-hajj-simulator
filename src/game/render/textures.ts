@@ -213,6 +213,22 @@ export function signTexture(lines: string[], color = '#0A3A33', fg = '#FAFCFB') 
   })
 }
 
+/** papan arah: tiap baris berisi tujuan (kiri) dan kata arahnya (kanan, warna emas) */
+export function boardTexture(rows: [string, string][]) {
+  return canvasTexture(512, 300, (g, w, h) => {
+    g.fillStyle = '#0A3A33'; g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#D4A646'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8)
+    g.textBaseline = 'middle'
+    const step = (h - 24) / Math.max(1, rows.length), size = Math.min(40, step * 0.7)
+    g.font = `800 ${size}px 'Plus Jakarta Sans','Segoe UI',sans-serif`
+    rows.forEach(([label, turn], i) => {
+      const y = 12 + step * (i + 0.5)
+      g.textAlign = 'left'; g.fillStyle = '#FAFCFB'; g.fillText(label, 26, y, w * 0.58)
+      g.textAlign = 'right'; g.fillStyle = '#F3D48A'; g.fillText(turn, w - 26, y, w * 0.34)
+    })
+  })
+}
+
 // ---------- Madinah ----------
 /**
  * lantai halaman Masjid Nabawi: ubin halus bersambungan dengan dua rona, bingkai abu-abu, dan motif geometris di tengah tiap petak.

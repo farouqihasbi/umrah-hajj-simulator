@@ -1,0 +1,118 @@
+import { GATES, distSeg, hallColumns, type Pt } from '../config/haram'
+import { ZAMZAM, ZAMZAM_STAND } from '../config/world'
+import { INTERIOR } from './interior'
+
+/**
+ * Fasilitas interaktif di lantai dasar Masjidil Haram (master prompt V2 bagian 11): tempat minum Zamzam, rak mushaf,
+ * rak sandal, dan papan arah. LETAK, BENTUK DAN NOMOR RAK ADALAH PENEMPATAN SIMULASI, bukan lokasi fasilitas yang sebenarnya.
+ * Semuanya diletakkan di tepi lorong bebas tiang sebuah gerbang (lihat AISLES di config/haram.ts) supaya tidak menabrak tiang
+ * dan tidak menutup jalur; uji haramFacilities.test.ts memeriksa jaraknya ke tiang, dinding, dan ruas navigasi.
+ * Teks keterangan ringkas dan BELUM DITINJAU pembimbing manasik.
+ */
+export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board'
+export interface Facility {
+  id: string; kind: FacilityKind
+  /** nama di peta dan di kartu */ name: string
+  /** pusat benda dan arah hadapnya (putaran y; sisi depan = +z lokal) */ pos: Pt; ry: number
+  /** tempat pemain berdiri untuk memakainya; menjadi simpul navigasi `node` */ stand: Pt
+  /** simpul navigasi fasilitas ini, dan lorong tempat ia dirangkai: [simpul gerbang, simpul ujung dalam] (kosong = simpul sudah ada di graf atau tidak perlu) */ node: string; link: string[]
+  /** nomor rak sandal (simulasi) */ code?: string
+  /** papan arah: arah berjalan orang yang membacanya (vektor satuan); kata "lurus/kiri/kanan" dihitung terhadap arah ini */ heading?: Pt
+  /** benda sudah digambar oleh komponen lain (tempat minum di pelataran timur, render/Masaa.tsx) */ drawn?: boolean
+}
+
+const gate = (id: string) => GATES.find((g) => g.id === id)!
+/** kerangka lorong gerbang: `u` menuju pusat Mataf, `p` tegak lurus ke kanan orang yang berjalan masuk */
+function aisle(id: string) {
+  const g = gate(id).pos, l = Math.hypot(g[0], g[1]), u: Pt = [-g[0] / l, -g[1] / l], p: Pt = [-u[1], u[0]]
+  const at = (d: number, s: number): Pt => [g[0] + u[0] * d + p[0] * s, g[1] + u[1] * d + p[1] * s]
+  return { g, u, p, at, end: [g[0] * 0.3, g[1] * 0.3] as Pt }
+}
+const yaw = (n: Pt) => Math.atan2(n[0], n[1])
+const SIDE = 4.2, STAND = 2
+/** benda di tepi lorong, menghadap ke tengah lorong; pemain berdiri di antara benda dan garis tengah lorong */
+function beside(id: string, d: number, side: 1 | -1) {
+  const a = aisle(id)
+  return { pos: a.at(d, side * SIDE), ry: yaw([-side * a.p[0], -side * a.p[1]]), stand: a.at(d, side * STAND) }
+}
+/** papan arah di tepi lorong, menghadap orang yang baru masuk dari gerbang */
+function board(id: string, d: number, side: 1 | -1) {
+  const a = aisle(id)
+  return { pos: a.at(d, side * SIDE), ry: yaw([-a.u[0], -a.u[1]]), stand: a.at(d - 2.4, side * (SIDE - 0.8)), heading: a.u }
+}
+/** rak mushaf menempel pada tiang ruang shalat yang paling dekat dengan titik `d` di lorong, di sisi tiang yang menghadap lorong */
+const COLS = hallColumns()
+function shelf(id: string, d: number, side: 1 | -1) {
+  const a = aisle(id), want = a.at(d, side * 7)
+  const ok = COLS.filter(([x, z]) => { const off = distSeg(x, z, a.g, a.end); return off >= 5 && off <= 7.5 && ((x - a.g[0]) * a.p[0] + (z - a.g[1]) * a.p[1]) * side > 0 })
+  const c = ok.reduce((b, q) => (Math.hypot(q[0] - want[0], q[1] - want[1]) < Math.hypot(b[0] - want[0], b[1] - want[1]) ? q : b))
+  const n: Pt = [-side * a.p[0], -side * a.p[1]]
+  return { pos: [c[0] + n[0] * 1.15, c[1] + n[1] * 1.15] as Pt, ry: yaw(n), stand: [c[0] + n[0] * 2.9, c[1] + n[1] * 2.9] as Pt }
+}
+
+const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
+const BOARD_U = aisle('umrah').u
+export const FACILITIES: Facility[] = [
+  { id: 'zamzam', kind: 'zamzam', name: 'Tempat minum Zamzam (pelataran timur)', pos: ZAMZAM, ry: 0, stand: ZAMZAM_STAND, node: 'zamzam', link: [], drawn: true },
+  { id: 'zamzam_umrah', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Umrah)', ...beside('umrah', 24, -1), node: 'f_zamzam_umrah', link: UMRAH },
+  { id: 'zamzam_abdulaziz', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Raja Abdulaziz)', ...beside('abdulaziz', 40, 1), node: 'f_zamzam_abdulaziz', link: AZIZ },
+  { id: 'rak_umrah', kind: 'shoes', name: 'Rak sandal Gerbang Umrah', code: '40-A', ...beside('umrah', 11, 1), node: 'f_rak_umrah', link: UMRAH },
+  { id: 'rak_abdulaziz', kind: 'shoes', name: 'Rak sandal Gerbang Raja Abdulaziz', code: '1-A', ...beside('abdulaziz', 11, -1), node: 'f_rak_abdulaziz', link: AZIZ },
+  { id: 'rak_fahd', kind: 'shoes', name: 'Rak sandal Gerbang Raja Fahd', code: '79-A', ...beside('fahd', 11, 1), node: 'f_rak_fahd', link: FAHD },
+  { id: 'mushaf_umrah', kind: 'quran', name: 'Rak mushaf (ruang shalat barat)', ...shelf('umrah', 34, 1), node: 'f_mushaf_umrah', link: UMRAH },
+  { id: 'mushaf_abdulaziz', kind: 'quran', name: 'Rak mushaf (ruang shalat selatan)', ...shelf('abdulaziz', 28, -1), node: 'f_mushaf_abdulaziz', link: AZIZ },
+  { id: 'mushaf_fahd', kind: 'quran', name: 'Rak mushaf (perluasan Raja Fahd)', ...shelf('fahd', 30, -1), node: 'f_mushaf_fahd', link: FAHD },
+  // papan di lorong Gerbang Umrah (langkah "papan" misi interior) menghadap selatan; pembacanya berjalan ke timur menuju Mataf
+  { id: 'papan_umrah', kind: 'board', name: 'Papan arah lorong Gerbang Umrah', pos: INTERIOR.board, ry: 0, stand: [INTERIOR.board[0] + 1.5, INTERIOR.board[1] + 2.5], heading: BOARD_U, node: '', link: [] },
+  { id: 'papan_abdulaziz', kind: 'board', name: 'Papan arah Gerbang Raja Abdulaziz', ...board('abdulaziz', 16, 1), node: '', link: [] },
+  { id: 'papan_fahd', kind: 'board', name: 'Papan arah Gerbang Raja Fahd', ...board('fahd', 16, -1), node: '', link: [] },
+]
+export const facilityById = (id: string) => FACILITIES.find((f) => f.id === id)
+
+/** ukuran tapak tiap jenis (lebar sepanjang sisi depan, kedalaman, tinggi), dipakai gambar, tabrakan, dan uji jarak */
+export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: number }> = {
+  zamzam: { w: 3.4, d: 0.9, h: 1.1 }, quran: { w: 1.5, d: 0.45, h: 1.7 }, shoes: { w: 3.6, d: 0.6, h: 1.6 }, board: { w: 2.6, d: 0.25, h: 3.4 },
+}
+
+export const FACILITY_R = 2.4
+/** fasilitas terdekat yang bisa dipakai dari posisi pemain; hanya di lantai dasar */
+export function facilityNear(x: number, z: number, level = 0): Facility | null {
+  if (level !== 0) return null
+  let best: Facility | null = null, bd = FACILITY_R
+  for (const f of FACILITIES) { const d = Math.hypot(f.stand[0] - x, f.stand[1] - z); if (d < bd) { bd = d; best = f } }
+  return best
+}
+
+/** teks tombol interaksi */
+export function facilityPrompt(f: Facility, shoes: string | null): string {
+  switch (f.kind) {
+    case 'zamzam': return 'Minum air Zamzam'
+    case 'quran': return 'Lihat rak mushaf'
+    case 'board': return 'Baca papan arah'
+    case 'shoes': return shoes === f.id ? 'Ambil sandal' : shoes ? 'Periksa rak sandal' : 'Simpan sandal'
+  }
+}
+
+export interface FacilityCard { title: string; body: string; dua?: string; book?: boolean; go?: { to: string; label: string }[] }
+export interface FacilityResult { card: FacilityCard; /** rak tempat sandal disimpan sesudah tindakan ini (undefined = tidak berubah) */ shoes?: string | null; /** mainkan klip minum */ drink?: boolean }
+const NOTE = 'Letak dan bentuknya penempatan simulasi; keterangan ini ringkas dan belum ditinjau pembimbing manasik.'
+
+/** hasil memakai fasilitas `f` (papan arah ditangani data/haramBoard.ts karena memerlukan graf navigasi) */
+export function facilityAction(f: Facility, shoes: string | null): FacilityResult {
+  switch (f.kind) {
+    case 'zamzam':
+      return { drink: true, card: { title: 'Air Zamzam', dua: 'zamzam', body: `Tempat minum air Zamzam tersedia di banyak titik di dalam masjid. Ambil gelas, minum secukupnya, lalu buang gelas bekas di tempatnya supaya lantai tidak basah. ${NOTE}` } }
+    case 'quran':
+      return { card: { title: 'Rak mushaf', book: true, body: `Mushaf Al-Qur'an disediakan di rak ruang shalat untuk dibaca di tempat. Setelah selesai, kembalikan ke rak dan jangan diletakkan di lantai. Adab membaca dan memegang mushaf dijelaskan pembimbing Anda. Di permainan ini rak membuka buku doa. ${NOTE}` } }
+    case 'shoes': {
+      if (!shoes) return { shoes: f.id, card: { title: 'Sandal disimpan', body: `Sandal Anda disimpan di ${f.name}, nomor rak ${f.code}. Ingat gerbang dan nomor raknya, karena masjid ini punya banyak pintu. Sebagian jamaah memilih membawa sandal dalam kantong. Nomor rak ini simulasi; di lokasi, ikuti arahan petugas dan pembimbing.` } }
+      if (shoes === f.id) return { shoes: null, card: { title: 'Sandal diambil', body: `Sandal dari rak ${f.code} sudah Anda pakai kembali.` } }
+      const mine = facilityById(shoes)
+      return { card: { title: 'Bukan rak Anda', body: `Sandal Anda tidak di rak ini. Anda menyimpannya di ${mine?.name ?? 'rak lain'}, nomor rak ${mine?.code ?? '-'}.`, go: mine ? [{ to: mine.node, label: 'Tunjukkan jalan ke rak saya' }] : undefined } }
+    }
+    case 'board':
+      return { card: { title: f.name, body: '' } }
+  }
+}
+/** judul kartu yang berasal dari fasilitas: kartu ini ditutup otomatis saat pemain menjauh */
+export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])

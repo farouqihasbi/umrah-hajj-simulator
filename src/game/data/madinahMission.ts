@@ -8,6 +8,8 @@ import { HOTELS } from './hotels'
 import { ZAMZAM_STEPS } from './zamzam'
 import { MIQAT, MIQAT_STEPS } from './miqat'
 import { KEMAKKAH_STEPS } from './keMakkah'
+import { boardCard } from './haramBoard'
+import { FACILITIES, facilityAction, facilityPrompt } from './haramFacilities'
 import { HARAM_SPOTS } from './haramInfo'
 import { INTERIOR, INTERIOR_STEPS } from './interior'
 import { TL_STEPS } from './tl'
@@ -149,6 +151,8 @@ export const HOTSPOTS: Hotspot[] = [
   shop('qb-resto', 'city', [640, 3005], 'Pesan di Restoran Quba'),
   // Makkah: titik informasi di sekitar Ka'bah, pintu, mal, hotel
   ...HARAM_SPOTS.map((s): Hotspot => ({ id: `info-${s.id}`, zone: 'makkah', pos: s.pos, label: `Baca: ${s.label}`, action: { type: 'info', title: s.title, body: s.body } })),
+  // fasilitas Masjidil Haram: di mesin zona ini hanya keterangan (simpan sandal dan klip minum ada di mode Masjidil Haram)
+  ...FACILITIES.map((f): Hotspot => ({ id: `fas-${f.id}`, zone: 'makkah', pos: f.stand, level: 0, label: facilityPrompt(f, 'lain'), action: { type: 'info', title: f.name, body: f.kind === 'board' ? boardCard(f).body : f.kind === 'shoes' ? `Rak sandal nomor ${f.code} (nomor simulasi). Ingat gerbang dan nomor rak tempat Anda menyimpan sandal, karena masjid ini punya banyak pintu.` : facilityAction(f, null).card.body } })),
   ...Object.values(MAKKAH_DOORS),
   { id: 'haram-lift0', zone: 'makkah', pos: INTERIOR.liftDoor, level: 0, label: 'Lift: naik ke lantai atas', action: { type: 'warp', level: 1 } },
   { id: 'haram-lift1', zone: 'makkah', pos: INTERIOR.liftDoor, level: 1, label: 'Lift: turun ke lantai dasar', action: { type: 'warp', level: 0 } },

@@ -5,7 +5,7 @@ Membuat `minifig.glb`: karakter gaya mainan balok dengan semua busana dan akseso
 ```
 blender --background --factory-startup --python build_minifig.py -- <folder_keluaran> [preview]
 ```
-Dengan `preview`, skrip juga merender gambar tiap peran dan pose. Salin `minifig.glb` ke `public/assets/characters/`.
+Dengan `preview`, skrip juga merender gambar tiap peran dan pose. Salin `minifig.glb` ke `public/assets/characters/`. Argumen kedua `minum` merender klip `Drink` (gelas `cup` di tangan kanan). Setelah menyalin, jalankan `bun tools/assets/build_crowd_lod.mjs` lalu `bun tools/assets/compress_minifig.mjs`.
 Bahan bernama `skin, hair, hijab, torso, armU_L, armU_R, armLo, hip, leg, foot, cloth, vest, flag` diwarnai ulang oleh game.
 
 ## Ka'bah V2 dari balok: `build_kaaba.py`

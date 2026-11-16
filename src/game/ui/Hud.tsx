@@ -1,6 +1,7 @@
 'use client'
 import { JELAJAH_STEPS } from '../data/jelajah'
 import { HARAM_SPOTS } from '../data/haramInfo'
+import { facilityById, facilityPrompt } from '../data/haramFacilities'
 import { useEffect, useState } from 'react'
 import { YAMANI, START_ANGLE } from '../config/world'
 import { DUAS, type Dua } from '../data/duas'
@@ -63,9 +64,11 @@ export function Hud() {
   const pause = useGame((s) => s.pause)
   const interact = useGame((s) => s.interact)
   const spot = useGame((s) => s.spot)
+  const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
   const autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
   const card = useGame((s) => s.card)
+  const shoes = useGame((s) => s.shoes)
   const set = useGame((s) => s.set)
 
   const p: Phase = mode === 'free' ? 'done' : phase
@@ -189,11 +192,14 @@ export function Hud() {
       )}
 
       {spot === 'lift' && <button className="interact" onClick={interact}>{floorNow ? 'Lift: turun ke lantai dasar' : 'Lift: naik ke lantai atas'} <kbd>E</kbd></button>}
-      {spot && spot !== 'lift' && !card && <button className="interact" onClick={interact}>Baca: {HARAM_SPOTS.find((x) => x.id === spot)?.label} <kbd>E</kbd></button>}
+      {fac && !card && <button className="interact" onClick={interact}>{facilityPrompt(fac, shoes)} <kbd>E</kbd></button>}
+      {spot && spot !== 'lift' && !fac && !card && <button className="interact" onClick={interact}>Baca: {HARAM_SPOTS.find((x) => x.id === spot)?.label} <kbd>E</kbd></button>}
       {card && !dua && (
         <div className="card dua">
           <span className="label">{card.title}</span>
-          <div className="meaning">{card.body}</div>
+          <div className="meaning" style={{ whiteSpace: 'pre-line' }}>{card.body}</div>
+          {card.book && <button className="nav-cancel" onClick={() => set({ card: null, bookOpen: true })}>Buka buku doa</button>}
+          {card.go?.map((x) => <button key={x.to + x.label} className="nav-cancel" onClick={() => set({ card: null, hnav: { to: x.to } })}>{x.label}</button>)}
           {card.dua && DUAS[card.dua] && (
             <>
               <div className="arabic" dir="rtl" lang="ar">{DUAS[card.dua].arabic}</div>

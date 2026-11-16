@@ -57,11 +57,13 @@ function addLogos(s: THREE.Object3D, flag: THREE.Object3D | null) {
 }
 
 /** klip tindakan perjalanan dan Tour Leader di minifig.glb */
-export type Act = 'UseLift' | 'OpenDoor' | 'CheckIn' | 'BoardBus' | 'ExitBus' | 'Shopping' | 'Manifest' | 'Brief'
+export type Act = 'UseLift' | 'OpenDoor' | 'CheckIn' | 'BoardBus' | 'ExitBus' | 'Shopping' | 'Manifest' | 'Brief' | 'Drink'
 interface Props {
   speed: MutableRefObject<number>; outfit?: 'ihram' | 'thobe' | 'staff'; pray?: MutableRefObject<number>; bag?: boolean; luggage?: boolean
   /** memegang dokumen perjalanan (paspor dan tiket) di tangan kiri */
   docs?: boolean
+  /** tanpa sandal (sedang dititipkan di rak); hanya terlihat pada busana bersandal: ihram dan gamis pria */
+  barefoot?: boolean
   /** tampilan tetap (pemain, pembimbing); bila kosong dipilih acak sesuai `outfit` */
   look?: Look; hero?: boolean
   /** idtiba': bahu kanan terbuka (pria berihram saat tawaf) */
@@ -77,7 +79,7 @@ interface Props {
 /** berkain panjang: langkah berayun dengan kaki nyaris diam, karena kaki mainan tidak bisa melangkah di balik kain */
 const longCloth = (L: Look) => L.female || L.outfit === 'ihram' || L.outfit === 'gamis'
 
-function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, L, hero, idtiba = false, pose, gesture, act }: Props & { L: Look; hero: boolean }) {
+function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, barefoot = false, L, hero, idtiba = false, pose, gesture, act }: Props & { L: Look; hero: boolean }) {
   const gltf = useGLTF(URL)
   const group = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
@@ -106,13 +108,14 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const { actions } = useAnimations(gltf.animations, group)
   const cur = useRef('')
   const papers = useMemo(() => scene.getObjectByName('docs') ?? null, [scene])
+  const cup = useMemo(() => scene.getObjectByName('cup') ?? null, [scene])
   // bendera diturunkan saat Tour Leader memeriksa manifest (tangan kanan dipakai menunjuk daftar)
   const banner = useMemo(() => scene.getObjectByName('flag') ?? null, [scene])
 
   useEffect(() => {
-    const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs })
+    const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot })
     scene.traverse((o) => { if (o.name in show) o.visible = show[o.name] })
-  }, [scene, idtiba, L, pose, bag, docs])
+  }, [scene, idtiba, L, pose, bag, docs, barefoot])
 
   const R = longCloth(L) ? 'R' : ''
   useFrame(() => {
@@ -128,6 +131,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     // kertas di tangan kiri saat memeriksa manifest atau menyerahkan dokumen check-in
     if (banner) banner.visible = pose === 'RaiseFlag' && name !== 'Manifest'
     if (papers) papers.visible = !bag && (docs || name === 'Manifest' || name === 'CheckIn')
+    if (cup) cup.visible = name === 'Drink'
     if (p < 0 && gesture && gesture.current > 0) name = 'Wave'
     const next = actions[name]
     if (next && cur.current !== name) {
