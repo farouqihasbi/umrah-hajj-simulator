@@ -18,7 +18,9 @@ export function tintFor(L: Look, idtiba: boolean): Record<string, string> {
   }
 }
 /** simpul yang tampil menurut busana. Pria berihram tanpa penutup kepala; wanita selalu berhijab dan berbusana panjang */
-export function partsFor(L: Look, idtiba: boolean, flag: boolean): Record<string, boolean> {
+/** barang yang sedang dibawa di tangan kiri: tas belanja atau dokumen perjalanan (bukan bagian dari tampilan tetap) */
+export interface Carry { shop?: boolean; docs?: boolean }
+export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry = {}): Record<string, boolean> {
   const ihram = !L.female && L.outfit === 'ihram'
   return {
     ...hairNodes(L), ...hijabNodes(L),
@@ -29,6 +31,8 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean): Record<string
     sandal: ihram || (!L.female && L.outfit === 'gamis'),
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female,
     vest: L.outfit === 'staff', idcard: L.idCard, bag: L.sling, flag,
+    // tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan
+    backpack: !!L.backpack, shopbag: !!carry.shop, docs: !!carry.docs && !carry.shop, handbag: !!L.handbag && !carry.shop && !carry.docs,
     // logo kloterin ikut tampil bersama bendera dan rompi
     flag_logo: flag, vest_logo: L.outfit === 'staff',
   }

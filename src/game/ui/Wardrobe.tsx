@@ -103,9 +103,13 @@ export function Wardrobe() {
               <>
                 <div className="quality"><span className="label">Tas selempang</span>
                   <div className="seg"><button className={opt(av.sling)} onClick={() => put({ sling: true })}>Pakai</button><button className={opt(!av.sling)} onClick={() => put({ sling: false })}>Tidak</button></div></div>
+                <div className="quality"><span className="label">Ransel</span>
+                  <div className="seg"><button className={opt(!!av.backpack)} onClick={() => put({ backpack: true })}>Pakai</button><button className={opt(!av.backpack)} onClick={() => put({ backpack: false })}>Tidak</button></div></div>
+                <div className="quality"><span className="label">Tas tangan kecil</span>
+                  <div className="seg"><button className={opt(!!av.handbag)} onClick={() => put({ handbag: true })}>Pakai</button><button className={opt(!av.handbag)} onClick={() => put({ handbag: false })}>Tidak</button></div></div>
                 <div className="quality"><span className="label">Kartu identitas jamaah</span>
                   <div className="seg"><button className={opt(av.idCard)} onClick={() => put({ idCard: true })}>Pakai</button><button className={opt(!av.idCard)} onClick={() => put({ idCard: false })}>Tidak</button></div></div>
-                <p className="note">Kartu identitas tidak ditampilkan saat memakai kain ihram. Koper dibuka dari koper di kamar ini.</p>
+                <p className="note">Kartu identitas tidak ditampilkan saat memakai kain ihram. Koper dibuka dari koper di kamar ini. Tas belanja dan dokumen perjalanan muncul di tangan saat dibawa.</p>
               </>
             )}
 

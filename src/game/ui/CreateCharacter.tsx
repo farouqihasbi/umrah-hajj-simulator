@@ -105,6 +105,8 @@ export function CreateCharacter() {
               </>
             )}
             <Seg label="Tas selempang" value={av.sling} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ sling: v })} />
+            <Seg label="Ransel" value={!!av.backpack} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ backpack: v })} />
+            <Seg label="Tas tangan kecil" value={!!av.handbag} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ handbag: v })} />
             <Seg label="Kartu identitas jamaah" value={av.idCard} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ idCard: v })} />
             <p className="note">Saat ihram, pria memakai dua lembar kain tanpa penutup kepala dan kartu identitas dilepas; wanita tetap berhijab dengan busana pilihannya. Koper muncul sendiri saat misi kedatangan di bandara.</p>
           </div>

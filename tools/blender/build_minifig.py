@@ -1,10 +1,12 @@
 # Pembuat karakter gaya mainan balok (minifigure) untuk Umrah & Hajj Simulator. Blender 5.x tanpa antarmuka:
 #   blender --background --factory-startup --python build_minifig.py -- <folder_keluaran> [preview]
+# <folder_keluaran> sebaiknya jalur lengkap: dengan jalur relatif, gambar pratinjau tersimpan di akar drive.
 # Semua bentuk, rangka dan animasi dibuat oleh skrip ini; tidak memakai aset pihak ketiga.
 # Kepala berbentuk bola polos (tanpa wajah). Simpul wajah lama (brows, lashes, beard, moustache, glasses) sudah dihapus.
 # Hasil: minifig.glb berisi satu badan dan semua busana/aksesori sebagai simpul yang bisa ditampilkan atau disembunyikan.
 # Ihram pria V3: izar berlipat dengan gulungan pinggang, rida' dan rida' idtiba' dengan tudung bahu, lipatan dan ujung kain, serta `sandal`.
 # Hijab tiga model: `hijab_short` (instan pendek), `hijab` (sedang), `hijab_long` (khimar panjang).
+# Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` di tangan kanan.
 # Rambut pria tiga model: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang); botak = tanpa simpul rambut.
 import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix, Euler
@@ -53,6 +55,7 @@ M = {n: mat(n, hexc(c), r, d) for n, c, r, d in [
     ('hip', '#f5f3ec', 0.42, False), ('leg', '#f5f3ec', 0.42, False), ('foot', '#f2c230', 0.4, False),
     ('cloth', '#f5f3ec', 0.55, True), ('vest', '#1f3560', 0.5, True), ('flag', '#1f49a8', 0.5, True),
     ('acc', '#2b2a28', 0.5, True), ('card', '#eef1f5', 0.4, True), ('lanyard', '#2a5db0', 0.5, True),
+    ('pack', '#3f5a72', 0.55, True), ('shop', '#d4a646', 0.6, True), ('paper', '#2e5b3a', 0.5, True),
 ]}
 
 NODES = {}  # nama simpul -> daftar objek penyusunnya
@@ -365,6 +368,31 @@ emit('flag', rod((hx, 0.12, hz), (hx, -1.0, hz), 0.017, 10), 'acc', 'arm_R')
 emit('flag', ball((hx, -1.0, hz), 0.03, (1, 1, 1), 10, 6), 'acc', 'arm_R')
 emit('flag', box((hx - 0.2, -0.82, hz), (0.4, 0.3, 0.008), 0.0), 'flag', 'arm_R', False)
 
+# ransel di punggung (ikut badan): badan tas, saku depan, tutup atas, dan dua tali bahu yang melingkar ke dada
+emit('backpack', box((0.0, 0.215, 0.9), (0.34, 0.15, 0.4), 0.03), 'pack', 'torso')
+emit('backpack', box((0.0, 0.3, 0.82), (0.25, 0.04, 0.18), 0.012), 'pack', 'torso')
+emit('backpack', box((0.0, 0.225, 1.105), (0.3, 0.13, 0.03), 0.012), 'acc', 'torso')
+for s in (-1, 1):
+    emit('backpack', box((s * 0.115, -0.137, 0.95), (0.045, 0.012, 0.36), 0.0), 'acc', 'torso', False)
+    emit('backpack', box((s * 0.115, 0.0, 1.148), (0.045, 0.29, 0.012), 0.0), 'acc', 'torso', False)
+# barang di tangan kiri (ikut lengan kiri): tas tangan kecil, tas belanja, dan dokumen perjalanan (paspor)
+LH = Vector((0.335, -0.087, 0.615))  # pusat capit tangan kiri
+
+
+def handles(node, z_top, half, m):
+    for dy in (-half, half):
+        emit(node, rod(LH + Vector((0, 0, -0.02)), (LH.x, LH.y + dy, z_top), 0.008, 8), m, 'arm_L')
+
+
+emit('handbag', box((LH.x, LH.y, 0.455), (0.08, 0.21, 0.15), 0.02), 'pack', 'arm_L')
+emit('handbag', box((LH.x, LH.y, 0.515), (0.086, 0.215, 0.035), 0.01), 'acc', 'arm_L')
+handles('handbag', 0.53, 0.07, 'acc')
+emit('shopbag', box((LH.x, LH.y, 0.41), (0.1, 0.27, 0.27), 0.006), 'shop', 'arm_L', False)
+handles('shopbag', 0.545, 0.085, 'acc')
+emit('docs', box((LH.x, LH.y - 0.015, 0.665), (0.016, 0.115, 0.16), 0.003), 'paper', 'arm_L', False)
+emit('docs', box((LH.x + 0.01, LH.y - 0.015, 0.69), (0.004, 0.06, 0.06), 0.0), 'card', 'arm_L', False)
+emit('docs', box((LH.x - 0.012, LH.y - 0.02, 0.7), (0.006, 0.09, 0.19), 0.0), 'card', 'arm_L', False)
+
 # gabungkan penyusun tiap simpul menjadi satu objek
 parts = []
 for name, objs in NODES.items():
@@ -488,6 +516,9 @@ LOOKS = {
     'male_ihram': dict(show=['hair', 'brows', 'izar', 'rida', 'sandal'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'male_idtiba': dict(show=['hair', 'brows', 'izar', 'rida_idtiba', 'sandal'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=YELLOW, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'female': dict(show=['hijab', 'lashes', 'robe_f', 'bag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
+    'ransel': dict(show=['hair', 'robe_m', 'backpack', 'docs'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=YELLOW, cloth=WHITE)),
+    'tas_tangan': dict(show=['hijab', 'robe_f', 'handbag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
+    'tas_belanja': dict(show=['hijab', 'robe_f', 'shopbag', 'backpack'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
     'tourleader': dict(show=['hair', 'brows', 'vest', 'idcard', 'bag', 'flag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip='#232a3d', leg='#232a3d', foot=DARK, cloth=WHITE)),
     'mutawwif': dict(show=['hair', 'brows', 'beard', 'moustache', 'robe_m', 'idcard'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=YELLOW, cloth=WHITE)),
     'hair_short': dict(show=['hair_short', 'izar', 'rida'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
@@ -540,6 +571,9 @@ if PREVIEW:
     # `-- <folder> walk` merender beberapa bingkai langkah berkain panjang dari samping (memeriksa kaki melangkah dan seberapa menembus kain)
     if argv[1] == 'walk':
         shots = [(k, f'f{fr}', act, fr, 1.57) for k, act in (('male_ihram', 'WalkR'), ('male_ihram', 'JogR'), ('female', 'WalkR')) for fr in (1, 8)]
+    # `-- <folder> aksesori` merender ransel, dokumen, tas tangan dan tas belanja
+    if argv[1] == 'aksesori':
+        shots = [('ransel', 'front', 'Idle', 1, 0.6), ('ransel', 'back', 'Idle', 1, 2.5), ('tas_tangan', 'front', 'Idle', 1, 0.7), ('tas_belanja', 'walk', 'WalkR', 9, 0.9)]
     for kind, tag, act, fr, ang in shots:
         dress(kind)
         rig.animation_data.action = bpy.data.actions[act]

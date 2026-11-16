@@ -58,6 +58,8 @@ function addLogos(s: THREE.Object3D, flag: THREE.Object3D | null) {
 
 interface Props {
   speed: MutableRefObject<number>; outfit?: 'ihram' | 'thobe' | 'staff'; pray?: MutableRefObject<number>; bag?: boolean; luggage?: boolean
+  /** memegang dokumen perjalanan (paspor dan tiket) di tangan kiri */
+  docs?: boolean
   /** tampilan tetap (pemain, pembimbing); bila kosong dipilih acak sesuai `outfit` */
   look?: Look; hero?: boolean
   /** idtiba': bahu kanan terbuka (pria berihram saat tawaf) */
@@ -71,7 +73,7 @@ interface Props {
 /** berkain panjang: langkah berayun dengan kaki nyaris diam, karena kaki mainan tidak bisa melangkah di balik kain */
 const longCloth = (L: Look) => L.female || L.outfit === 'ihram' || L.outfit === 'gamis'
 
-function GlbCharacter({ speed, pray, bag = false, luggage = false, L, hero, idtiba = false, pose, gesture }: Props & { L: Look; hero: boolean }) {
+function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, L, hero, idtiba = false, pose, gesture }: Props & { L: Look; hero: boolean }) {
   const gltf = useGLTF(URL)
   const group = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
@@ -101,9 +103,9 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, L, hero, idti
   const cur = useRef('')
 
   useEffect(() => {
-    const show = partsFor(L, idtiba, pose === 'RaiseFlag')
+    const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs })
     scene.traverse((o) => { if (o.name in show) o.visible = show[o.name] })
-  }, [scene, idtiba, L, pose])
+  }, [scene, idtiba, L, pose, bag, docs])
 
   const R = longCloth(L) ? 'R' : ''
   useFrame(() => {
@@ -135,7 +137,6 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, L, hero, idti
           <mesh position={[0, 0.84, -0.16]}><boxGeometry args={[0.2, 0.3, 0.03]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>
         </group>
       )}
-      {bag && <mesh position={[-0.44 * wx, 0.52 * s, 0.0]} castShadow><boxGeometry args={[0.1, 0.3, 0.28]} /><meshStandardMaterial color="#D4A646" roughness={0.5} /></mesh>}
     </group>
   )
 }

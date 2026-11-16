@@ -479,3 +479,15 @@ Semua di `render/madinah/NabawiParts.tsx`, dirakit di kode (belum aset GLB dari 
   Jumlah draw call tidak berubah berarti (selisihnya dari letak orang yang acak tiap muat); yang turun adalah segitiga, sekitar 69% di lebar HP dan 78% di desktop.
 - **Yang dikorbankan**: dari dekat, orang di kerumunan lebih bersudut daripada pemain (rambut ikal dan hijab paling terlihat). Diperiksa lewat tangkapan layar diam di Mataf; gerak tidak ditonton.
 - **Belum**: FPS di HP sungguhan; pengurangan draw call (kerumunan masih satu draw call per bagian dan bahan, dua kali karena Mataf dan Mas'a terpisah); model penuh untuk beberapa orang terdekat; pengukuran di Madinah.
+
+## Sistem karakter: sisa prompt "Advanced Male & Female Character System" (2026-11-16)
+
+Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan pemilik proyek: kepala tetap bola polos (bukan silinder). Inventori pakaian dan tingkat detail menengah untuk NPC ditunda ke V12.
+
+### Bagian 1: aksesori di badan
+- **Simpul baru di `minifig.glb`** (`tools/blender/build_minifig.py`): `backpack` (ransel di punggung, ikut badan), `handbag` (tas tangan kecil), `shopbag` (tas belanja) dan `docs` (paspor dan tiket); tiga yang terakhir digenggam tangan kiri dan ikut ayunan lengan kiri. Bahan baru `pack`, `shop`, `paper`.
+- **Pilihan pemain**: ransel dan tas tangan di layar Buat Karakter dan di lemari kamar hotel (kategori aksesori), tersimpan di `avatar.backpack` dan `avatar.handbag`.
+- **Barang bawaan**: tas belanja tampil saat ada barang di inventori (menggantikan kotak kuning di samping badan); dokumen perjalanan tampil di bandara sampai pemeriksaan imigrasi selesai. Tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan (`partsFor(..., carry)`, uji di `people/look.test.ts`).
+- Kerumunan tidak memakai simpul-simpul ini (dibuang dari `minifig_crowd.glb`).
+- Alat uji `?acc=ransel,tas`. Diperiksa lewat pratinjau Blender (ransel, tas tangan, tas belanja, dokumen) dan satu tangkapan layar Buat Karakter; dokumen di bandara belum dilihat di dalam permainan.
+- Ransel menembus kain khimar panjang di punggung; koper masih kotak di samping badan sampai bagian 2.

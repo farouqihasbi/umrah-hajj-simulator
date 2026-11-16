@@ -16,7 +16,7 @@ const DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/c
 const SRC = join(DIR, 'minifig.glb'), OUT = join(DIR, 'minifig_crowd.glb')
 const ratio = Number(process.argv[2]) || 0.12, error = Number(process.argv[3]) || 0.05, CREASE = 40
 /** simpul yang tidak pernah dipakai kerumunan (lihat SKIP dan partsFor di render/people) */
-const DROP = ['flag', 'flag_logo', 'vest_logo', 'sandal', 'brows', 'lashes', 'beard', 'moustache', 'glasses']
+const DROP = ['flag', 'flag_logo', 'vest_logo', 'sandal', 'backpack', 'handbag', 'shopbag', 'docs', 'brows', 'lashes', 'beard', 'moustache', 'glasses']
 
 const tris = (doc) => {
   const per = {}

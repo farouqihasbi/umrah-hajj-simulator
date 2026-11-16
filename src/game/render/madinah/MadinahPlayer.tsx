@@ -79,6 +79,8 @@ export function MadinahPlayer() {
   const zone = useGame((s) => s.zone)
   const bag = useGame((s) => Object.keys(s.wallet.inventory).length > 0)
   const luggage = useGame((s) => s.luggage)
+  // di bandara, paspor dan tiket dipegang sampai pemeriksaan imigrasi selesai
+  const docs = useGame((s) => s.mode.startsWith('tiba') && !s.stamped)
   const female = useGame((s) => s.gender === 'wanita')
   const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)
   const cloth = useGame((s) => visualState(s.gender === 'wanita', ritualOf(s.mode, s.phase, s.ihram), s.prepIhram, clothingState(s.mode, s.phase)))
@@ -296,7 +298,7 @@ export function MadinahPlayer() {
   return (
     <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
       <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
-      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
+      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} docs={docs} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
     </RigidBody>
   )
 }

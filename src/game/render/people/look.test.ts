@@ -90,3 +90,19 @@ describe('karakter pemain', () => {
     for (const l of women) expect(Object.values(hijabNodes(l)).filter(Boolean).length).toBe(1)
   })
 })
+
+import { partsFor } from './parts'
+describe('aksesori di badan dan barang di tangan kiri', () => {
+  const L = playerLook(true, 'HOTEL', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true, handbag: true })
+  test('ransel dan tas tangan mengikuti pilihan pemain; bawaannya tidak dipakai', () => {
+    expect(partsFor(L, false, false)).toMatchObject({ backpack: true, handbag: true, shopbag: false, docs: false })
+    expect(partsFor(playerLook(false, 'HOTEL'), false, false)).toMatchObject({ backpack: false, handbag: false })
+  })
+  test('tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan', () => {
+    expect(partsFor(L, false, false, { docs: true })).toMatchObject({ docs: true, handbag: false, shopbag: false })
+    expect(partsFor(L, false, false, { shop: true, docs: true })).toMatchObject({ shopbag: true, docs: false, handbag: false })
+  })
+  test('ransel dan tas tangan tetap boleh saat berihram (bukan pakaian)', () => {
+    expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true }), false, false)).toMatchObject({ backpack: true, izar: true })
+  })
+})

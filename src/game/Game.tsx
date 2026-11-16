@@ -87,6 +87,9 @@ export default function Game() {
     // alat uji: ?hijab=pendek|sedang|panjang memilih model hijab pemain
     const hj = new URLSearchParams(window.location.search).get('hijab')
     if (hj === 'pendek' || hj === 'sedang' || hj === 'panjang') useGame.setState({ avatar: { ...useGame.getState().avatar, hijabStyle: hj } })
+    // alat uji: ?acc=ransel,tas memasang ransel dan/atau tas tangan pada karakter pemain
+    const acc = new URLSearchParams(window.location.search).get('acc')
+    if (acc) useGame.setState({ avatar: { ...useGame.getState().avatar, backpack: acc.includes('ransel'), handbag: acc.includes('tas') } })
     if (ch) useGame.setState({ charOpen: true, ...(ch === 'wanita' ? { gender: 'wanita' as const } : {}) })
     // uji main `?autopilot=auto`: umrah penuh dengan fitur jalan otomatis menyala
     if (auto === 'auto') useGame.setState({ autoWalk: true })
