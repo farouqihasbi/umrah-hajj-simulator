@@ -8,6 +8,9 @@ import { WheelchairPilgrim } from './people/Wheelchair'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { GATES, HH } from '../config/haram'
 import { MASAA, MASAA_MID_X, ZAMZAM } from '../config/world'
+import { lodEvery, sidestep } from '../data/haramCrowd'
+import { WHEEL_LANES, buildSai, saiPose, type SaiPose } from '../data/saiCrowd'
+import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { Inst, Plaque, type InstItem } from './madinah/parts'
@@ -62,28 +65,37 @@ function Hill({ z, name, lines }: { z: number; name: 'safa' | 'marwah'; lines: s
   )
 }
 
-/** jamaah yang sedang sa'i: sisi timur menuju Marwah, sisi barat kembali ke Safa */
+/**
+ * Jamaah yang sedang sa'i (data/saiCrowd.ts): lajur timur menuju Marwah, lajur barat kembali ke Safa, bolak-balik sepanjang waktu.
+ * Laki-laki berlari kecil di antara dua lampu hijau (langkah lebih cepat); perempuan tetap berjalan biasa.
+ */
 function SaiCrowd({ count }: { count: number }) {
   const fig = useRef<FiguresHandle>(null)
-  const people = useMemo(() => Array.from({ length: count }, (_, i) => {
-    const dir = i % 2 ? 1 : -1 // 1 = menuju Marwah (z berkurang)
-    return { dir, off: 2.6 + Math.random() * (WIDTH / 2 - 5.4), z: MASAA.marwahZ + 4 + Math.random() * (MASAA.safaZ - MASAA.marwahZ - 8), v: 1.1 + Math.random() * 0.6, bob: Math.random() * 6 }
-  }), [count])
-  useFrame((state, dt) => {
-    const f = fig.current
+  const npcs = useMemo(() => buildSai(count), [count])
+  const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, jog: false, leg: 'marwah' } as SaiPose, move: { x: 0, z: 0, ry: 0, moving: true } })
+  useFrame((state) => {
+    const f = fig.current, s = st.current
     if (!f) return
-    const t = state.clock.elapsedTime
-    for (let i = 0; i < people.length; i++) {
-      const p = people[i]
-      p.z -= p.dir * p.v * dt
-      if (p.z < MASAA.marwahZ + 3) p.dir = -1
-      else if (p.z > MASAA.safaZ - 3) p.dir = 1
-      const ph = t * 5 + p.bob
-      f.set(i, MASAA_MID_X + p.dir * p.off, Math.abs(Math.sin(ph)) * 0.03, p.z, p.dir > 0 ? Math.PI : 0, ph)
+    if (s.last !== f) { s.last = f; s.warm = 4 }
+    const all = s.warm > 0
+    if (all) s.warm--
+    s.frame++
+    const t = state.clock.elapsedTime, cam = state.camera.position, P = s.pose, M = s.move
+    for (let i = 0; i < npcs.length; i++) {
+      const n = npcs[i]
+      saiPose(n, t, P)
+      const every = all ? 1 : lodEvery(Math.hypot(P.x - cam.x, P.z - cam.z))
+      if ((s.frame + i) % every) continue
+      M.x = P.x; M.z = P.z
+      sidestep(M, playerPos.x, playerPos.z, false)
+      // lari kecil: langkah lebih cepat dan lebih memantul
+      const rate = P.jog ? 8.5 : 5, ph = t * rate + n.bob
+      f.set(i, M.x, Math.abs(Math.sin(ph)) * (P.jog ? 0.07 : 0.03), M.z, P.ry, every === 1 ? ph : 0)
     }
     f.commit()
   })
-  return <Figures ref={fig} count={count} ctx="haram" seed={2} />
+  return <Figures ref={fig} count={count} ctx="haram" seed={2} looks={looks} />
 }
 
 const inMasaa = (x: number, z: number) => x > MASAA.x0 - 1 && x < MASAA.x1 + 1 && z > Z_NORTH - 1 && z < Z_SOUTH + 1
@@ -167,8 +179,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       )))}
       <SaiCrowd count={crowd} />
       {/* jamaah berkursi roda di jalur tengah */}
-      <WheelchairPilgrim x={MASAA_MID_X - 1} z0={MASAA.safaZ - 8} z1={MASAA.marwahZ + 8} start={0.12} />
-      <WheelchairPilgrim x={MASAA_MID_X + 1} z0={MASAA.marwahZ + 8} z1={MASAA.safaZ - 8} start={0.55} />
+      {WHEEL_LANES.map((l) => <WheelchairPilgrim key={l.x} lane={l} />)}
     </>
   )
 }
