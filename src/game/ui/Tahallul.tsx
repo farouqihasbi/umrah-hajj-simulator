@@ -1,9 +1,13 @@
 'use client'
 import { useEffect, useReducer } from 'react'
 import { KB_BY_ID, sourceLine } from '../data/kb'
-import { STAGE_LABEL, TAHALLUL_STAGES, TAHALLUL_TEXT, TAHALLUL_TOPIC, methodsFor, newTahallul, quizFor, tahallulNext, withLearned, type Gender, type TahallulEvent, type TahallulStage, type TahallulState } from '../logic/tahallul'
+import { STAGE_LABEL, TAHALLUL_STAGES, TAHALLUL_TEXT, TAHALLUL_TOPIC, autoTahallul, methodsFor, newTahallul, newTrail, quizFor, tahallulNext, trailStep, withLearned, type Gender, type TahallulEvent, type TahallulStage, type TahallulState } from '../logic/tahallul'
 import { useGame } from '../state/store'
 import { say, stopSpeaking } from './voice'
+import { AUTOPILOT } from '../render/Player'
+
+/** jejak latihan yang ditempuh lewat layar ini (uji main otomatis membacanya di baris #autotest) */
+export const tahallulTrail = { current: newTrail() }
 
 /** alat uji: ?tstage=soal|praktik membuka latihan di tahap itu (tanpa mengubah aturan selesai) */
 function initial(learned: boolean, g: Gender): TahallulState {
@@ -17,12 +21,15 @@ function initial(learned: boolean, g: Gender): TahallulState {
   return s
 }
 
+/** keadaan yang sudah dicatat di jejak (reducer React bisa dipanggil dua kali untuk peristiwa yang sama) */
+const seenStep = new WeakSet<TahallulState>()
+
 /** latihan tahallul di Marwah: pelajari, jawab soal pemahaman, pilih cara, lalu lakukan langkah tahallul (simulasi) */
 export function TahallulScreen() {
   const g: Gender = useGame((s) => (s.gender === 'wanita' ? 'wanita' : 'pria'))
   const voice = useGame((s) => s.voice)
   const doTahallul = useGame((s) => s.doTahallul), set = useGame((s) => s.set)
-  const [s, send] = useReducer((st: TahallulState, e: TahallulEvent) => tahallulNext(st, e, g), null, () => initial(useGame.getState().learned.includes(TAHALLUL_TOPIC), g))
+  const [s, send] = useReducer((st: TahallulState, e: TahallulEvent) => { const n = tahallulNext(st, e, g); if (n !== st && !seenStep.has(n)) { seenStep.add(n); tahallulTrail.current = trailStep(tahallulTrail.current, st, n) } return n }, null, () => initial(useGame.getState().learned.includes(TAHALLUL_TOPIC), g))
   const topic = KB_BY_ID[TAHALLUL_TOPIC]
   const quiz = quizFor(g), q = quiz[s.quiz], methods = methodsFor(g)
   const at = TAHALLUL_STAGES.indexOf(s.stage)
@@ -33,6 +40,16 @@ export function TahallulScreen() {
     const cur = useGame.getState().learned, next = withLearned(cur, TAHALLUL_TOPIC)
     if (next !== cur) set({ learned: next })
   }, [s.passed, set])
+  // layar baru = jejak baru
+  useEffect(() => { tahallulTrail.current = newTrail() }, [])
+  // uji main otomatis: tekan langkah demi langkah seperti pemain (tiap soal keliru sekali dulu), bukan langsung ke akhir
+  useEffect(() => {
+    if (!AUTOPILOT) return
+    const e = autoTahallul(s, g)
+    if (!e) return
+    const id = setTimeout(() => send(e), 250)
+    return () => clearTimeout(id)
+  }, [s, g])
   // status ihram hanya diubah di sini, setelah langkah tahallul benar-benar dilakukan di latihan
   useEffect(() => { if (s.done) doTahallul() }, [s.done, doTahallul])
   useEffect(() => {

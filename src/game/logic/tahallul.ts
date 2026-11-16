@@ -87,3 +87,30 @@ export function tahallulNext(s: TahallulState, e: TahallulEvent, g: Gender): Tah
 
 /** topik tercatat "dipahami" setelah semua soalnya dijawab tepat; ini catatan belajar, bukan nilai ibadah */
 export const withLearned = (learned: string[], topic: string): string[] => (learned.includes(topic) || !(topic in KB_BY_ID) ? learned : [...learned, topic])
+
+/**
+ * Uji main otomatis: peristiwa berikutnya untuk menempuh latihan lewat langkah-langkahnya, bukan melompat ke akhir.
+ * Tiap soal sengaja dijawab keliru sekali lebih dulu (pilihan pertama yang bukan kunci), lalu dijawab tepat, supaya
+ * jalur "belum tepat, ulangi" ikut teruji. null = tidak ada lagi yang perlu dilakukan (latihan selesai).
+ */
+export function autoTahallul(s: TahallulState, g: Gender): TahallulEvent | null {
+  if (s.done) return null
+  if (s.stage === 'belajar') return { type: 'lanjut' }
+  if (s.stage === 'soal') {
+    const q = quizFor(g)[s.quiz]
+    if (s.right) return { type: 'lanjut' }
+    return { type: 'jawab', option: s.picked === null ? q.options.find((o) => o.id !== q.correct)!.id : q.correct }
+  }
+  return s.method ? { type: 'lakukan' } : { type: 'pilih', method: methodsFor(g)[0].id }
+}
+/** jejak latihan yang ditempuh lewat layar; dibaca baris #autotest */
+export interface TahallulTrail { stages: TahallulStage[]; events: number; wrong: number; done: boolean }
+export const newTrail = (): TahallulTrail => ({ stages: [], events: 0, wrong: 0, done: false })
+/** catat satu peristiwa yang benar-benar mengubah keadaan latihan */
+export function trailStep(t: TahallulTrail, before: TahallulState, after: TahallulState): TahallulTrail {
+  if (after === before) return t
+  const stages = t.stages.includes(after.stage) ? t.stages : [...t.stages, after.stage]
+  const wrong = after.stage === 'soal' && after.picked !== null && !after.right && after.picked !== before.picked ? t.wrong + 1 : t.wrong
+  return { stages: t.stages.length ? stages : [before.stage, ...stages.filter((x) => x !== before.stage)], events: t.events + 1, wrong, done: after.done }
+}
+export const trailText = (t: TahallulTrail): string => (t.events ? `${t.stages.join(',')}${t.done ? ',selesai' : ''}/${t.events}/${t.wrong}` : '-')

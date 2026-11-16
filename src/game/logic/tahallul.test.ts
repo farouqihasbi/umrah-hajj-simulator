@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { KB_BY_ID } from '../data/kb'
 import { ihramNext } from './ihram'
-import { METHODS, QUIZ, TAHALLUL_TEXT, methodsFor, newTahallul, quizFor, tahallulNext, withLearned, type Gender, type TahallulEvent, type TahallulState } from './tahallul'
+import { METHODS, QUIZ, TAHALLUL_TEXT, autoTahallul, methodsFor, newTahallul, newTrail, quizFor, tahallulNext, trailStep, trailText, withLearned, type Gender, type TahallulEvent, type TahallulState } from './tahallul'
 
 const GENDERS: Gender[] = ['pria', 'wanita']
 const run = (g: Gender, events: TahallulEvent[], from = newTahallul()) => events.reduce((s, e) => tahallulNext(s, e, g), from)
@@ -123,5 +123,47 @@ describe('catatan belajar', () => {
     const l = ['tahallul']
     expect(withLearned(l, 'tahallul')).toBe(l)
     expect(withLearned(l, 'bukan-topik')).toBe(l)
+  })
+})
+
+describe('uji main otomatis menempuh latihan lewat langkah-langkahnya', () => {
+  const play = (g: Gender, from = newTahallul()) => {
+    let s = from, trail = newTrail(), n = 0
+    const seen: string[] = []
+    for (let e = autoTahallul(s, g); e && n < 100; e = autoTahallul(s, g), n++) {
+      const next = tahallulNext(s, e, g)
+      expect(next).not.toBe(s) // setiap peristiwa otomatis berlaku di tahap itu
+      trail = trailStep(trail, s, next); seen.push(e.type); s = next
+    }
+    return { s, trail, seen }
+  }
+  test('melewati ketiga tahap, tiap soal dijawab keliru sekali lalu tepat, memilih cara, baru melakukan', () => {
+    for (const g of GENDERS) {
+      const { s, trail, seen } = play(g)
+      const n = quizFor(g).length
+      expect(s).toMatchObject({ done: true, passed: true, skipped: false })
+      expect(trail).toEqual({ stages: ['belajar', 'soal', 'praktik'], events: 1 + n * 3 + 2, wrong: n, done: true })
+      expect(seen.filter((x) => x === 'lakukan').length).toBe(1)
+      expect(seen[seen.length - 1]).toBe('lakukan')
+      expect(seen.indexOf('pilih')).toBeGreaterThan(seen.lastIndexOf('jawab'))
+      expect(trailText(trail)).toBe(`belajar,soal,praktik,selesai/${1 + n * 3 + 2}/${n}`)
+    }
+  })
+  test('tidak ada peristiwa otomatis yang langsung menyelesaikan latihan dari awal', () => {
+    for (const g of GENDERS) {
+      const first = autoTahallul(newTahallul(), g)!
+      expect(first.type).toBe('lanjut')
+      expect(tahallulNext(newTahallul(), { type: 'lakukan' }, g).done).toBe(false)
+    }
+  })
+  test('yang sudah pernah lulus menempuh jalur pendek: pilih cara lalu lakukan', () => {
+    const { s, trail } = play('pria', newTahallul(true))
+    expect(s.done).toBe(true)
+    expect(trailText(trail)).toBe('praktik,selesai/2/0')
+  })
+  test('jejak kosong ditulis sebagai tanda hubung; peristiwa yang ditolak tidak dicatat', () => {
+    expect(trailText(newTrail())).toBe('-')
+    const s = newTahallul()
+    expect(trailStep(newTrail(), s, tahallulNext(s, { type: 'lakukan' }, 'pria'))).toEqual(newTrail())
   })
 })

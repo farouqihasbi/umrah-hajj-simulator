@@ -29,7 +29,8 @@ import { Controls } from './ui/Controls'
 import { Hud } from './ui/Hud'
 import { CertificateScreen } from './ui/Certificate'
 import { CompleteScreen, DuaBook, MainMenu, PauseMenu, TawafDoneScreen } from './ui/Menus'
-import { TahallulScreen } from './ui/Tahallul'
+import { TahallulScreen, tahallulTrail } from './ui/Tahallul'
+import { trailText } from './logic/tahallul'
 
 export default function Game() {
   const screen = useGame((s) => s.screen)
@@ -123,6 +124,7 @@ export default function Game() {
   const askOpen = useGame((s) => s.askOpen)
   const journalOpen = useGame((s) => s.journalOpen)
   const practiceOpen = useGame((s) => s.practiceOpen)
+  const paham = useGame((s) => s.learned.join(',') || '-')
   const cerita = useGame((s) => storyProgress({ journey: s.journey, mode: s.mode, missionIndex: s.mission.index, missionDone: s.mission.done, phase: s.phase, ihram: s.ihram }).done)
   const talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
   // pengaturan pemain: kepekaan kamera dan ukuran teks
@@ -134,8 +136,8 @@ export default function Game() {
   useEffect(() => {
     if (!AUTOPILOT) return
     const s = useGame.getState()
+    // layar tahallul ditempuh lewat langkah-langkahnya oleh TahallulScreen sendiri (lihat autoTahallul), tidak dilompati di sini
     if (screen === 'tawafDone') s.continueAfterTawaf()
-    else if (screen === 'tahallul') s.doTahallul()
     if (infoId) s.set({ infoId: null })
     // perjalanan berbab: begitu satu bab selesai, uji main lanjut ke bab berikutnya
     if (screen === 'complete' && s.journey.active) { const n = nextChapter(s.journey); if (n) s.startChapter(n.id) }
@@ -178,7 +180,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham}`}</div>}
     </main>
   )
 }
