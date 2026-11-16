@@ -4,6 +4,7 @@ import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
 import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
+import { callLift, floorY, inCabin, inDoorway, liftIndicator, liftRig, liftStart, liftStep, liftY } from '../logic/haramLift'
 import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
 import { stepMission } from '../logic/mission'
@@ -55,6 +56,11 @@ function safaRouteStart(x: number, z: number): number {
 
 /** alat uji: ?minum=1 membuat pemain terus memainkan klip minum saat diam (untuk tangkapan layar) */
 const FORCE_DRINK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('minum')
+/**
+ * alat uji: ?lift=a[,b] memanggil lift ke lantai a begitu permainan dimulai; bila b diisi, tombol lantai b ditekan begitu pemain
+ * berdiri di dalam kabin yang pintunya terbuka. Dipakai bersama ?autopilot&spawn=…&to=… untuk uji naik turun tanpa tombol.
+ */
+const LIFT_TEST: number[] | null = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('lift') ? new URLSearchParams(window.location.search).get('lift')!.split(',').map(Number) : null
 
 export function Player() {
   const body = useRef<RapierRigidBody>(null)
@@ -73,6 +79,8 @@ export function Player() {
   const act = useRef<Act | null>(null), drinkLeft = useRef(0), lastDrink = useRef(useGame.getState().drinkN)
   const barefoot = useGame((s) => !!s.shoes)
   const startY = useMemo(() => useGame.getState().savedY, [])
+  // kabin lift mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin lantai atas tidak terkurung
+  useMemo(() => { liftRig.s = liftStart(levelOf(startY)); if (LIFT_TEST) callLift(LIFT_TEST[0]) }, [startY])
   const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
   const live = useRef({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai })
@@ -155,9 +163,18 @@ export function Player() {
       const r = RIDES.find((q) => q.zone === 'makkah' && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) ride.current = { r, t: 0 }
     }
-    const atLift = !ritual && Math.hypot(INTERIOR.liftDoor[0] - pos.x, INTERIOR.liftDoor[1] - pos.z) < 3.5
-    if (playing && tapped && atLift && !ride.current) {
-      b.setTranslation({ x: INTERIOR.liftDoor[0], y: (level ? 0 : 1) * floorH('makkah') + 0.05, z: INTERIOR.liftDoor[1] }, true)
+    // lift: tombol interaksi di depan pintu memanggil kabin; di dalam kabin memilih lantai lain. Selama kabin bergerak pemain ikut terbawa.
+    const inLift = !ritual && inCabin(pos.x, pos.z) && Math.abs(pos.y - liftY(liftRig.s)) < 1.2
+    const atLift = !ritual && !inLift && Math.hypot(INTERIOR.liftDoor[0] - pos.x, INTERIOR.liftDoor[1] - pos.z) < 3.5
+    if (playing) {
+      if (tapped && inLift) callLift(liftRig.s.floor ? 0 : 1)
+      else if (LIFT_TEST && LIFT_TEST.length > 1 && inLift && liftRig.s.phase === 'open' && liftRig.s.floor !== LIFT_TEST[1]) callLift(LIFT_TEST[1])
+      else if (tapped && atLift && !ride.current) callLift(level)
+      liftRig.s = liftStep(liftRig.s, dt, { inside: inLift, blocking: inDoorway(pos.x, pos.z) && Math.abs(pos.y - floorY(liftRig.s.floor)) < 1.2 })
+    }
+    const carried = inLift && liftRig.s.phase === 'moving'
+    if (playing && carried) {
+      b.setTranslation({ x: pos.x, y: liftY(liftRig.s) + 0.05, z: pos.z }, true)
       b.setLinvel({ x: 0, y: 0, z: 0 }, true)
     }
 
@@ -169,11 +186,14 @@ export function Player() {
       b.setTranslation({ x: f[0] + (o[0] - f[0]) * rd.t, y: f[1] + (o[1] - f[1]) * rd.t, z: f[2] + (o[2] - f[2]) * rd.t }, true)
       heading.current = Math.atan2(o[0] - f[0], o[2] - f[2])
       if (rd.t >= 1) ride.current = null
+    } else if (playing && carried) {
+      // diam di dalam kabin selama lift bergerak
     } else if (playing) {
       // uji `?autopilot=auto`: tawaf dan sa'i dijalankan oleh fitur jalan otomatis milik pemain, bukan oleh pengemudi uji
       if (AUTOPILOT && WALK_TO) {
         const w = WALK_TO[Math.min(walkIdx.current, WALK_TO.length - 1)], d = Math.hypot(w[0] - pos.x, w[1] - pos.z)
         if (d < 0.6 && walkIdx.current < WALK_TO.length - 1) walkIdx.current += 1
+        else if (inLift && liftRig.s.target !== liftRig.s.floor) { /* menunggu di kabin sampai lift tiba */ }
         else if (d > 0.3) { vx = ((w[0] - pos.x) / d) * PLAYER.walk; vz = ((w[1] - pos.z) / d) * PLAYER.walk }
       } else if (AUTOPILOT && !(g.autoWalk && ritual)) {
         if (g.phase === 'tawaf') {
@@ -307,9 +327,11 @@ export function Player() {
       // lantai tempat pemain berdiri langsung dicatat supaya label lift dan peta tidak tertinggal
       if (cur.savedY !== level * floorH('makkah')) patch.savedY = level * floorH('makkah')
       // titik informasi edukatif; tidak ditawarkan selama tawaf dan sa'i supaya tidak mengganggu
-      const fac = ritual || near || atLift ? null : facilityNear(pos.x, pos.z, level)
-      const spot = ritual || near ? null : atLift ? 'lift' : fac ? `f:${fac.id}` : spotNear(pos.x, pos.z)?.id ?? null
+      const fac = ritual || near || atLift || inLift ? null : facilityNear(pos.x, pos.z, level)
+      const spot = ritual || near ? null : inLift ? 'liftIn' : atLift ? 'lift' : fac ? `f:${fac.id}` : spotNear(pos.x, pos.z)?.id ?? null
       if (cur.spot !== spot) patch.spot = spot
+      const liftView = `${liftRig.s.phase}|${liftRig.s.floor}|${liftIndicator(liftRig.s)}`
+      if (cur.liftView !== liftView) patch.liftView = liftView
       // kartu titik informasi ditutup saat pemain menjauh; kartu lain (mis. tiba di tujuan) dibiarkan
       if (!spot && !near && cur.card && (HARAM_SPOTS.some((x) => x.title === cur.card!.title) || FACILITY_TITLES.has(cur.card.title))) patch.card = null
       if ((cur.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (cur.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal

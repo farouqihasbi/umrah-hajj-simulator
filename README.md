@@ -650,3 +650,14 @@ Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tu
 
   Sebelum Haram V2 (setelah model kerumunan ringan), Mataf 196 draw call / 286.405 segitiga. Jadi fase A sampai H tidak menambah beban di Mataf.
 - **Yang tidak diukur**: FPS. Angka di atas adalah jumlah gambar per frame di Chrome headless, bukan kelancaran di HP. Target performa belum bisa dinyatakan tercapai sebelum diuji di perangkat sungguhan.
+
+## Masjidil Haram Interior V3 (master prompt `docs/prompts/masjidil-haram-v3.md`, dikerjakan per fase)
+
+### Fase A: lift sungguhan
+- `logic/haramLift.ts`: mesin keadaan murni (tertutup → membuka → terbuka → menutup → bergerak). Pintu tidak menutup selama ada orang di ambang pintu; kabin tidak bergerak sebelum pintu rapat; kabin kosong menutup sendiri setelah 5 detik. 8 uji di `haramLift.test.ts`.
+- `render/haram/Lift.tsx`: poros berongga (dinding di tiga sisi), dua daun pintu geser di tiap lantai, kabin dengan lantai, plafon berlampu, pegangan dan panel tombol, papan indikator di atas tiap pintu. Pintu baru bisa dilewati setelah terbuka lebih dari separuh.
+- Cara pakai: di depan pintu tekan "Panggil lift" (E), masuk ke kabin, pilih "Lantai dasar" atau "Lantai atas" di panel (atau E untuk lantai lain). Pemain terbawa naik atau turun 4,5 detik tanpa layar muat, lalu berjalan keluar.
+- Kabin mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin tidak terkurung.
+- Alat uji: `?lift=a[,b]` (panggil ke lantai a; tekan lantai b begitu berada di kabin), dipakai bersama `?autopilot=x&spawn=…&to=…`.
+- Diuji di Chrome headless: naik berakhir di lantai atas (y=9,5), turun berakhir di lantai dasar, pintu tertutup menahan pemain di luar; autopilot `interior`, `jelajah` dan `1` tetap selesai. 483 uji lulus.
+- Belum: NPC memakai lift (fase D); kamera di dalam kabin sangat dekat ke pemain; hanya satu lift; letaknya penempatan simulasi.

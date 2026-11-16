@@ -352,3 +352,12 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .banner.guide b { display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); font-weight: 800; }
 .banner.guide span { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .banner.guide small { font-size: .68rem; color: var(--mut); }
+/* lift Masjidil Haram: petunjuk di depan pintu dan panel pilih lantai di dalam kabin */
+.lift-hint { font-weight: 700; font-size: .95rem; }
+.lift-panel { align-self: center; margin-top: auto; pointer-events: auto; display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--gold-2); background: var(--char); color: var(--ivory); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.lift-ind { min-width: 3.2em; padding: 6px 10px; border-radius: 8px; background: #111; color: #ffd27a; font: 800 1.2rem var(--ui); text-align: center; letter-spacing: .04em; }
+.lift-panel button { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--gold); background: transparent; color: var(--ivory); font-weight: 800; font-size: 1rem; }
+.lift-panel button.on { background: var(--gold); color: var(--char); }
+.lift-panel button:disabled:not(.on) { opacity: .5; }
+.lift-panel small { grid-column: 1 / -1; text-align: center; opacity: .85; }
+.subtitle ~ .lift-panel { margin-top: 0; }

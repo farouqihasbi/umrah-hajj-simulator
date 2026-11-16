@@ -86,3 +86,14 @@ Tiap fase satu commit, diakhiri uji dan laporan. Keputusan: kiswah V2 pita emas 
 - **H — selesai 2026-11-17**: kerumunan dengan peran (`data/haramCrowd.ts`): tawaf dengan kecepatan beragam, lanjut usia, rombongan di belakang Tour Leader/mutawwif, jamaah berdiri, pengunjung gerbang, petugas keamanan dan kebersihan; posisi fungsi murni dari waktu; **uji wajib Hijr Ismail lulus pada seluruh jalur**; menyingkir dari pemain; tingkat detail animasi. Jumlah orang tidak bertambah. Kerumunan sa'i disamakan sesudahnya (`data/saiCrowd.ts`: bolak-balik Safa–Marwah dari waktu, lajur dua arah, lari kecil pria di lampu hijau, kursi roda di lajurnya, dengan uji), sehingga V12 fase I (crowd tawaf dan sa'i) tercakup.
 - **I — selesai 2026-11-17**: 18 autopilot selesai, 475 uji lulus, `?stats=1` diukur di enam titik (README "Fase I"), preview Vercel dengan tautan berbagi untuk HP. FPS di HP sungguhan belum diukur; itu menunggu uji pemilik proyek.
 
+
+## Masjidil Haram Interior V3 (master prompt `docs/prompts/masjidil-haram-v3.md`; rencana disetujui pemilik proyek 2026-11-17)
+Tiap fase satu commit, diakhiri uji. Berhenti untuk laporan setelah A–B, C–D, dan E–G. Sebagian besar isi prompt sudah ada dari V2; fase di bawah hanya mengisi yang kurang.
+Yang tidak diikuti dari prompt: 12 berkas `Haram_*.glb` (tetap prosedural dengan instancing, sesuai keputusan V2); elevasi "dari referensi aktual" (tidak ada data resmi, lantai atas tetap 9,5 m dan ditandai penempatan simulasi); nama komponen bagian 13; streaming per lantai, baked lighting dan texture atlas baru dikerjakan bila pengukuran fase G menuntut.
+- **A — selesai 2026-11-17**: lift sungguhan (`logic/haramLift.ts`, `render/haram/Lift.tsx`): poros berongga, pintu geser otomatis di tiap lantai, kabin yang naik turun membawa pemain tanpa layar muat, panel pilih lantai dan indikator di HUD, tombol panggil di luar. Letak lift penempatan simulasi.
+- **B**: tempat istirahat, tempat wudhu, toilet, penanda akses kursi roda di peta.
+- **C**: zona shalat (penanda saf, NPC shalat, kepadatan menurut waktu).
+- **D**: NPC di lantai atas, memakai eskalator dan lift, kursi roda lewat lift; uji seluruh jalur NPC terhadap dinding dan tiang.
+- **E**: plafon, lampu, kapital tiang, pola ubin.
+- **F**: misi eksplorasi interior: temui mutawwif, pilihan lanjut tawaf atau sa'i, tombol lewati.
+- **G**: regresi 18 autopilot, `?stats=1`, preview dan tautan HP.

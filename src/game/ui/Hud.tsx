@@ -9,6 +9,7 @@ import { TOTAL_TRIPS, saiProgress, type SaiState } from '../logic/sai'
 import { CHECKPOINTS, TOTAL_LAPS, relAngle, tawafProgress } from '../logic/tawaf'
 import { input } from '../input/input'
 import { useGame, type Phase } from '../state/store'
+import { LIFT, callLift } from '../logic/haramLift'
 import { speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
 import { Subtitle } from './Subtitle'
@@ -64,6 +65,7 @@ export function Hud() {
   const pause = useGame((s) => s.pause)
   const interact = useGame((s) => s.interact)
   const spot = useGame((s) => s.spot)
+  const [liftPhase, liftFloor, liftInd] = useGame((s) => s.liftView).split('|')
   const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
   const autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
@@ -119,7 +121,7 @@ export function Hud() {
   }, [voice, mission])
 
   return (
-    <div className="hud" data-spot={spot ?? ''} data-card={card ? card.title : ''} data-floor={floorNow}>
+    <div className="hud" data-spot={spot ?? ''} data-card={card ? card.title : ''} data-floor={floorNow} data-lift={`${liftPhase}|${liftFloor}`}>
       <div className="hud-top">
         <div className="card mission">
           <StoryChip />
@@ -191,9 +193,21 @@ export function Hud() {
         <button className="interact" onClick={interact}>{p === 'maqam' ? 'Shalat dua rakaat' : 'Minum air Zamzam'} <kbd>E</kbd></button>
       )}
 
-      {spot === 'lift' && <button className="interact" onClick={interact}>{floorNow ? 'Lift: turun ke lantai dasar' : 'Lift: naik ke lantai atas'} <kbd>E</kbd></button>}
+      {spot === 'lift' && !(Number(liftFloor) === floorNow && liftPhase === 'open') && (
+        <button className="interact" onClick={interact}>{liftPhase === 'moving' || (Number(liftFloor) !== floorNow && liftPhase !== 'closed') ? `Lift sedang menuju · ${liftInd}` : 'Panggil lift'} <kbd>E</kbd></button>
+      )}
+      {spot === 'lift' && Number(liftFloor) === floorNow && liftPhase === 'open' && <div className="interact lift-hint" role="status">Pintu lift terbuka. Masuk ke kabin.</div>}
+      {spot === 'liftIn' && (
+        <div className="lift-panel" role="group" aria-label="Panel lift">
+          <span className="lift-ind" aria-live="polite">{liftInd}</span>
+          {LIFT.floors.map((name, f) => (
+            <button key={name} className={Number(liftFloor) === f && liftPhase !== 'moving' ? 'on' : ''} disabled={liftPhase === 'moving' || Number(liftFloor) === f} onClick={() => callLift(f)}>{name}</button>
+          ))}
+          <small>{liftPhase === 'moving' ? 'Lift bergerak…' : liftPhase === 'closing' ? 'Pintu menutup…' : 'Pilih lantai tujuan'}</small>
+        </div>
+      )}
       {fac && !card && <button className="interact" onClick={interact}>{facilityPrompt(fac, shoes)} <kbd>E</kbd></button>}
-      {spot && spot !== 'lift' && !fac && !card && <button className="interact" onClick={interact}>Baca: {HARAM_SPOTS.find((x) => x.id === spot)?.label} <kbd>E</kbd></button>}
+      {spot && spot !== 'lift' && spot !== 'liftIn' && !fac && !card && <button className="interact" onClick={interact}>Baca: {HARAM_SPOTS.find((x) => x.id === spot)?.label} <kbd>E</kbd></button>}
       {card && !dua && (
         <div className="card dua">
           <span className="label">{card.title}</span>
