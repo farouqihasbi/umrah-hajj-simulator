@@ -3,6 +3,8 @@ import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
+import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
+import { stepMission } from '../logic/mission'
 import { guide } from '../logic/navgraph'
 import { PACE, autoTawafVelocity, ritualPace } from '../logic/auto'
 import { ritualOf, visualState } from '../logic/outfit'
@@ -106,6 +108,23 @@ export function Player() {
       n.wp += 1; goal = route[n.wp]; gd = Math.hypot(goal[0] - pos.x, goal[1] - pos.z)
     }
 
+    const tapped = g.tap !== lastTap.current
+    lastTap.current = g.tap
+    // ---------- misi jelajah: langkah jalan kaki memakai mesin misi umum; tawaf, sa'i dan tahallul memakai tahap ibadah di bawah ----------
+    let stepNear = false
+    if (g.mode === 'jelajah' && !g.mission.done) {
+      const step = JELAJAH_STEPS[g.mission.index]
+      if (step?.id === 'tawaf' && g.phase === 'explore') g.set({ phase: 'toStart' })
+      const taskDone = !!step && isRitualStep(step.id) && ritualStepDone(step.id, { phase: g.phase, tawafDone: g.tawaf.done, saiDone: g.sai.done })
+      if (playing && step) {
+        const tk = stepMission(g.mission, JELAJAH_STEPS, JELAJAH_ZONE, pos.x, pos.z, dt, tapped && g.near, {}, { taskDone })
+        // tiap langkah yang selesai langsung dicatat (checkpoint); simpanan lokal menyimpannya bersama posisi pemain
+        if (tk.state !== g.mission) useGame.setState({ mission: tk.state, ...(tk.finished?.card ? { card: tk.finished.card } : {}), ...(tk.finished ? { near: false } : {}) })
+        if (tk.event === 'done') g.missionDone()
+        else if (g.phase === 'explore' && tk.goal && !isRitualStep(step.id)) { goal = tk.goal; gd = tk.dist; stepNear = tk.near && step.kind === 'interact' }
+      }
+    }
+
     // navigasi dari peta Masjidil Haram: selama aktif, tiang cahaya menunjuk simpul rute berikutnya (tidak selama tawaf dan sa'i)
     if (g.hnav && !ritual) {
       const r = guide(HARAM_NAV, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
@@ -124,8 +143,6 @@ export function Player() {
       const r = RIDES.find((q) => q.zone === 'makkah' && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) ride.current = { r, t: 0 }
     }
-    const tapped = g.tap !== lastTap.current
-    lastTap.current = g.tap
     const atLift = !ritual && Math.hypot(INTERIOR.liftDoor[0] - pos.x, INTERIOR.liftDoor[1] - pos.z) < 3.5
     if (playing && tapped && atLift && !ride.current) {
       b.setTranslation({ x: INTERIOR.liftDoor[0], y: (level ? 0 : 1) * floorH('makkah') + 0.05, z: INTERIOR.liftDoor[1] }, true)
@@ -208,6 +225,10 @@ export function Player() {
     const tick = t.sync > 0.25
     let near = false
     switch (g.mode === 'free' ? 'done' : g.phase) {
+      case 'explore':
+        near = stepNear
+        if (AUTOPILOT && near) { useGame.setState({ near: true }); useGame.getState().interact() }
+        break
       case 'toStart': {
         const r = Math.hypot(pos.x, pos.z)
         if (Math.abs(relAngle(pos.x, pos.z, START_ANGLE)) < 0.07 && r > MATAF.inner && r < MATAF.outer) {

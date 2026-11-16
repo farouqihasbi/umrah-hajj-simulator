@@ -13,7 +13,7 @@ import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
 
-const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
 
 /** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
 function CharacterRow() {
@@ -248,6 +248,23 @@ export function CompleteScreen() {
           <p className="lead">Anda memberi briefing, memeriksa kehadiran, menjemput jamaah yang tertinggal, memimpin rombongan ke halte, melakukan boarding, dan menyerahkan sesi kepada mutawwif.</p>
           <div className="menu-list">
             <button className="btn primary" onClick={() => newGame('tlQuba')}>Ulangi tugas</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'jelajah') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Menjelajahi Masjidil Haram selesai</h2>
+          <p className="lead">Anda berjalan kaki dari hotel, masuk lewat Gerbang Raja Abdulaziz, menelusuri lorong ke Mataf, menyelesaikan tawaf tujuh putaran dan sa&apos;i tujuh lintasan, bertahallul, lalu kembali ke hotel.</p>
+          <p className="note">Bangunan dan letak fasilitas adalah model simulasi, bukan replika resmi. Penjelasan ibadah di sini ringkas dan belum ditinjau pembimbing manasik.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('jelajah')}>Ulangi misi</button>
+            <button className="btn" onClick={() => newGame('interior')}>Eksplorasi interior (lantai atas)</button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
         </div>

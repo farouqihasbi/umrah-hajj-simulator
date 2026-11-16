@@ -534,3 +534,15 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - **Diperiksa**: tangkapan layar Mataf 2560×1440 sebelum dan sesudah (duri hilang, lengan dan kaki terayun); 394 uji lulus, termasuk uji `floatCopy` pada atribut berselang-seling dan uji nama bahan badan model kerumunan; autopilot `1`, `sai`, `mw`, `madinah`, `quba` selesai.
 - Model kerumunan dibangun dari `minifig.glb` hasil Blender sebelum dikompres (urutan di "Kompresi model karakter").
 
+
+## Masjidil Haram V2 (master prompt `docs/prompts/masjidil-haram-v2.md`, dikerjakan per fase)
+Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tulisan sampai ada rujukan yang divalidasi; balok sungguhan (Blender) hanya untuk Ka'bah dan empat gerbang utama, sisanya tetap prosedural; tujuh waktu sebagai pilihan suasana tanpa jam sampai ada sumber jadwal salat; kerumunan dan petugas digabung dengan V12 fase I.
+
+### Fase A: misi "Menjelajahi Masjidil Haram"
+- **Mode baru `jelajah`** (daftar misi Jamaah; uji main `?autopilot=jelajah`): depan hotel → pelataran selatan → Gerbang Raja Abdulaziz → lorong → Mataf → arahan mutawwif → tawaf tujuh putaran → Maqam Ibrahim dan Zamzam → Safa → sa'i tujuh lintasan → tahallul → kembali lewat gerbang yang sama → hotel. Semuanya jalan kaki di satu dunia, tanpa perpindahan layar.
+- **Cara kerjanya**: langkah jalan kaki ada di `data/jelajah.ts` dan memakai mesin misi umum (`logic/mission.ts`); rutenya diambil dari graf navigasi (`data/haramNav.ts`). Tawaf, sa'i dan tahallul tetap memakai tahap ibadah dan hitungan yang sudah ada; di misi ini ketiganya langkah `task` yang selesai hanya bila ibadahnya selesai (`ritualStepDone`). Tahap baru `explore` di `Phase` berarti "berjalan kaki mengikuti langkah misi".
+- **Checkpoint dan simpan otomatis**: tiap langkah yang selesai langsung masuk simpanan lokal bersama posisi pemain; "Lanjutkan" di menu kembali ke langkah itu.
+- **Busana**: kain ihram tampil menurut status ihram, jadi berganti ke busana hotel sendiri setelah tahallul. Sertifikat manasik terbit dengan syarat yang sama seperti mode umrah.
+- Dua belas butir alur di prompt dipetakan ke sepuluh langkah (`JELAJAH_FLOW`).
+- **Diperiksa**: uji `data/jelajah.test.ts` (urutan, rute di simpul graf, langkah ibadah tidak bisa dilompati, simulasi jalan); 399 uji lulus; autopilot `jelajah` berakhir `laps=7 trips=7 screen=complete step=10` di depan hotel; autopilot `1`, `sai`, `interior` tetap selesai; satu tangkapan layar awal misi.
+- **Belum**: belum dimasukkan ke perjalanan berbab; mutawwif pendamping ikut sejak dari hotel (belum menunggu di Mataf); teks kartu belum ditinjau pembimbing manasik.

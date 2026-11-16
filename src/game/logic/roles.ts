@@ -9,7 +9,7 @@ export interface RoleDef { id: RoleId; name: string; tagline: string; /** sudah 
 
 export const ROLES: RoleDef[] = [
   { id: 'jamaah', name: 'Jamaah', tagline: 'Menjalani perjalanan umrah dan latihan haji lewat misi berurutan.', available: true,
-    modes: ['nabawi', 'hari1', 'tibaJed', 'tibaMed', 'umrah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah'] },
+    modes: ['nabawi', 'hari1', 'tibaJed', 'tibaMed', 'umrah', 'jelajah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah'] },
   { id: 'explorer', name: 'Explorer', tagline: 'Menjelajah Makkah, Madinah, dan kawasan haji tanpa misi wajib.', available: true,
     modes: ['free', 'makkahFree', 'madinahFree'] },
   { id: 'tourleader', name: 'Tour Leader', tagline: 'Memimpin rombongan: briefing, daftar hadir, titik kumpul, dan boarding bus.', available: true, modes: ['tlQuba'] },
@@ -26,6 +26,7 @@ export const JAMAAH_MISSIONS: { mode: string; label: string }[] = [
   { mode: 'tibaJed', label: 'Tiba di Jeddah: bandara → bus → hotel Makkah' },
   { mode: 'interior', label: 'Eksplorasi interior Masjidil Haram: gerbang → eskalator → balkon → Mataf' },
   { mode: 'umrah', label: 'Umrah: tawaf, sa\'i, tahallul' },
+  { mode: 'jelajah', label: 'Menjelajahi Masjidil Haram: hotel → gerbang → lorong → tawaf → sa\'i → tahallul → hotel' },
   { mode: 'sai', label: 'Latihan sa\'i saja' },
   { mode: 'zamzam', label: 'Check-in, istirahat dan belanja di Tower Zamzam: lobi → lift → kamar → mal' },
   { mode: 'belanja', label: 'Belanja oleh-oleh sebelum pulang (Abraj Al-Bait Mall)' },

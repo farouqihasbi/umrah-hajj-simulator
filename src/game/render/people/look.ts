@@ -98,7 +98,8 @@ export function clothingState(mode: string, phase: string): ClothingState {
   if (mode === 'umrah' || mode === 'sai' || mode === 'free') return phase === 'done' && mode !== 'free' ? 'HOTEL' : 'IHRAM'
   // tiba di Jeddah untuk langsung berumrah: sudah berihram sejak miqat; tiba di Madinah: busana perjalanan
   if (mode === 'tibaJed' || mode === 'haji' || mode === 'interior') return 'IHRAM'
-  if (mode === 'tibaMed' || mode === 'makkahFree') return 'HOTEL'
+  // jelajah: busana hotel sebagai dasar; kain ihram tampil menurut status ihram (lihat ritualOf), jadi berganti sendiri setelah tahallul
+  if (mode === 'tibaMed' || mode === 'makkahFree' || mode === 'jelajah') return 'HOTEL'
   if (mode === 'belanja') return 'SHOPPING'
   if (mode === 'madinah' || mode === 'nabawi' || mode === 'quba' || mode === 'hari1' || mode === 'tlQuba') return 'ZIARAH'
   return 'MADINAH'

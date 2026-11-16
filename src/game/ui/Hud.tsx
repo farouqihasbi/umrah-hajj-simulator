@@ -1,4 +1,5 @@
 'use client'
+import { JELAJAH_STEPS } from '../data/jelajah'
 import { HARAM_SPOTS } from '../data/haramInfo'
 import { useEffect, useState } from 'react'
 import { YAMANI, START_ANGLE } from '../config/world'
@@ -33,8 +34,9 @@ function saiDua(sai: SaiState, inGreen: boolean): Dua {
   return inGreen ? DUAS.hijau : DUAS.saiumum
 }
 
-function missionText(phase: Phase, sai: SaiState): string {
+function missionText(phase: Phase, sai: SaiState, stepText = ''): string {
   switch (phase) {
+    case 'explore': return stepText || 'Ikuti penanda tujuan'
     case 'toStart': return 'Menuju garis Hajar Aswad untuk memulai tawaf'
     case 'tawaf': return "Tawaf: kelilingi Ka'bah berlawanan arah jarum jam, Ka'bah di kiri Anda"
     case 'maqam': return 'Menuju belakang Maqam Ibrahim untuk shalat dua rakaat'
@@ -67,7 +69,9 @@ export function Hud() {
   const set = useGame((s) => s.set)
 
   const p: Phase = mode === 'free' ? 'done' : phase
-  const mission = missionText(p, sai)
+  // misi jelajah: teks dan tombol langkah jalan kaki
+  const walkStep = useGame((s) => (s.mode === 'jelajah' && s.phase === 'explore' ? JELAJAH_STEPS[s.mission.index] ?? null : null))
+  const mission = missionText(p, sai, walkStep?.text)
   const autoDua = p === 'tawaf' ? tawafDua(tawaf.lapAngle) : p === 'sai' ? saiDua(sai, inGreen) : p === 'maqam' && near ? DUAS.maqam : p === 'zamzam' && near ? DUAS.zamzam : null
   // doa yang dipilih lewat tombol (Istilam atau Doa) tampil menggantikan doa otomatis selama beberapa detik
   const dua = (p === 'tawaf' || p === 'sai') && duaPin && DUAS[duaPin] ? DUAS[duaPin] : autoDua
@@ -179,6 +183,7 @@ export function Hud() {
       {inGreen && p === 'sai' && !wrongWay && <div className="banner green">Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari).</div>}
 
       <Subtitle />
+      {near && p === 'explore' && walkStep?.kind === 'interact' && <button className="interact" onClick={interact}>{walkStep.prompt ?? 'Lanjut'} <kbd>E</kbd></button>}
       {near && (p === 'maqam' || p === 'zamzam') && (
         <button className="interact" onClick={interact}>{p === 'maqam' ? 'Shalat dua rakaat' : 'Minum air Zamzam'} <kbd>E</kbd></button>
       )}

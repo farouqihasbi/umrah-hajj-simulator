@@ -23,7 +23,7 @@ export const RITES = [
 
 /** sertifikat hanya untuk alur umrah lengkap: latihan sa'i saja atau mode jelajah tidak dihitung */
 export const earned = (mode: string, tawaf: { laps: number; done: boolean }, sai: { trips: number; done: boolean }): boolean =>
-  mode === 'umrah' && tawaf.done && tawaf.laps >= TOTAL_LAPS && sai.done && sai.trips >= TOTAL_TRIPS
+  (mode === 'umrah' || mode === 'jelajah') && tawaf.done && tawaf.laps >= TOTAL_LAPS && sai.done && sai.trips >= TOTAL_TRIPS
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const isoDate = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

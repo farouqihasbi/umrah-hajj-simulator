@@ -9,7 +9,7 @@ import { clothingState, type ClothingState, type HairStyle, type HijabStyle } fr
  */
 export type Ritual = 'NONE' | 'IHRAM'
 /** mode yang status ihramnya ditentukan mesin status ritual (logic/ihram.ts): misi miqat dan check-in hotel Makkah sesudahnya */
-const BY_STATE = ['miqat', 'zamzam', 'keMakkah']
+const BY_STATE = ['miqat', 'zamzam', 'keMakkah', 'jelajah']
 export const ritualOf = (mode: string, phase: string, ihram: IhramState = 'NOT_PREPARED'): Ritual =>
   BY_STATE.includes(mode) ? (inIhram(ihram) ? 'IHRAM' : 'NONE') : clothingState(mode, phase) === 'IHRAM' ? 'IHRAM' : 'NONE'
 

@@ -143,7 +143,7 @@ export function stageOf(mode: string, phase: string): Stage {
     if (phase === 'tahallul' || phase === 'done') return 'tahallul'
     return 'tawaf'
   }
-  if (['zamzam', 'interior', 'makkahFree', 'free', 'mwHaram', 'tibaJed', 'belanja'].includes(mode)) return 'makkah'
+  if (['zamzam', 'interior', 'jelajah', 'makkahFree', 'free', 'mwHaram', 'tibaJed', 'belanja'].includes(mode)) return 'makkah'
   return 'madinah'
 }
 

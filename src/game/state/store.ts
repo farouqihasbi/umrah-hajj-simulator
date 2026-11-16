@@ -1,6 +1,7 @@
 import type { OutfitPreset } from '../logic/outfit'
 import { DEFAULT_AVATAR, type Avatar } from '../render/people/look'
 import { HARAM_SPOTS } from '../data/haramInfo'
+import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -26,8 +27,9 @@ import type { SubLine } from '../logic/subtitle'
 
 export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
-export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'nabawi'
-export type Phase = 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
+export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'nabawi' | 'jelajah'
+/** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
+export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
 export type Quality = 'low' | 'medium' | 'high'
 export type CamMode = 'third' | 'first'
 export type TimeOfDay = 'subuh' | 'pagi' | 'siang' | 'sore' | 'magrib' | 'malam'
@@ -40,7 +42,7 @@ export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: nu
 }
 
 export const PHASE_LABEL: Record<Phase, string> = {
-  toStart: 'menuju Hajar Aswad', tawaf: 'tawaf', maqam: 'Maqam Ibrahim', zamzam: 'Zamzam',
+  explore: 'berjalan kaki mengikuti penanda', toStart: 'menuju Hajar Aswad', tawaf: 'tawaf', maqam: 'Maqam Ibrahim', zamzam: 'Zamzam',
   toSafa: 'menuju Safa', sai: "sa'i", tahallul: 'tahallul', done: 'selesai',
 }
 /** misi kedatangan: bandara → bus → hotel */
@@ -48,7 +50,7 @@ export const isArrival = (m: Mode) => m === 'tibaJed' || m === 'tibaMed'
 /** mode yang memakai dunia berzona (Madinah, serta Makkah dengan mal dan hotel) */
 export const isMadinah = (m: Mode) => m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'madinah' || m === 'madinahFree' || m === 'quba' || m === 'belanja' || m === 'makkahFree' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || isArrival(m)
 /** mode Madinah yang punya misi berlangkah */
-export const hasMission = (m: Mode) => m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || m === 'madinah' || m === 'quba' || m === 'belanja' || isArrival(m)
+export const hasMission = (m: Mode) => m === 'jelajah' || m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || m === 'madinah' || m === 'quba' || m === 'belanja' || isArrival(m)
 
 export interface Card { title: string; body: string; dua?: string }
 interface GameState {
@@ -308,10 +310,10 @@ export const useGame = create<GameState>()(
           ...transient, screen: 'playing', mode,
           // misi yang dimulai dari daftar misi biasa berada di luar perjalanan berbab (startChapter mengaktifkannya kembali)
           journey: { ...s.journey, active: false },
-          phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : 'done',
+          phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
           tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0,
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
-          ihram: (mode === 'umrah' || mode === 'sai' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
+          ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
           zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
           ...(isArrival(mode) ? { wallet: newWallet(), keycard: false, stay: null, stamped: false, luggage: false, tag: newTag(), meal: null, fed: false } : {}),
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
@@ -320,7 +322,7 @@ export const useGame = create<GameState>()(
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: checkIn(HOTELS.madinah, s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
-          savedPos: mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
+          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
           runId: s.runId + 1,
         })),
       resume: () =>
@@ -339,6 +341,8 @@ export const useGame = create<GameState>()(
         const s = get()
         if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen) return
         if (isMadinah(s.mode)) { if (s.prompt) set({ tap: s.tap + 1 }); return }
+        // misi jelajah: tombol interaksi di titik langkah (mis. arahan mutawwif) dibaca pengendali pemain lewat hitungan `tap`
+        if (s.near && s.phase === 'explore') { set({ tap: s.tap + 1 }); return }
         if (!s.near) {
           // lift Masjidil Haram: pengendali pemain yang memindahkan lantai saat hitungan `tap` berubah
           if (s.spot === 'lift') { set({ tap: s.tap + 1 }); return }
@@ -352,7 +356,8 @@ export const useGame = create<GameState>()(
       },
       saiDone: () => set({ screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
-      doTahallul: () => set((s) => ({ screen: 'complete', phase: 'done', prepIhram: false, ...chapterEnd(s), ihram: ihramNext(s.ihram, 'tahallul'), progress: mark(s.progress, 'jamaah', s.mode), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
+      // misi jelajah: setelah tahallul permainan berlanjut (berjalan kembali ke hotel); misi ditutup oleh missionDone
+      doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), progress: mark(s.progress, 'jamaah', s.mode) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
       travelTo: (to, by = 'bus', arrive) => set({ travel: { to, by, arrive }, busMenu: false, liftOpen: false, prompt: null }),
       buy: (shop, lines, paid) => {
         const resto = SHOP[shop]?.kind === 'resto'

@@ -59,7 +59,7 @@ export function companionStep(pos: Pt, target: Pt, dt: number): { pos: Pt; movin
 }
 
 /** mode yang punya mutawwif pendamping: umrah dan latihan sa'i di Masjidil Haram (dunia Makkah yang lama) */
-export const hasCompanion = (mode: string, role: string): boolean => role === 'jamaah' && (mode === 'umrah' || mode === 'sai')
+export const hasCompanion = (mode: string, role: string): boolean => role === 'jamaah' && (mode === 'umrah' || mode === 'sai' || mode === 'jelajah')
 
 const K = KB_BY_ID
 export type CompanionCue = 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'hijau' | 'tahallul'
