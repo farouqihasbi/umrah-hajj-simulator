@@ -95,12 +95,20 @@ import { partsFor } from './parts'
 describe('aksesori di badan dan barang di tangan kiri', () => {
   const L = playerLook(true, 'HOTEL', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true, handbag: true })
   test('ransel dan tas tangan mengikuti pilihan pemain; bawaannya tidak dipakai', () => {
-    expect(partsFor(L, false, false)).toMatchObject({ backpack: true, handbag: true, shopbag: false, docs: false })
+    expect(partsFor(L, false, false)).toMatchObject({ backpack_out: true, handbag: true, shopbag: false, docs: false })
     expect(partsFor(playerLook(false, 'HOTEL'), false, false)).toMatchObject({ backpack: false, handbag: false })
   })
   test('tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan', () => {
     expect(partsFor(L, false, false, { docs: true })).toMatchObject({ docs: true, handbag: false, shopbag: false })
     expect(partsFor(L, false, false, { shop: true, docs: true })).toMatchObject({ shopbag: true, docs: false, handbag: false })
+  })
+  test('ransel tepat satu simpul: di luar kain untuk hijab yang jatuh di punggung, menempel di punggung untuk pria dan hijab travel', () => {
+    for (const [style] of HIJAB_STYLES) {
+      const p = partsFor(playerLook(true, 'HOTEL', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true, hijabStyle: style }), false, false)
+      expect([p.backpack, p.backpack_out], style).toEqual(style === 'travel' ? [true, false] : [false, true])
+    }
+    expect(partsFor(playerLook(false, 'HOTEL', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true }), false, false)).toMatchObject({ backpack: true, backpack_out: false })
+    expect(partsFor(playerLook(true, 'HOTEL'), false, false)).toMatchObject({ backpack: false, backpack_out: false })
   })
   test('ransel dan tas tangan tetap boleh saat berihram (bukan pakaian)', () => {
     expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true }), false, false)).toMatchObject({ backpack: true, izar: true })

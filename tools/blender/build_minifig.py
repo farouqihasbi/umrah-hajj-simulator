@@ -6,7 +6,7 @@
 # Hasil: minifig.glb berisi satu badan dan semua busana/aksesori sebagai simpul yang bisa ditampilkan atau disembunyikan.
 # Ihram pria V3: izar berlipat dengan gulungan pinggang, rida' dan rida' idtiba' dengan tudung bahu, lipatan dan ujung kain, serta `sandal`.
 # Hijab enam model: `hijab_short` (instan pendek), `hijab` (sedang), `hijab_long` (khimar panjang), `hijab_square` (segi empat), `hijab_travel` (travel ringkas), `hijab_waist` (panjang sampai pinggang).
-# Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` di tangan kanan.
+# Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel; `backpack_out` di luar kain hijab), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` di tangan kanan.
 # Rambut pria tiga model: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang); botak = tanpa simpul rambut.
 import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix, Euler
@@ -376,13 +376,21 @@ emit('flag', rod((hx, 0.12, hz), (hx, -1.0, hz), 0.017, 10), 'acc', 'arm_R')
 emit('flag', ball((hx, -1.0, hz), 0.03, (1, 1, 1), 10, 6), 'acc', 'arm_R')
 emit('flag', box((hx - 0.2, -0.82, hz), (0.4, 0.3, 0.008), 0.0), 'flag', 'arm_R', False)
 
-# ransel di punggung (ikut badan): badan tas, saku depan, tutup atas, dan dua tali bahu yang melingkar ke dada
-emit('backpack', box((0.0, 0.215, 0.9), (0.34, 0.15, 0.4), 0.03), 'pack', 'torso')
-emit('backpack', box((0.0, 0.3, 0.82), (0.25, 0.04, 0.18), 0.012), 'pack', 'torso')
-emit('backpack', box((0.0, 0.225, 1.105), (0.3, 0.13, 0.03), 0.012), 'acc', 'torso')
-for s in (-1, 1):
-    emit('backpack', box((s * 0.115, -0.137, 0.95), (0.045, 0.012, 0.36), 0.0), 'acc', 'torso', False)
-    emit('backpack', box((s * 0.115, 0.0, 1.148), (0.045, 0.29, 0.012), 0.0), 'acc', 'torso', False)
+# ransel di punggung (ikut badan): badan tas, saku depan, tutup atas, dan dua tali bahu yang melingkar ke dada.
+# Dua simpul: `backpack` menempel di punggung (pria, dan hijab travel yang berakhir di atas tas), `backpack_out` untuk hijab
+# yang kainnya jatuh di punggung. Kain khimar di punggung berada di y 0,20–0,22, tepat di tengah badan tas biasa (y 0,14–0,29),
+# sehingga tas tampak separuh tertelan kain. `backpack_out` digeser ke belakang sampai seluruh badan tas berada di luar kain;
+# bantalan punggungnya masuk ke balik kain supaya tidak ada celah pada hijab yang lebih tipis, dan talinya tetap di bawah kain.
+PACK_OUT = 0.092
+for node, dy in (('backpack', 0.0), ('backpack_out', PACK_OUT)):
+    emit(node, box((0.0, 0.215 + dy, 0.9), (0.34, 0.15, 0.4), 0.03), 'pack', 'torso')
+    emit(node, box((0.0, 0.3 + dy, 0.82), (0.25, 0.04, 0.18), 0.012), 'pack', 'torso')
+    emit(node, box((0.0, 0.225 + dy, 1.105), (0.3, 0.13, 0.03), 0.012), 'acc', 'torso')
+    if dy:
+        emit(node, box((0.0, 0.14 + dy - 0.03, 0.9), (0.3, 0.07, 0.34), 0.012), 'acc', 'torso')
+    for s in (-1, 1):
+        emit(node, box((s * 0.115, -0.137, 0.95), (0.045, 0.012, 0.36), 0.0), 'acc', 'torso', False)
+        emit(node, box((s * 0.115, 0.0, 1.148), (0.045, 0.29, 0.012), 0.0), 'acc', 'torso', False)
 # barang di tangan kiri (ikut lengan kiri): tas tangan kecil, tas belanja, dan dokumen perjalanan (paspor)
 LH = Vector((0.335, -0.087, 0.615))  # pusat capit tangan kiri
 
@@ -537,6 +545,8 @@ LOOKS = {
     'male_idtiba': dict(show=['hair', 'brows', 'izar', 'rida_idtiba', 'sandal'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=YELLOW, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'female': dict(show=['hijab', 'lashes', 'robe_f', 'bag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
     **{k: dict(show=[k, 'robe_f'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE, hijab='#b9a3a8')) for k in ('hijab_square', 'hijab_travel', 'hijab_waist')},
+    **{'pack_' + k: dict(show=[k, 'robe_f', 'backpack' if k == 'hijab_travel' else 'backpack_out'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE, hijab='#b9a3a8')) for k in ('hijab', 'hijab_short', 'hijab_long', 'hijab_square', 'hijab_travel', 'hijab_waist')},
+    'pack_ihram': dict(show=['hair', 'izar', 'rida', 'sandal', 'backpack'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'ransel': dict(show=['hair', 'robe_m', 'backpack', 'docs'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=YELLOW, cloth=WHITE)),
     'tas_tangan': dict(show=['hijab', 'robe_f', 'handbag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
     'tas_belanja': dict(show=['hijab', 'robe_f', 'shopbag', 'backpack'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
@@ -598,6 +608,10 @@ if PREVIEW:
     # `-- <folder> aksesori` merender ransel, dokumen, tas tangan dan tas belanja
     if argv[1] == 'aksesori':
         shots = [('ransel', 'front', 'Idle', 1, 0.6), ('ransel', 'back', 'Idle', 1, 2.5), ('tas_tangan', 'front', 'Idle', 1, 0.7), ('tas_belanja', 'walk', 'WalkR', 9, 0.9)]
+    # `-- <folder> ransel` merender ransel bersama tiap hijab dari samping dan belakang (memeriksa tas tidak tertelan kain)
+    if argv[1] == 'ransel':
+        shots = [(k, t, act, fr, a) for k in ('pack_hijab_long', 'pack_hijab', 'pack_hijab_waist', 'pack_hijab_square', 'pack_hijab_short', 'pack_hijab_travel', 'pack_ihram') for t, act, fr, a in (('side', 'Idle', 1, 1.57), ('back', 'Idle', 1, 2.6))]
+        shots += [('pack_hijab_long', 'walk', 'WalkR', 9, 2.0), ('pack_hijab_long', 'sit', 'Sit', 1, 1.8)]
     # `-- <folder> perjalanan` merender klip perjalanan dan Tour Leader
     if argv[1] == 'perjalanan':
         shots = [('ransel', 'tarik', 'PullSuitcaseR', 9, 1.2), ('ransel', 'lift', 'UseLift', 9, 1.0), ('ransel', 'pintu', 'OpenDoor', 11, 1.0), ('ransel', 'checkin', 'CheckIn', 9, -1.0),

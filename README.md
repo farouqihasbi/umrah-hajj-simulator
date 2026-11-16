@@ -510,7 +510,7 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - Masih belum dari prompt ini: pilihan badan lansia untuk pemain, busana dan perlengkapan khusus Explorer dan Travel Manager, inventori pakaian dan tingkat detail menengah NPC (ditunda ke V12), UV dan atlas tekstur, gerak kain sekunder, simpan awan.
 
 ### Kompresi model karakter (2026-11-16)
-- **Hasil**: `minifig.glb` 1.928 KB → 811 KB (58% lebih kecil). Bila server juga memakai gzip: 546 KB → 409 KB.
+- **Hasil**: `minifig.glb` 1.928 KB → 811 KB (58% lebih kecil). Bila server juga memakai gzip: 546 KB → 409 KB. Setelah ransel di luar kain ditambahkan (lihat di bawah): 1.952 KB → 812 KB.
 - **Cara**: `bun tools/assets/compress_minifig.mjs` memakai `EXT_meshopt_compression` tanpa kuantisasi. Titik, normal, bobot tulang dan kunci animasi tetap angka yang sama; hanya urutan titik yang diubah. Skrip membandingkan setiap segitiga, klip dan rangka sebelum dan sesudah, dan tidak menulis berkas kalau ada yang berbeda. Satu hal yang dibulatkan penulis glTF: skala tulang `skirt` 0,99999976 menjadi 1.
 - **Di permainan**: `useGLTF` (drei) sudah membawa pembuka meshopt, jadi tidak ada kode yang berubah dan tidak ada unduhan tambahan. Draco tidak dipakai karena pembukanya harus diunduh terpisah.
 - **Tekstur**: model ini tidak punya tekstur (semua warna dari bahan), jadi tidak ada yang diringankan di sisi itu.
@@ -518,3 +518,11 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - **Pilihan yang tidak diambil**: dengan kuantisasi (letak titik 14 bit) berkas menjadi 567 KB (gzip 238 KB), tetapi letak titik bergeser sedikit dan skrip kerumunan harus membaca sumber yang terpisah.
 - **Diperiksa**: 391 uji lulus (termasuk uji baru bahwa berkas memakai kompresi dan di bawah 900 KB); autopilot `1` selesai; tangkapan layar tokoh pemain di Mataf sebelum dan sesudah, selisihnya setara dengan selisih dua tangkapan dari berkas yang sama (tokoh bergerak menurut jam). Alat banding gambar: `bun tools/browser-test/diff.mjs a.png b.png [x,y,lebar,tinggi]`.
 - **Belum**: berkas GLB lain belum dikompres (`nabawi_gate.glb` 2,8 MB adalah yang terbesar).
+
+### Ransel tidak lagi tertelan kain hijab (2026-11-16)
+- **Sebabnya**: kain khimar di punggung berada tepat di tengah badan ransel, sehingga tas tampak separuh tertelan kain. Hal yang sama terjadi, lebih ringan, pada hijab sedang, segi empat, sepinggang dan instan pendek.
+- **Perbaikan**: simpul baru `backpack_out` di `minifig.glb` (`tools/blender/build_minifig.py`): ransel yang sama digeser ke belakang sampai seluruh badan tas berada di luar kain, dengan bantalan punggung yang masuk ke balik kain supaya tidak ada celah pada hijab yang lebih tipis. Tali bahunya tetap di bawah kain. `partsFor` memilih `backpack_out` untuk wanita dengan hijab apa pun kecuali travel (hijab travel berakhir di atas tas); pria dan hijab travel tetap memakai `backpack`.
+- Tas dan kain ikut tulang yang sama (badan), jadi keduanya tidak saling menembus saat berjalan atau duduk.
+- **Diperiksa**: pratinjau Blender baru `-- <folder> ransel` (tiap hijab dari samping dan belakang, khimar saat berjalan dan duduk, pria berihram); tangkapan layar di permainan untuk khimar dan hijab sedang (`?spawn=0,40&mode=free&gender=wanita&hijab=panjang&acc=ransel`); 392 uji lulus, termasuk uji bahwa tepat satu simpul ransel yang tampil untuk tiap model hijab.
+- **Belum**: tali ransel tidak terlihat di atas kain khimar (tertutup kain); lengan masih menembus kain khimar saat mengayun, seperti sebelumnya.
+

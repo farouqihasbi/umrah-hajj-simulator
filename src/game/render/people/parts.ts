@@ -22,6 +22,7 @@ export function tintFor(L: Look, idtiba: boolean): Record<string, string> {
 export interface Carry { shop?: boolean; docs?: boolean }
 export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry = {}): Record<string, boolean> {
   const ihram = !L.female && L.outfit === 'ihram'
+  const packOut = L.female && (L.hijabStyle ?? 'sedang') !== 'travel'
   return {
     ...hairNodes(L), ...hijabNodes(L),
     // tokoh tanpa wajah: alis, bulu mata, janggut, kumis, dan kacamata tidak ditampilkan
@@ -32,7 +33,8 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry =
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female,
     vest: L.outfit === 'staff', idcard: L.idCard, bag: L.sling, flag,
     // tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan
-    backpack: !!L.backpack, shopbag: !!carry.shop, docs: !!carry.docs && !carry.shop, handbag: !!L.handbag && !carry.shop && !carry.docs,
+    // ransel: di balik hijab yang kainnya jatuh di punggung dipakai simpul `backpack_out` (di luar kain); hijab travel berakhir di atas tas
+    backpack: !!L.backpack && !packOut, backpack_out: !!L.backpack && packOut, shopbag: !!carry.shop, docs: !!carry.docs && !carry.shop, handbag: !!L.handbag && !carry.shop && !carry.docs,
     // logo kloterin ikut tampil bersama bendera dan rompi
     flag_logo: flag, vest_logo: L.outfit === 'staff',
   }
