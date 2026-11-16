@@ -3,3 +3,6 @@ node_modules
 out
 *.tsbuildinfo
 next-env.d.ts
+
+# keluaran graphify (dibangun ulang otomatis oleh hook)
+graphify-out/
