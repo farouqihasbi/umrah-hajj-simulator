@@ -68,7 +68,7 @@ export function HaramNavScreen() {
               <span className="label">Jenis rute</span>
               <div className="seg">
                 <button className={!access ? 'on' : ''} aria-pressed={!access} onClick={() => set({ navAccess: false })}>Biasa</button>
-                <button className={access ? 'on' : ''} aria-pressed={access} onClick={() => set({ navAccess: true })}>Tanpa eskalator dan tangga (lift atau ramp)</button>
+                <button className={access ? 'on' : ''} aria-pressed={access} onClick={() => set({ navAccess: true })}>Tanpa eskalator dan tangga (lift; ramp sebagai alternatif)</button>
               </div>
             </div>
             <ul className="nav-list">

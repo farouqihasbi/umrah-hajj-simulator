@@ -122,14 +122,22 @@ describe('graf navigasi Masjidil Haram', () => {
     expect(deg('ramp')).toBeGreaterThan(7.5); expect(deg('ramp')).toBeLessThan(8.5)
     expect(inPoly(-84.75, 34.4, RING_OUTER)).toBe(true)
   })
-  test('rute ke lantai atas: biasa boleh lewat tangga; aksesibilitas tanpa eskalator dan tangga (lift atau ramp); semua akses mekanis mati, tangga dan ramp tetap bisa', () => {
+  test('rute ke lantai atas: biasa boleh lewat tangga; aksesibilitas tanpa eskalator dan tangga, lift jalur utama dan ramp alternatif; semua akses mekanis mati, tangga dan ramp tetap bisa', () => {
     const access = findPath(G, 'mataf_w', 'lt2_barat', { accessible: true })!
     for (const e of access.slice(1).map((id, k) => [access[k], id])) {
       const edge = G.edges.find((x) => (x.a === e[0] && x.b === e[1]) || (x.b === e[0] && x.a === e[1]))!
       expect(['walk', 'lift', 'ramp']).toContain(edge.kind)
     }
-    // dari Gerbang Umrah ke ruang shalat lantai 2: ramp ada di jalur
-    expect(findPath(G, 'umrah', 'lt2_barat', { accessible: true })).toContain('ramp_1')
+    // kursi roda: lift jalur utama, juga ketika ramp jauh lebih dekat (dari Gerbang Umrah ke ruang shalat lantai 2)
+    const wheel = findPath(G, 'umrah', 'lt2_barat', { accessible: true })!
+    expect(wheel).toContain('lift_1'); expect(wheel).not.toContain('ramp_0')
+    // rute biasa dari tempat yang sama boleh lewat ramp
+    expect(findPath(G, 'umrah', 'lt2_barat')).toContain('ramp_1')
+    // lift ditutup: rute kursi roda beralih ke ramp sebagai alternatif
+    const liftOff = { ...G, edges: G.edges.map((e) => (e.kind === 'lift' ? { ...e, closed: true } : e)) }
+    expect(findPath(liftOff, 'umrah', 'lt2_barat', { accessible: true })).toContain('ramp_1')
+    // setiap tujuan di peta tetap terjangkau dengan rute kursi roda, dan tidak ada yang memakai ramp selama lift tersedia
+    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: true }); const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
     // dari teras selatan turun ke Mataf: tangga lebih dekat daripada eskalator
     expect(findPath(G, 'teras_s', 'mataf_w')).toContain('tangga_0')
     const noMachines = { ...G, edges: G.edges.map((e) => (e.kind === 'escalator' || e.kind === 'lift' ? { ...e, closed: true } : e)) }

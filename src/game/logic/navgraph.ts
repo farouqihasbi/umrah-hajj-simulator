@@ -4,11 +4,16 @@ import type { Pt } from './mission'
 export type EdgeKind = 'walk' | 'escalator' | 'lift' | 'stairs' | 'ramp'
 export interface NavNode { id: string; pos: Pt; floor: number }
 export interface NavEdge { a: string; b: string; kind: EdgeKind; /** hanya bisa dilalui dari a ke b */ oneWay?: boolean; /** ditutup sementara (pengalihan rute) */ closed?: boolean }
-export interface NavOptions { /** rute aksesibilitas: tanpa eskalator dan tangga, hanya lift atau jalur rata */ accessible?: boolean }
+export interface NavOptions { /** rute aksesibilitas: tanpa eskalator dan tangga; lift jalur utama, ramp hanya alternatif bila lift tidak bisa dipakai */ accessible?: boolean }
 export interface NavGraph { nodes: NavNode[]; edges: NavEdge[] }
 
 /** biaya pindah lantai (meter setara) supaya rute tidak naik-turun tanpa perlu */
 const VERTICAL_COST: Record<EdgeKind, number> = { walk: 0, escalator: 12, lift: 20, stairs: 16, ramp: 6 }
+/**
+ * Rute aksesibilitas (kursi roda): lift adalah jalur utama. Ramp di permainan ini 1:7, lebih curam daripada ramp kursi roda
+ * yang lazim, jadi ia hanya alternatif: diberi biaya sangat besar sehingga baru dipakai bila tidak ada rute lewat lift.
+ */
+export const RAMP_ACCESS_PENALTY = 5000
 const dist = (a: NavNode, b: NavNode) => Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1])
 
 function neighbours(g: NavGraph, id: string, o: NavOptions): { to: string; kind: EdgeKind }[] {
@@ -41,7 +46,7 @@ export function findPath(g: NavGraph, from: string, to: string, o: NavOptions = 
     for (const { to: nb, kind } of neighbours(g, cur, o)) {
       const nn = byId.get(nb)
       if (!nn) continue
-      const t = (gs.get(cur) ?? Infinity) + dist(cn, nn) + VERTICAL_COST[kind]
+      const t = (gs.get(cur) ?? Infinity) + dist(cn, nn) + VERTICAL_COST[kind] + (o.accessible && kind === 'ramp' ? RAMP_ACCESS_PENALTY : 0)
       if (t < (gs.get(nb) ?? Infinity)) { came.set(nb, cur); gs.set(nb, t); fs.set(nb, t + h(nn)); open.add(nb) }
     }
   }
