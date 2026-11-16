@@ -1,6 +1,7 @@
 'use client'
 import { Component, Suspense, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useGLTF } from '@react-three/drei'
+import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { makeLook, type Ctx, type Look } from './look'
@@ -105,12 +106,12 @@ function bucketsOf(scene: THREE.Object3D): Bucket[] {
     if (SKIP.includes(part)) return
     const src = m.material as THREE.MeshStandardMaterial
     const g = new THREE.BufferGeometry()
-    g.setAttribute('position', m.geometry.getAttribute('position').clone())
-    g.setAttribute('normal', m.geometry.getAttribute('normal').clone())
+    g.setAttribute('position', floatCopy(m.geometry.getAttribute('position')))
+    g.setAttribute('normal', floatCopy(m.geometry.getAttribute('normal')))
     // bobot tulang ikut dibawa supaya kaki dan lengan bisa diayun di shader (indeks tulang disalin sebagai bilangan pecahan)
     const si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight')
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(Float32Array.from(si.array as ArrayLike<number>), 4))
-    g.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from(sw.array as ArrayLike<number>), 4))
+    g.setAttribute('skinIndex', floatCopy(si))
+    g.setAttribute('skinWeight', floatCopy(sw))
     if (m.geometry.index) g.setIndex(m.geometry.index.clone())
     g.applyMatrix4(m.matrixWorld)
     const key = `${part}|${src.name}`

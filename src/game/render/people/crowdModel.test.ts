@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { makeLook } from './look'
 import { partsFor } from './parts'
+import * as THREE from 'three'
+import { floatCopy } from './attr'
 
 /** baca bagian JSON sebuah berkas GLB */
 function glb(name: string) {
@@ -49,4 +51,25 @@ test('model pemain dikompres (meshopt) dan di bawah 900 KB; model kerumunan tida
   expect(req('minifig.glb').ext).toEqual(['EXT_meshopt_compression'])
   expect(req('minifig.glb').size).toBeLessThan(900 * 1024)
   expect(req('minifig_crowd.glb').ext).toEqual([])
+})
+
+test('model kerumunan: bahan badan tetap bernama sendiri-sendiri (pewarnaan menurut nama bahan) dan atribut tidak berselang-seling', () => {
+  const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb'))
+  const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
+  const body = j.meshes[j.nodes.find((n: { name: string }) => n.name === 'body').mesh].primitives.map((p: { material: number }) => j.materials[p.material].name).sort()
+  expect(body).toEqual(['armLo', 'armU_L', 'armU_R', 'foot', 'hip', 'leg', 'skin', 'torso'])
+  const bytes: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, comps: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
+  for (const m of j.meshes) for (const p of m.primitives) for (const a of Object.values(p.attributes) as number[]) {
+    const acc = j.accessors[a], stride = j.bufferViews[acc.bufferView].byteStride
+    if (stride !== undefined) expect(stride).toBe(bytes[acc.componentType] * comps[acc.type])
+  }
+})
+
+test('floatCopy membaca atribut yang berselang-seling per komponen, bukan seluruh penyangganya', () => {
+  // satu penyangga berisi [indeks tulang ×4, bobot ×4] per titik, seperti yang ditulis sebagian penulis glTF
+  const ib = new THREE.InterleavedBuffer(new Float32Array([7, 0, 0, 0, 1, 0, 0, 0, 5, 6, 0, 0, 0.75, 0.25, 0, 0]), 8)
+  const idx = new THREE.InterleavedBufferAttribute(ib, 4, 0), w = new THREE.InterleavedBufferAttribute(ib, 4, 4)
+  expect([...floatCopy(idx).array]).toEqual([7, 0, 0, 0, 5, 6, 0, 0])
+  expect([...floatCopy(w).array]).toEqual([1, 0, 0, 0, 0.75, 0.25, 0, 0])
+  expect([...floatCopy(new THREE.BufferAttribute(new Uint8Array([1, 2, 3, 4]), 4)).array]).toEqual([1, 2, 3, 4])
 })

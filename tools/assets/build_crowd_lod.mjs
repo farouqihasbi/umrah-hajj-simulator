@@ -5,7 +5,7 @@
 // Bentuk, nama simpul, nama bahan dan bobot tulang tetap sama, jadi kerumunan memakai kode yang sama
 // (render/people/Figures.tsx); hanya jumlah segitiganya yang dikurangi. Klip animasi dibuang karena
 // kerumunan mengayun kaki dan lengan di shader. Jalankan ulang setiap kali minifig.glb dibangun ulang.
-import { NodeIO } from '@gltf-transform/core'
+import { NodeIO, PropertyType, VertexLayout } from '@gltf-transform/core'
 import { weld, unweld, simplify, prune, dedup } from '@gltf-transform/functions'
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'
 import { MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
@@ -57,7 +57,8 @@ function creaseNormals(deg) {
 
 await MeshoptSimplifier.ready; await MeshoptDecoder.ready
 // minifig.glb boleh sudah dikompres (compress_minifig.mjs); model kerumunan sendiri ditulis tanpa kompresi karena Figures.tsx membaca titiknya langsung
-const io = new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
+// tiap atribut ditulis di penyangganya sendiri (tidak berselang-seling), supaya mudah dibaca langsung
+const io = new NodeIO().setVertexLayout(VertexLayout.SEPARATE).registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
 const doc = await io.read(SRC)
 for (const e of doc.getRoot().listExtensionsUsed()) e.dispose()
 const before = tris(doc)
@@ -66,7 +67,7 @@ for (const n of doc.getRoot().listNodes()) if (DROP.includes(n.getName())) n.dis
 // Model asal bersudut tajam: tiap sisi punya normal sendiri, sehingga titiknya tidak bisa disatukan dan penyederhanaan macet.
 // Karena itu normal dibuang dulu, titik disatukan menurut letak, disederhanakan, lalu normal dihitung ulang.
 for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const name of p.listSemantics()) if (name === 'NORMAL' || name.startsWith('TEXCOORD') || name === 'TANGENT') p.setAttribute(name, null)
-await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio, error }), unweld(), creaseNormals(CREASE), weld(), prune(), dedup())
+await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio, error }), unweld(), creaseNormals(CREASE), weld(), prune(), dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH] })) // bahan tidak digabung: permainan mewarnai menurut nama bahan (torso, hip, armU_L, ...)
 const after = tris(doc)
 await io.write(OUT, doc)
 
