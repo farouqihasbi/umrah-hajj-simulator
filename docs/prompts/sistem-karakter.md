@@ -1,4 +1,4 @@
-<!-- Disimpan apa adanya dari tempelan pemilik proyek pada 2026-11-16. Nomor versi (V…) belum diisi pemilik proyek. -->
+<!-- Prompt V1 (sistem karakter). Disimpan apa adanya dari tempelan pemilik proyek pada 2026-11-16; nomor versi dikonfirmasi pemilik proyek pada hari yang sama. -->
 <!-- Keputusan pemilik proyek 2026-11-16 yang menyimpang dari teks ini: kepala tetap bola polos (bukan silinder). -->
 
 # MASTER PROMPT — ADVANCED MALE & FEMALE CHARACTER SYSTEM
