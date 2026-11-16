@@ -29,12 +29,12 @@ export interface Look {
   hijabStyle?: HijabStyle
 }
 /** model hijab di minifig.glb: instan pendek sebatas bahu (`hijab_short`), sedang menutup dada (`hijab`), khimar panjang sampai pinggul (`hijab_long`) */
-export type HijabStyle = 'pendek' | 'sedang' | 'panjang'
-export const HIJAB_STYLES: [HijabStyle, string][] = [['pendek', 'Instan pendek'], ['sedang', 'Sedang'], ['panjang', 'Khimar panjang']]
+export type HijabStyle = 'pendek' | 'sedang' | 'panjang' | 'segiempat' | 'travel' | 'pinggang'
+export const HIJAB_STYLES: [HijabStyle, string][] = [['pendek', 'Instan pendek'], ['sedang', 'Sedang'], ['panjang', 'Khimar panjang'], ['segiempat', 'Segi empat'], ['travel', 'Travel ringkas'], ['pinggang', 'Panjang sepinggang']]
 /** simpul hijab yang tampil: wanita selalu memakai tepat satu model; pria tidak pernah */
-export function hijabNodes(L: Pick<Look, 'female' | 'hijabStyle'>): { hijab: boolean; hijab_short: boolean; hijab_long: boolean } {
+export function hijabNodes(L: Pick<Look, 'female' | 'hijabStyle'>): { hijab: boolean; hijab_short: boolean; hijab_long: boolean; hijab_square: boolean; hijab_travel: boolean; hijab_waist: boolean } {
   const st = L.female ? L.hijabStyle ?? 'sedang' : null
-  return { hijab: st === 'sedang', hijab_short: st === 'pendek', hijab_long: st === 'panjang' }
+  return { hijab: st === 'sedang', hijab_short: st === 'pendek', hijab_long: st === 'panjang', hijab_square: st === 'segiempat', hijab_travel: st === 'travel', hijab_waist: st === 'pinggang' }
 }
 /** model rambut pria di minifig.glb: ikal (`hair`), pendek rapi (`hair_short`), sedang (`hair_medium`), atau botak (tanpa simpul) */
 export type HairStyle = 'ikal' | 'pendek' | 'sedang' | 'botak'
@@ -114,6 +114,7 @@ export const WOMEN_WEAR: Record<string, { name: string; cloth: string; hijab: st
   krem: { name: 'Abaya krem', cloth: '#d8ccb4', hijab: '#ece6d6' },
   abu: { name: 'Gamis abu-abu', cloth: '#8f9299', hijab: '#d9d6cf' },
   lembut: { name: 'Busana warna lembut', cloth: '#b9a3a8', hijab: '#ece0e0' },
+  perjalanan: { name: 'Busana perjalanan', cloth: '#4f6274', hijab: '#d9d6cf' },
 }
 /** pilihan pemain di layar Buat Karakter; disimpan di perangkat */
 export interface Avatar {
@@ -145,6 +146,8 @@ export const MEN_WEAR: Record<string, { name: string; outfit: Outfit; cloth: str
   krem: { name: 'Gamis krem', outfit: 'gamis', cloth: '#d8ccb4' },
   abu: { name: 'Gamis abu-abu', outfit: 'gamis', cloth: '#b9bcc0' },
   koko: { name: 'Koko dan celana', outfit: 'koko', cloth: '#f4f1e8' },
+  kemeja: { name: 'Kemeja perjalanan', outfit: 'koko', cloth: '#7d9bb5' },
+  seragam: { name: 'Seragam rombongan', outfit: 'koko', cloth: '#0E4F45' },
 }
 export const DEFAULT_AVATAR: Avatar = { name: '', skin: YELLOW, hair: '#15110e', hairStyle: 'ikal', hijabStyle: 'sedang', build: 1, menWear: 'putih', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
 
@@ -162,4 +165,8 @@ export function playerLook(female: boolean, state: ClothingState | boolean, wear
 export const TOURLEADER_LOOK: Look = { female: false, age: 1, skin: YELLOW, hair: HAIR[1], beard: 0, h: 1.01, w: 1.03, outfit: 'staff', cloth: '#f1f1ee', cloth2: '#2b2f38', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
 /** Mutawwif: pembimbing ibadah bergamis dan berjanggut; perannya menjelaskan manasik dan sejarah, terpisah dari Tour Leader */
 export const MUTAWWIF_LOOK: Look = { female: false, age: 2, skin: YELLOW, hair: '#2a2622', beard: 2, h: 1.0, w: 1.06, outfit: 'gamis', cloth: '#ece6d6', cloth2: '#2b2f38', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
+/** Tour Leader wanita: gamis panjang gelap, rompi rombongan, hijab, kartu identitas; warna kulit, tinggi dan model hijab mengikuti pilihan pemain */
+export function femaleLeaderLook(height = 1, av: Avatar = DEFAULT_AVATAR): Look {
+  return { female: true, age: 1, skin: av.skin, hair: av.hair, beard: 0, h: 0.96 * height, w: av.build, outfit: 'staff', cloth: '#1f2a3a', cloth2: '#2b2f38', hijab: av.hijab || '#f1f1ee', hijabStyle: av.hijabStyle ?? 'sedang', sling: true, idCard: true }
+}
 export const GUIDE_LOOK = TOURLEADER_LOOK

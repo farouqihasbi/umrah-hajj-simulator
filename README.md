@@ -498,3 +498,13 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - **Klip tindakan** (`act` di `Character`, diisi `MadinahPlayer`): menekan tombol lift saat panel lift terbuka dan selama pindah lantai, membuka pintu saat masuk/keluar kamar, menyerahkan dokumen saat check-in, `BoardBus` saat memilih tujuan bus dan selama perpindahan, `ExitBus` satu detik setelah bangkit dari kursi bus, `Shopping` saat toko terbuka. Tour Leader: `Manifest` di langkah periksa kehadiran (bendera diturunkan, kertas di tangan kiri) dan `Brief` di langkah briefing.
 - Diperiksa: pratinjau Blender untuk lift dan manifest, satu tangkapan layar koper ditarik di Madinah, autopilot `jeddah`, `tl`, `madinah`, `hari1`, `belanja`, `miqat` selesai. Gerak klip tidak ditonton; pratinjau pintu, check-in, turun bus dan briefing dirender tetapi tidak dilihat satu per satu.
 - Belum: `TurnLeft`, `TurnRight` dan `StandUp` masih belum dipakai; klip tindakan hanya untuk pemain di dunia Madinah/hotel/bandara (`MadinahPlayer`), belum untuk NPC.
+
+### Bagian 3: busana tambahan
+- **Hijab enam model** (sebelumnya tiga): tambahan `hijab_square` (segi empat, ujung segitiga di dada dan punggung), `hijab_travel` (travel ringkas sebatas leher dan bahu), `hijab_waist` (panjang sepinggang, tidak menyelubungi lengan). Pilihan di Buat Karakter dan lemari (`HIJAB_STYLES`).
+- **Busana pria**: `kemeja` (kemeja perjalanan) dan `seragam` (seragam rombongan hijau) di `MEN_WEAR`; keduanya kemeja dan celana, dan tidak pernah menggantikan kain ihram saat berihram.
+- **Busana wanita**: `perjalanan` (busana perjalanan) di `WOMEN_WEAR`.
+- **Tour Leader wanita** (`femaleLeaderLook`): gamis panjang gelap, rompi rombongan berlogo, hijab menurut pilihan pemain, kartu identitas, bendera. Sebelumnya pemain wanita di peran Tour Leader memakai busana pribadinya.
+- Kerumunan tetap memakai tiga model hijab lama; tiga model baru tidak ikut ke `minifig_crowd.glb`.
+- Diperiksa: pratinjau Blender tiga hijab baru dari depan; uji `people/look.test.ts` (390 uji lulus); autopilot `1`, `tl`, `madinah`, `journey` selesai. Tour Leader wanita di dalam permainan belum terlihat jelas (tertutup rombongan di tangkapan layar); busana baru hanya berbeda warna, tidak dilihat satu per satu.
+- **Ukuran berkas**: `minifig.glb` naik dari 1,40 MB menjadi 1,97 MB, terutama karena tiga hijab baru (masing-masing sekitar 5 ribu segitiga). Belum dikompresi.
+- Masih belum dari prompt ini: pilihan badan lansia untuk pemain, busana dan perlengkapan khusus Explorer dan Travel Manager, inventori pakaian dan tingkat detail menengah NPC (ditunda ke V12), UV dan atlas tekstur, gerak kain sekunder, simpan awan.

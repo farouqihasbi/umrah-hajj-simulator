@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { DEFAULT_AVATAR, HAIR_STYLES, HIJAB_STYLES, IHRAM, hairNodes, hijabNodes, MUTAWWIF_LOOK, TOURLEADER_LOOK, clothingState, makeLook, playerLook, type Avatar } from './look'
+import { femaleLeaderLook, DEFAULT_AVATAR, HAIR_STYLES, HIJAB_STYLES, IHRAM, hairNodes, hijabNodes, MUTAWWIF_LOOK, TOURLEADER_LOOK, clothingState, makeLook, playerLook, type Avatar } from './look'
 
 const many = (ctx: 'haram' | 'city' | 'staff') => Array.from({ length: 400 }, (_, i) => makeLook(i, ctx))
 
@@ -79,8 +79,8 @@ describe('karakter pemain', () => {
   })
   test('model hijab: wanita selalu memakai tepat satu model, pria tidak pernah', () => {
     for (const [st] of HIJAB_STYLES) expect(Object.values(hijabNodes({ female: true, hijabStyle: st })).filter(Boolean).length).toBe(1)
-    expect(hijabNodes({ female: true })).toEqual({ hijab: true, hijab_short: false, hijab_long: false })
-    expect(hijabNodes({ female: true, hijabStyle: 'panjang' })).toEqual({ hijab: false, hijab_short: false, hijab_long: true })
+    expect(hijabNodes({ female: true })).toMatchObject({ hijab: true, hijab_short: false, hijab_long: false })
+    expect(hijabNodes({ female: true, hijabStyle: 'panjang' })).toMatchObject({ hijab: false, hijab_short: false, hijab_long: true })
     for (const [st] of HIJAB_STYLES) expect(Object.values(hijabNodes({ female: false, hijabStyle: st })).some(Boolean)).toBe(false)
   })
   test('pilihan model hijab pemain dipakai, dan jamaah wanita NPC beragam modelnya tetapi selalu berhijab', () => {
@@ -104,5 +104,25 @@ describe('aksesori di badan dan barang di tangan kiri', () => {
   })
   test('ransel dan tas tangan tetap boleh saat berihram (bukan pakaian)', () => {
     expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, { ...DEFAULT_AVATAR, backpack: true }), false, false)).toMatchObject({ backpack: true, izar: true })
+  })
+})
+
+describe('busana tambahan', () => {
+  test('enam model hijab, masing-masing menampilkan tepat satu simpul', () => {
+    expect(HIJAB_STYLES.length).toBe(6)
+    expect(new Set(HIJAB_STYLES.map(([st]) => Object.entries(hijabNodes({ female: true, hijabStyle: st })).find(([, on]) => on)?.[0])).size).toBe(6)
+  })
+  test('kemeja perjalanan dan seragam rombongan: kemeja dan celana, bukan kain ihram', () => {
+    for (const k of ['kemeja', 'seragam']) {
+      const L = playerLook(false, 'HOTEL', 'krem', 1, { ...DEFAULT_AVATAR, menWear: k })
+      expect(L.outfit).toBe('koko')
+      expect(partsFor(L, false, false)).toMatchObject({ izar: false, rida: false, robe_m: false })
+    }
+    // saat berihram, pilihan busana harian tidak mengubah kain ihram
+    expect(playerLook(false, 'IHRAM', 'krem', 1, { ...DEFAULT_AVATAR, menWear: 'seragam' }).outfit).toBe('ihram')
+  })
+  test('Tour Leader wanita: berhijab, bergamis panjang, berompi dan berkartu identitas; tidak pernah berkain ihram pria', () => {
+    const p = partsFor(femaleLeaderLook(1, { ...DEFAULT_AVATAR, hijabStyle: 'travel' }), false, true)
+    expect(p).toMatchObject({ hijab_travel: true, robe_f: true, vest: true, idcard: true, flag: true, izar: false, rida: false, hair: false })
   })
 })

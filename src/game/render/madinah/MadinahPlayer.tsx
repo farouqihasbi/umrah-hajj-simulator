@@ -23,7 +23,7 @@ import { stepMission, stepView, type MissionTick, type Pt } from '../../logic/mi
 import { countCat, type Wallet } from '../../logic/shop'
 import { useGame } from '../../state/store'
 import { Character, type Act } from '../Character'
-import { MUTAWWIF_LOOK, TOURLEADER_LOOK, clothingState, playerLook } from '../people/look'
+import { MUTAWWIF_LOOK, TOURLEADER_LOOK, femaleLeaderLook, clothingState, playerLook } from '../people/look'
 import { applyMotion, createMotion } from '../motion'
 import { AUTOPILOT } from '../Player'
 import { ritualOf, visualState } from '../../logic/outfit'
@@ -89,7 +89,7 @@ export function MadinahPlayer() {
   const leader = useGame((s) => s.mode === 'tlQuba'), guide_ = useGame((s) => s.mode === 'mwHaram')
   // peran Tour Leader: pria memakai seragam travel dengan rompi; wanita tetap berbusana pilihannya; keduanya membawa bendera
   // peran Mutawwif: pria bergamis dengan kartu identitas (tidak berihram); wanita tetap berbusana pilihannya
-  const look = useMemo(() => (leader && !female ? { ...TOURLEADER_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : guide_ && !female ? { ...MUTAWWIF_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : playerLook(female, guide_ ? 'HOTEL' : cloth, wear, bodyH, avatar)), [leader, guide_, female, cloth, wear, bodyH, avatar])
+  const look = useMemo(() => (leader && female ? femaleLeaderLook(bodyH, avatar) : leader && !female ? { ...TOURLEADER_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : guide_ && !female ? { ...MUTAWWIF_LOOK, skin: avatar.skin, hair: avatar.hair, hairStyle: avatar.hairStyle, h: bodyH, w: avatar.build } : playerLook(female, guide_ ? 'HOTEL' : cloth, wear, bodyH, avatar)), [leader, guide_, female, cloth, wear, bodyH, avatar])
 
   useEffect(() => {
     const room = zone === 'kamar' || zone === 'zroom' || zone === 'koridor' || zone === 'zkor', hall = zone === 'mall' || zone === 'zlobby'
@@ -304,7 +304,7 @@ export function MadinahPlayer() {
   return (
     <RigidBody ref={body} colliders={false} position={[start[0], startY + 0.05, start[1]]} enabledRotations={[false, false, false]} friction={0} linearDamping={0.2} ccd>
       <CapsuleCollider args={[PLAYER.height / 2 - PLAYER.radius, PLAYER.radius]} position={[0, PLAYER.height / 2, 0]} friction={0} />
-      <group ref={visual}><Character speed={m.speed} outfit={leader && !female ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} docs={docs} act={act} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
+      <group ref={visual}><Character speed={m.speed} outfit={leader ? 'staff' : 'thobe'} pray={pray} bag={bag} luggage={luggage} docs={docs} act={act} look={look} hero pose={leader ? 'RaiseFlag' : guide_ ? 'Talk' : undefined} /></group>
     </RigidBody>
   )
 }

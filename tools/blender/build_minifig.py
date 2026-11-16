@@ -5,7 +5,7 @@
 # Kepala berbentuk bola polos (tanpa wajah). Simpul wajah lama (brows, lashes, beard, moustache, glasses) sudah dihapus.
 # Hasil: minifig.glb berisi satu badan dan semua busana/aksesori sebagai simpul yang bisa ditampilkan atau disembunyikan.
 # Ihram pria V3: izar berlipat dengan gulungan pinggang, rida' dan rida' idtiba' dengan tudung bahu, lipatan dan ujung kain, serta `sandal`.
-# Hijab tiga model: `hijab_short` (instan pendek), `hijab` (sedang), `hijab_long` (khimar panjang).
+# Hijab enam model: `hijab_short` (instan pendek), `hijab` (sedang), `hijab_long` (khimar panjang), `hijab_square` (segi empat), `hijab_travel` (travel ringkas), `hijab_waist` (panjang sampai pinggang).
 # Aksesori: `idcard`, `bag` (selempang), `backpack` (ransel), `handbag`, `shopbag` dan `docs` (paspor dan tiket) di tangan kiri, `flag` di tangan kanan.
 # Rambut pria tiga model: `hair` (ikal), `hair_short` (pendek rapi), `hair_medium` (sedang); botak = tanpa simpul rambut.
 import bpy, bmesh, math, sys
@@ -233,12 +233,13 @@ def hood():
     return bm
 
 
-def drape(levels):
-    """kain yang jatuh dari tudung: cincin (z, rx, ry, y0) dari atas ke bawah; tepi bawah bergelombang"""
+def drape(levels, tip=0.0, wavy=0.02):
+    """kain yang jatuh dari tudung: cincin (z, rx, ry, y0) dari atas ke bawah; tepi bawah bergelombang.
+    tip > 0: tepi bawah meruncing ke bawah di depan dan di belakang (hijab segi empat yang dilipat segitiga)"""
     bm = bmesh.new(); n = 28; rings = []
     for k, (z, rx, ry, y0) in enumerate(levels):
         wave = 0.02 * C(TAU * 0 / n) if False else 0
-        rings.append([bm.verts.new((rx * S(TAU * i / n), y0 - ry * C(TAU * i / n), z + (0.02 * C(TAU * i / n * 3) if k == len(levels) - 1 else wave))) for i in range(n)])
+        rings.append([bm.verts.new((rx * S(TAU * i / n), y0 - ry * C(TAU * i / n), z + ((wavy * C(TAU * i / n * 3) - tip * C(TAU * i / n) ** 8) if k == len(levels) - 1 else wave))) for i in range(n)])
     for A, B in zip(rings, rings[1:]):
         for i in range(n):
             bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
@@ -250,6 +251,13 @@ for node, levels in (('hijab', [(1.275, 0.2, 0.2, 0.012), (1.16, 0.245, 0.19, 0.
                      ('hijab_long', [(1.275, 0.2, 0.2, 0.012), (1.205, 0.255, 0.195, 0.004), (1.135, 0.378, 0.2, 0.0), (1.02, 0.395, 0.208, 0.0), (0.84, 0.42, 0.22, -0.004), (0.66, 0.43, 0.23, -0.008)])):
     emit(node, hood(), 'hijab', 'head')
     emit(node, drape(levels), 'hijab', 'torso')
+# tiga model tambahan: segi empat sederhana (ujung segitiga di dada dan punggung), travel (ringkas, sebatas leher dan bahu, tanpa gelombang),
+# dan panjang (sampai pinggang, tidak menyelubungi lengan seperti khimar)
+for node, levels, tip, wavy in (('hijab_square', [(1.275, 0.2, 0.2, 0.012), (1.17, 0.245, 0.19, 0.0), (1.07, 0.27, 0.19, 0.0), (1.0, 0.278, 0.192, -0.002)], 0.2, 0.0),
+                                ('hijab_travel', [(1.275, 0.2, 0.2, 0.012), (1.215, 0.212, 0.19, 0.006), (1.15, 0.24, 0.175, 0.0)], 0.0, 0.0),
+                                ('hijab_waist', [(1.275, 0.2, 0.2, 0.012), (1.16, 0.25, 0.19, 0.0), (1.0, 0.285, 0.195, 0.0), (0.84, 0.295, 0.2, -0.004), (0.74, 0.3, 0.205, -0.006)], 0.0, 0.02)):
+    emit(node, hood(), 'hijab', 'head')
+    emit(node, drape(levels, tip, wavy), 'hijab', 'torso')
 
 # ---------------------------------------------------------------- alat bantu kain
 def ring(z, w, d, n=40, amp=0.0, k=14, ph=0.0, y0=0.0, p=7.0):
@@ -528,6 +536,7 @@ LOOKS = {
     'male_ihram': dict(show=['hair', 'brows', 'izar', 'rida', 'sandal'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=WHITE, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'male_idtiba': dict(show=['hair', 'brows', 'izar', 'rida_idtiba', 'sandal'], col=dict(torso=YELLOW, armU_L=WHITE, armU_R=YELLOW, armLo=YELLOW, hip=WHITE, leg=YELLOW, foot=YELLOW, cloth=WHITE)),
     'female': dict(show=['hijab', 'lashes', 'robe_f', 'bag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
+    **{k: dict(show=[k, 'robe_f'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE, hijab='#b9a3a8')) for k in ('hijab_square', 'hijab_travel', 'hijab_waist')},
     'ransel': dict(show=['hair', 'robe_m', 'backpack', 'docs'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=YELLOW, cloth=WHITE)),
     'tas_tangan': dict(show=['hijab', 'robe_f', 'handbag'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
     'tas_belanja': dict(show=['hijab', 'robe_f', 'shopbag', 'backpack'], col=dict(torso=WHITE, armU_L=WHITE, armU_R=WHITE, armLo=WHITE, hip=WHITE, leg=WHITE, foot=DARK, cloth=WHITE)),
@@ -583,6 +592,9 @@ if PREVIEW:
     # `-- <folder> walk` merender beberapa bingkai langkah berkain panjang dari samping (memeriksa kaki melangkah dan seberapa menembus kain)
     if argv[1] == 'walk':
         shots = [(k, f'f{fr}', act, fr, 1.57) for k, act in (('male_ihram', 'WalkR'), ('male_ihram', 'JogR'), ('female', 'WalkR')) for fr in (1, 8)]
+    # `-- <folder> hijab2` merender tiga model hijab tambahan
+    if argv[1] == 'hijab2':
+        shots = [(k, t, 'Idle', 1, a) for k in ('hijab_square', 'hijab_travel', 'hijab_waist') for t, a in (('front', 0.5), ('back', 2.6))]
     # `-- <folder> aksesori` merender ransel, dokumen, tas tangan dan tas belanja
     if argv[1] == 'aksesori':
         shots = [('ransel', 'front', 'Idle', 1, 0.6), ('ransel', 'back', 'Idle', 1, 2.5), ('tas_tangan', 'front', 'Idle', 1, 0.7), ('tas_belanja', 'walk', 'WalkR', 9, 0.9)]
