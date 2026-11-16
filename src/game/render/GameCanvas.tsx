@@ -1,4 +1,5 @@
 'use client'
+import { crowdAt, haramAtmos, timeInfo } from '../config/timeOfDay'
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
@@ -34,23 +35,30 @@ function GoalMarker() {
   )
 }
 
-/** matahari mengikuti pemain supaya bayangan tetap tajam di seluruh dunia */
-function Sun({ shadows }: { shadows: boolean }) {
+/** matahari (atau cahaya bulan) mengikuti pemain supaya bayangan tetap tajam di seluruh dunia */
+function Sun({ shadows, color, power, offset }: { shadows: boolean; color: string; power: number; offset: [number, number, number] }) {
   const ref = useRef<THREE.DirectionalLight>(null)
   useFrame(() => {
     const l = ref.current
     if (!l) return
-    l.position.set(playerPos.x - 60, 90, playerPos.z + 45)
+    l.position.set(playerPos.x + offset[0], offset[1], playerPos.z + offset[2])
     l.target.position.set(playerPos.x, 0, playerPos.z)
     l.target.updateMatrixWorld()
   })
   return (
     <directionalLight
-      ref={ref} intensity={2.5} color="#fff3dc" castShadow={shadows}
+      ref={ref} intensity={power} color={color} castShadow={shadows}
       shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.05}
       shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} shadow-camera-near={10} shadow-camera-far={260}
     />
   )
+}
+
+/** lampu masjid di sekitar pemain saat lampu menyala (Magrib sampai Subuh): menerangi ruang shalat dan halaman tanpa menambah draw call */
+function NearLamp({ power }: { power: number }) {
+  const ref = useRef<THREE.PointLight>(null)
+  useFrame(() => { ref.current?.position.set(playerPos.x, 7.5, playerPos.z) })
+  return <pointLight ref={ref} intensity={power} distance={70} decay={1.4} color="#ffe2a8" />
 }
 
 /** alat ukur `?stats=1`: jumlah draw call dan segitiga per frame ditulis ke atribut <html> dan ke sudut layar */
@@ -90,6 +98,8 @@ export function GameCanvas() {
   const paused = useGame((s) => s.screen !== 'playing' || s.bookOpen || s.navOpen)
   const q = QUALITY[quality]
   const madinah = useGame((s) => isMadinah(s.mode))
+  const tod = useGame((s) => s.tod)
+  const atmos = haramAtmos(tod), lamps = timeInfo(tod).lamps
   return (
     <Canvas frameloop={AUTOPILOT ? 'never' : 'always'} shadows={q.shadows} dpr={[1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1 }}>
@@ -102,21 +112,23 @@ export function GameCanvas() {
         </Suspense>
       ) : (
         <>
-          <color attach="background" args={['#9ccbf2']} />
-          <fog attach="fog" args={['#d3e6f6', 220, 1500]} />
-          <Sky distance={4000} sunPosition={[-120, 160, 90]} turbidity={2.2} rayleigh={0.9} mieCoefficient={0.004} />
-          <hemisphereLight args={['#e6f1ff', '#e9dcc0', 1.5]} />
+          {/* langit, kabut dan cahaya mengikuti waktu yang dipilih (config/timeOfDay.ts); Zuhur sama dengan tampilan semula */}
+          <color attach="background" args={[atmos.bg]} />
+          <fog attach="fog" args={[atmos.fog, 220, 1500]} />
+          {atmos.sky && <Sky distance={4000} sunPosition={atmos.sky} turbidity={2.2} rayleigh={0.9} mieCoefficient={0.004} />}
+          <hemisphereLight args={atmos.hemi} />
           {/* cahaya pengisi dari arah berlawanan, tanpa bayangan, supaya sisi teduh balok putih tidak kelabu */}
-          <directionalLight position={[90, 60, -70]} intensity={0.9} color="#eaf2ff" />
-          <Sun shadows={q.shadows} />
+          <directionalLight position={[90, 60, -70]} intensity={atmos.fill} color="#eaf2ff" />
+          {lamps && <NearLamp power={tod === 'magrib' ? 45 : 90} />}
+          <Sun shadows={q.shadows && atmos.sun.shadow} color={atmos.sun.color} power={atmos.sun.power} offset={atmos.sun.offset} />
           <Suspense fallback={null}>
             <Physics gravity={[0, -20, 0]} paused={paused} timeStep="vary">
-              <Haram />
+              <Haram night={lamps} />
               <Kaaba />
-              <Masaa crowd={Math.round(q.crowd / 3)} />
+              <Masaa crowd={crowdAt(Math.round(q.crowd / 3), tod)} night={lamps} />
               <Player key={runId} />
             </Physics>
-            <Crowd count={q.crowd} shadows={quality === 'high'} />
+            <Crowd count={crowdAt(q.crowd, tod)} shadows={quality === 'high' && atmos.sun.shadow} />
             <Companion />
             <GoalMarker />
             <NavTrail />

@@ -1,4 +1,5 @@
 'use client'
+import { TIMES, TIME_INFO } from '../config/timeOfDay'
 import { CATEGORIES, DUA_LIST } from '../data/duas'
 import { KB } from '../data/kb'
 import { stepsFor } from '../data/madinahMission'
@@ -136,6 +137,21 @@ export function MainMenu() {
   )
 }
 
+/** pilihan waktu: suasana saja (cahaya, lampu, kepadatan jamaah), tanpa jam dan bukan jadwal shalat */
+function TimePicker() {
+  const tod = useGame((s) => s.tod)
+  const set = useGame((s) => s.set)
+  return (
+    <div className="quality">
+      <span className="label">Waktu (suasana)</span>
+      <div className="seg" style={{ flexWrap: 'wrap' }}>
+        {TIMES.map((t) => <button key={t} className={t === tod ? 'on' : ''} aria-pressed={t === tod} onClick={() => set({ tod: t })}>{TIME_INFO[t].icon} {TIME_INFO[t].label}</button>)}
+      </div>
+      <p className="note">Mengubah cahaya, lampu masjid, dan kepadatan jamaah. Ini pilihan suasana, bukan jadwal shalat: tidak ada jam.</p>
+    </div>
+  )
+}
+
 export function PauseMenu() {
   const unpause = useGame((s) => s.unpause)
   const toMenu = useGame((s) => s.toMenu)
@@ -151,6 +167,7 @@ export function PauseMenu() {
           <button className="btn" onClick={toMenu}>Simpan &amp; ke menu utama</button>
         </div>
         <Schedule />
+        <TimePicker />
         <QualityPicker />
         <ComfortPicker />
         <VoicePicker />

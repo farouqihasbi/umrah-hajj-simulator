@@ -90,7 +90,7 @@ export function Suitcase({ at, ry = 0, c = '#3f5a72', y = 0, flat = false }: { a
   )
 }
 /** jam dinding; jarum mengikuti waktu permainan */
-const HOUR: Record<string, number> = { subuh: 5, pagi: 8, siang: 12, sore: 16, magrib: 18, malam: 21 }
+const HOUR: Record<string, number> = { subuh: 5, pagi: 8, siang: 12, sore: 16, magrib: 18, isya: 20, malam: 21 }
 export function WallClock({ p, ry = 0, tod = 'siang' }: { p: V3; ry?: number; tod?: string }) {
   const h = HOUR[tod] ?? 12
   return (

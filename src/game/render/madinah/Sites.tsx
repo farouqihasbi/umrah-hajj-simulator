@@ -104,7 +104,7 @@ const BRIDGE_COLS = grid(-120, 120, -70, -70, 40)
 
 /** kawasan haji: Mina, Arafah, Muzdalifah, Jamarat. Tata letak ILUSTRATIF untuk belajar urutan manasik, bukan denah asli */
 function HajiContent({ zone }: { zone: ZoneId }) {
-  const night = useGame((s) => s.tod === 'malam' || s.tod === 'subuh' || s.tod === 'magrib')
+  const night = useGame((s) => s.tod === 'malam' || s.tod === 'isya' || s.tod === 'subuh' || s.tod === 'magrib')
   if (zone === 'mina') {
     return (
       <>

@@ -1,3 +1,4 @@
+import { TIMES, type TimeOfDay } from '../config/timeOfDay'
 import type { OutfitPreset } from '../logic/outfit'
 import { DEFAULT_AVATAR, type Avatar } from '../render/people/look'
 import { boardCard } from '../data/haramBoard'
@@ -34,8 +35,7 @@ export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba'
 export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
 export type Quality = 'low' | 'medium' | 'high'
 export type CamMode = 'third' | 'first'
-export type TimeOfDay = 'subuh' | 'pagi' | 'siang' | 'sore' | 'magrib' | 'malam'
-export const TIMES: TimeOfDay[] = ['subuh', 'pagi', 'siang', 'sore', 'magrib', 'malam']
+export { TIMES, type TimeOfDay } from '../config/timeOfDay'
 
 export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: number; label: string }> = {
   low: { dpr: 1, shadows: false, crowd: 60, label: 'Rendah' },
@@ -326,6 +326,8 @@ export const useGame = create<GameState>()(
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
           ...(mode === 'zamzam' ? { wallet: newWallet(), keycard: false, stay: null, luggage: true, meal: null, fed: false, roomLight: true } : {}),
           ...(mode === 'belanja' ? { wallet: newWallet(), keycard: true, stay: checkIn(HOTELS.zamzam, s.avatar.name, s.gender === 'wanita'), luggage: false, meal: null, fed: false } : {}),
+          // mode Masjidil Haram (mesin utama) selalu mulai pada Zuhur; pemain mengganti waktu dari menu jeda
+          ...(!isMadinah(mode) ? { tod: 'siang' as TimeOfDay } : {}),
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: checkIn(HOTELS.madinah, s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel

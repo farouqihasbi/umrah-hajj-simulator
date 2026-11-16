@@ -1,4 +1,5 @@
 'use client'
+import { TIME_INFO } from '../config/timeOfDay'
 import { useEffect, useRef, useState } from 'react'
 import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
 import { LANDMARKS, type Lang } from '../data/landmarks'
@@ -17,7 +18,7 @@ import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
 import { IHRAM_LABEL } from '../logic/ihram'
 
-const TOD_ICON: Record<TimeOfDay, string> = { subuh: '🌄', pagi: '🌅', siang: '☀️', sore: '🌇', magrib: '🌆', malam: '🌙' }
+const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
 const SITE: Rect = { x0: -150, x1: 150, z0: -150, z1: 150 }
 
 /** peta kecil: jalan, halaman, masjid, hotel, halte, tujuan dan posisi pemain */
@@ -131,7 +132,7 @@ export function MadinahHud() {
           {askAvailable(mode) && <button className="icon" aria-label="Tanya pembimbing" title="Tanya pembimbing (T)" onClick={() => set({ askOpen: true })}>💬</button>}
           <button className="icon" aria-label="Buku doa" title="Buku doa (B)" onClick={() => set({ bookOpen: true })}>📖</button>
           <button className={voice ? 'icon on' : 'icon'} aria-label="Suara pembimbing" aria-pressed={voice} title="Suara pembimbing" onClick={() => set({ voice: !voice })}>{voice ? '🔊' : '🔇'}</button>
-          <button className="icon" aria-label={`Waktu: ${tod}. Ganti waktu`} title={`Waktu: ${tod} (ganti)`} onClick={rest}>{TOD_ICON[tod]}</button>
+          <button className="icon" aria-label={`Waktu: ${TIME_INFO[tod].label}. Ganti waktu`} title={`Waktu: ${TIME_INFO[tod].label} (ganti)`} onClick={rest}>{TOD_ICON[tod]}</button>
           <button className="icon" aria-label="Ganti kamera" title="Ganti kamera (C)" onClick={() => set({ cam: cam === 'third' ? 'first' : 'third' })}>🎥</button>
           <button className="icon" aria-label="Jeda" title="Jeda (Esc)" onClick={pause}>⏸</button>
         </div>

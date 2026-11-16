@@ -1,4 +1,5 @@
 'use client'
+import { TIME_INFO, crowdAt, timeInfo } from '../../config/timeOfDay'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
@@ -32,14 +33,7 @@ const TL_LATE = { index: TL_STRAGGLER, at: TL.straggler, after: TL_JOIN_AFTER }
 const STILL = { current: 0 }
 import { NavTrail } from '../NavTrail'
 
-const SKY: Record<TimeOfDay, { bg: string; sun: string; power: number; dir: [number, number, number]; hemi: number; ground: string }> = {
-  pagi: { bg: '#bfdcf3', sun: '#ffe2b8', power: 2.0, dir: [70, 45, 30], hemi: 1.2, ground: '#e0d2b4' },
-  siang: { bg: '#9ccbf2', sun: '#fff3dc', power: 2.5, dir: [-40, 90, 35], hemi: 1.5, ground: '#e9dcc0' },
-  sore: { bg: '#f3c9a2', sun: '#ffc48f', power: 1.8, dir: [-80, 34, 30], hemi: 1.0, ground: '#b89c80' },
-  subuh: { bg: '#2a3350', sun: '#b9c4ff', power: 0.6, dir: [80, 30, 30], hemi: 0.5, ground: '#3a3a48' },
-  magrib: { bg: '#c9805a', sun: '#ff9d6b', power: 1.1, dir: [-90, 16, 30], hemi: 0.5, ground: '#6a5648' },
-  malam: { bg: '#0b1026', sun: '#9db4ff', power: 0.45, dir: [30, 80, 30], hemi: 0.5, ground: '#2a2a3a' },
-}
+const SKY = TIME_INFO
 
 /** langit, matahari yang mengikuti pemain, dan cahaya lingkungan sesuai waktu */
 function Atmosphere({ tod, shadows }: { tod: TimeOfDay; shadows: boolean }) {
@@ -61,7 +55,7 @@ function Atmosphere({ tod, shadows }: { tod: TimeOfDay; shadows: boolean }) {
       {/* cahaya pengisi tanpa bayangan dari arah berlawanan, supaya sisi teduh tidak kelabu */}
       <directionalLight position={[-k.dir[0], 50, -k.dir[2]]} intensity={k.power * 0.35} color="#eaf2ff" />
       {/* malam: cahaya lampu jalan di sekitar pemain */}
-      <pointLight ref={lamp} intensity={tod === 'malam' || tod === 'subuh' ? 60 : tod === 'magrib' ? 25 : 0} distance={60} decay={1.4} color="#ffe2a8" />
+      <pointLight ref={lamp} intensity={k.dark ? 60 : tod === 'magrib' ? 25 : 0} distance={60} decay={1.4} color="#ffe2a8" />
     </>
   )
 }
@@ -80,7 +74,8 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
   // rombongan yang sudah naik bus ke Quba sudah lengkap, jadi tidak ada yang menyusul
   const atQuba = useGame((s) => s.mm[1] > 1600)
   const busCity = useGame((s) => (s.mode === 'tibaMed' ? 'med' : 'jed'))
-  const night = tod === 'malam' || tod === 'subuh'
+  // kota dan kamar: lampu menyala pada waktu gelap; Masjidil Haram: lampu masjid sudah menyala sejak Magrib, dan jamaah mengikuti waktu
+  const night = timeInfo(tod).dark, haramNight = timeInfo(tod).lamps
   return (
     <>
       <Atmosphere tod={tod} shadows={shadows} />
@@ -89,7 +84,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           ? <><City night={night} crowd={crowd} /><Nabawi night={night} open={tod === 'pagi' || tod === 'siang'} crowd={crowd} /></>
           : zone === 'kamar' ? <Kamar night={night} />
           : zone === 'koridor' ? <Koridor />
-          : zone === 'makkah' ? <><Haram night={night} /><Kaaba /><Masaa crowd={Math.round(crowd / 3)} night={night} /></>
+          : zone === 'makkah' ? <><Haram night={haramNight} /><Kaaba /><Masaa crowd={crowdAt(Math.round(crowd / 3), tod)} night={haramNight} /></>
           : zone === 'mall' ? <Mall crowd={crowd} />
           : zone === 'zlobby' ? <ZLobby />
           : zone === 'zkor' ? <Koridor base={1205} mine={HOTELS.zamzam.roomNo} />
