@@ -493,7 +493,7 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - Ransel menembus kain khimar panjang di punggung.
 
 ### Bagian 2: animasi perjalanan
-- **Klip baru di `minifig.glb`** (sekarang 31 klip): `HoldSuitcase`, `PullSuitcase`, `PullSuitcaseR`, `ExitBus`, `UseLift`, `OpenDoor`, `CheckIn`, `Manifest`, `Brief`.
+- **Klip baru di `minifig.glb`** (sekarang 30 klip): `HoldSuitcase`, `PullSuitcase`, `PullSuitcaseR`, `ExitBus`, `UseLift`, `OpenDoor`, `CheckIn`, `Manifest`, `Brief`.
 - **Koper**: koper beroda ditarik miring di belakang tangan kanan dengan gagang sampai ke tangan (sebelumnya kotak di samping badan); berjalan memakai `PullSuitcase`, diam memakai `HoldSuitcase`.
 - **Klip tindakan** (`act` di `Character`, diisi `MadinahPlayer`): menekan tombol lift saat panel lift terbuka dan selama pindah lantai, membuka pintu saat masuk/keluar kamar, menyerahkan dokumen saat check-in, `BoardBus` saat memilih tujuan bus dan selama perpindahan, `ExitBus` satu detik setelah bangkit dari kursi bus, `Shopping` saat toko terbuka. Tour Leader: `Manifest` di langkah periksa kehadiran (bendera diturunkan, kertas di tangan kiri) dan `Brief` di langkah briefing.
 - Diperiksa: pratinjau Blender untuk lift dan manifest, satu tangkapan layar koper ditarik di Madinah, autopilot `jeddah`, `tl`, `madinah`, `hari1`, `belanja`, `miqat` selesai. Gerak klip tidak ditonton; pratinjau pintu, check-in, turun bus dan briefing dirender tetapi tidak dilihat satu per satu.
@@ -506,5 +506,15 @@ Teks prompt disimpan apa adanya di `docs/prompts/sistem-karakter.md`. Keputusan 
 - **Tour Leader wanita** (`femaleLeaderLook`): gamis panjang gelap, rompi rombongan berlogo, hijab menurut pilihan pemain, kartu identitas, bendera. Sebelumnya pemain wanita di peran Tour Leader memakai busana pribadinya.
 - Kerumunan tetap memakai tiga model hijab lama; tiga model baru tidak ikut ke `minifig_crowd.glb`.
 - Diperiksa: pratinjau Blender tiga hijab baru dari depan; uji `people/look.test.ts` (390 uji lulus); autopilot `1`, `tl`, `madinah`, `journey` selesai. Tour Leader wanita di dalam permainan belum terlihat jelas (tertutup rombongan di tangkapan layar); busana baru hanya berbeda warna, tidak dilihat satu per satu.
-- **Ukuran berkas**: `minifig.glb` naik dari 1,40 MB menjadi 1,97 MB, terutama karena tiga hijab baru (masing-masing sekitar 5 ribu segitiga). Belum dikompresi.
+- **Ukuran berkas**: `minifig.glb` naik dari 1,40 MB menjadi 1,97 MB, terutama karena tiga hijab baru (masing-masing sekitar 5 ribu segitiga). Sudah dikompresi, lihat "Kompresi model karakter" di bawah.
 - Masih belum dari prompt ini: pilihan badan lansia untuk pemain, busana dan perlengkapan khusus Explorer dan Travel Manager, inventori pakaian dan tingkat detail menengah NPC (ditunda ke V12), UV dan atlas tekstur, gerak kain sekunder, simpan awan.
+
+### Kompresi model karakter (2026-11-16)
+- **Hasil**: `minifig.glb` 1.928 KB → 811 KB (58% lebih kecil). Bila server juga memakai gzip: 546 KB → 409 KB.
+- **Cara**: `bun tools/assets/compress_minifig.mjs` memakai `EXT_meshopt_compression` tanpa kuantisasi. Titik, normal, bobot tulang dan kunci animasi tetap angka yang sama; hanya urutan titik yang diubah. Skrip membandingkan setiap segitiga, klip dan rangka sebelum dan sesudah, dan tidak menulis berkas kalau ada yang berbeda. Satu hal yang dibulatkan penulis glTF: skala tulang `skirt` 0,99999976 menjadi 1.
+- **Di permainan**: `useGLTF` (drei) sudah membawa pembuka meshopt, jadi tidak ada kode yang berubah dan tidak ada unduhan tambahan. Draco tidak dipakai karena pembukanya harus diunduh terpisah.
+- **Tekstur**: model ini tidak punya tekstur (semua warna dari bahan), jadi tidak ada yang diringankan di sisi itu.
+- **Urutan setelah `build_minifig.py`**: 1) `build_crowd_lod.mjs`, 2) `compress_minifig.mjs`. Skrip kerumunan bisa membaca berkas yang sudah dikompres, tetapi hasilnya sedikit berbeda karena urutan titik berubah.
+- **Pilihan yang tidak diambil**: dengan kuantisasi (letak titik 14 bit) berkas menjadi 567 KB (gzip 238 KB), tetapi letak titik bergeser sedikit dan skrip kerumunan harus membaca sumber yang terpisah.
+- **Diperiksa**: 391 uji lulus (termasuk uji baru bahwa berkas memakai kompresi dan di bawah 900 KB); autopilot `1` selesai; tangkapan layar tokoh pemain di Mataf sebelum dan sesudah, selisihnya setara dengan selisih dua tangkapan dari berkas yang sama (tokoh bergerak menurut jam). Alat banding gambar: `bun tools/browser-test/diff.mjs a.png b.png [x,y,lebar,tinggi]`.
+- **Belum**: berkas GLB lain belum dikompres (`nabawi_gate.glb` 2,8 MB adalah yang terbesar).

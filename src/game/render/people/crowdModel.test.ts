@@ -42,3 +42,11 @@ test('anggaran segitiga: tiap orang kerumunan paling banyak 1.800, rata-rata di 
   expect(sum / n).toBeLessThan(1500)
   expect(sum / sumFull).toBeLessThan(0.2)
 })
+
+test('model pemain dikompres (meshopt) dan di bawah 900 KB; model kerumunan tidak dikompres karena titiknya dibaca langsung', () => {
+  const dir = join(import.meta.dir, '../../../../public/assets/characters')
+  const req = (name: string) => { const b = readFileSync(join(dir, name)); return { size: b.length, ext: (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired ?? []) as string[] } }
+  expect(req('minifig.glb').ext).toEqual(['EXT_meshopt_compression'])
+  expect(req('minifig.glb').size).toBeLessThan(900 * 1024)
+  expect(req('minifig_crowd.glb').ext).toEqual([])
+})

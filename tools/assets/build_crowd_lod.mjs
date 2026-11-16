@@ -7,7 +7,8 @@
 // kerumunan mengayun kaki dan lengan di shader. Jalankan ulang setiap kali minifig.glb dibangun ulang.
 import { NodeIO } from '@gltf-transform/core'
 import { weld, unweld, simplify, prune, dedup } from '@gltf-transform/functions'
-import { MeshoptSimplifier } from 'meshoptimizer'
+import { EXTMeshoptCompression } from '@gltf-transform/extensions'
+import { MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
 import { statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,9 +55,11 @@ function creaseNormals(deg) {
   }
 }
 
-await MeshoptSimplifier.ready
-const io = new NodeIO()
+await MeshoptSimplifier.ready; await MeshoptDecoder.ready
+// minifig.glb boleh sudah dikompres (compress_minifig.mjs); model kerumunan sendiri ditulis tanpa kompresi karena Figures.tsx membaca titiknya langsung
+const io = new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
 const doc = await io.read(SRC)
+for (const e of doc.getRoot().listExtensionsUsed()) e.dispose()
 const before = tris(doc)
 for (const a of doc.getRoot().listAnimations()) a.dispose()
 for (const n of doc.getRoot().listNodes()) if (DROP.includes(n.getName())) n.dispose()
