@@ -546,3 +546,9 @@ Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tu
 - Dua belas butir alur di prompt dipetakan ke sepuluh langkah (`JELAJAH_FLOW`).
 - **Diperiksa**: uji `data/jelajah.test.ts` (urutan, rute di simpul graf, langkah ibadah tidak bisa dilompati, simulasi jalan); 399 uji lulus; autopilot `jelajah` berakhir `laps=7 trips=7 screen=complete step=10` di depan hotel; autopilot `1`, `sai`, `interior` tetap selesai; satu tangkapan layar awal misi.
 - **Belum**: belum dimasukkan ke perjalanan berbab; mutawwif pendamping ikut sejak dari hotel (belum menunggu di Mataf); teks kartu belum ditinjau pembimbing manasik.
+
+### Fase B: kamera tidak menembus bangunan
+- `render/camClip.ts` (`useCamClip`): tiap frame satu sinar tabrakan fisika dari kepala pemain ke posisi kamera yang diinginkan. Bila mengenai dinding, tiang, Ka'bah, pelat lantai atas atau perabot, kamera berhenti 0,45 m di depannya, paling dekat 1,1 m dari kepala (`logic/camera.ts` `clipDistance`, teruji). Area pemicu dan badan pemain sendiri diabaikan.
+- Berlaku di kedua pengendali pemain: dunia umrah (`render/Player.tsx`) dan dunia berzona (`applyMotion` di `render/motion.ts`), jadi juga di hotel, mal, Madinah dan bandara.
+- **Diperiksa**: tangkapan layar di samping Ka'bah sebelum dan sesudah (`?spawn=9,0&mode=free&yaw=-90`: sebelumnya kamera masuk ke dalam Ka'bah); tangkapan di pelataran tanpa penghalang tidak berubah; 401 uji lulus; autopilot `1`, `madinah`, `zamzam`, `interior`, `jelajah` selesai.
+- **Belum**: kerumunan tidak punya tabrakan, jadi kamera masih bisa menembus jamaah. Saat pemain menempel dinding, kamera sangat dekat ke kepala (belum beralih otomatis ke kamera orang pertama).

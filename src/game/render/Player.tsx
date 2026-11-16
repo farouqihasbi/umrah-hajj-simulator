@@ -18,6 +18,7 @@ import { END_EPS, inCorridor, inGreenZone, newSai, saiT, stepSai, type SaiState 
 import { newTawaf, relAngle, stepTawaf } from '../logic/tawaf'
 import { useGame, type Phase } from '../state/store'
 import { Character } from './Character'
+import { useCamClip } from './camClip'
 import { clothingState, playerLook } from './people/look'
 
 const TAWAF_CFG = { startAngle: START_ANGLE, inner: MATAF.inner, outer: MATAF.outer }
@@ -66,6 +67,7 @@ export function Player() {
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
   const live = useRef({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai })
   const { camera } = useThree()
+  const camClip = useCamClip()
   const tmp = useMemo(() => ({ target: new THREE.Vector3(), look: new THREE.Vector3() }), [])
   const start = useMemo<Pt>(() => useGame.getState().savedPos ?? SPAWN, [])
   const cam = useGame((s) => s.cam)
@@ -211,6 +213,9 @@ export function Player() {
     } else {
       const ch = Math.cos(camRig.pitch) * camRig.dist
       tmp.target.set(pos.x + Math.sin(camRig.yaw) * ch, pos.y + 1.2 + Math.sin(camRig.pitch) * camRig.dist, pos.z + Math.cos(camRig.yaw) * ch)
+      tmp.look.set(pos.x, pos.y + 1.35, pos.z)
+      // kamera tidak menembus dinding, tiang, Ka'bah atau pelat lantai atas
+      camClip(tmp.look, tmp.target, b)
       // frame pertama: langsung di belakang pemain, tanpa terbang dari posisi awal kamera
       if (snap.current) { camera.position.copy(tmp.target); snap.current = false } else camera.position.lerp(tmp.target, Math.min(1, dt * 12))
       tmp.look.set(pos.x, pos.y + 1.35, pos.z)

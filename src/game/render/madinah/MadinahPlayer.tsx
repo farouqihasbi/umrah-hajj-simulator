@@ -18,6 +18,7 @@ import { HOTEL_START, HOTSPOTS, exitFor, isMakkahZone, isTransit, stepsFor, stop
 import { PRODUCTS, SHOP } from '../../data/shop'
 import { hotelOfZone } from '../../data/hotels'
 import { IHRAM_ORDER, clothedForIhram, inIhram } from '../../logic/ihram'
+import { useCamClip } from '../camClip'
 import { camRig, input, moveVector, playerPos } from '../../input/input'
 import { stepMission, stepView, type MissionTick, type Pt } from '../../logic/mission'
 import { countCat, type Wallet } from '../../logic/shop'
@@ -73,6 +74,7 @@ export function MadinahPlayer() {
   const ride = useRef<{ r: Ride; t: number } | null>(null)
   const pray = useRef(-1)
   const { camera } = useThree()
+  const camClip = useCamClip()
   const start = useMemo<[number, number]>(() => useGame.getState().savedPos ?? HOTEL_START, [])
   const startY = useMemo(() => useGame.getState().savedY, [])
   const cam = useGame((s) => s.cam)
@@ -130,7 +132,7 @@ export function MadinahPlayer() {
       b.setLinvel({ x: 0, y: 0, z: 0 }, true)
       m.heading = Math.atan2(o[0] - f[0], o[2] - f[2])
       if (rd.t >= 1) ride.current = null
-      applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt)
+      applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip)
       return
     }
     if (playing) {
@@ -274,7 +276,7 @@ export function MadinahPlayer() {
       }
     }
     if (praying) m.heading = 0 // menghadap kiblat (selatan)
-    applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt)
+    applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
     if (!playing) return
 
     // ---------- salin ke store 4x per detik ----------

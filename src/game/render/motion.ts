@@ -1,3 +1,4 @@
+import type { CamClip } from './camClip'
 import * as THREE from 'three'
 import type { RapierRigidBody } from '@react-three/rapier'
 import { PLAYER } from '../config/world'
@@ -8,7 +9,7 @@ export interface Motion { speed: { current: number }; heading: number; snap: boo
 export const createMotion = (): Motion => ({ speed: { current: 0 }, heading: Math.PI, snap: true, target: new THREE.Vector3(), look: new THREE.Vector3() })
 
 /** Terapkan kecepatan ke badan pemain, putar karakter, dan tempatkan kamera orang ketiga/pertama. */
-export function applyMotion(m: Motion, b: RapierRigidBody, visual: THREE.Object3D | null, camera: THREE.Camera, first: boolean, vx: number, vz: number, dt: number) {
+export function applyMotion(m: Motion, b: RapierRigidBody, visual: THREE.Object3D | null, camera: THREE.Camera, first: boolean, vx: number, vz: number, dt: number, clip?: CamClip) {
   const pos = b.translation(), lv = b.linvel()
   b.setLinvel({ x: vx, y: lv.y, z: vz }, true)
   const v = Math.hypot(vx, vz)
@@ -27,6 +28,9 @@ export function applyMotion(m: Motion, b: RapierRigidBody, visual: THREE.Object3
   } else {
     const ch = Math.cos(camRig.pitch) * camRig.dist
     m.target.set(pos.x + Math.sin(camRig.yaw) * ch, pos.y + 1.2 + Math.sin(camRig.pitch) * camRig.dist, pos.z + Math.cos(camRig.yaw) * ch)
+    m.look.set(pos.x, pos.y + 1.35, pos.z)
+    // kamera tidak menembus dinding, tiang atau perabot
+    clip?.(m.look, m.target, b)
     if (m.snap) { camera.position.copy(m.target); m.snap = false } else camera.position.lerp(m.target, Math.min(1, dt * 12))
     m.look.set(pos.x, pos.y + 1.35, pos.z)
   }
