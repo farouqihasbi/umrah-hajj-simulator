@@ -46,8 +46,8 @@ Tiap modul baru dianggap selesai bila punya gameplay, tabrakan, UI, simpan otoma
 `../game-tawaf.html` adalah versi satu-berkas (Three.js) yang sudah memuat tiga peta: Makkah, Madinah, dan Arafah–Mina, dengan tawaf, sa'i, tahallul, ziarah, dan lempar jumrah. Tata letak dan teksnya bisa menjadi bahan untuk Fase 2–5.
 
 ## V11: Advanced Mission, Manasik Interaktif dan Mutawwif (dikerjakan per fase)
-Rencana: fase 0–11, tiap fase satu commit dan diakhiri uji. Selesai: fase 0 (kondisi awal), 1 (knowledge base, semua topik belum ditinjau), 2 (mesin tanya-jawab), 3 (peta cerita 13 bab), 4 (skema simpanan versi 2), 5 (subtitle dan suara), 6 (panel tanya pembimbing), 7 (latihan tahallul), 8 (jurnal dan penanda bab di HUD). Lihat README "V11 fase 5–8".
-Berikutnya: fase 9 mode latihan manasik (termasuk soal pemahaman untuk topik selain tahallul), 10 mutawwif pendamping di Masjidil Haram, 11 uji ujung ke ujung (termasuk autopilot yang melewati latihan tahallul lewat alurnya, bukan langsung ke langkah akhir).
+Rencana: fase 0–11, tiap fase satu commit dan diakhiri uji. **Semua fase selesai (2026-11-16)**: 0 kondisi awal, 1 knowledge base (semua topik belum ditinjau), 2 mesin tanya-jawab, 3 peta cerita 13 bab, 4 skema simpanan versi 2, 5 subtitle dan suara, 6 panel tanya pembimbing, 7 latihan tahallul, 8 jurnal dan penanda bab, 9 mode latihan manasik, 10 mutawwif pendamping di Masjidil Haram, 11 uji ujung ke ujung. Lihat README "V11 fase 5–8" dan "V11 fase 9–11".
+Sisa di luar fase: peninjauan sembilan topik knowledge base dan soalnya oleh pembimbing manasik (hanya pemilik proyek yang mengubah status peninjauan), uji suara dan tampilan di HP sungguhan, pendamping di bab "Mengenal Masjidil Haram".
 
 ### Urutan Madinah (permintaan pemilik proyek, 2026-11-15; SELESAI, lihat README "Urutan Madinah")
 Catatan awal sebelum dikerjakan:
@@ -64,7 +64,7 @@ Disetujui pemilik proyek 2026-11-15. Tiap fase satu commit, diakhiri uji dan lap
 Urutan gabungan:
 1. **V12 A–D — selesai** (data dan logika saja): A identitas NPC · B mesin perilaku · C GroupDirector · D simpanan versi 4.
 2. **V11 5–8 — selesai 2026-11-16**: subtitle dan suara · panel tanya pembimbing · latihan tahallul · jurnal dan HUD bab. Berhenti untuk laporan.
-3. **V11 9–11**: mode latihan manasik · mutawwif pendamping di Masjidil Haram · uji ujung ke ujung.
+3. **V11 9–11 — selesai 2026-11-16**: mode latihan manasik · mutawwif pendamping di Masjidil Haram · uji ujung ke ujung. Berhenti untuk laporan.
 4. **Model crowd ringan**, sebelum V12 fase E. Target utama HP kelas menengah.
 5. **V12 E–K**: E NPC beridentitas di dunia · F boarding dan manifest · G misi rombongan Madinah → Bir Ali → Makkah · H rooming di hotel · I crowd tawaf dan sa'i · J jamaah terpisah dan bantuan · K percakapan dengan jamaah, pengemudi, resepsionis.
 
