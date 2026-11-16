@@ -13,18 +13,19 @@ export interface FiguresHandle {
   commit: () => void
 }
 const FRONT = 1.2
-type FigProps = { count: number; ctx?: Ctx; shadows?: boolean; seed?: number }
+/** `looks[i]` mengganti tampilan acak orang ke-i (petugas, pemimpin rombongan, lanjut usia) */
+type FigProps = { count: number; ctx?: Ctx; shadows?: boolean; seed?: number; looks?: (Look | undefined)[] }
 
 /**
  * CADANGAN bila model karakter gagal dimuat. Kerumunan jamaah bergaya mainan balok dengan instancing: lima draw call (badan, kepala, rambut pria, hijab wanita, lengan) berapa pun jumlah orangnya.
  * Tiap orang punya jenis kelamin, warna kulit, busana, tinggi dan lebar badan sendiri (people/look.ts).
  */
-const SimpleFigures = forwardRef<FiguresHandle, FigProps>(function SimpleFigures({ count, ctx = 'city', shadows = false, seed = 0 }, ref) {
+const SimpleFigures = forwardRef<FiguresHandle, FigProps>(function SimpleFigures({ count, ctx = 'city', shadows = false, seed = 0, looks }, ref) {
   const body = useRef<THREE.InstancedMesh>(null), head = useRef<THREE.InstancedMesh>(null), hair = useRef<THREE.InstancedMesh>(null), hijab = useRef<THREE.InstancedMesh>(null), arms = useRef<THREE.InstancedMesh>(null)
   const people = useMemo(() => {
     let m = 0, f = 0
-    return Array.from({ length: count }, (_, i) => { const l = makeLook(seed * 1000 + i * 13 + 5, ctx); return { l, k: l.female ? f++ : m++, sx: (0.94 + (l.w - 1) * 0.55) * l.h } })
-  }, [count, ctx, seed])
+    return Array.from({ length: count }, (_, i) => { const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx); return { l, k: l.female ? f++ : m++, sx: (0.94 + (l.w - 1) * 0.55) * l.h } })
+  }, [count, ctx, seed, looks])
   const nF = people.filter((p) => p.l.female).length, nM = count - nF
   const geo = useMemo(() => {
     // siluet berjubah dari kaki sampai bahu
@@ -163,19 +164,19 @@ vec3 swingBone(vec3 p, float idx, float a) {
  * dalam pose diam: rambut, hijab, kain ihram, gamis, dan badan yang sama bentuknya dengan pemain, digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri.
  * Tiap orang melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */
-const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0 }, ref) {
+const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0, looks }, ref) {
   const gltf = useGLTF(CROWD_URL)
   const buckets = useMemo(() => bucketsOf(gltf.scene), [gltf.scene])
   const plan = useMemo(() => {
     const members: number[][] = buckets.map(() => [])
     const people = Array.from({ length: count }, (_, i) => {
-      const l = makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false), tint = tintFor(l, false)
+      const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false), tint = tintFor(l, false)
       const slots: [number, number][] = []
       buckets.forEach((b, k) => { if (b.part === 'base' || show[b.part]) { slots.push([k, members[k].length]); members[k].push(i) } })
       return { l, tint, slots, sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
     })
     return { people, members }
-  }, [buckets, count, ctx, seed])
+  }, [buckets, count, ctx, seed, looks])
   const meshes = useRef<(THREE.InstancedMesh | null)[]>([])
   // tiap kelompok punya geometri sendiri (berbagi data titik) dengan atribut ayunan per orang, dan bahan yang mengayun kaki serta lengan
   const draw = useMemo(() => {

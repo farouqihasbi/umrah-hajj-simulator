@@ -1,0 +1,154 @@
+import { describe, expect, test } from 'bun:test'
+import { MAIN_OUTER, MATAF_POLY, arcadeColumns, hallColumns, inPoly } from '../config/haram'
+import { TIMES, crowdAt } from '../config/timeOfDay'
+import { HIJR, KAABA, MATAF, kaabaToWorld } from '../config/world'
+import { QUALITY } from '../state/store'
+import { FACILITIES, FACILITY_SIZE, type Facility } from './haramFacilities'
+import { GATE_ROUTES, GROUP_SIZE, GUARD_POSTS, HIJR_REACH, SIDESTEP_R, TAWAF_MAX_R, TAWAF_MIN_R, buildCrowd, crowdPose, crowdShare, inKaabaOrHijr, lodEvery, sidestep, type CrowdNpc, type CrowdPose, type CrowdRole } from './haramCrowd'
+
+/** semua jumlah kerumunan yang bisa muncul di permainan: tiap kualitas grafis × tiap waktu */
+const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.map((t) => crowdAt(q.crowd, t))))].sort((a, b) => a - b)
+const cols = [...arcadeColumns(), ...hallColumns()]
+const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false }
+/** contoh waktu yang menyapu seluruh jalur: orang tawaf paling lambat butuh ±12 menit per putaran, jalur terpanjang ±10 menit bolak-balik */
+const TIMES_S = Array.from({ length: 1500 }, (_, k) => k * 0.61)
+const gap = (f: Facility, x: number, z: number) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.hypot(Math.max(0, Math.abs(lx) - w / 2), Math.max(0, Math.abs(lz) - d / 2)) }
+
+describe('bentuk Ka\'bah dan Hijr Ismail untuk uji', () => {
+  test('titik di dalam Ka\'bah, di dalam Hijr Ismail, dan di dindingnya dikenali; titik di luar tidak', () => {
+    expect(inKaabaOrHijr(0, 0)).toBe(true)
+    const inside = kaabaToWorld(0, -(KAABA.sizeZ / 2 + 4)), wall = kaabaToWorld(0, -(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness / 2)), beyond = kaabaToWorld(0, -(HIJR_REACH + 0.6))
+    expect(inKaabaOrHijr(inside[0], inside[1])).toBe(true); expect(inKaabaOrHijr(wall[0], wall[1])).toBe(true); expect(inKaabaOrHijr(beyond[0], beyond[1])).toBe(false)
+    // sisi lain Ka'bah (arah Hajar Aswad) pada jarak yang sama berada di luar
+    const other = kaabaToWorld(0, KAABA.sizeZ / 2 + 4)
+    expect(inKaabaOrHijr(other[0], other[1])).toBe(false)
+    expect(TAWAF_MIN_R).toBeGreaterThan(HIJR_REACH + 1)
+  })
+})
+
+describe('susunan kerumunan', () => {
+  test('pembagian peran selalu berjumlah tepat sama dengan jumlah yang diminta, dan tidak ada yang negatif', () => {
+    for (let n = 0; n <= 300; n++) {
+      const s = crowdShare(n), vals = Object.values(s)
+      expect(vals.reduce((a, b) => a + b, 0)).toBe(n)
+      expect(Math.min(...vals)).toBeGreaterThanOrEqual(0)
+      expect(buildCrowd(n).length).toBe(n)
+    }
+  })
+  test('pada tiap jumlah yang dipakai permainan: sebagian besar tetap bertawaf, ada petugas, pengunjung gerbang, dan jamaah berdiri', () => {
+    for (const n of COUNTS) {
+      const s = crowdShare(n), ring = s.tawaf + s.lansia + s.rombongan + s.pemimpin + s.mutawwif
+      expect({ n, ring: ring / n > 0.6 }).toEqual({ n, ring: true })
+      expect(s.keamanan).toBeGreaterThanOrEqual(2); expect(s.kebersihan).toBeGreaterThanOrEqual(1); expect(s.gerbang).toBeGreaterThanOrEqual(2); expect(s.berdoa).toBeGreaterThanOrEqual(1)
+      expect(s.rombongan).toBe((s.pemimpin + s.mutawwif) * GROUP_SIZE)
+    }
+    expect(crowdShare(260).mutawwif).toBe(1); expect(crowdShare(48).pemimpin).toBe(1)
+  })
+  test('susunan tetap untuk jumlah yang sama (tanpa angka acak saat berjalan)', () => {
+    expect(JSON.stringify(buildCrowd(140))).toBe(JSON.stringify(buildCrowd(140)))
+    const a = crowdPose(buildCrowd(140)[3], 12.5, { ...P }), b = crowdPose(buildCrowd(140)[3], 12.5, { ...P })
+    expect(a).toEqual(b)
+  })
+  test('tampilan: petugas dan pemimpin punya seragam sendiri, lanjut usia berambut abu-abu, tidak ada petugas wanita tanpa hijab', () => {
+    const c = buildCrowd(260), by = (r: CrowdRole) => c.filter((n) => n.role === r)
+    for (const n of by('keamanan')) expect(n.look!.cloth).toBe('#5b6b4a')
+    for (const n of by('kebersihan')) expect(n.look!.cloth).toBe('#2f8f6b')
+    expect(by('pemimpin')[0].look!.outfit).toBe('staff'); expect(by('mutawwif')[0].look!.outfit).toBe('gamis')
+    for (const n of by('lansia')) expect(n.look!.age).toBe(2)
+    for (const n of c) if (n.look?.female) expect(n.look.outfit).toBe('abaya')
+  })
+})
+
+describe('jalur: UJI WAJIB Hijr Ismail (seluruh orang, seluruh jumlah, sepanjang waktu)', () => {
+  test('tidak ada satu pun orang yang masuk Ka\'bah atau Hijr Ismail, termasuk dindingnya (jarak aman 1 m)', () => {
+    let checked = 0
+    for (const n of COUNTS) for (const npc of buildCrowd(n)) for (const t of TIMES_S) {
+      crowdPose(npc, t, P); checked++
+      if (inKaabaOrHijr(P.x, P.z, 1)) throw new Error(`${npc.role} masuk Ka'bah/Hijr Ismail pada t=${t} (jumlah ${n}): ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`)
+    }
+    expect(checked).toBeGreaterThan(1_000_000)
+  })
+  test('setiap orang yang mengelilingi Ka\'bah berada di luar jangkauan terjauh Hijr Ismail dan di dalam pelataran tawaf', () => {
+    for (const n of COUNTS) for (const npc of buildCrowd(n)) if (npc.ring) {
+      expect(npc.ring.r).toBeGreaterThanOrEqual(TAWAF_MIN_R); expect(npc.ring.r).toBeGreaterThan(HIJR_REACH + 1); expect(npc.ring.r).toBeLessThanOrEqual(TAWAF_MAX_R + 1)
+      // lingkaran penuh berada di dalam pelataran Mataf
+      for (let k = 0; k < 72; k++) { const a = (k * Math.PI) / 36; expect(inPoly(Math.cos(a) * npc.ring.r, -Math.sin(a) * npc.ring.r, MATAF_POLY)).toBe(true) }
+    }
+  })
+  test('arah tawaf: berlawanan arah jarum jam dengan Ka\'bah di sebelah kiri, untuk semua orang', () => {
+    for (const npc of buildCrowd(260)) if (npc.ring) {
+      expect(npc.ring.w).toBeGreaterThan(0)
+      crowdPose(npc, 30, P)
+      // arah hadap (sin ry, cos ry); Ka'bah di kiri: arah ke pusat ada di sisi kiri arah jalan
+      const fx = Math.sin(P.ry), fz = Math.cos(P.ry), cx = -P.x, cz = -P.z
+      expect(fx * cz - fz * cx).toBeLessThan(0)
+      expect(Math.abs(fx * cx + fz * cz)).toBeLessThan(1e-6)
+    }
+  })
+  test('menyingkir dari pemain tidak pernah mendorong orang tawaf ke dalam jari-jari aman, di mana pun pemain berdiri', () => {
+    const c = buildCrowd(260).filter((n) => n.ring)
+    for (let k = 0; k < 4000; k++) {
+      const npc = c[k % c.length]
+      crowdPose(npc, k * 1.7, P)
+      // pemain tepat di luar, tepat di dalam, dan tepat di posisi orang itu
+      const out = 1 + ((k % 3) - 1) * 0.04, q: CrowdPose = { ...P }
+      sidestep(q, P.x * out, P.z * out, true)
+      expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(TAWAF_MIN_R - 1e-9)
+      expect(inKaabaOrHijr(q.x, q.z, 1)).toBe(false)
+      if (k % 3 !== 1) expect(Math.hypot(q.x - P.x * out, q.z - P.z * out)).toBeGreaterThanOrEqual(SIDESTEP_R - 1e-6)
+    }
+  })
+})
+
+describe('rombongan, pengunjung gerbang, dan petugas', () => {
+  test('rombongan tetap berformasi: anggota selalu dalam 5 m di belakang pemimpinnya', () => {
+    const c = buildCrowd(260), lead = c.findIndex((n) => n.role === 'pemimpin'), L = { ...P }, M = { ...P }
+    expect(c.slice(lead + 1, lead + 1 + GROUP_SIZE).every((n) => n.role === 'rombongan')).toBe(true)
+    for (const t of [0, 77, 913, 4000]) {
+      crowdPose(c[lead], t, L)
+      for (const m of c.slice(lead + 1, lead + 1 + GROUP_SIZE)) {
+        crowdPose(m, t, M)
+        expect(Math.hypot(M.x - L.x, M.z - L.z)).toBeLessThan(5)
+        // di belakang: selisih posisi berlawanan dengan arah jalan pemimpin
+        expect((M.x - L.x) * Math.sin(L.ry) + (M.z - L.z) * Math.cos(L.ry)).toBeLessThan(0)
+      }
+    }
+  })
+  test('kecepatan beragam: lanjut usia lebih pelan daripada jamaah lain', () => {
+    const c = buildCrowd(260), v = (n: CrowdNpc) => n.ring!.w * n.ring!.r
+    const tawaf = c.filter((n) => n.role === 'tawaf').map(v), lansia = c.filter((n) => n.role === 'lansia').map(v)
+    expect(Math.max(...lansia)).toBeLessThan(Math.min(...tawaf))
+    expect(Math.max(...tawaf) - Math.min(...tawaf)).toBeGreaterThan(0.3)
+  })
+  test('pengunjung gerbang berjalan di lorong: bebas dari tiang dan fasilitas, bergerak mulus tanpa melompat', () => {
+    expect(GATE_ROUTES.length).toBe(3)
+    for (const r of GATE_ROUTES) expect(r.length).toBeGreaterThanOrEqual(3)
+    const placed = FACILITIES.filter((f) => !f.drawn)
+    for (const npc of buildCrowd(260).filter((n) => n.role === 'gerbang')) {
+      let px = NaN, pz = NaN
+      for (let k = 0; k < 4000; k++) {
+        crowdPose(npc, k * 0.25, P)
+        expect(Math.min(...cols.map(([x, z]) => Math.hypot(x - P.x, z - P.z)))).toBeGreaterThan(1)
+        for (const f of placed) expect(gap(f, P.x, P.z)).toBeGreaterThan(0.4)
+        // 0,25 detik dengan kecepatan paling tinggi 1,4 m/detik: perpindahan wajar walaupun sedang berbalik atau berbelok
+        if (k) expect(Math.hypot(P.x - px, P.z - pz)).toBeLessThan(1.6)
+        px = P.x; pz = P.z
+      }
+    }
+  })
+  test('petugas keamanan berdiri di pos bebas tiang dan fasilitas; petugas kebersihan dan jamaah berdiri berada di tepi pelataran', () => {
+    for (const g of GUARD_POSTS) {
+      expect(Math.min(...cols.map(([x, z]) => Math.hypot(x - g.pos[0], z - g.pos[1])))).toBeGreaterThan(1.2)
+      for (const f of FACILITIES.filter((x) => !x.drawn)) expect(gap(f, g.pos[0], g.pos[1])).toBeGreaterThan(1)
+      expect(inPoly(g.pos[0], g.pos[1], MAIN_OUTER) || inPoly(g.pos[0], g.pos[1], MATAF_POLY)).toBe(true)
+    }
+    for (const npc of buildCrowd(260).filter((n) => n.role === 'kebersihan' || n.role === 'berdoa')) for (const t of [0, 40, 300, 1234]) {
+      crowdPose(npc, t, P)
+      const rad = Math.hypot(P.x, P.z)
+      expect(rad).toBeGreaterThan(MATAF.outer - 5); expect(inPoly(P.x, P.z, MATAF_POLY)).toBe(true)
+    }
+  })
+  test('tingkat detail animasi: dekat tiap frame, sedang tiap 2 frame, jauh tiap 4 frame', () => {
+    expect([lodEvery(10), lodEvery(60), lodEvery(120)]).toEqual([1, 2, 4])
+  })
+})

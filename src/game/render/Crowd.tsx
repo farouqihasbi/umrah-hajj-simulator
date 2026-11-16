@@ -1,30 +1,39 @@
 'use client'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MATAF } from '../config/world'
+import { buildCrowd, crowdPose, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
+import { playerPos } from '../input/input'
 import { Figures, type FiguresHandle } from './people/Figures'
 
-/** Jamaah NPC yang bertawaf berlawanan arah jarum jam: pria berihram dan wanita berhijab (instancing). */
+/**
+ * Kerumunan Masjidil Haram (data/haramCrowd.ts): jamaah tawaf berlawanan arah jarum jam, lanjut usia, rombongan, jamaah berdiri,
+ * pengunjung gerbang, dan petugas. Semua digambar dengan instancing yang sama, jadi jumlah draw call tidak bergantung pada peran.
+ */
 export function Crowd({ count, shadows }: { count: number; shadows: boolean }) {
   const fig = useRef<FiguresHandle>(null)
-  const people = useMemo(
-    () => Array.from({ length: count }, () => {
-      const r = 17 + Math.pow(Math.random(), 0.8) * (MATAF.outer - 19)
-      return { r, a: Math.random() * Math.PI * 2, w: (0.9 + Math.random() * 0.5) / r, bob: Math.random() * 6 }
-    }),
-    [count],
-  )
-  useFrame((state, dt) => {
-    const f = fig.current
+  const npcs = useMemo(() => buildCrowd(count), [count])
+  const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false } as CrowdPose })
+  useFrame((state) => {
+    const f = fig.current, s = st.current
     if (!f) return
-    const t = state.clock.elapsedTime
-    for (let i = 0; i < people.length; i++) {
-      const p = people[i]
-      p.a += p.w * dt
-      const ph = t * 5 + p.bob
-      f.set(i, Math.cos(p.a) * p.r, Math.abs(Math.sin(ph)) * 0.03, -Math.sin(p.a) * p.r, Math.atan2(-Math.sin(p.a), -Math.cos(p.a)), ph)
+    // gambar pertama (atau setelah model selesai dimuat): semua orang ditempatkan dulu, baru sesudahnya yang jauh diperbarui lebih jarang
+    if (s.last !== f) { s.last = f; s.warm = 4 }
+    const all = s.warm > 0
+    if (all) s.warm--
+    s.frame++
+    const t = state.clock.elapsedTime, cam = state.camera.position, P = s.pose
+    for (let i = 0; i < npcs.length; i++) {
+      const n = npcs[i]
+      crowdPose(n, t, P)
+      const every = all ? 1 : lodEvery(Math.hypot(P.x - cam.x, P.z - cam.z))
+      if ((s.frame + i) % every) continue
+      if (P.moving) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
+      // orang yang jauh atau berdiri: tanpa ayunan langkah
+      const ph = P.moving && every === 1 ? t * 5 + n.bob : 0
+      f.set(i, P.x, P.moving ? Math.abs(Math.sin(t * 5 + n.bob)) * 0.03 : 0, P.z, P.ry, ph)
     }
     f.commit()
   })
-  return <Figures ref={fig} count={count} ctx="haram" shadows={shadows} />
+  return <Figures ref={fig} count={count} ctx="haram" shadows={shadows} looks={looks} />
 }
