@@ -8,6 +8,13 @@ blender --background --factory-startup --python build_minifig.py -- <folder_kelu
 Dengan `preview`, skrip juga merender gambar tiap peran dan pose. Salin `minifig.glb` ke `public/assets/characters/`.
 Bahan bernama `skin, hair, hijab, torso, armU_L, armU_R, armLo, hip, leg, foot, cloth, vest, flag` diwarnai ulang oleh game.
 
+## Ka'bah V2 dari balok: `build_kaaba.py`
+Membuat `kaaba.glb`: dinding kiswah dari balok hitam berselang-seling, sabuk dan pelat emas tanpa tulisan, pintu emas polos, syadzarwan, Mizab, Rukun Yamani, Hajar Aswad dalam bingkai perak, dan dinding Hijr Ismail. Hanya muka luar balok yang dibuat (10 segitiga per balok), jadi sekitar 14 ribu segitiga.
+```
+blender --background --factory-startup --python build_kaaba.py -- <folder_keluaran_mutlak> [preview]
+```
+Salin `kaaba.glb` ke `public/assets/buildings/`, lalu kompres: `bun tools/assets/compress_minifig.mjs buildings/kaaba.glb`. Ukuran di skrip harus sama dengan `KAABA` dan `HIJR` di `src/game/config/world.ts` (dijaga uji `render/kaabaModel.test.ts`).
+
 ## Arsip: `build_characters.py` (manusia realistis, tidak lagi dipakai)
 
 

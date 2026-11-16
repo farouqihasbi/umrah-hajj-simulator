@@ -79,7 +79,7 @@ Tiap fase satu commit, diakhiri uji dan laporan. Keputusan: kiswah V2 pita emas 
 - **A — selesai 2026-11-16**: misi "Menjelajahi Masjidil Haram" (mode `jelajah`).
 - **B — selesai 2026-11-16**: kamera tidak menembus bangunan.
 - **C — selesai 2026-11-16**: tangga, ramp, navigasi lantai 2, akses bertahap per zona. Berhenti untuk laporan.
-- D: Ka'bah V2 dari balok sungguhan (Blender), LOD dan cadangan.
+- **D — selesai 2026-11-16**: Ka'bah V2 dari balok sungguhan (`kaaba.glb`, 14 ribu segitiga, tanpa tulisan), dua tingkat detail dan cadangan prosedural. Berhenti untuk laporan.
 - E: empat gerbang utama dengan model khusus, papan nama, penanda peta.
 - F: fasilitas (rak mushaf, penitipan sandal, Zamzam dengan animasi minum, papan arah).
 - G: tujuh waktu, lampu dalam masjid, kepadatan jamaah menurut waktu.

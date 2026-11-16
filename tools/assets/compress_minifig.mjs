@@ -1,5 +1,5 @@
 // Mengompres model karakter utama untuk diunduh di HP, tanpa mengubah bentuknya.
-//   bun tools/assets/compress_minifig.mjs
+//   bun tools/assets/compress_minifig.mjs [berkas di public/assets, bawaan characters/minifig.glb]
 // Masukan dan keluaran: public/assets/characters/minifig.glb (ditimpa di tempat; aman dijalankan ulang).
 // Caranya: EXT_meshopt_compression tanpa kuantisasi. Titik, normal, bobot tulang dan kunci animasi tetap angka
 // pecahan 32-bit yang sama persis; hanya urutan titik yang diubah supaya lebih rapat. Skrip memeriksa sendiri bahwa
@@ -16,7 +16,8 @@ import { gzipSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const FILE = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/characters/minifig.glb')
+// tanpa argumen: model karakter; dengan argumen: berkas GLB lain di public/assets (mis. buildings/kaaba.glb)
+const FILE = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets', process.argv[2] ?? 'characters/minifig.glb')
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
 const newIO = () => new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
 
@@ -64,4 +65,4 @@ if (bad.length) { console.error('ISI BERUBAH, berkas tidak ditulis:', bad.join('
 await Bun.write(FILE, bytes)
 const after = size(), kb = (n) => (n / 1024).toFixed(0) + ' KB'
 console.log(`isi sama persis: ${Object.keys(want).length - 2} simpul, ${want['(animasi)'].split(':')[1]} klip, rangka`)
-console.log(`minifig.glb: ${kb(before.raw)} → ${kb(after.raw)} (gzip: ${kb(before.gz)} → ${kb(after.gz)})`)
+console.log(`${process.argv[2] ?? 'characters/minifig.glb'}: ${kb(before.raw)} → ${kb(after.raw)} (gzip: ${kb(before.gz)} → ${kb(after.gz)})`)
