@@ -15,6 +15,13 @@ blender --background --factory-startup --python build_kaaba.py -- <folder_keluar
 ```
 Salin `kaaba.glb` ke `public/assets/buildings/`, lalu kompres: `bun tools/assets/compress_minifig.mjs buildings/kaaba.glb`. Ukuran di skrip harus sama dengan `KAABA` dan `HIJR` di `src/game/config/world.ts` (dijaga uji `render/kaabaModel.test.ts`).
 
+## Empat gerbang utama Masjidil Haram: `build_haram_gates.py`
+Membuat `gate_abdulaziz.glb`, `gate_fahd.glb`, `gate_abdullah.glb` dan `gate_salam.glb`: portal gaya balok mainan (pilar, lengkung berundak, pita gelap-terang, jendela berundak, gerigi), tanpa tulisan dan tanpa tekstur. Sumbu: x sepanjang dinding, +z ke luar bangunan.
+```
+blender --background --factory-startup --python build_haram_gates.py -- <folder_keluaran_mutlak> [preview]
+```
+Salin keempat berkas ke `public/assets/buildings/`, lalu kompres satu per satu: `bun tools/assets/compress_minifig.mjs buildings/gate_<id>.glb`. Tabel `GATES` di skrip harus sama dengan `GATE_SPECS` di `src/game/config/haramGates.ts` (dijaga uji `render/gateModels.test.ts`).
+
 ## Arsip: `build_characters.py` (manusia realistis, tidak lagi dipakai)
 
 

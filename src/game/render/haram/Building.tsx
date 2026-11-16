@@ -4,10 +4,10 @@ import { useFrame } from '@react-three/fiber'
 import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { GATES, GATE_HALF, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, hallColumns, inMainHall, inPoly, underRoof, wallRuns, type Gate, type Pt } from '../../config/haram'
+import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, arcadeColumns, hallColumns, inMainHall, underRoof, wallRuns, type Pt } from '../../config/haram'
 import { MASAA } from '../../config/world'
 import { playerPos } from '../../input/input'
-import { Inst, Plaque, Sign, type InstItem } from '../madinah/parts'
+import { Inst, type InstItem } from '../madinah/parts'
 import { arcadeTexture, haramFacadeTexture } from '../textures'
 import { alongRuns, archBays, capGeo, closedRuns, railGeo, runBox, runsGeo } from './geo'
 
@@ -120,42 +120,6 @@ export function HaramColumns() {
       <Inst items={base} shadow={false}><boxGeometry args={[1.5, 0.9, 1.5]} /><meshStandardMaterial color="#eeeae0" roughness={0.45} /></Inst>
       <Inst items={shaft} shadow={false}><cylinderGeometry args={[0.5, 0.56, 7, 12]} /><meshStandardMaterial color={WHITE} roughness={0.3} /></Inst>
       <Inst items={cap} shadow={false}><boxGeometry args={[1.6, 1.1, 1.6]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.3} /></Inst>
-    </>
-  )
-}
-
-function GatePortal({ g }: { g: Gate }) {
-  const { ry, sign } = useMemo(() => {
-    // sisi dinding terdekat menentukan arah portal; `sign` = sisi yang menghadap ke luar
-    let best = 0, bd = Infinity
-    MAIN_OUTER.forEach((a, i) => { const d = distSeg(g.pos[0], g.pos[1], a, MAIN_OUTER[(i + 1) % MAIN_OUTER.length]); if (d < bd) { bd = d; best = i } })
-    const a = MAIN_OUTER[best], b = MAIN_OUTER[(best + 1) % MAIN_OUTER.length], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), ry = -ang
-    const nx = Math.sin(ry), nz = Math.cos(ry)
-    return { ry, sign: inPoly(g.pos[0] + nx * 4, g.pos[1] + nz * 4, MAIN_OUTER) ? -1 : 1 }
-  }, [g])
-  const H = g.major ? 30 : 25, W = GATE_HALF * 2
-  return (
-    <group position={[g.pos[0], 0, g.pos[1]]} rotation={[0, ry, 0]}>
-      {/* dua pilar marmer abu-abu, ambang krem, pinggiran atas bergerigi, dan lengkung bergaris gelap-terang di atas bukaan (mengikuti rujukan) */}
-      {[-1, 1].map((s) => <mesh key={s} position={[s * (GATE_HALF + 2.5), H / 2, 0]} castShadow><boxGeometry args={[5, H, 6]} /><meshStandardMaterial color={MARBLE} roughness={0.6} /></mesh>)}
-      <mesh position={[0, (H + 11) / 2, 0]} castShadow><boxGeometry args={[W, H - 11, 5]} /><meshStandardMaterial color={CREAM} roughness={0.7} /></mesh>
-      <mesh position={[0, H + 0.3, 0]}><boxGeometry args={[W + 10.6, 0.6, 6.6]} /><meshStandardMaterial color={CREAM} roughness={0.6} /></mesh>
-      {Array.from({ length: 12 }, (_, k) => <mesh key={`c${k}`} position={[-(W + 10) / 2 + 1 + k * ((W + 8) / 11), H + 1.3, 0]}><boxGeometry args={[1.1, 1.4, 6.2]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh>)}
-      {Array.from({ length: 14 }, (_, k) => <mesh key={`v${k}`} position={[-W / 2 + 0.5 + k * (W / 14) + (W / 28 - 0.5), 10.7, 0]}><boxGeometry args={[W / 14, 1.2, 5.5]} /><meshStandardMaterial color={k % 2 ? '#fbf9f3' : '#2b2f38'} roughness={0.5} userData={{ noBrick: true }} /></mesh>)}
-      {[-1, 1].map((s) => <mesh key={`g${s}`} position={[s * (GATE_HALF + 2.5), H * 0.62, 0]}><boxGeometry args={[1.6, 5, 6.2]} /><meshStandardMaterial color="#3a2c1a" roughness={0.6} userData={{ noBrick: true }} /></mesh>)}
-      <Plaque lines={[g.no ? `${g.name} · ${g.no}` : g.name, g.ar]} position={[0, 16, sign * 2.6]} ry={sign > 0 ? 0 : Math.PI} width={W - 1} />
-      {/* di ketinggian lantai 2 bukaan gerbang tertutup dinding ambang, jadi diberi tabrakan supaya pemain tidak jatuh keluar */}
-      <CuboidCollider args={[GATE_HALF, (HH.main - 9.5) / 2, 1]} position={[0, (HH.main + 9.5) / 2, 0]} />
-      <Plaque lines={['Ke Mataf', 'المطاف']} position={[0, 13, -sign * 2.6]} ry={sign > 0 ? Math.PI : 0} width={7} />
-    </group>
-  )
-}
-/** gerbang bernama dan bernomor pada posisi OSM */
-export function HaramGates() {
-  return (
-    <>
-      {GATES.filter((g) => g.on === 'main').map((g) => <GatePortal key={g.id} g={g} />)}
-      {GATES.filter((g) => g.on === 'sign').map((g) => <Sign key={g.id} lines={[`${g.name} · ${g.no}`, g.ar]} position={[g.pos[0], 42, g.pos[1]]} width={26} />)}
     </>
   )
 }

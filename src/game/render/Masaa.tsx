@@ -98,7 +98,12 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
     for (const g of GATES.filter((q) => q.on === 'masaa').map((q) => q.pos[1]).sort((p, q) => p - q)) { shell.push([[X1, z], [X1, g - 5]]); z = g + 5 }
     shell.push([[X1, z], [X1, Z_SOUTH]], [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5]], [[X0, Z_SOUTH + 0.5], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH], [X0, -153]])
     const cols: InstItem[] = []
-    for (let cz = Z_NORTH + 6; cz < Z_SOUTH - 4; cz += 8) cols.push({ p: [MASAA.x0 + 0.9, (HH.ceil + 0.6) / 2, cz] }, { p: [MASAA.x1 - 0.9, (HH.ceil + 0.6) / 2, cz] })
+    // tiang tepi timur tidak dipasang di depan bukaan gerbang
+    const gateZ = GATES.filter((q) => q.on === 'masaa').map((q) => q.pos[1])
+    for (let cz = Z_NORTH + 6; cz < Z_SOUTH - 4; cz += 8) {
+      cols.push({ p: [MASAA.x0 + 0.9, (HH.ceil + 0.6) / 2, cz] })
+      if (!gateZ.some((z) => Math.abs(z - cz) < 6)) cols.push({ p: [MASAA.x1 - 0.9, (HH.ceil + 0.6) / 2, cz] })
+    }
     return { shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5, 3), upperGeo: runsGeo([[[X0, -153], [X0, Z_SOUTH]]], HH.main, HH.masaa, 4.5, 1), cols }
   }, [])
   const facade = useMemo(() => new THREE.MeshStandardMaterial({ map: arcadeTexture(), roughness: 0.75, side: THREE.DoubleSide }), [])
@@ -151,12 +156,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
         <mesh geometry={upperGeo} material={facade} />
         <mesh position={[MASAA_MID_X, HH.masaa, midZ]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, len + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
       </HideWhenInside>
-      {GATES.filter((g) => g.on === 'masaa').map((g) => (
-        <group key={g.id}>
-          <Plaque lines={[g.no ? `${g.name} · ${g.no}` : g.name, g.ar]} position={[MASAA.x1 + 0.6, 13, g.pos[1]]} ry={Math.PI / 2} width={12} />
-          <Plaque lines={[g.name, g.ar]} position={[MASAA.x1 - 0.2, 7.4, g.pos[1]]} ry={-Math.PI / 2} width={8} />
-        </group>
-      ))}
+      {/* portal dan papan nama gerbang di dinding timur dibuat di render/haram/Gates.tsx */}
       <Plaque lines={['Jalur kursi roda']} position={[MASAA_MID_X, 7.6, MASAA.safaZ - 14]} width={7} />
       {/* area lampu hijau */}
       <mesh position={[MASAA_MID_X, 0.035, greenMid]} rotation={[-Math.PI / 2, 0, 0]}>
