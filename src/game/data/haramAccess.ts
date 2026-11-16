@@ -1,0 +1,29 @@
+import { inMainHall } from '../config/haram'
+import type { NavGraph, NavNode } from '../logic/navgraph'
+import { HARAM_NAV } from './haramNav'
+
+/**
+ * Akses bertahap per zona (master prompt V2 bagian 4): tidak semua tingkat dibuka dalam satu versi permainan.
+ * Zona yang `open: false` belum dimodelkan atau belum punya jalur yang teruji; ia tampil di peta sebagai "belum dibuka",
+ * dan setiap ruas navigasi yang menyentuh simpul di zona tertutup dianggap ditutup.
+ */
+export type ZoneKey = 'dasar' | 'teras' | 'lantai2' | 'lantai3' | 'atap' | 'utara'
+export interface AccessZone { id: ZoneKey; name: string; open: boolean; via: string; note?: string }
+export const HARAM_ACCESS: AccessZone[] = [
+  { id: 'dasar', name: 'Lantai dasar: Mataf, ruang shalat, Mas\'a', open: true, via: 'gerbang' },
+  { id: 'teras', name: 'Lantai atas: teras di atas serambi Mataf', open: true, via: 'eskalator, lift, tangga' },
+  { id: 'lantai2', name: 'Lantai atas: ruang shalat lantai 2', open: true, via: 'ramp, atau dari teras lewat deret lengkung', note: 'tata ruang interpretatif' },
+  { id: 'lantai3', name: 'Lantai 3', open: false, via: '-', note: 'belum dimodelkan' },
+  { id: 'atap', name: 'Atap', open: false, via: '-', note: 'belum dimodelkan sebagai lantai yang bisa dipijak' },
+  { id: 'utara', name: 'Perluasan Raja Abdullah (utara)', open: false, via: '-', note: 'masih massa tertutup; Gerbang Raja Abdullah baru berupa papan nama' },
+]
+/** zona sebuah simpul navigasi: lantai 0 = dasar; lantai 1 = ruang shalat lantai 2 bila di luar cincin teras, selain itu teras */
+export const zoneOfNode = (n: NavNode): ZoneKey => (n.floor === 0 ? 'dasar' : inMainHall(n.pos[0], n.pos[1]) ? 'lantai2' : 'teras')
+/** graf dengan ruas yang menyentuh zona tertutup ditandai `closed`, sehingga rute tidak pernah melewatinya */
+export function openGraph(g: NavGraph, zones: AccessZone[] = HARAM_ACCESS): NavGraph {
+  const shut = new Set(zones.filter((z) => !z.open).map((z) => z.id)), zone = new Map(g.nodes.map((n) => [n.id, zoneOfNode(n)]))
+  if (![...zone.values()].some((z) => shut.has(z))) return g
+  return { ...g, edges: g.edges.map((e) => (shut.has(zone.get(e.a)!) || shut.has(zone.get(e.b)!) ? { ...e, closed: true } : e)) }
+}
+/** graf navigasi yang dipakai permainan: tanpa ruas ke zona yang belum dibuka */
+export const HARAM_NAV_OPEN = openGraph(HARAM_NAV)

@@ -1,20 +1,20 @@
 import type { Pt } from './mission'
 
-/** jenis sambungan: jalan kaki, eskalator (searah), atau lift (dua arah, ramah kursi roda) */
-export type EdgeKind = 'walk' | 'escalator' | 'lift'
+/** jenis sambungan: jalan kaki, eskalator (searah), lift (dua arah, ramah kursi roda), tangga, atau ramp (bidang landai, tanpa anak tangga) */
+export type EdgeKind = 'walk' | 'escalator' | 'lift' | 'stairs' | 'ramp'
 export interface NavNode { id: string; pos: Pt; floor: number }
 export interface NavEdge { a: string; b: string; kind: EdgeKind; /** hanya bisa dilalui dari a ke b */ oneWay?: boolean; /** ditutup sementara (pengalihan rute) */ closed?: boolean }
 export interface NavOptions { /** rute aksesibilitas: tanpa eskalator dan tangga, hanya lift atau jalur rata */ accessible?: boolean }
 export interface NavGraph { nodes: NavNode[]; edges: NavEdge[] }
 
 /** biaya pindah lantai (meter setara) supaya rute tidak naik-turun tanpa perlu */
-const VERTICAL_COST: Record<EdgeKind, number> = { walk: 0, escalator: 12, lift: 20 }
+const VERTICAL_COST: Record<EdgeKind, number> = { walk: 0, escalator: 12, lift: 20, stairs: 16, ramp: 6 }
 const dist = (a: NavNode, b: NavNode) => Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1])
 
 function neighbours(g: NavGraph, id: string, o: NavOptions): { to: string; kind: EdgeKind }[] {
   const out: { to: string; kind: EdgeKind }[] = []
   for (const e of g.edges) {
-    if (e.closed || (o.accessible && e.kind === 'escalator')) continue
+    if (e.closed || (o.accessible && (e.kind === 'escalator' || e.kind === 'stairs'))) continue
     if (e.a === id) out.push({ to: e.b, kind: e.kind })
     else if (e.b === id && !e.oneWay) out.push({ to: e.a, kind: e.kind })
   }
@@ -22,7 +22,7 @@ function neighbours(g: NavGraph, id: string, o: NavOptions): { to: string; kind:
 }
 
 /**
- * A*: rute terpendek dari simpul `from` ke `to`. Pindah lantai hanya lewat sambungan eskalator atau lift.
+ * A*: rute terpendek dari simpul `from` ke `to`. Pindah lantai hanya lewat sambungan eskalator, lift, tangga atau ramp.
  * Mengembalikan daftar id simpul (termasuk awal dan akhir), atau null bila tidak ada rute yang sah.
  */
 export function findPath(g: NavGraph, from: string, to: string, o: NavOptions = {}): string[] | null {

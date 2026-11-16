@@ -3,6 +3,7 @@ import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
+import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
 import { stepMission } from '../logic/mission'
 import { guide } from '../logic/navgraph'
@@ -29,6 +30,8 @@ export const START_POINT: [number, number] = [Math.cos(START_ANGLE) * START_R, -
 /** mode uji: ?autopilot=1 membuat karakter berjalan sendiri (dipakai pengujian otomatis) */
 export const AUTOPILOT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('autopilot')
 const INTERACT_R = 3.2
+/** alat uji `?autopilot=walk&spawn=x,z&to=x,z;x,z`: berjalan dengan kecepatan jalan biasa menyusuri titik-titik itu (memeriksa tangga dan ramp benar-benar bisa dipijak) */
+const WALK_TO: [number, number][] | null = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('to') ? new URLSearchParams(window.location.search).get('to')!.split(';').map((p) => p.split(',').map(Number) as [number, number]) : null
 
 type Pt = [number, number]
 /** rute (daftar titik) untuk tiap tahap; titik terakhir adalah tujuan tahap itu */
@@ -59,7 +62,7 @@ export function Player() {
   const snap = useRef(true)
   // eskalator yang sedang dinaiki, dan hitungan tombol interaksi terakhir (untuk lift)
   const ride = useRef<{ r: Ride; t: number } | null>(null)
-  const lastTap = useRef(useGame.getState().tap)
+  const lastTap = useRef(useGame.getState().tap), walkIdx = useRef(0)
   // isyarat tangan saat istilam: sisa detik, dipicu tombol Istilam di HUD
   const gesture = useRef(0), lastGesture = useRef(useGame.getState().gestureN)
   const startY = useMemo(() => useGame.getState().savedY, [])
@@ -129,7 +132,7 @@ export function Player() {
 
     // navigasi dari peta Masjidil Haram: selama aktif, tiang cahaya menunjuk simpul rute berikutnya (tidak selama tawaf dan sa'i)
     if (g.hnav && !ritual) {
-      const r = guide(HARAM_NAV, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
       const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
       if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
       else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
@@ -161,7 +164,11 @@ export function Player() {
       if (rd.t >= 1) ride.current = null
     } else if (playing) {
       // uji `?autopilot=auto`: tawaf dan sa'i dijalankan oleh fitur jalan otomatis milik pemain, bukan oleh pengemudi uji
-      if (AUTOPILOT && !(g.autoWalk && ritual)) {
+      if (AUTOPILOT && WALK_TO) {
+        const w = WALK_TO[Math.min(walkIdx.current, WALK_TO.length - 1)], d = Math.hypot(w[0] - pos.x, w[1] - pos.z)
+        if (d < 0.6 && walkIdx.current < WALK_TO.length - 1) walkIdx.current += 1
+        else if (d > 0.3) { vx = ((w[0] - pos.x) / d) * PLAYER.walk; vz = ((w[1] - pos.z) / d) * PLAYER.walk }
+      } else if (AUTOPILOT && !(g.autoWalk && ritual)) {
         if (g.phase === 'tawaf') {
           // tangen berlawanan arah jarum jam + koreksi radius
           const r = Math.hypot(pos.x, pos.z) || 1, k = (START_R - r) * 0.5

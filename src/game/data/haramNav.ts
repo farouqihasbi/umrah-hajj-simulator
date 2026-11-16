@@ -1,3 +1,4 @@
+import { incline } from '../config/haramStairs'
 import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
 import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND } from '../config/world'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
@@ -13,6 +14,7 @@ import { INTERIOR } from './interior'
 export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akomodasi' | 'Pandangan'
 export interface NavPlace { id: string; name: string; cat: NavCat; note?: string }
 
+const TANGGA = incline('tangga'), RAMP = incline('ramp')
 const n = (id: string, x: number, z: number, floor = 0): NavNode => ({ id, pos: [x, z], floor })
 const hajar: Pt = [BLACK_STONE[0] * 3.1, BLACK_STONE[1] * 3.1]
 
@@ -55,6 +57,13 @@ export const HARAM_NAV: NavGraph = {
     n('esc_up_1', INTERIOR.up.top[0], INTERIOR.up.top[1] - 2, 1), n('esc_dn_1', INTERIOR.down.top[0], INTERIOR.down.top[1], 1), n('balkon', INTERIOR.balcony[0], INTERIOR.balcony[1], 1),
     // lajur teras di sebelah barat bukaan eskalator, supaya rute lift tidak melewati pijakan eskalator
     n('teras_n', -89.5, -14, 1), n('teras', -89.5, 8, 1), n('lift_1', INTERIOR.liftDoor[0], INTERIOR.liftDoor[1], 1),
+    // tangga teras barat (config/haramStairs.ts): kaki tangga di lantai dasar, puncaknya di teras
+    n('tangga_0', TANGGA.bottom[0], TANGGA.bottom[1] - 1.5), n('tangga_1', TANGGA.top[0], TANGGA.top[1] + 3, 1), n('teras_s', -81.5, 36, 1),
+    // ramp ruang shalat barat: dari lajur di sebelah lorong Gerbang Umrah, naik ke lantai 2, lalu ke teras lewat lengkung
+    n('ramp_lane_n', -166.5, -36.4), n('ramp_lane_s', -166.5, RAMP.bottom[1]), n('ramp_0', RAMP.bottom[0] - 1.5, RAMP.bottom[1]),
+    n('ramp_1', RAMP.top[0] + 1.5, RAMP.top[1] + 0.5, 1), n('pintu_s', -84.75, 34.4, 1),
+    // ruang shalat lantai 2 sisi barat (di atas lorong Gerbang Umrah), dicapai lewat lajur di sebelah ramp
+    n('lt2_lajur', -91.5, 26.5, 1), n('lt2_barat', -130, 26.5, 1),
     // Gerbang Raja Abdulaziz (selatan) dan pelataran menuju hotel
     n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', -40, 182), n('plaza_w', -120, 280), n('hotel', ABRAJ.hotelDoor, 311),
     // lorong timur ke Mas'a, Safa dan Marwah
@@ -68,6 +77,8 @@ export const HARAM_NAV: NavGraph = {
       ['umrah_out', 'umrah'], ['umrah', 'umrah_a'], ['umrah_a', 'umrah_b'], ['umrah_b', 'mataf_nw'], ['umrah_b', 'lane_n'], ['lane_n', 'lane_s'], ['lane_s', 'esc_up_0'],
       ['esc_up_0', 'esc_dn_0'], ['esc_dn_0', 'arcade_w'], ['arcade_w', 'arcade_m'], ['arcade_m', 'mataf_w'], ['esc_up_0', 'lift_0'],
       ['esc_up_1', 'balkon'], ['balkon', 'esc_dn_1'], ['esc_up_1', 'teras_n'], ['teras_n', 'teras'], ['teras', 'lift_1'],
+      ['arcade_w', 'tangga_0'], ['tangga_1', 'teras_s'], ['teras_s', 'lift_1'], ['teras_s', 'pintu_s'], ['pintu_s', 'ramp_1'],
+      ['umrah', 'ramp_lane_n'], ['ramp_lane_n', 'umrah_a'], ['ramp_lane_n', 'ramp_lane_s'], ['ramp_lane_s', 'ramp_0'], ['ramp_1', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
       ['mataf_s', 'abdulaziz_a'], ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
       ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'marwah']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
     ...gateEdges,
@@ -75,6 +86,8 @@ export const HARAM_NAV: NavGraph = {
     { a: 'esc_up_0', b: 'esc_up_1', kind: 'escalator', oneWay: true },
     { a: 'esc_dn_1', b: 'esc_dn_0', kind: 'escalator', oneWay: true },
     { a: 'lift_0', b: 'lift_1', kind: 'lift' },
+    { a: 'tangga_0', b: 'tangga_1', kind: 'stairs' },
+    { a: 'ramp_0', b: 'ramp_1', kind: 'ramp' },
   ],
 }
 
@@ -91,10 +104,13 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map(([id]): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
   { id: 'lift_0', name: 'Lift sisi barat', cat: 'Akses lantai' },
+  { id: 'tangga_0', name: 'Tangga teras barat', cat: 'Akses lantai', note: 'penempatan simulasi' },
+  { id: 'ramp_0', name: 'Ramp ruang shalat barat (kemiringan 1:7)', cat: 'Akses lantai', note: 'penempatan simulasi; lebih curam daripada ramp kursi roda yang lazim' },
+  { id: 'lt2_barat', name: 'Ruang shalat lantai 2 (barat)', cat: 'Ibadah', note: 'tata ruang interpretatif' },
   { id: 'esc_up_0', name: 'Eskalator naik sisi barat', cat: 'Akses lantai' },
   { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
 ]
 export const HOTEL_NODE = 'hotel'
 export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas']
 /** teks petunjuk untuk sambungan berikutnya */
-export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)' }
+export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)', stairs: 'lewat tangga', ramp: 'lewat ramp' }

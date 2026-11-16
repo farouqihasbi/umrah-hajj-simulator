@@ -1,5 +1,6 @@
 'use client'
 import { useMemo } from 'react'
+import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { RING_OUTER, RING_ROOF } from '../../config/haram'
@@ -18,6 +19,8 @@ const WHITE = '#fbf9f3', GOLD = '#D4A646'
 export function HaramUpper() {
   const { slab, edges, rail } = useMemo(() => {
     const shape = new THREE.Shape(RING_ROOF.map(([x, z]) => new THREE.Vector2(x, -z)))
+    // lubang tempat tangga muncul di teras
+    for (const h of holesIn('teras')) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))))
     const g = new THREE.ExtrudeGeometry(shape, { depth: 0.6, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, UPPER_Y - 0.6, 0).toNonIndexed()
     const v = new Float32Array(g.attributes.position.array), idx = new Uint32Array(v.length / 3).map((_, i) => i)
     // tepi teras yang berimpit dengan deret lengkung lantai 2 dibiarkan terbuka (jalan masuk ke ruang shalat lantai 2)

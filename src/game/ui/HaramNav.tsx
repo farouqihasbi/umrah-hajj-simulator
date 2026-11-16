@@ -1,4 +1,5 @@
 'use client'
+import { HARAM_ACCESS, HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useState } from 'react'
 import { MAIN_OUTER, MATAF_POLY, RING_ROOF, type Pt } from '../config/haram'
 import { ABRAJ, KAABA, MASAA, kaabaToWorld } from '../config/world'
@@ -22,11 +23,11 @@ export function HaramNavScreen() {
   const list = NAV_PLACES.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()) || p.cat.toLowerCase().includes(q.trim().toLowerCase()))
   const route = useMemo(() => {
     if (!hnav) return null
-    const r = guide(HARAM_NAV, mm[0], mm[1], floorNow, hnav.to, { accessible: access })
+    const r = guide(HARAM_NAV_OPEN, mm[0], mm[1], floorNow, hnav.to, { accessible: access })
     return r && !r.arrived ? r.guidance : null
   }, [hnav, access, mm, floorNow])
   const go = (to: string) => {
-    const r = guide(HARAM_NAV, mm[0], mm[1], floorNow, to, { accessible: access })
+    const r = guide(HARAM_NAV_OPEN, mm[0], mm[1], floorNow, to, { accessible: access })
     if (!r) set({ navOpen: false, hnav: null, card: { title: 'Tidak ada rute', body: 'Belum ada jalur yang bisa dilalui ke tujuan itu dari posisi Anda dengan pengaturan rute sekarang.' } })
     else set({ navOpen: false, hnav: r.arrived ? null : { to }, card: r.arrived ? { title: 'Anda sudah di tujuan', body: NAV_PLACES.find((p) => p.id === to)?.name ?? '' } : null })
   }
@@ -67,7 +68,7 @@ export function HaramNavScreen() {
               <span className="label">Jenis rute</span>
               <div className="seg">
                 <button className={!access ? 'on' : ''} aria-pressed={!access} onClick={() => set({ navAccess: false })}>Biasa</button>
-                <button className={access ? 'on' : ''} aria-pressed={access} onClick={() => set({ navAccess: true })}>Tanpa eskalator (lift)</button>
+                <button className={access ? 'on' : ''} aria-pressed={access} onClick={() => set({ navAccess: true })}>Tanpa eskalator dan tangga (lift atau ramp)</button>
               </div>
             </div>
             <ul className="nav-list">
@@ -78,6 +79,12 @@ export function HaramNavScreen() {
               ))}
               {!list.length && <li className="note">Tidak ada tempat yang cocok dengan pencarian.</li>}
             </ul>
+            <div className="quality">
+              <span className="label">Zona yang dibuka di versi ini</span>
+              <ul className="nav-list">
+                {HARAM_ACCESS.map((z) => <li key={z.id} className="note">{z.open ? '✓' : '✕'} {z.name}{z.open ? ` · lewat ${z.via}` : ' · belum dibuka'}{z.note ? ` (${z.note})` : ''}</li>)}
+              </ul>
+            </div>
             <p className="note">Denah dan letak fasilitas mengikuti model permainan, bukan denah resmi. Titik merah: posisi Anda.</p>
           </div>
         </div>

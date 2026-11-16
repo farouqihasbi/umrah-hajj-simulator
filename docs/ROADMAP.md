@@ -73,3 +73,16 @@ Ketentuan:
 - **Uji wajib fase I (Hijr Ismail)**: tawaf yang melewati bagian dalam Hijr Ismail tidak sah, jadi tidak boleh ada satu pun NPC tawaf yang berjalan di dalam area Hijr Ismail (termasuk dindingnya) atau di dalam Ka'bah. Ini diuji pada seluruh jalur NPC, bukan pada contoh.
 - Status ihram tetap per NPC; status rombongan hanya ringkasan.
 - Di luar rencana: World Clock berbasis jam, jalan raya antarkota, NPC berjalan lintas kawasan satu per satu, klip animasi baru, audio rekaman, Supabase, pengukuran FPS di perangkat nyata.
+
+## Masjidil Haram V2 (master prompt `docs/prompts/masjidil-haram-v2.md`; disetujui pemilik proyek 2026-11-16)
+Tiap fase satu commit, diakhiri uji dan laporan. Keputusan: kiswah V2 pita emas tanpa tulisan; balok sungguhan hanya untuk Ka'bah dan empat gerbang utama; tujuh waktu tanpa jam; kerumunan dan petugas digabung dengan V12 fase I.
+- **A — selesai 2026-11-16**: misi "Menjelajahi Masjidil Haram" (mode `jelajah`).
+- **B — selesai 2026-11-16**: kamera tidak menembus bangunan.
+- **C — selesai 2026-11-16**: tangga, ramp, navigasi lantai 2, akses bertahap per zona. Berhenti untuk laporan.
+- D: Ka'bah V2 dari balok sungguhan (Blender), LOD dan cadangan.
+- E: empat gerbang utama dengan model khusus, papan nama, penanda peta.
+- F: fasilitas (rak mushaf, penitipan sandal, Zamzam dengan animasi minum, papan arah).
+- G: tujuh waktu, lampu dalam masjid, kepadatan jamaah menurut waktu.
+- H: kerumunan cerdas dan petugas (bersama V12 fase I, termasuk uji Hijr Ismail).
+- I: uji regresi seluruh autopilot, ukur `?stats=1`, deploy preview untuk HP.
+

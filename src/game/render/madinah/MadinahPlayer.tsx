@@ -1,4 +1,5 @@
 'use client'
+import { HARAM_NAV_OPEN } from '../../data/haramAccess'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type * as THREE from 'three'
@@ -233,7 +234,7 @@ export function MadinahPlayer() {
 
     // navigasi Masjidil Haram: rute graf dua lantai dari peta (di luar langkah misi)
     if (!goal && g.hnav && g.zone === 'makkah') {
-      const r = guide(HARAM_NAV, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
       const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
       if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
       else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })

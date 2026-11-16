@@ -8,6 +8,7 @@ import { HaramArches, HaramColumns, HaramEnvironment, HaramGates, HaramLighting,
 import { capGeo } from './haram/geo'
 import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
+import { HaramInclines } from './haram/Inclines'
 import { marbleTexture, matafFloorTexture } from './textures'
 
 /** pelataran Mataf: bentuk poligon dari OSM, lantai marmer dengan sambungan melingkar, garis awal tawaf, Maqam Ibrahim */
@@ -61,6 +62,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramArches night={night} />
       <HaramUpper />
       <HaramFloor2 />
+      <HaramInclines />
       <HaramColumns />
       <HaramGates />
       <HaramMinarets night={night} />

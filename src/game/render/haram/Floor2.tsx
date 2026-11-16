@@ -1,5 +1,6 @@
 'use client'
 import { useMemo } from 'react'
+import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { F2_BAY, HH, MAIN_OUTER, RING_OUTER, floor2Columns, ringPiers, ringRuns, underRoof } from '../../config/haram'
@@ -22,6 +23,8 @@ export function HaramFloor2() {
   const g = useMemo(() => {
     const shape = new THREE.Shape(MAIN_OUTER.map(([x, z]) => new THREE.Vector2(x, -z)))
     shape.holes.push(new THREE.Path(RING_OUTER.map(([x, z]) => new THREE.Vector2(x, -z))))
+    // lubang tempat ramp muncul di lantai 2
+    for (const h of holesIn('lantai2')) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))))
     const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.6, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, UPPER_Y - 0.6, 0).toNonIndexed()
     const v = new Float32Array(slabGeo.attributes.position.array), idx = new Uint32Array(v.length / 3).map((_, i) => i)
     const bays = archBays(closedRuns(RING_OUTER), HH.main - UPPER_Y, F2_BAY, 1.4, 0.85)
@@ -29,7 +32,7 @@ export function HaramFloor2() {
     const cols = floor2Columns()
     return {
       slab: [v, idx] as [Float32Array, Uint32Array],
-      top: capGeo(MAIN_OUTER, [RING_OUTER], UPPER_Y + 0.01),
+      top: capGeo(MAIN_OUTER, [RING_OUTER, ...holesIn('lantai2')], UPPER_Y + 0.01),
       wall: bays.wall.translate(0, UPPER_Y, 0), ring: bays.ring.translate(0, UPPER_Y, 0),
       piers: ringPiers(), balcony: balcony.map(runBox), rail: railGeo(balcony, UPPER_Y, UPPER_Y + 1, 0.4),
       cols, shaft: cols.map<InstItem>(([x, z]) => ({ p: [x, UPPER_Y + 5.4, z] })), base: cols.map<InstItem>(([x, z]) => ({ p: [x, UPPER_Y + 0.5, z] })), cap: cols.map<InstItem>(([x, z]) => ({ p: [x, UPPER_Y + 10.6, z] })),

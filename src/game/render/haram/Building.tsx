@@ -1,6 +1,7 @@
 'use client'
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { GATES, GATE_HALF, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, hallColumns, inMainHall, inPoly, underRoof, wallRuns, type Gate, type Pt } from '../../config/haram'
@@ -36,9 +37,9 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   }, [])
   const wall = useMemo(() => runsGeo(runs, 0, HH.main, ARCH, 2), [runs])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
-  const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY], HH.ceil, false), [])
+  const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2')], HH.ceil, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
-  const ringRoof = useMemo(() => capGeo(RING_ROOF, [], HH.ring), [])
+  const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
   const facade = useFacade(2), outer = useFacade(2, true)
   return (
     <>
