@@ -1,5 +1,6 @@
 import { NPC_BY_ID, TRAVEL_GROUP } from '../data/npc'
-import { SEATS, STOPS, allArrive, allSeated, callMeeting, depart, disembark, lead, npcEvent, openBoarding, playerBoards, rosterOf, vehicleArrives, walkTo, type MeetingPoint, type Party, type Result } from './group'
+import { MIQAT_STEPS } from '../data/miqat'
+import { SEATS, STOPS, allArrive, allSeated, callMeeting, depart, disembark, lead, npcEvent, openBoarding, playerBoards, ritual, rosterOf, vehicleArrives, walkTo, wear, type MeetingPoint, type Party, type Result } from './group'
 import { PLAYER_ID, PLAYER_SEAT, seatOf } from './npc'
 import { isFree } from './npcBehavior'
 import { chairPair, walkersOf } from './npcWorld'
@@ -18,7 +19,14 @@ import { chairPair, walkersOf } from './npcWorld'
 /** catatan untuk uji main: berapa kali bus rombongan berangkat dengan manifest lengkap sejak halaman dimuat */
 export const boardingLog = { departs: 0 }
 export type GroupPhase = 'kumpul' | 'jalan' | 'boarding' | 'turun'
-export const GROUP_MODES = ['hari1', 'madinah']
+export const GROUP_MODES = ['hari1', 'madinah', 'miqat']
+/** perjalanan rombongan yang dijalani sebuah mode: ziarah kota Madinah, atau Madinah → Bir Ali (miqat) */
+export type TripId = 'kota' | 'miqat'
+export const tripOf = (mode: string): TripId | null => (mode === 'hari1' || mode === 'madinah' ? 'kota' : mode === 'miqat' ? 'miqat' : null)
+/** zona tempat rombongan digambar dan naik bus satu per satu; di zona lain rombongan dicatat turun dan naik seketika */
+export const drawnZone = (mode: string, zone: string): boolean => zone === 'city' || (mode === 'miqat' && zone === 'birali')
+/** halte atau parkir tempat bus rombongan berhenti di sisi pemain; null = zona tanpa titik bernama (pemanggil memberi nama zonanya) */
+export const stopAt = (zone: string, z: number): MeetingPoint | null => (zone === 'birali' ? STOPS.parkir : zone === 'city' ? (z > 1600 ? STOPS.halteQuba : STOPS.halteNabawi) : null)
 const TL = TRAVEL_GROUP.tourLeaderId
 const short = (id: string) => (id === PLAYER_ID ? 'Anda' : NPC_BY_ID[id]?.short ?? id)
 
@@ -39,6 +47,48 @@ export function groupPhase(stepId: string | null, quba: boolean, arrived: boolea
     default: return { phase: 'kumpul', at: quba ? STOPS.halteQuba : STOPS.lobi }
   }
 }
+
+/**
+ * Kegiatan rombongan untuk sebuah langkah misi miqat (V12 fase G). `join` = mutawwif, yang menunggu di Bir Ali, bergabung
+ * dengan rombongan (ikut dihitung dan naik bus ke Makkah).
+ */
+export function miqatPhase(stepId: string | null, zone: string, arrived: boolean): { phase: GroupPhase; at: MeetingPoint; join: boolean } {
+  const go = (at: MeetingPoint, then: GroupPhase = 'kumpul', join = false) => ({ phase: arrived ? then : ('jalan' as GroupPhase), at, join })
+  if (zone !== 'birali') {
+    return stepId === 'mqbrief' ? { phase: 'kumpul', at: STOPS.lobi, join: false } : stepId === 'mqhalte' ? go(STOPS.halteNabawi) : go(STOPS.halteNabawi, 'boarding')
+  }
+  switch (stepId) {
+    case 'mqtiba': return { phase: 'turun', at: STOPS.parkir, join: false }
+    case 'mqpapan': return go(STOPS.papan)
+    case 'mqsiap': return go(STOPS.persiapan)
+    case 'mqmutawwif': return go(STOPS.halaman)
+    case 'mqniat': return { phase: 'kumpul', at: STOPS.halaman, join: false }
+    default: return go(STOPS.parkir, 'boarding', true)
+  }
+}
+/** kegiatan rombongan untuk langkah misi di perjalanan `trip` */
+export function tripPhase(trip: TripId, stepId: string | null, zone: string, z: number, arrived: boolean): { phase: GroupPhase; at: MeetingPoint; join: boolean } {
+  return trip === 'miqat' ? miqatPhase(stepId, zone, arrived) : { ...groupPhase(stepId, z > 1600, arrived), join: false }
+}
+/**
+ * Jamaah rombongan menjalani langkah ihramnya seiring langkah pemain di misi miqat (tiap NPC lewat mesin ihramnya sendiri):
+ * setelah langkah persiapan, jamaah pria berkain ihram dan semua siap berniat; setelah langkah niat, semua berihram.
+ * Penyederhanaan simulasi: NPC tidak menjalaninya satu per satu di dunia. Petugas tidak dimodelkan berihram.
+ */
+export function syncIhram(p: Party, stepId: string | null): Party {
+  const i = stepId === null ? MIQAT_STEPS.length : MIQAT_STEPS.findIndex((s) => s.id === stepId)
+  const siap = i > MIQAT_STEPS.findIndex((s) => s.id === 'mqsiap'), niat = i > MIQAT_STEPS.findIndex((s) => s.id === 'mqniat')
+  if (i < 0 || !siap) return p
+  let q = p
+  for (const id of TRAVEL_GROUP.members) {
+    if (NPC_BY_ID[id].gender === 'pria') q = wear(q, id, 'ihram')
+    q = ritual(ritual(q, id, 'startPrep'), id, 'ready')
+    if (niat) q = ritual(q, id, 'niat')
+  }
+  return q
+}
+/** anggota yang tadinya tidak ikut dihitung (mutawwif yang menunggu di tujuan) bergabung dengan rombongan */
+export const joinAll = (p: Party): Party => (p.group.away?.length ? { ...p, group: { ...p.group, away: [] } } : p)
 
 const all = (p: Party, f: (id: string) => boolean) => rosterOf(p).every(f)
 const some = (p: Party, f: (id: string) => boolean) => rosterOf(p).some(f)
@@ -81,7 +131,8 @@ export function nextBoarders(p: Party): string[] {
   const queue = rosterOf(p).filter((id) => id !== TL && p.npcs[id].state === 'BOARDING_BUS')
   const pair = chairPair(rosterOf(p))
   if (pair && queue.includes(pair.rider)) return [pair.rider, ...(pair.pusher && queue.includes(pair.pusher) ? [pair.pusher] : [])]
-  const first = [...walkersOf(rosterOf(p)), ...(pair?.pusher ? [pair.pusher] : [])].find((id) => queue.includes(id))
+  // jamaah berjalan kaki menurut urutan daftar; sesudahnya siapa pun yang masih antre (mutawwif)
+  const first = [...walkersOf(rosterOf(p)), ...(pair?.pusher ? [pair.pusher] : [])].find((id) => queue.includes(id)) ?? queue[0]
   return first ? [first] : []
 }
 /** NPC ini duduk di kursinya */
@@ -125,5 +176,16 @@ export function manifestRows(p: Party): ManifestRow[] {
 export function boardingNote(p: Party): string | null {
   if (!p.group.boardingOpen) return null
   const total = rosterOf(p).filter((id) => id !== TL).length, left = notSeatedYet(p).length
-  return left ? `Boarding Bus ${TRAVEL_GROUP.vehicle.number}: ${total - left} dari ${total} jamaah sudah duduk` : `Boarding Bus ${TRAVEL_GROUP.vehicle.number}: semua jamaah sudah duduk · giliran Anda`
+  return left ? `Boarding Bus ${TRAVEL_GROUP.vehicle.number}: ${total - left} dari ${total} sudah duduk` : `Boarding Bus ${TRAVEL_GROUP.vehicle.number}: semua sudah duduk · giliran Anda`
+}
+
+/** urutan duduk di dalam bus dari depan ke belakang: Tour Leader, lalu penumpang menurut nomor kursi manifest */
+export function busOrder(ids: string[]): string[] {
+  return [...ids].sort((a, b) => (a === TL ? -1 : b === TL ? 1 : (seatOf(SEATS, a) ?? 99) - (seatOf(SEATS, b) ?? 99)))
+}
+
+/** alat uji (`?langkah=` bersama `?spawn=…&zone=`): pindahkan rombongan yang ikut dihitung ke kawasan ini tanpa perjalanan, supaya langkah di tengah misi bisa dibuka langsung */
+export function placeAt(p: Party, region: string): Party {
+  const ids = rosterOf(p)
+  return { group: { ...p.group, vehicleRegion: region, meeting: null }, npcs: Object.fromEntries(Object.entries(p.npcs).map(([id, n]) => [id, ids.includes(id) ? { ...n, region } : n])) }
 }

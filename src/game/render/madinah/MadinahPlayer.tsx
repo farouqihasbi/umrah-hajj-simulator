@@ -28,6 +28,7 @@ import { Character, type Act } from '../Character'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, femaleLeaderLook, clothingState, playerLook } from '../people/look'
 import { applyMotion, createMotion } from '../motion'
 import { AUTOPILOT } from '../Player'
+import { boardingLog, departWithPlayer, readyToDepart } from '../../logic/boarding'
 import { ritualOf, visualState } from '../../logic/outfit'
 import { SIT_VALUE as SIT } from '../Character'
 
@@ -150,7 +151,13 @@ export function MadinahPlayer() {
       const step = steps[live.current.index]
       exit = step && step.zone !== g.zone ? exitFor(g.zone, step.zone as ZoneId) : null
       const stops = exit ? { ...stopsFor(pos.x, pos.z), [g.zone]: exit.pos } : stopsFor(pos.x, pos.z)
-      tick = stepMission(live.current, steps, g.zone, pos.x, pos.z, dt, tapped || AUTOPILOT, stops, { level, taskDone: !!step && step.kind === 'task' && taskDone(step.id, g.wallet, g.fed, g.luggage) && (!TL_GROUP_STEPS.includes(step.id) || Math.hypot(step.route[step.route.length - 1][0] - pos.x, step.route[step.route.length - 1][1] - pos.z) < 5) })
+      // misi miqat: bus ke Makkah baru berangkat setelah seluruh rombongan duduk (manifest lengkap)
+      const hold = step?.id === 'mqlanjut' && !readyToDepart(g.party)
+      if (hold && tapped && Math.hypot(step.route[0][0] - pos.x, step.route[0][1] - pos.z) < 5) {
+        consumed = true
+        g.set({ card: { title: 'Bus belum berangkat', body: departWithPlayer(g.party).notes.join(' ') || 'Rombongan masih naik bus.' } })
+      }
+      tick = stepMission(live.current, steps, g.zone, pos.x, pos.z, dt, (tapped || AUTOPILOT) && !hold, stops, { level, taskDone: !!step && step.kind === 'task' && taskDone(step.id, g.wallet, g.fed, g.luggage) && (!TL_GROUP_STEPS.includes(step.id) || Math.hypot(step.route[step.route.length - 1][0] - pos.x, step.route[step.route.length - 1][1] - pos.z) < 5) })
       live.current = tick.state
       if (tick.event) {
         consumed = tick.finished?.kind === 'interact'
@@ -162,6 +169,7 @@ export function MadinahPlayer() {
         else if (fid === 'mutawwif' && (g.mode === 'hari1' || g.mode === 'madinah') && !AUTOPILOT) patch.talk = 'mutawwif'
         else if (fid === 'mqbrief' && !AUTOPILOT) patch.talk = 'mqtl'
         else if (fid === 'mqmutawwif' && !AUTOPILOT) patch.talk = 'mqmw'
+        else if (fid === 'mqlanjut') { const r = departWithPlayer(g.party); if (r.ok && r.party !== g.party) { patch.party = r.party; boardingLog.departs += 1 } }
         else if (fid === 'imigrasi') patch.stamped = true
         else if (fid === 'checkin') { g.checkInAt(g.zone); if (!AUTOPILOT) patch.checkOpen = true }
         else if (fid === 'istirahat') g.rest()

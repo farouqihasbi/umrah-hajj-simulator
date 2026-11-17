@@ -54,6 +54,14 @@ export const seatOf = (seats: SeatAssignment[], npcId: string): number | null =>
 
 /** kecepatan jalan rombongan: mengikuti anggota yang paling pelan, supaya tidak ada yang tertinggal */
 export const groupSpeed = (members: NpcProfile[]): number => Math.min(...members.map((p) => MOBILITY_SPEED[p.mobility]))
+/**
+ * Kecepatan rombongan saat berjalan bersama Tour Leader: anggota paling pelan yang berjalan kaki. Jamaah berkursi roda yang
+ * didorong pendampingnya bergerak secepat pendampingnya; tanpa pendamping ia memakai kecepatannya sendiri.
+ */
+export function marchSpeed(members: NpcProfile[]): number {
+  const by = new Map(members.map((p) => [p.id, p]))
+  return Math.min(...members.map((p) => { const c = p.mobility === 'kursiRoda' && p.companionId ? by.get(p.companionId) : undefined; return MOBILITY_SPEED[c ? c.mobility : p.mobility] }))
+}
 /** NPC yang memerlukan rute tanpa tangga dan eskalator (lift atau jalur rata) */
 export const needsAccessibleRoute = (p: NpcProfile): boolean => p.mobility === 'kursiRoda'
 

@@ -18,7 +18,7 @@ import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
 import { IHRAM_LABEL } from '../logic/ihram'
 import { npcTag } from '../logic/npcWorld'
-import { GROUP_MODES, boardingNote, manifestRows, readyToDepart } from '../logic/boarding'
+import { GROUP_MODES, boardingNote, drawnZone, manifestRows, readyToDepart } from '../logic/boarding'
 import type { Party } from '../logic/group'
 import { TRAVEL_GROUP } from '../data/npc'
 
@@ -179,7 +179,7 @@ function Manifest({ party, waiting, note }: { party: Party; waiting: boolean; no
   return (
     <div className="manifest" data-manifest={rows.filter((r) => r.status === 'duduk').length}>
       <p className="eyebrow">Manifest Bus {TRAVEL_GROUP.vehicle.number}</p>
-      <p className="lead">{!open ? 'Rombongan belum berkumpul di halte. Ikuti Tour Leader; boarding dibuka setelah semua hadir.' : waiting ? `${boardingNote(party)}. Bus berangkat setelah semua jamaah duduk.` : 'Semua jamaah sudah duduk. Pilih tujuan untuk naik; Tour Leader naik paling akhir.'}</p>
+      <p className="lead">{!open ? 'Rombongan belum berkumpul di halte. Ikuti Tour Leader; boarding dibuka setelah semua hadir.' : waiting ? `${boardingNote(party)}. Bus berangkat setelah semua duduk.` : 'Semua sudah duduk. Pilih tujuan untuk naik; Tour Leader naik paling akhir.'}</p>
       {note && waiting && <p className="note" role="status">{note}</p>}
       <ul>
         {rows.map((r) => <li key={r.id} className={r.status}><b>{r.seat}</b> {r.name} <i>{r.status === 'duduk' ? '✓ duduk' : r.status === 'antre' ? 'antre' : 'belum naik'}</i></li>)}
@@ -199,7 +199,7 @@ export function BusMenu() {
   const busNote = useGame((s) => s.busNote)
   const mz = useGame((s) => s.mm[1])
   // misi rombongan: bus hanya berangkat bila manifest lengkap; di kota jamaah naik satu per satu di dunia
-  const grouped = GROUP_MODES.includes(mode), waiting = grouped && zone === 'city' && party.group.vehicleRegion !== null && !readyToDepart(party)
+  const grouped = GROUP_MODES.includes(mode) && drawnZone(mode, zone), waiting = grouped && party.group.vehicleRegion !== null && !readyToDepart(party)
   const steps = stepsFor(mode)
   const target = steps && !mission.done ? steps[mission.index].zone : null
   const here: ZoneId = zone === 'city' ? cityStop(mz) : zone
@@ -209,7 +209,7 @@ export function BusMenu() {
       <div className="panel">
         <p className="eyebrow">{haji ? 'Halte bus rombongan haji' : 'Halte bus ziarah'}</p>
         <h2>Pilih tujuan</h2>
-        {grouped && zone === 'city' && <Manifest party={party} waiting={waiting} note={busNote} />}
+        {grouped && <Manifest party={party} waiting={waiting} note={busNote} />}
         <div className="menu-list">
           {(haji ? HAJI_DESTINATIONS : BUS_DESTINATIONS).filter((z) => z !== here).map((z) => (
             <button key={z} className={z === target ? 'btn primary' : 'btn'} disabled={waiting} onClick={() => busTo(z)}>

@@ -35,7 +35,7 @@ import { MUTAWWIF_LOOK, TOURLEADER_LOOK } from '../people/look'
 const TL_LATE = { index: TL_STRAGGLER, at: TL.straggler, after: TL_JOIN_AFTER }
 const STILL = { current: 0 }
 /** NPC rombongan yang sudah digambar misi itu sendiri: Tour Leader di lobi (bab miqat), mutawwif di tepi Mataf (bab Mengenal Masjidil Haram) */
-const PARTY_SKIP: Record<string, string[]> = { miqat: [TRAVEL_GROUP.tourLeaderId], interior: [TRAVEL_GROUP.mutawwifId] }
+const PARTY_SKIP: Record<string, string[]> = { interior: [TRAVEL_GROUP.mutawwifId] }
 import { NavTrail } from '../NavTrail'
 
 const SKY = TIME_INFO
@@ -78,7 +78,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
   const interior = useGame((s) => s.mode === 'interior')
   const miqat = useGame((s) => s.mode === 'miqat')
   // rombongan beridentitas berdiri di titik kumpulnya selama perjalanan berbab, kecuali di misi yang menggambar rombongannya sendiri
-  const party = useGame((s) => s.journey.active && !['hari1', 'madinah', 'tlQuba', 'mwHaram'].includes(s.mode))
+  const party = useGame((s) => (s.journey.active || s.mode === 'keMakkah') && !['hari1', 'madinah', 'tlQuba', 'mwHaram', 'miqat'].includes(s.mode))
   const mode = useGame((s) => s.mode)
   // rombongan yang sudah naik bus ke Quba sudah lengkap, jadi tidak ada yang menyusul
   const atQuba = useGame((s) => s.mm[1] > 1600)
@@ -103,10 +103,9 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           : <Site zone={zone} />}
         <MadinahPlayer key={runId} />
         {guided && zone === 'city' && <Guide key={`g${runId}`} />}
-        {group && zone === 'city' && <TourGroup key={`t${runId}`} />}
+        {((group && zone === 'city') || (miqat && (zone === 'city' || zone === 'birali'))) && <TourGroup key={`t${runId}`} />}
         {led && zone === 'city' && <LedGroup key={`l${runId}`} names={TL_MEMBERS} ids={LED_MEMBER_IDS} late={atQuba ? undefined : TL_LATE} />}
         {led && zone === 'city' && <group position={[H1.mutawwif[0], 0, H1.mutawwif[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
-        {miqat && zone === 'city' && <group position={[H1.tl[0], 0, H1.tl[1]]} rotation={[0, Math.PI / 4, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} hero pose="RaiseFlag" /></group>}
         {/* misi eksplorasi interior: mutawwif menunggu di tepi pelataran Mataf (data/interior.ts) */}
         {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ids={LED_MEMBER_IDS} ctx="haram" />}

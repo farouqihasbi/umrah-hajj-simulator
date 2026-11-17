@@ -8,7 +8,11 @@ import { AIRPORTS, type ArrivalCity } from '../../data/arrival'
 import { stepsFor } from '../../data/madinahMission'
 import { useGame } from '../../state/store'
 import { Character, SIT_VALUE } from '../Character'
-import { GUIDE_LOOK } from '../people/look'
+import { GUIDE_LOOK, MUTAWWIF_LOOK } from '../people/look'
+import { npcLook } from '../people/npcLook'
+import { NPC_BY_ID, TRAVEL_GROUP } from '../../data/npc'
+import { ROSTER } from '../../logic/group'
+import { busOrder } from '../../logic/boarding'
 import { Inst, Plaque, type InstItem } from '../madinah/parts'
 
 const { hx: HX, hz: HZ, h: H } = BUS
@@ -59,6 +63,13 @@ function Scenery({ city, moving }: { city: ArrivalCity; moving: boolean }) {
 export function BusRide({ city }: { city: ArrivalCity }) {
   const moving = useGame((s) => { const st = stepsFor(s.mode); return !!st && !s.mission.done && st[s.mission.index]?.id === 'perjalanan' && s.mission.waited > 0 })
   const still = useRef(0), sit = useRef(SIT)
+  // penumpang beridentitas: anggota rombongan yang tercatat duduk di bus, di kursi dari depan ke belakang (mutawwif berdiri di depan)
+  const onBus = useGame((g) => (g.mode === 'keMakkah' ? ROSTER.filter((id) => id !== TRAVEL_GROUP.mutawwifId && g.party.npcs[id]?.boarded).map((id) => `${id}:${g.party.npcs[id].clothing}`).join(',') : ''))
+  const party = useMemo(() => {
+    if (!onBus) return null
+    const free = [...BUS.rows].reverse().flatMap((z) => [-1, 1].map((side) => ({ x: side * 0.87, z }))).filter((q) => !(q.x > 0 && q.z === BUS.seat[1]))
+    return busOrder(onBus.split(',').map((t) => t.split(':')[0])).slice(0, free.length).map((id, i) => ({ id, ...free[i], look: npcLook(NPC_BY_ID[id], onBus.includes(`${id}:ihram`) ? 'ihram' : 'perjalanan') }))
+  }, [onBus])
   const panel = <meshStandardMaterial color="#e9e4d6" roughness={0.8} />
   const pz = BUS.seat[1]
   // kursi: dua sisi lorong; kursi pemain dibiarkan kosong dan tanpa tabrakan
@@ -98,8 +109,11 @@ export function BusRide({ city }: { city: ArrivalCity }) {
 
       {/* sopir, pembimbing dan jamaah */}
       <group position={[-0.75, 0.05, 4.9]}><Character speed={still} outfit="staff" pray={sit} /></group>
-      <group position={[-0.2, 0, 4.1]} rotation={[0, Math.PI, 0]}><Character speed={still} outfit="staff" look={GUIDE_LOOK} hero pose="Talk" /></group>
-      {riders.map(([x, z], i) => <group key={i} position={[x, 0.05, z - 0.05]}><Character speed={still} outfit={i % 3 ? 'thobe' : 'ihram'} pray={sit} /></group>)}
+      <group position={[-0.2, 0, 4.1]} rotation={[0, Math.PI, 0]}><Character speed={still} outfit="staff" look={party ? MUTAWWIF_LOOK : GUIDE_LOOK} hero pose="Talk" /></group>
+      {/* bab perjalanan ke Makkah: yang duduk adalah rombongan beridentitas yang sama (V12 fase G); di bus bandara penumpang tanpa nama */}
+      {party
+        ? party.map((r) => <group key={r.id} position={[r.x, 0.05, r.z - 0.05]}><Character speed={still} outfit={r.look.outfit === 'ihram' ? 'ihram' : r.look.outfit === 'staff' ? 'staff' : 'thobe'} look={r.look} pray={sit} /></group>)
+        : riders.map(([x, z], i) => <group key={i} position={[x, 0.05, z - 0.05]}><Character speed={still} outfit={i % 3 ? 'thobe' : 'ihram'} pray={sit} /></group>)}
       <Scenery city={city} moving={moving} />
       <pointLight position={[0, 2.1, -2]} intensity={10} distance={12} color="#fff1d6" />
       <pointLight position={[0, 2.1, 3]} intensity={10} distance={12} color="#fff1d6" />

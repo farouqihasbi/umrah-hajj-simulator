@@ -255,6 +255,9 @@ export function roomsOccupied(p: Party, hotel: string): { room: string; inside: 
 export const STOPS = {
   lobi: { region: 'city', name: 'lobi hotel' }, halteNabawi: { region: 'city', name: 'halte bus dekat Masjid Nabawi' },
   halteQuba: { region: 'city', name: 'halte Masjid Quba' }, quba: { region: 'city', name: 'halaman Masjid Quba' },
+  // misi miqat: kawasan Bir Ali
+  parkir: { region: 'birali', name: 'parkir bus Bir Ali' }, papan: { region: 'birali', name: 'papan miqat Bir Ali' },
+  persiapan: { region: 'birali', name: 'area persiapan ihram' }, halaman: { region: 'birali', name: 'halaman Masjid Dzul Hulaifah' },
 } satisfies Record<string, MeetingPoint>
 /**
  * Keadaan rombongan di awal misi rombongan ziarah kota Madinah (`hari1`, `madinah`): jamaah dan Tour Leader sudah berkumpul
@@ -264,6 +267,16 @@ export function excursionParty(): Party {
   const base = newParty('city')
   const p: Party = { group: { ...base.group, away: [G.mutawwifId] }, npcs: Object.fromEntries(Object.entries(base.npcs).map(([id, n]) => [id, ROSTER.includes(id) ? { ...n, checkedIn: HOTELS.madinah.lobby } : n])) }
   return allArrive(callMeeting(p, STOPS.lobi, 'Ziarah Madinah bersama rombongan').party).party
+}
+
+/**
+ * Keadaan rombongan di awal misi miqat: jamaah dan Tour Leader berkumpul di lobi hotel Madinah (sudah check-in); mutawwif
+ * sudah menunggu di Bir Ali, jadi belum dihitung sampai ia bergabung saat rombongan naik bus ke Makkah.
+ */
+export function miqatParty(): Party {
+  const base = newParty('city'), mw = G.mutawwifId
+  const npcs = Object.fromEntries(Object.entries(base.npcs).map(([id, n]) => [id, id === mw ? { ...n, region: 'birali', state: 'WAITING_FOR_GROUP' as const, checkedIn: HOTELS.madinah.lobby } : ROSTER.includes(id) ? { ...n, checkedIn: HOTELS.madinah.lobby } : n]))
+  return allArrive(callMeeting({ group: { ...base.group, away: [mw] }, npcs }, STOPS.lobi, 'Berangkat ke Makkah lewat miqat Bir Ali').party).party
 }
 
 /**
@@ -282,6 +295,7 @@ export function partyForChapter(chapterId: string | null): Party {
     return all(newParty('makkah'), (n) => ({ ...n, checkedIn: HOTELS.zamzam.lobby, tawafDone: G.members.includes(n.id), saiDone: G.members.includes(n.id), ihram: ihramOf(n.id, 'TAHALLUL_COMPLETE') }))
   }
   if (mode === 'madinah') return excursionParty()
+  if (mode === 'miqat') return miqatParty()
   if (i <= miqat) return all(newParty('city'), (n) => ({ ...n, checkedIn: i === 0 ? null : HOTELS.madinah.lobby }))
   const inMakkah = (party: Party, checkedIn: boolean): Party => all(party, (n) => dress({ ...n, state: 'WAITING_FOR_GROUP', checkedIn: checkedIn ? HOTELS.zamzam.lobby : null, ihram: ihramOf(n.id, 'IN_IHRAM') }))
   if (mode === 'keMakkah') {

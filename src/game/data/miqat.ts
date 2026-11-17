@@ -14,6 +14,34 @@ export const MIQAT = {
   park: [0, 104] as Pt, board: [3, -4] as Pt, prep: [-44, 34] as Pt, mutawwif: [-8, -30] as Pt, niat: [-6, -27] as Pt, bus: [10, 116] as Pt, tlPark: [4, 108] as Pt,
 }
 
+/**
+ * Lintasan rombongan di Bir Ali (V12 fase G): parkir → papan miqat → area persiapan → halaman masjid → kembali ke bus.
+ * Mengikuti jalur langkah pemain; gerbang masjid ada di [0, -10]. Penempatan simulasi.
+ */
+export const MIQAT_PATHS = {
+  papan: [[4, 108], [0, 60], [3, 2]] as Pt[],
+  persiapan: [[3, 2], [-20, 20], [-40, 36]] as Pt[],
+  halaman: [[-40, 36], [0, 8], [0, -14], [3, -22]] as Pt[],
+  bus: [[3, -22], [0, -14], [0, 8], [6, 110]] as Pt[],
+}
+/** bus rombongan di parkir Bir Ali: pusat badan bus dan titik pintunya */
+export const MIQAT_BUS = { at: [17, 119.5] as Pt, door: [13, 117.6] as Pt }
+/** lintasan dan sikap Tour Leader untuk tiap langkah misi miqat, menurut zona tempat pemain berada */
+export function miqatPlan(stepId: string | null, zone: string): { path: Pt[]; mode: 'start' | 'walk' | 'end' } {
+  if (zone !== 'birali') {
+    return stepId === 'mqbrief' ? { path: H1.toBus, mode: 'start' } : stepId === 'mqhalte' ? { path: H1.toBus, mode: 'walk' } : { path: H1.toBus, mode: 'end' }
+  }
+  switch (stepId) {
+    case 'mqtiba': return { path: MIQAT_PATHS.papan, mode: 'start' }
+    case 'mqpapan': return { path: MIQAT_PATHS.papan, mode: 'walk' }
+    case 'mqsiap': return { path: MIQAT_PATHS.persiapan, mode: 'walk' }
+    case 'mqmutawwif': return { path: MIQAT_PATHS.halaman, mode: 'walk' }
+    case 'mqniat': return { path: MIQAT_PATHS.halaman, mode: 'end' }
+    case 'mqbus': return { path: MIQAT_PATHS.bus, mode: 'walk' }
+    default: return { path: MIQAT_PATHS.bus, mode: 'end' }
+  }
+}
+
 export const MIQAT_STEPS: Step[] = [
   { id: 'mqbrief', zone: 'city', kind: 'interact', text: 'Temui Tour Leader di lobi hotel Madinah', route: [[MIQAT.tl[0] + 1.4, MIQAT.tl[1] + 1.6]], prompt: 'Dengarkan pengumuman Tour Leader',
     card: { title: 'Berangkat ke Makkah', body: 'Rombongan singgah di Bir Ali untuk berihram. Kain ihram boleh dikenakan sejak di kamar lewat lemari pakaian, atau nanti di area persiapan Bir Ali. Memakainya belum berarti berihram.' } },

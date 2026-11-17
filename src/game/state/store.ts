@@ -19,8 +19,8 @@ import { ihramNext, type IhramEvent, type IhramState } from '../logic/ihram'
 import { SAVE_VERSION, ZIARAH, ZIARAH_CHAPTER, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, newLearning, type Journey } from '../logic/journey'
 import { BUS } from '../config/airport'
 import { earned, newCertificate, type Certificate } from '../logic/certificate'
-import { GROUP_MODES, arriveAt, boardAll, boardingLog, departWithPlayer } from '../logic/boarding'
-import { STOPS, excursionParty, partyForChapter, partyForJourney, type Party } from '../logic/group'
+import { GROUP_MODES, arriveAt, boardAll, boardingLog, departWithPlayer, drawnZone, stopAt } from '../logic/boarding'
+import { MEET, excursionParty, miqatParty, partyForChapter, partyForJourney, type Party } from '../logic/group'
 import { migrateParty } from '../logic/partySave'
 import { PRODUCTS, SHOP } from '../data/shop'
 import { newMission, type MissionState } from '../logic/mission'
@@ -338,7 +338,7 @@ export const useGame = create<GameState>()(
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
           tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null,
           // misi rombongan: jamaah dan Tour Leader sudah berkumpul di lobi (logic/boarding.ts menggerakkannya selama misi)
-          ...(GROUP_MODES.includes(mode) ? { party: excursionParty() } : {}),
+          ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
           ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
           zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
@@ -399,8 +399,8 @@ export const useGame = create<GameState>()(
         const s = get()
         if (GROUP_MODES.includes(s.mode)) {
           // di kota rombongan naik satu per satu di dunia; di tempat ziarah lain rombongan belum digambar, jadi naik seketika
-          const drawn = s.zone === 'city'
-          const here = drawn ? (s.mm[1] > 1600 ? STOPS.halteQuba : STOPS.halteNabawi) : { region: s.zone, name: ZONES[s.zone].name }
+          const drawn = drawnZone(s.mode, s.zone)
+          const here = stopAt(s.zone, s.mm[1]) ?? { region: s.zone, name: ZONES[s.zone].name }
           const r = departWithPlayer(drawn ? s.party : boardAll(s.party, here))
           if (!r.ok) { if (s.busNote !== r.notes.join(' ')) set({ busNote: r.notes.join(' ') }); return false }
           set({ party: r.party, busNote: null })
@@ -429,7 +429,9 @@ export const useGame = create<GameState>()(
           // peran Explorer: tempat yang didatangi dengan bus ikut tercatat
           const progress = s.role === 'explorer' ? mark(s.progress, 'explorer', to) : s.progress
           // misi rombongan: di tempat ziarah yang rombongannya belum digambar, rombongan dicatat turun di sana (di kota, TourGroup yang mengurusnya)
-          const party = GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && to !== 'city' && to !== 'quba' ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
+          // bab perjalanan ke Makkah: rombongan turun dan berkumpul di depan hotel Tower Zamzam
+          const party = s.mode === 'keMakkah' && to === 'makkah' ? { party: arriveAt(s.party, { region: 'makkah', name: MEET.zamzam }) }
+            : GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && !drawnZone(s.mode, to === 'quba' ? 'city' : to) ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
           return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
         }),
       rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),

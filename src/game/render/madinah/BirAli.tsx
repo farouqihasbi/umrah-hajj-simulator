@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { MIQAT } from '../../data/miqat'
 import { Character } from '../Character'
+import { useGame } from '../../state/store'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook } from '../people/look'
 import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
 
@@ -14,6 +15,7 @@ const mesh = (p: [number, number, number], s: [number, number, number], c: strin
 )
 
 export function BirAli() {
+  const led = useGame((g) => g.mode === 'miqat')
   // tiang serambi di sekeliling halaman dalam
   const pillars = useMemo<InstItem[]>(() => {
     const out: InstItem[] = []
@@ -92,8 +94,11 @@ export function BirAli() {
       <Sign lines={['PARKIR BUS']} position={[52, 6.5, 98]} width={8} />
 
       {/* ---------- orang: Tour Leader di parkir, mutawwif di halaman, jamaah ---------- */}
+      {/* di misi miqat Tour Leader dan mutawwif digambar bersama rombongan (TourGroup) */}
+      {!led && <>
       <group position={[MIQAT.tlPark[0], 0, MIQAT.tlPark[1]]} rotation={[0, Math.PI, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} hero pose="RaiseFlag" /></group>
       <group position={[MIQAT.mutawwif[0], 0, MIQAT.mutawwif[1]]} rotation={[0, Math.PI / 4, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>
+      </>}
       {([[-11, -27, 1.2], [-10, -32.5, 0.4], [-46, 29, 1.6], [-48, 32, 1.2], [14, -20, -2]] as const).map(([x, z, ry], i) => (
         <group key={i} position={[x, 0, z]} rotation={[0, ry, 0]}><Character speed={STILL} outfit="thobe" look={pilgrims[i]} pose="Wait" /></group>
       ))}

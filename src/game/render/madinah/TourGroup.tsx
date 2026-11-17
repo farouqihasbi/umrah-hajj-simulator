@@ -6,13 +6,14 @@ import type * as THREE from 'three'
 import { BUS_STOP, QUBA_BUS } from '../../config/madinah'
 import { H1, leadPlan } from '../../data/hari1'
 import { stepsFor } from '../../data/madinahMission'
-import { NPC_BY_ID, TRAVEL_GROUP } from '../../data/npc'
+import { MIQAT, MIQAT_BUS, MIQAT_PATHS, miqatPlan } from '../../data/miqat'
+import { NPC_BY_ID, NPC_JAMAAH, TRAVEL_GROUP } from '../../data/npc'
 import { playerPos } from '../../input/input'
-import { groupPhase, nextBoarders, reconcile, seat } from '../../logic/boarding'
+import { joinAll, nextBoarders, reconcile, seat, stopAt, syncIhram, tripOf, tripPhase } from '../../logic/boarding'
 import { LEADER, leadStep, pathLength, pointAt } from '../../logic/follow'
-import { STOPS } from '../../logic/group'
+import { marchSpeed } from '../../logic/npc'
 import type { Pt } from '../../logic/mission'
-import { chairPair, marchChair, marchSlot, nearestNpc, walkersOf, type Placed } from '../../logic/npcWorld'
+import { chairPair, marchChair, marchSlot, nearestNpc, slotPose, walkersOf, type Placed } from '../../logic/npcWorld'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
 import { AUTOPILOT } from '../Player'
@@ -24,8 +25,7 @@ import { Chair } from '../people/Wheelchair'
 import { Sign } from './parts'
 
 const WALKERS = walkersOf(TRAVEL_GROUP.members), PAIR = chairPair(TRAVEL_GROUP.members)
-const LOOKS = WALKERS.map((id) => npcLook(NPC_BY_ID[id]))
-const TLID = TRAVEL_GROUP.tourLeaderId
+const TLID = TRAVEL_GROUP.tourLeaderId, MWID = TRAVEL_GROUP.mutawwifId
 /** bus rombongan yang menunggu di tiap halte: pusat badan bus dan titik pintunya (penempatan simulasi) */
 export const GROUP_BUS = {
   nabawi: { at: [BUS_STOP[0] + 12, BUS_STOP[1] + 9.5] as Pt, door: [BUS_STOP[0] + 8, BUS_STOP[1] + 7.6] as Pt },
@@ -34,7 +34,8 @@ export const GROUP_BUS = {
 const BUS = { w: 11.1, d: 2.7 }
 /** uji main otomatis mempercepat rombongan supaya tidak menunggu ratusan meter jalan kaki; `?lambat=1` mempertahankan kecepatan asli (untuk memotret boarding) */
 const FAST = AUTOPILOT && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('lambat'))
-const LEAD_SPEED = FAST ? 30 : LEADER.speed
+/** rombongan berjalan secepat anggota paling pelan yang berjalan kaki (V12 fase G), tidak lebih cepat dari Tour Leader */
+const LEAD_SPEED = FAST ? 30 : Math.min(LEADER.speed, marchSpeed(NPC_JAMAAH))
 const WALK = 2.4, REVEAL = 0.45, HIDDEN = -60
 /** alat uji `?duduk=3.5`: tiga kelompok pertama langsung duduk dan kelompok berikutnya sudah setengah jalan ke pintu bus */
 const PRESEAT = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('duduk')) || 0 : 0
@@ -59,15 +60,15 @@ function GroupBus({ at, solid }: { at: Pt; solid: boolean }) {
 }
 
 /**
- * Tour Leader dan rombongan NPC untuk misi "Hari Pertama di Madinah" dan "Ziarah Madinah bersama rombongan" (tanpa tabrakan).
+ * Tour Leader dan rombongan NPC untuk misi rombongan (tanpa tabrakan): "Hari Pertama di Madinah", "Ziarah Madinah bersama rombongan",
+ * dan sejak V12 fase G misi miqat (lobi → halte → Bir Ali → bus ke Makkah; lintasannya di `data/miqat.ts`).
  * Tour Leader berjalan di lintasan langkah misi sambil mengangkat bendera, berhenti menunggu bila pemain tertinggal.
  * Di belakangnya berjalan sepuluh jamaah BERIDENTITAS dari rombongan yang sama (`data/npc.ts`, V12 fase E): dua lajur,
  * lalu jamaah berkursi roda dengan pendampingnya (`logic/npcWorld.ts`). Mutawwif menunggu di halaman Masjid Quba.
  *
  * Boarding (V12 fase F, `logic/boarding.ts`): komponen ini menyesuaikan state rombongan dengan langkah misi lewat GroupDirector.
  * Di halte, jamaah berjalan satu per satu ke pintu bus lalu dicatat duduk (yang sudah duduk tidak digambar lagi); setelah bus
- * tiba mereka muncul kembali berurutan. Rombongan masih berjalan dengan kecepatan Tour Leader (kecepatan menurut anggota
- * yang paling pelan masuk fase G).
+ * tiba mereka muncul kembali berurutan. Rombongan berjalan secepat anggota paling pelan yang berjalan kaki (`marchSpeed`).
  */
 export function TourGroup() {
   const lead = useRef<THREE.Group>(null), leadSpeed = useRef(0)
@@ -77,12 +78,18 @@ export function TourGroup() {
   /** yang sedang berjalan ke pintu bus, dan waktu sejak rombongan turun dari bus (untuk muncul berurutan) */
   const bd = useRef<{ ids: string[]; t: number; dur: number; from: Pt } | null>(null), rev = useRef({ t: Infinity, was: -1 })
   const pre = useRef(PRESEAT), half = useRef(0)
-  const quba = useGame((s) => s.mm[1] > 1600)
-  const placed = useMemo<Placed[]>(() => [...WALKERS, ...(PAIR ? [PAIR.rider] : [])].map((id) => ({ id, x: 0, z: 0, ry: 0 })), [])
-  useEffect(() => { partyStats.shown = placed.length + (PAIR?.pusher ? 1 : 0) + 1; return () => { partyStats.shown = 0; partyStats.lead = null; useGame.setState({ nearNpc: null }) } }, [placed])
+  const quba = useGame((s) => s.mm[1] > 1600), zone = useGame((s) => s.zone), trip = useGame((s) => tripOf(s.mode)) ?? 'kota'
+  // tampilan mengikuti busana tiap NPC (jamaah pria berkain ihram setelah langkah persiapan di Bir Ali)
+  const worn = useGame((s) => TRAVEL_GROUP.members.map((id) => (s.party.npcs[id]?.clothing === 'ihram' ? 'i' : 'p')).join(''))
+  const lookOf = (id: string) => npcLook(NPC_BY_ID[id], worn[TRAVEL_GROUP.members.indexOf(id)] === 'i' ? 'ihram' : 'perjalanan')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const looks = useMemo(() => WALKERS.map(lookOf), [worn])
+  const mw = useRef<THREE.Group>(null), mwSpeed = useRef(0)
+  const placed = useMemo<Placed[]>(() => [...WALKERS, ...(PAIR ? [PAIR.rider] : []), MWID].map((id) => ({ id, x: 0, z: 0, ry: 0 })), [])
+  useEffect(() => { partyStats.shown = placed.length - 1 + (PAIR?.pusher ? 1 : 0) + 1; return () => { partyStats.shown = 0; partyStats.lead = null; useGame.setState({ nearNpc: null }) } }, [placed])
   useFrame((state, dt) => {
     const g = useGame.getState(), cur = g.mission.done ? null : stepsFor(g.mode)?.[g.mission.index]?.id ?? null
-    const plan = leadPlan(cur, playerPos.z), t = st.current, L = pathLength(plan.path), step = Math.min(dt, 0.1), live = g.screen === 'playing'
+    const plan = trip === 'miqat' ? miqatPlan(cur, g.zone) : leadPlan(cur, playerPos.z), t = st.current, L = pathLength(plan.path), step = Math.min(dt, 0.1), live = g.screen === 'playing'
     if (t.path !== plan.path) { t.path = plan.path; t.s = plan.mode === 'end' ? L : 0 }
     let moving = false
     if (plan.mode === 'walk' && live && !g.talk) { const r = leadStep(plan.path, t.s, [playerPos.x, playerPos.z], step, LEAD_SPEED); t.s = r.s; moving = r.moving }
@@ -91,14 +98,24 @@ export function TourGroup() {
     const p = pointAt(plan.path, t.s)
 
     // ---------- state rombongan mengikuti langkah misi ----------
-    const here = playerPos.z > 1600, door = here ? GROUP_BUS.quba.door : GROUP_BUS.nabawi.door
-    const want = groupPhase(cur, here, plan.mode !== 'start' && t.s >= L - 0.01)
+    const door = g.zone === 'birali' ? MIQAT_BUS.door : playerPos.z > 1600 ? GROUP_BUS.quba.door : GROUP_BUS.nabawi.door
+    const halte = stopAt(g.zone, playerPos.z)!
+    const want = tripPhase(trip, cur, g.zone, playerPos.z, plan.mode !== 'start' && t.s >= L - 0.01)
     let party = g.party
+    // mutawwif di Bir Ali: menunggu di halaman masjid; saat rombongan kembali ke bus ia ikut berjalan tepat di belakang Tour Leader
+    const mwHere = trip === 'miqat' && g.zone === 'birali', mwJoined = mwHere && plan.path === MIQAT_PATHS.bus
+    const mwPose = () => {
+      if (!mwJoined) return { x: MIQAT.mutawwif[0], z: MIQAT.mutawwif[1], heading: Math.PI / 4 }
+      const q = slotPose(plan.path, t.s, 1.2, 0), k = Math.min(1, t.s / 4)
+      return { x: MIQAT.mutawwif[0] + (q.x - MIQAT.mutawwif[0]) * k, z: MIQAT.mutawwif[1] + (q.z - MIQAT.mutawwif[1]) * k, heading: q.heading }
+    }
     const riding = (id: string) => party.npcs[id].boarded
     if (rev.current.was < 0) rev.current.was = WALKERS.filter(riding).length
     // hanya selama permainan berjalan: di layar akhir misi rombongan sudah dikembalikan ke keadaan bab berikutnya
     if (!g.travel && live) {
-      party = reconcile(party, want.phase, want.at, here ? STOPS.halteQuba : STOPS.halteNabawi)
+      if (want.join) party = joinAll(party)
+      if (trip === 'miqat') party = syncIhram(party, cur)
+      party = reconcile(party, want.phase, want.at, halte)
       if (pre.current > 0 && party.group.boardingOpen) {
         for (; pre.current >= 1; pre.current--) party = seat(party, nextBoarders(party))
         half.current = pre.current; pre.current = 0
@@ -107,7 +124,7 @@ export function TourGroup() {
       if (want.phase !== 'boarding' || !party.group.boardingOpen) bd.current = null
       else if (live && !b) {
         const ids = nextBoarders(party), k = WALKERS.indexOf(ids[0])
-        const from = ids.length ? (k >= 0 ? marchSlot(plan.path, t.s, k) : marchChair(plan.path, t.s, WALKERS.length)) : null
+        const from = ids.length ? (k >= 0 ? marchSlot(plan.path, t.s, k) : ids[0] === MWID ? mwPose() : marchChair(plan.path, t.s, WALKERS.length)) : null
         if (from) bd.current = { ids, t: 0, dur: FAST ? 0.02 : Math.max(0.8, Math.hypot(door[0] - from.x, door[1] - from.z) / WALK), from: [from.x, from.z] }
         if (bd.current && half.current > 0) { bd.current.t = half.current * bd.current.dur; half.current = 0 }
       } else if (live && b && (b.t += step) >= b.dur) { party = seat(party, b.ids); bd.current = null }
@@ -144,22 +161,30 @@ export function TourGroup() {
       if (c) { c.visible = !gone; c.position.set(n.x, 0, n.z); c.rotation.y = going ? toDoor : q.heading }
       push.current = moving || going ? 3 : 0
     }
+    {
+      const q = mwPose(), n = placed[placed.length - 1], going = !!b && b.ids.includes(MWID), gone = !mwHere || riding(MWID)
+      n.x = gone ? 1e6 : going ? b!.from[0] + (door[0] - b!.from[0]) * u : q.x; n.z = going ? b!.from[1] + (door[1] - b!.from[1]) * u : q.z
+      if (mw.current) { mw.current.visible = !gone; mw.current.position.set(n.x, 0, n.z); mw.current.rotation.y = going ? toDoor : q.heading }
+      mwSpeed.current = going || (mwJoined && moving) ? 3 : 0
+    }
     const near = nearestNpc(placed, playerPos.x, playerPos.z) ?? (!riding(TLID) && Math.hypot(p.x - playerPos.x, p.z - playerPos.z) < 3 ? TLID : null)
     if (g.nearNpc !== near) useGame.setState({ nearNpc: near })
   })
   return (
     <>
       <group ref={lead} position={[H1.tl[0], 0, H1.tl[1]]}><Character speed={leadSpeed} outfit="staff" look={TOURLEADER_LOOK} hero pose="RaiseFlag" /></group>
-      <Figures ref={fig} count={WALKERS.length} ctx="city" looks={LOOKS} />
+      <Figures ref={fig} count={WALKERS.length} ctx="city" looks={looks} />
       {PAIR && (
         <group ref={chair} position={[H1.tl[0] - 6, 0, H1.tl[1] + 4]}>
-          <Chair walk={push} rider={npcLook(NPC_BY_ID[PAIR.rider])} pusher={PAIR.pusher ? npcLook(NPC_BY_ID[PAIR.pusher]) : undefined} alone={!PAIR.pusher} />
+          <Chair walk={push} rider={lookOf(PAIR.rider)} pusher={PAIR.pusher ? lookOf(PAIR.pusher) : undefined} alone={!PAIR.pusher} />
         </group>
       )}
-      <group position={[H1.mutawwif[0], 0, H1.mutawwif[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={still} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>
-      {/* bus rombongan: di halte Masjid Nabawi selama pemain di sisi kota; di Quba menutupi balok bus yang sudah ada (tabrakannya dari balok itu) */}
-      {!quba && <GroupBus at={GROUP_BUS.nabawi.at} solid />}
-      <GroupBus at={GROUP_BUS.quba.at} solid={false} />
+      {trip === 'kota' && <group position={[H1.mutawwif[0], 0, H1.mutawwif[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={still} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
+      {trip === 'miqat' && zone === 'birali' && <group ref={mw} position={[MIQAT.mutawwif[0], 0, MIQAT.mutawwif[1]]}><Character speed={mwSpeed} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
+      {/* bus rombongan: di halte Masjid Nabawi selama pemain di sisi kota; di Quba menutupi balok bus yang sudah ada (tabrakannya dari balok itu); di Bir Ali di tepi parkir */}
+      {zone === 'city' && !quba && <GroupBus at={GROUP_BUS.nabawi.at} solid />}
+      {zone === 'city' && trip === 'kota' && <GroupBus at={GROUP_BUS.quba.at} solid={false} />}
+      {zone === 'birali' && <GroupBus at={MIQAT_BUS.at} solid />}
     </>
   )
 }

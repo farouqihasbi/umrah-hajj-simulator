@@ -2,10 +2,14 @@ import { describe, expect, test } from 'bun:test'
 import { HARI1_STEPS } from '../data/hari1'
 import { MADINAH_STEPS } from '../data/madinahMission'
 import { NPC_BY_ID, TRAVEL_GROUP } from '../data/npc'
-import { arriveAt, boardAll, boardingNote, departWithPlayer, groupPhase, manifestRows, nextBoarders, notSeatedYet, readyToDepart, reconcile, seat } from './boarding'
-import { ROSTER, STOPS, attendance, excursionParty, groupStatus, partyForChapter, rosterOf, type Party } from './group'
+import { MIQAT_PATHS, MIQAT_STEPS, miqatPlan } from '../data/miqat'
+import { blockedPath } from './boardingTestUtil'
+import { arriveAt, boardAll, boardingNote, busOrder, departWithPlayer, drawnZone, groupPhase, joinAll, manifestRows, miqatPhase, nextBoarders, notSeatedYet, readyToDepart, reconcile, seat, stopAt, syncIhram, tripOf } from './boarding'
+import { ROSTER, STOPS, attendance, excursionParty, groupStatus, miqatCheck, miqatParty, partyForChapter, rosterOf, type Party } from './group'
 import { newJourney } from './journey'
-import { PLAYER_ID, PLAYER_SEAT } from './npc'
+import { NPC_JAMAAH } from '../data/npc'
+import { inIhram } from './ihram'
+import { PLAYER_ID, PLAYER_SEAT, groupSpeed, marchSpeed } from './npc'
 import { chairPair } from './npcWorld'
 import { sanitizeParty } from './partySave'
 
@@ -156,5 +160,92 @@ describe('simpanan: daftar yang tidak ikut', () => {
   test('daftar berisi id yang tidak dikenal ditolak dan diganti keadaan yang koheren', () => {
     const p = excursionParty(), bad = { ...p, group: { ...p.group, away: ['X99'] } }
     expect(sanitizeParty(JSON.parse(JSON.stringify(bad)), newJourney())).not.toEqual(bad)
+  })
+})
+
+describe('fase G: misi rombongan Madinah → Bir Ali → Makkah', () => {
+  /** jalankan satu langkah misi miqat seperti di dunia: mutawwif bergabung bila waktunya, ihram disinkronkan, lalu state disesuaikan */
+  const at = (p: Party, step: string | null, zone: string, arrived = false) => {
+    const w = miqatPhase(step, zone, arrived)
+    return reconcile(syncIhram(w.join ? joinAll(p) : p, step), w.phase, w.at, stopAt(zone, 0)!)
+  }
+  test('awal misi: jamaah dan Tour Leader di lobi; mutawwif di Bir Ali dan belum dihitung', () => {
+    const p = miqatParty()
+    expect(partyForChapter('c4')).toEqual(p)
+    expect(attendance(p).missing).toEqual([])
+    expect(rosterOf(p)).not.toContain(MW)
+    expect(p.npcs[MW].region).toBe('birali')
+    expect(tripOf('miqat')).toBe('miqat'); expect(tripOf('hari1')).toBe('kota'); expect(tripOf('nabawi')).toBeNull()
+    expect(drawnZone('miqat', 'birali')).toBe(true); expect(drawnZone('madinah', 'birali')).toBe(false)
+  })
+  test('setiap langkah misi miqat punya lintasan dan kegiatan rombongan', () => {
+    for (const s of MIQAT_STEPS) for (const zone of ['city', 'birali']) {
+      expect(miqatPlan(s.id, zone).path.length).toBeGreaterThan(1)
+      expect(['kumpul', 'jalan', 'boarding', 'turun']).toContain(miqatPhase(s.id, zone, true).phase)
+    }
+  })
+  test('lintasan Bir Ali bersambung dan melewati gerbang masjid, tidak menembus dinding selatan', () => {
+    const order = [MIQAT_PATHS.papan, MIQAT_PATHS.persiapan, MIQAT_PATHS.halaman, MIQAT_PATHS.bus]
+    for (let i = 1; i < order.length; i++) expect(order[i][0]).toEqual(order[i - 1][order[i - 1].length - 1])
+    for (const path of order) expect(blockedPath(path)).toBeNull()
+  })
+  test('dari lobi sampai berangkat ke Makkah', () => {
+    let p = at(miqatParty(), 'mqbrief', 'city')
+    expect(states(p)).toEqual(['WAITING_FOR_GROUP'])
+    p = at(p, 'mqhalte', 'city'); expect(states(p)).toEqual(['FOLLOWING_LEADER'])
+    p = at(p, 'mqtiba', 'city', true); expect(states(p)).toEqual(['BOARDING_BUS'])
+    p = departWithPlayer(seatAll(p).party).party
+    expect(groupStatus(p)).toBe('TRAVELING')
+    // tiba di Bir Ali
+    p = at(p, 'mqtiba', 'birali')
+    expect(states(p)).toEqual(['WAITING_FOR_GROUP']); expect(p.group.meeting).toEqual(STOPS.parkir)
+    expect(rosterOf(p).every((id) => p.npcs[id].region === 'birali')).toBe(true)
+    p = at(p, 'mqpapan', 'birali'); expect(states(p)).toEqual(['FOLLOWING_LEADER'])
+    p = at(p, 'mqpapan', 'birali', true); expect(p.group.meeting).toEqual(STOPS.papan)
+    expect(miqatCheck(p).ok).toBe(false)
+    p = at(p, 'mqsiap', 'birali', true); expect(p.group.meeting).toEqual(STOPS.persiapan)
+    expect(TRAVEL_GROUP.members.every((id) => p.npcs[id].ihram === 'NOT_PREPARED' && p.npcs[id].clothing === 'perjalanan')).toBe(true)
+    // langkah persiapan selesai: jamaah pria berkain ihram, semua siap berniat tetapi BELUM berihram
+    p = at(p, 'mqmutawwif', 'birali', true)
+    for (const id of TRAVEL_GROUP.members) {
+      expect(p.npcs[id].ihram).toBe('READY_FOR_IHRAM')
+      expect(p.npcs[id].clothing).toBe(NPC_BY_ID[id].gender === 'pria' ? 'ihram' : 'perjalanan')
+    }
+    expect(miqatCheck(p).ok).toBe(false)
+    p = at(p, 'mqniat', 'birali', true)
+    expect(TRAVEL_GROUP.members.every((id) => !inIhram(p.npcs[id].ihram))).toBe(true)
+    // langkah niat selesai: semua jamaah berihram; petugas tidak
+    p = at(p, 'mqbus', 'birali')
+    expect(miqatCheck(p).ok).toBe(true)
+    expect(p.npcs[TL].ihram).toBe('NOT_PREPARED'); expect(p.npcs[MW].ihram).toBe('NOT_PREPARED'); expect(p.npcs[TL].clothing).toBe('perjalanan')
+    // mutawwif bergabung dan ikut dihitung
+    expect(rosterOf(p)).toContain(MW); expect(states(p)).toEqual(['FOLLOWING_LEADER'])
+    p = at(p, 'mqbus', 'birali', true)
+    expect(states(p)).toEqual(['BOARDING_BUS']); expect(p.group.meeting).toEqual(STOPS.parkir)
+    expect(at(p, 'mqlanjut', 'birali', true)).toBe(p)
+    const { party, order } = seatAll(p)
+    expect(order.flat()).toContain(MW); expect(order[order.length - 1]).toEqual([MW])
+    expect(departWithPlayer(p).ok).toBe(false)
+    const d = departWithPlayer(party)
+    expect(d.ok).toBe(true)
+    expect(manifestRows(d.party).length).toBe(ROSTER.length + 1)
+    // keadaan saat berangkat sama dengan keadaan awal bab perjalanan ke Makkah, kecuali catatan kegiatan
+    const c5 = partyForChapter('c5')
+    for (const id of ROSTER) expect<unknown>({ ...d.party.npcs[id], checkedIn: null }).toEqual(c5.npcs[id])
+    expect(d.party.group.vehicleRegion).toBeNull()
+  })
+  test('tiba di Makkah: seluruh rombongan turun dan berkumpul di depan hotel', () => {
+    const p = arriveAt(partyForChapter('c5'), { region: 'makkah', name: 'depan hotel Tower Zamzam' })
+    expect(ROSTER.every((id) => p.npcs[id].region === 'makkah' && p.npcs[id].state === 'WAITING_FOR_GROUP' && !p.npcs[id].boarded)).toBe(true)
+    expect(TRAVEL_GROUP.members.every((id) => inIhram(p.npcs[id].ihram))).toBe(true)
+  })
+  test('urutan duduk di dalam bus: Tour Leader paling depan, lalu menurut nomor kursi', () => {
+    const o = busOrder(ROSTER.filter((id) => id !== MW))
+    expect(o[0]).toBe(TL); expect(o.length).toBe(ROSTER.length - 1); expect(new Set(o).size).toBe(o.length)
+  })
+  test('kecepatan rombongan: anggota paling pelan yang berjalan kaki; kursi roda mengikuti pendorongnya', () => {
+    expect(marchSpeed(NPC_JAMAAH)).toBe(2.2)
+    expect(marchSpeed(NPC_JAMAAH)).toBeGreaterThan(groupSpeed(NPC_JAMAAH))
+    expect(marchSpeed(NPC_JAMAAH.filter((p) => p.id !== chairPair(TRAVEL_GROUP.members)!.pusher))).toBe(groupSpeed(NPC_JAMAAH))
   })
 })

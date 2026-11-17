@@ -23,7 +23,7 @@ import { PracticeScreen } from './ui/Practice'
 import { companionStats } from './render/haram/Companion'
 import { partyStats } from './render/people/PartyNpcs'
 import { boarded, groupStatus } from './logic/group'
-import { boardingLog } from './logic/boarding'
+import { GROUP_MODES, boardingLog, placeAt } from './logic/boarding'
 import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
@@ -114,7 +114,7 @@ export default function Game() {
     }
     // alat uji: ?langkah=5 melompat ke langkah misi ke-5 (mulai dari 0); ?open=bus membuka menu halte
     const lk = Number(q.get('langkah'))
-    if (q.get('langkah') && Number.isInteger(lk) && lk >= 0) useGame.setState({ mission: { ...useGame.getState().mission, index: lk } })
+    if (q.get('langkah') && Number.isInteger(lk) && lk >= 0) useGame.setState({ mission: { ...useGame.getState().mission, index: lk }, ...(GROUP_MODES.includes(useGame.getState().mode) ? { party: placeAt(useGame.getState().party, useGame.getState().zone) } : {}) })
     if (q.get('open') === 'bus') useGame.setState({ busMenu: true })
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)

@@ -18,13 +18,16 @@ describe('NPC penting di dunia: siapa yang tampil', () => {
   test('bab Tiba di Madinah: rombongan belum check-in, belum tampil di lobi', () => {
     expect(visibleIds(partyForChapter('c1'), 'city')).toEqual([])
   })
-  test('bab Masjid Nabawi dan Miqat: seluruh rombongan tampil di lobi Madinah, pengemudi tidak', () => {
-    for (const c of ['c2', 'c4']) {
-      const ids = visibleIds(partyForChapter(c), 'city')
-      expect(ids).toEqual(ROSTER)
-      expect(ids).not.toContain(TRAVEL_GROUP.driverId)
-      expect(standing(partyForChapter(c), 'makkah')).toEqual([])
-    }
+  test('bab Masjid Nabawi: seluruh rombongan tampil di lobi Madinah, pengemudi tidak', () => {
+    const ids = visibleIds(partyForChapter('c2'), 'city')
+    expect(ids).toEqual(ROSTER)
+    expect(ids).not.toContain(TRAVEL_GROUP.driverId)
+    expect(standing(partyForChapter('c2'), 'makkah')).toEqual([])
+  })
+  test('bab Miqat: jamaah dan Tour Leader di lobi Madinah; mutawwif sudah menunggu di Bir Ali', () => {
+    const p = partyForChapter('c4')
+    expect(visibleIds(p, 'city')).toEqual(ROSTER.filter((id) => id !== TRAVEL_GROUP.mutawwifId))
+    expect(visibleIds(p, 'birali')).toEqual([TRAVEL_GROUP.mutawwifId])
   })
   test('bab perjalanan bus: semua di dalam bus, tidak ada yang berdiri di zona mana pun', () => {
     const p = partyForChapter('c5')
