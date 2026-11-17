@@ -21,16 +21,29 @@ export function pointAt(path: Pt[], s: number): { x: number; z: number; heading:
 }
 
 export const LEADER = { speed: 3.0, waitDist: 11, gap: 2.1 } as const
+/** jarak tempuh di sepanjang lintasan pada titik lintasan yang paling dekat dengan `pt` */
+export function progressOf(path: Pt[], pt: Pt): number {
+  let best = 0, bd = Infinity, acc = 0
+  for (let i = 1; i < path.length; i++) {
+    const [ax, az] = path[i - 1], [bx, bz] = path[i], dx = bx - ax, dz = bz - az, d2 = dx * dx + dz * dz, d = Math.sqrt(d2)
+    if (d < 1e-6) continue
+    const u = Math.max(0, Math.min(1, ((pt[0] - ax) * dx + (pt[1] - az) * dz) / d2))
+    const dist = Math.hypot(ax + dx * u - pt[0], az + dz * u - pt[1])
+    if (dist < bd) { bd = dist; best = acc + d * u }
+    acc += d
+  }
+  return best
+}
 /**
- * Pemimpin rombongan maju di sepanjang lintasan hanya selama pemain berada dalam jarak `waitDist`;
- * bila pemain tertinggal ia berhenti menunggu. Mengembalikan jarak tempuh baru dan apakah ia sedang berjalan.
+ * Pemimpin rombongan maju di sepanjang lintasan selama pemain berada dalam jarak `waitDist` atau sudah berada lebih depan
+ * di lintasan; bila pemain TERTINGGAL di belakang ia berhenti menunggu. Mengembalikan jarak tempuh baru dan apakah ia sedang berjalan.
  */
-export function leadStep(path: Pt[], s: number, player: Pt, dt: number): { s: number; moving: boolean } {
+export function leadStep(path: Pt[], s: number, player: Pt, dt: number, speed: number = LEADER.speed): { s: number; moving: boolean } {
   const L = pathLength(path)
   if (s >= L) return { s: L, moving: false }
   const p = pointAt(path, s)
-  if (Math.hypot(p.x - player[0], p.z - player[1]) > LEADER.waitDist) return { s, moving: false }
-  return { s: Math.min(L, s + LEADER.speed * dt), moving: true }
+  if (Math.hypot(p.x - player[0], p.z - player[1]) > LEADER.waitDist && progressOf(path, player) <= s) return { s, moving: false }
+  return { s: Math.min(L, s + speed * dt), moving: true }
 }
 /** posisi anggota rombongan ke-`i` di belakang pemimpin: berbaris dua-dua, bergeser ke samping supaya tidak bertumpuk */
 export function followerAt(path: Pt[], s: number, i: number): { x: number; z: number; heading: number } {

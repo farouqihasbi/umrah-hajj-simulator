@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { GROUP, LEADER, countNear, followerAt, leadStep, pathLength, pointAt, pushTrail, stepToward, trailPoint } from './follow'
+import { GROUP, LEADER, countNear, followerAt, leadStep, pathLength, pointAt, progressOf, pushTrail, stepToward, trailPoint } from './follow'
 import type { Pt } from './mission'
 
 const path: Pt[] = [[0, 0], [0, 10], [10, 10]]
@@ -59,5 +59,19 @@ describe('rombongan mengikuti pemain (Tour Leader)', () => {
     expect(countNear(members, leader)).toBeLessThan(3)
     for (let i = 0; i < 200; i++) tick(0.1) // menunggu 20 detik
     expect(countNear(members, leader)).toBe(3)
+  })
+})
+
+describe('Tour Leader dan pemain yang berjalan lebih dulu', () => {
+  const path: [number, number][] = [[0, 0], [0, 100], [50, 100]]
+  test('jarak tempuh titik lintasan terdekat', () => {
+    expect(progressOf(path, [3, 40])).toBeCloseTo(40, 6)
+    expect(progressOf(path, [20, 104])).toBeCloseTo(120, 6)
+    expect(progressOf(path, [0, -30])).toBe(0)
+    expect(progressOf(path, [90, 100])).toBeCloseTo(150, 6)
+  })
+  test('pemain jauh di depan: Tour Leader tetap berjalan; pemain jauh di belakang: ia menunggu', () => {
+    expect(leadStep(path, 20, [40, 100], 1)).toEqual({ s: 20 + LEADER.speed, moving: true })
+    expect(leadStep(path, 60, [0, 5], 1)).toEqual({ s: 60, moving: false })
   })
 })

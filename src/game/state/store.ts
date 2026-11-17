@@ -19,7 +19,8 @@ import { ihramNext, type IhramEvent, type IhramState } from '../logic/ihram'
 import { SAVE_VERSION, ZIARAH, ZIARAH_CHAPTER, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, newLearning, type Journey } from '../logic/journey'
 import { BUS } from '../config/airport'
 import { earned, newCertificate, type Certificate } from '../logic/certificate'
-import { partyForChapter, partyForJourney, type Party } from '../logic/group'
+import { GROUP_MODES, arriveAt, boardAll, boardingLog, departWithPlayer } from '../logic/boarding'
+import { STOPS, excursionParty, partyForChapter, partyForJourney, type Party } from '../logic/group'
 import { migrateParty } from '../logic/partySave'
 import { PRODUCTS, SHOP } from '../data/shop'
 import { newMission, type MissionState } from '../logic/mission'
@@ -100,6 +101,8 @@ interface GameState {
   group: { near: number; total: number }
   /** NPC rombongan beridentitas yang sedang berada di dekat pemain (id di data/npc.ts); null bila tidak ada. Tidak disimpan */
   nearNpc: string | null
+  /** alasan bus rombongan belum berangkat (menu halte); null = tidak ada */
+  busNote: string | null
   /** titik informasi di sekitar Ka'bah yang sedang berada dalam jangkauan (kunci HARAM_SPOTS), 'lift' (di depan pintu lift), 'liftIn' (di dalam kabin), atau fasilitas ('f:' + id di data/haramFacilities.ts) */
   spot: string | null
   /** keadaan lift Masjidil Haram untuk HUD: 'fase|lantai kabin|tulisan indikator' (logic/haramLift.ts) */
@@ -223,6 +226,8 @@ interface GameState {
   saiDone: () => void
   doTahallul: () => void
   travelTo: (to: ZoneId, by?: 'bus' | 'lift' | 'door', arrive?: [number, number]) => void
+  /** naik bus dari halte. Di misi rombongan bus hanya berangkat bila manifest lengkap; bila belum, alasannya ditaruh di `busNote` dan hasilnya false */
+  busTo: (to: ZoneId) => boolean
   buy: (shop: string, lines: CartLine[], paid?: number) => CheckoutResult
   eat: () => void
   packItem: (product: string, qty: number) => void
@@ -241,14 +246,15 @@ interface GameState {
 /** bab selesai: progres bab bertambah dan rombongan NPC berpindah ke keadaan awal bab berikutnya; di luar perjalanan berbab tidak ada yang berubah */
 const chapterEnd = (s: { journey: Journey; mode: Mode; party: Party }): { journey: Journey; party: Party } => {
   const journey = completeChapter(s.journey, s.mode)
-  return { journey, party: journey === s.journey ? s.party : partyForJourney({ ...journey, active: false }) }
+  // misi rombongan menggerakkan state NPC di tengah misi, jadi sesudahnya rombongan dikembalikan ke keadaan awal bab berikutnya
+  return { journey, party: journey === s.journey && !GROUP_MODES.includes(s.mode) ? s.party : partyForJourney({ ...journey, active: false }) }
 }
 const HAJI_TOD: Record<string, TimeOfDay> = { mina: 'sore', arafah: 'siang', muzdalifah: 'malam', jamarat: 'pagi' }
 const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
 }
 
 export const useGame = create<GameState>()(
@@ -331,6 +337,8 @@ export const useGame = create<GameState>()(
           journey: { ...s.journey, active: false },
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
           tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null,
+          // misi rombongan: jamaah dan Tour Leader sudah berkumpul di lobi (logic/boarding.ts menggerakkannya selama misi)
+          ...(GROUP_MODES.includes(mode) ? { party: excursionParty() } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
           ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
           zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
@@ -387,6 +395,20 @@ export const useGame = create<GameState>()(
       // misi jelajah: setelah tahallul permainan berlanjut (berjalan kembali ke hotel); misi ditutup oleh missionDone
       doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), progress: mark(s.progress, 'jamaah', s.mode) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
       travelTo: (to, by = 'bus', arrive) => set({ travel: { to, by, arrive }, busMenu: false, liftOpen: false, prompt: null }),
+      busTo: (to) => {
+        const s = get()
+        if (GROUP_MODES.includes(s.mode)) {
+          // di kota rombongan naik satu per satu di dunia; di tempat ziarah lain rombongan belum digambar, jadi naik seketika
+          const drawn = s.zone === 'city'
+          const here = drawn ? (s.mm[1] > 1600 ? STOPS.halteQuba : STOPS.halteNabawi) : { region: s.zone, name: ZONES[s.zone].name }
+          const r = departWithPlayer(drawn ? s.party : boardAll(s.party, here))
+          if (!r.ok) { if (s.busNote !== r.notes.join(' ')) set({ busNote: r.notes.join(' ') }); return false }
+          set({ party: r.party, busNote: null })
+          if (r.party !== s.party) boardingLog.departs += 1
+        }
+        get().travelTo(to)
+        return true
+      },
       buy: (shop, lines, paid) => {
         const resto = SHOP[shop]?.kind === 'resto'
         const r = checkout(get().wallet, shop, lines, { paid, consume: resto })
@@ -406,7 +428,9 @@ export const useGame = create<GameState>()(
           const tod = s.mode === 'haji' && to in HAJI_TOD ? { tod: HAJI_TOD[to] } : {}
           // peran Explorer: tempat yang didatangi dengan bus ikut tercatat
           const progress = s.role === 'explorer' ? mark(s.progress, 'explorer', to) : s.progress
-          return { ...transient, ...tod, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
+          // misi rombongan: di tempat ziarah yang rombongannya belum digambar, rombongan dicatat turun di sana (di kota, TourGroup yang mengurusnya)
+          const party = GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && to !== 'city' && to !== 'quba' ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
+          return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
         }),
       rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
       teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),

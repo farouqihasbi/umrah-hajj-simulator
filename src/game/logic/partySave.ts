@@ -27,6 +27,7 @@ function validGroup(v: unknown): v is GroupState {
   const m = g?.meeting as { region?: unknown; name?: unknown } | null | undefined
   return !!g && typeof g === 'object' && g.id === TRAVEL_GROUP.id && (m === null || (!!m && str(m.region) && str(m.name)))
     && (g.vehicleRegion === null || str(g.vehicleRegion)) && bool(g.boardingOpen) && bool(g.arrived) && bool(g.playerBoarded) && (g.mission === null || str(g.mission))
+    && (g.away === undefined || (Array.isArray(g.away) && g.away.every((id) => ROSTER.includes(id as string))))
 }
 /** `party` dari simpanan bila sah dan lengkap; selain itu keadaan rombongan yang sesuai dengan progres perjalanan */
 export function sanitizeParty(raw: unknown, journey: Journey): Party {

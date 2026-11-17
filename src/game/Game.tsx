@@ -22,6 +22,8 @@ import { JournalScreen } from './ui/Journal'
 import { PracticeScreen } from './ui/Practice'
 import { companionStats } from './render/haram/Companion'
 import { partyStats } from './render/people/PartyNpcs'
+import { boarded, groupStatus } from './logic/group'
+import { boardingLog } from './logic/boarding'
 import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
@@ -110,6 +112,10 @@ export default function Game() {
       useGame.getState().startChapter(babIds[babNo - 1])
       if (sp && sp.length === 2 && sp.every(Number.isFinite)) useGame.setState({ savedPos: [sp[0], sp[1]], zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone })
     }
+    // alat uji: ?langkah=5 melompat ke langkah misi ke-5 (mulai dari 0); ?open=bus membuka menu halte
+    const lk = Number(q.get('langkah'))
+    if (q.get('langkah') && Number.isInteger(lk) && lk >= 0) useGame.setState({ mission: { ...useGame.getState().mission, index: lk } })
+    if (q.get('open') === 'bus') useGame.setState({ busMenu: true })
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
     // alat uji: ?ihram=READY_FOR_IHRAM mengatur status ritual; ?mstep=5 mengatur langkah misi
@@ -192,7 +198,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'} duduk=${boarded(useGame.getState().party).length} bus=${groupStatus(useGame.getState().party)} berangkat=${boardingLog.departs}`}</div>}
     </main>
   )
 }

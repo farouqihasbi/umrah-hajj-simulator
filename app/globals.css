@@ -361,3 +361,14 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .lift-panel button:disabled:not(.on) { opacity: .5; }
 .lift-panel small { grid-column: 1 / -1; text-align: center; opacity: .85; }
 .subtitle ~ .lift-panel { margin-top: 0; }
+
+/* manifest bus rombongan (V12 fase F) */
+.manifest { margin: 4px 0 12px; text-align: left; }
+.manifest ul { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; max-height: 30vh; overflow: auto; }
+.manifest li { display: flex; gap: 6px; align-items: baseline; font-size: 0.9rem; opacity: 0.6; }
+.manifest li.antre { opacity: 0.85; }
+.manifest li.duduk { opacity: 1; }
+.manifest li b { min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.manifest li i { margin-left: auto; font-style: normal; font-size: 0.8rem; white-space: nowrap; }
+.manifest li.duduk i { color: #2f6b46; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }

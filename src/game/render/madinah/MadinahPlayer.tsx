@@ -172,7 +172,7 @@ export function MadinahPlayer() {
         if (tick.viaBus && tick.near) {
           useGame.setState({ mission: live.current })
           if (exit && exit.action.type === 'travel') g.travelTo(exit.action.to, exit.action.by ?? 'lift', exit.action.arrive)
-          else g.travelTo(step.zone as ZoneId)
+          else g.busTo(step.zone as ZoneId)
         } else if (step.kind === 'task' && tick.near && t.current.did !== step.id) { t.current.did = step.id; autoTask(step.id) }
       }
     }
@@ -209,7 +209,7 @@ export function MadinahPlayer() {
       } else if (a.type === 'bus') {
         // mode terpandu: bus tidak melanjutkan perjalanan melewati miqat sebelum langkah ihram selesai (pengingat belajar, bukan fatwa)
         if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.set({ card: { title: 'Belum berihram', body: 'Di misi terpandu ini rombongan melanjutkan perjalanan ke Makkah setelah langkah ihram selesai. Selesaikan dulu persiapan dan langkah niat lewat panduan miqat. Ini pengingat untuk belajar urutan, bukan fatwa.' } })
-        else g.set({ busMenu: true })
+        else g.set({ busMenu: true, busNote: null })
       } else if (a.type === 'miqat') g.set({ miqatOpen: true })
       else if (a.type === 'shop') g.set({ shopOpen: a.id })
       else if (a.type === 'suitcase') g.set({ suitOpen: true })
@@ -250,19 +250,20 @@ export function MadinahPlayer() {
     if (playing && !praying && !seated) {
       if (AUTOPILOT) {
         let ag = goal, ad = gd
-        if (cur?.id === 'pulangbus' && pos.z > 1600 && Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z) < 4) {
-          // misi hari pertama: naik bus pulang dari halte Quba
-          useGame.setState({ mission: live.current }); g.travelTo('city')
+        if (cur?.id === 'pulangbus' && pos.z > 1600 && Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z) < 12) {
+          // misi hari pertama: naik bus pulang dari halte Quba; menunggu di halte sampai rombongan selesai boarding
+          ag = QUBA_BUS; ad = Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z)
+          if (ad < 4) { useGame.setState({ mission: live.current }); g.busTo('city') }
         } else if (cur?.id === 'naikbus' && pos.z < 1000) {
           // misi hari pertama: sudah di halte, pilih Masjid Quba
           ag = BUS_STOP; ad = Math.hypot(BUS_STOP[0] - pos.x, BUS_STOP[1] - pos.z)
-          if (ad < 3) { useGame.setState({ mission: live.current }); g.travelTo('quba') }
+          if (ad < 3) { useGame.setState({ mission: live.current }); g.busTo('quba') }
         } else if (AUTOBUS && cur?.id === 'jalan' && pos.z < 1000) {
           // naik bus: jalan ke halte Masjid Nabawi lalu pilih Masjid Quba
           const tb = t.current
           let p = TO_BUS[tb.busWp]
           if (Math.hypot(p[0] - pos.x, p[1] - pos.z) < 3) {
-            if (tb.busWp < TO_BUS.length - 1) { tb.busWp += 1; p = TO_BUS[tb.busWp] } else { useGame.setState({ mission: live.current }); g.travelTo('quba') }
+            if (tb.busWp < TO_BUS.length - 1) { tb.busWp += 1; p = TO_BUS[tb.busWp] } else { useGame.setState({ mission: live.current }); g.busTo('quba') }
           }
           ag = p; ad = Math.hypot(p[0] - pos.x, p[1] - pos.z)
         }

@@ -18,6 +18,9 @@ import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
 import { IHRAM_LABEL } from '../logic/ihram'
 import { npcTag } from '../logic/npcWorld'
+import { GROUP_MODES, boardingNote, manifestRows, readyToDepart } from '../logic/boarding'
+import type { Party } from '../logic/group'
+import { TRAVEL_GROUP } from '../data/npc'
 
 const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
 const SITE: Rect = { x0: -150, x1: 150, z0: -150, z1: 150 }
@@ -123,6 +126,7 @@ export function MadinahHud() {
           <b>{text}</b>
           {(mode === 'tlQuba' || mode === 'mwHaram') && group.total > 0 && <span className="goal floor">Rombongan: {group.near} dari {group.total} di dekat Anda{group.near < group.total ? ' · tunggu yang tertinggal' : ''}</span>}
           {nearNpc && <span className="goal floor" data-npc={nearNpc}>{npcTag(party, nearNpc)}</span>}
+          {GROUP_MODES.includes(mode) && boardingNote(party) && <span className="goal floor" data-boarding>{boardingNote(party)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
           {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
@@ -169,13 +173,33 @@ export function MadinahHud() {
   )
 }
 
+/** manifest bus rombongan: nomor kursi, sapaan, dan siapa yang sudah duduk. Nama-nama fiktif */
+function Manifest({ party, waiting, note }: { party: Party; waiting: boolean; note: string | null }) {
+  const rows = manifestRows(party), open = party.group.boardingOpen
+  return (
+    <div className="manifest" data-manifest={rows.filter((r) => r.status === 'duduk').length}>
+      <p className="eyebrow">Manifest Bus {TRAVEL_GROUP.vehicle.number}</p>
+      <p className="lead">{!open ? 'Rombongan belum berkumpul di halte. Ikuti Tour Leader; boarding dibuka setelah semua hadir.' : waiting ? `${boardingNote(party)}. Bus berangkat setelah semua jamaah duduk.` : 'Semua jamaah sudah duduk. Pilih tujuan untuk naik; Tour Leader naik paling akhir.'}</p>
+      {note && waiting && <p className="note" role="status">{note}</p>}
+      <ul>
+        {rows.map((r) => <li key={r.id} className={r.status}><b>{r.seat}</b> {r.name} <i>{r.status === 'duduk' ? '✓ duduk' : r.status === 'antre' ? 'antre' : 'belum naik'}</i></li>)}
+      </ul>
+      <p className="note">Nama rombongan fiktif. Urutan naik adalah penempatan simulasi.</p>
+    </div>
+  )
+}
+
 export function BusMenu() {
   const zone = useGame((s) => s.zone)
   const mode = useGame((s) => s.mode)
   const mission = useGame((s) => s.mission)
-  const travelTo = useGame((s) => s.travelTo)
+  const busTo = useGame((s) => s.busTo)
   const set = useGame((s) => s.set)
+  const party = useGame((s) => s.party)
+  const busNote = useGame((s) => s.busNote)
   const mz = useGame((s) => s.mm[1])
+  // misi rombongan: bus hanya berangkat bila manifest lengkap; di kota jamaah naik satu per satu di dunia
+  const grouped = GROUP_MODES.includes(mode), waiting = grouped && zone === 'city' && party.group.vehicleRegion !== null && !readyToDepart(party)
   const steps = stepsFor(mode)
   const target = steps && !mission.done ? steps[mission.index].zone : null
   const here: ZoneId = zone === 'city' ? cityStop(mz) : zone
@@ -185,9 +209,10 @@ export function BusMenu() {
       <div className="panel">
         <p className="eyebrow">{haji ? 'Halte bus rombongan haji' : 'Halte bus ziarah'}</p>
         <h2>Pilih tujuan</h2>
+        {grouped && zone === 'city' && <Manifest party={party} waiting={waiting} note={busNote} />}
         <div className="menu-list">
           {(haji ? HAJI_DESTINATIONS : BUS_DESTINATIONS).filter((z) => z !== here).map((z) => (
-            <button key={z} className={z === target ? 'btn primary' : 'btn'} onClick={() => travelTo(z)}>
+            <button key={z} className={z === target ? 'btn primary' : 'btn'} disabled={waiting} onClick={() => busTo(z)}>
               {z === 'city' ? 'Masjid Nabawi' : ZONES[z].name}{z === target && z !== 'city' ? ' · tujuan misi' : ''}
               {ZONES[z].trip && <small> — {haji ? '' : 'dari Masjid Nabawi '}{ZONES[z].trip}</small>}
             </button>

@@ -35,6 +35,8 @@ export interface GroupState {
   playerBoarded: boolean
   /** kegiatan yang sedang dijalani (teks jadwal); null = waktu bebas */
   mission: string | null
+  /** anggota daftar yang tidak ikut kegiatan ini (mis. mutawwif yang menunggu di tujuan): tidak dihitung dalam kehadiran dan manifest */
+  away?: string[]
 }
 export interface Party { group: GroupState; npcs: Record<string, NpcState> }
 export interface Result { party: Party; ok: boolean; notes: string[] }
@@ -45,6 +47,8 @@ export const ESCORTS = [G.tourLeaderId, G.mutawwifId]
 export const ROSTER = [...G.members, ...ESCORTS]
 export const SEATS: SeatAssignment[] = assignSeats(G, NPC_JAMAAH).seats
 export const ROOMS: RoomAssignment[] = (['madinah', 'zamzam'] as const).flatMap((h) => assignRooms(NPC_JAMAAH, h, HOTELS[h].floor, G.roomCapacity, [HOTELS[h].roomNo]))
+/** anggota yang ikut dihitung dalam kegiatan rombongan sekarang */
+export const rosterOf = (p: Party): string[] => (p.group.away?.length ? ROSTER.filter((id) => !p.group.away!.includes(id)) : ROSTER)
 const name = (id: string) => NPC_BY_ID[id]?.short ?? id
 const names = (ids: string[]) => ids.map(name).join(', ')
 
@@ -86,15 +90,15 @@ export function newParty(region = 'city'): Party {
 /** kehadiran di titik kumpul: hadir = menunggu rombongan di kawasan titik kumpul */
 export function attendance(p: Party): { present: string[]; missing: string[] } {
   const m = p.group.meeting
-  const present = ROSTER.filter((id) => !!m && p.npcs[id].state === 'WAITING_FOR_GROUP' && p.npcs[id].region === m.region)
-  return { present, missing: ROSTER.filter((id) => !present.includes(id)) }
+  const present = rosterOf(p).filter((id) => !!m && p.npcs[id].state === 'WAITING_FOR_GROUP' && p.npcs[id].region === m.region)
+  return { present, missing: rosterOf(p).filter((id) => !present.includes(id)) }
 }
-export const boarded = (p: Party): string[] => ROSTER.filter((id) => p.npcs[id].boarded)
+export const boarded = (p: Party): string[] => rosterOf(p).filter((id) => p.npcs[id].boarded)
 /** ringkasan status rombongan, diturunkan dari state anggota; bukan pengganti status ritual individual */
 export function groupStatus(p: Party): GroupStatus {
   if (p.group.vehicleRegion === null) return 'TRAVELING'
   if (p.group.arrived) return 'ARRIVED'
-  if (boarded(p).length === ROSTER.length) return 'READY_TO_DEPART'
+  if (boarded(p).length === rosterOf(p).length) return 'READY_TO_DEPART'
   return p.group.meeting ? 'PREPARING' : 'NOT_READY'
 }
 /** jumlah anggota (jamaah) per status ihram */
@@ -144,7 +148,7 @@ export function callMeeting(p: Party, point: MeetingPoint, mission: string | nul
   let party: Party = { ...p, group: { ...p.group, meeting: point, boardingOpen: false, arrived: false, mission } }
   const notes = [`${name(G.tourLeaderId)}: "Kita berkumpul di ${point.name}."`]
   const cannot: string[] = []
-  for (const id of ROSTER) {
+  for (const id of rosterOf(party)) {
     const n = party.npcs[id]
     if (n.state === 'WAITING_FOR_GROUP' && n.region === point.region) continue
     if (!walkable(n.region, point.region)) { cannot.push(id); continue }
@@ -155,7 +159,7 @@ export function callMeeting(p: Party, point: MeetingPoint, mission: string | nul
 }
 /** semua yang sedang menuju titik kumpul tiba di sana (dipakai skenario dan uji; di dunia tiap NPC tiba sendiri-sendiri) */
 export function allArrive(p: Party, except: string[] = []): Result {
-  const r = each(p, ROSTER.filter((id) => p.npcs[id].state === 'MOVING_TO_MEETING_POINT' && !except.includes(id)), ['arrivedMeeting'])
+  const r = each(p, rosterOf(p).filter((id) => p.npcs[id].state === 'MOVING_TO_MEETING_POINT' && !except.includes(id)), ['arrivedMeeting'])
   return { party: r.party, ok: r.failed.length === 0, notes: r.failed.map((f) => `${name(f.id)}: ${f.reason}`) }
 }
 /** pemberitahuan anggota yang belum hadir; null bila lengkap */
@@ -169,36 +173,36 @@ const incomplete = (p: Party, what: string): Result => ({ party: p, ok: false, n
 export function lead(p: Party): Result {
   if (!p.group.meeting || attendance(p).missing.length) return incomplete(p, 'Keberangkatan jalan kaki')
   // kelengkapan dinilai sekali, sebelum rombongan bergerak: anggota yang sudah mulai berjalan tidak dianggap "belum hadir"
-  const r = each(p, ROSTER, ['followLeader'], p)
+  const r = each(p, rosterOf(p), ['followLeader'], p)
   return { party: r.party, ok: r.failed.length === 0, notes: r.failed.map((f) => `${name(f.id)}: ${f.reason}`) }
 }
 /** rombongan yang sedang mengikuti Tour Leader masuk ke kawasan yang tersambung (pintu atau lift), lalu berhenti dan menunggu di sana */
 export function walkTo(p: Party, point: MeetingPoint): Result {
-  const walkers = ROSTER.filter((id) => p.npcs[id].state === 'FOLLOWING_LEADER')
-  if (walkers.length !== ROSTER.length) return { party: p, ok: false, notes: ['Rombongan belum berjalan bersama Tour Leader'] }
+  const walkers = rosterOf(p).filter((id) => p.npcs[id].state === 'FOLLOWING_LEADER')
+  if (walkers.length !== rosterOf(p).length) return { party: p, ok: false, notes: ['Rombongan belum berjalan bersama Tour Leader'] }
   const blocked = walkers.filter((id) => !walkable(p.npcs[id].region, point.region))
   if (blocked.length) return { party: p, ok: false, notes: [`Tidak ada jalan kaki ke ${point.name}; perlu kendaraan`] }
   const npcs = { ...p.npcs }
   for (const id of walkers) npcs[id] = { ...npcStep(npcs[id], 'leaderStopped').npc, region: point.region }
-  return { party: { group: { ...p.group, meeting: point, arrived: false }, npcs }, ok: true, notes: [`Rombongan tiba di ${point.name}.`] }
+  return { party: { group: { ...p.group, meeting: point, arrived: false, boardingOpen: false }, npcs }, ok: true, notes: [`Rombongan tiba di ${point.name}.`] }
 }
 
 /** Tour Leader membuka boarding: hanya bila semua hadir dan bus ada di kawasan titik kumpul */
 export function openBoarding(p: Party): Result {
   if (!p.group.meeting || attendance(p).missing.length) return incomplete(p, 'Boarding')
   if (p.group.vehicleRegion !== p.group.meeting.region) return { party: p, ok: false, notes: [p.group.vehicleRegion === null ? 'Bus belum tiba' : 'Bus tidak berada di titik kumpul'] }
-  const r = each({ ...p, group: { ...p.group, boardingOpen: true, arrived: false } }, ROSTER, ['startBoarding'])
+  const r = each({ ...p, group: { ...p.group, boardingOpen: true, arrived: false } }, rosterOf(p), ['startBoarding'])
   return { party: r.party, ok: r.failed.length === 0, notes: [`${name(G.tourLeaderId)}: "Silakan naik Bus ${G.vehicle.number} sesuai nomor kursi."`, ...r.failed.map((f) => `${name(f.id)}: ${f.reason}`)] }
 }
 /** semua yang antre duduk di kursinya, berurutan (dipakai skenario dan uji) */
 export function allSeated(p: Party, except: string[] = []): Result {
-  const r = each(p, ROSTER.filter((id) => p.npcs[id].state === 'BOARDING_BUS' && !except.includes(id)), ['seated'])
+  const r = each(p, rosterOf(p).filter((id) => p.npcs[id].state === 'BOARDING_BUS' && !except.includes(id)), ['seated'])
   return { party: r.party, ok: r.failed.length === 0, notes: r.failed.map((f) => `${name(f.id)}: ${f.reason}`) }
 }
 export const playerBoards = (p: Party, on = true): Party => ({ ...p, group: { ...p.group, playerBoarded: on } })
 /** pemeriksaan manifest sebelum berangkat: siapa yang belum duduk */
 export function manifestCheck(p: Party, withPlayer = true): { seated: string[]; notSeated: string[] } {
-  const seated = boarded(p), notSeated = ROSTER.filter((id) => !seated.includes(id))
+  const seated = boarded(p), notSeated = rosterOf(p).filter((id) => !seated.includes(id))
   return { seated: withPlayer && p.group.playerBoarded ? [...seated, PLAYER_ID] : seated, notSeated: withPlayer && !p.group.playerBoarded ? [...notSeated, PLAYER_ID] : notSeated }
 }
 /** bus berangkat hanya bila manifest lengkap */
@@ -206,7 +210,7 @@ export function depart(p: Party, withPlayer = true): Result {
   if (p.group.vehicleRegion === null) return { party: p, ok: false, notes: ['Bus sudah berjalan'] }
   const { notSeated } = manifestCheck(p, withPlayer)
   if (notSeated.length) return { party: p, ok: false, notes: [`${name(G.tourLeaderId)}: "Bus belum berangkat."`, `Belum duduk: ${notSeated.map((id) => (id === PLAYER_ID ? 'Anda' : name(id))).join(', ')}`] }
-  return { party: { ...p, group: { ...p.group, vehicleRegion: null, boardingOpen: false, meeting: null, arrived: false } }, ok: true, notes: [`Bus ${G.vehicle.number} berangkat dengan ${ROSTER.length} penumpang rombongan${withPlayer ? ' dan Anda' : ''}.`] }
+  return { party: { ...p, group: { ...p.group, vehicleRegion: null, boardingOpen: false, meeting: null, arrived: false } }, ok: true, notes: [`Bus ${G.vehicle.number} berangkat dengan ${rosterOf(p).length} penumpang rombongan${withPlayer ? ' dan Anda' : ''}.`] }
 }
 /** bus tiba dan berhenti di sebuah kawasan */
 export function vehicleArrives(p: Party, region: string, placeName: string): Result {
@@ -216,7 +220,7 @@ export function vehicleArrives(p: Party, region: string, placeName: string): Res
 /** seluruh rombongan turun dan berkumpul di tempat bus berhenti */
 export function disembark(p: Party, point: MeetingPoint): Result {
   if (p.group.vehicleRegion === null) return { party: p, ok: false, notes: ['Bus masih berjalan'] }
-  const r = each(p, ROSTER.filter((id) => p.npcs[id].state === 'RIDING_VEHICLE'), ['exitVehicle', 'exited'])
+  const r = each(p, rosterOf(p).filter((id) => p.npcs[id].state === 'RIDING_VEHICLE'), ['exitVehicle', 'exited'])
   return { party: { ...r.party, group: { ...r.party.group, meeting: point, playerBoarded: false, boardingOpen: false } }, ok: r.failed.length === 0, notes: r.failed.map((f) => `${name(f.id)}: ${f.reason}`) }
 }
 
@@ -247,10 +251,25 @@ export function roomsOccupied(p: Party, hotel: string): { room: string; inside: 
   return ROOMS.filter((r) => r.hotel === hotel).map((r) => ({ room: r.room, expected: r.occupants, inside: r.occupants.filter((id) => p.npcs[id].region === roomRegion(hotel, r.room)) }))
 }
 
+/** nama titik kumpul ziarah kota Madinah (misi rombongan); semuanya di kawasan `city` */
+export const STOPS = {
+  lobi: { region: 'city', name: 'lobi hotel' }, halteNabawi: { region: 'city', name: 'halte bus dekat Masjid Nabawi' },
+  halteQuba: { region: 'city', name: 'halte Masjid Quba' }, quba: { region: 'city', name: 'halaman Masjid Quba' },
+} satisfies Record<string, MeetingPoint>
+/**
+ * Keadaan rombongan di awal misi rombongan ziarah kota Madinah (`hari1`, `madinah`): jamaah dan Tour Leader sudah berkumpul
+ * di lobi hotel; mutawwif menunggu di Masjid Quba, jadi tidak dihitung dalam kehadiran dan manifest bus.
+ */
+export function excursionParty(): Party {
+  const base = newParty('city')
+  const p: Party = { group: { ...base.group, away: [G.mutawwifId] }, npcs: Object.fromEntries(Object.entries(base.npcs).map(([id, n]) => [id, ROSTER.includes(id) ? { ...n, checkedIn: HOTELS.madinah.lobby } : n])) }
+  return allArrive(callMeeting(p, STOPS.lobi, 'Ziarah Madinah bersama rombongan').party).party
+}
+
 /**
  * Keadaan rombongan yang koheren di awal sebuah bab perjalanan. Dipakai untuk simpanan yang belum punya data NPC dan
  * saat sebuah bab dimulai, supaya kawasan dan status ihram tiap NPC sesuai dengan cerita sampai titik itu.
- * Catatan: selama fase F–G belum dikerjakan, state NPC belum digerakkan oleh permainan di tengah bab (fase E hanya menggambarnya).
+ * Catatan: di tengah bab, state NPC baru digerakkan permainan pada misi rombongan ziarah kota Madinah (fase F, `logic/boarding.ts`); bab lain menunggu fase G.
  */
 export function partyForChapter(chapterId: string | null): Party {
   const i = CHAPTERS.findIndex((c) => c.id === chapterId), mode = CHAPTERS[i]?.mode
@@ -262,6 +281,7 @@ export function partyForChapter(chapterId: string | null): Party {
     // seluruh perjalanan selesai: di Makkah, sudah tahallul
     return all(newParty('makkah'), (n) => ({ ...n, checkedIn: HOTELS.zamzam.lobby, tawafDone: G.members.includes(n.id), saiDone: G.members.includes(n.id), ihram: ihramOf(n.id, 'TAHALLUL_COMPLETE') }))
   }
+  if (mode === 'madinah') return excursionParty()
   if (i <= miqat) return all(newParty('city'), (n) => ({ ...n, checkedIn: i === 0 ? null : HOTELS.madinah.lobby }))
   const inMakkah = (party: Party, checkedIn: boolean): Party => all(party, (n) => dress({ ...n, state: 'WAITING_FOR_GROUP', checkedIn: checkedIn ? HOTELS.zamzam.lobby : null, ihram: ihramOf(n.id, 'IN_IHRAM') }))
   if (mode === 'keMakkah') {
