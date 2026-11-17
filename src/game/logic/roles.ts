@@ -9,7 +9,7 @@ export interface RoleDef { id: RoleId; name: string; tagline: string; /** sudah 
 
 export const ROLES: RoleDef[] = [
   { id: 'jamaah', name: 'Jamaah', tagline: 'Menjalani perjalanan umrah dan latihan haji lewat misi berurutan.', available: true,
-    modes: ['nabawi', 'hari1', 'tibaJed', 'tibaMed', 'umrah', 'jelajah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah', 'kereta', 'ziarahMk'] },
+    modes: ['nabawi', 'hari1', 'tibaJed', 'tibaMed', 'umrah', 'jelajah', 'sai', 'madinah', 'quba', 'belanja', 'interior', 'haji', 'zamzam', 'miqat', 'keMakkah', 'kereta', 'ziarahMk', 'ziarahMd'] },
   { id: 'explorer', name: 'Explorer', tagline: 'Menjelajah Makkah, Madinah, dan kawasan haji tanpa misi wajib.', available: true,
     modes: ['free', 'makkahFree', 'madinahFree'] },
   { id: 'tourleader', name: 'Tour Leader', tagline: 'Memimpin rombongan: briefing, daftar hadir, titik kumpul, dan boarding bus.', available: true, modes: ['tlQuba'] },
@@ -37,6 +37,7 @@ export const JAMAAH_MISSIONS: { mode: string; label: string }[] = [
   { mode: 'keMakkah', label: 'Perjalanan bus Bir Ali → Makkah (dalam keadaan berihram)' },
   { mode: 'miqat', label: 'Persiapan miqat di Bir Ali: hotel Madinah → bus → Dzul Hulaifah → niat ihram' },
   { mode: 'ziarahMk', label: 'Ziarah sejarah Makkah: Jabal Nur (Gua Hira) → Jabal Tsur (Gua Tsur)' },
+  { mode: 'ziarahMd', label: "Ziarah sejarah Madinah terpandu: Baqi' → Masjid Qiblatain → Khandaq" },
   { mode: 'kereta', label: 'Kereta cepat Haramain: stasiun Makkah → gerbong → stasiun Madinah' },
   { mode: 'quba', label: 'Ziarah Masjid Quba — masjid pertama dalam Islam' },
   { mode: 'haji', label: 'Latihan manasik haji: Mina → Arafah → Muzdalifah → Jamarat' },

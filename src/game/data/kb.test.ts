@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { DUAS } from './duas'
 import { KB, KB_BY_ID, KB_QA, REVIEW_LABEL, STAGES, isOfficial, sourceLine, topicRefs, topicsForStage, type KbTopic } from './kb'
 
-const REQUIRED = ['miqat', 'ihram', 'talbiyah', 'larangan', 'tawaf', 'sai', 'tahallul', 'adabHaram', 'adabNabawi']
+const REQUIRED = ['miqat', 'ihram', 'talbiyah', 'larangan', 'tawaf', 'sai', 'tahallul', 'adabHaram', 'adabNabawi', 'ziarahSejarah']
 
 describe('knowledge base manasik', () => {
-  test('memuat sembilan topik yang diminta, tanpa id ganda', () => {
+  test('memuat sepuluh topik yang diminta (sembilan manasik dan ziarah sejarah), tanpa id ganda', () => {
     expect(KB.map((t) => t.id).sort()).toEqual([...REQUIRED].sort())
     expect(Object.keys(KB_BY_ID).length).toBe(KB.length)
     const qaIds = KB_QA.map((x) => x.qa.id)

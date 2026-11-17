@@ -57,7 +57,7 @@ export const STORY: StoryChapter[] = [
   { id: 'CH03', missionId: 'M03_MASJID_NABAWI', title: 'Masjid Nabawi', location: 'Masjid Nabawi', npc: ['PETUGAS', 'RESEPSIONIS'], prerequisites: ['CH02'], topics: ['adabNabawi'],
     objectives: ['Masuk halaman dan berjalan di bawah payung', 'Menuju Bab As-Salam', 'Mengunjungi Raudhah (simulasi izin)', 'Mengucap salam di depan makam Rasulullah ﷺ', 'Melihat Kubah Hijau dan menuju Baqi\'', 'Kembali ke hotel'],
     parts: [{ c: 'c2' }], completion: 'Kembali ke hotel setelah dari pintu Baqi\'.' },
-  { id: 'CH04', missionId: 'M04_MADINAH_ZIARAH', title: 'Ziarah Madinah', location: 'Quba, Qiblatain, Khandaq, Uhud', npc: ['TOUR_LEADER', 'MUTAWWIF', 'PENGEMUDI'], prerequisites: ['CH03'], topics: ['adabNabawi'],
+  { id: 'CH04', missionId: 'M04_MADINAH_ZIARAH', title: 'Ziarah Madinah', location: 'Quba, Qiblatain, Khandaq, Uhud', npc: ['TOUR_LEADER', 'MUTAWWIF', 'PENGEMUDI'], prerequisites: ['CH03'], topics: ['adabNabawi', 'ziarahSejarah'],
     objectives: ['Mengikuti Tour Leader dan rombongan naik bus ke Masjid Quba', 'Mendengar penjelasan mutawwif', 'Berziarah ke Qiblatain, Khandaq dan Uhud', 'Kembali ke hotel'],
     parts: [{ c: 'c3' }], completion: 'Seluruh tempat ziarah dikunjungi dan rombongan kembali ke hotel.' },
   { id: 'CH05', missionId: 'M05_DEPARTURE_PREP', title: 'Persiapan berangkat', location: 'Hotel Madinah', npc: ['TOUR_LEADER'], prerequisites: ['CH04'], topics: ['ihram'],

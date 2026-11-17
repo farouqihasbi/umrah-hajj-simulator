@@ -64,6 +64,12 @@ export const TOPIC_QUIZ: Record<string, Quiz[]> = {
     { id: 'adabnabawi-2', q: 'Apakah kunjungan ke Raudhah di permainan merupakan izin Raudhah yang sebenarnya?', correct: 'bukan', explain: T('adabNabawi').points[3],
       options: [o('ya', 'Ya'), o('bukan', 'Bukan'), o('misi', 'Ya, bila misinya selesai')] },
   ],
+  ziarahSejarah: [
+    { id: 'ziarahsejarah-1', q: 'Apakah ziarah ke tempat bersejarah bagian dari ibadah umrah?', correct: 'bukan', explain: T('ziarahSejarah').summary,
+      options: [o('wajib', 'Ya, wajib dilakukan supaya umrah sah'), o('bukan', 'Bukan; ini wisata sejarah untuk mengenal tempat-tempat bersejarah'), o('ganti', "Ya, sebagai pengganti sa'i")] },
+    { id: 'ziarahsejarah-2', q: 'Apa saja rangkaian umrah?', correct: 'empat', explain: T('ziarahSejarah').points[0],
+      options: [o('empat', "Ihram, tawaf, sa'i dan tahallul"), o('gua', 'Mendaki Jabal Nur dan Jabal Tsur'), o('belanja', 'Check-in hotel dan berbelanja')] },
+  ],
 }
 /** soal sebuah topik untuk karakter pemain (soal khusus jenis kelamin lain dilewati) */
 export const topicQuiz = (topic: string, g: Gender): Quiz[] => (TOPIC_QUIZ[topic] ?? []).filter((q) => !q.only || q.only === g)
@@ -79,6 +85,7 @@ export const TOPIC_PLAY: Record<string, { mode: string; label: string }> = {
   tahallul: { mode: 'sai', label: "Latihan sa'i sampai tahallul" },
   adabHaram: { mode: 'interior', label: 'Mengenal Masjidil Haram' },
   adabNabawi: { mode: 'nabawi', label: 'Kunjungan Masjid Nabawi' },
+  ziarahSejarah: { mode: 'ziarahMd', label: 'Ziarah sejarah Madinah terpandu' },
 }
 
 export type PracticeStage = 'baca' | 'soal' | 'lulus'

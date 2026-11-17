@@ -1,5 +1,7 @@
 import { HILL, MK_STOP } from '../config/makkahSites'
 import type { Pt, Step } from '../logic/mission'
+import { introStep } from './ziarahIntro'
+import { REVIEW_LABEL } from './kb'
 
 /**
  * Modul Makkah Historical Exploration (Expansion Pack modul 3, versi awal): ziarah sejarah ke Jabal Nur (Gua Hira) dan
@@ -29,16 +31,21 @@ export const isMakkahSite = (z: string): boolean => MK_SITE_ZONES.includes(z)
 /** tujuan bus ziarah Makkah (dari halte depan hotel dan dari tiap lokasi) */
 export const MAKKAH_DESTINATIONS = ['makkah', ...MK_SITE_ZONES]
 
+/** tanda status peninjauan di tiap kartu sejarah */
+export const NOTE = `(${REVIEW_LABEL.BELUM_DITINJAU})`
 const up: Pt[] = [[0, 60], HILL.foot as Pt, HILL.top as Pt, [HILL.cave[0], HILL.cave[1] + 3]]
 const down: Pt[] = [HILL.top as Pt, HILL.foot as Pt, [0, 60]]
 const visit = (s: MkSite, tag: string): Step[] => [
   { id: `${tag}papan`, zone: s.zone, kind: 'interact', text: `Baca papan sejarah di kaki ${s.name}`, route: [[0, 60], [HILL.board[0] - 2.2, HILL.board[1] + 1.5]], prompt: 'Baca papan sejarah',
-    card: { title: s.name, body: s.board } },
+    card: { title: s.name, body: `${s.board} ${NOTE}` } },
   { id: `${tag}gua`, zone: s.zone, kind: 'reach', text: `Daki jalur batu ke ${s.cave}`, route: up,
-    card: { title: s.cave, body: s.atCave } },
+    card: { title: s.cave, body: `${s.atCave} ${NOTE}` } },
   { id: `${tag}turun`, zone: s.zone, kind: 'reach', text: 'Turun kembali ke kaki bukit', route: down },
 ]
+/** tempat mutawwif berdiri di pelataran depan hotel, di awal misi */
+export const MK_GUIDE: Pt = [-144.5, 295]
 export const ZIARAH_MK_STEPS: Step[] = [
+  introStep('makkah', [MK_GUIDE[0] + 1.6, MK_GUIDE[1] + 1.2]),
   { id: 'mkhalte', zone: 'makkah', kind: 'reach', text: 'Menuju halte bus ziarah di pelataran depan hotel', route: [[MK_STOP.at[0] + 3, MK_STOP.at[1]]],
     card: { title: 'Ziarah sejarah Makkah', body: 'Rombongan mengunjungi Jabal Nur dan Jabal Tsur dengan bus. Ini ziarah sejarah di luar rangkaian ibadah umrah. Tekan tombol interaksi di halte dan pilih Jabal Nur.' } },
   ...visit(MK_SITES[0], 'nur'),

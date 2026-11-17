@@ -36,7 +36,7 @@ describe('isi soal latihan manasik', () => {
     expect(src).not.toMatch(/\bHR\.|\bQS\./)
   })
   test('tiap topik punya misi praktik yang ada di permainan', () => {
-    const modes = ['umrah', 'sai', 'miqat', 'interior', 'nabawi']
+    const modes = ['umrah', 'sai', 'miqat', 'interior', 'nabawi', 'ziarahMd']
     for (const t of KB) expect(modes).toContain(TOPIC_PLAY[t.id].mode)
   })
 })
@@ -81,17 +81,17 @@ describe('alur latihan satu topik', () => {
 })
 
 describe('daftar topik dan catatan belajar', () => {
-  test('sembilan topik urut seperti knowledge base, dengan tanda lulus dari catatan belajar', () => {
+  test('semua topik urut seperti knowledge base, dengan tanda lulus dari catatan belajar', () => {
     const rows = practiceRows(['sai'], 'wanita')
     expect(rows.map((r) => r.id)).toEqual(KB.map((t) => t.id))
     expect(rows.find((r) => r.id === 'sai')?.learned).toBe(true)
     expect(rows.filter((r) => r.learned).length).toBe(1)
-    expect(practiceSummary(['sai', 'bukan-topik'])).toEqual({ done: 1, total: 9 })
+    expect(practiceSummary(['sai', 'bukan-topik'])).toEqual({ done: 1, total: KB.length })
   })
-  test('lulus semua topik mengisi catatan belajar sampai sembilan, tanpa ganda', () => {
+  test('lulus semua topik mengisi catatan belajar sampai penuh, tanpa ganda', () => {
     let learned: string[] = []
     for (const t of KB) { learned = withLearned(learned, t.id); learned = withLearned(learned, t.id) }
-    expect(practiceSummary(learned)).toEqual({ done: 9, total: 9 })
+    expect(practiceSummary(learned)).toEqual({ done: KB.length, total: KB.length })
   })
   test('modul latihan tidak menyentuh store atau status ritual', () => {
     const src = readFileSync(join(import.meta.dir, 'practice.ts'), 'utf8')

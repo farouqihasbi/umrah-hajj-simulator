@@ -15,7 +15,7 @@ import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
 
-const RESUME_NAME: Record<string, string> = { ziarahMk: 'ziarah sejarah Makkah', kereta: 'perjalanan kereta ke Madinah', tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+const RESUME_NAME: Record<string, string> = { ziarahMd: 'ziarah sejarah Madinah', ziarahMk: 'ziarah sejarah Makkah', kereta: 'perjalanan kereta ke Madinah', tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
 
 /** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
 function CharacterRow() {
@@ -218,6 +218,23 @@ export function CompleteScreen() {
             <button className="btn primary" onClick={() => set({ mode: 'makkahFree', screen: 'playing' })}>Lanjut menjelajah dari kamar</button>
             <button className="btn" onClick={() => newGame('belanja')}>Lanjut: belanja oleh-oleh sebelum pulang</button>
             <button className="btn" onClick={() => newGame('zamzam')}>Ulangi misi</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'ziarahMd') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Ziarah sejarah Madinah selesai</h2>
+          <p className="lead">Dipandu mutawwif, Anda mengunjungi Baqi', Masjid Qiblatain dengan dua arah kiblatnya, dan kawasan Khandaq dengan penanda garis parit.</p>
+          <p className="note">Ini wisata sejarah, bukan bagian dari ibadah umrah. Papan, penanda kiblat dan garis parit adalah alat bantu di permainan; parit yang asli sudah tidak tersisa. Semua isi sejarah belum ditinjau pembimbing manasik.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('madinah')}>Lanjut: ziarah Madinah bersama rombongan</button>
+            <button className="btn" onClick={() => newGame('ziarahMd')}>Ulangi misi</button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
         </div>

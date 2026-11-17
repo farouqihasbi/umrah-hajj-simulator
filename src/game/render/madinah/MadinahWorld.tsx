@@ -4,6 +4,8 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { MK_STOP } from '../../config/makkahSites'
+import { MK_GUIDE } from '../../data/ziarahMk'
+import { MD_GUIDE } from '../../data/ziarahMd'
 import { Sign } from './parts'
 import type * as THREE from 'three'
 import { playerPos } from '../../input/input'
@@ -135,6 +137,9 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ids={LED_MEMBER_IDS} ctx="haram" />}
         {zone === 'makkah' && <MakkahBusStop />}
+        {/* misi ziarah sejarah: mutawwif memberi pengantar di awal misi (depan hotel Makkah, lobi hotel Madinah) */}
+        {mode === 'ziarahMk' && zone === 'makkah' && <group position={[MK_GUIDE[0], 0, MK_GUIDE[1]]} rotation={[0, Math.PI / 3, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
+        {mode === 'ziarahMd' && zone === 'city' && <group position={[MD_GUIDE[0], 0, MD_GUIDE[1]]} rotation={[0, Math.PI / 3, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {rooming && <RoomingDriver />}
         {party && (zone === 'city' || zone === 'makkah' || zone === 'zlobby') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
       </Physics>

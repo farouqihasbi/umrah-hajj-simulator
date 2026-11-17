@@ -1,7 +1,8 @@
 import { DUAS } from './duas'
 
 /**
- * Knowledge base manasik: sembilan topik yang boleh dipakai pembimbing di dalam permainan (mutawwif) untuk menjawab.
+ * Knowledge base manasik: sepuluh topik yang boleh dipakai pembimbing di dalam permainan (mutawwif) untuk menjawab.
+ * Sembilan topik manasik, ditambah topik `ziarahSejarah` (2026-11-18) yang dipakai mutawwif di awal misi ziarah sejarah.
  *
  * ATURAN ISI
  * - Teks Arab, cara baca, arti dan rujukan TIDAK ditulis di sini: topik hanya menunjuk entri buku doa (`duas`),
@@ -211,6 +212,22 @@ export const KB: KbTopic[] = [
     qa: [
       { id: 'adabnabawi-salam', q: 'Bagaimana adab mengucap salam di depan makam Rasulullah ﷺ?', a: 'Ucapkan salam dengan suara lirih dan penuh adab, lalu kepada Abu Bakar dan Umar radhiyallahu \'anhuma. Jangan berhenti lama agar tidak menghalangi jamaah lain.' },
       { id: 'adabnabawi-raudhah', q: 'Bagaimana cara masuk Raudhah?', a: 'Di dunia nyata, masuk Raudhah memerlukan izin dengan jadwal tertentu yang dipesan lewat aplikasi resmi, dan waktu untuk laki-laki dan perempuan dipisah. Ketentuannya bisa berubah; ikuti informasi resmi yang berlaku.' },
+    ],
+  },
+  {
+    id: 'ziarahSejarah', topic: 'Ziarah sejarah', stages: ['madinah', 'makkah'], review: 'BELUM_DITINJAU', revised: '2026-11-18',
+    context: "Awal misi ziarah sejarah di Makkah (Jabal Nur, Jabal Tsur) dan di Madinah (Baqi', Qiblatain, Khandaq), di luar rangkaian umrah.",
+    summary: 'Ziarah ini adalah wisata sejarah untuk mengenal tempat-tempat bersejarah, bukan bagian dari ibadah umrah.',
+    points: [
+      "Rangkaian umrah adalah ihram, tawaf, sa'i dan tahallul. Ziarah sejarah tidak menambah dan tidak mengurangi umrah.",
+      'Di tempat ziarah, dengarkan penjelasan pembimbing, jaga ketenangan, dan ikuti arahan petugas setempat.',
+      'Bentuk dan letak tempat ziarah di permainan adalah rancangan interpretatif berskala kecil, bukan keadaan sebenarnya.',
+    ],
+    duas: [],
+    keywords: ['sejarah', 'wisata', 'jabal', 'gua', 'hira', 'tsur', 'qiblatain', 'khandaq'],
+    qa: [
+      { id: 'ziarahsejarah-umrah', q: 'Apakah ziarah sejarah termasuk bagian dari umrah?', a: "Bukan. Ziarah ini adalah wisata sejarah untuk mengenal tempat-tempat bersejarah. Rangkaian umrah adalah ihram, tawaf, sa'i dan tahallul." },
+      { id: 'ziarahsejarah-adab', q: 'Apa yang dilakukan di tempat ziarah sejarah?', a: 'Dengarkan penjelasan pembimbing, jaga ketenangan, dan ikuti arahan petugas setempat.' },
     ],
   },
 ]

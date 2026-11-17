@@ -11,6 +11,8 @@ import { KEMAKKAH_STEPS } from './keMakkah'
 import { RAIL, RAIL_STEPS, stationExit, ticketLine, trainExit } from './rail'
 import { RAIL_PT, TRAIN } from '../config/rail'
 import { HILL, MK_STOP } from '../config/makkahSites'
+import { KHA, QIB } from '../config/madinahSites'
+import { MD_HISTORY, ziarahMdSteps } from './ziarahMd'
 import { MAKKAH_DESTINATIONS, MK_SITES, ZIARAH_MK_STEPS, isMakkahSite } from './ziarahMk'
 import { boardCard } from './haramBoard'
 import { FACILITIES, facilityAction, facilityPrompt } from './haramFacilities'
@@ -188,8 +190,13 @@ export const HOTSPOTS: Hotspot[] = [
   // ziarah sejarah Makkah: halte di depan hotel, papan sejarah di kaki tiap bukit, dan mulut gua
   MK_BUS,
   ...MK_SITES.flatMap((s): Hotspot[] => [
-    { id: `papan-${s.zone}`, zone: s.zone as ZoneId, pos: [HILL.board[0] - 2.2, HILL.board[1]], label: 'Baca papan sejarah', action: { type: 'info', title: s.name, body: s.board } },
+    { id: `papan-${s.zone}`, zone: s.zone as ZoneId, pos: [HILL.board[0] - 2.2, HILL.board[1]], label: 'Baca papan sejarah', action: { type: 'info', title: s.name, body: `${s.board} (belum ditinjau pembimbing manasik)` } },
   ]),
+  // ziarah sejarah Madinah: papan sejarah dan penanda di Qiblatain dan Khandaq (isi belum ditinjau pembimbing)
+  { id: 'papan-qiblatain', zone: 'qiblatain', pos: [QIB.board[0] - 2.2, QIB.board[1] - 2.5], label: 'Baca papan sejarah', action: { type: 'info', title: 'Masjid Qiblatain', body: `${MD_HISTORY.qiblatain} (belum ditinjau pembimbing manasik)` } },
+  { id: 'kiblat-lama', zone: 'qiblatain', pos: QIB.oldQibla, label: 'Penanda kiblat lama', action: { type: 'info', title: 'Kiblat lama', body: 'Arah Baitul Maqdis, di utara Madinah. Penanda ini alat bantu di permainan.' } },
+  { id: 'kiblat-baru', zone: 'qiblatain', pos: QIB.newQibla, label: 'Penanda kiblat sekarang', action: { type: 'info', title: 'Kiblat sekarang', body: "Arah Ka'bah di Makkah, di selatan Madinah. Penanda ini alat bantu di permainan." } },
+  { id: 'papan-khandaq', zone: 'khandaq', pos: [KHA.board[0] - 2.2, KHA.board[1] - 2.5], label: 'Baca papan sejarah', action: { type: 'info', title: 'Kawasan Khandaq', body: `${MD_HISTORY.khandaq} ${MD_HISTORY.parit} (belum ditinjau pembimbing manasik)` } },
   // stasiun: papan peron 1 (arah lain) dan gerai informasi
   { id: 'peron1-stmk', zone: 'stmk', pos: RAIL_PT.platform1, label: 'Peron 1', action: { type: 'info', title: 'Peron 1: arah Jeddah', body: `Peron ini untuk kereta arah lain. Tiket Anda: ${ticketLine()}.` } },
   { id: 'info-stmk', zone: 'stmk', pos: [17.4, -24], label: 'Gerai informasi', action: { type: 'info', title: 'Informasi stasiun', body: RAIL.about } },
@@ -244,6 +251,8 @@ export const NABAWI_STEPS: Step[] = [
   { id: 'pulangnb', zone: 'city', kind: 'reach', text: 'Kembali ke hotel', route: [[320, 6], [240, 6], [240, 116], [240, 150], [-21, 160], [-21, 206], [-21, 226]],
     card: { title: 'Tiba di hotel', body: 'Kunjungan ke Masjid Nabawi selesai. Berikutnya ziarah Madinah bersama rombongan.' } },
 ]
+/** misi ziarah sejarah Madinah terpandu (Expansion Pack modul 4); langkah Baqi'-nya adalah langkah `baqi` misi Masjid Nabawi, bukan salinan */
+export const ZIARAH_MD_STEPS: Step[] = ziarahMdSteps(NABAWI_STEPS.find((s) => s.id === 'baqi')!)
 /** jumlah langkah misi Madinah lama yang kini menjadi misi Masjid Nabawi (check-in sampai pintu Baqi') */
 export const NABAWI_KEPT = NABAWI_STEPS.length - 1
 
@@ -306,4 +315,4 @@ export const BELANJA_STEPS: Step[] = [
 
 /** langkah misi untuk mode permainan; null bila mode itu tanpa misi */
 export const stepsFor = (mode: string): Step[] | null =>
-  (mode === 'ziarahMk' ? ZIARAH_MK_STEPS : mode === 'kereta' ? RAIL_STEPS : mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)
+  (mode === 'ziarahMd' ? ZIARAH_MD_STEPS : mode === 'ziarahMk' ? ZIARAH_MK_STEPS : mode === 'kereta' ? RAIL_STEPS : mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)

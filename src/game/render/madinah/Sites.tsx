@@ -10,6 +10,9 @@ import { ZONES, type ZoneId } from '../../data/madinahMission'
 import { arcadeTexture } from '../textures'
 import { useGame } from '../../state/store'
 import { BirAli } from './BirAli'
+import { KHA, QIB } from '../../config/madinahSites'
+import { Character } from '../Character'
+import { MUTAWWIF_LOOK } from '../people/look'
 import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
 
 const HALF = 150
@@ -172,7 +175,31 @@ function HajiContent({ zone }: { zone: ZoneId }) {
 function SiteContent({ zone }: { zone: ZoneId }) {
   return isHajiZone(zone) ? <HajiContent zone={zone} /> : <ZiarahContent zone={zone} />
 }
+/** papan sejarah dengan mutawwif pemandu di sampingnya; mutawwif hanya tampil di misi ziarah sejarah terpandu */
+function HistoryBoard({ at, guide, title }: { at: Pt; guide: Pt; title: string }) {
+  const guided = useGame((s) => s.mode === 'ziarahMd')
+  return (
+    <>
+      <Block x={at[0]} z={at[1]} w={0.4} d={4} h={3.2} color="#0E4F45" />
+      <Plaque lines={[title, 'papan sejarah']} position={[at[0] - 0.22, 2, at[1]]} ry={-Math.PI / 2} width={3.6} />
+      {guided && <group position={[guide[0], 0, guide[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
+    </>
+  )
+}
+/** penanda arah kiblat: panah di lantai (ke utara bila `north`, selain itu ke selatan) dan papan keterangan */
+function QiblaMarker({ at, north = false, lines }: { at: Pt; north?: boolean; lines: string[] }) {
+  const dir = north ? -1 : 1
+  return (
+    <>
+      <mesh position={[at[0], 0.07, at[1]]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.7, 5]} /><meshStandardMaterial color="#D4A646" /></mesh>
+      <mesh position={[at[0], 0.08, at[1] + dir * 3.1]} rotation={[-Math.PI / 2, 0, north ? 0 : Math.PI]}><circleGeometry args={[1.3, 3, Math.PI / 2]} /><meshStandardMaterial color="#D4A646" /></mesh>
+      <Sign lines={lines} position={[at[0] + (at[0] < 0 ? -5 : 5), 3, at[1]]} width={7} />
+    </>
+  )
+}
+const STILL = { current: 0 }
 function ZiarahContent({ zone }: { zone: ZoneId }) {
+  const trenchMounds = useMemo<InstItem[]>(() => Array.from({ length: 14 }, (_, i): InstItem => ({ p: [KHA.trench.x0 + 5 + i * 10, 0.25, KHA.trench.z - KHA.trench.w / 2 - 1] })), [])
   const graves = useMemo<InstItem[]>(() => Array.from({ length: 40 }, (_, i): InstItem => ({ p: [-46 + (i % 10) * 5.6, 0.2, -64 + Math.floor(i / 10) * 11] })), [])
   if (zone === 'quba') {
     return (
@@ -190,6 +217,10 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
       <>
         <Mosque x0={-26} x1={26} z0={-46} z1={0} h={11} name="MASJID QIBLATAIN" ar="مسجد القبلتين" domes={[[-9, -24, 8], [11, -24, 6]]} minarets={[[-29, 3], [29, 3]]} />
         <Palms list={[[-50, 20], [50, 20], [-60, -30], [60, -30], [-20, 60], [20, 60]]} />
+        <HistoryBoard at={QIB.board} guide={QIB.guide} title="MASJID QIBLATAIN" />
+        {/* dua penanda arah kiblat (alat bantu di permainan): panah di lantai dan papan */}
+        <QiblaMarker at={QIB.oldQibla} north lines={['KIBLAT LAMA', 'arah Baitul Maqdis (utara)']} />
+        <QiblaMarker at={QIB.newQibla} lines={['KIBLAT SEKARANG', "arah Ka'bah (selatan)"]} />
       </>
     )
   }
@@ -207,6 +238,11 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
           </group>
         ))}
         <Sign lines={["JABAL SALA'"]} position={[0, 56, -120]} width={16} />
+        <HistoryBoard at={KHA.board} guide={KHA.guide} title="KAWASAN KHANDAQ" />
+        {/* penanda garis parit (rekonstruksi; parit asli sudah tidak tersisa): hanya tampilan, tanpa tabrakan */}
+        <mesh position={[(KHA.trench.x0 + KHA.trench.x1) / 2, 0.07, KHA.trench.z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[KHA.trench.x1 - KHA.trench.x0, KHA.trench.w]} /><meshStandardMaterial color="#5a4a3a" roughness={1} /></mesh>
+        <Inst items={trenchMounds} shadow={false}><boxGeometry args={[6, 0.5, 1.2]} /><meshStandardMaterial color="#b89f7a" roughness={1} /></Inst>
+        <Sign lines={['PENANDA GARIS PARIT', 'rekonstruksi']} position={[-24, 3.2, KHA.trench.z - 4]} width={8} />
       </>
     )
   }
