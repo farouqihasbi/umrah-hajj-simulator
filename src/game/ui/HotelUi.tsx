@@ -1,9 +1,10 @@
 'use client'
 import { HOTELS, floorOfZone, hotelOfZone } from '../data/hotels'
-import { ROOM_LABEL, liftFloors, roomingList } from '../logic/hotel'
+import { ROOM_LABEL, liftFloors } from '../logic/hotel'
+import { groupRooming, type HotelId } from '../logic/rooming'
 import { useGame } from '../state/store'
 
-/** hasil check-in: kartu kamar, nomor kamar, lantai, teman sekamar, dan rooming list simulasi */
+/** hasil check-in: kartu kamar, nomor kamar, lantai, teman sekamar, dan rooming list rombongan beridentitas (`logic/rooming.ts`) */
 export function CheckInScreen() {
   const stay = useGame((s) => s.stay)
   const name = useGame((s) => s.avatar.name)
@@ -11,7 +12,7 @@ export function CheckInScreen() {
   const set = useGame((s) => s.set)
   const h = Object.values(HOTELS).find((x) => x.id === stay?.hotel)
   if (!stay || !h) return null
-  const rows = roomingList(h, name, female)
+  const rows = groupRooming(h.id as HotelId, name, female)
   return (
     <div className="overlay book-overlay">
       <div className="panel book checkin" role="dialog" aria-label="Check-in hotel">
@@ -25,8 +26,8 @@ export function CheckInScreen() {
           <span>{name.trim() || 'Jamaah'}</span>
         </div>
         <div className="card">
-          <span className="label">Teman sekamar (contoh)</span>
-          <div className="meaning">{stay.mates.join(', ')}</div>
+          <span className="label">Teman sekamar (rombongan Anda)</span>
+          <div className="meaning">{stay.mates.length ? stay.mates.join(', ') : 'Tidak ada: Anda mendapat kamar tersendiri.'}</div>
         </div>
         <h3>Rooming list rombongan</h3>
         <div className="rooming">
@@ -40,7 +41,7 @@ export function CheckInScreen() {
         <div className="menu-list">
           <button className="btn primary" onClick={() => set({ checkOpen: false })}>Terima kartu kamar</button>
         </div>
-        <p className="note">Rooming list, nama tamu, nomor kamar dan lantai adalah data contoh fiktif untuk latihan. Tidak ada data jamaah sungguhan dan tidak terhubung ke sistem Kloterin.id. Lift kamar ada di sisi timur lobi.</p>
+        <p className="note">Rooming list ini memuat rombongan fiktif yang sama dengan yang Anda temui di perjalanan; nama, nomor kamar dan lantai adalah data contoh untuk latihan. Tidak ada data jamaah sungguhan dan tidak terhubung ke sistem Kloterin.id. Lift kamar ada di sisi timur lobi.</p>
       </div>
     </div>
   )

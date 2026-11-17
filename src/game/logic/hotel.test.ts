@@ -3,45 +3,18 @@ import { HOTELS, floorOfZone, hotelOfZone } from '../data/hotels'
 import { ZAMZAM_STEPS } from '../data/zamzam'
 import { ZONES, exitFor, type ZoneId } from '../data/madinahMission'
 import { newMission, stepMission, type Pt } from './mission'
-import { ROOM_BEDS, checkIn, hasAccess, liftFloors, liftIndicator, roomingIssues, roomingList } from './hotel'
+import { hasAccess, liftFloors, liftIndicator } from './hotel'
+import { stayFor } from './rooming'
 
 describe('sistem hotel', () => {
-  test('rooming list: pemain ada di kamarnya, tidak melebihi kapasitas, tanpa nomor ganda', () => {
-    for (const h of Object.values(HOTELS)) for (const female of [false, true]) {
-      const rows = roomingList(h, 'Fulan', female)
-      expect(roomingIssues(rows)).toEqual([])
-      const mine = rows.filter((r) => r.mine)
-      expect(mine.length).toBe(1)
-      expect(mine[0].guests[0]).toBe('Fulan')
-      expect(mine[0].guests.length).toBeLessThanOrEqual(ROOM_BEDS[h.type])
-      expect(mine[0].women).toBe(female)
-    }
-  })
-  test('teman sekamar pemain sejenis; kamar campuran hanya kamar keluarga', () => {
-    for (const h of Object.values(HOTELS)) {
-      expect(h.mates.pria.every((n) => n.startsWith('Pak'))).toBe(true)
-      expect(h.mates.wanita.every((n) => n.startsWith('Bu'))).toBe(true)
-      for (const r of h.others) {
-        if (r.women === true) expect(r.guests.every((n) => n.startsWith('Bu'))).toBe(true)
-        if (r.women === false) expect(r.guests.every((n) => n.startsWith('Pak'))).toBe(true)
-        if (r.women === null) expect(r.type).toBe('family')
-      }
-    }
-  })
-  test('check-in memberi nomor kamar, lantai dan tipe milik hotel itu; nama kosong tetap diterima', () => {
-    const s = checkIn(HOTELS.zamzam, '  ', false)
-    expect(s).toEqual({ hotel: 'zamzam', room: '1207', floor: 12, type: 'quad', mates: ['Pak Hasan', 'Pak Yusuf', 'Pak Rahmat'] })
-    expect(roomingList(HOTELS.zamzam, '  ', false).find((r) => r.mine)?.guests[0]).toBe('Jamaah')
-    expect(checkIn(HOTELS.madinah, 'A', true).mates).toEqual(['Bu Aminah'])
-  })
   test('kartu kamar hanya berlaku di hotel tempat check-in', () => {
-    const s = checkIn(HOTELS.zamzam, 'A', false)
+    const s = stayFor('zamzam', 'A', false)
     expect(hasAccess(HOTELS.zamzam, s)).toBe(true)
     expect(hasAccess(HOTELS.madinah, s)).toBe(false)
     expect(hasAccess(HOTELS.zamzam, null)).toBe(false)
   })
   test('panel lift: tanpa kartu hanya lobi; dengan kartu lantai kamar terbuka; lantai sekarang tidak bisa dipilih', () => {
-    const h = HOTELS.zamzam, s = checkIn(h, 'A', false)
+    const h = HOTELS.zamzam, s = stayFor('zamzam', 'A', false)
     const open = (st: typeof s | null, at: number) => liftFloors(h, st, at).filter((f) => f.enabled).map((f) => f.floor)
     expect(open(null, 0)).toEqual([])
     expect(open(s, 0)).toEqual([12])

@@ -1,4 +1,5 @@
-// Sistem hotel umum (tanpa rendering): satu logika check-in, rooming list simulasi dan lift
+// Sistem hotel umum (tanpa rendering): tipe kamar, pemeriksa rooming list, kartu kamar dan lift.
+// Rooming list dan check-in pemain sejak V12 fase H berasal dari rombongan beridentitas (`logic/rooming.ts`).
 // dipakai oleh semua hotel (Tower Zamzam di Makkah, hotel jamaah di Madinah).
 // Semua nama tamu, nomor kamar dan lantai adalah DATA SIMULASI, bukan data hotel atau jamaah sungguhan.
 export type RoomType = 'twin' | 'triple' | 'quad' | 'family'
@@ -14,21 +15,11 @@ export interface HotelDef {
   roomNo: string; floor: number; type: RoomType
   /** titik muncul saat keluar lift di lobi dan di koridor */
   lobbyArrive: [number, number]; corridorArrive: [number, number]
-  /** teman sekamar contoh untuk pemain pria dan wanita */
-  mates: { pria: string[]; wanita: string[] }
-  /** baris rooming list lain (rombongan contoh) */
-  others: RoomRow[]
 }
 /** satu baris rooming list; `women` = kamar wanita, null = kamar keluarga */
 export interface RoomRow { room: string; floor: number; type: RoomType; guests: string[]; women: boolean | null; mine?: boolean }
 export interface Stay { hotel: string; room: string; floor: number; type: RoomType; mates: string[] }
 
-/** rooming list lengkap: baris rombongan contoh ditambah kamar pemain (teman sekamar sejenis) */
-export function roomingList(h: HotelDef, guest: string, female: boolean): RoomRow[] {
-  const mates = (female ? h.mates.wanita : h.mates.pria).slice(0, ROOM_BEDS[h.type] - 1)
-  const mine: RoomRow = { room: h.roomNo, floor: h.floor, type: h.type, guests: [guest.trim() || 'Jamaah', ...mates], women: female, mine: true }
-  return [mine, ...h.others].sort((a, b) => a.room.localeCompare(b.room))
-}
 /** masalah pada rooming list: kamar melebihi kapasitas atau nomor kamar ganda */
 export function roomingIssues(rows: RoomRow[]): string[] {
   const out: string[] = [], seen = new Set<string>()
@@ -38,11 +29,6 @@ export function roomingIssues(rows: RoomRow[]): string[] {
     seen.add(r.room)
   }
   return out
-}
-/** check-in: mencari nama pemain di rooming list dan mengembalikan data menginapnya */
-export function checkIn(h: HotelDef, guest: string, female: boolean): Stay {
-  const row = roomingList(h, guest, female).find((r) => r.mine)!
-  return { hotel: h.id, room: row.room, floor: row.floor, type: row.type, mates: row.guests.slice(1) }
 }
 /** kartu kamar hanya berlaku di hotel tempat pemain check-in */
 export const hasAccess = (h: HotelDef, stay: Stay | null): boolean => !!stay && stay.hotel === h.id

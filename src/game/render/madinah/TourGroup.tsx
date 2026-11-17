@@ -16,7 +16,7 @@ import type { Pt } from '../../logic/mission'
 import { chairPair, marchChair, marchSlot, nearestNpc, slotPose, walkersOf, type Placed } from '../../logic/npcWorld'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
-import { AUTOPILOT } from '../Player'
+import { FAST } from '../people/pace'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK } from '../people/look'
 import { npcLook } from '../people/npcLook'
@@ -32,8 +32,6 @@ export const GROUP_BUS = {
   quba: { at: [QUBA_BUS[0] + 17, QUBA_BUS[1] + 6] as Pt, door: [QUBA_BUS[0] + 13, QUBA_BUS[1] + 4.1] as Pt },
 }
 const BUS = { w: 11.1, d: 2.7 }
-/** uji main otomatis mempercepat rombongan supaya tidak menunggu ratusan meter jalan kaki; `?lambat=1` mempertahankan kecepatan asli (untuk memotret boarding) */
-const FAST = AUTOPILOT && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('lambat'))
 /** rombongan berjalan secepat anggota paling pelan yang berjalan kaki (V12 fase G), tidak lebih cepat dari Tour Leader */
 const LEAD_SPEED = FAST ? 30 : Math.min(LEADER.speed, marchSpeed(NPC_JAMAAH))
 const WALK = 2.4, REVEAL = 0.45, HIDDEN = -60

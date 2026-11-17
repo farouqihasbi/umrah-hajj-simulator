@@ -23,6 +23,8 @@ import { Kamar, Koridor, Site } from './Sites'
 import { TourGroup } from './TourGroup'
 import { LedGroup } from './LedGroup'
 import { PartyNpcs } from '../people/PartyNpcs'
+import { RoomingDriver } from '../people/RoomingDriver'
+import { ROOMING } from '../../logic/rooming'
 import { LED_MEMBER_IDS, TRAVEL_GROUP } from '../../data/npc'
 import { H1 } from '../../data/hari1'
 import { HOTELS } from '../../data/hotels'
@@ -78,7 +80,8 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
   const interior = useGame((s) => s.mode === 'interior')
   const miqat = useGame((s) => s.mode === 'miqat')
   // rombongan beridentitas berdiri di titik kumpulnya selama perjalanan berbab, kecuali di misi yang menggambar rombongannya sendiri
-  const party = useGame((s) => (s.journey.active || s.mode === 'keMakkah') && !['hari1', 'madinah', 'tlQuba', 'mwHaram', 'miqat'].includes(s.mode))
+  const party = useGame((s) => (s.journey.active || s.mode === 'keMakkah' || s.mode in ROOMING) && !['hari1', 'madinah', 'tlQuba', 'mwHaram', 'miqat'].includes(s.mode))
+  const rooming = useGame((s) => s.mode in ROOMING)
   const mode = useGame((s) => s.mode)
   // rombongan yang sudah naik bus ke Quba sudah lengkap, jadi tidak ada yang menyusul
   const atQuba = useGame((s) => s.mm[1] > 1600)
@@ -95,7 +98,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           : zone === 'koridor' ? <Koridor />
           : zone === 'makkah' ? <><Haram night={haramNight} /><Kaaba /><Masaa crowd={crowdAt(Math.round(crowd / 3), tod)} night={haramNight} /></>
           : zone === 'mall' ? <Mall crowd={crowd} />
-          : zone === 'zlobby' ? <ZLobby />
+          : zone === 'zlobby' ? <ZLobby group={party} />
           : zone === 'zkor' ? <Koridor base={1205} mine={HOTELS.zamzam.roomNo} />
           : zone === 'zroom' ? <ZRoom night={night} />
           : zone === 'jed' || zone === 'med' ? <Airport city={zone} crowd={crowd} />
@@ -109,7 +112,8 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {/* misi eksplorasi interior: mutawwif menunggu di tepi pelataran Mataf (data/interior.ts) */}
         {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ids={LED_MEMBER_IDS} ctx="haram" />}
-        {party && (zone === 'city' || zone === 'makkah') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
+        {rooming && <RoomingDriver />}
+        {party && (zone === 'city' || zone === 'makkah' || zone === 'zlobby') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
       </Physics>
       {zone === 'makkah' && <Crowd count={QUALITY[quality].crowd} shadows={quality === 'high'} />}
       {zone === 'makkah' && <NavTrail />}

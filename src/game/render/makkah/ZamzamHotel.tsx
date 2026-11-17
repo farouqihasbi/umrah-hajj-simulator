@@ -45,7 +45,7 @@ const Door = ({ at, ry, w = 3 }: { at: [number, number, number]; ry: number; w?:
 )
 
 /** lobi hotel: resepsionis, penitipan koper, ruang tunggu dan titik kumpul rombongan, restoran, lift ke lantai kamar */
-export function ZLobby() {
+export function ZLobby({ group = false }: { group?: boolean }) {
   const tod = useGame((s) => s.tod)
   const W = 30, D = 18, H = 4.4
   const looks = useMemo(() => ({
@@ -107,7 +107,8 @@ export function ZLobby() {
       <Plant at={[-13.9, 7.9]} />
       <Plant at={[-13.9, -2.2]} s={0.9} />
       <Plaque lines={['TITIK KUMPUL ROMBONGAN']} position={[-W / 2 + 0.05, 3.2, 5]} ry={Math.PI / 2} width={5.4} />
-      <group position={[-6, 0, 3.2]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} pose="RaiseFlag" /></group>
+      {/* Tour Leader diam hanya bila rombongan beridentitas tidak sedang digambar (kalau digambar, Tour Leader yang sama sudah ada di antaranya) */}
+      {!group && <group position={[-6, 0, 3.2]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} pose="RaiseFlag" /></group>}
       {([[-7.4, 2.6, 1.2], [-8.6, 2.3, 0.6], [-9.6, 2.9, 1.9], [-5.2, 4.6, -1.8]] as const).map(([x, z, ry], i) => (
         <group key={i} position={[x, 0, z]} rotation={[0, ry, 0]}><Character speed={STILL} outfit="thobe" look={looks.guests[i]} pose={i === 0 ? 'Talk' : 'Wait'} /></group>
       ))}

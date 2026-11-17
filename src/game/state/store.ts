@@ -14,7 +14,8 @@ import { HOTEL_START, ZONES, type ZoneId } from '../data/madinahMission'
 import { newTag } from '../logic/arrival'
 import { HOTELS, hotelOfZone } from '../data/hotels'
 import { ZAMZAM_START } from '../data/zamzam'
-import { checkIn, type Stay } from '../logic/hotel'
+import { type Stay } from '../logic/hotel'
+import { ROOMING, stayFor, type HotelId } from '../logic/rooming'
 import { ihramNext, type IhramEvent, type IhramState } from '../logic/ihram'
 import { SAVE_VERSION, ZIARAH, ZIARAH_CHAPTER, canStart, carriesWallet, chapterById, completeChapter, ihramForChapter, migrateSave, newJourney, newLearning, type Journey } from '../logic/journey'
 import { BUS } from '../config/airport'
@@ -247,7 +248,7 @@ interface GameState {
 const chapterEnd = (s: { journey: Journey; mode: Mode; party: Party }): { journey: Journey; party: Party } => {
   const journey = completeChapter(s.journey, s.mode)
   // misi rombongan menggerakkan state NPC di tengah misi, jadi sesudahnya rombongan dikembalikan ke keadaan awal bab berikutnya
-  return { journey, party: journey === s.journey && !GROUP_MODES.includes(s.mode) ? s.party : partyForJourney({ ...journey, active: false }) }
+  return { journey, party: journey === s.journey && !GROUP_MODES.includes(s.mode) && !(s.mode in ROOMING) ? s.party : partyForJourney({ ...journey, active: false }) }
 }
 const HAJI_TOD: Record<string, TimeOfDay> = { mina: 'sore', arafah: 'siang', muzdalifah: 'malam', jamarat: 'pagi' }
 const defaultQuality = (): Quality =>
@@ -317,7 +318,7 @@ export const useGame = create<GameState>()(
       resetJourney: () => set({ journey: newJourney(), party: partyForJourney(newJourney()) }),
       ihramDo: (e) => set((s) => ({ ihram: ihramNext(s.ihram, e) })),
       continueToMakkah: () => { const keep = get().ihram; get().newGame('zamzam'); set({ ihram: keep }) },
-      checkInAt: (zone) => set((s) => { const h = hotelOfZone(zone); return h ? { keycard: true, stay: checkIn(h, s.avatar.name, s.gender === 'wanita') } : { keycard: true } }),
+      checkInAt: (zone) => set((s) => { const h = hotelOfZone(zone); return h ? { keycard: true, stay: stayFor(h.id as HotelId, s.avatar.name, s.gender === 'wanita') } : { keycard: true } }),
       meal: null,
       fed: false,
       stamped: false,
@@ -338,18 +339,18 @@ export const useGame = create<GameState>()(
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
           tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null,
           // misi rombongan: jamaah dan Tour Leader sudah berkumpul di lobi (logic/boarding.ts menggerakkannya selama misi)
-          ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : {}),
+          ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : mode === 'zamzam' ? { party: partyForChapter('c6') } : mode === 'tibaMed' ? { party: partyForChapter('c1') } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
           ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
           zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
           ...(isArrival(mode) ? { wallet: newWallet(), keycard: false, stay: null, stamped: false, luggage: false, tag: newTag(), meal: null, fed: false } : {}),
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
           ...(mode === 'zamzam' ? { wallet: newWallet(), keycard: false, stay: null, luggage: true, meal: null, fed: false, roomLight: true } : {}),
-          ...(mode === 'belanja' ? { wallet: newWallet(), keycard: true, stay: checkIn(HOTELS.zamzam, s.avatar.name, s.gender === 'wanita'), luggage: false, meal: null, fed: false } : {}),
+          ...(mode === 'belanja' ? { wallet: newWallet(), keycard: true, stay: stayFor('zamzam', s.avatar.name, s.gender === 'wanita'), luggage: false, meal: null, fed: false } : {}),
           // mode Masjidil Haram (mesin utama) selalu mulai pada Zuhur; pemain mengganti waktu dari menu jeda
           ...(!isMadinah(mode) ? { tod: 'siang' as TimeOfDay } : {}),
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
-          ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: checkIn(HOTELS.madinah, s.avatar.name, s.gender === 'wanita') } : {}),
+          ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
           savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
           runId: s.runId + 1,

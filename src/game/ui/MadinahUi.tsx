@@ -20,6 +20,7 @@ import { IHRAM_LABEL } from '../logic/ihram'
 import { npcTag } from '../logic/npcWorld'
 import { GROUP_MODES, boardingNote, drawnZone, manifestRows, readyToDepart } from '../logic/boarding'
 import type { Party } from '../logic/group'
+import { ROOMING, roomingNote } from '../logic/rooming'
 import { TRAVEL_GROUP } from '../data/npc'
 
 const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
@@ -127,6 +128,7 @@ export function MadinahHud() {
           {(mode === 'tlQuba' || mode === 'mwHaram') && group.total > 0 && <span className="goal floor">Rombongan: {group.near} dari {group.total} di dekat Anda{group.near < group.total ? ' · tunggu yang tertinggal' : ''}</span>}
           {nearNpc && <span className="goal floor" data-npc={nearNpc}>{npcTag(party, nearNpc)}</span>}
           {GROUP_MODES.includes(mode) && boardingNote(party) && <span className="goal floor" data-boarding>{boardingNote(party)}</span>}
+          {mode in ROOMING && roomingNote(party, ROOMING[mode].hotel) && <span className="goal floor" data-rooming>{roomingNote(party, ROOMING[mode].hotel)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
           {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}

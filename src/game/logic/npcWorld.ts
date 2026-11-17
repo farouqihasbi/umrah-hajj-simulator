@@ -2,7 +2,7 @@ import { H1 } from '../data/hari1'
 import { HOTELS } from '../data/hotels'
 import { NPC_BY_ID, TRAVEL_GROUP } from '../data/npc'
 import { LEADER, pointAt } from './follow'
-import { MEET, ROSTER, type Party } from './group'
+import { MEET, ROSTER, STOPS, type Party } from './group'
 import type { Pt } from './mission'
 import { BEHAVIOR_LABEL } from './npcBehavior'
 
@@ -24,18 +24,23 @@ export const SPOTS = {
   zamzam: { zone: 'makkah', at: [-131, 303], toGroup: [1, 0] },
   /** pelataran barat di luar Gerbang Umrah, di selatan titik mulai bab "Mengenal Masjidil Haram" */
   pelataran: { zone: 'makkah', at: [-184, -27], toGroup: [-1, 0] },
+  /** lobi hotel Tower Zamzam: di tengah lobi, di barat jalur pemain dari pintu ke resepsionis (V12 fase H) */
+  zlobi: { zone: HOTELS.zamzam.lobby, at: [-2, 0.5], toGroup: [-1, 0] },
 } satisfies Record<string, Spot>
 
 /** titik kumpul rombongan di zona ini menurut keadaan rombongan; null bila rombongan tidak berkumpul di zona ini */
 export function spotFor(p: Party, zone: string): Spot | null {
   if (zone === SPOTS.lobi.zone) return SPOTS.lobi
+  if (zone === SPOTS.zlobi.zone) return SPOTS.zlobi
   if (zone !== 'makkah') return null
   return p.group.meeting?.name === MEET.zamzam ? SPOTS.zamzam : SPOTS.pelataran
 }
 /** NPC rombongan yang berada di zona ini dan tampil di dunia */
 export function visibleIds(p: Party, zone: string): string[] {
   const lobby = HOTELS.madinah.lobby
-  return ROSTER.filter((id) => { const n = p.npcs[id]; return !!n && n.region === zone && (zone !== lobby || n.checkedIn === lobby) })
+  // di kota Madinah rombongan terlihat di lobi setelah check-in, atau saat sedang berkumpul di lobi untuk check-in (bab kedatangan)
+  const gathering = p.group.meeting?.name === STOPS.lobi.name
+  return ROSTER.filter((id) => { const n = p.npcs[id]; return !!n && n.region === zone && (zone !== lobby || n.checkedIn === lobby || (gathering && n.state === 'WAITING_FOR_GROUP')) })
 }
 
 export interface Placed {
@@ -71,14 +76,16 @@ export function standing(p: Party, zone: string): Placed[] {
   const out: Placed[] = []
   if (ids.includes(TRAVEL_GROUP.tourLeaderId)) out.push({ id: TRAVEL_GROUP.tourLeaderId, x: s.at[0], z: s.at[1], ry: toGroup })
   if (ids.includes(TRAVEL_GROUP.mutawwifId)) { const [x, z] = at(0, STAND.mutawwif); out.push({ id: TRAVEL_GROUP.mutawwifId, x, z, ry: toGroup }) }
-  const walkers = walkersOf(ids)
-  walkers.forEach((id, k) => {
+  // tempat berdiri tetap per orang (menurut daftar rombongan lengkap), supaya yang lain tidak bergeser saat sebagian pergi ke kamar
+  const slots = walkersOf(ROSTER)
+  walkersOf(ids).forEach((id) => {
+    const k = slots.indexOf(id)
     const [x, z] = at(STAND.first + Math.floor(k / STAND.perRow) * STAND.row, ((k % STAND.perRow) - (STAND.perRow - 1) / 2) * STAND.col)
     out.push({ id, x, z, ry: toLeader })
   })
   const pair = chairPair(ids)
   if (pair) {
-    const back = STAND.first + Math.ceil(walkers.length / STAND.perRow) * STAND.row
+    const back = STAND.first + Math.ceil(slots.length / STAND.perRow) * STAND.row
     const [x, z] = at(back, 0)
     out.push({ id: pair.rider, x, z, ry: toLeader, chair: true })
     if (pair.pusher) { const [bx, bz] = at(back + STAND.pusher, 0); out.push({ id: pair.pusher, x: bx, z: bz, ry: toLeader, pushes: pair.rider }) }

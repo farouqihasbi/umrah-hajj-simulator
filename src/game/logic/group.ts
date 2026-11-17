@@ -255,6 +255,7 @@ export function roomsOccupied(p: Party, hotel: string): { room: string; inside: 
 export const STOPS = {
   lobi: { region: 'city', name: 'lobi hotel' }, halteNabawi: { region: 'city', name: 'halte bus dekat Masjid Nabawi' },
   halteQuba: { region: 'city', name: 'halte Masjid Quba' }, quba: { region: 'city', name: 'halaman Masjid Quba' },
+  lobiZamzam: { region: 'zlobby', name: 'lobi hotel Tower Zamzam' },
   // misi miqat: kawasan Bir Ali
   parkir: { region: 'birali', name: 'parkir bus Bir Ali' }, papan: { region: 'birali', name: 'papan miqat Bir Ali' },
   persiapan: { region: 'birali', name: 'area persiapan ihram' }, halaman: { region: 'birali', name: 'halaman Masjid Dzul Hulaifah' },
