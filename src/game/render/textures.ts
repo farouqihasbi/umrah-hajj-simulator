@@ -339,3 +339,62 @@ export function foldTexture() {
     }
   }, true))
 }
+
+/**
+ * Pola ubin ruang shalat Masjidil Haram: satu pengulangan = satu petak tiang (9 m), sudut gambar = letak tiang.
+ * Ubin marmer putih 1,5 m, pita marmer abu-abu di sepanjang deret tiang, tapak gelap di kaki tiang, dan bintang segi delapan di tengah petak.
+ * RANCANGAN PERMAINAN, bukan pola lantai yang sebenarnya.
+ */
+export function hallTileTexture() {
+  const t = canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = '#f4f0e7'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 6)
+    const m = w / 9
+    // sambungan ubin 1,5 m
+    g.strokeStyle = 'rgba(150,138,115,.38)'; g.lineWidth = 1.4
+    for (let k = 1; k < 6; k++) { const p = k * 1.5 * m; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.moveTo(0, p); g.lineTo(w, p); g.stroke() }
+    // pita abu-abu di sepanjang deret tiang (0,45 m di tiap sisi garis tiang) dengan garis tepi krem
+    const b = 0.45 * m
+    g.fillStyle = '#cfd3d8'
+    g.fillRect(0, 0, w, b); g.fillRect(0, h - b, w, b); g.fillRect(0, 0, b, h); g.fillRect(w - b, 0, b, h)
+    g.strokeStyle = '#b9a777'; g.lineWidth = 2; g.strokeRect(b, b, w - 2 * b, h - 2 * b)
+    // tapak gelap di kaki tiang (1,1 m dari sumbu tiang)
+    const c = 1.1 * m
+    g.fillStyle = '#9aa3ad'
+    for (const [x, y] of [[0, 0], [w - c, 0], [0, h - c], [w - c, h - c]]) g.fillRect(x, y, c, c)
+    // bintang segi delapan di tengah petak: dua bujur sangkar bertumpuk
+    const r = 1.25 * m
+    g.save(); g.translate(w / 2, h / 2)
+    g.fillStyle = '#e3d9bf'; g.strokeStyle = '#b9a777'; g.lineWidth = 2.5
+    for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44); g.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44); g.restore() }
+    g.fillStyle = '#7f9a8c'; g.beginPath(); g.arc(0, 0, r * 0.3, 0, 7); g.fill(); g.stroke()
+    g.restore()
+  }, true)
+  t.repeat.set(1 / 9, 1 / 9)
+  return t
+}
+
+/**
+ * Plafon berpanel ruang shalat: satu pengulangan = satu petak tiang (9 m). Balok di sepanjang deret tiang, bingkai bertingkat,
+ * dan panel lampu di tengah. `glow = true` menghasilkan peta pendar: panel lampu terang, sisanya redup.
+ * RANCANGAN PERMAINAN, bukan plafon yang sebenarnya.
+ */
+export function hallCeilingTexture(glow = false) {
+  const t = canvasTexture(256, 256, (g, w, h) => {
+    const m = w / 9, beam = 0.7 * m
+    g.fillStyle = glow ? '#b4b4b4' : '#efe9da'; g.fillRect(0, 0, w, h)
+    if (!glow) grain(g, w, h, 5)
+    // balok di sepanjang deret tiang
+    g.fillStyle = glow ? '#8f8f8f' : '#dfd4b9'
+    g.fillRect(0, 0, w, beam); g.fillRect(0, h - beam, w, beam); g.fillRect(0, 0, beam, h); g.fillRect(w - beam, 0, beam, h)
+    g.strokeStyle = glow ? '#a0a0a0' : '#cdb26a'; g.lineWidth = 2; g.strokeRect(beam, beam, w - 2 * beam, h - 2 * beam)
+    // bingkai bertingkat (kesan panel yang masuk ke dalam)
+    for (const [d, c] of [[1.5, glow ? '#a8a8a8' : '#e6dcc4'], [2.4, glow ? '#b0b0b0' : '#ece4d0']] as const) { g.fillStyle = c; g.fillRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m); g.strokeStyle = glow ? '#989898' : 'rgba(150,130,90,.45)'; g.lineWidth = 1.2; g.strokeRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m) }
+    // panel lampu 2 m di tengah
+    const p = 1 * m
+    g.fillStyle = glow ? '#ffffff' : '#fff8e2'; g.fillRect(w / 2 - p, h / 2 - p, 2 * p, 2 * p)
+    g.strokeStyle = glow ? '#d0d0d0' : '#cdb26a'; g.lineWidth = 2; g.strokeRect(w / 2 - p, h / 2 - p, 2 * p, 2 * p)
+  }, true)
+  t.repeat.set(1 / 9, 1 / 9)
+  return t
+}

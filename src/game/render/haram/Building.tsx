@@ -8,7 +8,9 @@ import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_R
 import { MASAA } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { Inst, type InstItem } from '../madinah/parts'
-import { arcadeTexture, haramFacadeTexture } from '../textures'
+import { arcadeTexture, haramFacadeTexture, hallTileTexture } from '../textures'
+import { CAPITAL } from '../../data/haramDecor'
+import { capitalGeo, useCeilingMaterial } from './Decor'
 import { alongRuns, archBays, capGeo, closedRuns, railGeo, runBox, runsGeo } from './geo'
 
 const STONE = '#f6f3ea', WHITE = '#fbf9f3', GOLD = '#D4A646', GREEN = '#0E4F45'
@@ -41,18 +43,21 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
   const facade = useFacade(2), outer = useFacade(2, true)
+  const ceilMat = useCeilingMaterial(night)
+  const tile = useMemo(hallTileTexture, [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
         {runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.main / 2, 0.6]} position={[b.x, HH.main / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
       </RigidBody>
       <mesh geometry={wall} material={outer} receiveShadow />
-      <mesh geometry={ceil}><meshStandardMaterial color="#f4efe2" emissive="#fff3d6" emissiveIntensity={night ? 0.75 : 0.3} roughness={0.9} /></mesh>
+      {/* plafon berpanel dengan panel lampu (render/haram/Decor.tsx) */}
+      <mesh geometry={ceil} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
       <HideWhenInside inside={underRoof} insideUpper={inMainHall}>
         <mesh geometry={roof} receiveShadow><meshStandardMaterial color="#f1ede3" roughness={0.45} userData={{ studs: true }} /></mesh>
-        {/* teras ini lantai atas yang bisa dipijak: ubin halus, tanpa stud */}
-        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.35} /></mesh>
+        {/* teras ini lantai atas yang bisa dipijak: pola ubin yang sama dengan ruang shalat, tanpa stud */}
+        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial map={tile} roughness={0.35} /></mesh>
         {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Safa, seperti pada rujukan; letaknya pendekatan */}
         {([[-178, 52, 8], [-189, 70, 8], [-200, 88, 8], [112, 58, 12]] as const).map(([x, z, r]) => (
           <group key={x} position={[x, x > 0 ? HH.masaa : HH.main, z]}>
@@ -106,12 +111,13 @@ export function HaramArches({ night = false }: { night?: boolean }) {
   )
 }
 
-/** tiang: serambi Mataf dan ruang shalat lantai dasar; tiga draw call (alas, batang, kapital) dan satu tabrakan silinder per tiang */
+/** tiang: serambi Mataf dan ruang shalat lantai dasar; tiga draw call (alas, batang, kapital bertingkat) dan satu tabrakan silinder per tiang */
 export function HaramColumns() {
   const cols = useMemo(() => [...arcadeColumns(), ...hallColumns()], [])
   const base = useMemo<InstItem[]>(() => cols.map(([x, z]) => ({ p: [x, 0.45, z] })), [cols])
   const shaft = useMemo<InstItem[]>(() => cols.map(([x, z]) => ({ p: [x, 4.4, z] })), [cols])
-  const cap = useMemo<InstItem[]>(() => cols.map(([x, z]) => ({ p: [x, 8.45, z] })), [cols])
+  const cap = useMemo<InstItem[]>(() => cols.map(([x, z]) => ({ p: [x, CAPITAL.ground.y, z] })), [cols])
+  const capGeom = useMemo(() => capitalGeo(CAPITAL.ground), [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -119,7 +125,7 @@ export function HaramColumns() {
       </RigidBody>
       <Inst items={base} shadow={false}><boxGeometry args={[1.5, 0.9, 1.5]} /><meshStandardMaterial color="#eeeae0" roughness={0.45} /></Inst>
       <Inst items={shaft} shadow={false}><cylinderGeometry args={[0.5, 0.56, 7, 12]} /><meshStandardMaterial color={WHITE} roughness={0.3} /></Inst>
-      <Inst items={cap} shadow={false}><boxGeometry args={[1.6, 1.1, 1.6]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.3} /></Inst>
+      <Inst items={cap} shadow={false}><primitive object={capGeom} attach="geometry" /><meshStandardMaterial vertexColors roughness={0.4} metalness={0.3} /></Inst>
     </>
   )
 }

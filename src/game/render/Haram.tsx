@@ -5,6 +5,7 @@ import { MATAF_POLY } from '../config/haram'
 import { BLACK_STONE, MAQAM, MATAF, START_ANGLE, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
 import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, MasjidilHaramMainBuilding } from './haram/Building'
+import { HaramHallFloor, HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
 import { HaramPrayerZones } from './haram/PrayerZones'
 import { HaramGates } from './haram/Gates'
@@ -64,7 +65,9 @@ export function Haram({ night = false }: { night?: boolean }) {
       <MasjidilHaramMainBuilding night={night} />
       <HaramArches night={night} />
       <HaramUpper />
-      <HaramFloor2 />
+      <HaramFloor2 night={night} />
+      <HaramHallFloor />
+      <HaramHallLamps night={night} />
       <HaramInclines />
       <HaramColumns />
       <HaramGates />
