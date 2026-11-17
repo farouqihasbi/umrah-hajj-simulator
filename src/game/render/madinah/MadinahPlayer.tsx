@@ -28,11 +28,14 @@ import { Character, type Act } from '../Character'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, femaleLeaderLook, clothingState, playerLook } from '../people/look'
 import { applyMotion, createMotion } from '../motion'
 import { AUTOPILOT } from '../Player'
-import { boardingLog, departWithPlayer, readyToDepart } from '../../logic/boarding'
+import { GROUP_MODES, boardingLog, departWithPlayer, readyToDepart } from '../../logic/boarding'
+import { incidentAt, openIncident, resolve, resolvedCard } from '../../logic/incident'
+import { NPC_BY_ID } from '../../data/npc'
 import { ritualOf, visualState } from '../../logic/outfit'
 import { SIT_VALUE as SIT } from '../Character'
 
 /** mode uji `?autopilot=qubabus`: pada langkah berangkat, karakter naik bus alih-alih berjalan */
+const AUTOHELP = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('insiden') === 'bantu'
 const AUTOBUS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autopilot') === 'qubabus'
 const TO_BUS: Pt[] = [[-21, 160], [232, 158], BUS_STOP]
 const GIFTS = ['kurma', 'parfum', 'sajadah']
@@ -206,6 +209,12 @@ export function MadinahPlayer() {
     }
     // pintu keluar misi yang tidak ada di daftar tetap (pintu bus)
     if (exit && isTransit(g.zone) && Math.hypot(exit.pos[0] - pos.x, exit.pos[1] - pos.z) < 3.5) hot = exit
+    // jamaah rombongan yang tertinggal atau menunggu bantuan (V12 fase J): pemain bisa mendatangi dan mengantarnya
+    const inc = GROUP_MODES.includes(g.mode) ? openIncident(g.party, g.mode) : null
+    if (inc && inc.zone === g.zone) {
+      const at = incidentAt(inc), d = Math.hypot(at[0] - pos.x, at[1] - pos.z)
+      if (d < hotD) { hot = { id: 'incident', zone: g.zone, pos: at, label: `${inc.prompt}: ${NPC_BY_ID[inc.npc].short}`, action: { type: 'incident' } }; hotD = d }
+    }
     if (playing && tapped && !consumed && hot) {
       useGame.setState({ mission: live.current, savedPos: [pos.x, pos.z] })
       const a = hot.action
@@ -219,6 +228,7 @@ export function MadinahPlayer() {
         if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.set({ card: { title: 'Belum berihram', body: 'Di misi terpandu ini rombongan melanjutkan perjalanan ke Makkah setelah langkah ihram selesai. Selesaikan dulu persiapan dan langkah niat lewat panduan miqat. Ini pengingat untuk belajar urutan, bukan fatwa.' } })
         else g.set({ busMenu: true, busNote: null })
       } else if (a.type === 'miqat') g.set({ miqatOpen: true })
+      else if (a.type === 'incident') { if (inc) { useGame.setState({ party: resolve(g.party, inc), card: resolvedCard(inc, true) }); boardingLog.helped += 1 } }
       else if (a.type === 'shop') g.set({ shopOpen: a.id })
       else if (a.type === 'suitcase') g.set({ suitOpen: true })
       else if (a.type === 'wardrobe') g.set({ wardOpen: true })
@@ -258,6 +268,9 @@ export function MadinahPlayer() {
     if (playing && !praying && !seated) {
       if (AUTOPILOT) {
         let ag = goal, ad = gd
+        // uji main `&insiden=bantu`: pemain otomatis mendatangi jamaah yang tertinggal dan mengantarnya lewat titik interaksi yang sama dengan pemain
+        const help = AUTOHELP && inc && inc.zone === g.zone ? incidentAt(inc) : null
+        if (help && hot?.id === 'incident') { useGame.setState({ party: resolve(g.party, inc!), card: resolvedCard(inc!, true) }); boardingLog.helped += 1 }
         if (cur?.id === 'pulangbus' && pos.z > 1600 && Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z) < 12) {
           // misi hari pertama: naik bus pulang dari halte Quba; menunggu di halte sampai rombongan selesai boarding
           ag = QUBA_BUS; ad = Math.hypot(QUBA_BUS[0] - pos.x, QUBA_BUS[1] - pos.z)
@@ -275,6 +288,7 @@ export function MadinahPlayer() {
           }
           ag = p; ad = Math.hypot(p[0] - pos.x, p[1] - pos.z)
         }
+        if (help) { ag = help; ad = Math.hypot(help[0] - pos.x, help[1] - pos.z) }
         const sp = g.zone === 'bus' ? 4 : (mk && g.zone !== 'makkah') || isTransit(g.zone) ? 9 : 20
         if (ag && ad > 0.4 && !(tick?.near && !tick.event && ag === goal)) { vx = ((ag[0] - pos.x) / ad) * sp; vz = ((ag[1] - pos.z) / ad) * sp }
       } else {

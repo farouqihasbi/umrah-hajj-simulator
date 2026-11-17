@@ -71,7 +71,7 @@ export const HOTEL_START: Pt = [-10, 236]
 
 export type HotAction =
   | { type: 'travel'; to: ZoneId; arrive?: Pt; by?: 'lift' | 'door'; need?: 'keycard' }
-  | { type: 'bus' } | { type: 'rest' } | { type: 'suitcase' } | { type: 'wardrobe' } | { type: 'checkin' } | { type: 'table' } | { type: 'light' } | { type: 'miqat' }
+  | { type: 'bus' } | { type: 'rest' } | { type: 'suitcase' } | { type: 'wardrobe' } | { type: 'checkin' } | { type: 'table' } | { type: 'light' } | { type: 'miqat' } | { type: 'incident' }
   | { type: 'shop'; id: string }
   | { type: 'warp'; level: number }
   | { type: 'info'; title: string; body: string }

@@ -16,8 +16,8 @@ import { chairPair, walkersOf } from './npcWorld'
  *   Tour Leader naik paling akhir, setelah pemain (`departWithPlayer`). Bus tidak berangkat sebelum semua jamaah duduk.
  * - Urutan naik dan letak halte adalah penempatan simulasi, bukan prosedur resmi.
  */
-/** catatan untuk uji main: berapa kali bus rombongan berangkat dengan manifest lengkap sejak halaman dimuat */
-export const boardingLog = { departs: 0 }
+/** catatan untuk uji main: berapa kali bus rombongan berangkat dengan manifest lengkap, dan berapa kali pemain mengantar jamaah yang tertinggal, sejak halaman dimuat */
+export const boardingLog = { departs: 0, helped: 0 }
 export type GroupPhase = 'kumpul' | 'jalan' | 'boarding' | 'turun'
 export const GROUP_MODES = ['hari1', 'madinah', 'miqat']
 /** perjalanan rombongan yang dijalani sebuah mode: ziarah kota Madinah, atau Madinah → Bir Ali (miqat) */
@@ -96,6 +96,12 @@ const some = (p: Party, f: (id: string) => boolean) => rosterOf(p).some(f)
 function gather(p: Party, at: MeetingPoint): Party {
   let q = p
   if (all(q, (id) => q.npcs[id].state === 'FOLLOWING_LEADER')) q = walkTo(q, at).party
+  // sebagian tidak lagi berjalan bersama (ada yang tertinggal atau menunggu bantuan): yang berjalan berhenti di titik kumpul;
+  // kehadiran jadi tidak lengkap, sehingga GroupDirector menolak berjalan lagi atau membuka boarding sampai ia kembali
+  else if (some(q, (id) => q.npcs[id].state === 'FOLLOWING_LEADER')) {
+    for (const id of rosterOf(q)) if (q.npcs[id].state === 'FOLLOWING_LEADER') q = npcEvent(q, id, 'leaderStopped').party
+    q = { ...q, group: { ...q.group, meeting: at, arrived: false, boardingOpen: false } }
+  }
   if (some(q, (id) => q.npcs[id].state === 'BOARDING_BUS')) {
     for (const id of rosterOf(q)) if (q.npcs[id].state === 'BOARDING_BUS') q = npcEvent(q, id, 'leaderStopped').party
     q = { ...q, group: { ...q.group, boardingOpen: false } }
@@ -115,7 +121,9 @@ export function reconcile(p: Party, phase: GroupPhase, at: MeetingPoint, halte: 
   if (q.group.arrived && some(q, (id) => q.npcs[id].state === 'RIDING_VEHICLE')) q = disembark(q, halte).party
   if (phase === 'kumpul' || phase === 'turun') return gather(q, at)
   if (phase === 'jalan') {
-    if (all(q, (id) => q.npcs[id].state === 'FOLLOWING_LEADER')) return q
+    // yang tertinggal atau menunggu bantuan tidak menghentikan rombongan di tengah jalan: ketidakhadirannya baru ketahuan saat dihitung di titik kumpul
+    const away = (id: string) => q.npcs[id].state === 'REGROUPING' || q.npcs[id].state === 'NEEDS_ASSISTANCE'
+    if (all(q, (id) => q.npcs[id].state === 'FOLLOWING_LEADER' || away(id)) && some(q, (id) => q.npcs[id].state === 'FOLLOWING_LEADER')) return q
     q = gather(q, q.group.meeting ?? at)
     const r = lead(q)
     return r.ok ? r.party : q

@@ -11,6 +11,7 @@ import { NPC_BY_ID, NPC_JAMAAH, TRAVEL_GROUP } from '../../data/npc'
 import { playerPos } from '../../input/input'
 import { joinAll, nextBoarders, reconcile, seat, stopAt, syncIhram, tripOf, tripPhase } from '../../logic/boarding'
 import { LEADER, leadStep, pathLength, pointAt } from '../../logic/follow'
+import { AUTO_AFTER, INCIDENTS, incidentAt, incidentFor, interrupted, openIncident, resolve, resolvedCard, trigger } from '../../logic/incident'
 import { marchSpeed } from '../../logic/npc'
 import type { Pt } from '../../logic/mission'
 import { chairPair, marchChair, marchSlot, nearestNpc, slotPose, walkersOf, type Placed } from '../../logic/npcWorld'
@@ -35,6 +36,10 @@ const BUS = { w: 11.1, d: 2.7 }
 /** rombongan berjalan secepat anggota paling pelan yang berjalan kaki (V12 fase G), tidak lebih cepat dari Tour Leader */
 const LEAD_SPEED = FAST ? 30 : Math.min(LEADER.speed, marchSpeed(NPC_JAMAAH))
 const WALK = 2.4, REVEAL = 0.45, HIDDEN = -60
+/** alat uji `?insiden=1`: kejadian jamaah tertinggal langsung terjadi begitu ruas jalan kakinya dimulai */
+const FORCE_INCIDENT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('insiden')
+/** tempat berhenti tiap jamaah yang punya kejadian (tetap, dari data kejadian) */
+const INCIDENT_AT: Record<string, Pt> = Object.fromEntries(INCIDENTS.map((i) => [i.npc, incidentAt(i)]))
 /** alat uji `?duduk=3.5`: tiga kelompok pertama langsung duduk dan kelompok berikutnya sudah setengah jalan ke pintu bus */
 const PRESEAT = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('duduk')) || 0 : 0
 
@@ -83,6 +88,8 @@ export function TourGroup() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const looks = useMemo(() => WALKERS.map(lookOf), [worn])
   const mw = useRef<THREE.Group>(null), mwSpeed = useRef(0)
+  /** kejadian jamaah tertinggal (V12 fase J): lama rombongan menunggu, siapa yang sedang berjalan kembali ke barisan, dan penanda tempatnya */
+  const inc = useRef({ wait: 0, was: '', back: null as { id: string; from: Pt; t: number; dur: number } | null }), mark = useRef<THREE.Mesh>(null)
   const placed = useMemo<Placed[]>(() => [...WALKERS, ...(PAIR ? [PAIR.rider] : []), MWID].map((id) => ({ id, x: 0, z: 0, ry: 0 })), [])
   useEffect(() => { partyStats.shown = placed.length - 1 + (PAIR?.pusher ? 1 : 0) + 1; return () => { partyStats.shown = 0; partyStats.lead = null; useGame.setState({ nearNpc: null }) } }, [placed])
   useFrame((state, dt) => {
@@ -114,6 +121,16 @@ export function TourGroup() {
       if (want.join) party = joinAll(party)
       if (trip === 'miqat') party = syncIhram(party, cur)
       party = reconcile(party, want.phase, want.at, halte)
+      // seorang jamaah berhenti di tengah ruas jalan kaki; bila pemain tidak menjemputnya, Tour Leader menjemput setelah rombongan menunggu
+      const due = incidentFor(g.mode, cur, g.zone, playerPos.z)
+      if (due && want.phase === 'jalan' && !g.incidentsDone.includes(due.id)) {
+        const q = trigger(party, due, FORCE_INCIDENT ? Infinity : t.s)
+        if (q !== party) { party = q; useGame.setState({ incidentsDone: [...g.incidentsDone, due.id] }) }
+      }
+      const open = openIncident(party, g.mode)
+      if (open && want.phase !== 'jalan' && live) {
+        if ((inc.current.wait += step) >= (FAST ? 0.05 : AUTO_AFTER)) { party = resolve(party, open); useGame.setState({ card: resolvedCard(open, false) }) }
+      } else if (!open) inc.current.wait = 0
       if (pre.current > 0 && party.group.boardingOpen) {
         for (; pre.current >= 1; pre.current--) party = seat(party, nextBoarders(party))
         half.current = pre.current; pre.current = 0
@@ -134,6 +151,15 @@ export function TourGroup() {
     rev.current.was = now
     if (live) rev.current.t += step
     const shown = (order: number) => rev.current.t >= order * REVEAL
+    // yang tertinggal berdiri di tempatnya berhenti; setelah kejadian selesai ia berjalan kembali ke tempatnya di barisan
+    const lost = openIncident(party, g.mode), lostAt = lost ? incidentAt(lost) : null, ic = inc.current
+    if (!lost && ic.was && !ic.back) {
+      const k = WALKERS.indexOf(ic.was), from = INCIDENT_AT[ic.was], q = k >= 0 && from ? marchSlot(plan.path, t.s, k) : null
+      if (q && from) ic.back = { id: ic.was, from, t: 0, dur: FAST ? 0.02 : Math.max(0.5, Math.hypot(q.x - from[0], q.z - from[1]) / (WALK * 1.5)) }
+    }
+    ic.was = lost ? lost.npc : ''
+    if (ic.back && live && (ic.back.t += step) >= ic.back.dur) ic.back = null
+    if (mark.current) { mark.current.visible = !!lostAt; if (lostAt) mark.current.position.set(lostAt[0], 0.05, lostAt[1]) }
     const b = bd.current, u = b ? Math.min(1, b.t / b.dur) : 0, toDoor = b ? Math.atan2(door[0] - b.from[0], door[1] - b.from[1]) : 0
 
     if (lead.current) { lead.current.visible = !riding(TLID); lead.current.position.set(p.x, 0, p.z); lead.current.rotation.y = moving ? p.heading : Math.atan2(playerPos.x - p.x, playerPos.z - p.z) }
@@ -146,6 +172,17 @@ export function TourGroup() {
       if (b && b.ids.includes(id)) {
         n.x = b.from[0] + (door[0] - b.from[0]) * u; n.z = b.from[1] + (door[1] - b.from[1]) * u
         f?.set(k, n.x, Math.abs(Math.sin(wph)) * 0.03, n.z, toDoor, wph)
+        continue
+      }
+      if (lostAt && lost!.npc === id && interrupted(party, id)) {
+        n.x = lostAt[0]; n.z = lostAt[1]
+        f?.set(k, n.x, 0, n.z, Math.atan2(p.x - n.x, p.z - n.z), 0)
+        continue
+      }
+      if (ic.back && ic.back.id === id) {
+        const v = Math.min(1, ic.back.t / ic.back.dur)
+        n.x = ic.back.from[0] + (q.x - ic.back.from[0]) * v; n.z = ic.back.from[1] + (q.z - ic.back.from[1]) * v
+        f?.set(k, n.x, Math.abs(Math.sin(wph)) * 0.03, n.z, Math.atan2(q.x - ic.back.from[0], q.z - ic.back.from[1]), wph)
         continue
       }
       n.x = q.x; n.z = q.z
@@ -183,6 +220,8 @@ export function TourGroup() {
       {zone === 'city' && !quba && <GroupBus at={GROUP_BUS.nabawi.at} solid />}
       {zone === 'city' && trip === 'kota' && <GroupBus at={GROUP_BUS.quba.at} solid={false} />}
       {zone === 'birali' && <GroupBus at={MIQAT_BUS.at} solid />}
+      {/* penanda tempat jamaah yang tertinggal atau menunggu bantuan */}
+      <mesh ref={mark} visible={false} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.9, 1.15, 28]} /><meshBasicMaterial color="#e0a020" transparent opacity={0.85} /></mesh>
     </>
   )
 }

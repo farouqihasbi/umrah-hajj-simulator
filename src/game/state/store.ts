@@ -104,6 +104,8 @@ interface GameState {
   nearNpc: string | null
   /** alasan bus rombongan belum berangkat (menu halte); null = tidak ada */
   busNote: string | null
+  /** kejadian jamaah terpisah/bantuan (V12 fase J) yang sudah terjadi di permainan ini, supaya tidak terulang; tidak disimpan */
+  incidentsDone: string[]
   /** titik informasi di sekitar Ka'bah yang sedang berada dalam jangkauan (kunci HARAM_SPOTS), 'lift' (di depan pintu lift), 'liftIn' (di dalam kabin), atau fasilitas ('f:' + id di data/haramFacilities.ts) */
   spot: string | null
   /** keadaan lift Masjidil Haram untuk HUD: 'fase|lantai kabin|tulisan indikator' (logic/haramLift.ts) */
@@ -305,6 +307,7 @@ export const useGame = create<GameState>()(
       journey: newJourney(),
       ...newLearning(),
       party: partyForJourney(newJourney()),
+      incidentsDone: [],
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
         if (!c || !canStart(s.journey, id)) return
@@ -337,7 +340,7 @@ export const useGame = create<GameState>()(
           // misi yang dimulai dari daftar misi biasa berada di luar perjalanan berbab (startChapter mengaktifkannya kembali)
           journey: { ...s.journey, active: false },
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
-          tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null,
+          tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null, incidentsDone: [],
           // misi rombongan: jamaah dan Tour Leader sudah berkumpul di lobi (logic/boarding.ts menggerakkannya selama misi)
           ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : mode === 'zamzam' ? { party: partyForChapter('c6') } : mode === 'tibaMed' ? { party: partyForChapter('c1') } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
