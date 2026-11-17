@@ -37,7 +37,7 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
   })
 
   test('simulasi jalan: mengikuti rute tiap langkah menyelesaikan misi, dan misi belum selesai sebelum mutawwif ditemui', () => {
-    let m = newMission('makkah'), done = false
+    let m = newMission(), done = false
     const [sx, sz] = INTERIOR.start
     let x = sx, z = sz
     for (let guard = 0; guard < 400000 && !done; guard++) {
@@ -54,7 +54,7 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
 
   test('tanpa menekan tombol, langkah "temui mutawwif" tidak selesai sendiri', () => {
     const st = INTERIOR_STEPS.at(-1)!, [px, pz] = st.route.at(-1)!
-    let m = { ...newMission('makkah'), index: INTERIOR_STEPS.length - 1 }
+    let m = { ...newMission(), index: INTERIOR_STEPS.length - 1 }
     for (let i = 0; i < 200; i++) m = stepMission(m, INTERIOR_STEPS, 'makkah', px, pz, 0.1, false, {}, { level: 0 }).state
     expect(m.done).toBe(false); expect(m.index).toBe(INTERIOR_STEPS.length - 1)
   })

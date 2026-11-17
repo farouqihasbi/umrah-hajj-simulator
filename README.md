@@ -714,3 +714,23 @@ Misi `interior` yang sudah ada (gerbang → papan arah → eskalator → balkon 
 - **Tombol "Lewati eksplorasi"** di kartu misi selama misi berjalan (`skipMission` di store): langsung ke layar pilihan yang sama. Eksplorasi yang dilewati **tidak** dicatat selesai di progres; dalam perjalanan berbab, babnya tetap dianggap lewat supaya cerita bisa berlanjut.
 - Uji: `data/interior.test.ts` (6 uji: alur, letak mutawwif, simulasi jalan, langkah tidak selesai tanpa ditekan) dan satu uji store untuk tombol lewati. 530 uji lulus. Autopilot `interior` selesai di langkah 7. Di browser headless: menekan "Lewati eksplorasi" lalu tiap pilihan memulai mode `sai` dan `umrah`.
 - Belum: mutawwif di misi ini diam dan tidak bisa ditanya; misi masih memakai eskalator (lift, zona shalat dan fasilitas fase A–C tidak menjadi langkah misi); layar selesai setelah melewati belum dilihat di tangkapan layar.
+
+### Fase G: uji regresi, pengukuran, preview (2026-11-17)
+- **Uji regresi**: 18 autopilot dijalankan pada build akhir dan semuanya selesai (`screen=complete`): `1`, `sai`, `jelajah`, `interior` (sekarang 7 langkah), `mw`, `tl`, `miqat`, `zamzam`, `hari1`, `haji`, `madinah`, `nabawi`, `quba`, `qubabus`, `belanja`, `jeddah`, `medinah`, `journey`. 530 uji unit lulus; `tsc` bersih.
+- **Lift pemain diuji ulang dan bekerja** naik dan turun: `?autopilot=x&spawn=-84.5,22.5&to=-90,22.5;-85,22.5&lift=0,1` berakhir di `y=9.5`, dan `…&spawn=-85,22.5&y=9.5&…&lift=1,0` berakhir di `y=0`. Uji yang gagal di fase D ternyata cacat alat uji: pengemudi uji berhenti tepat di ambang pintu, dan orang di ambang menahan pintu tetap terbuka. Pengemudi uji sekarang masuk sampai lewat ambang (`render/Player.tsx`); perilaku lift untuk pemain tidak diubah.
+- **Beban gambar** pada lebar HP 390×844, kualitas rendah, Zuhur kecuali disebut, headless (`?stats=1`); pembanding adalah angka fase I Haram V2:
+
+  | Titik | Parameter | Draw call | Segitiga | V2 fase I |
+  |---|---|---|---|---|
+  | Mataf | `?spawn=0,40&mode=free` | 219 | 316.214 | 193 / 281.886 |
+  | Mataf, Isya | `…&tod=isya` | 218 | 335.879 | 192 / 300.497 |
+  | Dekat Ka'bah | `?spawn=14,18&mode=free` | 236 | 315.894 | 210 / 281.566 |
+  | Depan Gerbang Raja Abdulaziz | `?spawn=-49,208&mode=free&dist=26&pitch=0.02` | 365 | 308.728 | 293 / 281.542 |
+  | Lorong Gerbang Raja Abdulaziz | `?spawn=-35,154&mode=free&dist=7&pitch=0.12&yaw=0` | 348 | 270.006 | 301 / 236.195 |
+  | Mas'a | `?spawn=112,20&mode=free` | 176 | 257.294 | 152 / 223.900 |
+  | Ruang shalat lantai dasar (baru) | `?spawn=-120,60&mode=free&pitch=0.06&dist=6` | 275 | 259.558 | - |
+  | Ruang shalat lantai 2 (baru) | `?spawn=-130,60&y=9.5&mode=free&pitch=0.06&dist=6` | 344 | 313.486 | - |
+
+  **Haram V3 menambah beban**: di Mataf +26 draw call dan +34 ribu segitiga (+12%); di depan gerbang +72 draw call. Dari tambahan segitiga itu kira-kira 14 ribu milik fase E (kapital tiang 8 ribu, lentera 6,5 ribu) setelah bentuknya dipangkas (sebelum dipangkas fase E menambah 34 ribu); sisanya dari fase A–D dan belum dirinci. Benda yang di-instance tidak dipangkas menurut arah pandang, jadi tambahannya sama di semua titik, termasuk Mas'a.
+- **Yang tidak diukur**: FPS. Angka di atas jumlah gambar per frame di Chrome headless, bukan kelancaran di HP. Streaming per lantai, baked lighting dan texture atlas belum dikerjakan; perlu tidaknya baru bisa diputuskan setelah uji di HP sungguhan.
+- **Preview** (bukan produksi): `https://umrah-hajj-simulator-7t818k1nq-faru-lapps.vercel.app`, berisi Haram V3 fase A–G. Preview dilindungi login Vercel; tautan berbagi untuk HP dibuat terpisah dan kedaluwarsa dalam 23 jam. Produksi `manasik.kloterin.id` tidak disentuh.

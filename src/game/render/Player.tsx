@@ -198,7 +198,8 @@ export function Player() {
       if (AUTOPILOT && WALK_TO) {
         const w = WALK_TO[Math.min(walkIdx.current, WALK_TO.length - 1)], d = Math.hypot(w[0] - pos.x, w[1] - pos.z)
         if (d < 0.6 && walkIdx.current < WALK_TO.length - 1) walkIdx.current += 1
-        else if (inLift && liftRig.s.target !== liftRig.s.floor) { /* menunggu di kabin sampai lift tiba */ }
+        // menunggu di kabin sampai lift tiba; tidak berhenti di ambang pintu, karena orang di ambang menahan pintu tetap terbuka
+        else if (inLift && liftRig.s.target !== liftRig.s.floor && !inDoorway(pos.x, pos.z)) { /* menunggu */ }
         else if (d > 0.3) { vx = ((w[0] - pos.x) / d) * PLAYER.walk; vz = ((w[1] - pos.z) / d) * PLAYER.walk }
       } else if (AUTOPILOT && !(g.autoWalk && ritual)) {
         if (g.phase === 'tawaf') {

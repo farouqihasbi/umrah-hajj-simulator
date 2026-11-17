@@ -36,8 +36,9 @@ export function capitalGeo({ w, h, foot }: { w: number; h: number; foot: number 
     g.setAttribute('color', new THREE.BufferAttribute(a, 3))
     return g
   }
-  // silinder bersisi empat yang diputar 45° = limas terpancung persegi; dibuat tak-berindeks supaya sisi-sisinya rata
-  const bell = new THREE.CylinderGeometry(top * Math.SQRT2, foot * Math.SQRT2, bellH, 4).rotateY(Math.PI / 4).translate(0, -h / 2 + bellH / 2, 0).toNonIndexed()
+  // silinder bersisi empat yang diputar 45° = limas terpancung persegi; dibuat tak-berindeks supaya sisi-sisinya rata.
+  // Tanpa tutup: tutup atas tertutup papan, tutup bawah tertutup batang tiang (hemat 8 segitiga per tiang, ada seribu tiang).
+  const bell = new THREE.CylinderGeometry(top * Math.SQRT2, foot * Math.SQRT2, bellH, 4, 1, true).rotateY(Math.PI / 4).translate(0, -h / 2 + bellH / 2, 0).toNonIndexed()
   bell.computeVertexNormals()
   const abacus = new THREE.BoxGeometry(w, slab, w).translate(0, h / 2 - slab / 2, 0).toNonIndexed()
   return mergeGeometries([paint(bell, GOLD), paint(abacus, '#f1e9d2')])
@@ -62,17 +63,18 @@ export function HaramHallLamps({ night = false }: { night?: boolean }) {
   const g = useMemo(() => {
     const items = hallLamps().map<InstItem>(([x, z]) => ({ p: [x, DECOR.lampY, z] }))
     const chain = DECOR.lampDrop - 0.55
+    // bentuk bersisi empat tanpa tutup (lentera balok): 30 segitiga per lampu
     const metal = mergeGeometries([
-      new THREE.BoxGeometry(0.07, chain, 0.07).translate(0, 0.55 + chain / 2, 0),
-      new THREE.CylinderGeometry(0.08, 0.46, 0.25, 6).translate(0, 0.45 + 0.125, 0),
-      new THREE.CylinderGeometry(0.3, 0.05, 0.2, 6).translate(0, -0.55, 0),
+      new THREE.CylinderGeometry(0.05, 0.05, chain, 3, 1, true).translate(0, 0.55 + chain / 2, 0),
+      new THREE.CylinderGeometry(0.06, 0.6, 0.25, 4, 1, true).rotateY(Math.PI / 4).translate(0, 0.45 + 0.125, 0),
+      new THREE.CylinderGeometry(0.42, 0.04, 0.2, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.55, 0),
     ])
-    return { items, metal, glass: new THREE.CylinderGeometry(0.36, 0.3, 0.9, 6) }
+    return { items, metal, glass: new THREE.CylinderGeometry(0.5, 0.42, 0.9, 4, 1, true).rotateY(Math.PI / 4) }
   }, [])
   return (
     <ShowWhen when={(y) => y < 8.5}>
-      <Inst items={g.items} shadow={false}><primitive object={g.metal} attach="geometry" /><meshStandardMaterial color={GOLD} roughness={0.35} userData={{ noBrick: true }} /></Inst>
-      <Inst items={g.items} shadow={false}><primitive object={g.glass} attach="geometry" /><meshStandardMaterial color="#fff3cf" emissive="#ffc861" emissiveIntensity={night ? 1.7 : 0.8} userData={{ noBrick: true }} /></Inst>
+      <Inst items={g.items} shadow={false}><primitive object={g.metal} attach="geometry" /><meshStandardMaterial color={GOLD} roughness={0.35} side={THREE.DoubleSide} userData={{ noBrick: true }} /></Inst>
+      <Inst items={g.items} shadow={false}><primitive object={g.glass} attach="geometry" /><meshStandardMaterial color="#fff3cf" emissive="#ffc861" emissiveIntensity={night ? 1.7 : 0.8} side={THREE.DoubleSide} userData={{ noBrick: true }} /></Inst>
     </ShowWhen>
   )
 }
@@ -82,13 +84,14 @@ export function HaramChandeliers({ night = false }: { night?: boolean }) {
   const g = useMemo(() => {
     const items = hallChandeliers().map<InstItem>(([x, z]) => ({ p: [x, DECOR.chandelierY, z] }))
     const rod = DECOR.ceil2 - DECOR.chandelierY
+    // batang dan jari-jari bersisi tiga tanpa tutup, cincin sepuluh sisi, lentera tengah bersisi empat: 66 segitiga per lampu
     const metal = mergeGeometries([
-      new THREE.BoxGeometry(0.1, rod, 0.1).translate(0, rod / 2, 0),
+      new THREE.CylinderGeometry(0.07, 0.07, rod, 3, 1, true).translate(0, rod / 2, 0),
       new THREE.CylinderGeometry(1.6, 1.6, 0.3, 10, 1, true),
-      new THREE.BoxGeometry(3.2, 0.08, 0.08), new THREE.BoxGeometry(0.08, 0.08, 3.2),
+      new THREE.CylinderGeometry(0.06, 0.06, 3.2, 3, 1, true).rotateZ(Math.PI / 2), new THREE.CylinderGeometry(0.06, 0.06, 3.2, 3, 1, true).rotateX(Math.PI / 2),
     ])
     const glass = mergeGeometries([
-      new THREE.CylinderGeometry(0.5, 0.38, 0.9, 6).translate(0, -0.45, 0),
+      new THREE.CylinderGeometry(0.7, 0.52, 0.9, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.45, 0),
       new THREE.CylinderGeometry(1.5, 1.5, 0.14, 10, 1, true).translate(0, -0.22, 0),
     ])
     return { items, metal, glass }
