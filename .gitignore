@@ -6,3 +6,7 @@ next-env.d.ts
 
 # keluaran graphify (dibangun ulang otomatis oleh hook)
 graphify-out/
+
+# rahasia dan tautan proyek lokal: jangan pernah ikut ter-commit
+.env*
+.vercel
