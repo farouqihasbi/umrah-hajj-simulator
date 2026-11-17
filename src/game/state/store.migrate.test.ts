@@ -156,4 +156,22 @@ describe('store membaca simpanan versi 1 yang asli', () => {
     const s = useGame.getState()
     expect(s.mode).toBe('madinah'); expect(s.mission.index).toBe(3); expect(s.journey).toEqual({ active: true, current: 'c3', done: ['c1', 'c2'] })
   })
+  test('lewati eksplorasi interior: layar pilihan lanjutan terbuka, progres misi TIDAK dicatat selesai, dan misi baru menghapus tanda lewati', async () => {
+    mem.clear(); await useGame.persist.rehydrate()
+    useGame.getState().newGame('interior')
+    let s = useGame.getState()
+    expect(s.mode).toBe('interior'); expect(s.skipped).toBe(false)
+    const before = JSON.stringify(s.progress)
+    s.skipMission()
+    s = useGame.getState()
+    expect(s.screen).toBe('complete'); expect(s.skipped).toBe(true)
+    expect(JSON.stringify(s.progress)).toBe(before)
+    // menyelesaikan misi dengan benar mencatat progres
+    s.newGame('interior'); expect(useGame.getState().skipped).toBe(false)
+    useGame.getState().missionDone()
+    expect(JSON.stringify(useGame.getState().progress)).not.toBe(before); expect(useGame.getState().skipped).toBe(false)
+    // pilihan lanjutan memulai mode latihan dan tanda lewati hilang
+    useGame.getState().newGame('interior'); useGame.getState().skipMission(); useGame.getState().newGame('sai')
+    expect(useGame.getState().mode).toBe('sai'); expect(useGame.getState().skipped).toBe(false); expect(useGame.getState().screen).toBe('playing')
+  })
 })

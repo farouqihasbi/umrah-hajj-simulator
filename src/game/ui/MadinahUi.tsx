@@ -88,6 +88,7 @@ export function MadinahHud() {
   const interact = useGame((s) => s.interact)
   const rest = useGame((s) => s.rest)
   const set = useGame((s) => s.set)
+  const skipMission = useGame((s) => s.skipMission)
 
   const mm = useGame((s) => s.mm)
   const nav = useGame((s) => s.nav)
@@ -123,6 +124,8 @@ export function MadinahHud() {
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
           {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
           {waiting && <div className="bar"><i style={{ width: `${Math.min(100, (mission.waited / (step?.waitSec ?? 3)) * 100)}%` }} /></div>}
+          {/* eksplorasi interior boleh dilewati oleh pemain yang ingin langsung berlatih manasik (master prompt V3 bagian 11) */}
+          {mode === 'interior' && step && <button className="nav-cancel" data-skip="interior" onClick={skipMission}>Lewati eksplorasi</button>}
         </div>
         <div className={askAvailable(mode) ? 'hud-buttons seven' : 'hud-buttons six'}>
           {zone === 'makkah' ? null : mk || isTransit(zone) || isHajiZone(zone)

@@ -706,3 +706,11 @@ Semua hiasan ini prosedural dan di-instance (tanpa GLB baru) dan merupakan **ran
 - Uji: `data/haramDecor.test.ts` (6 uji). 523 uji lulus; autopilot `1`, `interior`, `jelajah` selesai. Tangkapan layar headless siang dan Isya di lantai dasar dan lantai 2 memperlihatkan keempatnya.
 - Biaya di layar 1280×720 kualitas bawaan, memandang ke dalam ruang shalat lantai dasar: 439 draw / 383.600 segitiga; lantai 2: 461 / 432.886. Angka lebar HP diukur di fase G.
 - Belum: lengkung antartiang di ruang shalat, ragam hias pada batang tiang, lampu yang benar-benar menerangi lantai.
+
+### Fase F: misi eksplorasi interior dilengkapi (2026-11-17)
+Misi `interior` yang sudah ada (gerbang → papan arah → eskalator → balkon → turun → Mataf) dilengkapi menurut master prompt V3 bagian 11:
+- **Langkah baru "Temui mutawwif"** (`data/interior.ts`): mutawwif berdiri di tepi barat pelataran Mataf, di luar lingkar tawaf terluar. Pemain menekan "Temui mutawwif"; kartunya menutup tutorial navigasi dan menyebut pilihan berikutnya. Penjelasannya ditandai belum ditinjau pembimbing manasik. Misi sekarang tujuh langkah; sepuluh butir alur di prompt dipetakan di `INTERIOR_FLOW`.
+- **Pilihan lanjut tawaf atau sa'i** di layar selesai (`INTERIOR_NEXT`): "tawaf" memulai mode umrah dari awal (tawaf lalu sa'i), "latihan sa'i saja" memulai mode sa'i.
+- **Tombol "Lewati eksplorasi"** di kartu misi selama misi berjalan (`skipMission` di store): langsung ke layar pilihan yang sama. Eksplorasi yang dilewati **tidak** dicatat selesai di progres; dalam perjalanan berbab, babnya tetap dianggap lewat supaya cerita bisa berlanjut.
+- Uji: `data/interior.test.ts` (6 uji: alur, letak mutawwif, simulasi jalan, langkah tidak selesai tanpa ditekan) dan satu uji store untuk tombol lewati. 530 uji lulus. Autopilot `interior` selesai di langkah 7. Di browser headless: menekan "Lewati eksplorasi" lalu tiap pilihan memulai mode `sai` dan `umrah`.
+- Belum: mutawwif di misi ini diam dan tidak bisa ditanya; misi masih memakai eskalator (lift, zona shalat dan fasilitas fase A–C tidak menjadi langkah misi); layar selesai setelah melewati belum dilihat di tangkapan layar.

@@ -27,6 +27,7 @@ import { HOTELS } from '../../data/hotels'
 import { MW_MEMBERS } from '../../data/mw'
 import { TL, TL_JOIN_AFTER, TL_MEMBERS, TL_STRAGGLER } from '../../data/tl'
 import { Character } from '../Character'
+import { INTERIOR } from '../../data/interior'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK } from '../people/look'
 
 const TL_LATE = { index: TL_STRAGGLER, at: TL.straggler, after: TL_JOIN_AFTER }
@@ -70,6 +71,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
   const group = useGame((s) => s.mode === 'hari1' || s.mode === 'madinah')
   const led = useGame((s) => s.mode === 'tlQuba')
   const taught = useGame((s) => s.mode === 'mwHaram')
+  const interior = useGame((s) => s.mode === 'interior')
   const miqat = useGame((s) => s.mode === 'miqat')
   // rombongan yang sudah naik bus ke Quba sudah lengkap, jadi tidak ada yang menyusul
   const atQuba = useGame((s) => s.mm[1] > 1600)
@@ -98,6 +100,8 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {led && zone === 'city' && <LedGroup key={`l${runId}`} names={TL_MEMBERS} late={atQuba ? undefined : TL_LATE} />}
         {led && zone === 'city' && <group position={[H1.mutawwif[0], 0, H1.mutawwif[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {miqat && zone === 'city' && <group position={[H1.tl[0], 0, H1.tl[1]]} rotation={[0, Math.PI / 4, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} hero pose="RaiseFlag" /></group>}
+        {/* misi eksplorasi interior: mutawwif menunggu di tepi pelataran Mataf (data/interior.ts) */}
+        {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ctx="haram" />}
       </Physics>
       {zone === 'makkah' && <Crowd count={QUALITY[quality].crowd} shadows={quality === 'high'} />}

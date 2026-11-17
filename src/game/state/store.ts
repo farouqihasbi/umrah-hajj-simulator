@@ -109,6 +109,8 @@ interface GameState {
   sitN: number
   /** bertambah tiap kali pemain tertahan penghalang lembut di saf yang sedang shalat (logic/prayBarrier.ts); HUD menampilkan kalimat adab mutawwif */
   prayWarnN: number
+  /** misi ditutup lewat tombol lewati, bukan diselesaikan */
+  skipped: boolean
   /** jalan otomatis saat tawaf dan sa'i; lari kecil otomatis (laki-laki); doa yang ditampilkan lewat tombol; hitungan isyarat istilam */
   autoWalk: boolean
   autoJog: boolean
@@ -227,6 +229,8 @@ interface GameState {
   /** pindah seketika (fast travel mode jelajah) */
   teleport: (zone: ZoneId, pos: [number, number]) => void
   missionDone: () => void
+  /** lewati misi: langsung ke layar pilihan lanjutan; progres misi TIDAK dicatat selesai, tetapi bab perjalanan tetap berlanjut */
+  skipMission: () => void
   /** peran Explorer: langsung menuju satu tempat (kunci EXPLORER_PLACES) */
   explore: (place: string) => void
   set: (p: Partial<GameState>) => void
@@ -242,7 +246,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
 }
 
 export const useGame = create<GameState>()(
@@ -404,6 +408,7 @@ export const useGame = create<GameState>()(
         }),
       rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
       teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
+      skipMission: () => set((s) => ({ screen: 'complete', skipped: true, ...chapterEnd(s) })),
       missionDone: () => set((s) => ({ screen: 'complete', ...chapterEnd(s), progress: mark(mark(mark(s.progress, 'jamaah', s.mode), 'tourleader', s.mode), 'mutawwif', s.mode) })),
       explore: (place) => {
         const p = EXPLORER_PLACES.find((x) => x.id === place)

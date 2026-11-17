@@ -1,5 +1,6 @@
 'use client'
 import { TIMES, TIME_INFO } from '../config/timeOfDay'
+import { INTERIOR_NEXT } from '../data/interior'
 import { CATEGORIES, DUA_LIST } from '../data/duas'
 import { KB } from '../data/kb'
 import { stepsFor } from '../data/madinahMission'
@@ -200,6 +201,7 @@ export function CompleteScreen() {
   const travelTo = useGame((s) => s.travelTo)
   const cert = useGame((s) => s.cert)
   const inJourney = useGame((s) => s.journey.active)
+  const skipped = useGame((s) => s.skipped)
   // dalam perjalanan berbab, tiap bab (kecuali umrah yang punya layar sertifikat) ditutup dengan layar bab
   if (inJourney && mode !== 'umrah') return <ChapterDone />
   if (mode === 'belanja') return <ShoppingSummary />
@@ -292,13 +294,16 @@ export function CompleteScreen() {
     return (
       <div className="overlay">
         <div className="panel">
-          <p className="eyebrow">Tutorial selesai</p>
-          <h2>Eksplorasi interior selesai</h2>
-          <p className="lead">Anda masuk lewat Gerbang Umrah, naik eskalator ke lantai atas, melihat Ka&apos;bah dari balkon, turun kembali, dan keluar ke pelataran Mataf.</p>
-          <div className="menu-list">
-            <button className="btn primary" onClick={() => newGame('umrah')}>Lanjut: mulai umrah (tawaf dan sa&apos;i)</button>
+          <p className="eyebrow">{skipped ? 'Eksplorasi dilewati' : 'Tutorial selesai'}</p>
+          <h2>{skipped ? 'Langsung berlatih manasik' : 'Eksplorasi interior selesai'}</h2>
+          <p className="lead">{skipped
+            ? 'Anda melewati eksplorasi interior. Eksplorasi ini belum tercatat selesai dan bisa dimainkan kapan saja dari daftar misi.'
+            : 'Anda masuk lewat Gerbang Umrah, naik eskalator ke lantai atas, melihat Ka\u2019bah dari balkon, turun kembali, keluar ke pelataran Mataf, dan menemui mutawwif.'}</p>
+          <p className="note">Pilih latihan berikutnya. Simulasi ini alat belajar dan tidak menggantikan ibadah nyata maupun bimbingan pembimbing manasik.</p>
+          <div className="menu-list" data-next="interior">
+            {INTERIOR_NEXT.map((n, i) => <button key={n.mode} className={i ? 'btn' : 'btn primary'} onClick={() => newGame(n.mode)}>{n.label}</button>)}
             <button className="btn" onClick={() => set({ mode: 'makkahFree', screen: 'playing' })}>Lanjut menjelajah dari sini</button>
-            <button className="btn" onClick={() => newGame('interior')}>Ulangi eksplorasi</button>
+            <button className="btn" onClick={() => newGame('interior')}>{skipped ? 'Mainkan eksplorasi dari awal' : 'Ulangi eksplorasi'}</button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
         </div>
