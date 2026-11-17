@@ -17,7 +17,7 @@ import { chairPair, walkersOf } from './npcWorld'
  * - Urutan naik dan letak halte adalah penempatan simulasi, bukan prosedur resmi.
  */
 /** catatan untuk uji main: berapa kali bus rombongan berangkat dengan manifest lengkap, dan berapa kali pemain mengantar jamaah yang tertinggal, sejak halaman dimuat */
-export const boardingLog = { departs: 0, helped: 0 }
+export const boardingLog = { departs: 0, helped: 0, talk: '' }
 export type GroupPhase = 'kumpul' | 'jalan' | 'boarding' | 'turun'
 export const GROUP_MODES = ['hari1', 'madinah', 'miqat']
 /** perjalanan rombongan yang dijalani sebuah mode: ziarah kota Madinah, atau Madinah → Bir Ali (miqat) */

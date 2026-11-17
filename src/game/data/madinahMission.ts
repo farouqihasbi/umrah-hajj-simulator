@@ -71,7 +71,7 @@ export const HOTEL_START: Pt = [-10, 236]
 
 export type HotAction =
   | { type: 'travel'; to: ZoneId; arrive?: Pt; by?: 'lift' | 'door'; need?: 'keycard' }
-  | { type: 'bus' } | { type: 'rest' } | { type: 'suitcase' } | { type: 'wardrobe' } | { type: 'checkin' } | { type: 'table' } | { type: 'light' } | { type: 'miqat' } | { type: 'incident' }
+  | { type: 'bus' } | { type: 'rest' } | { type: 'suitcase' } | { type: 'wardrobe' } | { type: 'checkin' } | { type: 'table' } | { type: 'light' } | { type: 'miqat' } | { type: 'incident' } | { type: 'talk'; key: string }
   | { type: 'shop'; id: string }
   | { type: 'warp'; level: number }
   | { type: 'info'; title: string; body: string }
@@ -164,6 +164,10 @@ export const HOTSPOTS: Hotspot[] = [
   { id: 'lift-m1', zone: 'mall', pos: [22, -14], level: 1, label: 'Turun lift kaca ke lantai dasar', action: { type: 'warp', level: 0 } },
   { id: 'atm', zone: 'mall', pos: [-27, 3], level: 0, label: 'ATM', action: { type: 'info', title: 'ATM', body: 'Di permainan ini saldo Riyal bersifat simulasi dan sudah ada di dompet, jadi ATM hanya penanda fasilitas.' } },
   { id: 'checkin', zone: 'zlobby', pos: [0, -4.5], label: 'Check-in di resepsionis (ambil kartu kamar)', action: { type: 'checkin' } },
+  // percakapan (V12 fase K): resepsionis di kedua hotel dan pengemudi bus rombongan
+  { id: 'talk-resepsionis-zamzam', zone: 'zlobby', pos: [3.4, -5.4], label: 'Tanya resepsionis', action: { type: 'talk', key: 'resepsionis:zamzam' } },
+  { id: 'talk-resepsionis-madinah', zone: 'city', pos: [-31, 239.4], label: 'Tanya resepsionis', action: { type: 'talk', key: 'resepsionis:madinah' } },
+  { id: 'talk-sopir', zone: 'bus', pos: [-0.5, 4], label: 'Bicara dengan pengemudi', action: { type: 'talk', key: 'sopir' } },
   shop('mk-hotel', 'zlobby', [9, 5.5], 'Pesan di restoran hotel'),
   { id: 'koper-mk', zone: 'zroom', pos: [-2, 2.2], label: 'Buka koper', action: { type: 'suitcase' } },
   { id: 'lemari-mk', zone: 'zroom', pos: [3.4, -2.6], label: 'Buka lemari pakaian', action: { type: 'wardrobe' } },

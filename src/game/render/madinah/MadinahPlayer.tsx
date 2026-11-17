@@ -29,7 +29,8 @@ import { MUTAWWIF_LOOK, TOURLEADER_LOOK, femaleLeaderLook, clothingState, player
 import { applyMotion, createMotion } from '../motion'
 import { AUTOPILOT } from '../Player'
 import { GROUP_MODES, boardingLog, departWithPlayer, readyToDepart } from '../../logic/boarding'
-import { incidentAt, openIncident, resolve, resolvedCard } from '../../logic/incident'
+import { incidentAt, interrupted, openIncident, resolve, resolvedCard } from '../../logic/incident'
+import { npcTalkKey } from '../../logic/npcTalk'
 import { NPC_BY_ID } from '../../data/npc'
 import { ritualOf, visualState } from '../../logic/outfit'
 import { SIT_VALUE as SIT } from '../Character'
@@ -215,6 +216,10 @@ export function MadinahPlayer() {
       const at = incidentAt(inc), d = Math.hypot(at[0] - pos.x, at[1] - pos.z)
       if (d < hotD) { hot = { id: 'incident', zone: g.zone, pos: at, label: `${inc.prompt}: ${NPC_BY_ID[inc.npc].short}`, action: { type: 'incident' } }; hotD = d }
     }
+    // jamaah atau petugas rombongan di dekat pemain bisa diajak bicara (V12 fase K), bila tidak ada titik interaksi lain di dekatnya
+    if (!hot && g.nearNpc && !interrupted(g.party, g.nearNpc)) hot = { id: 'talk-npc', zone: g.zone, pos: [pos.x, pos.z], label: `Bicara dengan ${NPC_BY_ID[g.nearNpc]?.short ?? 'jamaah'}`, action: { type: 'talk', key: npcTalkKey(g.nearNpc) } }
+    // catatan uji main: NPC pertama yang tombol bicaranya sempat tersedia bagi pemain
+    if (AUTOPILOT && hot?.id === 'talk-npc' && !boardingLog.talk && hot.action.type === 'talk') boardingLog.talk = hot.action.key
     if (playing && tapped && !consumed && hot) {
       useGame.setState({ mission: live.current, savedPos: [pos.x, pos.z] })
       const a = hot.action
@@ -228,6 +233,7 @@ export function MadinahPlayer() {
         if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.set({ card: { title: 'Belum berihram', body: 'Di misi terpandu ini rombongan melanjutkan perjalanan ke Makkah setelah langkah ihram selesai. Selesaikan dulu persiapan dan langkah niat lewat panduan miqat. Ini pengingat untuk belajar urutan, bukan fatwa.' } })
         else g.set({ busMenu: true, busNote: null })
       } else if (a.type === 'miqat') g.set({ miqatOpen: true })
+      else if (a.type === 'talk') g.set({ talk: a.key })
       else if (a.type === 'incident') { if (inc) { useGame.setState({ party: resolve(g.party, inc), card: resolvedCard(inc, true) }); boardingLog.helped += 1 } }
       else if (a.type === 'shop') g.set({ shopOpen: a.id })
       else if (a.type === 'suitcase') g.set({ suitOpen: true })

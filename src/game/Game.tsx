@@ -116,6 +116,8 @@ export default function Game() {
     const lk = Number(q.get('langkah'))
     if (q.get('langkah') && Number.isInteger(lk) && lk >= 0) useGame.setState({ mission: { ...useGame.getState().mission, index: lk }, ...(GROUP_MODES.includes(useGame.getState().mode) ? { party: placeAt(useGame.getState().party, useGame.getState().zone) } : {}) })
     if (q.get('open') === 'bus') useGame.setState({ busMenu: true })
+    // alat uji: ?bicara=npc:J07 | sopir | resepsionis:zamzam membuka percakapan itu
+    if (q.get('bicara')) useGame.setState({ talk: q.get('bicara') })
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
     // alat uji: ?ihram=READY_FOR_IHRAM mengatur status ritual; ?mstep=5 mengatur langkah misi
@@ -198,7 +200,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'} duduk=${boarded(useGame.getState().party).length} bus=${groupStatus(useGame.getState().party)} berangkat=${boardingLog.departs} bantu=${boardingLog.helped}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'} duduk=${boarded(useGame.getState().party).length} bus=${groupStatus(useGame.getState().party)} berangkat=${boardingLog.departs} bantu=${boardingLog.helped} bicara=${boardingLog.talk || '-'}`}</div>}
     </main>
   )
 }
