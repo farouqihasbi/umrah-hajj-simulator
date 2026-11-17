@@ -15,7 +15,7 @@ import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
 
-const RESUME_NAME: Record<string, string> = { tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+const RESUME_NAME: Record<string, string> = { kereta: 'perjalanan kereta ke Madinah', tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
 
 /** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
 function CharacterRow() {
@@ -218,6 +218,23 @@ export function CompleteScreen() {
             <button className="btn primary" onClick={() => set({ mode: 'makkahFree', screen: 'playing' })}>Lanjut menjelajah dari kamar</button>
             <button className="btn" onClick={() => newGame('belanja')}>Lanjut: belanja oleh-oleh sebelum pulang</button>
             <button className="btn" onClick={() => newGame('zamzam')}>Ulangi misi</button>
+            <button className="btn" onClick={toMenu}>Menu utama</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (mode === 'kereta') {
+    return (
+      <div className="overlay">
+        <div className="panel">
+          <p className="eyebrow">Misi selesai</p>
+          <h2>Perjalanan kereta Makkah → Madinah selesai</h2>
+          <p className="lead">Anda mengambil tiket, melewati gerbang tiket, menunggu panggilan naik, mencari peron dan kursi yang benar, lalu turun di stasiun Madinah.</p>
+          <p className="note">Tata ruang stasiun dan gerbong adalah rancangan interpretatif. Tiket, nomor peron, gerbong dan kursi adalah contoh; jarak dan lama perjalanan adalah perkiraan. Jadwal dan harga tiket tidak dimodelkan.</p>
+          <div className="menu-list">
+            <button className="btn primary" onClick={() => newGame('nabawi')}>Lanjut: Masjid Nabawi</button>
+            <button className="btn" onClick={() => newGame('kereta')}>Ulangi misi</button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
         </div>

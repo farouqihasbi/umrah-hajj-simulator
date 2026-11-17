@@ -15,6 +15,8 @@ import { Mall } from '../makkah/Mall'
 import { ZLobby, ZRoom } from '../makkah/ZamzamHotel'
 import { Airport } from '../transit/Airport'
 import { BusRide } from '../transit/BusRide'
+import { Station } from '../transit/Station'
+import { TrainRide } from '../transit/TrainRide'
 import { City } from './City'
 import { MadinahPlayer } from './MadinahPlayer'
 import { Nabawi } from './Nabawi'
@@ -103,6 +105,8 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           : zone === 'zroom' ? <ZRoom night={night} />
           : zone === 'jed' || zone === 'med' ? <Airport city={zone} crowd={crowd} />
           : zone === 'bus' ? <BusRide city={busCity} />
+          : zone === 'stmk' || zone === 'stmd' ? <Station city={zone} />
+          : zone === 'kereta' ? <TrainRide />
           : <Site zone={zone} />}
         <MadinahPlayer key={runId} />
         {guided && zone === 'city' && <Guide key={`g${runId}`} />}

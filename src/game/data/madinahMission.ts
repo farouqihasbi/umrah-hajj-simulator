@@ -8,6 +8,8 @@ import { HOTELS } from './hotels'
 import { ZAMZAM_STEPS } from './zamzam'
 import { MIQAT, MIQAT_STEPS } from './miqat'
 import { KEMAKKAH_STEPS } from './keMakkah'
+import { RAIL, RAIL_STEPS, stationExit, ticketLine, trainExit } from './rail'
+import { RAIL_PT, TRAIN } from '../config/rail'
 import { boardCard } from './haramBoard'
 import { FACILITIES, facilityAction, facilityPrompt } from './haramFacilities'
 import { HARAM_SPOTS } from './haramInfo'
@@ -15,11 +17,11 @@ import { INTERIOR, INTERIOR_STEPS } from './interior'
 import { TL_STEPS } from './tl'
 import { MW_STEPS } from './mw'
 
-export type ZoneId = 'city' | 'kamar' | 'koridor' | 'quba' | 'birali' | 'qiblatain' | 'khandaq' | 'uhud' | 'makkah' | 'mall' | 'zlobby' | 'zkor' | 'zroom' | 'jed' | 'med' | 'bus' | 'mina' | 'arafah' | 'muzdalifah' | 'jamarat'
+export type ZoneId = 'city' | 'kamar' | 'koridor' | 'quba' | 'birali' | 'qiblatain' | 'khandaq' | 'uhud' | 'makkah' | 'mall' | 'zlobby' | 'zkor' | 'zroom' | 'jed' | 'med' | 'bus' | 'stmk' | 'stmd' | 'kereta' | 'mina' | 'arafah' | 'muzdalifah' | 'jamarat'
 /** zona yang termasuk Makkah (pelataran Masjidil Haram, mal, hotel) */
 export const isMakkahZone = (z: ZoneId) => z === 'makkah' || z === 'mall' || z === 'zlobby' || z === 'zkor' || z === 'zroom'
 /** zona perjalanan: aula kedatangan bandara dan bus rombongan */
-export const isTransit = (z: ZoneId) => z === 'jed' || z === 'med' || z === 'bus'
+export const isTransit = (z: ZoneId) => z === 'jed' || z === 'med' || z === 'bus' || z === 'stmk' || z === 'stmd' || z === 'kereta'
 export interface ZoneInfo {
   name: string
   /** titik muncul setelah tiba dengan bus atau lift */
@@ -47,6 +49,10 @@ export const ZONES: Record<ZoneId, ZoneInfo> = {
   jed: { name: 'Bandara King Abdulaziz, Jeddah', spawn: AP_SPAWN, bus: null },
   med: { name: 'Bandara Pangeran Mohammad bin Abdulaziz, Madinah', spawn: AP_SPAWN, bus: null },
   bus: { name: 'Bus rombongan', spawn: BUS.spawn, bus: null },
+  // Haramain Railway (Expansion Pack modul 2): stasiun keberangkatan, gerbong, stasiun tujuan
+  stmk: { name: RAIL.from.name, spawn: RAIL_PT.plaza, bus: null },
+  stmd: { name: RAIL.to.name, spawn: RAIL_PT.alight, bus: null },
+  kereta: { name: 'Kereta cepat Haramain', spawn: TRAIN.spawn, bus: null },
   // kawasan haji (masya'ir): tiap kawasan dimuat tersendiri dan dihubungkan bus; jarak adalah PERKIRAAN
   mina: { name: 'Mina', spawn: [0, 112], bus: [10, 118], trip: 'sekitar 7 km di timur Masjidil Haram (perkiraan)' },
   arafah: { name: 'Arafah', spawn: [0, 112], bus: [10, 118], trip: 'sekitar 14 km di tenggara Mina (perkiraan)' },
@@ -104,6 +110,8 @@ export function exitFor(zone: ZoneId, target: ZoneId): Hotspot | null {
   if (zone === 'makkah') return target === 'mall' ? D.mkMall : D.mkHotel
   if (zone === 'jed' || zone === 'med') return airportExit(zone)
   if (zone === 'bus') return busExit(target)
+  if (zone === 'stmk') return target === 'stmk' ? null : stationExit
+  if (zone === 'kereta') return trainExit
   if (zone === 'city' && (target === 'kamar' || target === 'koridor')) return LIFT_UP
   if (zone === 'kamar') return ROOM_DOOR
   if (zone === 'koridor') return target === 'kamar' ? KOR_DOOR : KOR_LIFT
@@ -167,6 +175,10 @@ export const HOTSPOTS: Hotspot[] = [
   // percakapan (V12 fase K): resepsionis di kedua hotel dan pengemudi bus rombongan
   { id: 'talk-resepsionis-zamzam', zone: 'zlobby', pos: [3.4, -5.4], label: 'Tanya resepsionis', action: { type: 'talk', key: 'resepsionis:zamzam' } },
   { id: 'talk-resepsionis-madinah', zone: 'city', pos: [-31, 239.4], label: 'Tanya resepsionis', action: { type: 'talk', key: 'resepsionis:madinah' } },
+  // stasiun: papan peron 1 (arah lain) dan gerai informasi
+  { id: 'peron1-stmk', zone: 'stmk', pos: RAIL_PT.platform1, label: 'Peron 1', action: { type: 'info', title: 'Peron 1: arah Jeddah', body: `Peron ini untuk kereta arah lain. Tiket Anda: ${ticketLine()}.` } },
+  { id: 'info-stmk', zone: 'stmk', pos: [17.4, -24], label: 'Gerai informasi', action: { type: 'info', title: 'Informasi stasiun', body: RAIL.about } },
+  { id: 'info-stmd', zone: 'stmd', pos: [17.4, -24], label: 'Gerai informasi', action: { type: 'info', title: 'Informasi stasiun', body: RAIL.about } },
   { id: 'talk-sopir', zone: 'bus', pos: [-0.5, 4], label: 'Bicara dengan pengemudi', action: { type: 'talk', key: 'sopir' } },
   shop('mk-hotel', 'zlobby', [9, 5.5], 'Pesan di restoran hotel'),
   { id: 'koper-mk', zone: 'zroom', pos: [-2, 2.2], label: 'Buka koper', action: { type: 'suitcase' } },
@@ -279,4 +291,4 @@ export const BELANJA_STEPS: Step[] = [
 
 /** langkah misi untuk mode permainan; null bila mode itu tanpa misi */
 export const stepsFor = (mode: string): Step[] | null =>
-  (mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)
+  (mode === 'kereta' ? RAIL_STEPS : mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)

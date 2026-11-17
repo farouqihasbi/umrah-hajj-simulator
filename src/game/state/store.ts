@@ -32,7 +32,7 @@ import type { SubLine } from '../logic/subtitle'
 
 export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
-export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'nabawi' | 'jelajah'
+export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'kereta' | 'nabawi' | 'jelajah'
 /** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
 export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
 export type Quality = 'low' | 'medium' | 'high'
@@ -52,9 +52,9 @@ export const PHASE_LABEL: Record<Phase, string> = {
 /** misi kedatangan: bandara → bus → hotel */
 export const isArrival = (m: Mode) => m === 'tibaJed' || m === 'tibaMed'
 /** mode yang memakai dunia berzona (Madinah, serta Makkah dengan mal dan hotel) */
-export const isMadinah = (m: Mode) => m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'madinah' || m === 'madinahFree' || m === 'quba' || m === 'belanja' || m === 'makkahFree' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || isArrival(m)
+export const isMadinah = (m: Mode) => m === 'nabawi' || m === 'kereta' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'madinah' || m === 'madinahFree' || m === 'quba' || m === 'belanja' || m === 'makkahFree' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || isArrival(m)
 /** mode Madinah yang punya misi berlangkah */
-export const hasMission = (m: Mode) => m === 'jelajah' || m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || m === 'madinah' || m === 'quba' || m === 'belanja' || isArrival(m)
+export const hasMission = (m: Mode) => m === 'jelajah' || m === 'kereta' || m === 'nabawi' || m === 'keMakkah' || m === 'miqat' || m === 'zamzam' || m === 'haji' || m === 'hari1' || m === 'interior' || m === 'tlQuba' || m === 'mwHaram' || m === 'madinah' || m === 'quba' || m === 'belanja' || isArrival(m)
 
 /** kartu keterangan; `book` menambah tombol buku doa, `go` menambah tombol navigasi ke simpul peta Masjidil Haram */
 export interface Card { title: string; body: string; dua?: string; book?: boolean; go?: { to: string; label: string }[] }
@@ -345,7 +345,7 @@ export const useGame = create<GameState>()(
           ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : mode === 'zamzam' ? { party: partyForChapter('c6') } : mode === 'tibaMed' ? { party: partyForChapter('c1') } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
           ihram: (mode === 'umrah' || mode === 'sai' || mode === 'jelajah' ? 'UMRAH_IN_PROGRESS' : 'NOT_PREPARED') as IhramState,
-          zone: mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
+          zone: mode === 'kereta' ? 'stmk' : mode === 'keMakkah' ? 'bus' : mode === 'interior' || mode === 'mwHaram' || mode === 'zamzam' ? 'makkah' : mode === 'hari1' || mode === 'madinah' ? 'kamar' : mode === 'haji' ? 'mina' : mode === 'belanja' ? 'zroom' : mode === 'makkahFree' ? 'makkah' : mode === 'tibaJed' ? 'jed' : mode === 'tibaMed' ? 'med' : 'city',
           ...(isArrival(mode) ? { wallet: newWallet(), keycard: false, stay: null, stamped: false, luggage: false, tag: newTag(), meal: null, fed: false } : {}),
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
           ...(mode === 'zamzam' ? { wallet: newWallet(), keycard: false, stay: null, luggage: true, meal: null, fed: false, roomLight: true } : {}),
@@ -355,7 +355,7 @@ export const useGame = create<GameState>()(
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
-          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
+          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
           runId: s.runId + 1,
         })),
       resume: () =>

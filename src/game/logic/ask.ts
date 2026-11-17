@@ -137,7 +137,7 @@ export function askFree(guide: Guide, question: string, ctx: OpsContext = {}): A
 /** tahap perjalanan dari mode dan fase permainan, untuk memilih pertanyaan yang ditawarkan */
 export function stageOf(mode: string, phase: string): Stage {
   if (mode === 'miqat') return 'miqat'
-  if (mode === 'keMakkah') return 'perjalanan'
+  if (mode === 'keMakkah' || mode === 'kereta') return 'perjalanan'
   if (mode === 'umrah' || mode === 'sai') {
     if (phase === 'toSafa' || phase === 'sai') return 'sai'
     if (phase === 'tahallul' || phase === 'done') return 'tahallul'

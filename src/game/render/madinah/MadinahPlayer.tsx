@@ -31,6 +31,7 @@ import { AUTOPILOT } from '../Player'
 import { GROUP_MODES, boardingLog, departWithPlayer, readyToDepart } from '../../logic/boarding'
 import { incidentAt, interrupted, openIncident, resolve, resolvedCard } from '../../logic/incident'
 import { npcTalkKey } from '../../logic/npcTalk'
+import { TRAIN } from '../../config/rail'
 import { NPC_BY_ID } from '../../data/npc'
 import { ritualOf, visualState } from '../../logic/outfit'
 import { SIT_VALUE as SIT } from '../Character'
@@ -108,8 +109,9 @@ export function MadinahPlayer() {
     const yawParam = new URLSearchParams(window.location.search).get('yaw')
     if (yawParam) camRig.yaw = (Number(yawParam) * Math.PI) / 180
     // kamera lebih mendatar daripada di Mataf supaya menara, kubah dan gedung terlihat
-    camRig.pitch = room || zone === 'bus' ? 0.35 : hall ? 0.3 : isTransit(zone) ? 0.26 : 0.2
-    camRig.dist = room ? 3 : zone === 'bus' ? 2.6 : hall || isTransit(zone) ? 6.5 : 9
+    const car = zone === 'bus' || zone === 'kereta'
+    camRig.pitch = room || car ? 0.35 : hall ? 0.3 : isTransit(zone) ? 0.26 : 0.2
+    camRig.dist = room ? 3 : car ? 2.6 : hall || isTransit(zone) ? 6.5 : 9
     if (new URLSearchParams(window.location.search).get('dist')) camRig.dist = Number(new URLSearchParams(window.location.search).get('dist'))
     playerPos.x = start[0]; playerPos.z = start[1]
     // mini-map dan label lokasi langsung benar sejak frame pertama
@@ -198,7 +200,7 @@ export function MadinahPlayer() {
     wasSeated.current = seated; exitT.current = Math.max(0, exitT.current - dt)
     act.current = g.travel?.by === 'door' ? 'OpenDoor' : g.liftOpen || g.travel?.by === 'lift' ? 'UseLift' : g.checkOpen ? 'CheckIn' : g.busMenu || g.travel?.by === 'bus' ? 'BoardBus' : g.shopOpen ? 'Shopping'
       : leader && cur?.id === 'tlabsen' && tick?.near ? 'Manifest' : leader && cur?.id === 'tlbrief' && tick?.near ? 'Brief' : exitT.current > 0 ? 'ExitBus' : null
-    if (seated && playing) { b.setTranslation({ x: BUS.seat[0], y: 0.05, z: BUS.seat[1] - 0.05 }, true); m.heading = 0 }
+    if (seated && playing) { const seat = g.zone === 'kereta' ? TRAIN.seat : BUS.seat; b.setTranslation({ x: seat[0], y: 0.05, z: seat[1] - 0.05 }, true); m.heading = 0 }
 
     // ---------- titik interaksi bebas (pintu, lift, toko, koper, halte) ----------
     // dipilih titik yang TERDEKAT dalam jangkauan, supaya titik yang berdekatan (pintu, saklar, meja di kamar) tidak saling menutupi
@@ -295,7 +297,7 @@ export function MadinahPlayer() {
           ag = p; ad = Math.hypot(p[0] - pos.x, p[1] - pos.z)
         }
         if (help) { ag = help; ad = Math.hypot(help[0] - pos.x, help[1] - pos.z) }
-        const sp = g.zone === 'bus' ? 4 : (mk && g.zone !== 'makkah') || isTransit(g.zone) ? 9 : 20
+        const sp = g.zone === 'bus' || g.zone === 'kereta' ? 4 : (mk && g.zone !== 'makkah') || isTransit(g.zone) ? 9 : 20
         if (ag && ad > 0.4 && !(tick?.near && !tick.event && ag === goal)) { vx = ((ag[0] - pos.x) / ad) * sp; vz = ((ag[1] - pos.z) / ad) * sp }
       } else {
         const [mx, my] = moveVector()

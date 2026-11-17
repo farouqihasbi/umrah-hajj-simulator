@@ -21,6 +21,7 @@ import { npcTag } from '../logic/npcWorld'
 import { GROUP_MODES, boardingNote, drawnZone, manifestRows, readyToDepart } from '../logic/boarding'
 import type { Party } from '../logic/group'
 import { ROOMING, roomingNote } from '../logic/rooming'
+import { ticketLine } from '../data/rail'
 import { incidentNote, openIncident } from '../logic/incident'
 import { TRAVEL_GROUP } from '../data/npc'
 
@@ -130,6 +131,7 @@ export function MadinahHud() {
           {nearNpc && <span className="goal floor" data-npc={nearNpc}>{npcTag(party, nearNpc)}</span>}
           {GROUP_MODES.includes(mode) && boardingNote(party) && <span className="goal floor" data-boarding>{boardingNote(party)}</span>}
           {GROUP_MODES.includes(mode) && openIncident(party, mode) && <span className="goal floor" data-incident={openIncident(party, mode)!.id}>{incidentNote(party, openIncident(party, mode)!)}</span>}
+          {mode === 'kereta' && !mission.done && mission.index > 1 && <span className="goal floor" data-ticket>{ticketLine()}</span>}
           {mode in ROOMING && roomingNote(party, ROOMING[mode].hotel) && <span className="goal floor" data-rooming>{roomingNote(party, ROOMING[mode].hotel)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
@@ -284,6 +286,8 @@ export function IntercityScreen() {
   const toMenu = useGame((s) => s.toMenu)
   const [by, setBy] = useState<'bus' | 'kereta' | null>(null)
   useEffect(() => {
+    // kereta: dimainkan sebagai misi (stasiun, gerbong, stasiun tujuan), bukan layar teks
+    if (by === 'kereta') { newGame('kereta'); return }
     if (!by) return
     const id = setTimeout(() => newGame('nabawi'), 3600)
     return () => clearTimeout(id)
