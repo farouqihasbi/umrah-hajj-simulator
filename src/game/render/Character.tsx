@@ -57,7 +57,7 @@ function addLogos(s: THREE.Object3D, flag: THREE.Object3D | null) {
 }
 
 /** klip tindakan perjalanan dan Tour Leader di minifig.glb */
-export type Act = 'UseLift' | 'OpenDoor' | 'CheckIn' | 'BoardBus' | 'ExitBus' | 'Shopping' | 'Manifest' | 'Brief' | 'Drink'
+export type Act = 'UseLift' | 'OpenDoor' | 'CheckIn' | 'BoardBus' | 'ExitBus' | 'Shopping' | 'Manifest' | 'Brief' | 'Drink' | 'Sit'
 interface Props {
   speed: MutableRefObject<number>; outfit?: 'ihram' | 'thobe' | 'staff'; pray?: MutableRefObject<number>; bag?: boolean; luggage?: boolean
   /** memegang dokumen perjalanan (paspor dan tiket) di tangan kiri */

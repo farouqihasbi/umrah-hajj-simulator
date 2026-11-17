@@ -3,7 +3,7 @@ import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
 import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND } from '../config/world'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
-import { FACILITIES } from './haramFacilities'
+import { FACILITIES, PLAZA_PATH } from './haramFacilities'
 import { INTERIOR } from './interior'
 
 /**
@@ -13,7 +13,7 @@ import { INTERIOR } from './interior'
  * tiap ruas tidak menabrak tiang, Ka'bah, atau Hijr Ismail. Letak fasilitas mengikuti model permainan, bukan denah resmi.
  */
 export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akomodasi' | 'Pandangan'
-export interface NavPlace { id: string; name: string; cat: NavCat; note?: string }
+export interface NavPlace { id: string; name: string; cat: NavCat; note?: string; /** bisa dicapai dan dipakai pengguna kursi roda (ditandai di peta) */ access?: boolean }
 
 const TANGGA = incline('tangga'), RAMP = incline('ramp')
 const n = (id: string, x: number, z: number, floor = 0): NavNode => ({ id, pos: [x, z], floor })
@@ -57,7 +57,7 @@ const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
   const groups = new Map<string, typeof FACILITIES>()
   for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
   for (const [key, list] of groups) {
-    const [a, b] = key.split('|'), from = a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : gate(a.slice(2)).pos
+    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : gate(a.slice(2)).pos
     const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
     chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
     facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
@@ -83,7 +83,7 @@ export const HARAM_NAV: NavGraph = {
     // ruang shalat lantai 2 sisi barat (di atas lorong Gerbang Umrah), dicapai lewat lajur di sebelah ramp
     n('lt2_lajur', -91.5, 26.5, 1), n('lt2_barat', -130, 26.5, 1),
     // Gerbang Raja Abdulaziz (selatan) dan pelataran menuju hotel
-    n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', -40, 182), n('plaza_w', -120, 280), n('hotel', ABRAJ.hotelDoor, 311),
+    n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', PLAZA_PATH[0][0], PLAZA_PATH[0][1]), n('plaza_w', PLAZA_PATH[1][0], PLAZA_PATH[1][1]), n('hotel', ABRAJ.hotelDoor, 311),
     // lorong timur ke Mas'a, Safa dan Marwah
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1]), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1]),
@@ -124,7 +124,8 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map(([id]): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },
-  { id: 'lift_0', name: 'Lift sisi barat', cat: 'Akses lantai' },
+  { id: 'lift_0', name: 'Lift sisi barat (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda', access: true },
+  { id: 'lift_1', name: 'Lift sisi barat (lantai atas)', cat: 'Akses lantai', note: 'akses kursi roda', access: true },
   { id: 'tangga_0', name: 'Tangga teras barat', cat: 'Akses lantai', note: 'penempatan simulasi' },
   { id: 'ramp_0', name: 'Ramp ruang shalat barat (kemiringan 1:7)', cat: 'Akses lantai', note: 'penempatan simulasi; lebih curam daripada ramp kursi roda yang lazim, untuk kursi roda pakai lift' },
   { id: 'lt2_barat', name: 'Ruang shalat lantai 2 (barat)', cat: 'Ibadah', note: 'tata ruang interpretatif' },

@@ -56,6 +56,8 @@ function safaRouteStart(x: number, z: number): number {
 
 /** alat uji: ?minum=1 membuat pemain terus memainkan klip minum saat diam (untuk tangkapan layar) */
 const FORCE_DRINK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('minum')
+/** alat uji: ?duduk=1 langsung duduk di bangku istirahat terdekat begitu permainan dimulai (untuk tangkapan layar) */
+const FORCE_SIT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('duduk')
 /**
  * alat uji: ?lift=a[,b] memanggil lift ke lantai a begitu permainan dimulai; bila b diisi, tombol lantai b ditekan begitu pemain
  * berdiri di dalam kabin yang pintunya terbuka. Dipakai bersama ?autopilot&spawn=…&to=… untuk uji naik turun tanpa tombol.
@@ -77,6 +79,8 @@ export function Player() {
   const gesture = useRef(0), lastGesture = useRef(useGame.getState().gestureN)
   // klip minum: dimainkan sekali (±3,2 detik) tiap hitungan minum bertambah, dan dibatalkan bila pemain berjalan
   const act = useRef<Act | null>(null), drinkLeft = useRef(0), lastDrink = useRef(useGame.getState().drinkN)
+  // duduk di bangku istirahat: sejak hitungan duduk bertambah sampai pemain berjalan lagi
+  const sitting = useRef(false), lastSit = useRef(useGame.getState().sitN)
   const barefoot = useGame((s) => !!s.shoes)
   const startY = useMemo(() => useGame.getState().savedY, [])
   // kabin lift mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin lantai atas tidak terkurung
@@ -225,7 +229,13 @@ export function Player() {
     if (gesture.current > 0) gesture.current -= dt
     if (g.drinkN !== lastDrink.current) { lastDrink.current = g.drinkN; drinkLeft.current = 3.2 }
     if (drinkLeft.current > 0) { drinkLeft.current = speed.current > 0.25 ? 0 : drinkLeft.current - dt }
-    act.current = drinkLeft.current > 0 || (FORCE_DRINK && speed.current < 0.25) ? 'Drink' : null
+    if (FORCE_SIT && playing && g.sitN === 0) { useGame.setState({ sitN: 1 }); return }
+    if (g.sitN !== lastSit.current) {
+      lastSit.current = g.sitN
+      const bangku = facilityNear(pos.x, pos.z, level)
+      if (bangku?.kind === 'rest') { b.setTranslation({ x: bangku.pos[0], y: pos.y, z: bangku.pos[1] }, true); heading.current = bangku.ry; sitting.current = true }
+    } else if (sitting.current && (Math.hypot(vx, vz) > 0.25 || ritual)) sitting.current = false
+    act.current = drinkLeft.current > 0 || (FORCE_DRINK && speed.current < 0.25) ? 'Drink' : sitting.current ? 'Sit' : null
     const lv = b.linvel()
     b.setLinvel({ x: vx, y: ride.current ? 0 : lv.y, z: vz }, true)
     const v = Math.hypot(vx, vz)

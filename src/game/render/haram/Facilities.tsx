@@ -58,6 +58,22 @@ export function HaramFacilities() {
         box(f, w / 2 + 0.45, 0.4, 0, 0.55, 0.8, 0.55, GREY)
         for (const s of [-1, 1]) box(f, s * 1.2, 1.55, -d / 2 + 0.05, 0.1, 3.1, 0.1, WHITE)
         box(f, 0, 2.6, -d / 2 + 0.05, 2.6, 1.15, 0.1, GREEN)
+      } else if (f.kind === 'rest') {
+        // bangku: dudukan kayu di atas dua kaki batu, dan karpet kecil di depannya
+        box(f, 0, h - 0.04, 0, w, 0.08, d, WOOD)
+        for (const s of [-1, 1]) box(f, s * (w / 2 - 0.25), (h - 0.08) / 2, 0, 0.3, h - 0.08, d - 0.1, CREAM)
+        box(f, 0, 0.015, 0.75, w + 0.4, 0.03, 0.9, GREEN)
+      } else if (f.kind === 'wudhu') {
+        // deret keran di dinding rendah, dengan bangku duduk kecil dan saluran air di depannya
+        box(f, 0, h / 2, -0.15, w, h, 0.5, CREAM)
+        box(f, 0, h + 0.03, -0.15, w + 0.1, 0.06, 0.6, WHITE)
+        box(f, 0, 0.04, 0.3, w, 0.08, 0.4, GREY)
+        for (const lx of [-1.5, -0.5, 0.5, 1.5]) { box(f, lx, 0.85, 0.14, 0.08, 0.08, 0.2, GREY); box(f, lx, 0.2, 0.75, 0.42, 0.4, 0.42, WHITE) }
+        for (const s of [-1, 1]) box(f, s * (w / 2 - 0.1), 1.6, -0.3, 0.12, 3.2, 0.12, WHITE)
+        box(f, 0, 2.75, -0.3, 3, 0.9, 0.1, GREEN)
+      } else if (f.kind === 'toilet') {
+        for (const s of [-1, 1]) box(f, s * (w / 2 - 0.08), h / 2, 0, 0.16, h, 0.16, WHITE)
+        box(f, 0, 2.6, 0, w, 1.1, 0.1, GREEN)
       } else {
         for (const s of [-1, 1]) box(f, s * (w / 2 - 0.08), h / 2, 0, 0.16, h, 0.16, WHITE)
         box(f, 0, 2.6, 0, w, 1.56, 0.1, GREEN)
@@ -74,11 +90,13 @@ export function HaramFacilities() {
         if (f.kind === 'board') return <Board key={f.id} f={f} />
         if (f.kind === 'shoes') { const [x, z] = world(f, 0, -d / 2 + 0.12); return <Plaque key={f.id} lines={[`RAK ${f.code}`]} position={[x, 2.05, z]} ry={f.ry} width={1.6} /> }
         if (f.kind === 'zamzam') { const [x, z] = world(f, 0, -d / 2 + 0.11); return <Plaque key={f.id} lines={['ZAMZAM', 'زمزم']} position={[x, 2.6, z]} ry={f.ry} width={2.4} /> }
+        if (f.kind === 'wudhu') { const [x, z] = world(f, 0, -0.24); return <Plaque key={f.id} lines={['TEMPAT WUDHU']} position={[x, 2.75, z]} ry={f.ry} width={2.8} /> }
+        if (f.kind === 'toilet') { const [x, z] = world(f, 0, 0.06); return <Plaque key={f.id} lines={['TOILET']} position={[x, 2.6, z]} ry={f.ry} width={2.4} /> }
         return null
       })}
       <RigidBody type="fixed" colliders={false}>
-        {list.map((f) => {
-          // tempat minum: tabrakan ikut menutup tabung air dan tempat gelas bekas, supaya kamera tidak masuk ke dalam tabung
+        {list.filter((f) => f.kind !== 'rest').map((f) => {
+          // bangku istirahat tanpa tabrakan supaya pemain bisa duduk di atasnya; tempat minum: tabrakan ikut menutup tabung air dan tempat gelas bekas, supaya kamera tidak masuk ke dalam tabung
           const { w, d, h } = FACILITY_SIZE[f.kind], extra = f.kind === 'zamzam' ? 0.5 : 0, ch = f.kind === 'zamzam' ? 2.1 : h, [x, z] = world(f, extra / 2, 0)
           return <CuboidCollider key={f.id} args={[(w + extra) / 2, ch / 2, d / 2]} position={[x, ch / 2, z]} rotation={[0, f.ry, 0]} />
         })}

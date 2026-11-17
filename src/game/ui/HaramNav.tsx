@@ -50,7 +50,7 @@ export function HaramNavScreen() {
             <polygon points={KAABA_PTS} fill="#14231f" />
             {HARAM_NAV.edges.filter((e) => e.kind === 'walk').map((e) => { const a = byId.get(e.a)!, b = byId.get(e.b)!; return a.floor === floor ? <line key={`${e.a}-${e.b}`} x1={a.pos[0]} y1={a.pos[1]} x2={b.pos[0]} y2={b.pos[1]} stroke="#b9c7c1" strokeWidth={1.6} strokeDasharray="4 4" /> : null })}
             {route && seg(route.path).length > 0 && <polyline points={pts([...(floorNow === floor ? [[mm[0], mm[1]] as Pt] : []), ...seg(route.path).map((n) => n.pos)])} fill="none" stroke="#0E4F45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />}
-            {NAV_PLACES.map((p) => { const n = byId.get(p.id)!; return n.floor === floor ? <circle key={p.id} cx={n.pos[0]} cy={n.pos[1]} r={hnav?.to === p.id ? 9 : 6} fill={hnav?.to === p.id ? '#D4A646' : '#0E4F45'} stroke="#fff" strokeWidth={2}><title>{p.name}</title></circle> : null })}
+            {NAV_PLACES.map((p) => { const n = byId.get(p.id)!; return n.floor === floor ? <circle key={p.id} cx={n.pos[0]} cy={n.pos[1]} r={hnav?.to === p.id ? 9 : 6} fill={hnav?.to === p.id ? '#D4A646' : p.access ? '#1f6fd0' : '#0E4F45'} stroke="#fff" strokeWidth={2}><title>{p.access ? `${p.name} (akses kursi roda)` : p.name}</title></circle> : null })}
             {floorNow === floor && <g transform={`translate(${mm[0]} ${mm[1]})`}><circle r={9} fill="#e02b20" stroke="#fff" strokeWidth={3} /><title>Posisi Anda</title></g>}
           </svg>
           <div className="map-side">
@@ -74,7 +74,7 @@ export function HaramNavScreen() {
             <ul className="nav-list">
               {list.map((p) => (
                 <li key={p.id}>
-                  <button className="btn" onClick={() => go(p.id)}>{p.name}<small>{p.cat} · {FLOOR_NAME[byId.get(p.id)!.floor]}{p.note ? ` · ${p.note}` : ''}</small></button>
+                  <button className="btn" onClick={() => go(p.id)}>{p.access ? '♿ ' : ''}{p.name}<small>{p.cat} · {FLOOR_NAME[byId.get(p.id)!.floor]}{p.note ? ` · ${p.note}` : ''}</small></button>
                 </li>
               ))}
               {!list.length && <li className="note">Tidak ada tempat yang cocok dengan pencarian.</li>}

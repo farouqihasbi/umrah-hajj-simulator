@@ -9,7 +9,7 @@ import { INTERIOR } from './interior'
  * dan tidak menutup jalur; uji haramFacilities.test.ts memeriksa jaraknya ke tiang, dinding, dan ruas navigasi.
  * Teks keterangan ringkas dan BELUM DITINJAU pembimbing manasik.
  */
-export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board'
+export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board' | 'rest' | 'wudhu' | 'toilet'
 export interface Facility {
   id: string; kind: FacilityKind
   /** nama di peta dan di kartu */ name: string
@@ -50,6 +50,21 @@ function shelf(id: string, d: number, side: 1 | -1) {
   return { pos: [c[0] + n[0] * 1.15, c[1] + n[1] * 1.15] as Pt, ry: yaw(n), stand: [c[0] + n[0] * 2.9, c[1] + n[1] * 2.9] as Pt }
 }
 
+/** bangku istirahat di tepi lorong: pemain duduk di bangkunya, jadi tempat berdiri = letak bangku (bangku tanpa tabrakan) */
+function bench(id: string, d: number, side: 1 | -1) {
+  const b = beside(id, d, side)
+  return { pos: b.pos, ry: b.ry, stand: b.pos }
+}
+/** ruas pelataran selatan dari depan Gerbang Raja Abdulaziz ke arah hotel (simpul `plaza` dan `plaza_w` di data/haramNav.ts) */
+export const PLAZA_PATH: [Pt, Pt] = [[-40, 182], [-120, 280]]
+/** benda di tepi ruas pelataran selatan, `t` meter dari depan gerbang, menghadap ke jalur pejalan */
+function plazaSide(t: number, side: 1 | -1) {
+  const [a, b] = PLAZA_PATH, l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Pt = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p: Pt = [-u[1], u[0]]
+  const at = (s: number): Pt => [a[0] + u[0] * t + p[0] * s, a[1] + u[1] * t + p[1] * s]
+  return { pos: at(side * 6), ry: yaw([-side * p[0], -side * p[1]]), stand: at(side * 3.6) }
+}
+
+const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
 const BOARD_U = aisle('umrah').u
 export const FACILITIES: Facility[] = [
@@ -66,12 +81,18 @@ export const FACILITIES: Facility[] = [
   { id: 'papan_umrah', kind: 'board', name: 'Papan arah lorong Gerbang Umrah', pos: INTERIOR.board, ry: 0, stand: [INTERIOR.board[0] + 1.5, INTERIOR.board[1] + 2.5], heading: BOARD_U, node: '', link: [] },
   { id: 'papan_abdulaziz', kind: 'board', name: 'Papan arah Gerbang Raja Abdulaziz', ...board('abdulaziz', 16, 1), node: '', link: [] },
   { id: 'papan_fahd', kind: 'board', name: 'Papan arah Gerbang Raja Fahd', ...board('fahd', 16, -1), node: '', link: [] },
+  // master prompt V3 bagian 8: tempat istirahat di dalam, tempat wudhu dan toilet di pelataran selatan (di luar ruang shalat)
+  { id: 'istirahat_umrah', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Umrah)', ...bench('umrah', 30, 1), node: 'f_istirahat_umrah', link: UMRAH },
+  { id: 'istirahat_abdulaziz', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Raja Abdulaziz)', ...bench('abdulaziz', 48, -1), node: 'f_istirahat_abdulaziz', link: AZIZ },
+  { id: 'wudhu_selatan', kind: 'wudhu', name: 'Tempat wudhu (pelataran selatan)', ...plazaSide(22, 1), node: 'f_wudhu_selatan', link: PLAZA },
+  { id: 'toilet_selatan', kind: 'toilet', name: 'Toilet (pelataran selatan)', ...plazaSide(40, 1), node: 'f_toilet_selatan', link: PLAZA },
 ]
 export const facilityById = (id: string) => FACILITIES.find((f) => f.id === id)
 
 /** ukuran tapak tiap jenis (lebar sepanjang sisi depan, kedalaman, tinggi), dipakai gambar, tabrakan, dan uji jarak */
 export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: number }> = {
   zamzam: { w: 3.4, d: 0.9, h: 1.1 }, quran: { w: 1.5, d: 0.45, h: 1.7 }, shoes: { w: 3.6, d: 0.6, h: 1.6 }, board: { w: 2.6, d: 0.25, h: 3.4 },
+  rest: { w: 2.4, d: 0.6, h: 0.45 }, wudhu: { w: 4.2, d: 0.8, h: 1.2 }, toilet: { w: 3, d: 0.3, h: 3.2 },
 }
 
 export const FACILITY_R = 2.4
@@ -90,11 +111,14 @@ export function facilityPrompt(f: Facility, shoes: string | null): string {
     case 'quran': return 'Lihat rak mushaf'
     case 'board': return 'Baca papan arah'
     case 'shoes': return shoes === f.id ? 'Ambil sandal' : shoes ? 'Periksa rak sandal' : 'Simpan sandal'
+    case 'rest': return 'Duduk beristirahat'
+    case 'wudhu': return 'Lihat tempat wudhu'
+    case 'toilet': return 'Lihat petunjuk toilet'
   }
 }
 
 export interface FacilityCard { title: string; body: string; dua?: string; book?: boolean; go?: { to: string; label: string }[] }
-export interface FacilityResult { card: FacilityCard; /** rak tempat sandal disimpan sesudah tindakan ini (undefined = tidak berubah) */ shoes?: string | null; /** mainkan klip minum */ drink?: boolean }
+export interface FacilityResult { card: FacilityCard; /** rak tempat sandal disimpan sesudah tindakan ini (undefined = tidak berubah) */ shoes?: string | null; /** mainkan klip minum */ drink?: boolean; /** pemain duduk di bangku sampai berjalan lagi */ sit?: boolean }
 const NOTE = 'Letak dan bentuknya penempatan simulasi; keterangan ini ringkas dan belum ditinjau pembimbing manasik.'
 
 /** hasil memakai fasilitas `f` (papan arah ditangani data/haramBoard.ts karena memerlukan graf navigasi) */
@@ -112,7 +136,13 @@ export function facilityAction(f: Facility, shoes: string | null): FacilityResul
     }
     case 'board':
       return { card: { title: f.name, body: '' } }
+    case 'rest':
+      return { sit: true, card: { title: 'Beristirahat', body: `Duduklah sejenak bila lelah, terutama sebelum atau sesudah tawaf dan sa'i. Minum yang cukup dan beri tahu pembimbing bila Anda merasa tidak sehat. Gerakkan tongkat arah untuk berdiri lagi. ${NOTE}` } }
+    case 'wudhu':
+      return { card: { title: 'Tempat wudhu', body: `Di permainan ini tempat wudhu berada di pelataran, di luar ruang shalat, dengan area terpisah untuk pria dan wanita. Berwudhulah sebelum masuk masjid, dan ingat jalan kembali ke gerbang Anda. Tata cara wudhu dijelaskan pembimbing Anda; permainan ini hanya menunjukkan fasilitasnya. ${NOTE}` } }
+    case 'toilet':
+      return { card: { title: 'Toilet', body: `Di permainan ini toilet berada di pelataran, di luar ruang shalat, terpisah untuk pria dan wanita. Sebaiknya ke toilet sebelum masuk masjid, karena dari Mataf jaraknya jauh dan jalannya padat. Di lokasi, ikuti papan petunjuk dan arahan petugas. ${NOTE}` } }
   }
 }
 /** judul kartu yang berasal dari fasilitas: kartu ini ditutup otomatis saat pemain menjauh */
-export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])
+export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', 'Beristirahat', 'Tempat wudhu', 'Toilet', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])

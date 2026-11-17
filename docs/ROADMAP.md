@@ -91,7 +91,7 @@ Tiap fase satu commit, diakhiri uji dan laporan. Keputusan: kiswah V2 pita emas 
 Tiap fase satu commit, diakhiri uji. Berhenti untuk laporan setelah A–B, C–D, dan E–G. Sebagian besar isi prompt sudah ada dari V2; fase di bawah hanya mengisi yang kurang.
 Yang tidak diikuti dari prompt: 12 berkas `Haram_*.glb` (tetap prosedural dengan instancing, sesuai keputusan V2); elevasi "dari referensi aktual" (tidak ada data resmi, lantai atas tetap 9,5 m dan ditandai penempatan simulasi); nama komponen bagian 13; streaming per lantai, baked lighting dan texture atlas baru dikerjakan bila pengukuran fase G menuntut.
 - **A — selesai 2026-11-17**: lift sungguhan (`logic/haramLift.ts`, `render/haram/Lift.tsx`): poros berongga, pintu geser otomatis di tiap lantai, kabin yang naik turun membawa pemain tanpa layar muat, panel pilih lantai dan indikator di HUD, tombol panggil di luar. Letak lift penempatan simulasi.
-- **B**: tempat istirahat, tempat wudhu, toilet, penanda akses kursi roda di peta.
+- **B — selesai 2026-11-17**: bangku istirahat di dua lorong (duduk sampai berjalan lagi), tempat wudhu dan toilet di pelataran selatan (kartu keterangan), semuanya jadi tujuan peta; lift ditandai akses kursi roda di peta kedua lantai. Letak penempatan simulasi; teks belum ditinjau pembimbing manasik. Berhenti untuk laporan. Belum: pose duduk belum terlihat jelas di tangkapan layar.
 - **C**: zona shalat (penanda saf, NPC shalat, kepadatan menurut waktu).
 - **D**: NPC di lantai atas, memakai eskalator dan lift, kursi roda lewat lift; uji seluruh jalur NPC terhadap dinding dan tiang.
 - **E**: plafon, lampu, kapital tiang, pola ubin.

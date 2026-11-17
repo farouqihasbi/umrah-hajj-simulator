@@ -661,3 +661,11 @@ Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tu
 - Alat uji: `?lift=a[,b]` (panggil ke lantai a; tekan lantai b begitu berada di kabin), dipakai bersama `?autopilot=x&spawn=…&to=…`.
 - Diuji di Chrome headless: naik berakhir di lantai atas (y=9,5), turun berakhir di lantai dasar, pintu tertutup menahan pemain di luar; autopilot `interior`, `jelajah` dan `1` tetap selesai. 483 uji lulus.
 - Belum: NPC memakai lift (fase D); kamera di dalam kabin sangat dekat ke pemain; hanya satu lift; letaknya penempatan simulasi.
+
+### Fase B: tempat istirahat, wudhu, toilet, penanda akses kursi roda
+- `data/haramFacilities.ts`: tiga jenis fasilitas baru. `rest`: bangku di lorong Gerbang Umrah dan Gerbang Raja Abdulaziz; tombol "Duduk beristirahat" memindahkan pemain ke bangku dan memainkan klip `Sit` sampai pemain berjalan lagi (bangku tanpa tabrakan). `wudhu` dan `toilet`: di pelataran selatan, di tepi jalur dari Gerbang Raja Abdulaziz ke hotel; hanya kartu keterangan, tanpa peragaan wudhu.
+- Semua fasilitas baru menjadi tujuan di peta (kategori Fasilitas) dan dirangkai ke graf navigasi; ruas pelataran `plaza`–`plaza_w` kini memakai `PLAZA_PATH`.
+- Peta: lift di lantai dasar dan lantai atas bertanda ♿ dan berwarna biru (`NavPlace.access`). Ramp 1:7 tidak ditandai karena terlalu curam untuk kursi roda.
+- Uji: tempat wudhu dan toilet harus di luar bangunan utama; bangku dikecualikan dari aturan "tidak berdiri di tapak benda". 485 uji lulus.
+- Alat uji: `?duduk=1` langsung duduk di bangku terdekat.
+- Dilihat di Chrome headless: bangku, tempat wudhu dan tombol interaksinya tampil. Belum: pose duduk belum terlihat jelas di tangkapan layar (sudut kamera), papan toilet belum dilihat, peta bertanda ♿ belum ditangkap layar; letak wudhu dan toilet penempatan simulasi dan teksnya belum ditinjau pembimbing manasik.

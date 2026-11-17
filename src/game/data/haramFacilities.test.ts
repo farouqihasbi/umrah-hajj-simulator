@@ -15,6 +15,9 @@ import { INTERIOR_STEPS } from './interior'
 
 const cols = [...arcadeColumns(), ...hallColumns()]
 const placed = FACILITIES.filter((f) => !f.drawn)
+/** fasilitas pelataran (di luar bangunan), dan benda yang punya tabrakan (bangku istirahat tidak: pemain duduk di atasnya) */
+const outdoor = (f: Facility) => f.kind === 'wudhu' || f.kind === 'toilet'
+const solid = placed.filter((f) => f.kind !== 'rest')
 /** titik dunia → sumbu lokal fasilitas (x sepanjang sisi depan, z ke depan) */
 const local = (f: Facility, x: number, z: number): Pt => { const dx = x - f.pos[0], dz = z - f.pos[1]; return [dx * Math.cos(f.ry) - dz * Math.sin(f.ry), dx * Math.sin(f.ry) + dz * Math.cos(f.ry)] }
 /** jarak titik ke tapak (persegi panjang berputar) fasilitas; 0 bila di dalam */
@@ -28,8 +31,12 @@ describe('letak fasilitas Masjidil Haram', () => {
     expect(new Set(nodes).size).toBe(nodes.length)
     for (const f of FACILITIES.filter((x) => x.kind === 'shoes')) expect(f.code).toBeTruthy()
   })
+  test('tempat wudhu dan toilet berada di pelataran, di luar bangunan utama dan jauh dari dindingnya', () => {
+    expect(placed.filter(outdoor).length).toBeGreaterThanOrEqual(2)
+    for (const f of placed.filter(outdoor)) expect({ id: f.id, ok: !inPoly(f.pos[0], f.pos[1], MAIN_OUTER) && distPoly(f.pos[0], f.pos[1], MAIN_OUTER) > 10 }).toEqual({ id: f.id, ok: true })
+  })
   test('benda berada di bawah atap bangunan utama, tidak di pelataran tawaf, dan tidak menempel dinding luar', () => {
-    for (const f of placed) expect({ id: f.id, ok: inPoly(f.pos[0], f.pos[1], MAIN_OUTER) && !inPoly(f.pos[0], f.pos[1], MATAF_POLY) && distPoly(f.pos[0], f.pos[1], MAIN_OUTER) > 3 && distPoly(f.pos[0], f.pos[1], MATAF_POLY) > 10 }).toEqual({ id: f.id, ok: true })
+    for (const f of placed.filter((x) => !outdoor(x))) expect({ id: f.id, ok: inPoly(f.pos[0], f.pos[1], MAIN_OUTER) && !inPoly(f.pos[0], f.pos[1], MATAF_POLY) && distPoly(f.pos[0], f.pos[1], MAIN_OUTER) > 3 && distPoly(f.pos[0], f.pos[1], MATAF_POLY) > 10 }).toEqual({ id: f.id, ok: true })
   })
   test('tapak benda tidak menabrak tiang (alas tiang 1,5 m), tangga, ramp, atau fasilitas lain', () => {
     for (const f of placed) {
@@ -42,8 +49,10 @@ describe('letak fasilitas Masjidil Haram', () => {
   test('tempat berdiri bebas dari tiang dan dari tapak benda mana pun, dan berada tepat di depan bendanya', () => {
     for (const f of FACILITIES) {
       expect({ id: f.id, col: Math.min(...cols.map(([x, z]) => Math.hypot(x - f.stand[0], z - f.stand[1]))) > 1.5 }).toEqual({ id: f.id, col: true })
-      for (const o of placed) expect({ id: f.id, o: o.id, free: gap(o, f.stand[0], f.stand[1]) > 0.5 }).toEqual({ id: f.id, o: o.id, free: true })
-      if (!f.drawn) { const [, lz] = local(f, f.stand[0], f.stand[1]); expect({ id: f.id, front: lz > 0.8 && lz < 3.5 }).toEqual({ id: f.id, front: true }) }
+      // bangku istirahat: pemain duduk di bangkunya, jadi tempat berdirinya adalah letak bangku itu sendiri
+      if (f.kind === 'rest') expect(f.stand).toEqual(f.pos)
+      for (const o of placed) if (!(f.kind === 'rest' && o === f)) expect({ id: f.id, o: o.id, free: gap(o, f.stand[0], f.stand[1]) > 0.5 }).toEqual({ id: f.id, o: o.id, free: true })
+      if (!f.drawn && f.kind !== 'rest') { const [, lz] = local(f, f.stand[0], f.stand[1]); expect({ id: f.id, front: lz > 0.8 && lz < 3.5 }).toEqual({ id: f.id, front: true }) }
       expect(facilityNear(f.stand[0], f.stand[1])?.id).toBe(f.id)
       expect(facilityNear(f.stand[0], f.stand[1], 1)).toBeNull()
     }
@@ -54,7 +63,7 @@ describe('letak fasilitas Masjidil Haram', () => {
     for (const e of HARAM_NAV.edges.filter((x) => x.kind === 'walk')) {
       const a = byId.get(e.a)!, b = byId.get(e.b)!
       if (a.floor !== 0) continue
-      for (const f of placed) for (let k = 0; k <= 60; k++) {
+      for (const f of solid) for (let k = 0; k <= 60; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 60, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 60
         if (gap(f, x, z) < 0.45) { bad.push(`${e.a}-${e.b} × ${f.id}`); break }
       }
@@ -81,6 +90,12 @@ describe('letak fasilitas Masjidil Haram', () => {
 })
 
 describe('memakai fasilitas', () => {
+  test('bangku istirahat membuat pemain duduk; tempat wudhu dan toilet hanya menampilkan keterangan', () => {
+    const duduk = facilityAction(facilityById('istirahat_umrah')!, null)
+    expect(duduk.sit).toBe(true); expect(duduk.drink).toBeUndefined()
+    for (const id of ['wudhu_selatan', 'toilet_selatan']) { const r = facilityAction(facilityById(id)!, null); expect(r.sit).toBeUndefined(); expect(r.card.body).toContain('pelataran') }
+    expect(facilityPrompt(facilityById('istirahat_abdulaziz')!, null)).toBe('Duduk beristirahat')
+  })
   const rak = facilityById('rak_umrah')!, lain = facilityById('rak_fahd')!
   test('sandal: simpan, ambil di rak yang sama, dan di rak lain ditunjukkan rak yang benar', () => {
     const simpan = facilityAction(rak, null)
