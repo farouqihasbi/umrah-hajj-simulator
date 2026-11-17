@@ -9,9 +9,13 @@ import { wheelPose, type WheelLane } from '../../data/saiCrowd'
 import { playerPos } from '../../input/input'
 import { callLift, inCabin, inDoorway, liftRig } from '../../logic/haramLift'
 import { Character, SIT_VALUE } from '../Character'
+import type { Look } from './look'
 
-/** kursi roda dengan jamaah yang duduk dan pendorong di belakangnya; `walk` = kecepatan langkah pendorong */
-function Chair({ walk }: { walk: MutableRefObject<number> }) {
+/**
+ * Kursi roda dengan jamaah yang duduk dan pendorong di belakangnya; `walk` = kecepatan langkah pendorong.
+ * `rider` dan `pusher` memberi tampilan tetap (NPC beridentitas); tanpa keduanya tampilannya acak. `alone` = tanpa pendorong.
+ */
+export function Chair({ walk, rider, pusher, alone = false }: { walk: MutableRefObject<number>; rider?: Look; pusher?: Look; alone?: boolean }) {
   const sit = useRef(SIT_VALUE), still = useRef(0)
   const metal = <meshStandardMaterial color="#8a8f96" metalness={0.6} roughness={0.35} />
   return (
@@ -26,9 +30,9 @@ function Chair({ walk }: { walk: MutableRefObject<number> }) {
         </group>
       ))}
       <mesh position={[0, 0.16, 0.42]}><boxGeometry args={[0.4, 0.02, 0.14]} />{metal}</mesh>
-      <group position={[0, 0.06, -0.02]}><Character speed={still} outfit="ihram" pray={sit} /></group>
+      <group position={[0, 0.06, -0.02]}><Character speed={still} outfit="ihram" look={rider} pray={sit} /></group>
       {/* pendorong */}
-      <group position={[0, 0, -0.75]}><Character speed={walk} outfit="ihram" /></group>
+      {!alone && <group position={[0, 0, -0.75]}><Character speed={walk} outfit="ihram" look={pusher} /></group>}
     </>
   )
 }

@@ -21,6 +21,7 @@ import { AskPanel } from './ui/Ask'
 import { JournalScreen } from './ui/Journal'
 import { PracticeScreen } from './ui/Practice'
 import { companionStats } from './render/haram/Companion'
+import { partyStats } from './render/people/PartyNpcs'
 import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
@@ -101,6 +102,13 @@ export default function Game() {
       const modes: Mode[] = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah', 'nabawi', 'jelajah']
       st.newGame(modes.includes(m as Mode) ? (m as Mode) : 'free')
       useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone, tod: (q.get('tod') as TimeOfDay) ?? 'siang', ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
+    }
+    // alat uji: ?bab=7 memulai bab ke-7 perjalanan berbab (bab sebelumnya ditandai selesai); bersama ?spawn=x,z pemain diletakkan di titik itu
+    const babNo = Number(q.get('bab')), babIds = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
+    if (babNo >= 1 && babNo <= babIds.length) {
+      useGame.setState({ journey: { active: false, current: null, done: babIds.slice(0, babNo - 1) } })
+      useGame.getState().startChapter(babIds[babNo - 1])
+      if (sp && sp.length === 2 && sp.every(Number.isFinite)) useGame.setState({ savedPos: [sp[0], sp[1]], zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone })
     }
     // alat uji: ?open=checkin|lift butuh data menginap, jadi check-in dijalankan dulu di zona itu
     if (q.get('open') === 'checkin' || q.get('stay')) useGame.getState().checkInAt(useGame.getState().zone)
@@ -184,7 +192,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'}`}</div>}
     </main>
   )
 }

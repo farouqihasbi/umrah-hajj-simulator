@@ -21,6 +21,8 @@ import { BUS_REGION, NO_WORLD, isFree, newNpcState, npcRitual, npcStep, npcWear,
 export type GroupStatus = 'NOT_READY' | 'PREPARING' | 'READY_TO_DEPART' | 'TRAVELING' | 'ARRIVED'
 export const GROUP_STATUS_LABEL: Record<GroupStatus, string> = { NOT_READY: 'belum berkumpul', PREPARING: 'sedang bersiap', READY_TO_DEPART: 'siap berangkat', TRAVELING: 'dalam perjalanan', ARRIVED: 'sudah tiba' }
 export interface MeetingPoint { region: string; name: string }
+/** nama titik kumpul di Makkah; `logic/npcWorld.ts` memakainya untuk menentukan letak rombongan di dunia */
+export const MEET = { zamzam: 'depan hotel Tower Zamzam', pelataran: 'pelataran Masjidil Haram' } as const
 export interface GroupState {
   id: string
   meeting: MeetingPoint | null
@@ -248,7 +250,7 @@ export function roomsOccupied(p: Party, hotel: string): { room: string; inside: 
 /**
  * Keadaan rombongan yang koheren di awal sebuah bab perjalanan. Dipakai untuk simpanan yang belum punya data NPC dan
  * saat sebuah bab dimulai, supaya kawasan dan status ihram tiap NPC sesuai dengan cerita sampai titik itu.
- * Catatan: selama fase E–G belum dikerjakan, state NPC belum digerakkan oleh permainan di tengah bab.
+ * Catatan: selama fase F–G belum dikerjakan, state NPC belum digerakkan oleh permainan di tengah bab (fase E hanya menggambarnya).
  */
 export function partyForChapter(chapterId: string | null): Party {
   const i = CHAPTERS.findIndex((c) => c.id === chapterId), mode = CHAPTERS[i]?.mode
@@ -267,7 +269,7 @@ export function partyForChapter(chapterId: string | null): Party {
     return { ...p, group: { ...p.group, vehicleRegion: null } }
   }
   const p = inMakkah(newParty('makkah'), mode !== 'zamzam')
-  return { ...p, group: { ...p.group, arrived: mode === 'zamzam', meeting: { region: 'makkah', name: mode === 'zamzam' ? 'depan hotel Tower Zamzam' : 'pelataran Masjidil Haram' } } }
+  return { ...p, group: { ...p.group, arrived: mode === 'zamzam', meeting: { region: 'makkah', name: mode === 'zamzam' ? MEET.zamzam : MEET.pelataran } } }
 }
 /** keadaan rombongan untuk sebuah perjalanan berbab: bab yang sedang dimainkan dan belum selesai, atau bab pertama yang belum selesai; bila semua selesai, keadaan akhir */
 export const partyForJourney = (j: Journey): Party => partyForChapter(j.active && j.current && !j.done.includes(j.current) ? j.current : nextChapter(j)?.id ?? null)

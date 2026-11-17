@@ -7,7 +7,9 @@ import { GROUP, countNear, pushTrail, stepToward, trailPoint } from '../../logic
 import type { Pt } from '../../logic/mission'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
+import { NPC_BY_ID } from '../../data/npc'
 import { makeLook, type Ctx } from '../people/look'
+import { npcLook } from '../people/npcLook'
 
 /**
  * Rombongan NPC yang dipimpin pemain (peran Tour Leader): tiap anggota mengikuti jejak langkah pemain dengan jarak
@@ -15,11 +17,12 @@ import { makeLook, type Ctx } from '../people/look'
  * Hitungan anggota yang dekat disalin ke store untuk HUD dan syarat langkah misi.
  */
 /** `late` = satu anggota yang belum bergabung sampai langkah misi ke-`after` selesai; `ctx` menentukan busana (di Masjidil Haram pria berihram) */
-export function LedGroup({ names, late, ctx = 'city' }: { names: string[]; late?: { index: number; at: Pt; after: number }; ctx?: Ctx }) {
+/** `ids` = id NPC beridentitas (`data/npc.ts`) untuk tiap nama, supaya anggota tampil sama dengan di tempat lain */
+export function LedGroup({ names, ids, late, ctx = 'city' }: { names: string[]; ids?: string[]; late?: { index: number; at: Pt; after: number }; ctx?: Ctx }) {
   const N = names.length, LATE = late?.index ?? -1
   const refs = useRef<(THREE.Group | null)[]>([])
   const speeds = useMemo(() => Array.from({ length: N }, () => ({ current: 0 })), [N])
-  const looks = useMemo(() => names.map((name, i) => makeLook(700 + i * 23, ctx, { female: name.startsWith('Bu') })), [names, ctx])
+  const looks = useMemo(() => names.map((name, i) => (ids?.[i] && NPC_BY_ID[ids[i]] ? npcLook(NPC_BY_ID[ids[i]], ctx === 'haram' ? 'ihram' : 'perjalanan') : makeLook(700 + i * 23, ctx, { female: name.startsWith('Bu') }))), [names, ids, ctx])
   const st = useRef<{ trail: Pt[]; pos: Pt[] } | null>(null)
   useFrame((_, rawDt) => {
     const g = useGame.getState(), dt = Math.min(rawDt, 0.1), leader: Pt = [playerPos.x, playerPos.z]

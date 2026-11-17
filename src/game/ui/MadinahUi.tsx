@@ -17,6 +17,7 @@ import { floorOfZone, hotelOfZone } from '../data/hotels'
 import { liftIndicator } from '../logic/hotel'
 import { stepView } from '../logic/mission'
 import { IHRAM_LABEL } from '../logic/ihram'
+import { npcTag } from '../logic/npcWorld'
 
 const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
 const SITE: Rect = { x0: -150, x1: 150, z0: -150, z1: 150 }
@@ -93,6 +94,7 @@ export function MadinahHud() {
   const mm = useGame((s) => s.mm)
   const nav = useGame((s) => s.nav)
   const group = useGame((s) => s.group)
+  const nearNpc = useGame((s) => s.nearNpc), party = useGame((s) => s.party)
   const ihram = useGame((s) => s.ihram)
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
   const steps = stepsFor(mode)
@@ -120,6 +122,7 @@ export function MadinahHud() {
           <span className="label">{where}{step && steps ? ` · langkah ${mission.index + 1}/${steps.length}` : ''}</span>
           <b>{text}</b>
           {(mode === 'tlQuba' || mode === 'mwHaram') && group.total > 0 && <span className="goal floor">Rombongan: {group.near} dari {group.total} di dekat Anda{group.near < group.total ? ' · tunggu yang tertinggal' : ''}</span>}
+          {nearNpc && <span className="goal floor" data-npc={nearNpc}>{npcTag(party, nearNpc)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
           {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
