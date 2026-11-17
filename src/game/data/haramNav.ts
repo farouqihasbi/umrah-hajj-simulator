@@ -119,7 +119,7 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'marwah', name: 'Marwah', cat: 'Ibadah' },
   { id: 'balkon', name: "Balkon lantai atas (pandangan ke Ka'bah)", cat: 'Pandangan' },
   { id: 'maqam', name: 'Maqam Ibrahim (tempat shalat di belakangnya)', cat: 'Ibadah' },
-  ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
+  ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: f.kind === 'pray' ? 'Ibadah' : 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
   { id: 'umrah', name: 'Gerbang Umrah (40)', cat: 'Gerbang' },
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map(([id]): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),

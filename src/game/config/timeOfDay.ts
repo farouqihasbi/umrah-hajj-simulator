@@ -18,15 +18,19 @@ export interface TimeInfo {
    * kepadatan jamaah relatif (1 = paling ramai). PERKIRAAN SUASANA untuk permainan, bukan data kepadatan:
    * dibuat lebih ramai di sekitar waktu shalat malam dan lebih lengang pada larut malam dan pagi.
    */ crowd: number
+  /**
+   * bagian jamaah yang berada di zona shalat (shalat sunnah sendiri-sendiri atau duduk). PERKIRAAN SUASANA, bukan jadwal:
+   * tidak ada azan dan tidak ada shalat berjamaah di permainan ini.
+   */ pray: number
 }
 export const TIME_INFO: Record<TimeOfDay, TimeInfo> = {
-  subuh: { label: 'Subuh', icon: '🌄', bg: '#2a3350', sun: '#b9c4ff', power: 0.6, dir: [80, 30, 30], hemi: 0.5, ground: '#3a3a48', sky: false, dark: true, lamps: true, crowd: 0.8 },
-  pagi: { label: 'Pagi', icon: '🌅', bg: '#bfdcf3', sun: '#ffe2b8', power: 2.0, dir: [70, 45, 30], hemi: 1.2, ground: '#e0d2b4', sky: true, dark: false, lamps: false, crowd: 0.6 },
-  siang: { label: 'Zuhur', icon: '☀️', bg: '#9ccbf2', sun: '#fff3dc', power: 2.5, dir: [-40, 90, 35], hemi: 1.5, ground: '#e9dcc0', sky: true, dark: false, lamps: false, crowd: 0.8 },
-  sore: { label: 'Asar', icon: '🌇', bg: '#f3c9a2', sun: '#ffc48f', power: 1.8, dir: [-80, 34, 30], hemi: 1.0, ground: '#b89c80', sky: false, dark: false, lamps: false, crowd: 0.7 },
-  magrib: { label: 'Magrib', icon: '🌆', bg: '#c9805a', sun: '#ff9d6b', power: 1.1, dir: [-90, 16, 30], hemi: 0.5, ground: '#6a5648', sky: false, dark: false, lamps: true, crowd: 1 },
-  isya: { label: 'Isya', icon: '🌃', bg: '#141a38', sun: '#9db4ff', power: 0.5, dir: [-60, 60, 30], hemi: 0.5, ground: '#2c2c3c', sky: false, dark: true, lamps: true, crowd: 1 },
-  malam: { label: 'Larut malam', icon: '🌙', bg: '#0b1026', sun: '#9db4ff', power: 0.45, dir: [30, 80, 30], hemi: 0.5, ground: '#2a2a3a', sky: false, dark: true, lamps: true, crowd: 0.45 },
+  subuh: { label: 'Subuh', icon: '🌄', bg: '#2a3350', sun: '#b9c4ff', power: 0.6, dir: [80, 30, 30], hemi: 0.5, ground: '#3a3a48', sky: false, dark: true, lamps: true, crowd: 0.8, pray: 0.1 },
+  pagi: { label: 'Pagi', icon: '🌅', bg: '#bfdcf3', sun: '#ffe2b8', power: 2.0, dir: [70, 45, 30], hemi: 1.2, ground: '#e0d2b4', sky: true, dark: false, lamps: false, crowd: 0.6, pray: 0.04 },
+  siang: { label: 'Zuhur', icon: '☀️', bg: '#9ccbf2', sun: '#fff3dc', power: 2.5, dir: [-40, 90, 35], hemi: 1.5, ground: '#e9dcc0', sky: true, dark: false, lamps: false, crowd: 0.8, pray: 0.1 },
+  sore: { label: 'Asar', icon: '🌇', bg: '#f3c9a2', sun: '#ffc48f', power: 1.8, dir: [-80, 34, 30], hemi: 1.0, ground: '#b89c80', sky: false, dark: false, lamps: false, crowd: 0.7, pray: 0.08 },
+  magrib: { label: 'Magrib', icon: '🌆', bg: '#c9805a', sun: '#ff9d6b', power: 1.1, dir: [-90, 16, 30], hemi: 0.5, ground: '#6a5648', sky: false, dark: false, lamps: true, crowd: 1, pray: 0.12 },
+  isya: { label: 'Isya', icon: '🌃', bg: '#141a38', sun: '#9db4ff', power: 0.5, dir: [-60, 60, 30], hemi: 0.5, ground: '#2c2c3c', sky: false, dark: true, lamps: true, crowd: 1, pray: 0.12 },
+  malam: { label: 'Larut malam', icon: '🌙', bg: '#0b1026', sun: '#9db4ff', power: 0.45, dir: [30, 80, 30], hemi: 0.5, ground: '#2a2a3a', sky: false, dark: true, lamps: true, crowd: 0.45, pray: 0.05 },
 }
 export const timeInfo = (t: TimeOfDay): TimeInfo => TIME_INFO[t] ?? TIME_INFO.siang
 /** jumlah jamaah yang digambar pada waktu `t`, dari jumlah dasar menurut kualitas grafis */

@@ -128,7 +128,7 @@ export function GameCanvas() {
               <Masaa crowd={crowdAt(Math.round(q.crowd / 3), tod)} night={lamps} />
               <Player key={runId} />
             </Physics>
-            <Crowd count={crowdAt(q.crowd, tod)} shadows={quality === 'high' && atmos.sun.shadow} />
+            <Crowd count={crowdAt(q.crowd, tod)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />
             <Companion />
             <GoalMarker />
             <NavTrail />

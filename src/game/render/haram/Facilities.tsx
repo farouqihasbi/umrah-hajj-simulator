@@ -71,7 +71,7 @@ export function HaramFacilities() {
         for (const lx of [-1.5, -0.5, 0.5, 1.5]) { box(f, lx, 0.85, 0.14, 0.08, 0.08, 0.2, GREY); box(f, lx, 0.2, 0.75, 0.42, 0.4, 0.42, WHITE) }
         for (const s of [-1, 1]) box(f, s * (w / 2 - 0.1), 1.6, -0.3, 0.12, 3.2, 0.12, WHITE)
         box(f, 0, 2.75, -0.3, 3, 0.9, 0.1, GREEN)
-      } else if (f.kind === 'toilet') {
+      } else if (f.kind === 'toilet' || f.kind === 'pray') {
         for (const s of [-1, 1]) box(f, s * (w / 2 - 0.08), h / 2, 0, 0.16, h, 0.16, WHITE)
         box(f, 0, 2.6, 0, w, 1.1, 0.1, GREEN)
       } else {
@@ -92,6 +92,7 @@ export function HaramFacilities() {
         if (f.kind === 'zamzam') { const [x, z] = world(f, 0, -d / 2 + 0.11); return <Plaque key={f.id} lines={['ZAMZAM', 'زمزم']} position={[x, 2.6, z]} ry={f.ry} width={2.4} /> }
         if (f.kind === 'wudhu') { const [x, z] = world(f, 0, -0.24); return <Plaque key={f.id} lines={['TEMPAT WUDHU']} position={[x, 2.75, z]} ry={f.ry} width={2.8} /> }
         if (f.kind === 'toilet') { const [x, z] = world(f, 0, 0.06); return <Plaque key={f.id} lines={['TOILET']} position={[x, 2.6, z]} ry={f.ry} width={2.4} /> }
+        if (f.kind === 'pray') { const [x, z] = world(f, 0, 0.06); return <Plaque key={f.id} lines={['AREA SHALAT', 'مصلى']} position={[x, 2.6, z]} ry={f.ry} width={2.6} /> }
         return null
       })}
       <RigidBody type="fixed" colliders={false}>

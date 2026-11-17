@@ -10,6 +10,8 @@ import { CROWD_URL, partsFor, tintFor } from './parts'
 export interface FiguresHandle {
   /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah */
   set: (i: number, x: number, y: number, z: number, ry: number, phase: number) => void
+  /** sikap badan orang ke-i (gerakan shalat): badan membungkuk, kaki terlipat ke belakang, lengan diayun; radian. Bawaan 0 = berdiri */
+  pose: (i: number, bend: number, leg: number, arm: number) => void
   commit: () => void
 }
 const FRONT = 1.2
@@ -71,6 +73,7 @@ const SimpleFigures = forwardRef<FiguresHandle, FigProps>(function SimpleFigures
         arms.current?.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), T.m)
       }
     },
+    pose() { /* bentuk cadangan tidak punya sendi: tetap berdiri */ },
     commit() { for (const r of [body, head, hair, hijab, arms]) if (r.current) r.current.instanceMatrix.needsUpdate = true },
   }), [people, T])
 
@@ -126,36 +129,54 @@ function bucketsOf(scene: THREE.Object3D): Bucket[] {
 const LIMBS: [string, number][] = [['leg_L', -1], ['leg_R', 1], ['arm_L', 1.15], ['arm_R', -1.15]]
 /** ayunan kaki maksimum (radian); sama dengan klip jalan karakter utama */
 const STRIDE = 0.42
-let _rig: { piv: THREE.Vector3[]; idx: number[] } | null = null
+interface Rig { piv: THREE.Vector3[]; idx: number[]; /** sendi pinggul, nomor tulang kain bawah dan tulang pinggul */ hip: THREE.Vector3; skirt: number; hips: number }
+let _rig: Rig | null = null
 /** letak sendi pinggul dan bahu serta nomor tulangnya, dibaca dari rangka model */
-function rigOf(scene: THREE.Object3D) {
+function rigOf(scene: THREE.Object3D): Rig {
   if (_rig) return _rig
   scene.updateMatrixWorld(true)
   let bones: THREE.Bone[] = []
   scene.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if (sk && !bones.length) bones = sk.bones })
-  return (_rig = { piv: LIMBS.map(([n]) => scene.getObjectByName(n)?.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3()), idx: LIMBS.map(([n]) => bones.findIndex((b) => b.name === n)) })
+  const at = (n: string) => scene.getObjectByName(n)?.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3(), no = (n: string) => bones.findIndex((b) => b.name === n)
+  return (_rig = { piv: LIMBS.map(([n]) => at(n)), idx: LIMBS.map(([n]) => no(n)), hip: at('hips'), skirt: no('skirt'), hips: no('hips') })
 }
 /**
  * bahan kerumunan: kaki dan lengan diayun di shader memakai bobot tulang model (sama seperti rangka karakter utama),
  * dengan besar ayunan per orang dari atribut `aSwing`. Kain yang menempel pada kaki ikut bergerak.
+ * Atribut `aPose` (badan membungkuk, kaki terlipat, lengan) memberi sikap badan per orang untuk gerakan shalat: kaki dan kain bawah
+ * berputar di pinggul, lengan di bahu, lalu seluruh badan atas membungkuk di pinggul. Normal ikut diputar supaya pencahayaannya benar.
  */
-function swingMaterial(side: THREE.Side, rig: { piv: THREE.Vector3[]; idx: number[] }) {
+function swingMaterial(side: THREE.Side, rig: Rig) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.5, side })
   m.userData.noBrick = true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uPiv = { value: rig.piv }; sh.uniforms.uIdx = { value: rig.idx }; sh.uniforms.uAmp = { value: LIMBS.map(([, a]) => a) }
-    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute float aSwing;\nuniform vec3 uPiv[4];\nuniform float uIdx[4];\nuniform float uAmp[4];
-vec3 swingBone(vec3 p, float idx, float a) {
+    sh.uniforms.uHip = { value: rig.hip }; sh.uniforms.uSkirt = { value: rig.skirt }; sh.uniforms.uHips = { value: rig.hips }
+    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute float aSwing;\nattribute vec3 aPose;\nuniform vec3 uPiv[4];\nuniform float uIdx[4];\nuniform float uAmp[4];\nuniform vec3 uHip;\nuniform float uSkirt;\nuniform float uHips;
+vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
+// w = 1: titik (berputar terhadap sendi); w = 0: arah (normal)
+vec3 swingBone(vec3 p, float idx, float a, float w) {
   for (int i = 0; i < 4; i++) {
-    if (abs(idx - uIdx[i]) < 0.5) { float g = a * uAmp[i]; float c = cos(g), s = sin(g); vec3 q = p - uPiv[i]; return uPiv[i] + vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
+    if (abs(idx - uIdx[i]) < 0.5) {
+      if (i < 2) return uPiv[i] * w + rotX(p - uPiv[i] * w, a * uAmp[i] + aPose.y);
+      vec3 q = uPiv[i] * w + rotX(p - uPiv[i] * w, a * uAmp[i] + aPose.z);
+      return uHip * w + rotX(q - uHip * w, aPose.x);
+    }
   }
-  return p;
+  if (abs(idx - uHips) < 0.5) return p;
+  if (abs(idx - uSkirt) < 0.5) return uHip * w + rotX(p - uHip * w, aPose.y);
+  return uHip * w + rotX(p - uHip * w, aPose.x);
 }
-` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+vec3 swingAll(vec3 p, float w) {
   float swW = dot(skinWeight, vec4(1.0));
-  if (swW > 0.001) transformed = (swingBone(transformed, skinIndex.x, aSwing) * skinWeight.x + swingBone(transformed, skinIndex.y, aSwing) * skinWeight.y + swingBone(transformed, skinIndex.z, aSwing) * skinWeight.z + swingBone(transformed, skinIndex.w, aSwing) * skinWeight.w) / swW;`)
+  if (swW <= 0.001) return p;
+  return (swingBone(p, skinIndex.x, aSwing, w) * skinWeight.x + swingBone(p, skinIndex.y, aSwing, w) * skinWeight.y + swingBone(p, skinIndex.z, aSwing, w) * skinWeight.z + swingBone(p, skinIndex.w, aSwing, w) * skinWeight.w) / swW;
+}
+` + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+  objectNormal = normalize(swingAll(objectNormal, 0.0));`).replace('#include <begin_vertex>', `#include <begin_vertex>
+  transformed = swingAll(transformed, 1.0);`)
   }
-  m.customProgramCacheKey = () => 'crowd-swing'
+  m.customProgramCacheKey = () => 'crowd-pose'
   return m
 }
 
@@ -177,7 +198,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
     })
     return { people, members }
   }, [buckets, count, ctx, seed, looks])
-  const meshes = useRef<(THREE.InstancedMesh | null)[]>([])
+  const meshes = useRef<(THREE.InstancedMesh | null)[]>([]), posed = useRef(false)
   // tiap kelompok punya geometri sendiri (berbagi data titik) dengan atribut ayunan per orang, dan bahan yang mengayun kaki serta lengan
   const draw = useMemo(() => {
     const rig = rigOf(gltf.scene)
@@ -188,7 +209,9 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       for (const name of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(name, b.geo.getAttribute(name))
       const swing = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); swing.setUsage(THREE.DynamicDrawUsage)
       g.setAttribute('aSwing', swing)
-      return { g, swing, mat: swingMaterial(b.side, rig) }
+      const pose = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); pose.setUsage(THREE.DynamicDrawUsage)
+      g.setAttribute('aPose', pose)
+      return { g, swing, pose, mat: swingMaterial(b.side, rig) }
     })
   }, [buckets, plan, gltf.scene])
   const T = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), p: new THREE.Vector3(), s: new THREE.Vector3() }), [])
@@ -209,7 +232,17 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const a = Math.sin(phase) * STRIDE
       for (const [k, slot] of p.slots) { meshes.current[k]?.setMatrixAt(slot, T.m); const d = draw[k]; if (d) d.swing.array[slot] = a }
     },
-    commit() { for (const m of meshes.current) if (m) m.instanceMatrix.needsUpdate = true; for (const d of draw) if (d) d.swing.needsUpdate = true },
+    pose(i, bend, leg, arm) {
+      const p = plan.people[i]
+      if (!p) return
+      for (const [k, slot] of p.slots) { const d = draw[k]; if (d) { d.pose.array[slot * 3] = bend; d.pose.array[slot * 3 + 1] = leg; d.pose.array[slot * 3 + 2] = arm } }
+      posed.current = true
+    },
+    commit() {
+      for (const m of meshes.current) if (m) m.instanceMatrix.needsUpdate = true
+      for (const d of draw) if (d) { d.swing.needsUpdate = true; if (posed.current) d.pose.needsUpdate = true }
+      posed.current = false
+    },
   }), [plan, T, draw])
 
   return (

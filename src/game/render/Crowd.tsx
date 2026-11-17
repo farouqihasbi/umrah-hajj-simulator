@@ -2,18 +2,22 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { buildCrowd, crowdPose, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
+import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '../data/haramPrayer'
+
+/** alat uji: ?shalat=ruku|sujud|duduk|qiyam membekukan semua jamaah zona shalat pada satu gerakan (untuk tangkapan layar) */
+const FORCE_PRAY = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('shalat') : null) as PrayStep | null
 import { playerPos } from '../input/input'
 import { Figures, type FiguresHandle } from './people/Figures'
 
 /**
  * Kerumunan Masjidil Haram (data/haramCrowd.ts): jamaah tawaf berlawanan arah jarum jam, lanjut usia, rombongan, jamaah berdiri,
- * pengunjung gerbang, dan petugas. Semua digambar dengan instancing yang sama, jadi jumlah draw call tidak bergantung pada peran.
+ * pengunjung gerbang, petugas, dan jamaah di zona shalat (gerakan shalat lewat sikap badan per orang). Semua digambar dengan instancing yang sama, jadi jumlah draw call tidak bergantung pada peran.
  */
-export function Crowd({ count, shadows }: { count: number; shadows: boolean }) {
+export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; shadows: boolean; /** bagian jamaah di zona shalat */ pray?: number }) {
   const fig = useRef<FiguresHandle>(null)
-  const npcs = useMemo(() => buildCrowd(count), [count])
+  const npcs = useMemo(() => buildCrowd(count, 7, pray), [count, pray])
   const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
-  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false } as CrowdPose })
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, y: 0 } as PrayPose })
   useFrame((state) => {
     const f = fig.current, s = st.current
     if (!f) return
@@ -28,6 +32,11 @@ export function Crowd({ count, shadows }: { count: number; shadows: boolean }) {
       crowdPose(n, t, P)
       const every = all ? 1 : lodEvery(Math.hypot(P.x - cam.x, P.z - cam.z))
       if ((s.frame + i) % every) continue
+      if (n.pray) {
+        const q = prayPose(n.pray, t, s.pray), k = FORCE_PRAY && PRAY_POSE[FORCE_PRAY]
+        if (k) { q.bend = k.bend; q.leg = k.leg; q.arm = k.arm; q.y = Math.min(0, -0.52 * (1 - Math.cos(k.leg)) + 0.1 * Math.sin(k.leg)) }
+        f.set(i, P.x, q.y, P.z, P.ry, 0); f.pose(i, q.bend, q.leg, q.arm); continue
+      }
       if (P.moving) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
       // orang yang jauh atau berdiri: tanpa ayunan langkah
       const ph = P.moving && every === 1 ? t * 5 + n.bob : 0

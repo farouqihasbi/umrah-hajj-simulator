@@ -3,6 +3,7 @@ import { HIJR, KAABA, MATAF } from '../config/world'
 import { findPath } from '../logic/navgraph'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
 import { HARAM_NAV } from './haramNav'
+import { PRAY_LEN, PRAY_SHARE, praySlots, type PrayTiming } from './haramPrayer'
 
 /**
  * Kerumunan Masjidil Haram (master prompt V2 bagian 10, digabung dengan V12 fase I): jamaah tawaf dengan kecepatan beragam,
@@ -14,10 +15,10 @@ import { HARAM_NAV } from './haramNav'
  * Kerumunan tidak punya tabrakan fisik, jadi tidak pernah menghalangi pemain; orang yang berjalan hanya menyingkir dari pemain (`sidestep`).
  * Jumlah, peran, warna seragam dan jalur adalah rancangan permainan, bukan data lapangan.
  */
-export type CrowdRole = 'tawaf' | 'lansia' | 'rombongan' | 'pemimpin' | 'mutawwif' | 'berdoa' | 'gerbang' | 'keamanan' | 'kebersihan'
+export type CrowdRole = 'tawaf' | 'lansia' | 'rombongan' | 'pemimpin' | 'mutawwif' | 'berdoa' | 'shalat' | 'gerbang' | 'keamanan' | 'kebersihan'
 export const ROLE_LABEL: Record<CrowdRole, string> = {
   tawaf: 'Jamaah tawaf', lansia: 'Jamaah lanjut usia', rombongan: 'Anggota rombongan', pemimpin: 'Tour Leader', mutawwif: 'Mutawwif',
-  berdoa: 'Jamaah berdiri berdoa', gerbang: 'Pengunjung gerbang', keamanan: 'Petugas keamanan', kebersihan: 'Petugas kebersihan',
+  berdoa: 'Jamaah berdiri berdoa', shalat: 'Jamaah di zona shalat', gerbang: 'Pengunjung gerbang', keamanan: 'Petugas keamanan', kebersihan: 'Petugas kebersihan',
 }
 export interface CrowdNpc {
   role: CrowdRole
@@ -25,6 +26,7 @@ export interface CrowdNpc {
   /** selisih fase langkah, supaya tidak semua orang melangkah serempak */ bob: number
   /** mengelilingi Ka'bah berlawanan arah jarum jam: jari-jari, sudut awal, kecepatan sudut (rad/detik, selalu positif) */ ring?: { r: number; a0: number; w: number }
   /** berdiri di tempat */ stand?: { pos: Pt; ry: number }
+  /** di saf zona shalat (selalu bersama `stand`): irama gerakan shalatnya, lihat data/haramPrayer.ts */ pray?: PrayTiming
   /** bolak-balik di jalur: titik-titik jalur, panjang kumulatif, kecepatan, posisi awal, jarak ke kanan dari garis jalur */ path?: { pts: Pt[]; cum: number[]; len: number; v: number; s0: number; side: number }
 }
 
@@ -43,17 +45,21 @@ export function inKaabaOrHijr(x: number, z: number, pad = 0): boolean {
   return (lx * lx) / (a * a) + (Math.max(0, d) * Math.max(0, d)) / (b * b) < 1
 }
 
-/** pembagian peran untuk `count` orang; jumlahnya selalu tepat `count`, jadi beban gambar tidak bertambah */
-export function crowdShare(count: number): Record<CrowdRole, number> {
+/**
+ * pembagian peran untuk `count` orang; jumlahnya selalu tepat `count`, jadi beban gambar tidak bertambah.
+ * `pray` = bagian yang berada di zona shalat (menurut waktu, config/timeOfDay.ts); mereka diambil dari jamaah yang bertawaf.
+ */
+export function crowdShare(count: number, pray = PRAY_SHARE): Record<CrowdRole, number> {
   const n = Math.max(0, Math.floor(count)), big = n >= 20
   const keamanan = big ? Math.min(10, Math.max(2, Math.round(n * 0.05))) : 0
   const kebersihan = big ? Math.min(4, Math.max(1, Math.round(n * 0.03))) : 0
   const gerbang = big ? Math.round(n * 0.1) : 0, berdoa = big ? Math.round(n * 0.05) : 0
+  const shalat = big ? Math.max(3, Math.round(n * Math.max(0, Math.min(0.15, pray)))) : 0
   const groups = n >= 100 ? 2 : n >= 30 ? 1 : 0
   const pemimpin = groups >= 1 ? 1 : 0, mutawwif = groups >= 2 ? 1 : 0, rombongan = groups * GROUP_SIZE
-  const ring = n - keamanan - kebersihan - gerbang - berdoa - pemimpin - mutawwif - rombongan
+  const ring = n - keamanan - kebersihan - gerbang - berdoa - shalat - pemimpin - mutawwif - rombongan
   const lansia = Math.round(ring * 0.12)
-  return { tawaf: ring - lansia, lansia, rombongan, pemimpin, mutawwif, berdoa, gerbang, keamanan, kebersihan }
+  return { tawaf: ring - lansia, lansia, rombongan, pemimpin, mutawwif, berdoa, shalat, gerbang, keamanan, kebersihan }
 }
 export const GROUP_SIZE = 5
 /** jari-jari lingkar rombongan pertama (dipimpin Tour Leader) dan kedua (dipimpin mutawwif) */
@@ -83,8 +89,8 @@ const GUARD: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '#5
 const CLEANER: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '#2f8f6b', cloth2: '#2f8f6b', idCard: true, sling: false }
 
 /** susun kerumunan `count` orang; hasilnya tetap untuk `seed` yang sama */
-export function buildCrowd(count: number, seed = 7): CrowdNpc[] {
-  const share = crowdShare(count), r = rng(seed * 977 + count), out: CrowdNpc[] = []
+export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc[] {
+  const share = crowdShare(count, pray), r = rng(seed * 977 + count), out: CrowdNpc[] = []
   const ringAt = (lo: number, hi: number, vLo: number, vHi: number) => { const rad = lo + Math.pow(r(), 0.8) * (hi - lo); return { r: rad, a0: r() * Math.PI * 2, w: (vLo + r() * (vHi - vLo)) / rad } }
   for (let i = 0; i < share.tawaf; i++) out.push({ role: 'tawaf', bob: r() * 6, ring: ringAt(TAWAF_MIN_R, TAWAF_MAX_R, 0.9, 1.4) })
   // lanjut usia: lebih pelan dan di lingkar luar yang lebih lengang
@@ -99,6 +105,14 @@ export function buildCrowd(count: number, seed = 7): CrowdNpc[] {
   })
   // berdiri berdoa di tepi luar pelataran, menghadap Ka'bah
   for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, x = Math.cos(a) * rad, z = -Math.sin(a) * rad; out.push({ role: 'berdoa', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+  // jamaah di zona shalat: tiap orang punya saf dan tempatnya sendiri; pria di saf depan, wanita di saf belakang. Satu dari empat hanya duduk.
+  // Bila tempat habis (tidak terjadi pada jumlah yang dipakai permainan), sisanya berdiri berdoa di tepi pelataran.
+  const slots = praySlots(share.shalat)
+  for (let i = 0; i < share.shalat; i++) {
+    const s = slots[i]
+    if (s) out.push({ role: 'shalat', bob: 0, look: makeLook(seed * 419 + i, 'haram', { female: s.female }), stand: { pos: s.pos, ry: s.ry }, pray: { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: i % 4 === 3 } })
+    else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, x = Math.cos(a) * rad, z = -Math.sin(a) * rad; out.push({ role: 'shalat', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+  }
   for (let i = 0; i < share.gerbang; i++) { const pts = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4) }) }
   for (let i = 0; i < share.keamanan; i++) out.push({ role: 'keamanan', bob: 0, look: makeLook(seed * 211 + i, 'city', GUARD), stand: GUARD_POSTS[i % GUARD_POSTS.length] })
   for (let i = 0; i < share.kebersihan; i++) out.push({ role: 'kebersihan', bob: r() * 6, look: makeLook(seed * 307 + i, 'city', CLEANER), path: pathOf(sweepArc(0.3 + i * 1.57), 0.7, r() * 2, 0) })

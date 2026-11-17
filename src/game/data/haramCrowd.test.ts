@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { MAIN_OUTER, MATAF_POLY, arcadeColumns, hallColumns, inPoly } from '../config/haram'
-import { TIMES, crowdAt } from '../config/timeOfDay'
+import { TIMES, crowdAt, timeInfo } from '../config/timeOfDay'
+import { PRAY_SHARE } from './haramPrayer'
 import { HIJR, KAABA, MATAF, kaabaToWorld } from '../config/world'
 import { QUALITY } from '../state/store'
 import { FACILITIES, FACILITY_SIZE, type Facility } from './haramFacilities'
@@ -8,6 +9,8 @@ import { GATE_ROUTES, GROUP_SIZE, GUARD_POSTS, HIJR_REACH, SIDESTEP_R, TAWAF_MAX
 
 /** semua jumlah kerumunan yang bisa muncul di permainan: tiap kualitas grafis × tiap waktu */
 const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.map((t) => crowdAt(q.crowd, t))))].sort((a, b) => a - b)
+/** semua susunan yang bisa muncul: jumlah × bagian jamaah di zona shalat menurut waktu (ditambah bagian bawaan dunia tanpa pilihan waktu) */
+const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), timeInfo(t).pray] as [number, number])), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
 const cols = [...arcadeColumns(), ...hallColumns()]
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false }
 /** contoh waktu yang menyapu seluruh jalur: orang tawaf paling lambat butuh ±12 menit per putaran, jalur terpanjang ±10 menit bolak-balik */
@@ -28,18 +31,18 @@ describe('bentuk Ka\'bah dan Hijr Ismail untuk uji', () => {
 
 describe('susunan kerumunan', () => {
   test('pembagian peran selalu berjumlah tepat sama dengan jumlah yang diminta, dan tidak ada yang negatif', () => {
-    for (let n = 0; n <= 300; n++) {
-      const s = crowdShare(n), vals = Object.values(s)
+    for (let n = 0; n <= 300; n++) for (const pray of [0, 0.04, PRAY_SHARE, 0.12, 0.5]) {
+      const s = crowdShare(n, pray), vals = Object.values(s)
       expect(vals.reduce((a, b) => a + b, 0)).toBe(n)
       expect(Math.min(...vals)).toBeGreaterThanOrEqual(0)
-      expect(buildCrowd(n).length).toBe(n)
+      if (pray === PRAY_SHARE) expect(buildCrowd(n).length).toBe(n)
     }
   })
   test('pada tiap jumlah yang dipakai permainan: sebagian besar tetap bertawaf, ada petugas, pengunjung gerbang, dan jamaah berdiri', () => {
-    for (const n of COUNTS) {
-      const s = crowdShare(n), ring = s.tawaf + s.lansia + s.rombongan + s.pemimpin + s.mutawwif
+    for (const [n, pray] of SETUPS) {
+      const s = crowdShare(n, pray), ring = s.tawaf + s.lansia + s.rombongan + s.pemimpin + s.mutawwif
       expect({ n, ring: ring / n > 0.6 }).toEqual({ n, ring: true })
-      expect(s.keamanan).toBeGreaterThanOrEqual(2); expect(s.kebersihan).toBeGreaterThanOrEqual(1); expect(s.gerbang).toBeGreaterThanOrEqual(2); expect(s.berdoa).toBeGreaterThanOrEqual(1)
+      expect(s.keamanan).toBeGreaterThanOrEqual(2); expect(s.kebersihan).toBeGreaterThanOrEqual(1); expect(s.gerbang).toBeGreaterThanOrEqual(2); expect(s.berdoa).toBeGreaterThanOrEqual(1); expect(s.shalat).toBeGreaterThanOrEqual(3)
       expect(s.rombongan).toBe((s.pemimpin + s.mutawwif) * GROUP_SIZE)
     }
     expect(crowdShare(260).mutawwif).toBe(1); expect(crowdShare(48).pemimpin).toBe(1)
@@ -62,7 +65,7 @@ describe('susunan kerumunan', () => {
 describe('jalur: UJI WAJIB Hijr Ismail (seluruh orang, seluruh jumlah, sepanjang waktu)', () => {
   test('tidak ada satu pun orang yang masuk Ka\'bah atau Hijr Ismail, termasuk dindingnya (jarak aman 1 m)', () => {
     let checked = 0
-    for (const n of COUNTS) for (const npc of buildCrowd(n)) for (const t of TIMES_S) {
+    for (const [n, pray] of SETUPS) for (const npc of buildCrowd(n, 7, pray)) for (const t of TIMES_S) {
       crowdPose(npc, t, P); checked++
       if (inKaabaOrHijr(P.x, P.z, 1)) throw new Error(`${npc.role} masuk Ka'bah/Hijr Ismail pada t=${t} (jumlah ${n}): ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`)
     }

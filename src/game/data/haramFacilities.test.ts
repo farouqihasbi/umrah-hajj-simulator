@@ -78,7 +78,7 @@ describe('letak fasilitas Masjidil Haram', () => {
   })
   test('tiap fasilitas bersimpul menjadi tujuan peta dan bisa dicapai dari Mataf; rute antarfasilitas satu lorong tidak memutar', () => {
     for (const f of FACILITIES.filter((x) => x.node)) {
-      expect(NAV_PLACES.some((p) => p.id === f.node && p.cat === 'Fasilitas')).toBe(true)
+      expect(NAV_PLACES.some((p) => p.id === f.node && p.cat === (f.kind === 'pray' ? 'Ibadah' : 'Fasilitas'))).toBe(true)
       expect(findPath(HARAM_NAV_OPEN, 'mataf_w', f.node)).toBeTruthy()
     }
     expect(findPath(HARAM_NAV_OPEN, 'f_rak_abdulaziz', 'f_zamzam_abdulaziz')).not.toContain('abdulaziz_a')

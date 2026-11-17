@@ -1,4 +1,5 @@
 import { GATES, distSeg, hallColumns, type Pt } from '../config/haram'
+import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
 
@@ -9,7 +10,7 @@ import { INTERIOR } from './interior'
  * dan tidak menutup jalur; uji haramFacilities.test.ts memeriksa jaraknya ke tiang, dinding, dan ruas navigasi.
  * Teks keterangan ringkas dan BELUM DITINJAU pembimbing manasik.
  */
-export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board' | 'rest' | 'wudhu' | 'toilet'
+export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board' | 'rest' | 'wudhu' | 'toilet' | 'pray'
 export interface Facility {
   id: string; kind: FacilityKind
   /** nama di peta dan di kartu */ name: string
@@ -66,6 +67,7 @@ function plazaSide(t: number, side: 1 | -1) {
 
 const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
+const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
 const BOARD_U = aisle('umrah').u
 export const FACILITIES: Facility[] = [
   { id: 'zamzam', kind: 'zamzam', name: 'Tempat minum Zamzam (pelataran timur)', pos: ZAMZAM, ry: 0, stand: ZAMZAM_STAND, node: 'zamzam', link: [], drawn: true },
@@ -86,13 +88,15 @@ export const FACILITIES: Facility[] = [
   { id: 'istirahat_abdulaziz', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Raja Abdulaziz)', ...bench('abdulaziz', 48, -1), node: 'f_istirahat_abdulaziz', link: AZIZ },
   { id: 'wudhu_selatan', kind: 'wudhu', name: 'Tempat wudhu (pelataran selatan)', ...plazaSide(22, 1), node: 'f_wudhu_selatan', link: PLAZA },
   { id: 'toilet_selatan', kind: 'toilet', name: 'Toilet (pelataran selatan)', ...plazaSide(40, 1), node: 'f_toilet_selatan', link: PLAZA },
+  // papan "Area shalat" di tepi lorong, di sisi zona shalatnya (config/haramPrayer.ts)
+  ...PRAYER_SECTORS.map((s): Facility => ({ id: `shalat_${s.id}`, kind: 'pray', name: s.name, ...beside(s.gate, s.signD, s.side), node: `f_shalat_${s.id}`, link: LINK[s.gate] })),
 ]
 export const facilityById = (id: string) => FACILITIES.find((f) => f.id === id)
 
 /** ukuran tapak tiap jenis (lebar sepanjang sisi depan, kedalaman, tinggi), dipakai gambar, tabrakan, dan uji jarak */
 export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: number }> = {
   zamzam: { w: 3.4, d: 0.9, h: 1.1 }, quran: { w: 1.5, d: 0.45, h: 1.7 }, shoes: { w: 3.6, d: 0.6, h: 1.6 }, board: { w: 2.6, d: 0.25, h: 3.4 },
-  rest: { w: 2.4, d: 0.6, h: 0.45 }, wudhu: { w: 4.2, d: 0.8, h: 1.2 }, toilet: { w: 3, d: 0.3, h: 3.2 },
+  rest: { w: 2.4, d: 0.6, h: 0.45 }, wudhu: { w: 4.2, d: 0.8, h: 1.2 }, toilet: { w: 3, d: 0.3, h: 3.2 }, pray: { w: 3, d: 0.3, h: 3.2 },
 }
 
 export const FACILITY_R = 2.4
@@ -114,6 +118,7 @@ export function facilityPrompt(f: Facility, shoes: string | null): string {
     case 'rest': return 'Duduk beristirahat'
     case 'wudhu': return 'Lihat tempat wudhu'
     case 'toilet': return 'Lihat petunjuk toilet'
+    case 'pray': return 'Baca papan area shalat'
   }
 }
 
@@ -142,7 +147,9 @@ export function facilityAction(f: Facility, shoes: string | null): FacilityResul
       return { card: { title: 'Tempat wudhu', body: `Di permainan ini tempat wudhu berada di pelataran, di luar ruang shalat, dengan area terpisah untuk pria dan wanita. Berwudhulah sebelum masuk masjid, dan ingat jalan kembali ke gerbang Anda. Tata cara wudhu dijelaskan pembimbing Anda; permainan ini hanya menunjukkan fasilitasnya. ${NOTE}` } }
     case 'toilet':
       return { card: { title: 'Toilet', body: `Di permainan ini toilet berada di pelataran, di luar ruang shalat, terpisah untuk pria dan wanita. Sebaiknya ke toilet sebelum masuk masjid, karena dari Mataf jaraknya jauh dan jalannya padat. Di lokasi, ikuti papan petunjuk dan arahan petugas. ${NOTE}` } }
+    case 'pray':
+      return { card: { title: 'Area shalat', body: `Karpet hijau di samping lorong ini adalah area shalat. Garis-garis terangnya penanda saf: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tanpa azan dan tanpa jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
   }
 }
 /** judul kartu yang berasal dari fasilitas: kartu ini ditutup otomatis saat pemain menjauh */
-export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', 'Beristirahat', 'Tempat wudhu', 'Toilet', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])
+export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', 'Beristirahat', 'Tempat wudhu', 'Toilet', 'Area shalat', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])
