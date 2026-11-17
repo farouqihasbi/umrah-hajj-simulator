@@ -32,6 +32,8 @@ import { GROUP_MODES, boardingLog, departWithPlayer, readyToDepart } from '../..
 import { incidentAt, interrupted, openIncident, resolve, resolvedCard } from '../../logic/incident'
 import { npcTalkKey } from '../../logic/npcTalk'
 import { TRAIN } from '../../config/rail'
+import { hillHeight } from '../../config/makkahSites'
+import { isMakkahSite } from '../../data/ziarahMk'
 import { NPC_BY_ID } from '../../data/npc'
 import { ritualOf, visualState } from '../../logic/outfit'
 import { SIT_VALUE as SIT } from '../Character'
@@ -311,13 +313,15 @@ export function MadinahPlayer() {
     applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
     if (!playing) return
 
+    // tinggi lantai yang disimpan: lantai bangunan, atau tinggi jalur daki dan teras di bukit sejarah (supaya saat dilanjutkan pemain tidak muncul di dalam bukit)
+    const floorY = isMakkahSite(g.zone) ? Math.round(hillHeight(pos.x, pos.z) * 10) / 10 : level * floorH(g.zone)
     // ---------- salin ke store 4x per detik ----------
     const tm = t.current
     tm.sync += dt; tm.save += dt
     if (tm.sync > 0.25 || tick?.event) {
       tm.sync = 0
       // lantai tempat pemain berdiri langsung dicatat supaya label HUD dan lift tidak tertinggal
-      if (g.savedY !== level * floorH(g.zone)) useGame.setState({ savedY: level * floorH(g.zone) })
+      if (g.savedY !== floorY) useGame.setState({ savedY: floorY })
       let dir = 0
       if (goal) {
         const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw), dx = goal[0] - pos.x, dz = goal[1] - pos.z
@@ -332,7 +336,7 @@ export function MadinahPlayer() {
       if ((st.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (st.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal
       useGame.setState(patch)
     }
-    if (tm.save > 2) { tm.save = 0; useGame.setState({ savedPos: [pos.x, pos.z], savedY: level * floorH(g.zone) }) }
+    if (tm.save > 2) { tm.save = 0; useGame.setState({ savedPos: [pos.x, pos.z], savedY: floorY }) }
   })
 
   return (

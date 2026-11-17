@@ -1,4 +1,6 @@
 'use client'
+import { MK_SITES } from '../../data/ziarahMk'
+import { HistoricHill } from '../makkah/HistoricHill'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
@@ -181,6 +183,8 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
     )
   }
   if (zone === 'birali') return <BirAli />
+  const mk = MK_SITES.find((s) => s.zone === zone)
+  if (mk) return <HistoricHill site={mk} />
   if (zone === 'qiblatain') {
     return (
       <>

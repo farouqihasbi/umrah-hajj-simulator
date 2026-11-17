@@ -33,7 +33,7 @@ Belum: tahap 4 (interior: lantai atas, tangga, eskalator, lift, karpet, fasilita
 Tiap modul baru dianggap selesai bila punya gameplay, tabrakan, UI, simpan otomatis dan uji penerimaan.
 1. **Airport Simulator dan perjalanan ke hotel — selesai (versi awal).** Lihat README. Sisa: keberangkatan pulang, terminal haji, antrean bergerak.
 2. **Haramain Railway — selesai (versi awal, 2026-11-18).** Misi `kereta`: stasiun Makkah → tiket → gerbang → peron → gerbong → stasiun Madinah; menggantikan layar teks kereta Makkah → Madinah. Lihat README "Expansion Pack modul 2". Sisa: gerak kereta di peron, stasiun antara, arah sebaliknya, rombongan beridentitas ikut naik, bus stasiun–hotel.
-3. Makkah Historical Exploration: Jabal Nur dan Gua Hira, Jabal Tsur, papan sejarah.
+3. **Makkah Historical Exploration — selesai (versi awal, 2026-11-18).** Misi `ziarahMk`: bus dari halte depan hotel ke Jabal Nur (Gua Hira) dan Jabal Tsur (Gua Tsur), papan sejarah, jalur daki ke gua. Lihat README "Expansion Pack modul 3". Sisa: bentuk bukit yang berbeda, bagian dalam gua, lokasi sejarah lain, peninjauan isi sejarah.
 4. Madinah Historical Exploration: Baqi', Qiblatain, Khandaq sebagai lokasi yang dimodelkan (sekarang masih zona sederhana), rute ziarah terpandu.
 5. Daily Life System: jadwal harian, sarapan, istirahat, kegiatan rombongan.
 6. Tour Leader AI: pembimbing yang diikuti, titik kumpul, briefing (bibitnya: pembimbing di Quba dan di bandara).

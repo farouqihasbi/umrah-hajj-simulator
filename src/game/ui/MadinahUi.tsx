@@ -5,7 +5,7 @@ import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, 
 import { LANDMARKS, type Lang } from '../data/landmarks'
 import { DUAS } from '../data/duas'
 import { isHajiZone } from '../data/haji'
-import { BUS_DESTINATIONS, HAJI_DESTINATIONS, WALK_MIN, ZONES, cityStop, exitFor, isMakkahZone, isTransit, stepsFor, type ZoneId } from '../data/madinahMission'
+import { BUS_DESTINATIONS, HAJI_DESTINATIONS, MK_DESTINATIONS, WALK_MIN, ZONES, cityStop, exitFor, isMakkahZone, isTransit, stepsFor, type ZoneId } from '../data/madinahMission'
 import { input } from '../input/input'
 import { AUTOPILOT } from '../render/Player'
 import { TIMES, useGame, type TimeOfDay } from '../state/store'
@@ -22,6 +22,7 @@ import { GROUP_MODES, boardingNote, drawnZone, manifestRows, readyToDepart } fro
 import type { Party } from '../logic/group'
 import { ROOMING, roomingNote } from '../logic/rooming'
 import { ticketLine } from '../data/rail'
+import { isMakkahSite } from '../data/ziarahMk'
 import { incidentNote, openIncident } from '../logic/incident'
 import { TRAVEL_GROUP } from '../data/npc'
 
@@ -209,18 +210,18 @@ export function BusMenu() {
   const steps = stepsFor(mode)
   const target = steps && !mission.done ? steps[mission.index].zone : null
   const here: ZoneId = zone === 'city' ? cityStop(mz) : zone
-  const haji = isHajiZone(zone)
+  const haji = isHajiZone(zone), mkTrip = zone === 'makkah' || isMakkahSite(zone)
   return (
     <div className="overlay">
       <div className="panel">
-        <p className="eyebrow">{haji ? 'Halte bus rombongan haji' : 'Halte bus ziarah'}</p>
+        <p className="eyebrow">{haji ? 'Halte bus rombongan haji' : mkTrip ? 'Halte bus ziarah sejarah Makkah' : 'Halte bus ziarah'}</p>
         <h2>Pilih tujuan</h2>
         {grouped && <Manifest party={party} waiting={waiting} note={busNote} missing={openIncident(party, mode) ? `${incidentNote(party, openIncident(party, mode)!)}. Boarding dibuka setelah rombongan lengkap.` : null} />}
         <div className="menu-list">
-          {(haji ? HAJI_DESTINATIONS : BUS_DESTINATIONS).filter((z) => z !== here).map((z) => (
+          {(haji ? HAJI_DESTINATIONS : mkTrip ? MK_DESTINATIONS : BUS_DESTINATIONS).filter((z) => z !== here).map((z) => (
             <button key={z} className={z === target ? 'btn primary' : 'btn'} disabled={waiting} onClick={() => busTo(z)}>
-              {z === 'city' ? 'Masjid Nabawi' : ZONES[z].name}{z === target && z !== 'city' ? ' · tujuan misi' : ''}
-              {ZONES[z].trip && <small> — {haji ? '' : 'dari Masjid Nabawi '}{ZONES[z].trip}</small>}
+              {z === 'city' ? 'Masjid Nabawi' : z === 'makkah' ? 'Masjidil Haram (halte depan hotel)' : ZONES[z].name}{z === target && z !== 'city' ? ' · tujuan misi' : ''}
+              {ZONES[z].trip && <small> — {haji || mkTrip ? '' : 'dari Masjid Nabawi '}{ZONES[z].trip}</small>}
             </button>
           ))}
           <button className="btn" onClick={() => set({ busMenu: false })}>Batal</button>
@@ -272,7 +273,7 @@ export function TravelOverlay() {
       <div className="panel">
         <p className="eyebrow">{travel.by === 'lift' ? 'Lift hotel' : travel.by === 'door' ? 'Pintu' : 'Perjalanan bus'}</p>
         <h2>{lift ? (travel.to === 'kamar' ? (travel.by === 'door' ? 'Masuk kamar' : 'Naik ke kamar') : travel.to === 'koridor' ? (travel.by === 'door' ? 'Keluar ke koridor' : 'Naik ke lantai kamar') : travel.to === 'city' && travel.by === 'lift' ? 'Turun ke lobi' : travel.to === 'city' ? 'Tiba di depan hotel' : travel.to === 'zroom' ? 'Masuk kamar' : travel.to === 'zlobby' && travel.by === 'lift' ? 'Turun ke lobi' : `Menuju ${ZONES[travel.to].name}`) : `Menuju ${travel.to === 'city' ? 'Masjid Nabawi' : ZONES[travel.to].name}`}</h2>
-        {!lift && trip && <p className="lead">{travel.to === 'city' ? 'Kembali ke kawasan Masjid Nabawi' : `Dari Masjid Nabawi ${trip}`}.</p>}
+        {!lift && trip && <p className="lead">{travel.to === 'city' ? 'Kembali ke kawasan Masjid Nabawi' : travel.to === 'makkah' ? 'Kembali ke pelataran depan hotel Tower Zamzam' : isMakkahSite(travel.to) ? `Letaknya ${trip}` : `Dari Masjid Nabawi ${trip}`}.</p>}
         {hotel && <LiftIndicator from={floorOfZone(hotel, zone)} to={floorOfZone(hotel, travel.to)} ms={1400} />}
         <div className="bar travel-bar"><i /></div>
       </div>

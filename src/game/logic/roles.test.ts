@@ -33,7 +33,7 @@ describe('role pemain', () => {
     expect(mark(p, 'manager', 'umrah')).toBe(p)
     expect(mark(p, 'manager', 'rooming').manager).toEqual(['rooming'])
     expect(mark(p, 'jamaah', 'rooming')).toBe(p)
-    expect(summary(p, 'jamaah')).toEqual({ done: 1, total: 16 })
+    expect(summary(p, 'jamaah')).toEqual({ done: 1, total: 17 })
     expect(summary(p, 'explorer')).toEqual({ done: 1, total: 12 })
     expect(summary(p, 'tourleader')).toEqual({ done: 0, total: 1 })
     expect(summary(mark(p, 'tourleader', 'tlQuba'), 'tourleader')).toEqual({ done: 1, total: 1 })

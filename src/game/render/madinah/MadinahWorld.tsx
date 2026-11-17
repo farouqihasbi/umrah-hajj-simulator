@@ -2,7 +2,9 @@
 import { TIME_INFO, crowdAt, timeInfo } from '../../config/timeOfDay'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Physics } from '@react-three/rapier'
+import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
+import { MK_STOP } from '../../config/makkahSites'
+import { Sign } from './parts'
 import type * as THREE from 'three'
 import { playerPos } from '../../input/input'
 import { useGame, type TimeOfDay } from '../../state/store'
@@ -43,6 +45,22 @@ const PARTY_SKIP: Record<string, string[]> = { interior: [TRAVEL_GROUP.mutawwifI
 import { NavTrail } from '../NavTrail'
 
 const SKY = TIME_INFO
+
+/** halte bus ziarah sejarah di pelataran depan hotel Tower Zamzam (Expansion Pack modul 3): papan dan bus yang diparkir */
+function MakkahBusStop() {
+  const [bx, bz] = MK_STOP.bus
+  return (
+    <>
+      <RigidBody type="fixed" colliders={false} position={[bx, 0, bz]}>
+        <CuboidCollider args={[5.5, 1.8, 1.3]} position={[0, 1.8, 0]} />
+        <mesh position={[0, 1.95, 0]} castShadow><boxGeometry args={[11, 3.1, 2.6]} /><meshStandardMaterial color="#f4f1e8" roughness={0.5} /></mesh>
+        <mesh position={[0, 2.5, 0]}><boxGeometry args={[10.4, 1, 2.64]} /><meshStandardMaterial color="#22303c" metalness={0.5} roughness={0.2} /></mesh>
+        <mesh position={[0, 1.2, 0]}><boxGeometry args={[11.02, 0.3, 2.65]} /><meshStandardMaterial color="#2f6b46" /></mesh>
+      </RigidBody>
+      <Sign lines={['HALTE BUS ZIARAH', 'Jabal Nur · Jabal Tsur']} position={[MK_STOP.at[0], 5, MK_STOP.at[1] + 2.5]} width={8} />
+    </>
+  )
+}
 
 /** langit, matahari yang mengikuti pemain, dan cahaya lingkungan sesuai waktu */
 function Atmosphere({ tod, shadows }: { tod: TimeOfDay; shadows: boolean }) {
@@ -116,6 +134,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {/* misi eksplorasi interior: mutawwif menunggu di tepi pelataran Mataf (data/interior.ts) */}
         {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ids={LED_MEMBER_IDS} ctx="haram" />}
+        {zone === 'makkah' && <MakkahBusStop />}
         {rooming && <RoomingDriver />}
         {party && (zone === 'city' || zone === 'makkah' || zone === 'zlobby') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
       </Physics>
