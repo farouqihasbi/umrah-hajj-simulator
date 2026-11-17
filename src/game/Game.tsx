@@ -1,4 +1,5 @@
 'use client'
+import { prayRig } from './logic/prayBarrier'
 import { Wardrobe } from './ui/Wardrobe'
 import { useEffect, useState } from 'react'
 import { bindKeyboard, camRig } from './input/input'
@@ -183,7 +184,7 @@ export default function Game() {
       {screen === 'complete' && <CompleteScreen />}
       {bookOpen && <DuaBook />}
       {journalOpen && <JournalScreen />}
-      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham}`}</div>}
+      {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length}`}</div>}
     </main>
   )
 }

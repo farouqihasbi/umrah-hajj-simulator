@@ -1,0 +1,87 @@
+import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { INCLINES, inHole, rect } from '../config/haramStairs'
+import { RIDES } from '../config/mall'
+import { MASAA } from '../config/world'
+import { LIFT } from '../logic/haramLift'
+import { inKaabaOrHijr } from './haramCrowd'
+import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
+import { INTERIOR, UPPER_Y } from './interior'
+
+/**
+ * Benda padat Masjidil Haram sebagai data murni, untuk menguji SELURUH jalur NPC (master prompt V3 bagian 10, rencana fase D):
+ * dinding luar dengan bukaan gerbang, tiang ruang shalat dan serambi, fasilitas, poros lift, badan eskalator, tangga dan ramp di lantai dasar;
+ * pelat lantai, lubang lantai, pagar, kaki lengkung dan tiang di lantai atas. Bentuknya sama dengan yang dipakai gambar dan tabrakan
+ * (render/haram/*.tsx), tetapi tanpa mesin 3D.
+ */
+/** jarak bebas badan NPC (meter) dari tiap jenis benda */
+export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2, col2: 1, ride: 0.7 } as const
+
+/** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang, sisi timur hanya di selatan ujung Safa */
+export const GROUND_WALLS: [Pt, Pt][] = [
+  ...wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter(([a, b]) => !(a[0] === MASAA.x0 && b[0] === MASAA.x0)),
+  [[MASAA.x0, 105.6], [MASAA.x0, MASAA.safaZ + 10.3]],
+]
+const onOuter = (p: Pt) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
+/** pagar lantai atas: tepi teras (kecuali sisi yang terbuka ke ruang lantai 2) dan balkon timur lantai 2 */
+export const UPPER_RAILS: [Pt, Pt][] = [
+  ...RING_ROOF.map((a, i) => [a, RING_ROOF[(i + 1) % RING_ROOF.length]] as [Pt, Pt]).filter(([a, b]) => !(onOuter(a) && onOuter(b))),
+  ...ringRuns().balcony,
+]
+/** kisi pencarian tiang supaya jutaan titik bisa diperiksa cepat */
+function grid(pts: Pt[], cell = 10) {
+  const map = new Map<string, Pt[]>()
+  for (const p of pts) { const k = `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`; map.set(k, [...(map.get(k) ?? []), p]) }
+  return (x: number, z: number, r: number) => {
+    const cx = Math.floor(x / cell), cz = Math.floor(z / cell)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of map.get(`${cx + i},${cz + j}`) ?? []) if (Math.hypot(p[0] - x, p[1] - z) < r) return true
+    return false
+  }
+}
+const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
+const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
+function inFacility(x: number, z: number, pad: number) {
+  return SOLID.some((f) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
+}
+const ESC = RIDES.filter((r) => r.zone === 'makkah')
+/** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
+export const inShaft = (x: number, z: number) => Math.abs(x - INTERIOR.lift[0]) < LIFT.half + 0.2 && Math.abs(z - INTERIOR.lift[1]) < LIFT.half + 0.2
+/** bukaan eskalator di pelat teras (render/haram/Upper.tsx) */
+export const inEscalatorWell = (x: number, z: number) => Math.abs(x - (INTERIOR.up.top[0] + INTERIOR.down.top[0]) / 2) < 2.3 && Math.abs(z + 4) < 5.5
+/** tinggi anak tangga eskalator di titik (x, z), atau null bila bukan di atas eskalator */
+export function escalatorHeight(x: number, z: number): number | null {
+  for (const r of ESC) {
+    const k = (z - r.from[2]) / (r.to[2] - r.from[2])
+    if (Math.abs(x - r.from[0]) < CLEAR.ride && k >= -0.02 && k <= 1.02) return r.from[1] + (r.to[1] - r.from[1]) * Math.max(0, Math.min(1, k))
+  }
+  return null
+}
+
+/**
+ * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: 0 lantai dasar, 9,5 lantai atas,
+ * di antaranya hanya sah di atas eskalator.
+ */
+export function blockedAt(x: number, y: number, z: number): string | null {
+  if (y > 0.5 && y < UPPER_Y - 0.5) {
+    const h = escalatorHeight(x, z)
+    return h === null ? 'melayang di luar eskalator' : Math.abs(h - y) > 0.5 ? 'tidak di permukaan eskalator' : null
+  }
+  if (inShaft(x, z)) return 'poros lift'
+  if (y <= 0.5) {
+    if (inKaabaOrHijr(x, z, 0.5)) return "Ka'bah atau Hijr Ismail"
+    if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
+    if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
+    if (nearCol(x, z, CLEAR.col)) return 'tiang'
+    if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
+    if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
+    // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
+    for (const r of ESC) { const lo = r.from[1] < 1 ? r.from[2] : r.to[2], hi = r.from[1] < 1 ? r.to[2] : r.from[2], k = (z - lo) / (hi - lo); if (Math.abs(x - r.from[0]) < 1.1 && k > 0.06 && k < 1.02) return 'badan eskalator' }
+    return null
+  }
+  if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return 'tidak ada lantai'
+  if (inHole(x, z)) return 'lubang tangga atau ramp'
+  if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
+  if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
+  if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
+  if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'
+  return null
+}

@@ -9,7 +9,7 @@ import { NAV_PLACES } from './haramNav'
 import { PRAYER_NOTE, PRAY_BLEND, PRAY_CAPACITY, PRAY_CLEAR, PRAY_CYCLE, PRAY_LEN, PRAY_POSE, PRAY_STEP_LABEL, prayOk, prayPose, praySlots, zoneSlots, type PrayPose, type PrayStep } from './haramPrayer'
 
 const cols = hallColumns()
-const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false }
+const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, y: 0 }
 /** semua susunan yang dipakai permainan: jumlah jamaah × bagian di zona shalat, per kualitas grafis dan waktu */
 const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), TIME_INFO[t].pray] as [number, number]))

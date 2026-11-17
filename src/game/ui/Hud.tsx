@@ -10,11 +10,11 @@ import { CHECKPOINTS, TOTAL_LAPS, relAngle, tawafProgress } from '../logic/tawaf
 import { input } from '../input/input'
 import { useGame, type Phase } from '../state/store'
 import { LIFT, callLift } from '../logic/haramLift'
-import { speak, stopSpeaking } from './voice'
+import { say, speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
-import { COMPANION_LINES, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
+import { COMPANION_LINES, PRAY_ADAB, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
 
 const TWO_PI = Math.PI * 2
 /** kalimat pendamping yang sudah disampaikan pada permainan ini (tiap kalimat cukup sekali, walau HUD dipasang ulang) */
@@ -113,6 +113,18 @@ export function Hud() {
     return () => { clearTimeout(id); setBubble(null) }
   }, [cue, runId])
 
+  // penghalang lembut di saf yang sedang shalat: mutawwif menyampaikan satu kalimat adab (knowledge base, belum ditinjau) dan pemain diminta memutar
+  const prayWarnN = useGame((s) => s.prayWarnN)
+  const [adab, setAdab] = useState(false)
+  useEffect(() => {
+    if (!prayWarnN) return
+    setAdab(true)
+    if (voice) say('Mutawwif', PRAY_ADAB.text)
+    const id = setTimeout(() => setAdab(false), 9000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prayWarnN])
+
   useEffect(() => {
     if (voice) speak(fresh && cue ? `${mission}. ${COMPANION_LINES[cue].text}` : mission)
     return stopSpeaking
@@ -175,7 +187,13 @@ export function Hud() {
         </div>
       )}
 
-      {bubble && (
+      {adab && (
+        <div className="banner guide" data-cue="shalat">
+          <b>Mutawwif</b>{PRAY_ADAB.text}
+          <span>Memutarlah lewat belakang saf atau lewat lorong.<small>materi belum ditinjau pembimbing manasik</small></span>
+        </div>
+      )}
+      {bubble && !adab && (
         <div className="banner guide" data-cue={bubble}>
           <b>Mutawwif</b>{COMPANION_LINES[bubble].text}
           <span><button className="nav-cancel" onClick={() => set({ askOpen: true })}>Tanya mutawwif</button><small>materi belum ditinjau pembimbing manasik</small></span>

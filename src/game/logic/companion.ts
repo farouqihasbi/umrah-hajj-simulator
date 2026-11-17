@@ -74,6 +74,8 @@ export const COMPANION_LINES: Record<CompanionCue, { topic: string; text: string
   hijau: { topic: 'sai', text: K.sai.points[1] },
   tahallul: { topic: 'tahallul', text: K.tahallul.summary },
 }
+/** kalimat mutawwif saat pemain hendak melintas di depan jamaah yang sedang shalat (topik adab di Masjidil Haram, belum ditinjau) */
+export const PRAY_ADAB = { topic: 'adabHaram', text: K.adabHaram.points[4] }
 /** isyarat yang berlaku untuk fase permainan; di area lampu hijau saat sa'i dipakai kalimat lampu hijau */
 export function companionCue(phase: string, inGreen: boolean): CompanionCue | null {
   if (phase === 'sai') return inGreen ? 'hijau' : 'sai'

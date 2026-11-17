@@ -73,7 +73,7 @@ function SaiCrowd({ count }: { count: number }) {
   const fig = useRef<FiguresHandle>(null)
   const npcs = useMemo(() => buildSai(count), [count])
   const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
-  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, jog: false, leg: 'marwah' } as SaiPose, move: { x: 0, z: 0, ry: 0, moving: true } })
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, jog: false, leg: 'marwah' } as SaiPose, move: { x: 0, z: 0, ry: 0, moving: true, y: 0 } })
   useFrame((state) => {
     const f = fig.current, s = st.current
     if (!f) return

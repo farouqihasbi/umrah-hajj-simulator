@@ -9,6 +9,7 @@ import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
 import { stepMission } from '../logic/mission'
 import { guide } from '../logic/navgraph'
+import { applyBarrier, barrierPush, prayRig } from '../logic/prayBarrier'
 import { PACE, autoTawafVelocity, ritualPace } from '../logic/auto'
 import { ritualOf, visualState } from '../logic/outfit'
 import { useEffect, useMemo, useRef } from 'react'
@@ -80,7 +81,7 @@ export function Player() {
   // klip minum: dimainkan sekali (±3,2 detik) tiap hitungan minum bertambah, dan dibatalkan bila pemain berjalan
   const act = useRef<Act | null>(null), drinkLeft = useRef(0), lastDrink = useRef(useGame.getState().drinkN)
   // duduk di bangku istirahat: sejak hitungan duduk bertambah sampai pemain berjalan lagi
-  const sitting = useRef(false), lastSit = useRef(useGame.getState().sitN)
+  const sitting = useRef(false), lastSit = useRef(useGame.getState().sitN), prayWarned = useRef(0)
   const barefoot = useGame((s) => !!s.shoes)
   const startY = useMemo(() => useGame.getState().savedY, [])
   // kabin lift mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin lantai atas tidak terkurung
@@ -236,6 +237,15 @@ export function Player() {
       if (bangku?.kind === 'rest') { b.setTranslation({ x: bangku.pos[0], y: pos.y, z: bangku.pos[1] }, true); heading.current = bangku.ry; sitting.current = true }
     } else if (sitting.current && (Math.hypot(vx, vz) > 0.25 || ritual)) sitting.current = false
     act.current = drinkLeft.current > 0 || (FORCE_DRINK && speed.current < 0.25) ? 'Drink' : sitting.current ? 'Sit' : null
+    // penghalang lembut: pemain tidak menembus jamaah yang sedang shalat dan tidak melintas tepat di depannya; ia didorong pelan untuk memutar
+    if (prayWarned.current > 0) prayWarned.current -= dt
+    if (level === 0 && prayRig.list.length) {
+      const push = barrierPush(pos.x, pos.z, prayRig.list)
+      if (push) {
+        [vx, vz] = applyBarrier(vx, vz, push)
+        if (prayWarned.current <= 0) { prayWarned.current = 20; useGame.setState({ prayWarnN: g.prayWarnN + 1 }) }
+      }
+    }
     const lv = b.linvel()
     b.setLinvel({ x: vx, y: ride.current ? 0 : lv.y, z: vz }, true)
     const v = Math.hypot(vx, vz)

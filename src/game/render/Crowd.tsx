@@ -1,12 +1,16 @@
 'use client'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { buildCrowd, crowdPose, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
 import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '../data/haramPrayer'
 
 /** alat uji: ?shalat=ruku|sujud|duduk|qiyam membekukan semua jamaah zona shalat pada satu gerakan (untuk tangkapan layar) */
 const FORCE_PRAY = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('shalat') : null) as PrayStep | null
+import { underRoof } from '../config/haram'
+import { WHEEL_MIN_CROWD } from '../data/haramUpper'
 import { playerPos } from '../input/input'
+import { linkWorshippers, prayRig } from '../logic/prayBarrier'
+import { HaramWheelchair } from './people/Wheelchair'
 import { Figures, type FiguresHandle } from './people/Figures'
 
 /**
@@ -17,7 +21,12 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
   const fig = useRef<FiguresHandle>(null)
   const npcs = useMemo(() => buildCrowd(count, 7, pray), [count, pray])
   const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
-  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, y: 0 } as PrayPose })
+  // penghalang lembut untuk pemain di sekitar jamaah yang sedang di saf (logic/prayBarrier.ts)
+  useEffect(() => {
+    prayRig.list = linkWorshippers(npcs.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry })))
+    return () => { prayRig.list = [] }
+  }, [npcs])
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, y: 0 } as PrayPose })
   useFrame((state) => {
     const f = fig.current, s = st.current
     if (!f) return
@@ -27,6 +36,8 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     if (all) s.warm--
     s.frame++
     const t = state.clock.elapsedTime, cam = state.camera.position, P = s.pose
+    // lantai atas disembunyikan selama pemain di lantai dasar di bawah atap (render/haram/Building.tsx: HideWhenInside); orangnya ikut disembunyikan
+    const hideUp = playerPos.y < 5 && underRoof(playerPos.x, playerPos.z)
     for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i]
       crowdPose(n, t, P)
@@ -35,14 +46,15 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
       if (n.pray) {
         const q = prayPose(n.pray, t, s.pray), k = FORCE_PRAY && PRAY_POSE[FORCE_PRAY]
         if (k) { q.bend = k.bend; q.leg = k.leg; q.arm = k.arm; q.y = Math.min(0, -0.52 * (1 - Math.cos(k.leg)) + 0.1 * Math.sin(k.leg)) }
-        f.set(i, P.x, q.y, P.z, P.ry, 0); f.pose(i, q.bend, q.leg, q.arm); continue
+        f.set(i, P.x, P.y + q.y, P.z, P.ry, 0); f.pose(i, q.bend, q.leg, q.arm); continue
       }
-      if (P.moving) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
+      if (P.hidden || (hideUp && P.y > 9)) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
+      if (P.moving && Math.abs(P.y - playerPos.y) < 2) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
       // orang yang jauh atau berdiri: tanpa ayunan langkah
       const ph = P.moving && every === 1 ? t * 5 + n.bob : 0
-      f.set(i, P.x, P.moving ? Math.abs(Math.sin(t * 5 + n.bob)) * 0.03 : 0, P.z, P.ry, ph)
+      f.set(i, P.x, P.y + (P.moving ? Math.abs(Math.sin(t * 5 + n.bob)) * 0.03 : 0), P.z, P.ry, ph)
     }
     f.commit()
   })
-  return <Figures ref={fig} count={count} ctx="haram" shadows={shadows} looks={looks} />
+  return <><Figures ref={fig} count={count} ctx="haram" shadows={shadows} looks={looks} />{count >= WHEEL_MIN_CROWD && <HaramWheelchair />}</>
 }

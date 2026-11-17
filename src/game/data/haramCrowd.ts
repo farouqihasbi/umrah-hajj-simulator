@@ -3,6 +3,8 @@ import { HIJR, KAABA, MATAF } from '../config/world'
 import { findPath } from '../logic/navgraph'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
 import { HARAM_NAV } from './haramNav'
+import { BALCONY_STANDS, UPPER_WALKS, escalatorTrip, tripPose, type Trip, type TripPose } from './haramUpper'
+import { UPPER_Y } from './interior'
 import { PRAY_LEN, PRAY_SHARE, praySlots, type PrayTiming } from './haramPrayer'
 
 /**
@@ -15,16 +17,19 @@ import { PRAY_LEN, PRAY_SHARE, praySlots, type PrayTiming } from './haramPrayer'
  * Kerumunan tidak punya tabrakan fisik, jadi tidak pernah menghalangi pemain; orang yang berjalan hanya menyingkir dari pemain (`sidestep`).
  * Jumlah, peran, warna seragam dan jalur adalah rancangan permainan, bukan data lapangan.
  */
-export type CrowdRole = 'tawaf' | 'lansia' | 'rombongan' | 'pemimpin' | 'mutawwif' | 'berdoa' | 'shalat' | 'gerbang' | 'keamanan' | 'kebersihan'
+export type CrowdRole = 'tawaf' | 'lansia' | 'rombongan' | 'pemimpin' | 'mutawwif' | 'berdoa' | 'shalat' | 'gerbang' | 'keamanan' | 'kebersihan' | 'eskalator' | 'lantai2' | 'balkon'
 export const ROLE_LABEL: Record<CrowdRole, string> = {
   tawaf: 'Jamaah tawaf', lansia: 'Jamaah lanjut usia', rombongan: 'Anggota rombongan', pemimpin: 'Tour Leader', mutawwif: 'Mutawwif',
   berdoa: 'Jamaah berdiri berdoa', shalat: 'Jamaah di zona shalat', gerbang: 'Pengunjung gerbang', keamanan: 'Petugas keamanan', kebersihan: 'Petugas kebersihan',
+  eskalator: 'Jamaah naik-turun eskalator', lantai2: 'Jamaah di lantai atas', balkon: 'Jamaah di balkon lantai atas',
 }
 export interface CrowdNpc {
   role: CrowdRole
   /** tampilan khusus; kosong = tampilan jamaah acak menurut nomor urut (render/people/Figures.tsx) */ look?: Look
   /** selisih fase langkah, supaya tidak semua orang melangkah serempak */ bob: number
   /** mengelilingi Ka'bah berlawanan arah jarum jam: jari-jari, sudut awal, kecepatan sudut (rad/detik, selalu positif) */ ring?: { r: number; a0: number; w: number }
+  /** tinggi lantai tempat orang ini berada (kosong = lantai dasar); perjalanan antarlantai memakai `trip` */ y?: number
+  /** perjalanan antarlantai lewat eskalator, fungsi murni dari waktu (data/haramUpper.ts) */ trip?: Trip
   /** berdiri di tempat */ stand?: { pos: Pt; ry: number }
   /** di saf zona shalat (selalu bersama `stand`): irama gerakan shalatnya, lihat data/haramPrayer.ts */ pray?: PrayTiming
   /** bolak-balik di jalur: titik-titik jalur, panjang kumulatif, kecepatan, posisi awal, jarak ke kanan dari garis jalur */ path?: { pts: Pt[]; cum: number[]; len: number; v: number; s0: number; side: number }
@@ -57,9 +62,11 @@ export function crowdShare(count: number, pray = PRAY_SHARE): Record<CrowdRole, 
   const shalat = big ? Math.max(3, Math.round(n * Math.max(0, Math.min(0.15, pray)))) : 0
   const groups = n >= 100 ? 2 : n >= 30 ? 1 : 0
   const pemimpin = groups >= 1 ? 1 : 0, mutawwif = groups >= 2 ? 1 : 0, rombongan = groups * GROUP_SIZE
-  const ring = n - keamanan - kebersihan - gerbang - berdoa - shalat - pemimpin - mutawwif - rombongan
+  // lantai atas (V3 fase D): naik-turun eskalator, berjalan di teras dan ruang shalat lantai 2, berdiri di balkon
+  const eskalator = !big ? 0 : n >= 100 ? 4 : n >= 40 ? 3 : 1, lantai2 = !big ? 0 : n >= 40 ? Math.max(2, Math.round(n * 0.04)) : 1, balkon = !big ? 0 : n >= 40 ? Math.min(BALCONY_STANDS.length, Math.max(1, Math.round(n * 0.02))) : 1
+  const ring = n - keamanan - kebersihan - gerbang - berdoa - shalat - pemimpin - mutawwif - rombongan - eskalator - lantai2 - balkon
   const lansia = Math.round(ring * 0.12)
-  return { tawaf: ring - lansia, lansia, rombongan, pemimpin, mutawwif, berdoa, shalat, gerbang, keamanan, kebersihan }
+  return { tawaf: ring - lansia, lansia, rombongan, pemimpin, mutawwif, berdoa, shalat, gerbang, keamanan, kebersihan, eskalator, lantai2, balkon }
 }
 export const GROUP_SIZE = 5
 /** jari-jari lingkar rombongan pertama (dipimpin Tour Leader) dan kedua (dipimpin mutawwif) */
@@ -116,6 +123,9 @@ export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc
   for (let i = 0; i < share.gerbang; i++) { const pts = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4) }) }
   for (let i = 0; i < share.keamanan; i++) out.push({ role: 'keamanan', bob: 0, look: makeLook(seed * 211 + i, 'city', GUARD), stand: GUARD_POSTS[i % GUARD_POSTS.length] })
   for (let i = 0; i < share.kebersihan; i++) out.push({ role: 'kebersihan', bob: r() * 6, look: makeLook(seed * 307 + i, 'city', CLEANER), path: pathOf(sweepArc(0.3 + i * 1.57), 0.7, r() * 2, 0) })
+  for (let i = 0; i < share.eskalator; i++) { const trip = escalatorTrip(i, 0, 1 + r() * 0.25); trip.off = ((i + r() * 0.5) / share.eskalator) * trip.len; out.push({ role: 'eskalator', bob: r() * 6, trip }) }
+  for (let i = 0; i < share.lantai2; i++) out.push({ role: 'lantai2', bob: r() * 6, y: UPPER_Y, path: pathOf(UPPER_WALKS[i % UPPER_WALKS.length], 0.8 + r() * 0.4, r() * 2, 0.5 + r() * 0.3) })
+  for (let i = 0; i < share.balkon; i++) out.push({ role: 'balkon', bob: 0, y: UPPER_Y, stand: BALCONY_STANDS[i % BALCONY_STANDS.length] })
   return out
 }
 
@@ -127,10 +137,15 @@ function centre(p: NonNullable<CrowdNpc['path']>, d: number): Pt {
   const a = p.pts[i - 1], b = p.pts[i], k = (q - p.cum[i - 1]) / (p.cum[i] - p.cum[i - 1] || 1)
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
 }
-export interface CrowdPose { x: number; z: number; ry: number; moving: boolean }
+export interface CrowdPose { x: number; z: number; ry: number; moving: boolean; /** tinggi pijakan */ y: number; /** tidak digambar (sedang di dalam lift) */ hidden?: boolean }
+const TP = { x: 0, y: 0, z: 0, ry: 0, moving: false, hidden: false } as TripPose
 /** posisi dan arah hadap orang `n` pada detik `t` */
 export function crowdPose(n: CrowdNpc, t: number, out: CrowdPose): CrowdPose {
-  if (n.ring) {
+  out.y = n.y ?? 0; out.hidden = false
+  if (n.trip) {
+    const p = tripPose(n.trip, t, TP)
+    out.x = p.x; out.y = p.y; out.z = p.z; out.ry = p.ry; out.moving = p.moving; out.hidden = p.hidden
+  } else if (n.ring) {
     const a = n.ring.a0 + n.ring.w * t
     out.x = Math.cos(a) * n.ring.r; out.z = -Math.sin(a) * n.ring.r; out.ry = Math.atan2(-Math.sin(a), -Math.cos(a)); out.moving = true
   } else if (n.path) {

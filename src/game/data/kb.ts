@@ -187,6 +187,7 @@ export const KB: KbTopic[] = [
       'Berjalanlah bersama rombongan dan berhenti bila ada yang tertinggal.',
       'Masuk masjid dengan kaki kanan dan keluar dengan kaki kiri; bacaannya ada di buku doa.',
       'Ikuti arahan petugas masjid dan pembimbing rombongan.',
+      'Jangan melintas tepat di depan orang yang sedang shalat; lewatlah di belakangnya atau memutar lewat lorong.',
     ],
     duas: ['masuk', 'keluar'],
     keywords: ['adab', 'masjidil haram', 'haram', 'berdesakan', 'masuk masjid', 'keluar masjid'],

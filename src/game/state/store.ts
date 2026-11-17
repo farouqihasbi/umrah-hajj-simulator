@@ -107,6 +107,8 @@ interface GameState {
   drinkN: number
   /** hitungan duduk di bangku istirahat (memicu klip duduk pada pemain) */
   sitN: number
+  /** bertambah tiap kali pemain tertahan penghalang lembut di saf yang sedang shalat (logic/prayBarrier.ts); HUD menampilkan kalimat adab mutawwif */
+  prayWarnN: number
   /** jalan otomatis saat tawaf dan sa'i; lari kecil otomatis (laki-laki); doa yang ditampilkan lewat tombol; hitungan isyarat istilam */
   autoWalk: boolean
   autoJog: boolean
@@ -240,7 +242,7 @@ const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
 }
 
 export const useGame = create<GameState>()(
