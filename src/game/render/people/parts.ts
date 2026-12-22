@@ -1,22 +1,24 @@
 import { FLAG_COLOR, VEST_COLOR, hairNodes, hijabNodes, type Look } from './look'
 
-/** satu berkas untuk semua karakter (tools/blender/build_minifig.py): badan mainan balok + busana dan aksesori sebagai simpul */
+/** satu berkas untuk semua karakter (tools/blender/build_human.py): badan berproporsi manusia tanpa wajah + busana dan aksesori sebagai simpul */
 export const CHARACTER_URL = '/assets/characters/minifig.glb'
-/** model yang sama dengan jumlah segitiga jauh lebih sedikit, khusus kerumunan (tools/assets/build_crowd_lod.mjs); simpul, bahan dan tulangnya sama */
+/** model yang sama dengan jumlah segitiga jauh lebih sedikit, khusus kerumunan (dibuat skrip yang sama); simpul, bahan dan tulangnya sama */
 export const CROWD_URL = '/assets/characters/minifig_crowd.glb'
 const SHOE = '#1c1b19'
 
-/** warna tiap bahan menurut busana: pria berihram bertelanjang dada di balik rida', yang lain berlengan panjang */
-export function tintFor(L: Look, idtiba: boolean): Record<string, string> {
-  const ihram = !L.female && L.outfit === 'ihram', trousers = !L.female && (L.outfit === 'staff' || L.outfit === 'koko')
+/** warna tiap bahan menurut busana. Kulit di balik baju diwarnai sama dengan bajunya, jadi celah kecil saat bergerak tidak terlihat;
+ *  pinggul pria berihram sewarna kain supaya bagian pusar sampai lutut selalu tertutup */
+export function tintFor(L: Look): Record<string, string> {
+  const ihram = !L.female && L.outfit === 'ihram', trousers = wearsShirt(L)
   return {
-    // tanpa wajah: cetakan mata dan mulut diwarnai sama dengan kulit
-    skin: L.skin, face: L.skin, glint: L.skin, hair: L.hair, hijab: L.hijab, cloth: L.cloth, vest: VEST_COLOR, flag: FLAG_COLOR,
-    torso: ihram ? L.skin : L.cloth, armU_L: L.cloth, armU_R: ihram && idtiba ? L.skin : L.cloth, armLo: ihram ? L.skin : L.cloth,
+    skin: L.skin, hair: L.hair, hijab: L.hijab, cloth: L.cloth, vest: VEST_COLOR, flag: FLAG_COLOR,
+    torso: ihram ? L.skin : L.cloth, armU_L: ihram ? L.skin : L.cloth, armU_R: ihram ? L.skin : L.cloth, armLo: ihram ? L.skin : L.cloth,
     hip: trousers ? L.cloth2 : L.cloth, leg: ihram ? L.skin : trousers ? L.cloth2 : L.cloth,
     foot: ihram || (!L.female && L.outfit === 'gamis') ? L.skin : SHOE,
   }
 }
+/** kemeja dan celana: petugas dan pria berbusana koko atau kemeja */
+const wearsShirt = (L: Look) => !L.female && (L.outfit === 'staff' || L.outfit === 'koko')
 /** simpul yang tampil menurut busana. Pria berihram tanpa penutup kepala; wanita selalu berhijab dan berbusana panjang */
 /** barang yang sedang dibawa di tangan kiri: tas belanja atau dokumen perjalanan (bukan bagian dari tampilan tetap) */
 export interface Carry { shop?: boolean; docs?: boolean; /** sandal dititipkan di rak (Masjidil Haram) */ barefoot?: boolean }
@@ -30,7 +32,7 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry =
     izar: ihram, rida: ihram && !idtiba, rida_idtiba: ihram && idtiba,
     // sandal terbuka untuk pria berihram dan bergamis (kaki tampil sewarna kulit); busana lain memakai sepatu
     sandal: (ihram || (!L.female && L.outfit === 'gamis')) && !carry.barefoot,
-    robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female,
+    robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female, shirt: wearsShirt(L), pants: wearsShirt(L),
     vest: L.outfit === 'staff', idcard: L.idCard, bag: L.sling, flag,
     // tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan
     // ransel: di balik hijab yang kainnya jatuh di punggung dipakai simpul `backpack_out` (di luar kain); hijab travel berakhir di atas tas

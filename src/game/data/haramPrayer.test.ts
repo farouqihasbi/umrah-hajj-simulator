@@ -10,7 +10,7 @@ import { PRAYER_NOTE, PRAY_BLEND, PRAY_CAPACITY, PRAY_CLEAR, PRAY_CYCLE, PRAY_LE
 
 const cols = hallColumns()
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
-const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, y: 0 }
+const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0, y: 0 }
 /** semua susunan yang dipakai permainan: jumlah jamaah × bagian di zona shalat, per kualitas grafis dan waktu */
 const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), TIME_INFO[t].pray] as [number, number]))
 
@@ -153,15 +153,16 @@ describe('siklus gerakan shalat (peragaan yang disederhanakan)', () => {
     for (let t = 0.02; t < PRAY_LEN * 2; t += 0.02) {
       const q = prayPose(T, t, Q)
       expect(Math.abs(q.bend - prev.bend)).toBeLessThan(0.08); expect(Math.abs(q.leg - prev.leg)).toBeLessThan(0.08); expect(Math.abs(q.arm - prev.arm)).toBeLessThan(0.1)
-      expect(q.y).toBeLessThanOrEqual(1e-9); expect(q.y).toBeGreaterThan(-0.52)
+      expect(q.y).toBeLessThanOrEqual(1e-9); expect(q.y).toBeGreaterThan(-0.72)
       prev = { ...q }
     }
   })
   test('sikap: berdiri tegak; ruku\' membungkuk dengan kaki lurus; sujud dan duduk dengan kaki terlipat dan badan turun', () => {
     expect(PRAY_POSE.qiyam.bend).toBe(0); expect(PRAY_POSE.qiyam.leg).toBe(0); expect(PRAY_POSE.itidal.bend).toBe(0)
     expect(PRAY_POSE.ruku.bend).toBeGreaterThan(1.2); expect(PRAY_POSE.ruku.bend).toBeLessThan(1.6); expect(PRAY_POSE.ruku.leg).toBe(0)
-    expect(PRAY_POSE.sujud.bend).toBeGreaterThan(PRAY_POSE.ruku.bend); expect(PRAY_POSE.sujud.leg).toBeGreaterThan(0.8)
-    expect(PRAY_POSE.duduk.bend).toBeLessThan(0.2); expect(PRAY_POSE.duduk.leg).toBeGreaterThan(1.3)
+    expect(PRAY_POSE.sujud.bend).toBeGreaterThan(PRAY_POSE.ruku.bend); expect(PRAY_POSE.sujud.knee).toBeGreaterThan(1.5)
+    expect(PRAY_POSE.duduk.bend).toBeLessThan(0.2); expect(PRAY_POSE.duduk.knee).toBeGreaterThan(2.5)
+    expect(PRAY_POSE.ruku.knee).toBe(0)
     expect(prayPose(T, 5, Q).y).toBe(0)
   })
   test('orang yang hanya duduk tetap duduk sepanjang waktu', () => {

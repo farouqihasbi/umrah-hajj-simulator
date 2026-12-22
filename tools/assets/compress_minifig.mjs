@@ -7,8 +7,8 @@
 // Pemuatnya di permainan: useGLTF (drei) sudah membawa pembuka meshopt, jadi tidak ada unduhan tambahan.
 // Urutan setelah build_minifig.py: 1) build_crowd_lod.mjs  2) compress_minifig.mjs.
 import { NodeIO, PropertyType } from '@gltf-transform/core'
-import { EXTMeshoptCompression } from '@gltf-transform/extensions'
-import { dedup, reorder } from '@gltf-transform/functions'
+import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
+import { dedup, quantize, reorder } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 // tanpa argumen: model karakter; dengan argumen: berkas GLB lain di public/assets (mis. buildings/kaaba.glb)
 const FILE = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets', process.argv[2] ?? 'characters/minifig.glb')
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
-const newIO = () => new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
+const newIO = () => new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
 
 /** sidik isi model yang tidak bergantung pada urutan titik: tiap segitiga ditulis sebagai byte semua atributnya, lalu diurutkan */
 function fingerprint(doc) {
@@ -54,7 +54,10 @@ function fingerprint(doc) {
 
 const size = () => ({ raw: statSync(FILE).size, gz: gzipSync(readFileSync(FILE)).length })
 const before = size(), io = newIO()
-const doc = await io.read(FILE), want = fingerprint(doc)
+const doc = await io.read(FILE)
+// karakter: normal, bobot tulang dan bayangan lipatan dibulatkan (letak titik tetap 32-bit karena dipakai shader kain); hanya sekali
+if (!process.argv[2] && !doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_mesh_quantization')) await doc.transform(quantize({ pattern: /^(NORMAL|WEIGHTS|JOINTS|COLOR)/, quantizeNormal: 8, quantizeWeight: 8, quantizeColor: 8 }))
+const want = fingerprint(doc)
 // dedup hanya untuk data: bahan yang isinya sama tetap terpisah, karena permainan mewarnai menurut nama bahan
 await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR] }), reorder({ encoder: MeshoptEncoder, target: 'size' }))
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }) // tanpa quantize(): atribut pecahan disimpan apa adanya

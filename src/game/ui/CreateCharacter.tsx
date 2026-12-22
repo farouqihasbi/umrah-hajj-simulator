@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { Character } from '../render/Character'
-import { BUILD_CHOICES, HAIR_CHOICES, HAIR_STYLES, HIJAB_STYLES, HIJAB_CHOICES, MEN_WEAR, SKIN_CHOICES, WOMEN_WEAR, playerLook, type Avatar, type Look } from '../render/people/look'
+import { BUILD_CHOICES, HAIR_CHOICES, HAIR_STYLES, HIJAB_STYLES, HIJAB_CHOICES, MEN_WEAR, SKIN_CHOICES, WOMEN_WEAR, playerLook, realSkin, type Avatar, type Look } from '../render/people/look'
 import { useGame } from '../state/store'
 
 /** karakter di atas alas putar; berputar pelan sendiri, atau mengikuti seretan pemain */
@@ -88,7 +88,7 @@ export function CreateCharacter() {
               <input type="text" value={av.name} maxLength={48} placeholder="Nama Anda (dipakai di sertifikat)" autoComplete="name" onChange={(e) => put({ name: e.target.value })} />
             </label>
             <Seg label="Karakter" value={gender} options={[['pria', 'Pria'], ['wanita', 'Wanita']]} onPick={(v) => set({ gender: v })} />
-            <Swatches label="Warna kulit" value={av.skin} options={SKIN_CHOICES} onPick={(v) => put({ skin: v })} />
+            <Swatches label="Warna kulit" value={realSkin(av.skin)} options={SKIN_CHOICES} onPick={(v) => put({ skin: v })} />
             <Seg label="Tinggi badan" value={bodyH} options={[[0.95, '±160 cm'], [1, '±170 cm'], [1.05, '±178 cm']]} onPick={(v) => set({ bodyH: v })} />
             <Seg label="Bentuk badan" value={av.build} options={BUILD_CHOICES} onPick={(v) => put({ build: v })} />
             {female ? (

@@ -71,14 +71,16 @@ export function praySlots(count: number): PraySlot[] {
 export type PrayStep = 'qiyam' | 'ruku' | 'itidal' | 'sujud' | 'duduk' | 'tasyahud' | 'jeda'
 export const PRAY_STEP_LABEL: Record<PrayStep, string> = { qiyam: 'Berdiri', ruku: "Ruku'", itidal: "I'tidal (berdiri kembali)", sujud: 'Sujud', duduk: 'Duduk di antara dua sujud', tasyahud: 'Duduk tasyahud', jeda: 'Duduk sejenak' }
 /**
- * Sikap badan tiap gerakan untuk karakter balok: `bend` = badan membungkuk ke depan dari pinggul, `leg` = kaki terlipat ke belakang
- * dari pinggul, `arm` = lengan diayun dari bahu (negatif = ke depan); semuanya radian.
+ * Sikap badan tiap gerakan (peragaan yang disederhanakan): `bend` = badan membungkuk ke depan dari pinggul, `leg` = paha diayun dari pinggul
+ * (negatif = ke depan), `knee` = lutut terlipat, `arm` = lengan diayun dari bahu (negatif = ke depan), semuanya radian;
+ * `fold` = 1 bila kedua tangan bersedekap di dada.
  */
-export const PRAY_POSE: Record<PrayStep, { bend: number; leg: number; arm: number }> = {
-  qiyam: { bend: 0, leg: 0, arm: -0.12 }, itidal: { bend: 0, leg: 0, arm: 0 },
-  ruku: { bend: 1.4, leg: 0, arm: -1.15 },
-  sujud: { bend: 1.78, leg: 1, arm: -2.5 },
-  duduk: { bend: 0.06, leg: 1.48, arm: -0.3 }, tasyahud: { bend: 0.06, leg: 1.48, arm: -0.3 }, jeda: { bend: 0.1, leg: 1.48, arm: -0.2 },
+export interface PrayBody { bend: number; leg: number; arm: number; knee: number; fold: number }
+export const PRAY_POSE: Record<PrayStep, PrayBody> = {
+  qiyam: { bend: 0, leg: 0, arm: -0.12, knee: 0, fold: 1 }, itidal: { bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 },
+  ruku: { bend: 1.4, leg: 0, arm: -0.8, knee: 0, fold: 0 },
+  sujud: { bend: 2.15, leg: -0.02, arm: -3.3, knee: 1.74, fold: 0 },
+  duduk: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, tasyahud: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, jeda: { bend: 0.1, leg: -1.24, arm: -0.3, knee: 2.8, fold: 0 },
 }
 const RAKAAT: [PrayStep, number][] = [['qiyam', 9], ['ruku', 3], ['itidal', 2], ['sujud', 3], ['duduk', 2.5], ['sujud', 3]]
 /** satu putaran: dua rakaat, duduk tasyahud, lalu duduk sejenak sebelum berdiri lagi (lama tiap gerakan dalam detik, dipercepat) */
@@ -86,11 +88,14 @@ export const PRAY_CYCLE: [PrayStep, number][] = [...RAKAAT, ...RAKAAT, ['tasyahu
 export const PRAY_LEN = PRAY_CYCLE.reduce((n, [, d]) => n + d, 0)
 /** lama peralihan antargerakan (detik) */
 export const PRAY_BLEND = 1.1
-/** tinggi sendi pinggul model karakter (meter) */
-const HIP = 0.52
+/** ukuran kaki model karakter (meter): paha, betis, pergelangan ke lantai, dan tebal lutut saat berlutut */
+const THIGH = 0.41, SHIN = 0.39, ANKLE = 0.085, KNEE = 0.065
+/** turunnya badan supaya lutut atau telapak kaki tepat menyentuh lantai */
+export const prayDrop = (leg: number, knee: number): number =>
+  Math.min(0, Math.max(THIGH * Math.cos(leg) + KNEE, THIGH * Math.cos(leg) + SHIN * Math.cos(leg + knee) + ANKLE) - THIGH - SHIN - ANKLE)
 
 export interface PrayTiming { /** selisih waktu mulai (detik) */ off: number; /** kecepatan relatif */ tempo: number; /** duduk saja (berzikir atau membaca), tidak shalat */ sit: boolean }
-export interface PrayPose { step: PrayStep; bend: number; leg: number; arm: number; /** turunnya badan supaya kaki yang terlipat tetap di lantai */ y: number }
+export interface PrayPose extends PrayBody { step: PrayStep; /** turunnya badan supaya kaki yang terlipat tetap di lantai */ y: number }
 const smooth = (k: number) => k * k * (3 - 2 * k)
 /** sikap badan seorang jamaah pada detik `t`: fungsi murni dari waktu */
 export function prayPose(p: PrayTiming, t: number, out: PrayPose): PrayPose {
@@ -102,7 +107,7 @@ export function prayPose(p: PrayTiming, t: number, out: PrayPose): PrayPose {
   }
   const a = PRAY_POSE[prev], b = PRAY_POSE[step]
   out.step = step; out.bend = a.bend + (b.bend - a.bend) * k; out.leg = a.leg + (b.leg - a.leg) * k; out.arm = a.arm + (b.arm - a.arm) * k
-  out.y = Math.min(0, -HIP * (1 - Math.cos(out.leg)) + 0.1 * Math.sin(out.leg))
+  out.knee = a.knee + (b.knee - a.knee) * k; out.fold = a.fold + (b.fold - a.fold) * k; out.y = prayDrop(out.leg, out.knee)
   return out
 }
 
