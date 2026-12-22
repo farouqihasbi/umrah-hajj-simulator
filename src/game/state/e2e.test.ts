@@ -13,10 +13,9 @@ import { autoTahallul, newTahallul, tahallulNext, withLearned, type Gender } fro
  * Yang dijaga: status ritual HANYA berubah oleh langkah manasik (niat di miqat, tahallul di akhir latihan tahallul),
  * tidak oleh percakapan, soal, jurnal, atau perpindahan bab.
  */
-const mem = new Map<string, string>()
 let useGame: typeof import('./store').useGame
 beforeAll(async () => {
-  ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }
+  localStorage.clear()
   useGame = (await import('./store')).useGame
 })
 const g = () => useGame.getState()

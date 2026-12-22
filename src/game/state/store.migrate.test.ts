@@ -17,15 +17,12 @@ const raw = (f: string) => readFileSync(f.includes('/') ? join(ROOT, f) : join(D
 /** simpanan asli versi 2 dan 3 (folder/berkas) */
 const NEWER = ['saves-v2', 'saves-v3'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.json')).sort().map((f) => `${d}/${f}`))
 
-const mem = new Map<string, string>()
-const fake = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }
 let useGame: typeof import('./store').useGame
 
 beforeAll(async () => {
-  ;(globalThis as { localStorage?: unknown }).localStorage = fake
   useGame = (await import('./store')).useGame
 })
-const hydrate = async (f: string) => { mem.set(KEY, raw(f)); await useGame.persist.rehydrate(); return JSON.parse(raw(f)).state as Record<string, unknown> }
+const hydrate = async (f: string) => { localStorage.setItem(KEY, raw(f)); await useGame.persist.rehydrate(); return JSON.parse(raw(f)).state as Record<string, unknown> }
 
 /** field yang boleh berubah karena urutan Madinah diterjemahkan (rinciannya diuji di logic/save.test.ts) */
 const ORDER_KEYS = ['journey', 'mode', 'mission', 'progress']
@@ -42,7 +39,7 @@ describe('store membaca simpanan versi 1 yang asli', () => {
       expect(useGame.getState().party).toEqual(partyForJourney(expected.journey as Journey))
       // perubahan apa pun memicu penulisan ulang: versinya 4, dan memuat ulang simpanan itu tidak menerjemahkannya lagi
       useGame.getState().set({ notes: 'catatan uji' })
-      const saved = JSON.parse(mem.get(KEY)!)
+      const saved = JSON.parse(localStorage.getItem(KEY)!)
       expect(saved.version).toBe(4); expect(saved.state.party).toEqual(partyForJourney(expected.journey as Journey))
       for (const k of Object.keys(old)) expect(saved.state[k]).toEqual(ORDER_KEYS.includes(k) ? expected[k] : old[k])
       expect(saved.state.notes).toBe('catatan uji'); expect(saved.state.learned).toEqual([])
@@ -109,7 +106,7 @@ describe('store membaca simpanan versi 1 yang asli', () => {
   })
   test('simpanan versi 2 juga diterjemahkan, dan data belajarnya tidak direset', async () => {
     const v1 = JSON.parse(raw('lama-tengah-bab-nabawi-langkah3.json'))
-    mem.set(KEY, JSON.stringify({ version: 2, state: { ...v1.state, learned: ['tawaf'], asked: ['tawaf-cara'], notes: 'sudah ada', subs: false, subSize: 1.25, voiceVol: 0.5 } }))
+    localStorage.setItem(KEY, JSON.stringify({ version: 2, state: { ...v1.state, learned: ['tawaf'], asked: ['tawaf-cara'], notes: 'sudah ada', subs: false, subSize: 1.25, voiceVol: 0.5 } }))
     await useGame.persist.rehydrate()
     expect(useGame.getState()).toMatchObject({ learned: ['tawaf'], asked: ['tawaf-cara'], notes: 'sudah ada', subs: false, subSize: 1.25, voiceVol: 0.5, mode: 'nabawi' })
     expect(useGame.getState().journey).toEqual({ active: true, current: 'c2', done: ['c1'], qubaDone: true })
@@ -117,12 +114,12 @@ describe('store membaca simpanan versi 1 yang asli', () => {
   for (const f of NEWER) {
     test(`${f}: dimuat, rombongan sesuai progres, tersimpan ulang sebagai versi 4 tanpa mengubah field lain`, async () => {
       const file = JSON.parse(raw(f)), expected = migrateSave(file.state, file.version)
-      mem.set(KEY, raw(f)); await useGame.persist.rehydrate()
+      localStorage.setItem(KEY, raw(f)); await useGame.persist.rehydrate()
       const s = useGame.getState() as unknown as Record<string, unknown>
       for (const k of Object.keys(expected)) expect(s[k]).toEqual(expected[k])
       expect(useGame.getState().party).toEqual(partyForJourney(expected.journey as Journey))
       useGame.getState().set({ sens: 1 })
-      const saved = JSON.parse(mem.get(KEY)!)
+      const saved = JSON.parse(localStorage.getItem(KEY)!)
       expect(saved.version).toBe(4)
       for (const k of Object.keys(expected)) expect(saved.state[k]).toEqual(expected[k])
     })
@@ -151,13 +148,13 @@ describe('store membaca simpanan versi 1 yang asli', () => {
   })
   test('simpanan versi 3 dimuat apa adanya', async () => {
     const v1 = JSON.parse(raw('umrah-selesai.json'))
-    mem.set(KEY, JSON.stringify({ version: 3, state: { ...v1.state, ...newLearning(), mode: 'madinah', mission: { index: 3, wp: 0, waited: 0, zone: 'city', done: false }, journey: { active: true, current: 'c3', done: ['c1', 'c2'] } } }))
+    localStorage.setItem(KEY, JSON.stringify({ version: 3, state: { ...v1.state, ...newLearning(), mode: 'madinah', mission: { index: 3, wp: 0, waited: 0, zone: 'city', done: false }, journey: { active: true, current: 'c3', done: ['c1', 'c2'] } } }))
     await useGame.persist.rehydrate()
     const s = useGame.getState()
     expect(s.mode).toBe('madinah'); expect(s.mission.index).toBe(3); expect(s.journey).toEqual({ active: true, current: 'c3', done: ['c1', 'c2'] })
   })
   test('lewati eksplorasi interior: layar pilihan lanjutan terbuka, progres misi TIDAK dicatat selesai, dan misi baru menghapus tanda lewati', async () => {
-    mem.clear(); await useGame.persist.rehydrate()
+    localStorage.clear(); await useGame.persist.rehydrate()
     useGame.getState().newGame('interior')
     let s = useGame.getState()
     expect(s.mode).toBe('interior'); expect(s.skipped).toBe(false)
