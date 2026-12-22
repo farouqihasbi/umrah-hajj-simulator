@@ -373,3 +373,24 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 .manifest li i { margin-left: auto; font-style: normal; font-size: 0.8rem; white-space: nowrap; }
 .manifest li.duduk i { color: #2f6b46; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* menu utama: satu tombol mulai yang besar, misi dikelompokkan, pengaturan dilipat */
+.menu-start { display: grid; gap: 10px; margin: 18px 0 20px; }
+.btn.big { padding: 18px 20px; font-size: 1.15rem; }
+.btn.big small { font-weight: 600; font-size: .8rem; opacity: .9; margin: 0; }
+.menu-groups { display: grid; gap: 8px; }
+.fold { border: 1.5px solid var(--ivory-2); border-radius: 14px; background: #fff; }
+.menu-tiles + .fold { padding: 0; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px; cursor: pointer; font-weight: 700; color: var(--char); list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ''; width: 9px; height: 9px; flex: none; border: solid var(--char-2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.fold[open] > summary::after { transform: rotate(-135deg); }
+.fold > summary small { display: block; font-weight: 500; font-size: .8rem; color: var(--char-2); margin-top: 1px; }
+.fold > summary i { margin-left: auto; font-style: normal; font-size: .82rem; color: var(--char-2); font-variant-numeric: tabular-nums; }
+.fold > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.fold > .menu-list { margin-top: 2px; margin-bottom: 14px; }
+.fold > .help { margin: 16px 14px 16px 32px; }
+.menu-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
+.menu-tiles + .menu-tiles { margin: 8px 0 16px; }
+.menu-tiles .btn { padding: 12px 14px; font-size: .95rem; }
+.menu-groups .done-note, .menu-tiles .btn:not(:disabled) .done-note { color: var(--char-2); }

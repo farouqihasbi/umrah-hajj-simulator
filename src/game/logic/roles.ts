@@ -42,6 +42,14 @@ export const JAMAAH_MISSIONS: { mode: string; label: string }[] = [
   { mode: 'quba', label: 'Ziarah Masjid Quba — masjid pertama dalam Islam' },
   { mode: 'haji', label: 'Latihan manasik haji: Mina → Arafah → Muzdalifah → Jamarat' },
 ]
+/** kelompok misi di menu utama: tiap misi Jamaah masuk tepat satu kelompok (diuji di roles.test.ts) */
+export const MISSION_GROUPS: { id: string; title: string; hint: string; modes: string[] }[] = [
+  { id: 'umrah', title: 'Umrah di Masjidil Haram', hint: "Tawaf, sa'i, tahallul", modes: ['umrah', 'sai', 'jelajah', 'interior'] },
+  { id: 'madinah', title: 'Madinah', hint: 'Masjid Nabawi, Quba dan ziarah', modes: ['tibaMed', 'nabawi', 'hari1', 'madinah', 'quba', 'ziarahMd'] },
+  { id: 'jalan', title: 'Miqat dan perjalanan', hint: 'Bandara, Bir Ali, bus, kereta', modes: ['tibaJed', 'miqat', 'keMakkah', 'kereta'] },
+  { id: 'makkah', title: 'Makkah di luar masjid', hint: 'Hotel, belanja, ziarah sejarah', modes: ['zamzam', 'belanja', 'ziarahMk'] },
+  { id: 'haji', title: 'Haji', hint: 'Mina, Arafah, Muzdalifah, Jamarat', modes: ['haji'] },
+]
 /** misi role Tour Leader */
 export const TL_MISSIONS: { mode: string; label: string }[] = [
   { mode: 'tlQuba', label: 'Memimpin rombongan ke Masjid Quba: briefing → daftar hadir → halte → boarding → serah ke mutawwif' },

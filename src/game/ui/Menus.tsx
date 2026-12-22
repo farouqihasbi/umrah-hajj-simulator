@@ -12,10 +12,12 @@ import { ChapterDone } from './Journey'
 import { VoicePicker } from './Subtitle'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
-import { EXPLORER_PLACES, JAMAAH_MISSIONS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
+import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
 
 const RESUME_NAME: Record<string, string> = { ziarahMd: 'ziarah sejarah Madinah', ziarahMk: 'ziarah sejarah Makkah', kereta: 'perjalanan kereta ke Madinah', tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /** ringkasan karakter di menu utama dengan tombol ke layar Buat Karakter */
 function CharacterRow() {
@@ -23,10 +25,7 @@ function CharacterRow() {
   const name = useGame((s) => s.avatar.name)
   const set = useGame((s) => s.set)
   return (
-    <div className="quality">
-      <span className="label">Karakter</span>
-      <button className="btn char-row" onClick={() => set({ charOpen: true })}>{name.trim() || 'Jamaah'} · {gender === 'wanita' ? 'wanita' : 'pria'}<small>Ubah tampilan, busana dan aksesori</small></button>
-    </div>
+    <button className="btn" onClick={() => set({ charOpen: true })}>Karakter: {name.trim() || (gender === 'wanita' ? 'wanita' : 'pria')}<small className="done-note">ubah tampilan dan busana</small></button>
   )
 }
 /** kepekaan kamera dan ukuran teks */
@@ -93,6 +92,11 @@ export function MainMenu() {
   const sum = summary(progress, role), done = progress[role]
   const journeyDone = useGame((s) => s.journey.done.length)
   const learnedN = useGame((s) => KB.filter((t) => s.learned.includes(t.id)).length)
+  const canResume = hasSave && canPlay(role, mode)
+  const missionButton = (m: { mode: string; label: string }) => {
+    const [title, ...route] = m.label.split(': '), ok = done.includes(m.mode)
+    return <button key={m.mode} className="btn" onClick={() => newGame(m.mode as Mode)}>{ok ? '✓ ' : ''}{title}{(route.length > 0 || ok) && <small className="done-note">{route.join(': ')}{ok ? `${route.length ? ' · ' : ''}sudah diselesaikan` : ''}</small>}</button>
+  }
   return (
     <div className="overlay">
       <div className="panel menu">
@@ -100,31 +104,40 @@ export function MainMenu() {
         <p className="eyebrow">Umrah di Makkah · Ziarah di Madinah</p>
         <h1>Umrah &amp; Hajj Simulator 3D</h1>
         <p className="lead">Latihan manasik umrah di Masjidil Haram, lalu ziarah ke Masjid Nabawi dan tempat bersejarah di Madinah.</p>
-        <div className="quality">
-          <span className="label">Peran</span>
-          <button className="btn char-row" onClick={() => set({ roleOpen: true })}>{roleDef(role).name} · {role === 'explorer' ? `${sum.done} dari ${sum.total} tempat dikunjungi` : role === 'manager' ? `${sum.done} dari ${sum.total} tugas selesai` : `${sum.done} dari ${sum.total} misi selesai`}<small>Ganti peran: Jamaah, Explorer, dan peran lain yang menyusul</small></button>
+        <div className="menu-start">
+          {canResume && <button className="btn primary big" onClick={resume}><small>Lanjutkan</small>{stepsFor(mode) ? `${cap(RESUME_NAME[mode] ?? 'misi')} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `${mode === 'sai' ? "Latihan sa'i" : 'Umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Jelajah dari posisi terakhir'}</button>}
+          {role === 'jamaah' && <button className={`btn big${canResume ? '' : ' primary'}`} onClick={() => set({ journeyOpen: true })}><small>{canResume ? 'Cerita lengkap' : 'Mulai di sini'}</small>Perjalanan umrah lengkap<small>{journeyDone ? `${journeyDone} dari ${CHAPTERS.length} bab selesai` : `${CHAPTERS.length} bab: Madinah → Bir Ali → Makkah`}</small></button>}
+          {role === 'manager' && <button className="btn primary big" onClick={() => set({ mgrOpen: true })}><small>Mulai di sini</small>Buka dasbor operasional<small>Paket, jamaah contoh, rooming list, manifest bus, petugas, jadwal</small></button>}
         </div>
-        <div className="menu-list">
-          {hasSave && canPlay(role, mode) && <button className="btn primary" onClick={resume}>{stepsFor(mode) ? `Lanjutkan ${RESUME_NAME[mode] ?? 'misi'} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `Lanjutkan ${mode === 'sai' ? "latihan sa'i" : 'umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Lanjutkan jelajah dari posisi terakhir'}</button>}
-          {role === 'jamaah' && <button className="btn primary" onClick={() => set({ journeyOpen: true })}>Perjalanan umrah lengkap: {journeyDone} dari {CHAPTERS.length} bab<small className="done-note">Madinah → Bir Ali → Makkah → tawaf, sa&apos;i, tahallul</small></button>}
-          {role === 'jamaah' && JAMAAH_MISSIONS.map((m) => (
-            <button key={m.mode} className="btn" onClick={() => newGame(m.mode as Mode)}>{done.includes(m.mode) ? '✓ ' : ''}{m.label}{done.includes(m.mode) && <small className="done-note">sudah diselesaikan</small>}</button>
-          ))}
-          {(role === 'tourleader' || role === 'mutawwif') && (role === 'mutawwif' ? MW_MISSIONS : TL_MISSIONS).map((m) => (
-            <button key={m.mode} className="btn" onClick={() => newGame(m.mode as Mode)}>{done.includes(m.mode) ? '✓ ' : ''}{m.label}{done.includes(m.mode) && <small className="done-note">sudah diselesaikan</small>}</button>
-          ))}
-          {role === 'manager' && <button className="btn primary" onClick={() => set({ mgrOpen: true })}>Buka dasbor operasional<small className="done-note">Paket, jamaah contoh, rooming list, manifest bus, petugas, jadwal</small></button>}
-          {role === 'explorer' && EXPLORER_PLACES.map((p) => (
-            <button key={p.id} className="btn" onClick={() => explore(p.id)}>{done.includes(p.id) ? '✓ ' : ''}{p.label}{done.includes(p.id) && <small className="done-note">sudah dikunjungi</small>}</button>
-          ))}
+        {role === 'jamaah' && (
+          <section className="menu-groups" aria-label="Pilih misi">
+            <span className="label">Atau pilih satu misi</span>
+            {MISSION_GROUPS.map((gr) => (
+              <details key={gr.id} name="misi" className="fold">
+                <summary><span>{gr.title}<small>{gr.hint}</small></span><i>{gr.modes.filter((k) => done.includes(k)).length}/{gr.modes.length}</i></summary>
+                <div className="menu-list">{gr.modes.map((k) => { const m = JAMAAH_MISSIONS.find((x) => x.mode === k)!; return missionButton(m) })}</div>
+              </details>
+            ))}
+          </section>
+        )}
+        {(role === 'tourleader' || role === 'mutawwif') && <div className="menu-list">{(role === 'mutawwif' ? MW_MISSIONS : TL_MISSIONS).map(missionButton)}</div>}
+        {role === 'explorer' && (
+          <div className="menu-list">
+            {EXPLORER_PLACES.map((p) => <button key={p.id} className="btn" onClick={() => explore(p.id)}>{done.includes(p.id) ? '✓ ' : ''}{p.label}{done.includes(p.id) && <small className="done-note">sudah dikunjungi</small>}</button>)}
+          </div>
+        )}
+        <div className="menu-tiles">
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
-          {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik: {learnedN} dari {KB.length} topik<small className="done-note">Baca materi, jawab soal pemahaman, lalu praktik</small></button>}
-          {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan<small className="done-note">Bab cerita, materi, pertanyaan dan catatan saya</small></button>}
-          {role === 'jamaah' && (cert
-            ? <button className="btn" onClick={() => set({ certOpen: true })}>Sertifikat manasik saya</button>
-            : <button className="btn" disabled>Sertifikat manasik · selesaikan misi umrah dulu</button>)}
+          {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik<small className="done-note">{learnedN} dari {KB.length} topik</small></button>}
+          {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>}
+          {role === 'jamaah' && <button className="btn" disabled={!cert} onClick={() => set({ certOpen: true })}>Sertifikat manasik{!cert && <small className="done-note">selesaikan misi umrah dulu</small>}</button>}
         </div>
-        <CharacterRow />
+        <div className="menu-tiles">
+          <button className="btn" onClick={() => set({ roleOpen: true })}>Peran: {roleDef(role).name}<small className="done-note">{sum.done} dari {sum.total} {role === 'explorer' ? 'tempat dikunjungi' : role === 'manager' ? 'tugas selesai' : 'misi selesai'}</small></button>
+          <CharacterRow />
+        </div>
+        <details className="fold">
+          <summary><span>Pengaturan dan cara bermain<small>Grafis, kamera, ukuran teks, suara</small></span></summary>
         <QualityPicker />
         <ComfortPicker />
         <VoicePicker />
@@ -132,6 +145,7 @@ export function MainMenu() {
           <li><b>Komputer:</b> WASD / panah untuk jalan, Shift lari, seret mouse untuk memutar kamera, roda mouse zoom, E interaksi, B buku doa, C ganti kamera (orang ketiga atau pertama), M peta, I tas, J jadwal, T tanya pembimbing, Esc jeda.</li>
           <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
         </ul>
+        </details>
         <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1; lintasan sa&apos;i dipendekkan. Materi doa belum ditinjau pembimbing manasik.</p>
       </div>
     </div>

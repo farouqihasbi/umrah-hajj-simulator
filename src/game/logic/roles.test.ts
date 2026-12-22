@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { EXPLORER_PLACES, JAMAAH_MISSIONS, ROLES, TL_MISSIONS, canPlay, emptyProgress, mark, roleDef, summary } from './roles'
+import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, ROLES, TL_MISSIONS, canPlay, emptyProgress, mark, roleDef, summary } from './roles'
 
 describe('role pemain', () => {
   test('hak akses: tiap role hanya boleh memainkan modenya sendiri', () => {
@@ -42,4 +42,8 @@ describe('role pemain', () => {
     expect(canPlay('tourleader', 'mwHaram')).toBe(false)
     expect(summary(p, 'manager')).toEqual({ done: 0, total: 5 })
   })
+})
+
+test('menu utama: setiap misi Jamaah ada di tepat satu kelompok', () => {
+  expect(MISSION_GROUPS.flatMap((g) => g.modes).sort()).toEqual(JAMAAH_MISSIONS.map((m) => m.mode).sort())
 })
