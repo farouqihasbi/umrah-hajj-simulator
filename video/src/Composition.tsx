@@ -18,7 +18,7 @@ const Shot: React.FC<{ file: string; text: string }> = ({ file, text }) => {
       <Interactive.Div
         name="Kalimat"
         style={{
-          position: "absolute", left: 72, bottom: 64, width: 900, color: "#fff", fontFamily, fontWeight: 700, fontSize: 52, lineHeight: 1.18, letterSpacing: -0.6,
+          position: "absolute", left: 72, bottom: 64, width: 1136, color: "#fff", fontFamily, fontWeight: 700, fontSize: 52, lineHeight: 1.18, letterSpacing: -0.6,
           opacity: interpolate(frame, [18, 34, SHOT - 22, SHOT - 10], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
           translate: interpolate(frame, [18, 40], ["0px 18px", "0px 0px"], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.16, 1, 0.3, 1) }),
         }}
