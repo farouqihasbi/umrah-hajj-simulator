@@ -11,3 +11,4 @@ graphify-out/
 .env*
 .vercel
 __pycache__/
+tools/rhino/out/laporan.txt
