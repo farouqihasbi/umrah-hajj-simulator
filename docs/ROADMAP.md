@@ -98,3 +98,9 @@ Yang tidak diikuti dari prompt: 12 berkas `Haram_*.glb` (tetap prosedural dengan
 - **E — selesai 2026-11-17**: plafon berpanel dengan panel lampu berpendar di kedua lantai, lentera gantung di lantai dasar dan lampu gantung besar di lantai 2 (`data/haramDecor.ts`, letak diuji terhadap tiang, tangga, eskalator dan lift), kapital tiang bertingkat, pola ubin yang sejajar kisi tiang (`render/haram/Decor.tsx`). Rancangan permainan, bukan salinan interior sebenarnya. Belum: lengkung antartiang di ruang shalat.
 - **F — selesai 2026-11-17**: misi `interior` dilengkapi: langkah "Temui mutawwif" di tepi Mataf, pilihan lanjut tawaf (mode umrah) atau latihan sa'i di layar selesai, tombol "Lewati eksplorasi" yang tidak mencatat progres. Belum: mutawwif di misi ini tidak bisa ditanya; lift dan zona shalat tidak menjadi langkah misi.
 - **G — selesai 2026-11-17**: 18 autopilot selesai, 530 uji lulus, lift pemain diuji ulang naik dan turun (uji fase D yang gagal adalah cacat alat uji), `?stats=1` diukur di delapan titik (README "Fase G"): Haram V3 menambah +12% segitiga di Mataf dibanding V2. Preview Vercel dengan tautan berbagi untuk HP. FPS di HP sungguhan belum diukur; streaming per lantai, baked lighting dan texture atlas menunggu hasil uji itu. Berhenti untuk laporan.
+
+
+## Gaya realistis tanpa wajah (permintaan pemilik proyek 2026-12)
+Menggantikan keputusan V2 "balok sungguhan untuk Ka'bah dan empat gerbang utama". Keputusan "kiswah tanpa tulisan" tetap berlaku.
+- **Selesai 2026-12-23**: menu utama dirapikan; karakter manusia tanpa wajah; dunia batu dan marmer, Ka'bah berkiswah kain, gerbang berlengkung; video pembuka Blender + Remotion (`video/`).
+- **Belum**: FPS di HP sungguhan; tinjauan pembimbing manasik untuk gerakan shalat; perabot hotel, bus dan kereta masih bentuk sederhana.

@@ -1,6 +1,23 @@
 # Pembuat karakter (Blender)
 
-## Karakter yang dipakai game: `build_minifig.py`
+## Karakter yang dipakai game: `build_human.py`
+
+`python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scikit-image; sekitar 1 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
+
+Sesudahnya salin kedua GLB ke `public/assets/characters/` dan jalankan `bun tools/assets/compress_minifig.mjs`, lalu `bun test src/game/render/people` (batas 1.800 segitiga per orang di kerumunan, dan tidak ada bagian wajah).
+
+- Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
+- Klip: 31 klip lama ditambah `Qiyam`. Simpul baru: `shirt`, `pants`, dan `bag_f` (tali tas di balik hijab).
+
+## Adegan video: `render_video.py`
+
+Dipakai `video/` (lihat `video/README.md`). Memakai `manusia.blend` dan Cycles CPU, sekitar 7 detik per bingkai 960×540.
+
+## Arsip gaya balok: `build_minifig.py`, `build_kaaba.py`, `build_haram_gates.py`, `build_nabawi_gate.py`, `build_brick_library.py`
+
+Tidak lagi dipakai game; keterangannya di bawah disimpan sebagai catatan.
+
+## Arsip: `build_minifig.py`
 Membuat `minifig.glb`: karakter gaya mainan balok dengan semua busana dan aksesori sebagai simpul, rangka sendi mainan (hips, torso, head, arm_L/R, leg_L/R, skirt) dan seluruh klip animasi. Tidak perlu berkas bahan apa pun.
 ```
 blender --background --factory-startup --python build_minifig.py -- <folder_keluaran> [preview]

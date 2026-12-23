@@ -42,8 +42,8 @@ Menara Jam dan Abraj Al-Bait (sekarang siluet balok), hotel Jabal Omar, lobi dan
 
 ## Karakter GLB
 
-Satu berkas `public/assets/characters/minifig.glb`, karakter gaya mainan balok, dibuat seluruhnya oleh `tools/blender/build_minifig.py` (lihat `tools/blender/README.md`) tanpa aset pihak ketiga. Untuk mengganti dengan karakter buatan seniman, pertahankan nama klip, nama bahan dan nama simpul yang tercantum di README alat itu.
+`public/assets/characters/minifig.glb` (pemain dan tokoh) dan `minifig_crowd.glb` (kerumunan): manusia berproporsi nyata tanpa wajah, dibuat seluruhnya oleh `tools/blender/build_human.py` tanpa aset pihak ketiga. Untuk mengganti dengan karakter buatan seniman, pertahankan nama klip, bahan, simpul dan tulang (lihat `render/people/parts.ts` dan `tools/blender/README.md`), tanpa ciri wajah, dan tinggi 1,68 m.
 
 ## Masjidil Haram
 
-Seluruh bangunan dibangkitkan dari poligon OpenStreetMap di `config/haram.ts` dan tekstur kanvas di `render/textures.ts`. Yang layak diganti model GLB lebih dulu: Ka'bah (kiswah dengan khat asli dari sumber berizin), satu modul tiang dan lengkung serambi, satu modul gerbang utama, dua ragam menara.
+Seluruh bangunan dibangkitkan dari poligon OpenStreetMap di `config/haram.ts` dan tekstur kanvas di `render/textures.ts`. Yang layak diganti model GLB lebih dulu: Ka'bah (kini dari kode, tanpa tulisan), satu modul tiang dan lengkung serambi, satu modul gerbang utama, dua ragam menara.

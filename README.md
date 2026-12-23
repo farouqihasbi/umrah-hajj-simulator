@@ -44,6 +44,19 @@ HP tidak bisa membuka `localhost` komputer. Pilih salah satu:
 | Suara pembimbing | tombol pengeras suara | tombol pengeras suara |
 | Jeda | Esc / tombol jeda | tombol jeda |
 
+## Gaya realistis tanpa wajah (2026-12-23, permintaan pemilik proyek)
+
+Menggantikan gaya balok mainan. Bagian README di bawah yang menyebut balok, stud, kepala bulat atau `build_minifig.py` adalah catatan sejarah.
+
+- **Menu utama**: satu tombol besar "Mulai di sini", misi dikelompokkan (`MISSION_GROUPS` di `logic/roles.ts`), pengaturan dan bantuan dilipat.
+- **Karakter**: `minifig.glb` dan `minifig_crowd.glb` dibuat `tools/blender/build_human.py`: tubuh setinggi 1,68 m berproporsi manusia, siku dan lutut, kain berlipat, tangan berjari. Tanpa wajah: tidak ada mata, hidung, mulut atau alis. Serat kain, rambut dan kulit dari shader (`render/people/fabric.ts`). Busana mengikuti aturan lama (ihram dua kain tanpa penutup kepala; wanita selalu berhijab dan berbusana panjang).
+- **Bangunan**: `render/stoneStyle.ts` menggambar marmer berurat, panel dinding dan ubin lantai tanpa tekstur; `render/SkyLight.tsx` memberi pantulan langit pada lantai dan emas (mati pada kualitas Rendah).
+- **Ka'bah**: seluruhnya dari kode (`render/Kaaba.tsx`, `render/kiswah.ts`): kain bergelombang, sabuk dan hiasan emas berpola geometris **tanpa tulisan**; ukuran, letak dan tabrakan tidak berubah.
+- **Gerbang**: `render/haram/gateGeo.ts` membuat portal berlengkung lancip dari `GATE_SPECS`, dipakai juga gerbang 38 Masjid Nabawi. Model balok (`kaaba.glb`, `gate_*.glb`, `nabawi_gate.glb`, `brick_*.glb`) dihapus.
+- **Video pembuka**: `video/` (Remotion) merangkai empat adegan Blender Cycles dari `tools/blender/render_video.py`.
+- **Beban gambar**: sekitar 420–690 ribu segitiga dan 190–480 draw call di titik yang diperiksa. **FPS di HP sungguhan belum diukur**; bila berat, pilih kualitas Rendah.
+- **Batasan**: grafis di browser tidak sehalus videonya; gerakan shalat masih ilustrasi dan belum ditinjau pembimbing manasik; hiasan dan ukuran gerbang adalah pendekatan, bukan replika resmi.
+
 ## Struktur proyek
 
 ```
@@ -198,7 +211,7 @@ Seluruh dunia memakai tampilan susunan balok mainan, sementara bentuk, letak dan
 
 Batasan: balok digambar oleh shader, bukan disusun dari pustaka komponen Blender (StandardBrick, ArchBrick, dan seterusnya belum dibuat); stud hanya gambar, bukan tonjolan nyata; lengkung, kubah, payung dan menara masih bentuk lama yang diberi pola balok; interior, kendaraan dan perabot hanya mendapat pola, belum dimodelkan ulang; pencahayaan tidak diubah, sehingga sisi yang membelakangi matahari masih gelap; performa di HP belum diukur.
 
-## Karakter jamaah bergaya mainan balok (minifigure)
+## Karakter jamaah bergaya mainan balok (minifigure) — digantikan, lihat "Gaya realistis tanpa wajah"
 
 Semua karakter manusia memakai satu model bergaya mainan balok: kepala silinder berwajah cetak, badan trapesium, tangan capit, kaki balok. Bangunan dan lingkungan tetap realistis. Nama dan logo merek mainan apa pun tidak dipakai di dalam game; bentuknya dibuat sendiri oleh skrip.
 
