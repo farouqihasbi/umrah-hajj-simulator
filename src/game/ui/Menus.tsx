@@ -146,7 +146,7 @@ export function MainMenu() {
           <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
         </ul>
         </details>
-        <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1; lintasan sa&apos;i dipendekkan. Materi doa belum ditinjau pembimbing manasik.</p>
+        <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1. Materi doa belum ditinjau pembimbing manasik.</p>
       </div>
     </div>
   )

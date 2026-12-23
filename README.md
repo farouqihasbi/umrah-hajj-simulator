@@ -237,7 +237,7 @@ Model manusia realistis sebelumnya (Human Base Meshes, `tools/blender/build_char
 
 - Bangunan adalah **aset sementara** dari bentuk dasar, bukan rekonstruksi 1:1. Ukuran Ka'bah dan letak Hijr, Maqam Ibrahim dan garis awal mengikuti referensi umum dan OpenStreetMap.
 - Bentuk pelataran dan serambi disederhanakan menjadi persegi.
-- **Lintasan sa'i dipendekkan** dari sekitar 394 m menjadi 240 m, lurus dan terbuka (aslinya galeri beratap bertingkat). Lebarnya 20 m.
+- **Jarak sa'i di permainan 373 m** per lintasan, dari titik Safa ke titik Marwah di OpenStreetMap; lebarnya 40 m. Angka 240 m dari versi pertama sudah tidak berlaku. Sumber lain menyebut 375 dan 394 m karena cara mengukurnya berbeda, lihat `docs/UKURAN.md`.
 - Shalat di Maqam Ibrahim, minum Zamzam dan tahallul berupa satu tombol dengan penjelasan, tanpa animasi.
 - Suara pembimbing memakai suara bawaan browser dan belum diuji dengar.
 - Jamaah NPC belum punya tabrakan dan belum menghindari pemain.

@@ -1,0 +1,140 @@
+# Audit Tahap 0
+
+Tanggal 2026-12-23, branch `claude/tahap-0-audit` (berisi semua pekerjaan aset sampai commit 1eca49c). Acuan: `docs/SPESIFIKASI.md`.
+
+- **selesai**: ada, bisa dimainkan, dan memenuhi isi spesifikasi.
+- **sebagian**: ada, tetapi ada bagian spesifikasi yang belum terpenuhi.
+- **belum**: tidak ditemukan di kode.
+
+Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 simpul, 10.206 hubungan. Pusatnya `useGame` (`src/game/state/store.ts`, 155 hubungan). Karena itu perubahan di store berdampak paling luas. Keadaan saat audit: 647 test lulus.
+
+## Temuan utama
+
+1. **Putaran lewat dalam Hijir Ismail masih dihitung.** `stepTawaf` diberi jalur tujuh putaran yang memotong Hijir Ismail dan mengembalikan 7 putaran. Pemain sekarang hanya terhalang kotak tabrakan di `src/game/render/Kaaba.tsx`. Aturan, penjelasan dan test-nya belum ada.
+2. **Haji berhenti di hari Tasyriq.** Hadyu, tahallul, tawaf ifadhah, sa'i haji, nafar dan tawaf wada' hanya berupa teks. Waktu wukuf dan jumlah kerikil tidak punya aturan.
+3. **Kesalahan belum dijelaskan sebagai rukun, wajib, atau sunnah.** Yang ada hanya peringatan arah.
+4. **Belum ada suara lingkungan dan PWA.** Kualitas grafis juga belum turun otomatis.
+5. **FPS di HP belum diuji.**
+
+## Lokasi
+
+| Lokasi | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Bandara Jeddah | sebagian | `src/game/data/arrival.ts`, `src/game/render/transit/Airport.tsx` | Tata ruang bukan denah asli; antrean tidak bergerak; keberangkatan pulang belum ada |
+| Bandara Madinah | sebagian | `src/game/data/arrival.ts`, `src/game/config/airport.ts` | Sama dengan Jeddah; memakai bangunan yang sama |
+| Imigrasi dan bagasi | selesai | `src/game/data/arrival.ts`, `src/game/ui/ArrivalUi.tsx`, `src/game/logic/arrival.test.ts` | |
+| Bus rombongan | selesai | `src/game/render/transit/BusRide.tsx`, `src/game/logic/boarding.ts`, `src/game/logic/boarding.test.ts` | |
+| Masjid Nabawi | sebagian | `src/game/render/madinah/Nabawi.tsx`, `src/game/render/madinah/nabawiModules.ts` | Payung hanya terbuka atau tertutup menurut waktu, tanpa gerak; bagian dalam sederhana |
+| Raudhah | selesai | `src/game/data/madinahMission.ts`, `src/game/render/madinah/Nabawi.tsx` | Izin dan antre berupa simulasi |
+| Baqi' | sebagian | `src/game/data/madinahMission.ts`, `src/game/config/madinah.ts` | Bagian dalam belum dibuat |
+| Quba | selesai | `src/game/render/madinah/Quba.tsx`, `src/game/data/hari1.ts` | Bentuk masih penyederhanaan |
+| Qiblatain | sebagian | `src/game/render/madinah/Sites.tsx`, `src/game/data/ziarahMd.ts` | Bangunan umum, belum menyerupai aslinya; interior belum ada |
+| Uhud | sebagian | `src/game/render/madinah/Sites.tsx`, `src/game/data/madinahMission.ts` | Gunung berupa bentuk sederhana, belum dari kontur |
+| Hotel Madinah | sebagian | `src/game/render/madinah/City.tsx`, `src/game/render/madinah/Sites.tsx` | Lobi, koridor dan kamar ada; ruang makan belum |
+| Pertokoan Madinah | selesai | `src/game/render/madinah/City.tsx`, `src/game/data/shop.ts`, `src/game/ui/ShopUi.tsx` | |
+| Miqat Bir Ali | sebagian | `src/game/render/madinah/BirAli.tsx`, `src/game/data/miqat.ts`, `src/game/ui/Miqat.tsx` | Bisa dimainkan penuh; tata letak rancangan, bukan denah |
+| Ka'bah, Hajar Aswad, Rukun Yamani | selesai | `src/game/render/Kaaba.tsx`, `src/game/config/world.ts`, `tools/blender/build_tahap1.py` | Bidang kaligrafi menunggu berkas dari pemilik proyek |
+| Hijir Ismail | sebagian | `src/game/config/world.ts`, `src/game/render/Kaaba.tsx` | Pemain tidak bisa masuk; aturan putaran belum ada (temuan 1) |
+| Maqam Ibrahim | selesai | `src/game/render/Kaaba.tsx`, `src/game/render/Haram.tsx` | |
+| Mataf dan bangunan masjid | selesai | `src/game/render/haram/Building.tsx`, `src/game/render/haram/modules.ts`, `tools/blender/build_tahap2.py` | Ornamen dan sebagian ukuran masih estimasi |
+| Mas'a Shafa-Marwah | selesai | `src/game/render/Masaa.tsx`, `src/game/render/haram/masaaModules.ts` | Satu lantai |
+| Zamzam | selesai | `src/game/data/haramFacilities.ts`, `src/game/render/haram/Facilities.tsx` | |
+| Lantai atas | sebagian | `src/game/render/haram/Floor2.tsx`, `src/game/render/haram/Lift.tsx`, `src/game/data/haramUpper.ts` | Lantai 2 ada; atap dan tawaf atau sa'i di lantai atas belum |
+| Hotel Makkah | selesai | `src/game/render/makkah/ZamzamHotel.tsx`, `src/game/render/makkah/Mall.tsx`, `src/game/data/hotels.ts` | |
+| Jalan sekitar Masjidil Haram | belum | `docs/ROADMAP.md` (tahap 5 rekonstruksi masih tercatat "Belum") | Di sekeliling masjid baru ada pelataran dan Abraj Al-Bait |
+| Mina | sebagian | `src/game/render/masyair/Masyair.tsx`, `src/game/data/masyairOsm.ts` | Bukit di sekelilingnya belum ada; jamaah diam |
+| Arafah dan Jabal Rahmah | sebagian | `src/game/render/masyair/Masyair.tsx`, `tools/blender/build_tahap5.py` | Kontur estimasi; jamaah diam |
+| Muzdalifah | sebagian | `src/game/render/masyair/Masyair.tsx` | Jamaah diam; pengumpulan kerikil satu tombol |
+| Jamarat | sebagian | `src/game/render/masyair/Masyair.tsx`, `src/game/render/masyair/modules.ts` | Hanya lantai dasar yang bisa dilalui; ramp belum; jamaah diam |
+
+## Syarat setiap lokasi
+
+| Syarat | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Skala meter | selesai | `docs/UKURAN.md`, `src/game/config/world.ts` | |
+| Sumber ukuran | sebagian | `docs/UKURAN.md` | Sudah ditandai terverifikasi atau estimasi; bandara, hotel dan ziarah belum lengkap; folder `referensi/` belum ada |
+| Satu angka jarak sa'i | selesai | `docs/UKURAN.md`, `README.md` | Dipakai 373 m (OpenStreetMap). Angka 240 m berasal dari versi pertama dan sudah dihapus dari README, menu, dan materi sa'i |
+| Siang, senja, malam, subuh | selesai | `src/game/config/timeOfDay.ts`, `src/game/config/timeOfDay.test.ts` | Tujuh pilihan suasana, tanpa jam |
+| Kerumunan sepi, sedang, padat | sebagian | `src/game/data/haramCrowd.ts`, `src/game/data/saiCrowd.ts`, `src/game/config/timeOfDay.ts` | Mengalir di Mataf dan Mas'a; jumlahnya ikut waktu dan kualitas grafis, belum bisa dipilih pemain; kawasan haji belum mengalir |
+| Penanda Arab, Inggris, Indonesia | sebagian | `src/game/data/haramBoard.ts`, `src/game/render/masyair/Masyair.tsx` | Umumnya Indonesia, sebagian dengan Arab; Inggris belum merata |
+| Suara lingkungan | belum | `src/game/ui/voice.ts`, `src/game/ui/MadinahUi.tsx` | Yang ada hanya suara pembimbing dan satu nada pemberitahuan |
+
+## Umrah
+
+| Ritual | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Ihram dan niat di miqat | selesai | `src/game/ui/Miqat.tsx`, `src/game/logic/ihram.ts`, `src/game/logic/ihram.test.ts` | Belum ditinjau pembimbing |
+| Talbiyah | sebagian | `src/game/data/duas.ts`, `src/game/ui/Miqat.tsx` | Teks ada; audio belum |
+| Tawaf 7 putaran | selesai | `src/game/logic/tawaf.ts`, `src/game/logic/tawaf.test.ts` | |
+| Putaran lewat dalam Hijir Ismail tidak dihitung | belum | `src/game/logic/tawaf.ts` | Temuan 1 |
+| Shalat 2 rakaat | sebagian | `src/game/render/Player.tsx`, `src/game/data/duas.ts` | Satu tombol dan penjelasan; pemain tidak memeragakan |
+| Zamzam | selesai | `src/game/data/haramFacilities.ts`, `src/game/data/duas.ts` | |
+| Sa'i 7 lintasan | selesai | `src/game/logic/sai.ts`, `src/game/logic/sai.test.ts` | Mulai dari Marwah hanya memberi 6 lintasan, jadi hitungannya benar; penjelasan dan test khususnya belum ada |
+| Tahallul | selesai | `src/game/logic/tahallul.ts`, `src/game/ui/Tahallul.tsx`, `src/game/logic/tahallul.test.ts` | |
+| Alur miqat sampai tahallul tanpa terputus | selesai | `src/game/logic/journey.ts`, `src/game/state/e2e.test.ts` | Bab 4 sampai 8 |
+
+## Haji
+
+| Ritual | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Pilihan tamattu', ifrad, qiran | belum | `src/game/data/haji.ts` | Hanya disebut berbeda di komentar kode |
+| 8 Dzulhijjah: ihram haji | belum | `src/game/data/haji.ts` | Misi mulai dengan anggapan sudah berihram |
+| 8 Dzulhijjah: tarwiyah di Mina | sebagian | `src/game/data/haji.ts` | Pilihan langsung ke Arafah hanya berupa teks |
+| 9: wukuf | sebagian | `src/game/data/haji.ts`, `src/game/data/haji.test.ts` | Menunggu 6 detik; aturan sejak tergelincir matahari belum ada |
+| 9: ke Muzdalifah setelah terbenam | sebagian | `src/game/data/haji.ts` | Urutan ada; syarat waktu belum |
+| 10: Jumrah Aqabah 7 kerikil | sebagian | `src/game/data/haji.ts` | Satu tombol; kerikil tidak dihitung satu per satu |
+| 10: hadyu, tahallul awal dan tsani | belum | `src/game/data/haji.ts` | Hanya disebut di kartu |
+| 10: tawaf ifadhah dan sa'i | belum | `src/game/data/haji.ts` | Pemain diarahkan ke misi umrah |
+| 11-13: mabit dan tiga jumrah | sebagian | `src/game/data/haji.ts`, `src/game/data/haji.test.ts` | Hanya satu hari dimainkan; urutan jumrah sudah benar |
+| Nafar awal atau tsani | belum | `src/game/data/haji.ts` | Hanya disebut di kartu |
+| Tawaf wada' | belum | `src/game/data/haji.ts` | Hanya disebut di kartu |
+
+## Cara bermain
+
+| Butir | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Mode Belajar | sebagian | `src/game/ui/Hud.tsx`, `src/game/logic/mission.ts` | Semua misi dipandu; belum bernama mode |
+| Mode Latihan tanpa petunjuk | belum | `src/game/logic/practice.ts` | Yang ada kuis, bukan ritual tanpa petunjuk |
+| Mode Jelajah | selesai | `src/game/ui/Menus.tsx`, `src/game/data/jelajah.ts`, `src/game/logic/roles.ts` | |
+| Penjelasan kesalahan | sebagian | `src/game/ui/Hud.tsx` | Temuan 3 |
+| Panduan pria dan wanita | sebagian | `src/game/logic/outfit.ts`, `src/game/logic/tahallul.ts` | Ihram dan tahallul dibedakan |
+| Kondisi haid | belum | `src/game/logic/ask.ts` | Pertanyaan tentang haid hanya diarahkan ke pembimbing |
+| Skenario terpisah rombongan | selesai | `src/game/logic/incident.ts`, `src/game/logic/incident.test.ts` | Pemain menolong jamaah lain; pemain sendiri yang tersesat belum |
+| Skenario lupa hitungan | belum | `src/game/logic/ask.ts` | Pertanyaan diarahkan ke pembimbing |
+| Skenario kelelahan | belum | `src/game/data/haramFacilities.ts` | Hanya ada bangku istirahat |
+| Skenario mataf padat | belum | `src/game/data/kb.ts` | Hanya satu penjelasan |
+| Skenario kursi roda | sebagian | `src/game/render/people/Wheelchair.tsx`, `src/game/data/haramNav.ts` | Ada jamaah berkursi roda dan rute akses; pemain belum bisa memakainya |
+| Teks dan tombol besar | selesai | `src/game/ui/Menus.tsx` | Tiga ukuran; belum diuji pada lansia |
+| Narasi suara | sebagian | `src/game/ui/voice.ts`, `src/game/logic/subtitle.ts` | Memakai suara bawaan perangkat; belum diuji dengar |
+| Kontrol satu jari | sebagian | `src/game/ui/Controls.tsx`, `src/game/logic/auto.ts` | Jalan otomatis hanya saat tawaf dan sa'i |
+| Simpan otomatis | selesai | `src/game/state/store.ts`, `src/game/logic/save.test.ts` | |
+| "Ulangi penjelasan" | belum | `src/game/ui/Hud.tsx` | Tombolnya belum ada saat bermain |
+| "Kembali ke titik terakhir" | belum | `src/game/state/store.ts` | Posisi tersimpan, tombolnya belum ada |
+| Nilai hanya pemahaman tata cara | selesai | `src/game/logic/practice.ts`, `src/game/ui/Journal.tsx` | Kuis tanpa skor |
+
+## Ketepatan, performa, dan uji coba
+
+| Butir | Status | Bukti | Kekurangan |
+|---|---|---|---|
+| Doa: Arab, latin, arti, sumber | selesai | `src/game/data/duas.ts` | |
+| Status tinjauan per materi | sebagian | `src/game/data/kb.ts` | Ada pada topik; belum ada pada tiap doa dan langkah haji |
+| Perbedaan pendapat dengan sumber | belum | `src/game/data/haji.ts` | Hanya ditulis "berbeda antar-mazhab" |
+| Pernyataan alat belajar | selesai | `src/game/ui/Menus.tsx`, `src/game/ui/Certificate.tsx` | |
+| Muatan awal di bawah 15 MB | selesai | `src/game/render/Kaaba.tsx`, `src/game/render/haram/InstLod.tsx` | Sekitar 3,0 MB model ditambah 1,4 MB seluruh kode dalam gzip, dihitung dari ukuran berkas |
+| 30 FPS di HP kelas menengah | belum | `src/game/render/GameCanvas.tsx` | Belum diuji; alat ukur `?stats=1` sudah ada |
+| Kualitas turun otomatis | belum | `src/game/state/store.ts` | Kualitas awal hanya dipilih dari lebar layar |
+| Test alur umrah | sebagian | `src/game/state/e2e.test.ts`, `src/game/logic/sai.test.ts` | Belum ada test Hijir Ismail dan mulai dari Marwah |
+| PWA | belum | `docs/ROADMAP.md` | |
+| `docs/TINJAUAN.md` | belum | `docs/SPESIFIKASI.md` | Berkasnya belum dibuat |
+| Tombol "Lapor masalah" | belum | `src/game/ui/Menus.tsx` | |
+| LICENSE | belum | `README.md` | Berkas lisensi belum ada; pilihannya perlu diusulkan |
+
+## Alat 3D di komputer pemilik proyek
+
+Diperiksa lewat PowerShell pada 2026-12-23, hanya membaca:
+
+- Rhino 9.2 (9.2.26342), dengan folder plug-in Grasshopper 1 dan Grasshopper 2.
+- `RhinoCode.exe` menyediakan perintah `list`, `command`, dan `script` untuk menjalankan skrip di Rhino yang sedang terbuka. Menjalankan skrip dengannya belum diuji.
+- Blender 5.3.
+
+Skrip `tools/rhino/ornamen.py` yang ada memakai pustaka rhino3dm, bukan RhinoCommon. Tahap 1 perlu menggantinya sesuai `docs/ASET.md`.

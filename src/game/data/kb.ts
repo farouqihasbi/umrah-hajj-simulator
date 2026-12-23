@@ -150,7 +150,7 @@ export const KB: KbTopic[] = [
       'Safa ke Marwah dihitung satu lintasan; Marwah ke Safa lintasan berikutnya. Lintasan ketujuh berakhir di Marwah.',
       'Di antara dua lampu hijau laki-laki berlari kecil; perempuan berjalan biasa.',
       'Tidak ada bacaan wajib khusus untuk tiap lintasan. Perbanyak zikir dan doa.',
-      'Lintasan sa\'i di permainan dipendekkan dari ukuran sebenarnya.',
+      'Jarak satu lintasan sa\'i di permainan 373 m, mengikuti titik Safa dan Marwah di OpenStreetMap.',
     ],
     duas: ['safa', 'bukit', 'hijau', 'saiumum'],
     keywords: ['sai', 'sa\'i', 'safa', 'shafa', 'marwah', 'lintasan', 'lampu hijau', 'masaa', 'mas\'a'],
