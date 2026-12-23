@@ -27,7 +27,7 @@ const SALAM = gate('salam'), SALAM_Z = toMasaa(...SALAM.pos)[1]
 const m = (id: string, x: number, z: number) => n(id, ...fromMasaa(x, z))
 /**
  * Bila ujung lorong masih di bawah serambi (belum di pelataran), rute menyeberang ke Mataf lewat celah di antara
- * dua tiang serambi terdekat: satu simpul 4 m sebelum celah dan satu simpul 5 m sesudahnya, tegak lurus deret tiang.
+ * dua tiang serambi terdekat: satu simpul 4 m sebelum celah dan satu simpul 8 m sesudahnya (melewati serambi berkubah), tegak lurus deret tiang.
  */
 function arcadeGap(p: Pt): [Pt, Pt] {
   const cols = arcadeColumns().map((c) => ({ c, d: Math.hypot(c[0] - p[0], c[1] - p[1]) })).sort((a, b) => a.d - b.d)
@@ -35,7 +35,7 @@ function arcadeGap(p: Pt): [Pt, Pt] {
   const ex = c2[0] - c1[0], ez = c2[1] - c1[1], el = Math.hypot(ex, ez)
   let px = -ez / el, pz = ex / el
   if (px * -mx + pz * -mz < 0) { px = -px; pz = -pz } // arahkan ke pusat Mataf
-  return [[mx - px * 4, mz - pz * 4], [mx + px * 5, mz + pz * 5]]
+  return [[mx - px * 4, mz - pz * 4], [mx + px * 8, mz + pz * 8]]
 }
 const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
 for (const [id, ring] of EXTRA_GATES) {

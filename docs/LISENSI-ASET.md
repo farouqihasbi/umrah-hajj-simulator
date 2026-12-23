@@ -6,6 +6,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 |---|---|---|
 | `public/assets/buildings/kaaba.glb` beserta teksturnya | dibuat `tools/blender/build_tahap1.py`; tekstur digambar oleh skrip, tanpa foto atau berkas luar | milik proyek |
 | `public/assets/buildings/masjid.glb` beserta teksturnya | dibuat `tools/blender/build_tahap2.py`; tekstur digambar oleh skrip | milik proyek; lantai Mataf memakai poligon OpenStreetMap (ODbL) |
+| `tools/rhino/ornamen.3dm`, `ornamen.json` (pola bintang, medali, profil lengkung dan kubah) | dihitung `tools/rhino/ornamen.py` dengan rhino3dm (MIT) | milik proyek |
 | `public/assets/buildings/masaa.glb` beserta teksturnya | dibuat `tools/blender/build_tahap3.py`; tekstur digambar oleh skrip | milik proyek |
 | `public/assets/buildings/masyair.glb` beserta teksturnya | dibuat `tools/blender/build_tahap5.py`; tekstur digambar oleh skrip | milik proyek; garis kaki Jabal Rahmah dari OpenStreetMap (ODbL) |
 | `public/assets/buildings/nabawi.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_nabawi.py`; tekstur digambar oleh skrip | milik proyek; letak menara dan halaman dalam dari OpenStreetMap (ODbL) |
@@ -21,3 +22,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 ## Menunggu aset dari pemilik proyek
 
 Kaligrafi kiswah: hizam, panel di bawah hizam, sitarah, dan plat pintu. Bidangnya kosong bertanda "perlu aset kaligrafi", memakai bahan `kaligrafi` di `kaaba.glb`. Berkasnya harus sudah diperiksa; catat pemeriksa dan lisensinya di tabel di atas.
+
+## Rujukan yang hanya dilihat
+
+Model "Masjid Al-Haram Makkah" oleh nuralam018 di Sketchfab adalah karya berbayar tanpa lisensi terbuka. Dipakai sebagai acuan bentuk saja; mesh, tekstur dan gambarnya tidak ada di repositori ini.

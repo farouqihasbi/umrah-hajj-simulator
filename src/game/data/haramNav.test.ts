@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
+import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
 import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { HIJR, KAABA } from '../config/world'
 import { findPath, guide, nearestNode } from '../logic/navgraph'
 import { HARAM_NAV, HOTEL_NODE, NAV_PLACES } from './haramNav'
 
 const G = HARAM_NAV, byId = new Map(G.nodes.map((n) => [n.id, n]))
-const cols = [...arcadeColumns(), ...hallColumns()]
+const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
 
 describe('graf navigasi Masjidil Haram', () => {
   test('setiap ruas menghubungkan simpul yang ada; pindah lantai hanya lewat eskalator atau lift', () => {
@@ -99,7 +99,7 @@ describe('graf navigasi Masjidil Haram', () => {
     expect([...new Set(bad)]).toEqual([])
   })
   test('tangga dan ramp: tapak bebas tiang, lubang berada di pelatnya, tinggi bebas cukup, kemiringan sesuai catatan', () => {
-    const ground = [...arcadeColumns(), ...hallColumns()], up = [...floor2Columns(), ...ringPiers()]
+    const ground = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()], up = [...floor2Columns(), ...ringPiers()]
     for (const i of INCLINES) {
       const run = runOf(i)
       for (let t = 0; t <= 1.0001; t += 0.02) for (const s of [-1, 0, 1]) {

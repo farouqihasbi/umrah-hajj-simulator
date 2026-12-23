@@ -155,6 +155,18 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Bus | 12,3 × 2,55 × 3,68 | terverifikasi | [36], ukuran umum bus pariwisata; bentuk dan warna buatan sendiri, tanpa merek |
 | Hotel: petak 4,2 × 3,6 per lantai, toko 6, mahkota 3; mobil 4,5 × 1,8 × 1,45; pohon kurma 7–9; semua perabot | | estimasi | Tidak meniru hotel tertentu |
 
+## Penyempurnaan Masjidil Haram menurut model rujukan
+
+Rujukan bentuk dari pemilik proyek: [37]. Hanya dilihat (gambar pratinjau), tidak disalin atau diukur; semua ukuran di bawah ini estimasi.
+
+| Bagian | Ukuran di model (m) | Status | Catatan |
+|---|---|---|---|
+| Serambi berkubah di tepi Mataf | lebar 4,6, atap 7,2, petak ± 5,6, kubah garis tengah 3,5 | estimasi | Enam sisi; petak di jalan masuk 6,6 supaya jalur bebas tiang |
+| Marmer abu-abu dinding luar dan alas menara, mercon 1,5 | | estimasi | Jendela dinding luar 2,2 × 7,3 |
+| Pucuk menara: kubah bawang berusuk 16 | | estimasi | Tinggi menara tidak berubah |
+| Perluasan utara: dua lantai atas krem berjendela hijau, bangunan atap berkaca 26 × 14 × 7,6 | | estimasi | Jumlah dan letaknya pendekatan |
+| Atap: tiang lampu 7,5, bak ventilasi 9 × 4, cincin mercon | | estimasi | |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)
@@ -193,3 +205,4 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 34. https://www.scottbrownrigg.com (Contrasting landscapes, Bandara Madinah)
 35. https://www.tensinet.com/index.php/projects-database/projects/3859, https://www.som.com
 36. https://www.daimlertruck.com (Mercedes-Benz Tourismo 15 RHD: 12.295 × 2.550 × 3.680 mm)
+37. https://sketchfab.com/3d-models/masjid-al-haram-makkah-7d84e450db6240bd9add035640ba2005 (nuralam018; tidak bisa diunduh, tanpa lisensi terbuka, dijual di TurboSquid)

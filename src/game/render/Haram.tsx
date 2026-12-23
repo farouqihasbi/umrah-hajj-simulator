@@ -5,7 +5,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier
 import { MAQAM, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
 import { Maqam, TawafLamp } from './Kaaba'
-import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, MasjidilHaramMainBuilding } from './haram/Building'
+import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallFloor, HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
 import { HaramPrayerZones } from './haram/PrayerZones'
@@ -53,6 +53,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <Mataf />
       <MasjidilHaramMainBuilding night={night} />
       <HaramArches night={night} />
+      <HaramPortico />
       <HaramUpper />
       <HaramFloor2 night={night} />
       <HaramHallFloor />

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { MAIN_OUTER, MATAF_POLY, arcadeColumns, distPoly, distSeg, hallColumns, inPoly, type Pt } from '../config/haram'
+import { MAIN_OUTER, MATAF_POLY, arcadeColumns, porticoColumns, distPoly, distSeg, hallColumns, inPoly, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
 import { MASAA, toMasaa } from '../config/world'
 import { GATES } from '../config/haram'
@@ -17,7 +17,7 @@ import { FACILITIES, FACILITY_SIZE, FACILITY_TITLES, facilityAction, facilityByI
 import { HARAM_NAV, NAV_PLACES } from './haramNav'
 import { INTERIOR_STEPS } from './interior'
 
-const cols = [...arcadeColumns(), ...hallColumns()]
+const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
 const placed = FACILITIES.filter((f) => !f.drawn)
 /** fasilitas pelataran (di luar bangunan), dan benda yang punya tabrakan (bangku istirahat tidak: pemain duduk di atasnya) */
 const outdoor = (f: Facility) => f.kind === 'wudhu' || f.kind === 'toilet'

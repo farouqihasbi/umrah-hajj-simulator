@@ -1,4 +1,4 @@
-import { FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, hallColumns, arcadeColumns, floor2Columns, inPoly, ringRuns, type Pt } from '../../config/haram'
+import { FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2Columns, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 
@@ -9,12 +9,14 @@ import { UPPER_Y } from '../../data/interior'
 export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number] }
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
 export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lewat jarak ini tidak digambar */ far?: number }
-export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih'
+export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'tiang_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
 export const MODULES: Record<ModName, ModSpec> = {
   tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
   lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 7.6, cy: 5.75 },
   pagar: { lod: [22, 60], r: 3.2, cy: 0.8 }, bola: { lod: [18, 50], r: 0.7, cy: 0.5 }, lentera: { lod: [13, 32], r: 1.6, cy: 0.5 },
   fasad: { lod: [30, 100], r: 6, cy: 5.25 }, menara89: { lod: [70, 190], r: 47, cy: 45 }, menara137: { lod: [90, 240], r: 72, cy: 69 },
+  fasad_krem: { lod: [30, 100], r: 6, cy: 5.25 }, mercon: { lod: [24, 70], r: 2.6, cy: 0.7 }, serambi: { lod: [30, 80], r: 5.4, cy: 7.2 }, tiang_serambi: { lod: [14, 40], r: 2.6, cy: 2.35 },
+  lampu_atap: { lod: [30, 90], r: 4.2, cy: 3.8 }, ventilasi: { lod: [40, 110], r: 5.2, cy: 0.9 }, atap_kaca: { lod: [70, 200], r: 16, cy: 3.8 },
   kubah: { lod: [6, 16], r: 1.8, cy: 0.8 }, kubah_putih: { lod: [6, 16], r: 1.8, cy: 0.8 },
 }
 export const BAY = 5.6, FASAD_W = 4.5
@@ -59,5 +61,33 @@ export function facade(runs: [Pt, Pt][], poly: Pt[], height: number, tiers: numb
   return Array.from({ length: tiers }, (_, t) => along(long, FASAD_W, t * h, h / FASAD_H, poly)).flat()
 }
 export const mainFacade = (runs: [Pt, Pt][]) => facade(runs, MAIN_OUTER, HH.main, 2)
-export const extFacade = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3)
+/** perluasan utara: lantai bawah bermarmer abu-abu, dua lantai di atasnya krem berjendela hijau */
+export const extFacade = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] === 0)
+export const extUpper = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] > 0)
+/** mercon di puncak dinding luar bangunan utama (tanpa sisi Mas'a) dan perluasan utara */
+export const mainCrest = () => along(loop(MAIN_OUTER).filter((r) => !isMasaaSide(r) && Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) > 1.5), FASAD_W, HH.main, 1, MAIN_OUTER)
+export const extCrest = () => along(loop(KA_EXT), FASAD_W, HH.ka, 1, KA_EXT)
+/** serambi berkubah di tepi Mataf: lengkung depannya menghadap Ka'bah */
+export const portico = (): Mod[] => along(porticoRuns(), BAY, 0, 1, PORTICO_POLY)
+export const porticoStand = () => stand(porticoColumns(), 0)
+
+// ---------- perlengkapan atap (letaknya pendekatan menurut foto udara umum dan model rujukan) ----------
+/** kubah merah bata di atap barat (x, z, jari-jari) */
+export const ROOF_DOMES = [[-178, 52, 8], [-189, 70, 8], [-200, 88, 8]] as const
+/** cincin mengikuti bentuk serambi Mataf, diperbesar `f` kali; hanya bagian yang benar-benar di atas atap utama, `pad` meter dari tepinya */
+const ring = (f: number) => loop(RING_OUTER.map(([x, z]): Pt => [x * f, z * f]))
+const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z, MAIN_OUTER) && distPoly(x, z, MAIN_OUTER) > pad && !inPoly(x, z, RING_OUTER) && ROOF_DOMES.every(([a, b]) => Math.hypot(a - x, b - z) > dome)
+export const roofCrest = () => along(ring(1.22), FASAD_W, HH.main).filter(onRoof(5))
+export const roofLamps = (): Mod[] => [1.1, 1.42].flatMap((f) => along(ring(f), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
+export const roofVents = (): Mod[] => along(ring(1.62), 26, HH.main).filter(onRoof(9)).map(({ p, ry }) => ({ p, ry }))
+/** kubah tengah perluasan utara dan bangunan atap berkaca biru yang mengelilinginya */
+export const KA_DOME: Pt = [-190, -210]
+export function extSkylights(): Mod[] {
+  const out: Mod[] = []
+  for (const [R, n] of [[56, 8], [96, 14], [136, 20]] as const) for (let k = 0; k < n; k++) {
+    const a = ((k + 0.5) * 2 * Math.PI) / n, x = KA_DOME[0] + Math.cos(a) * R, z = KA_DOME[1] + Math.sin(a) * R
+    if (inPoly(x, z, KA_EXT) && distPoly(x, z, KA_EXT) > 16) out.push({ p: [x, HH.ka, z], ry: -a + Math.PI / 2 })
+  }
+  return out
+}
 export const minarets = (tall: boolean): Mod[] => MINARETS.filter((m) => m.h > 100 === tall).map((m) => ({ p: [m.x, 0, m.z] }))

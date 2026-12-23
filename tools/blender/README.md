@@ -119,3 +119,7 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 - Modul bertingkat detail (`_lod0..2`) digambar `InstLod`; benda dalam ruangan (satu tingkat) digambar `Prop` atau `PropInst`. Warna sofa dan koper dikalikan dari bahan `polos`.
 - Bus dan mobil menghadap −x, pintu bus di sisi −z. Jendela hotel memakai bahan `jendela_hotel` supaya menyala pada malam hari.
 - Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang.
+
+## Ornamen dari Rhino: `tools/rhino/ornamen.py`
+
+`pip install rhino3dm && python tools/rhino/ornamen.py` menulis `ornamen.3dm` dan `ornamen.json`. Rhino tidak perlu terpasang. Untuk mengubah ornamen di Rhino atau Grasshopper: buka `ornamen.3dm`, ubah kurvanya tanpa mengganti nama lapisan (`girih`, `roset`, `lengkung`, `pucuk`, `kubah`), simpan, jalankan `python tools/rhino/ornamen.py --baca`, lalu buat ulang `masjid.glb` dengan `build_tahap2.py`.

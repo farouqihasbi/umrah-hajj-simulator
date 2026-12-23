@@ -1,4 +1,4 @@
-import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { INCLINES, inHole, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
 import { LIFT } from '../logic/haramLift'
@@ -35,7 +35,7 @@ function grid(pts: Pt[], cell = 10) {
     return false
   }
 }
-const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
+const nearCol = grid([...hallColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number) {
   return SOLID.some((f) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })

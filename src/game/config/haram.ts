@@ -106,6 +106,39 @@ export function arcadeColumns(): Pt[] {
   })
   return out
 }
+/**
+ * Serambi berkubah kecil (gaya Utsmani) di tepi Mataf, di depan deret lengkung, pada enam sisi yang berteras; sisi timur terbuka.
+ * PERKIRAAN: lebar, tinggi dan jarak tiangnya mengikuti kesan rujukan, bukan ukuran lapangan.
+ */
+export const PORTICO = { depth: 4.6, slab: 7.2 } as const
+const PORTICO_BACK: Pt[] = RING_ROOF.slice(0, 7)
+/** garis tiang depan: garis belakang digeser `depth` ke arah pelataran, bertemu di sudut */
+export const PORTICO_FRONT: Pt[] = PORTICO_BACK.map((p, i, all) => {
+  const n = (a: Pt, b: Pt): Pt => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), v: Pt = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return v[0] * a[0] + v[1] * a[1] > 0 ? [-v[0], -v[1]] : v }
+  const u = i ? n(all[i - 1], p) : n(p, all[1]), v = i < all.length - 1 ? n(p, all[i + 1]) : u, k = PORTICO.depth / (1 + u[0] * v[0] + u[1] * v[1])
+  return [p[0] + (u[0] + v[0]) * k, p[1] + (u[1] + v[1]) * k]
+})
+export const PORTICO_POLY: Pt[] = [...PORTICO_BACK, ...[...PORTICO_FRONT].reverse()]
+/** titik tempat rute jalan kaki (data/haramNav.ts) menembus serambi; uji jalur NPC gagal bila ada rute baru yang belum tercatat di sini */
+export const PORTICO_DOORS: Pt[] = [[14.2, -72.4], [-38.1, -57.9], [-64.6, -40.2], [-72.4, -15.8], [-68.9, 12.9], [-56.4, 32.3], [-15.3, 66.8], [8.8, 66.9], [27.9, 54.1]]
+/** ruas-ruas depan serambi: di tiap jalan masuk ruasnya dipotong supaya satu lengkung tepat di tengah jalan dan tidak ada tiang yang menghalangi */
+export function porticoRuns(): [Pt, Pt][] {
+  const out: [Pt, Pt][] = [], half = 3.3, stub = 1.5
+  PORTICO_FRONT.slice(1).forEach((b, i) => {
+    const a = PORTICO_FRONT[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L
+    const doors = PORTICO_DOORS.filter((p) => distSeg(p[0], p[1], a, b) < 0.5).map((p) => (p[0] - a[0]) * ux + (p[1] - a[1]) * uz).sort((p, q) => p - q)
+    const cuts = [0, ...doors.flatMap((s) => [s - half < stub ? 0 : s - half, L - s - half < stub ? L : s + half]), L].filter((s, k, all) => !k || s > all[k - 1] + 0.01)
+    const at = (s: number): Pt => (s === 0 ? a : s === L ? b : [a[0] + ux * s, a[1] + uz * s])
+    cuts.slice(1).forEach((s, k) => out.push([at(cuts[k]), at(s)]))
+  })
+  return out
+}
+/** tiang depan serambi berkubah, satu di tiap batas petak */
+export function porticoColumns(): Pt[] {
+  const out: Pt[] = [PORTICO_FRONT[0]]
+  for (const [a, b] of porticoRuns()) { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / BAY)); for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]) }
+  return out
+}
 /** tiang ruang shalat: kisi `step` meter di bawah atap, di luar lorong. PERKIRAAN: tata tiang asli (radial di sekitar Mataf) belum direkonstruksi */
 export function hallColumns(step = 9): Pt[] {
   const out: Pt[] = []

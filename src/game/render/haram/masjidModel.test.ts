@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, arcadeColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
+import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, extFacade, mainFacade, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -38,7 +38,7 @@ test('kaki lengkung serambi jatuh tepat di tiangnya, jadi tabrakan tiang cocok d
 
 test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan gerbang', () => {
   const main = mainFacade(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)))
-  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
+  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT], [extUpper(), KA_EXT], [mainCrest(), MAIN_OUTER], [extCrest(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
   for (const g of GATES.filter((q) => q.on === 'main')) for (const { p } of main) expect(Math.hypot(p[0] - g.pos[0], p[2] - g.pos[1])).toBeGreaterThan(6)
   expect(main.every((m) => m.s![0] * FASAD_W < FASAD_W * 1.6)).toBe(true)
 })
@@ -52,4 +52,23 @@ test('lantai Mataf berada di dalam pelataran OSM, dan berkasnya terkompresi di b
   const b = box('lantai_mataf'), xs = MATAF_POLY.map((p) => p[0]), zs = MATAF_POLY.map((p) => p[1])
   expect(b.min[0]).toBeCloseTo(Math.min(...xs), 1); expect(b.max[0]).toBeCloseTo(Math.max(...xs), 1); expect(b.min[2]).toBeCloseTo(Math.min(...zs), 1); expect(b.max[2]).toBeCloseTo(Math.max(...zs), 1)
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1024 * 1024)
+})
+
+test('serambi berkubah: tiangnya di dalam pelataran, lengkungnya menghadap Ka\'bah, dan kaki lengkung tepat di tiang', () => {
+  const cols = porticoColumns(), bays = portico()
+  expect(cols.length).toBe(bays.length + 1)
+  for (const [x, z] of cols) { expect(inPoly(x, z, MATAF_POLY)).toBe(true); expect(Math.hypot(x, z)).toBeGreaterThan(45) }
+  for (const p of PORTICO_FRONT) expect(distPoly(p[0], p[1], MATAF_POLY)).toBeGreaterThan(PORTICO.depth - 0.7)
+  for (const { p, ry = 0, s } of bays) {
+    expect(Math.sin(ry) * -p[0] + Math.cos(ry) * -p[2]).toBeGreaterThan(0)
+    expect(inPoly(p[0] - Math.sin(ry) * 2.35, p[2] - Math.cos(ry) * 2.35, PORTICO_POLY)).toBe(true)
+    for (const k of [-1, 1]) { const x = p[0] + (k * Math.cos(ry) * BAY * s![0]) / 2, z = p[2] - (k * Math.sin(ry) * BAY * s![0]) / 2; expect(Math.min(...cols.map((c) => Math.hypot(c[0] - x, c[1] - z)))).toBeLessThan(0.01) }
+  }
+})
+
+test('perlengkapan atap berada di atas atapnya sendiri, tidak melayang di atas Mataf', () => {
+  for (const { p } of [...roofCrest(), ...roofLamps(), ...roofVents()]) { expect(inPoly(p[0], p[2], MAIN_OUTER) && !inPoly(p[0], p[2], RING_OUTER)).toBe(true); expect(p[1]).toBe(HH.main) }
+  const sky = extSkylights(); expect(sky.length).toBeGreaterThan(10)
+  for (const { p } of sky) expect(inPoly(p[0], p[2], KA_EXT)).toBe(true)
+  sky.forEach((a, i) => sky.forEach((b, j) => { if (j > i) expect(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])).toBeGreaterThan(27) }))
 })

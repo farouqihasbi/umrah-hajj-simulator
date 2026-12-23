@@ -113,3 +113,4 @@ Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. B
 - 4. Jamaah — disetujui.
 - **5. Masyair — disetujui**: `masyair.glb`, empat kawasan haji dengan denah OSM.
 - **6. Masjid Nabawi, Bir Ali, bandara, hotel, bus — selesai, menunggu persetujuan**: `nabawi.glb` dan `layanan.glb`.
+- **Penyempurnaan Masjidil Haram — menunggu persetujuan**: serambi berkubah, marmer abu-abu, pucuk menara, atap dan perluasan utara menurut model rujukan; ornamen dari kurva Rhino.
