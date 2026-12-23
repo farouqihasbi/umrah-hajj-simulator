@@ -23,6 +23,13 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/` dan jalankan `bun tool
 - Modul, masing-masing `_lod0..2`: `tiang`, `tiang2`, `lengkung`, `lengkung2`, `pagar`, `bola`, `lentera`, `fasad`, `menara89`, `menara137`, `kubah`, `kubah_putih`. Ditambah `lantai_mataf`, yang dipotong pada `MATAF_POLY` di `src/game/config/haram.ts`; jalankan ulang skrip bila poligon itu berubah.
 - Penataan: `src/game/render/haram/modules.ts`. Pemilihan tingkat detail per benda: `InstLod.tsx`.
 
+## Mas'a: `build_tahap3.py`
+
+`python build_tahap3.py <OUT>` menulis `masaa.glb`; salin dan kompres (`buildings/masaa.glb`), lalu `bun test src/game/render/haram/masaaModel.test.ts`.
+
+- Modul `_lod0..2`: `bukit_safa`, `bukit_marwah`, `tiang_masaa`, `plafon`, `dinding`, `pembatas`, `lampu_hijau`, `tanda_hijau`, `zamzam`. Ditambah `lantai_masaa` (koordinat dunia, dari `MASAA` di `src/game/config/world.ts`; jalankan ulang bila angka itu berubah).
+- Penataan: `src/game/render/haram/masaaModules.ts`; tabrakan: `src/game/render/Masaa.tsx`.
+
 ## Adegan video: `render_video.py`
 
 Dipakai `video/` (lihat `video/README.md`). Memakai `manusia.blend` dan Cycles CPU, sekitar 7 detik per bingkai 960×540.

@@ -7,9 +7,10 @@ import { UPPER_Y } from '../../data/interior'
  * Data murni tanpa React, supaya bisa diuji. Tabrakan TIDAK berasal dari sini, tetapi tetap dari config/haram.ts.
  */
 export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number] }
-export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih'
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
-export const MODULES: Record<ModName, { lod: [number, number]; r: number; cy: number }> = {
+export interface ModSpec { lod: [number, number]; r: number; cy: number }
+export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih'
+export const MODULES: Record<ModName, ModSpec> = {
   tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
   lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 7.6, cy: 5.75 },
   pagar: { lod: [22, 60], r: 3.2, cy: 0.8 }, bola: { lod: [18, 50], r: 0.7, cy: 0.5 }, lentera: { lod: [13, 32], r: 1.6, cy: 0.5 },

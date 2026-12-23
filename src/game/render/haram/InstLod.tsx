@@ -4,9 +4,13 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGame } from '../../state/store'
+import { MASAA_MODULES, type MasaaModName } from './masaaModules'
 import { MODULES, type Mod, type ModName } from './modules'
 
-export const MASJID_URL = '/assets/buildings/masjid.glb'
+export const MASJID_URL = '/assets/buildings/masjid.glb', MASAA_URL = '/assets/buildings/masaa.glb'
+const ALL = { ...MODULES, ...MASAA_MODULES }
+/** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
+const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
 /** benda yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun di luar pandangan */
 const SHADOW_NEAR = 60
@@ -33,11 +37,11 @@ export function useMasjidLight(night: boolean) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false }: { name: ModName; items: Mod[]; shadow?: boolean }) {
-  const { nodes } = useGLTF(MASJID_URL)
+export function InstLod({ name, items, shadow = false }: { name: ModName | MasaaModName; items: Mod[]; shadow?: boolean }) {
+  const { nodes } = useGLTF(name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
-    const spec = MODULES[name], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()
+    const spec = ALL[name], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()
     const mats = new Float32Array(items.length * 16), balls = new Float32Array(items.length * 4)
     items.forEach((it, i) => {
       const s = it.s ?? [1, 1, 1]
@@ -46,7 +50,7 @@ export function InstLod({ name, items, shadow = false }: { name: ModName; items:
     })
     const levels = [0, 1, 2].map((l) => partsOf(nodes, `${name}_lod${l}`).map((m) => {
       const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
-      im.castShadow = shadow; im.receiveShadow = true; im.frustumCulled = false; im.visible = false
+      im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false
       return im
     }))
     const group = new THREE.Group(); levels.flat().forEach((im) => group.add(im))
@@ -61,7 +65,7 @@ export function InstLod({ name, items, shadow = false }: { name: ModName; items:
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = MODULES[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0]
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0]
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
@@ -77,3 +81,4 @@ export function InstLod({ name, items, shadow = false }: { name: ModName; items:
   return <primitive object={g.group} />
 }
 useGLTF.preload(MASJID_URL)
+useGLTF.preload(MASAA_URL)

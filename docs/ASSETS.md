@@ -15,7 +15,7 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Serambi dan lantai atas | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
 | Menara | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
 | Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
-| Mas'a (Safa–Marwah) | lantai, dinding rendah, tiang hijau, bukit batu poligon (`Masaa.tsx`) | galeri beratap bertingkat, bukit Safa dan Marwah, lampu hijau |
+| Mas'a (Safa–Marwah) | `masaa.glb` (`build_tahap3.py`), satu lantai, lebar 32 m | pencocokan dengan denah atau BIM: lebar 40 m, empat lantai, tanjakan ke bukit |
 | Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |
 | Papan penunjuk | papan teks dari canvas (Safa, Marwah, Zamzam) | signage berbahasa Arab/Inggris |
 

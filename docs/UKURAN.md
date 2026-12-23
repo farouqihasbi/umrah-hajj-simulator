@@ -62,6 +62,24 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 | Petak dinding luar, pagar, lentera | 4,5 × 10,5; tinggi 1,0; 2,6 | estimasi | |
 | Kubah: tiga di barat, satu di ujung Safa, satu di utara | jari-jari 8, 12, 26 | estimasi | |
 
+## Tahap 3: Mas'a
+
+Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` di `src/game/config/world.ts`.
+
+| Bagian | Di model | Tanda | Sumber dan catatan |
+|---|---|---|---|
+| Jarak titik Safa ke Marwah | 373 | terverifikasi | Titik OpenStreetMap. Saudipedia menyebut 375 [17] dan 394 [18]; bedanya cara mengukur, dan tujuh kali jalan 2.761,5 m memakai angka 394 |
+| Lebar Mas'a | 32 | berbeda dari aslinya | Aslinya 40 [18]. Game memakai 32 sejak awal; melebarkannya menggeser gerbang timur, lajur dan navigasi |
+| Lantai Mas'a | satu lantai yang bisa dimasuki | berbeda dari aslinya | Aslinya empat lantai [18] |
+| Arah lintasan | sejajar sumbu utara-selatan | berbeda dari aslinya | Aslinya miring ±5° |
+| Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
+| Lampu hijau di plafon dan tiang hijau di batasnya | bentuk | estimasi | Lampu hijau sebagai penanda lari kecil disebut sumber umum; bentuknya perkiraan |
+| Jalur kursi roda | 4,2 di tengah, rata dengan lantai | estimasi | Jalur kursi roda memang ada [19]; letak dan lebarnya rancangan permainan |
+| Tinggi plafon, jarak tiang | 9,6; 8,0 | estimasi | |
+| Batu Safa dan Marwah | 29 × 6, tinggi 3,3 dan 2,3 | estimasi | Bentuk batu acak dari skrip, bukan pindaian; aslinya ada tanjakan menuju bukit, di permainan lantainya datar |
+| Meja Zamzam | 3,4 × 0,9 × 1,1 | estimasi | Titik minum marmer di Mas'a terverifikasi [20]; bentuk dan letaknya penempatan simulasi |
+| Wadah Zamzam | tinggi 0,77, garis tengah 0,5 | estimasi | Berita menyebut wadah 40 liter [21]; ukuran luarnya perkiraan |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)
@@ -80,3 +98,8 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 14. https://houseofsaud.com/travel/masjid-al-haram-guide/
 15. https://saudipedia.com/en/what-is-the-height-of-the-minarets-at-the-grand-mosque, https://saudipedia.com/en/grand-mosque
 16. https://www.arabnews.com/node/2286491/amp
+17. https://saudipedia.com/%D9%83%D9%85-%D9%8A%D8%A8%D9%84%D8%BA-%D8%B7%D9%88%D9%84-%D8%A7%D9%84%D9%85%D8%B3%D8%B9%D9%89%D8%9F
+18. https://saudipedia.com/en/what-is-the-length-of-al-masa%22a, https://pep.gov.sa/en/news/555
+19. https://archive-1446.islamqa.info/en/answers/109178
+20. https://gulfnews.com/world/gulf/saudi/saudi-arabia-zamzam-water-containers-return-to-grand-mosque-in-mecca-1.82911120
+21. https://www.arabnews.pk/node/2123431

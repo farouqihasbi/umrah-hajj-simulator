@@ -1,6 +1,6 @@
 import { GATES, distSeg, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
-import { ZAMZAM, ZAMZAM_STAND } from '../config/world'
+import { MASAA, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
 
 /**
@@ -20,6 +20,7 @@ export interface Facility {
   /** nomor rak sandal (simulasi) */ code?: string
   /** papan arah: arah berjalan orang yang membacanya (vektor satuan); kata "lurus/kiri/kanan" dihitung terhadap arah ini */ heading?: Pt
   /** benda sudah digambar oleh komponen lain (tempat minum di pelataran timur, render/Masaa.tsx) */ drawn?: boolean
+  /** berada di dalam Mas'a, bukan di bangunan utama */ masaa?: boolean
 }
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
@@ -65,6 +66,12 @@ function plazaSide(t: number, side: 1 | -1) {
   return { pos: at(side * 6), ry: yaw([-side * p[0], -side * p[1]]), stand: at(side * 3.6) }
 }
 
+/** benda menempel pada sisi timur (1) atau barat (-1) Mas'a, di antara dua tiang tepi, menghadap lintasan sa'i */
+function masaaSide(z: number, side: 1 | -1) {
+  const x = side > 0 ? MASAA.x1 - 0.75 : MASAA.x0 + 0.75
+  return { pos: [x, z] as Pt, ry: yaw([-side, 0]), stand: [x - side * 2.1, z] as Pt, masaa: true }
+}
+
 const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
 const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
@@ -73,6 +80,11 @@ export const FACILITIES: Facility[] = [
   { id: 'zamzam', kind: 'zamzam', name: 'Tempat minum Zamzam (pelataran timur)', pos: ZAMZAM, ry: 0, stand: ZAMZAM_STAND, node: 'zamzam', link: [], drawn: true },
   { id: 'zamzam_umrah', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Umrah)', ...beside('umrah', 24, -1), node: 'f_zamzam_umrah', link: UMRAH },
   { id: 'zamzam_abdulaziz', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Raja Abdulaziz)', ...beside('abdulaziz', 40, 1), node: 'f_zamzam_abdulaziz', link: AZIZ },
+  // titik minum di dalam Mas'a: dekat Safa, di tengah lintasan (kedua sisi), dan dekat Marwah
+  { id: 'zamzam_safa', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a dekat Safa)", ...masaaSide(48, 1), node: 'f_zamzam_safa', link: ['masaa_mid', 'safa'] },
+  { id: 'zamzam_masaa_t', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a tengah, sisi timur)", ...masaaSide(-120, 1), node: 'f_zamzam_masaa_t', link: ['masaa_salam', 'marwah'] },
+  { id: 'zamzam_masaa_b', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a tengah, sisi barat)", ...masaaSide(-168, -1), node: 'f_zamzam_masaa_b', link: ['masaa_salam', 'marwah'] },
+  { id: 'zamzam_marwah', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a dekat Marwah)", ...masaaSide(-272, 1), node: 'f_zamzam_marwah', link: ['masaa_salam', 'marwah'] },
   { id: 'rak_umrah', kind: 'shoes', name: 'Rak sandal Gerbang Umrah', code: '40-A', ...beside('umrah', 11, 1), node: 'f_rak_umrah', link: UMRAH },
   { id: 'rak_abdulaziz', kind: 'shoes', name: 'Rak sandal Gerbang Raja Abdulaziz', code: '1-A', ...beside('abdulaziz', 11, -1), node: 'f_rak_abdulaziz', link: AZIZ },
   { id: 'rak_fahd', kind: 'shoes', name: 'Rak sandal Gerbang Raja Fahd', code: '79-A', ...beside('fahd', 11, 1), node: 'f_rak_fahd', link: FAHD },

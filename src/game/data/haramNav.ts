@@ -57,7 +57,7 @@ const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
   const groups = new Map<string, typeof FACILITIES>()
   for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
   for (const [key, list] of groups) {
-    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : gate(a.slice(2)).pos
+    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'masaa_mid' ? [MASAA_MID_X, 0] : a === 'masaa_salam' ? [MASAA_MID_X, SALAM.pos[1]] : gate(a.slice(2)).pos
     const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
     chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
     facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
