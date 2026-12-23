@@ -15,7 +15,9 @@ from mathutils.bvhtree import BVHTree
 from skimage.measure import marching_cubes
 
 OUT = sys.argv[1].rstrip('/')
-ONLY = set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None
+# argumen kedua: nama bagian yang dibangun saja (pratinjau), atau `kerumunan` untuk hanya membuat model kerumunan
+CROWD_ONLY = sys.argv[2:3] == ['kerumunan']
+ONLY = set(sys.argv[2].split(',')) if len(sys.argv) > 2 and not CROWD_ONLY else None
 S, C, TAU, PI = math.sin, math.cos, math.tau, math.pi
 T0 = time.time()
 
@@ -287,11 +289,11 @@ def body_mat(c):
     return out
 
 
-part('body', body_fn, (-.34, -.24, 0), (.34, .16, 1.46), body_mat, 'body', 5200, 560)
-part('body', sd_head, (-.11, -.13, 1.40), (.11, .13, 1.70), 'skin', 'kepala', 1500, 130, .004)
+part('body', body_fn, (-.34, -.24, 0), (.34, .16, 1.46), body_mat, 'body', 3700, 465)
+part('body', sd_head, (-.11, -.13, 1.40), (.11, .13, 1.70), 'skin', 'kepala', 1200, 130, .004)
 for s, n in ((1, 'L'), (-1, 'R')):
     x0, x1 = sorted((s * .17, s * .30))
-    part('body', lambda P, s=s: sd_hand(P, s), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, 1100, 60, .0028)
+    part('body', lambda P, s=s: sd_hand(P, s), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, 820, 60, .0028)
 
 
 # ---------------------------------------------------------------- rambut
@@ -364,10 +366,10 @@ def hij(node, hem, tris, crowd, wide=0.0, tip=0.0, cover=False, fold=.006):
 
 hij('hijab_travel', 1.335, 2600, 0, 0, 0, False, .003)
 hij('hijab_short', 1.245, 2900, 330)
-hij('hijab', 1.135, 3200, 360)
+hij('hijab', 1.135, 3200, 340)
 hij('hijab_square', 1.22, 3100, 0, 0, .17)
 hij('hijab_waist', .985, 3500, 0, .006)
-hij('hijab_long', .80, 3800, 430, 0, 0, True, .009)
+hij('hijab_long', .80, 3800, 400, 0, 0, True, .009)
 
 
 # ---------------------------------------------------------------- kain ihram
@@ -394,7 +396,7 @@ def izar_fn(P):
     return d
 
 
-part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', 5200, 420, .0062)
+part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', 4000, 420, .0062)
 
 
 def rida_shape(P, g, right=True):
@@ -424,7 +426,7 @@ def rida_fn(P):
     return smax(d, -smin(cap(P, (0, .012, 1.40), (0, .004, 1.60), .071, .085), ell(P, (.012, -.10, 1.41), (.055, .07, .055)), .03), .012)
 
 
-part('rida', rida_fn, (-.36, -.22, .84), (.36, .23, 1.47), 'cloth', 'cape', 5000, 430, .006)
+part('rida', rida_fn, (-.36, -.22, .84), (.36, .23, 1.47), 'cloth', 'cape', 4000, 430, .006)
 
 
 def tail(P, x0, z0, w, seed):
@@ -447,7 +449,7 @@ def idtiba_fn(P):
     return smax(d, -cap(P, (-.012, .012, 1.40), (-.02, .004, 1.60), .068, .085), .012)
 
 
-part('rida_idtiba', idtiba_fn, (-.36, -.22, .82), (.36, .23, 1.47), 'cloth', 'cape', 4600, 430, .006)
+part('rida_idtiba', idtiba_fn, (-.36, -.22, .82), (.36, .23, 1.47), 'cloth', 'cape', 3800, 430, .006)
 for s, n in ((1, 'L'), (-1, 'R')):
     def sole(P, s=s):
         x = s * .104; w = np.interp(P[..., 1], [-.20, -.13, -.02, .06, .09], [.030, .050, .040, .036, .024])
@@ -494,10 +496,10 @@ def robe_fn(hem, rxs, rys, fold, seed, collar):
     return fn
 
 
-part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', 5000, 420, .0062)
-sleeves('robe_m', .013, .012, 'cloth', 900, 80)
-part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', 5200, 420, .0066)
-sleeves('robe_f', .020, .030, 'cloth', 900, 80, .012, 72)
+part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', 3600, 420, .0062)
+sleeves('robe_m', .013, .012, 'cloth', 700, 80)
+part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', 3800, 395, .0066)
+sleeves('robe_f', .020, .030, 'cloth', 700, 80, .012, 72)
 
 
 def shirt_fn(P):
@@ -512,7 +514,7 @@ def shirt_fn(P):
 
 
 part('shirt', shirt_fn, (-.24, -.20, .75), (.24, .20, 1.47), 'cloth', 'trunk', 3200, 300, .0058)
-sleeves('shirt', .013, .012, 'cloth', 900, 80, 0, 85)
+sleeves('shirt', .013, .012, 'cloth', 700, 80, 0, 85)
 
 
 def pants_fn(P):
@@ -542,7 +544,7 @@ def vest_fn(P):
     return d
 
 
-part('vest', vest_fn, (-.25, -.22, .88), (.25, .22, 1.46), 'vest', 'torso', 3200, 230, .005)
+part('vest', vest_fn, (-.25, -.22, .88), (.25, .22, 1.46), 'vest', 'torso', 3200, 205, .005)
 
 
 def onshirt(g):
@@ -569,8 +571,10 @@ def lany(P):
 
 part('idcard', lany, (-.10, -.19, 1.12), (.10, .10, 1.47), 'lanyard', 'torso', 260, 24, .004)
 # tali tas dari bahu kanan ke pinggul kiri
-part('bag', lambda P: band(P, (.785, 0, .62), .800, .016, .004, .004), (-.27, -.21, .85), (.27, .21, 1.48), 'acc', 'torso', 700, 60, .005)
-part('bag', lambda P: rbox(P, (.205, -.045, .895), (.032, .095, .072), .016), (.14, -.17, .80), (.26, .08, .99), 'acc', 'hips', 180, 24, .006)
+part('bag', lambda P: band(P, (.785, 0, .62), .800, .016, .004, .004), (-.27, -.21, .85), (.27, .21, 1.48), 'acc', 'torso', 700, 52, .005)
+# bag_f: untuk hijab yang menutup bahu; talinya berhenti di balik kain supaya tidak menembus hijab
+part('bag_f', lambda P: np.maximum(band(P, (.785, 0, .62), .800, .016, .004, .004), P[..., 2] - 1.19), (-.27, -.21, .85), (.27, .21, 1.24), 'acc', 'torso', 420, 40, .005)
+for n in ('bag', 'bag_f'): part(n, lambda P: rbox(P, (.205, -.045, .895), (.032, .095, .072), .016), (.14, -.17, .80), (.26, .08, .99), 'acc', 'hips', 180, 24, .006)
 
 GRIP = lambda s: side(WR, s) + np.array([-s * .012, -.012, -.100])   # titik genggam telapak
 gr = GRIP(-1)
@@ -606,13 +610,13 @@ part('docs', lambda P: rbox(P, gl + [.004, -.045, .000], (.0022, .044, .090), .0
 
 
 # ---------------------------------------------------------------- bangun semua simpul
-def ao(p, nrm, trees, n=28, far=.16):
+def ao(p, nrm, trees, n=28, far=.16, lift=.005):
     """bayangan lipatan: bagian arah pandang yang tertutup permukaan di sekitarnya"""
     g = (1 + 5 ** .5) / 2; i = np.arange(n) + .5; z = i / n; r = np.sqrt(1 - z * z); a = TAU * i / g
     D = np.stack([r * np.cos(a), r * np.sin(a), z], 1); out = np.empty(len(p))
     for k in range(len(p)):
         w = nrm[k]; u = np.cross(w, [0, 0, 1] if abs(w[2]) < .9 else [1, 0, 0]); u /= np.linalg.norm(u); v = np.cross(w, u)
-        o = Vector(p[k] + w * .004); s = 0; tot = 0
+        o = Vector(p[k] + w * lift); s = 0; tot = 0
         for d in D:
             q = Vector(u * d[0] + v * d[1] + w * d[2]); tot += d[2]
             for t in trees:
@@ -650,7 +654,7 @@ def build(crowd):
         for i in range(len(ps)):
             if (node, i) in DENSE: a, c = DENSE[(node, i)]; dv.append(a); df.append(c + b); b += len(a)
         tree = BVHTree.FromPolygons(np.concatenate(dv).tolist(), np.concatenate(df).tolist())
-        A = np.clip(ao(V, N, [tree], 14 if crowd else 28), 0, 1); A = .34 + .66 * A ** 1.15
+        A = np.clip(ao(V, N, [tree], 14, lift=.018) if crowd else ao(V, N, [tree]), 0, 1); A = .34 + .66 * A ** 1.15
         me = bpy.data.meshes.new(node); me.from_pydata(V.tolist(), [], F.tolist()); me.update()
         me.polygons.foreach_set('use_smooth', [True] * len(F)); me.polygons.foreach_set('material_index', MI.tolist())
         for m in mats: me.materials.append(M[m])
@@ -890,7 +894,7 @@ def export(rig, objs, path, anim):
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False)
 
 
-for crowd in ((False,) if ONLY else (True, False)):
+for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY else (True, False)):
     objs = build(crowd); rig = make_rig(); bind(rig, objs)
     if crowd:
         export(rig, objs, OUT + '/minifig_crowd.glb', False)

@@ -23,7 +23,7 @@ export function Mataf() {
   const dir: [number, number] = [Math.cos(START_ANGLE), -Math.sin(START_ANGLE)]
   return (
     <>
-      <mesh geometry={floor} receiveShadow><meshStandardMaterial map={tex} roughness={0.18} metalness={0.05} /></mesh>
+      <mesh geometry={floor} receiveShadow><meshStandardMaterial map={tex} roughness={0.18} metalness={0.05} userData={{ brick: true }} /></mesh>
       <mesh position={[dir[0] * lineMid, 0.035, dir[1] * lineMid]} rotation={[0, START_ANGLE, 0]} receiveShadow>
         <boxGeometry args={[lineLen, 0.02, 0.4]} /><meshStandardMaterial color="#6b4a1f" roughness={0.6} />
       </mesh>
@@ -58,7 +58,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.minX - 1, 10, W.cz]} />
         <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.maxX + 1, 10, W.cz]} />
         <mesh position={[W.cx, 0, W.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[W.w, W.d]} /><meshStandardMaterial map={marble} roughness={0.35} />
+          <planeGeometry args={[W.w, W.d]} /><meshStandardMaterial map={marble} roughness={0.35} userData={{ brick: true }} />
         </mesh>
       </RigidBody>
       <Mataf />

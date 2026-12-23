@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { GATES, KA_EXT, MAIN_OUTER, distPoly, inPoly } from './haram'
-import { BRICK_GATES, GATE_FETCH, GATE_NEAR, gateFrame, gatePoint, gateSpec, outward } from './haramGates'
+import { MAIN_GATES, gateFrame, gatePoint, gateSpec, outward } from './haramGates'
 import { MASAA } from './world'
 import { HARAM_ACCESS } from '../data/haramAccess'
 
@@ -31,9 +31,9 @@ test('gerbang yang zonanya belum dibuka berpintu tertutup; yang lain bisa dilewa
   for (const g of GATES) expect(gateSpec(g).open).toBe(g.on === 'sign' ? utara.open : true)
 })
 
-test('ukuran portal: bukaan setinggi orang bebas, model balok diunduh sebelum dipakai', () => {
-  for (const g of GATES) { const s = gateSpec(g); expect(s.spring).toBeGreaterThan(4); expect(s.clear).toBeGreaterThan(s.spring); expect(s.h).toBeGreaterThan(s.clear + 5); expect(!!s.url).toBe(BRICK_GATES.includes(g.id)) }
-  expect(GATE_FETCH).toBeGreaterThan(GATE_NEAR + 30)
+test('ukuran portal: bukaan setinggi orang bebas, dan empat gerbang utama ada', () => {
+  for (const g of GATES) { const s = gateSpec(g); expect(s.spring).toBeGreaterThan(4); expect(s.clear).toBeGreaterThan(s.spring); expect(s.h).toBeGreaterThan(s.clear + 5) }
+  expect([...MAIN_GATES].sort()).toEqual(['abdulaziz', 'abdullah', 'fahd', 'salam'])
 })
 
 test('Bab As-Salam bisa dijadikan tujuan navigasi dari Mataf; Gerbang Raja Abdullah tidak (zonanya belum dibuka)', async () => {

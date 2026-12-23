@@ -14,11 +14,12 @@ import { Haram } from './Haram'
 import { Kaaba } from './Kaaba'
 import { Masaa } from './Masaa'
 import { AUTOPILOT, Player } from './Player'
-import { installBrickStyle } from './brickStyle'
+import { SkyLight } from './SkyLight'
+import { installStoneStyle } from './stoneStyle'
 import { NavTrail } from './NavTrail'
 
-// seluruh dunia memakai gaya balok mainan; dipasang sebelum material pertama dikompilasi
-installBrickStyle()
+// seluruh dunia memakai permukaan batu dan marmer; dipasang sebelum material pertama dikompilasi
+installStoneStyle()
 
 /** tiang cahaya hijau di titik tujuan saat ini */
 function GoalMarker() {
@@ -48,7 +49,7 @@ function Sun({ shadows, color, power, offset }: { shadows: boolean; color: strin
   return (
     <directionalLight
       ref={ref} intensity={power} color={color} castShadow={shadows}
-      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.05}
+      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.14}
       shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} shadow-camera-near={10} shadow-camera-far={260}
     />
   )
@@ -57,7 +58,8 @@ function Sun({ shadows, color, power, offset }: { shadows: boolean; color: strin
 /** lampu masjid di sekitar pemain saat lampu menyala (Magrib sampai Subuh): menerangi ruang shalat dan halaman tanpa menambah draw call */
 function NearLamp({ power }: { power: number }) {
   const ref = useRef<THREE.PointLight>(null)
-  useFrame(() => { ref.current?.position.set(playerPos.x, 7.5, playerPos.z) })
+  // sedikit ke arah kamera, bukan tepat di atas kepala: cahaya yang hanya menyerempet kain membuat busana tampak belang
+  useFrame(({ camera: c }) => { ref.current?.position.set(playerPos.x + (c.position.x - playerPos.x) * 0.8, 6.5, playerPos.z + (c.position.z - playerPos.z) * 0.8) })
   return <pointLight ref={ref} intensity={power} distance={70} decay={1.4} color="#ffe2a8" />
 }
 
@@ -99,10 +101,11 @@ export function GameCanvas() {
   const q = QUALITY[quality]
   const madinah = useGame((s) => isMadinah(s.mode))
   const tod = useGame((s) => s.tod)
+  const env = quality !== 'low' && !AUTOPILOT
   const atmos = haramAtmos(tod), lamps = timeInfo(tod).lamps
   return (
     <Canvas frameloop={AUTOPILOT ? 'never' : 'always'} shadows={q.shadows} dpr={[1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1 }}>
+      onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
       {AUTOPILOT && <AutoAdvance />}
       {STATS && <StatsProbe />}
       {madinah ? (
@@ -116,9 +119,10 @@ export function GameCanvas() {
           <color attach="background" args={[atmos.bg]} />
           <fog attach="fog" args={[atmos.fog, 220, 1500]} />
           {atmos.sky && <Sky distance={4000} sunPosition={atmos.sky} turbidity={2.2} rayleigh={0.9} mieCoefficient={0.004} />}
-          <hemisphereLight args={atmos.hemi} />
-          {/* cahaya pengisi dari arah berlawanan, tanpa bayangan, supaya sisi teduh balok putih tidak kelabu */}
-          <directionalLight position={[90, 60, -70]} intensity={atmos.fill} color="#eaf2ff" />
+          <hemisphereLight args={[atmos.hemi[0], atmos.hemi[1], atmos.hemi[2] * (env ? 0.62 : 1)]} />
+          {env && <SkyLight sky={atmos.hemi[0]} ground={atmos.hemi[1]} sun={atmos.sun.color} dir={atmos.sun.offset} power={0.5 * Math.min(1, atmos.hemi[2])} />}
+          {/* cahaya pengisi dari arah berlawanan, tanpa bayangan, supaya sisi teduh tidak kelabu */}
+          <directionalLight position={[90, 60, -70]} intensity={atmos.fill * (env ? 0.45 : 1)} color="#eaf2ff" />
           {lamps && <NearLamp power={tod === 'magrib' ? 45 : 90} />}
           <Sun shadows={q.shadows && atmos.sun.shadow} color={atmos.sun.color} power={atmos.sun.power} offset={atmos.sun.offset} />
           <Suspense fallback={null}>

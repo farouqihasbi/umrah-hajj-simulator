@@ -208,7 +208,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false), tint = tintFor(l)
       const slots: [number, number][] = []
       buckets.forEach((b, k) => { if (b.part === 'base' || show[b.part]) { slots.push([k, members[k].length]); members[k].push(i) } })
-      return { l, tint, slots, sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
+      return { l, tint, slots, stride: show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1, sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
     })
     return { people, members }
   }, [buckets, count, ctx, seed, looks])
@@ -242,10 +242,10 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       if (!p) return
       T.e.set(0, ry, 0); T.q.setFromEuler(T.e); T.s.set(p.sx, p.sy, p.sx)
       // saat kaki terentang badan turun sedikit supaya telapak tetap di lantai (pemanggil menambah ayunan naik 3 cm)
-      const sn = phase ? Math.sin(phase) : 0, cs = phase ? Math.cos(phase) : 0
+      const sn = phase ? Math.sin(phase) * p.stride : 0, cs = phase ? Math.cos(phase) : 0
       T.p.set(x, y - Math.abs(sn) * 0.073 * p.sy, z)
       T.m.compose(T.p, T.q, T.s)
-      // langkah: kaki dan lengan berayun mengikuti fase langkah orang ini
+      // langkah: kaki dan lengan berayun mengikuti fase langkah orang ini; langkah pemakai jubah dan izar lebih pendek supaya kain tidak tertarik meruncing
       for (const [k, slot] of p.slots) { meshes.current[k]?.setMatrixAt(slot, T.m); const d = draw[k]; if (d) { d.swing.array[slot * 3] = sn; d.swing.array[slot * 3 + 1] = cs } }
     },
     pose(i, q) {

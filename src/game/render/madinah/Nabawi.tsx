@@ -5,7 +5,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier
 import { CHAMBER, DOME, FENCES, FENCE_HALF, GATE_HALF, GATE_SIGNS, MINARETS, MOSQUE_WALLS, MQ, PLAZA, RAWDAH, STRIP, solidRuns, type Pt } from '../../config/madinah'
 import { arcadeTexture, carpetTexture, courtyardTexture } from '../textures'
 import { HideWhenInside } from '../haram/Building'
-import { BRICK_GATE, BrickGate, BrickGateColliders, GateDoors, GreenDome, NabawiInterior, NabawiMinaret, isProtoColumn, NabawiRoof, Umbrellas, inNabawi } from './NabawiParts'
+import { BIG_GATE, BigGate, BigGateColliders, GateDoors, GreenDome, NabawiInterior, NabawiMinaret, NabawiRoof, Umbrellas, inNabawi } from './NabawiParts'
 import { Block, Dome, Inst, Sign, type InstItem } from './parts'
 
 const WALL_T = 1.5
@@ -70,8 +70,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
     return out
   }, [])
   // tiang di segmen prototipe digambar dari pustaka balok (NabawiInterior); sisanya tiang sederhana
-  const colItems = useMemo<InstItem[]>(() => columns.filter((c) => !isProtoColumn(c)).map(([x, z]) => ({ p: [x, 4.5, z] })), [columns])
-  const capItems = useMemo<InstItem[]>(() => columns.filter((c) => !isProtoColumn(c)).map(([x, z]) => ({ p: [x, 9.3, z] })), [columns])
+  const colItems = useMemo<InstItem[]>(() => columns.map(([x, z]) => ({ p: [x, 4.5, z] })), [columns])
+  const capItems = useMemo<InstItem[]>(() => columns.map(([x, z]) => ({ p: [x, 9.3, z] })), [columns])
   const shelves = useMemo<InstItem[]>(() => columns.filter((_, i) => i % 3 === 0).map(([x, z]) => ({ p: [x + 1.2, 0.7, z] })), [columns])
   const zamzam = useMemo<InstItem[]>(() => [[-30, -52], [-30, -56], [40, -70], [-180, -120], [190, -120], [0, -280], [-100, -280], [100, -280]].map(([x, z]) => ({ p: [x, 0.6, z] })), [])
   const sitters = useMemo<InstItem[]>(() => {
@@ -92,7 +92,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <Block x={(CHAMBER.x0 + CHAMBER.x1) / 2} z={(CHAMBER.z0 + CHAMBER.z1) / 2} w={CHAMBER.x1 - CHAMBER.x0} d={CHAMBER.z1 - CHAMBER.z0} h={7} color="#2f6b46" />
         <mesh position={[DOME[0], 7.25, (CHAMBER.z0 + CHAMBER.z1) / 2]}><boxGeometry args={[CHAMBER.x1 - CHAMBER.x0 + 0.3, 0.5, CHAMBER.z1 - CHAMBER.z0 + 0.3]} /><meshStandardMaterial color="#d9b23c" metalness={0.5} roughness={0.35} /></mesh>
         <Block x={DOME[0]} z={DOME[1]} w={16} d={16} h={5} y={7.5} color="#ebe4d2" solid={false} />
-        <BrickGateColliders />
+        <BigGateColliders />
         {/* mimbar */}
         <Block x={-5} z={-45} w={2} d={3} h={3.4} color="#f3ecd8" />
         {poles.map((p, i) => <CylinderCollider key={`u${i}`} args={[3, 0.6]} position={[p.p[0], 3, p.p[2]]} />)}
@@ -101,7 +101,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <GreenDome y={12.5} />
       <NabawiRoof />
       <GateDoors />
-      <BrickGate night={night} />
+      <BigGate />
       <NabawiInterior columns={columns} night={night} />
       <HideWhenInside inside={inNabawi}>
       <Dome at={[17, -34]} y={MQ.wallH} r={5} color="#aeb6bd" drum={1.6} />
@@ -132,7 +132,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <Inst items={zamzam} shadow={false}><cylinderGeometry args={[0.45, 0.45, 1.2, 14]} /><meshStandardMaterial color="#9cc4e0" metalness={0.3} roughness={0.3} /></Inst>
       <Inst items={sitters} shadow={false}><coneGeometry args={[0.36, 0.9, 8]} /><meshStandardMaterial roughness={0.9} /></Inst>
 
-      {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, g.x === BRICK_GATE[0] && g.z === BRICK_GATE[1] ? 17 : MQ.wallH + 2.2, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
+      {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, g.x === BIG_GATE[0] && g.z === BIG_GATE[1] ? 17 : MQ.wallH + 2.2, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
       <Sign lines={['RAUDHAH', 'الروضة']} position={[10, 6, -37]} width={5} />
       <Sign lines={['Zamzam']} position={[-30, 3.2, -54]} width={3} />
       {[[-240, 126], [-120, 126], [0, 126], [120, 126], [240, 126]].map(([x, z], i) => <Sign key={x} lines={[`Gerbang halaman ${['304', '302', '369', '367', '365'][i]}`]} position={[x, 5, z]} width={8} />)}

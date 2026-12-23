@@ -1,51 +1,22 @@
 'use client'
-import { Component, Suspense, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useGLTF } from '@react-three/drei'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider } from '@react-three/rapier'
 import { DOME, GATE_HALF, MOSQUE_WALLS, MQ, type Pt } from '../../config/madinah'
+import type { GateSpec } from '../../config/haramGates'
+import { GATE_COLOR, gateGeometry, type GateMat } from '../haram/gateGeo'
 import { HideWhenInside } from '../haram/Building'
 import { SLIDING_DOMES } from './domes'
 import { Inst, type InstItem } from './parts'
 
-// Bagian arsitektur Masjid Nabawi bergaya balok. Tingkat keyakinan tiap bagian terhadap bangunan asli dicatat di data/nabawiRef.ts
+// Bagian arsitektur Masjid Nabawi. Tingkat keyakinan tiap bagian terhadap bangunan asli dicatat di data/nabawiRef.ts
 // (VERIFIED / APPROXIMATED / INTERPRETATIVE); ukuran di berkas ini adalah ukuran permainan, bukan ukuran bangunan sebenarnya.
 const IVORY = '#f3eee2', WARM = '#fbf8ee', BEIGE = '#e6dcc4', GOLD = '#d2b46a', GREEN = '#2f7d4f', GREY = '#aeb6bd', STONE = '#6f747c'
 
 /** pemain berada di dalam bangunan masjid (ruang shalat utara atau bagian lama) */
 export const inNabawi = (x: number, z: number) => (x > MQ.x0 && x < MQ.x1 && z > MQ.zNorth && z < MQ.zWing) || (x > MQ.oldX0 && x < MQ.oldX1 && z >= MQ.zWing && z < MQ.zQibla)
-
-/** bila berkas model gagal dimuat, tampilkan cadangan (atau tidak menampilkan apa-apa) tanpa menjatuhkan permainan */
-class Quiet extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? this.props.fallback ?? null : this.props.children }
-}
-
-// ---------- pustaka balok (tools/blender/build_brick_library.py; metadata di data/bricklib.json) ----------
-export const COLUMN_URL = '/assets/buildings/brick_column.glb', ARCH_URL = '/assets/buildings/brick_arch.glb'
-/** segmen koridor prototipe di belakang gerbang 38: dua belas tiang terdekat memakai tiang balok sungguhan */
-export const isProtoColumn = ([x, z]: Pt) => Math.abs(x - 84) < 20 && z > MQ.zWing - 66
-/** gambar satu komponen GLB di banyak tempat dengan instancing: satu draw call per bahan */
-export function InstancedGlb({ url, items, shadow = false }: { url: string; items: InstItem[]; shadow?: boolean }) {
-  const gltf = useGLTF(url)
-  const parts = useMemo(() => {
-    gltf.scene.updateMatrixWorld(true)
-    const out: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = []
-    gltf.scene.traverse((o) => {
-      const m = o as THREE.Mesh
-      if (!m.isMesh) return
-      const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld)
-      // balok di komponen ini geometri sungguhan, jadi pola balok dari shader tidak digambar di atasnya
-      const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.userData.noBrick = true
-      out.push({ geo, mat })
-    })
-    return out
-  }, [gltf.scene])
-  return <>{parts.map((q, i) => <Inst key={i} items={items} shadow={shadow}><primitive object={q.geo} attach="geometry" /><primitive object={q.mat} attach="material" /></Inst>)}</>
-}
 
 // ---------- Kubah Hijau ----------
 /** profil kubah sedikit meruncing di puncak; dipakai untuk permukaan kubah dan rusuknya */
@@ -277,26 +248,19 @@ function archGeometry() {
  */
 export function NabawiInterior({ columns, night }: { columns: Pt[]; night: boolean }) {
   const arch = useMemo(archGeometry, [])
-  const { arches, brickArches, lamps, chains, bases, grilles } = useMemo(() => {
+  const { arches, lamps, chains, bases, grilles } = useMemo(() => {
     const key = new Set(columns.map(([x, z]) => `${x},${z}`)), Y = 9.6
-    // lengkung dari pustaka balok hanya di segmen prototipe; di luar itu lengkung sederhana supaya beban gambar terkendali
-    const arches: InstItem[] = [], brickArches: InstItem[] = [], lamps: InstItem[] = [], chains: InstItem[] = []
+    const arches: InstItem[] = [], lamps: InstItem[] = [], chains: InstItem[] = []
     columns.forEach(([x, z], i) => {
-      const here = isProtoColumn([x, z])
-      if (key.has(`${x + 18},${z}`)) { (here && isProtoColumn([x + 18, z]) ? brickArches : arches).push({ p: [x + 9, Y, z] }); if (i % 2 === 0) { lamps.push({ p: [x + 9, 7.6, z] }); chains.push({ p: [x + 9, 9.1, z] }) } }
-      if (key.has(`${x},${z + 18}`)) (here && isProtoColumn([x, z + 18]) ? brickArches : arches).push({ p: [x, Y, z + 9], ry: Math.PI / 2 })
+      if (key.has(`${x + 18},${z}`)) { arches.push({ p: [x + 9, Y, z] }); if (i % 2 === 0) { lamps.push({ p: [x + 9, 7.6, z] }); chains.push({ p: [x + 9, 9.1, z] }) } }
+      if (key.has(`${x},${z + 18}`)) arches.push({ p: [x, Y, z + 9], ry: Math.PI / 2 })
     })
-    const plain = columns.filter((c) => !isProtoColumn(c))
-    return { arches, brickArches, lamps, chains, bases: plain.map(([x, z]): InstItem => ({ p: [x, 0.6, z] })), grilles: plain.map(([x, z]): InstItem => ({ p: [x, 1.35, z] })) }
+    return { arches, lamps, chains, bases: columns.map(([x, z]): InstItem => ({ p: [x, 0.6, z] })), grilles: columns.map(([x, z]): InstItem => ({ p: [x, 1.35, z] })) }
   }, [columns])
   const boxArches = <Inst items={arches} shadow={false}><primitive object={arch} attach="geometry" /><meshStandardMaterial vertexColors roughness={0.5} userData={{ noBrick: true }} /></Inst>
-  const proto = useMemo<InstItem[]>(() => columns.filter(isProtoColumn).map(([x, z]) => ({ p: [x, 0, z] })), [columns])
   return (
     <>
       {boxArches}
-      <Quiet><Suspense fallback={null}><InstancedGlb url={ARCH_URL} items={brickArches} /></Suspense></Quiet>
-      {/* segmen prototipe: tiang dari balok sungguhan (pustaka balok) */}
-      <Quiet><Suspense fallback={null}><InstancedGlb url={COLUMN_URL} items={proto} shadow /></Suspense></Quiet>
       <Inst items={chains} shadow={false}><cylinderGeometry args={[0.04, 0.04, 2.2, 6]} /><meshStandardMaterial color={GOLD} roughness={0.35} /></Inst>
       <Inst items={lamps} shadow={false}><cylinderGeometry args={[1.1, 0.7, 0.8, 12]} /><meshStandardMaterial color="#fff3cf" emissive="#ffc861" emissiveIntensity={night ? 1.8 : 0.6} userData={{ noBrick: true }} /></Inst>
       <Inst items={bases} shadow={false}><boxGeometry args={[1.7, 1.2, 1.7]} /><meshStandardMaterial color={IVORY} roughness={0.45} /></Inst>
@@ -305,35 +269,15 @@ export function NabawiInterior({ columns, night }: { columns: Pt[]; night: boole
   )
 }
 
-// ---------- prototipe gerbang dari balok sungguhan (Blender) ----------
-/** gerbang yang memakai prototipe balok: gerbang 38 (Bilal) di dinding selatan, menghadap halaman */
-export const BRICK_GATE: Pt = [85, MQ.zWing]
-const GATE_URL = '/assets/buildings/nabawi_gate.glb'
-function GateModel({ night }: { night: boolean }) {
-  const gltf = useGLTF(GATE_URL)
-  const scene = useMemo(() => {
-    const s = gltf.scene.clone(true)
-    s.traverse((o) => {
-      const m = o as THREE.Mesh
-      if (!m.isMesh) return
-      // balok di model ini geometri sungguhan, jadi pola balok dari shader tidak dipakai
-      const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.userData.noBrick = true
-      if (mat.name === 'lamp') { mat.emissive.set('#ffd98a'); mat.emissiveIntensity = night ? 1.8 : 0.5 }
-      m.material = mat; m.castShadow = true; m.receiveShadow = true
-    })
-    return s
-  }, [gltf.scene, night])
-  return <primitive object={scene} position={[BRICK_GATE[0], 0, BRICK_GATE[1]]} />
+// ---------- gerbang utama selatan ----------
+/** gerbang 38 (Bilal) di dinding selatan, menghadap halaman: portal batu berlengkung lancip (render/haram/gateGeo.ts) */
+export const BIG_GATE: Pt = [85, MQ.zWing]
+const BIG_SPEC: GateSpec = { half: 4, pier: 3.2, h: 15, front: 1.6, back: 1.2, clear: 8.8, spring: 5, open: true }
+export function BigGate() {
+  const geo = useMemo(() => gateGeometry(BIG_SPEC), [])
+  return <group position={[BIG_GATE[0], 0, BIG_GATE[1]]}>{(Object.keys(geo) as GateMat[]).map((k) => <mesh key={k} geometry={geo[k]} castShadow receiveShadow><meshStandardMaterial color={GATE_COLOR[k]} roughness={0.5} /></mesh>)}</group>
 }
-/**
- * Prototipe satu gerbang yang tersusun dari balok sungguhan (tools/blender/build_nabawi_gate.py): tiap balok berpinggul, stud di sisi atas.
- * Bila berkas gagal dimuat, gerbang lama (dinding berpola balok) tetap tampil. Tabrakan pilar dipasang oleh `BrickGateColliders`.
- */
-export function BrickGate({ night }: { night: boolean }) {
-  return <Quiet><Suspense fallback={null}><GateModel night={night} /></Suspense></Quiet>
+/** tabrakan dua pilar gerbang; dipasang di dalam RigidBody bangunan */
+export function BigGateColliders() {
+  return <>{[-5.6, 5.6].map((dx) => <CuboidCollider key={dx} args={[1.6, 6, 1.2]} position={[BIG_GATE[0] + dx, 6, BIG_GATE[1]]} />)}</>
 }
-/** tabrakan dua pilar prototipe gerbang; dipasang di dalam RigidBody bangunan */
-export function BrickGateColliders() {
-  return <>{[-5.6, 5.6].map((dx) => <CuboidCollider key={dx} args={[1.6, 6, 1.2]} position={[BRICK_GATE[0] + dx, 6, BRICK_GATE[1]]} />)}</>
-}
-useGLTF.preload(GATE_URL); useGLTF.preload(COLUMN_URL); useGLTF.preload(ARCH_URL)

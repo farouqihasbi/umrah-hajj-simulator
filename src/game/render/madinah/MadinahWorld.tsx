@@ -14,6 +14,8 @@ import { QUALITY } from '../../state/store'
 import { Crowd } from '../Crowd'
 import { Haram } from '../Haram'
 import { Kaaba } from '../Kaaba'
+import { AUTOPILOT } from '../Player'
+import { SkyLight } from '../SkyLight'
 import { Masaa } from '../Masaa'
 import { Mall } from '../makkah/Mall'
 import { ZLobby, ZRoom } from '../makkah/ZamzamHotel'
@@ -67,22 +69,23 @@ function MakkahBusStop() {
 /** langit, matahari yang mengikuti pemain, dan cahaya lingkungan sesuai waktu */
 function Atmosphere({ tod, shadows }: { tod: TimeOfDay; shadows: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null), lamp = useRef<THREE.PointLight>(null)
-  const k = SKY[tod]
-  useFrame(() => {
+  const k = SKY[tod], env = useGame((s) => s.quality !== 'low') && !AUTOPILOT
+  useFrame(({ camera: c }) => {
     const l = sun.current
     if (l) { l.position.set(playerPos.x + k.dir[0], k.dir[1], playerPos.z + k.dir[2]); l.target.position.set(playerPos.x, 0, playerPos.z); l.target.updateMatrixWorld() }
-    lamp.current?.position.set(playerPos.x, 9, playerPos.z)
+    lamp.current?.position.set(playerPos.x + (c.position.x - playerPos.x) * 0.8, 7.5, playerPos.z + (c.position.z - playerPos.z) * 0.8)
   })
   return (
     <>
       <color attach="background" args={[k.bg]} />
       <fog attach="fog" args={[k.bg, 160, 1100]} />
-      <hemisphereLight args={[k.bg, k.ground, k.hemi]} />
+      <hemisphereLight args={[k.bg, k.ground, k.hemi * (env ? 0.62 : 1)]} />
+      {env && <SkyLight sky={k.bg} ground={k.ground} sun={k.sun} dir={k.dir} power={0.5 * Math.min(1, k.hemi)} />}
       <directionalLight ref={sun} intensity={k.power} color={k.sun} castShadow={shadows}
-        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.05}
+        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.14}
         shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={5} shadow-camera-far={300} />
       {/* cahaya pengisi tanpa bayangan dari arah berlawanan, supaya sisi teduh tidak kelabu */}
-      <directionalLight position={[-k.dir[0], 50, -k.dir[2]]} intensity={k.power * 0.35} color="#eaf2ff" />
+      <directionalLight position={[-k.dir[0], 50, -k.dir[2]]} intensity={k.power * (env ? 0.18 : 0.35)} color="#eaf2ff" />
       {/* malam: cahaya lampu jalan di sekitar pemain */}
       <pointLight ref={lamp} intensity={k.dark ? 60 : tod === 'magrib' ? 25 : 0} distance={60} decay={1.4} color="#ffe2a8" />
     </>
