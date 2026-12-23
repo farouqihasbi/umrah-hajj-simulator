@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -71,4 +71,20 @@ test('perlengkapan atap berada di atas atapnya sendiri, tidak melayang di atas M
   const sky = extSkylights(); expect(sky.length).toBeGreaterThan(10)
   for (const { p } of sky) expect(inPoly(p[0], p[2], KA_EXT)).toBe(true)
   sky.forEach((a, i) => sky.forEach((b, j) => { if (j > i) expect(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])).toBeGreaterThan(27) }))
+})
+
+test('lengkungan dari Rhino: ukuran model mengikuti tools/rhino/lengkungan.json, dan modul uji ikut berubah menurut angkanya', () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(import.meta.dir, '../../../../tools/rhino', f), 'utf8'))
+  const cfg = read('lengkungan.json').modul as Record<string, Record<string, number>>
+  for (const [id, p] of Object.entries(cfg)) {
+    const out = read(`out/${id}.json`) as { param: Record<string, number>; lod: { n: string; p: number[] }[][] }
+    expect(out.param, `${id}: jalankan ulang tools/rhino/jalankan_lengkungan.py`).toEqual(p)
+    for (const l of out.lod) {
+      const at = (names: string[], k: number) => l.filter((q) => !names.length || names.includes(q.n)).flatMap((q) => q.p.filter((_, i) => i % 3 === k)).map((v) => v / 1e4)
+      expect(Math.max(...at([], 0))).toBeCloseTo(p.bentang / 2, 3); expect(Math.max(...at([], 1))).toBeCloseTo(p.tinggi, 3); expect(Math.min(...at([], 1))).toBe(0)
+      expect(Math.max(...at(['perut'], 1))).toBeCloseTo(p.puncak, 3); expect(Math.min(...at(['perut'], 1))).toBeCloseTo(p.awal, 3)
+    }
+  }
+  const b = box('lengkung_lod0'); expect(b.max[0] - b.min[0]).toBeCloseTo(cfg.lengkungan.bentang, 2); expect(cfg.lengkungan.bentang).toBe(BAY)
+  expect(tris('lengkung_lod0')).toBeGreaterThan(2000); expect(cornerColumns().length).toBeGreaterThan(3)
 })

@@ -243,6 +243,25 @@ def lengkung(w, h, pier, depth, y0, y1, lod):
     return m
 
 
+def dari_rhino(modul, lod):
+    """petak lengkungan dan pilar dari tools/rhino/out/<modul>.json: seperempat petak berupa kisi titik permukaan NURBS, dicerminkan ke empat arah"""
+    J = json.load(open(os.path.join(HERE, f'../rhino/out/{modul}.json'), encoding='utf8')); p = J['param']; m = Mesh(); w, y0, top = p['bentang'], p['awal'], p['tinggi'] - .8
+    for q in J['lod'][lod]:
+        nu, nv = len(q['us']), len(q['vs']); P = [V(*(c / 1e4 for c in q['p'][i:i + 3])) for i in range(0, len(q['p']), 3)]; arah = V(*q['a'])
+        for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            T = [V(c.x * sx, c.y, c.z * sz) for c in P]; A2 = V(arah.x * sx, arah.y, arah.z * sz); R = uv(q['uv']) if q['uv'] else ONE
+            def st(i, j):
+                c = T[j * nu + i]
+                if q['uv'] == 'muka': return R[0] + (c.x * sz / w + .5) * (R[2] - R[0]), R[1] + (c.y - y0) / (top - y0) * (R[3] - R[1])
+                if q['uv'] == 'pita': return R[0] + (c.x * sz / w + .5) * (R[2] - R[0]), R[1] + q['vs'][j] * (R[3] - R[1])
+                if q['uv'] == 'batu_lengkung': return R[0] + (.5 + sx * sz * (1 - q['us'][i]) / 2) * (R[2] - R[0]), R[1] + q['vs'][j] * (R[3] - R[1])
+                return mid(R)
+            F = [[(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)] for j in range(nv - 1) for i in range(nu - 1)]; N = V(0, 0, 0)
+            for f in F: a, b, c, d = (T[j * nu + i] for i, j in f); N += (c - a).cross(d - b)
+            for f in F: g = f if N.dot(A2) > 0 else f[::-1]; m.quad(q['b'], [T[j * nu + i].copy() for i, j in g], [st(i, j) for i, j in g])
+    return m
+
+
 def pagar(lod):
     """pagar atap satu petak: balustrade berlubang, tiang, dan mercon berundak"""
     m = Mesh(); F = world_frame(); w = BAY
@@ -519,7 +538,7 @@ def lantai_mataf():
 
 MOD = {
     'tiang': lambda l: tiang(9.0, .5, l), 'tiang2': lambda l: tiang(H2 - .05, .56, l),
-    'lengkung': lambda l: lengkung(BAY, H1, .75, 1.3, 5.7, 7.95, l), 'lengkung2': lambda l: lengkung(BAY2, H2, .85, 1.4, 6.15, 9.9, l),
+    'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, .85, 1.4, 6.15, 9.9, l),
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
     'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
     'fasad_krem': fasad_krem, 'mercon': mercon, 'serambi': serambi, 'tiang_serambi': tiang_serambi, 'lampu_atap': lampu_atap, 'ventilasi': ventilasi, 'atap_kaca': atap_kaca,
@@ -529,4 +548,7 @@ objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'masjid.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'masjid.blend'))
+if '--uji' in sys.argv:                                        # modul pembanding berukuran lain; hanya untuk melihat bahwa parameter bekerja, tidak ikut GLB
+    for i in range(3): o = to_object(f'lengkungan_uji_lod{i}', dari_rhino('lengkungan_uji', i), M); print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'masjid.blend'))
 print('SELESAI', os.path.getsize(os.path.join(OUT, 'masjid.glb')))

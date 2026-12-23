@@ -7,6 +7,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `public/assets/buildings/kaaba.glb` beserta teksturnya | dibuat `tools/blender/build_tahap1.py`; tekstur digambar oleh skrip, tanpa foto atau berkas luar | milik proyek |
 | `public/assets/buildings/masjid.glb` beserta teksturnya | dibuat `tools/blender/build_tahap2.py`; tekstur digambar oleh skrip | milik proyek; lantai Mataf memakai poligon OpenStreetMap (ODbL) |
 | `tools/rhino/ornamen.3dm`, `ornamen.json` (pola bintang, medali, profil lengkung dan kubah) | dihitung `tools/rhino/ornamen.py` dengan rhino3dm (MIT) | milik proyek |
+| `tools/rhino/lengkungan.*`, `tools/rhino/out/*` | dihitung `lengkungan.py` lewat Grasshopper 1 di Rhino 9 milik pemilik proyek | milik proyek |
 | `public/assets/buildings/masaa.glb` beserta teksturnya | dibuat `tools/blender/build_tahap3.py`; tekstur digambar oleh skrip | milik proyek |
 | `public/assets/buildings/masyair.glb` beserta teksturnya | dibuat `tools/blender/build_tahap5.py`; tekstur digambar oleh skrip | milik proyek; garis kaki Jabal Rahmah dari OpenStreetMap (ODbL) |
 | `public/assets/buildings/nabawi.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_nabawi.py`; tekstur digambar oleh skrip | milik proyek; letak menara dan halaman dalam dari OpenStreetMap (ODbL) |

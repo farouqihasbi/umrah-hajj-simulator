@@ -51,7 +51,9 @@ export const railLamps = (rail: Mod[]): Mod[] => rail.filter((_, i) => i % 2 ===
 export const arcade2 = () => along(loop(RING_OUTER), F2_BAY, UPPER_Y)
 
 const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, z] }))
-export const groundColumns = () => stand([...arcadeColumns(), ...hallColumns()], 0)
+/** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
+export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
+export const groundColumns = () => stand([...cornerColumns(), ...hallColumns()], 0)
 export const upperColumns = () => stand(floor2Columns(), UPPER_Y)
 export const hallLanterns = () => stand(hallLamps(), DECOR.lampY)
 

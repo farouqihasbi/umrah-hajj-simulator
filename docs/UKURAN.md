@@ -57,7 +57,7 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 | Ukuran lembar marmer Mataf | ±1,2 × 0,67, melingkar | estimasi | Sumber hanya menyebut tebal 5 cm [16] |
 | Tinggi plafon lantai dasar | 9,0 | estimasi | |
 | Tiang: jarak, garis tengah 1,0 sampai 1,1, bentuk kapital | kisi 9 dan 18; serambi 5,6 | estimasi | Tata tiang asli belum direkonstruksi |
-| Lengkung serambi | bentang 5,6, puncak 7,95 | estimasi | |
+| Lengkung serambi dan pilarnya | bentang 5,6, awal 5,7, puncak 7,95, pilar 1,5 × 1,3, kapital muqarnas 3 tingkat | estimasi | `tools/rhino/lengkungan.json`. Ukuran resmi dicari 2026-12-23 dan tidak ditemukan; perlu denah atau foto berskala |
 | Lengkung lantai 2 | bentang 9,0, puncak 9,9 | estimasi | |
 | Petak dinding luar, pagar, lentera | 4,5 × 10,5; tinggi 1,0; 2,6 | estimasi | |
 | Kubah: tiga di barat, satu di ujung Safa, satu di utara | jari-jari 8, 12, 26 | estimasi | |

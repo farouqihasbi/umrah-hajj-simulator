@@ -114,3 +114,7 @@ Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. B
 - **5. Masyair — disetujui**: `masyair.glb`, empat kawasan haji dengan denah OSM.
 - **6. Masjid Nabawi, Bir Ali, bandara, hotel, bus — selesai, menunggu persetujuan**: `nabawi.glb` dan `layanan.glb`.
 - **Penyempurnaan Masjidil Haram — menunggu persetujuan**: serambi berkubah, marmer abu-abu, pucuk menara, atap dan perluasan utara menurut model rujukan; ornamen dari kurva Rhino.
+
+## Tahapan paket pengembangan (`prompts/`, 2026-12-23)
+- **0. Audit — disetujui**: `docs/AUDIT.md`.
+- **1. Aset contoh — selesai, menunggu persetujuan**: satu petak lengkungan dan pilarnya dari Rhino 9/Grasshopper 1 ke Blender ke GLB (`tools/rhino/README.md`). Ka'bah dan mataf memakai model yang sudah disetujui.
