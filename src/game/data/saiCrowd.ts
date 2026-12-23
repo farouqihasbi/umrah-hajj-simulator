@@ -7,7 +7,8 @@ import { makeLook, rng, type Look } from '../render/people/look'
  *
  * Tata letak mengikuti Mas'a di permainan (render/Masaa.tsx): lajur timur menuju Marwah, lajur barat kembali ke Safa, dan di tengah
  * jalur kursi roda. Tiap orang bolak-balik Safa → Marwah → Safa: berangkat di lajur timur, menyeberang di ujung Marwah, kembali di lajur
- * barat, lalu menyeberang lagi di ujung Safa. Laki-laki berlari-lari kecil di antara dua lampu hijau; perempuan tetap berjalan biasa.
+ * barat, lalu menyeberang lagi di ujung Safa. Laki-laki berlari-lari kecil di antara dua lampu hijau; perempuan dan jamaah
+ * lanjut usia tetap berjalan biasa.
  * Lebar lajur, kecepatan, dan letak lampu hijau adalah rancangan permainan (letak lampu hijau perkiraan, lihat config/world.ts).
  */
 export interface SaiSeg { ax: number; az: number; bx: number; bz: number; v: number; t0: number; t1: number; jog: boolean; leg: 'marwah' | 'safa' | 'putar' }
@@ -36,8 +37,9 @@ export function wheelPose(l: WheelLane, t: number): { x: number; z: number; dir:
   return { x: l.x, z: lo + (u < L ? u : 2 * L - u), dir: u < L ? 1 : -1 }
 }
 
-function segsFor(off: number, walk: number, female: boolean): { segs: SaiSeg[]; period: number } {
-  const E = MASAA_MID_X + off, W = MASAA_MID_X - off, jog = female ? 1 : JOG
+/** `calm` = tidak berlari kecil (perempuan dan lanjut usia) */
+function segsFor(off: number, walk: number, calm: boolean): { segs: SaiSeg[]; period: number } {
+  const E = MASAA_MID_X + off, W = MASAA_MID_X - off, jog = calm ? 1 : JOG
   // [dari, ke, kelipatan kecepatan, bagian]
   const raw: [number, number, number, number, number, SaiSeg['leg']][] = [
     [E, TURN_SAFA, E, GREEN_HI, 1, 'marwah'], [E, GREEN_HI, E, GREEN_LO, jog, 'marwah'], [E, GREEN_LO, E, TURN_MARWAH, 1, 'marwah'], [E, TURN_MARWAH, W, TURN_MARWAH, 1, 'putar'],
@@ -52,8 +54,8 @@ function segsFor(off: number, walk: number, female: boolean): { segs: SaiSeg[]; 
 export function buildSai(count: number, seed = 2): SaiNpc[] {
   const r = rng(seed * 613 + count)
   return Array.from({ length: Math.max(0, Math.floor(count)) }, (_, i) => {
-    const look = makeLook(seed * 1000 + i * 13 + 5, 'haram'), off = LANE_MIN + r() * (LANE_MAX - LANE_MIN), walk = 1.1 + r() * 0.6
-    return { look, female: look.female, bob: r() * 6, off, walk, ...segsFor(off, walk, look.female), start: r() }
+    const look = makeLook(seed * 1000 + i * 13 + 5, 'haram'), off = LANE_MIN + r() * (LANE_MAX - LANE_MIN), walk = (1.1 + r() * 0.6) * (look.elder ? 0.62 : 1)
+    return { look, female: look.female, bob: r() * 6, off, walk, ...segsFor(off, walk, look.female || !!look.elder), start: r() }
   })
 }
 

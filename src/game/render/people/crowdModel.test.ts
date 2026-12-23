@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { makeLook } from './look'
+import { DEFAULT_AVATAR, HIJAB_STYLES, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, playerLook, type Look } from './look'
+import { CROWD_LOD, crowdLod } from './crowdLod'
 import { partsFor } from './parts'
 import * as THREE from 'three'
 import { floatCopy } from './attr'
@@ -12,56 +13,70 @@ function glb(name: string) {
   const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
   const tris: Record<string, number> = {}
   for (const n of j.nodes) if (n.mesh !== undefined) tris[n.name] = j.meshes[n.mesh].primitives.reduce((s: number, p: { indices: number }) => s + j.accessors[p.indices].count / 3, 0)
-  return { tris, joints: (j.skins[0].joints as number[]).map((i) => j.nodes[i].name as string), mats: (j.materials as { name: string }[]).map((m) => m.name), anims: (j.animations ?? []).length }
+  return { tris, joints: ((j.skins?.[0].joints ?? []) as number[]).map((i) => j.nodes[i].name as string), mats: (j.materials as { name: string }[]).map((m) => m.name), anims: (j.animations ?? []).length, clips: ((j.animations ?? []) as { name: string }[]).map((a) => a.name) }
 }
-const full = glb('minifig.glb'), crowd = glb('minifig_crowd.glb')
-/** segitiga satu orang kerumunan: badan + bagian yang tampil menurut busananya (sama dengan pemilihan di Figures.tsx) */
-const perPerson = (m: typeof full, seed: number, ctx: 'haram' | 'city') => {
-  const show = partsFor(makeLook(seed, ctx), false, false)
-  return Object.entries(m.tris).reduce((s, [part, t]) => s + (part === 'body' || (show[part] && part !== 'sandal') ? t : 0), 0)
-}
+const full = glb('minifig.glb'), crowd = glb('minifig_crowd.glb'), chair = glb('kursi_roda.glb')
+const lod = (l: number) => Object.fromEntries(Object.entries(crowd.tris).filter(([n]) => n.endsWith(`_lod${l}`)).map(([n, t]) => [n.slice(0, -5), t]))
+const LOD = [0, 1, 2].map(lod)
+/** segitiga satu orang: badan + bagian yang tampil menurut busananya (sama dengan pemilihan di Figures.tsx dan Character.tsx) */
+const perPerson = (tris: Record<string, number>, L: Look) => { const show = partsFor(L, false, false); return Object.entries(tris).reduce((s, [part, t]) => s + (part === 'body' || show[part] ? t : 0), 0) }
+const LOOKS = Array.from({ length: 400 }, (_, i) => (['haram', 'city', 'staff'] as const).map((c) => makeLook(i * 13 + 5, c))).flat()
 
 test('model kerumunan memakai tulang yang sama dengan model pemain, tanpa klip animasi', () => {
   expect(crowd.joints).toEqual(full.joints)
   expect(crowd.anims).toBe(0)
 })
 
-test('setiap bagian busana yang dipakai kerumunan ada di model ringan, dengan bahan yang dikenal model pemain', () => {
-  for (let i = 0; i < 400; i++) for (const ctx of ['haram', 'city'] as const) {
-    const show = partsFor(makeLook(i * 13 + 5, ctx), false, false)
-    for (const [part, on] of Object.entries(show)) if (on && full.tris[part] !== undefined && !['sandal', 'flag', 'flag_logo', 'vest_logo'].includes(part)) expect(crowd.tris[part], part).toBeGreaterThan(0)
+test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal tidak dipakai kerumunan', () => {
+  for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
+    if (!on || full.tris[part] === undefined || ['sandal', 'flag'].includes(part)) continue
+    expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
+    if (!['bag', 'bag_f', 'idcard'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
   }
   for (const m of crowd.mats) expect(full.mats).toContain(m)
 })
 
-test('anggaran segitiga: tiap orang kerumunan paling banyak 1.800, rata-rata di bawah 1.700', () => {
-  let sum = 0, sumFull = 0, n = 0
-  for (let i = 0; i < 400; i++) for (const ctx of ['haram', 'city'] as const) {
-    const t = perPerson(crowd, i * 13 + 5, ctx)
-    expect(t).toBeLessThanOrEqual(1800)
-    sum += t; sumFull += perPerson(full, i * 13 + 5, ctx); n++
+test('anggaran segitiga: tokoh paling banyak 5.000 termasuk tas dan ransel; kerumunan 3.300 / 1.800 / 450', () => {
+  for (const L of LOOKS) {
+    expect(perPerson(full.tris, L)).toBeLessThanOrEqual(5000)
+    ;[3300, 1800, 450].forEach((max, l) => expect(perPerson(LOD[l], L)).toBeLessThanOrEqual(max))
   }
-  expect(sum / n).toBeLessThan(1700)
-  expect(sum / sumFull).toBeLessThan(0.2)
+  for (const female of [false, true]) for (const ihram of [false, true]) for (const hijabStyle of HIJAB_STYLES.map(([h]) => h)) expect(perPerson(full.tris, playerLook(female, ihram, 'krem', 1, { ...DEFAULT_AVATAR, backpack: true, handbag: false, hijabStyle }))).toBeLessThanOrEqual(5000)
+  expect(perPerson(full.tris, TOURLEADER_LOOK) + full.tris.flag).toBeLessThanOrEqual(5200)
+  expect([0, 1, 2].map((l) => chair.tris[`kursi_roda_lod${l}`] <= [2500, 1200, 400][l])).toEqual([true, true, true])
 })
 
-test('model pemain dikompres (meshopt) dan di bawah 1,2 MB; model kerumunan tidak dikompres karena titiknya dibaca langsung', () => {
+test('tingkat detail kerumunan menurut jarak, dengan kelonggaran di batasnya supaya tidak berganti bolak-balik', () => {
+  expect([2, 15, 80].map((d) => crowdLod(d, -1))).toEqual([0, 1, 2])
+  expect(crowdLod(CROWD_LOD[0] + 0.5, 0)).toBe(0); expect(crowdLod(CROWD_LOD[0] + 0.5, 1)).toBe(1)
+  expect(crowdLod(CROWD_LOD[1] + 1, 1)).toBe(1); expect(crowdLod(CROWD_LOD[1] + 1, 2)).toBe(2)
+  expect(crowdLod(7, -1, 0.6)).toBe(1)
+})
+
+test('lanjut usia: membungkuk, sebagian bertongkat; petugas, mutawwif dan jamaah lain tidak; tongkat hanya tampil pada yang memilikinya', () => {
+  const old = LOOKS.filter((L) => L.elder)
+  expect(old.length).toBeGreaterThan(50); expect(old.every((L) => L.age === 2 && L.outfit !== 'staff')).toBe(true)
+  expect(old.some((L) => L.cane)).toBe(true); expect(old.some((L) => !L.cane)).toBe(true)
+  for (const L of LOOKS) { if (L.cane) expect(L.elder).toBe(true); expect(partsFor(L, false, false).tongkat).toBe(!!L.cane) }
+  expect(MUTAWWIF_LOOK.elder).toBeUndefined()
+  for (const c of ['IdleL', 'WalkL', 'Push', 'PushR', 'PushIdle', 'Idle', 'WalkR', 'JogR', 'Qiyam', 'Ruku', 'Sujud', 'Julus']) expect(full.clips).toContain(c)
+})
+
+test('ketiga berkas dikompres meshopt dan kecil', () => {
   const dir = join(import.meta.dir, '../../../../public/assets/characters')
-  const req = (name: string) => { const b = readFileSync(join(dir, name)); return { size: b.length, ext: (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired ?? []) as string[] } }
-  expect(req('minifig.glb').ext).toContain('EXT_meshopt_compression')
-  expect(req('minifig.glb').size).toBeLessThan(1200 * 1024)
-  expect(req('minifig_crowd.glb').ext).toEqual([])
+  for (const [name, kb] of [['minifig.glb', 700], ['minifig_crowd.glb', 400], ['kursi_roda.glb', 120]] as const) {
+    const b = readFileSync(join(dir, name))
+    expect(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired).toContain('EXT_meshopt_compression')
+    expect(b.length).toBeLessThan(kb * 1024)
+  }
 })
 
-test('model kerumunan: bahan badan tetap bernama sendiri-sendiri (pewarnaan menurut nama bahan) dan atribut tidak berselang-seling', () => {
+test('bahan badan tetap bernama sendiri-sendiri di tiap tingkat, karena pewarnaannya menurut nama bahan', () => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb'))
   const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
-  const body = j.meshes[j.nodes.find((n: { name: string }) => n.name === 'body').mesh].primitives.map((p: { material: number }) => j.materials[p.material].name).sort()
-  expect(body).toEqual(['armLo', 'armU_L', 'armU_R', 'foot', 'hip', 'leg', 'skin', 'torso'])
-  const bytes: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, comps: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
-  for (const m of j.meshes) for (const p of m.primitives) for (const a of Object.values(p.attributes) as number[]) {
-    const acc = j.accessors[a], stride = j.bufferViews[acc.bufferView].byteStride
-    if (stride !== undefined) expect(stride).toBe(bytes[acc.componentType] * comps[acc.type])
+  for (const l of [0, 1, 2]) {
+    const body = j.meshes[j.nodes.find((n: { name: string }) => n.name === `body_lod${l}`).mesh].primitives.map((p: { material: number }) => j.materials[p.material].name).sort()
+    expect(body).toEqual(['armLo', 'armU_L', 'armU_R', 'foot', 'hip', 'leg', 'skin', 'torso'])
   }
 })
 

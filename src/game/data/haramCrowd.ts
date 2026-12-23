@@ -1,7 +1,7 @@
 import { GATES, type Pt } from '../config/haram'
 import { HIJR, KAABA, MATAF } from '../config/world'
 import { findPath } from '../logic/navgraph'
-import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
+import { GUARD_VEST, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
 import { HARAM_NAV } from './haramNav'
 import { BALCONY_STANDS, UPPER_WALKS, escalatorTrip, tripPose, type Trip, type TripPose } from './haramUpper'
 import { UPPER_Y } from './interior'
@@ -92,7 +92,7 @@ export const GUARD_POSTS: { pos: Pt; ry: number }[] = [
   }),
   ...[0.5, 2.1, 3.7, 5.2].map((a) => { const x = Math.cos(a) * (MATAF.outer + 1), z = -Math.sin(a) * (MATAF.outer + 1); return { pos: [x, z] as Pt, ry: Math.atan2(-x, -z) } }),
 ]
-const GUARD: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '#5b6b4a', cloth2: '#2b2f38', idCard: true, sling: false, beard: 0 }
+const GUARD: Partial<Look> = { female: false, age: 1, outfit: 'staff', vest: GUARD_VEST, cloth: '#5b6b4a', cloth2: '#2b2f38', idCard: true, sling: false, beard: 0 }
 const CLEANER: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '#2f8f6b', cloth2: '#2f8f6b', idCard: true, sling: false }
 
 /** susun kerumunan `count` orang; hasilnya tetap untuk `seed` yang sama */
@@ -117,7 +117,7 @@ export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc
   const slots = praySlots(share.shalat)
   for (let i = 0; i < share.shalat; i++) {
     const s = slots[i]
-    if (s) out.push({ role: 'shalat', bob: 0, look: makeLook(seed * 419 + i, 'haram', { female: s.female }), stand: { pos: s.pos, ry: s.ry }, pray: { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: i % 4 === 3 } })
+    if (s) out.push({ role: 'shalat', bob: 0, look: makeLook(seed * 419 + i, 'haram', { female: s.female, elder: false, cane: false }), stand: { pos: s.pos, ry: s.ry }, pray: { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: i % 4 === 3 } })
     else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, x = Math.cos(a) * rad, z = -Math.sin(a) * rad; out.push({ role: 'shalat', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   }
   for (let i = 0; i < share.gerbang; i++) { const pts = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4) }) }

@@ -69,6 +69,8 @@ interface Props {
   look?: Look; hero?: boolean
   /** idtiba': bahu kanan terbuka (pria berihram saat tawaf) */
   idtiba?: boolean
+  /** mendorong kursi roda: kedua tangan di gagang (letak sama dengan kursi_roda.glb) */
+  push?: boolean
   /** klip yang dipaksa saat diam */
   pose?: 'Talk' | 'Point' | 'RaiseFlag' | 'Wait' | 'Wave' | 'Shopping'
   /** klip yang dimainkan selama nilainya terisi (menekan tombol lift, membuka pintu, check-in, naik/turun bus, manifest, briefing); mengalahkan jalan dan diam */
@@ -80,7 +82,7 @@ interface Props {
 /** berkain panjang: langkahnya sedikit lebih pendek supaya kain ikut mengayun tanpa tertembus kaki */
 const longCloth = (L: Look) => L.female || L.outfit === 'ihram' || L.outfit === 'gamis'
 
-function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, barefoot = false, L, hero, idtiba = false, pose, gesture, act }: Props & { L: Look; hero: boolean }) {
+function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, barefoot = false, L, hero, idtiba = false, pose, gesture, act, push = false }: Props & { L: Look; hero: boolean }) {
   const gltf = useGLTF(URL)
   const group = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
@@ -109,21 +111,32 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const { actions } = useAnimations(gltf.animations, group)
   const cur = useRef('')
   const papers = useMemo(() => scene.getObjectByName('docs') ?? null, [scene])
+  const cane = useMemo(() => scene.getObjectByName('tongkat') ?? null, [scene])
   const cup = useMemo(() => scene.getObjectByName('cup') ?? null, [scene])
   // bendera diturunkan saat Tour Leader memeriksa manifest (tangan kanan dipakai menunjuk daftar)
   const banner = useMemo(() => scene.getObjectByName('flag') ?? null, [scene])
 
   useEffect(() => {
     const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot })
-    scene.traverse((o) => { if (o.name in show) o.visible = show[o.name] })
+    const tint = tintFor(L, idtiba)
+    scene.traverse((o) => {
+      if (o.name in show) o.visible = show[o.name]
+      // bahu kanan hanya sewarna kulit selama idtiba'
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+      if (m && (m.name === 'torso' || m.name === 'armU_R')) m.color.set(tint[m.name])
+    })
   }, [scene, idtiba, L, pose, bag, docs, barefoot])
 
   const R = longCloth(L) ? 'R' : ''
+  // lanjut usia berjalan dan berdiri dengan klipnya sendiri, kecuali tangannya sedang dipakai
+  const old = !!L.elder && !luggage && !bag && !push
   useFrame(() => {
     const p = pray && pray.current >= 0 ? pray.current : -1, v = p >= 0 ? 0 : speed.current
     let name = 'Idle'
     if (p === SIT_VALUE) name = 'Sit'
     else if (p >= 0) { const r = p % RAKAAT; name = r > 1.2 && r <= 2.2 ? 'Ruku' : r > 2.7 && r <= 3.7 ? 'Sujud' : r > 3.7 ? 'Julus' : r > 2.2 ? 'Idle' : 'Qiyam' }
+    else if (push) name = v > 0.25 ? 'Push' + R : 'PushIdle'
+    else if (old) name = v > 0.25 ? 'WalkL' : pose && pose !== 'Wait' ? pose : 'IdleL'
     else if (v > 4.2) name = 'Jog' + R
     else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag ? 'CarryBag' : 'Walk') + R
     else if (pose) name = pose
@@ -132,6 +145,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     // kertas di tangan kiri saat memeriksa manifest atau menyerahkan dokumen check-in
     if (banner) banner.visible = pose === 'RaiseFlag' && name !== 'Manifest'
     if (papers) papers.visible = !bag && (docs || name === 'Manifest' || name === 'CheckIn')
+    if (cane) cane.visible = !!L.cane && (name === 'IdleL' || name === 'WalkL')
     if (cup) cup.visible = name === 'Drink'
     if (p < 0 && gesture && gesture.current > 0) name = 'Wave'
     const next = actions[name]
@@ -141,7 +155,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       prev?.fadeOut(0.2)
       cur.current = name
     }
-    if (next) next.timeScale = name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+    if (next) next.timeScale = name === 'WalkL' ? Math.max(0.6, Math.min(2.6, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.6, Math.min(2.4, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
   })
 
   const s = (CHAR_H * L.h) / MODEL_H, wx = s * (0.97 + (L.w - 1) * 0.3)

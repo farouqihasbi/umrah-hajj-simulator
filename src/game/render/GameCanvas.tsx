@@ -9,6 +9,7 @@ import { playerPos } from '../input/input'
 import { QUALITY, isMadinah, useGame } from '../state/store'
 import { MadinahWorld } from './madinah/MadinahWorld'
 import { Crowd } from './Crowd'
+import { LINEUP, Lineup } from './people/Lineup'
 import { Companion } from './haram/Companion'
 import { Haram } from './Haram'
 import { Kaaba } from './Kaaba'
@@ -134,7 +135,7 @@ export function GameCanvas() {
               <Masaa crowd={crowdAt(Math.round(q.crowd / 3), tod)} night={lamps} />
               <Player key={runId} />
             </Physics>
-            <Crowd count={crowdAt(q.crowd, tod)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />
+            {LINEUP ? <Lineup /> : <Crowd count={crowdAt(q.crowd, tod)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
             <Companion />
             <GoalMarker />
             <NavTrail />

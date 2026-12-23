@@ -5,7 +5,7 @@
 // pecahan 32-bit yang sama persis; hanya urutan titik yang diubah supaya lebih rapat. Skrip memeriksa sendiri bahwa
 // setiap segitiga sebelum dan sesudah sama bit demi bit, dan berhenti dengan galat kalau tidak.
 // Pemuatnya di permainan: useGLTF (drei) sudah membawa pembuka meshopt, jadi tidak ada unduhan tambahan.
-// Urutan setelah build_minifig.py: 1) build_crowd_lod.mjs  2) compress_minifig.mjs.
+// Dijalankan untuk minifig.glb dan minifig_crowd.glb setelah build_human.py, dan untuk tiap GLB bangunan.
 import { NodeIO, PropertyType } from '@gltf-transform/core'
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { dedup, quantize, reorder } from '@gltf-transform/functions'
@@ -56,7 +56,7 @@ const size = () => ({ raw: statSync(FILE).size, gz: gzipSync(readFileSync(FILE))
 const before = size(), io = newIO()
 const doc = await io.read(FILE)
 // karakter: normal, bobot tulang dan bayangan lipatan dibulatkan (letak titik tetap 32-bit karena dipakai shader kain); hanya sekali
-if (!process.argv[2] && !doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_mesh_quantization')) await doc.transform(quantize({ pattern: /^(NORMAL|WEIGHTS|JOINTS|COLOR)/, quantizeNormal: 8, quantizeWeight: 8, quantizeColor: 8 }))
+if ((process.argv[2] ?? 'characters/minifig').startsWith('characters/minifig') && !doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_mesh_quantization')) await doc.transform(quantize({ pattern: /^(NORMAL|WEIGHTS|JOINTS|COLOR)/, quantizeNormal: 8, quantizeWeight: 8, quantizeColor: 8 }))
 const want = fingerprint(doc)
 // dedup hanya untuk data: bahan yang isinya sama tetap terpisah, karena permainan mewarnai menurut nama bahan
 await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR] }), reorder({ encoder: MeshoptEncoder, target: 'size' }))

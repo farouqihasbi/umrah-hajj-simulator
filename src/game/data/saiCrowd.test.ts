@@ -52,17 +52,17 @@ describe('kerumunan sa\'i', () => {
       if (P.leg === 'putar') expect(Math.abs(P.z - TURN_SAFA) < 1e-6 || Math.abs(P.z - TURN_MARWAH) < 1e-6).toBe(true)
     }
   })
-  test('laki-laki berlari kecil hanya di antara dua lampu hijau; perempuan tidak pernah berlari', () => {
+  test('laki-laki berlari kecil hanya di antara dua lampu hijau; perempuan dan lanjut usia tidak pernah berlari', () => {
     let jogMen = 0
     for (const n of ALL) {
       for (const s of n.segs) {
         const green = s.leg !== 'putar' && inGreen((s.az + s.bz) / 2)
-        expect(s.jog).toBe(green && !n.female)
+        expect(s.jog).toBe(green && !n.female && !n.look.elder)
         expect(s.v).toBeCloseTo(n.walk * (s.jog ? JOG : 1), 9)
         // ruas lari kecil tepat sepanjang area lampu hijau
         if (s.jog) expect(Math.abs(s.az - s.bz)).toBeCloseTo(Math.abs(MASAA.greenZ0 - MASAA.greenZ1), 9)
       }
-      for (let t = 0; t <= n.period; t += DT) { saiPose(n, t, P); if (P.jog) { jogMen++; expect(n.female).toBe(false); expect(inGreen(P.z)).toBe(true) } else if (!n.female && P.leg !== 'putar') expect(inGreen(P.z) && P.z !== MASAA.greenZ0 && P.z !== MASAA.greenZ1).toBe(false) }
+      for (let t = 0; t <= n.period; t += DT) { saiPose(n, t, P); if (P.jog) { jogMen++; expect(n.female).toBe(false); expect(inGreen(P.z)).toBe(true) } else if (!n.female && !n.look.elder && P.leg !== 'putar') expect(inGreen(P.z) && P.z !== MASAA.greenZ0 && P.z !== MASAA.greenZ1).toBe(false) }
     }
     expect(jogMen).toBeGreaterThan(1000)
   })

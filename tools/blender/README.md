@@ -2,12 +2,19 @@
 
 ## Karakter yang dipakai game: `build_human.py`
 
-`python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scikit-image; sekitar 1 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
+`python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scikit-image; sekitar 2 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
 
-Sesudahnya salin kedua GLB ke `public/assets/characters/` dan jalankan `bun tools/assets/compress_minifig.mjs`, lalu `bun test src/game/render/people` (batas 1.800 segitiga per orang di kerumunan, dan tidak ada bagian wajah).
+Sesudahnya salin kedua GLB ke `public/assets/characters/`, jalankan `bun tools/assets/compress_minifig.mjs` dan `bun tools/assets/compress_minifig.mjs characters/minifig_crowd.glb`, lalu `bun test src/game/render/people`.
 
+- Anggaran segitiga: tabel `TRIS`, per potongan, untuk empat tingkat (pemain, kerumunan dekat, sedang, jauh). Satu orang lengkap paling banyak 5.000 (pemain), lalu 3.300 / 1.800 / 450.
+- `minifig_crowd.glb`: nama simpul berakhiran `_lod0..2`. Jarak pergantiannya di `src/game/render/people/crowdLod.ts`.
 - Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
-- Klip: 31 klip lama ditambah `Qiyam`. Simpul baru: `shirt`, `pants`, dan `bag_f` (tali tas di balik hijab).
+- 37 klip. Untuk tahap 4: `IdleL` dan `WalkL` (lansia), `Push`, `PushR`, `PushIdle` (mendorong kursi roda). Sikap lansia (`ELDER`) harus sama dengan `ELDER_POSE` di `src/game/render/people/Figures.tsx`, karena tongkat dibuat tegak pada sikap itu.
+- Memeriksa hasil di game: `?spawn=0,60&barisan=1` menampilkan tiap jenis jamaah dan tiap gerakannya berjajar di Mataf.
+
+## Kursi roda: `build_tahap4.py`
+
+`python build_tahap4.py <OUT>` menulis `kursi_roda.glb` (`kursi_roda_lod0..2`); salin ke `public/assets/characters/` dan kompres (`characters/kursi_roda.glb`). Letak dudukan dan gagang harus cocok dengan klip `Sit` dan `Push`.
 
 ## Ka'bah, Hijr Ismail, Maqam Ibrahim, lampu awal tawaf: `build_tahap1.py`
 

@@ -60,8 +60,8 @@ function SaiCrowd({ count }: { count: number }) {
       M.x = P.x; M.z = P.z
       sidestep(M, playerPos.x, playerPos.z, false)
       // lari kecil: langkah lebih cepat dan lebih memantul
-      const rate = P.jog ? 8.5 : 5, ph = t * rate + n.bob
-      f.set(i, M.x, Math.abs(Math.sin(ph)) * (P.jog ? 0.07 : 0.03), M.z, P.ry, every === 1 ? ph : 0)
+      const rate = P.jog ? 8.5 : n.look.elder ? 4 : 5, ph = t * rate + n.bob
+      f.set(i, M.x, Math.abs(Math.sin(ph)) * (P.jog ? 0.07 : 0.03), M.z, P.ry, every === 1 ? ph : 0, P.jog ? 1 : 0)
     }
     f.commit()
   })

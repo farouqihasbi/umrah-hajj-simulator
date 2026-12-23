@@ -1,6 +1,9 @@
 'use client'
-import { Component, Suspense, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import { useGame } from '../../state/store'
+import { CROWD_LOD_FACTOR, crowdLod } from './crowdLod'
 import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -9,8 +12,8 @@ import type { PrayBody } from '../../data/haramPrayer'
 import { CROWD_URL, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
-  /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah */
-  set: (i: number, x: number, y: number, z: number, ry: number, phase: number) => void
+  /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah, jog = 1 bila berlari kecil (langkah lebih lebar, siku menekuk) */
+  set: (i: number, x: number, y: number, z: number, ry: number, phase: number, jog?: number) => void
   /** sikap badan orang ke-i (gerakan shalat, data/haramPrayer.ts). Bawaan = berdiri */
   pose: (i: number, p: PrayBody) => void
   commit: () => void
@@ -91,44 +94,54 @@ const SimpleFigures = forwardRef<FiguresHandle, FigProps>(function SimpleFigures
 })
 
 // ---------- kerumunan dari model karakter utama ----------
-/** satu kelompok gambar: semua orang yang memakai bagian model yang sama (mis. rambut ikal, kain izar) */
-interface Bucket { part: string; mat: string; geo: THREE.BufferGeometry; color: THREE.Color; side: THREE.Side }
-const PART_NAMES = Object.keys(partsFor({ female: false, outfit: 'ihram' } as Look, false, false))
-/** bagian yang tidak dipakai kerumunan: bendera dan logo hanya milik pemandu */
-// sandal (864 segitiga per orang) juga dilewati di kerumunan: dari jarak kerumunan hampir tidak terlihat, kaki tetap digambar
+/** satu kelompok gambar: semua orang yang memakai bagian model yang sama (mis. rambut ikal, kain izar) pada satu tingkat detail */
+interface Bucket { part: string; /** bahan yang diwarnai per orang; kosong = warna tetap sudah tercetak di titiknya */ mat: string; geo: THREE.BufferGeometry; side: THREE.Side }
+/** bagian yang tidak dipakai kerumunan: bendera dan logo hanya milik pemandu; sandal hampir tidak terlihat dari jarak kerumunan */
 const SKIP = ['flag', 'flag_logo', 'vest_logo', 'sandal']
-let _buckets: Bucket[] | null = null
-/** pecah model karakter (pose diam) menjadi kelompok per bagian dan bahan; dihitung sekali untuk semua kerumunan */
-function bucketsOf(scene: THREE.Object3D): Bucket[] {
+/** warna badan dipilih di shader dari nomor ini: kulit, badan dan lengan, pinggul, tungkai, telapak kaki, lengan bawah */
+const BODY_SLOT: Record<string, number> = { skin: 0, torso: 1, armU_L: 1, armU_R: 1, armLo: 5, hip: 2, leg: 3, foot: 4 }
+const LEVELS = 3
+let _buckets: Bucket[][] | null = null
+/**
+ * Pecah model kerumunan (pose diam) menjadi kelompok per bagian, untuk ketiga tingkat detail; dihitung sekali untuk semua kerumunan.
+ * Satu bagian = satu panggilan gambar: delapan bahan badan digabung dengan nomor warna di tiap titik, bahan berwarna tetap dicetak ke titiknya.
+ */
+function bucketsOf(scene: THREE.Object3D): Bucket[][] {
   if (_buckets) return _buckets
   scene.updateMatrixWorld(true)
-  const byKey = new Map<string, { part: string; mat: string; list: THREE.BufferGeometry[]; color: THREE.Color; side: THREE.Side }>()
+  const levels = Array.from({ length: LEVELS }, () => new Map<string, { mat: string; list: THREE.BufferGeometry[]; side: THREE.Side }>())
   scene.traverse((o) => {
     const m = o as THREE.Mesh
     if (!m.isMesh) return
-    let part = 'base'
-    for (let p: THREE.Object3D | null = m; p; p = p.parent) if (PART_NAMES.includes(p.name)) { part = p.name; break }
-    if (SKIP.includes(part)) return
-    const src = m.material as THREE.MeshStandardMaterial
+    let name = ''
+    for (let p: THREE.Object3D | null = m; p; p = p.parent) if (/_lod\d$/.test(p.name)) { name = p.name; break }
+    const part = name.slice(0, -5), lv = levels[Number(name.slice(-1))]
+    if (!lv || SKIP.includes(part)) return
+    const src = m.material as THREE.MeshStandardMaterial, body = part === 'body', tinted = body || TINTED.has(src.name)
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', floatCopy(m.geometry.getAttribute('position')))
     g.setAttribute('normal', floatCopy(m.geometry.getAttribute('normal')))
     // bobot tulang ikut dibawa supaya kaki dan lengan bisa diayun di shader (indeks tulang disalin sebagai bilangan pecahan)
-    const si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight')
-    g.setAttribute('skinIndex', floatCopy(si))
-    g.setAttribute('skinWeight', floatCopy(sw))
+    g.setAttribute('skinIndex', floatCopy(m.geometry.getAttribute('skinIndex')))
+    g.setAttribute('skinWeight', floatCopy(m.geometry.getAttribute('skinWeight')))
     // bayangan lipatan kain yang disimpan di model sebagai warna titik
-    const co = m.geometry.getAttribute('color'), shade = new Float32Array((co?.count ?? g.getAttribute('position').count) * 3).fill(1)
-    if (co) for (let i = 0; i < co.count; i++) shade.fill(co.getX(i), i * 3, i * 3 + 3)
+    const co = m.geometry.getAttribute('color'), n = g.getAttribute('position').count, shade = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const a = co ? co.getX(i) : 1
+      if (body) shade.set([a, BODY_SLOT[src.name] ?? 0, 0], i * 3)
+      else if (tinted) shade.fill(a, i * 3, i * 3 + 3)
+      else shade.set([a * src.color.r, a * src.color.g, a * src.color.b], i * 3)
+    }
     g.setAttribute('color', new THREE.BufferAttribute(shade, 3))
     if (m.geometry.index) g.setIndex(m.geometry.index.clone())
     g.applyMatrix4(m.matrixWorld)
-    const key = `${part}|${src.name}`
-    const e = byKey.get(key) ?? { part, mat: src.name, list: [], color: src.color.clone(), side: src.side }
-    e.list.push(g.index ? g.toNonIndexed() : g); byKey.set(key, e)
+    const e = lv.get(part) ?? { mat: body ? 'body' : tinted ? src.name : '', list: [], side: src.side }
+    e.list.push(g); lv.set(part, e)
   })
-  return (_buckets = [...byKey.values()].map((e) => ({ part: e.part, mat: e.mat, geo: e.list.length > 1 ? mergeGeometries(e.list)! : e.list[0], color: e.color, side: e.side })))
+  return (_buckets = levels.map((lv) => [...lv].map(([part, e]) => ({ part, mat: e.mat, geo: e.list.length > 1 ? mergeGeometries(e.list)! : e.list[0], side: e.side }))))
 }
+/** bahan di luar badan yang warnanya mengikuti orangnya (parts.ts: tintFor) */
+const TINTED = new Set(['hair', 'hijab', 'cloth', 'vest', 'leg'])
 
 /** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah; kiri lalu kanan */
 const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R']
@@ -147,16 +160,16 @@ function rigOf(scene: THREE.Object3D): Rig {
 }
 /**
  * bahan kerumunan: kaki (paha, lutut, telapak) dan lengan (bahu, siku) diayun di shader memakai bobot tulang model, sama seperti rangka
- * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap); lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
+ * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap, berlari kecil); lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
  * `aPose` = (badan membungkuk, paha, lengan, lutut) untuk gerakan shalat. Normal ikut diputar supaya pencahayaannya benar.
  */
 function swingMaterial(side: THREE.Side, rig: Rig, mat: string) {
-  const m = new THREE.MeshStandardMaterial({ roughness: mat === 'skin' || mat === 'torso' ? 0.55 : 0.85, side, vertexColors: true })
+  const body = mat === 'body', m = new THREE.MeshStandardMaterial({ roughness: body ? 0.65 : 0.85, side, vertexColors: true })
   m.userData.noBrick = true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uPiv = { value: rig.piv }; sh.uniforms.uIdx = { value: rig.idx }
     sh.uniforms.uHip = { value: rig.hip }; sh.uniforms.uSkirt = { value: rig.skirt }; sh.uniforms.uHips = { value: rig.hips }
-    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec3 aSwing;\nattribute vec4 aPose;\nuniform vec3 uPiv[10];\nuniform float uIdx[10];\nuniform vec3 uHip;\nuniform float uSkirt;\nuniform float uHips;
+    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[10];\nuniform float uIdx[10];\nuniform vec3 uHip;\nuniform float uSkirt;\nuniform float uHips;
 vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
 vec3 rotY(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }
 // w = 1: titik (berputar terhadap sendi); w = 0: arah (normal)
@@ -167,14 +180,14 @@ vec3 swingBone(vec3 p, float idx, float w) {
     int s = i - (i / 2) * 2;                 // 0 kiri, 1 kanan
     float sg = s == 0 ? 1. : -1.;
     if (i < 6) {
-      float th = -sg * aSwing.x * ${STRIDE.toFixed(2)} + aPose.y;
-      float kn = aPose.w + .72 * pow(max(0., sg * (aSwing.y * .94 - aSwing.x * .34)), 1.5);
+      float th = -sg * aSwing.x * ${STRIDE.toFixed(2)} * (1. + .45 * aSwing.w) + aPose.y;
+      float kn = aPose.w + (.72 + .4 * aSwing.w) * pow(max(0., sg * (aSwing.y * .94 - aSwing.x * .34)), 1.5);
       if (i >= 4) { vec3 a = uPiv[4 + s] * w; p = a + rotX(p - a, aPose.w > .5 ? min(1.15, aPose.w - 1.6) : -(th + kn) * .5); }
       if (i >= 2) { vec3 k = uPiv[2 + s] * w; p = k + rotX(p - k, kn); }
       vec3 l = uPiv[s] * w; return l + rotX(p - l, th);
     }
-    float am = sg * aSwing.x * .34 + aPose.z, f = aSwing.z;
-    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, -.25 - f * 1.35 - max(0., -am - .2) * .3), -sg * f * 1.1); }
+    float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z;
+    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3), -sg * f * 1.1); }
     vec3 a = uPiv[6 + s] * w; p = a + rotX(p - a, am);
     return uHip * w + rotX(p - uHip * w, aPose.x);
   }
@@ -189,85 +202,112 @@ vec3 swingAll(vec3 p, float w) {
 ` + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
   objectNormal = normalize(swingAll(objectNormal, 0.0));`).replace('#include <begin_vertex>', `#include <begin_vertex>
   transformed = swingAll(transformed, 1.0);`)
+    // badan: warna titik = (bayangan, nomor warna, 0); aCloth.w = tungkai (1), telapak (2), lengan bawah (4) sewarna kulit, dijumlahkan
+    if (body) sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `
+  { float k = color.g; bool legSkin = mod(aCloth.w, 2.) > .5, footSkin = mod(floor(aCloth.w / 2. + .01), 2.) > .5;
+    vec3 c = k < .5 ? instanceColor : k < 1.5 ? aCloth.xyz : k < 2.5 ? aHip : k < 3.5 ? (legSkin ? instanceColor : aHip) : k < 4.5 ? (footSkin ? instanceColor : vec3(.011, .010, .0097)) : (aCloth.w > 3.5 ? instanceColor : aCloth.xyz);
+    vColor = c * color.r; }`)
   }
-  m.customProgramCacheKey = () => 'crowd-pose'
+  m.customProgramCacheKey = () => (body ? 'crowd-body' : 'crowd-pose')
   return m
 }
 
+/** sikap jamaah lanjut usia: badan membungkuk; dengan tongkat lengannya agak ke depan supaya tongkatnya tegak (sama dengan klip `IdleL` di build_human.py) */
+const ELDER_POSE = { cane: [0.22, 0, -0.3, 0], plain: [0.13, 0, -0.1, 0] }
+const LONE = new THREE.Color()
+
 /**
- * Kerumunan yang memakai versi ringan model karakter utama (minifig_crowd.glb, sekitar 1,5 ribu segitiga per orang; model pemain sekitar 20 ribu)
- * dalam pose diam: rambut, hijab, kain ihram, gamis, dan badan yang sama bentuknya dengan pemain, digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri.
- * Tiap orang melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
+ * Kerumunan yang memakai model karakter utama versi ringan (minifig_crowd.glb) dengan TIGA TINGKAT DETAIL per orang: sekitar 3 ribu segitiga
+ * di dekat kamera, 1,5 ribu di jarak sedang, dan 400 di kejauhan (crowdLod.ts). Orang di luar pandangan tidak digambar.
+ * Digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri,
+ * dan melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */
 const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0, looks }, ref) {
   const gltf = useGLTF(CROWD_URL)
+  const quality = useGame((s) => s.quality)
   const buckets = useMemo(() => bucketsOf(gltf.scene), [gltf.scene])
-  const plan = useMemo(() => {
-    const members: number[][] = buckets.map(() => [])
+  const crowd = useMemo(() => {
+    const cap = buckets.map((lv) => lv.map(() => 0))
     const people = Array.from({ length: count }, (_, i) => {
-      const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false), tint = tintFor(l)
-      const slots: [number, number][] = []
-      buckets.forEach((b, k) => { if (b.part === 'base' || show[b.part]) { slots.push([k, members[k].length]); members[k].push(i) } })
-      return { l, tint, slots, stride: show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1, sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
+      const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false)
+      const parts = buckets.map((lv, a) => lv.flatMap((b, k) => { if (b.part !== 'body' && !show[b.part]) return []; cap[a][k]++; return [k] }))
+      return { l, tint: tintFor(l), parts, stride: (show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1) * (l.elder ? 0.6 : 1), sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
     })
-    return { people, members }
-  }, [buckets, count, ctx, seed, looks])
-  const meshes = useRef<(THREE.InstancedMesh | null)[]>([]), posed = useRef(false)
-  // tiap kelompok punya geometri sendiri (berbagi data titik) dengan atribut ayunan per orang, dan bahan yang mengayun kaki serta lengan
-  const draw = useMemo(() => {
-    const rig = rigOf(gltf.scene)
-    return buckets.map((b, k) => {
-      const n = plan.members[k].length
+    const mats = new Float32Array(count * 16), swing = new Float32Array(count * 4), pose = new Float32Array(count * 4), lod = new Int8Array(count).fill(-1)
+    people.forEach((p, i) => { mats[i * 16 + 13] = -60; if (p.l.elder) pose.set(p.l.cane ? ELDER_POSE.cane : ELDER_POSE.plain, i * 4) })
+    const rig = rigOf(gltf.scene), group = new THREE.Group()
+    const draw = buckets.map((lv, a) => lv.map((b, k) => {
+      const n = cap[a][k]
       if (!n) return null
       const g = new THREE.BufferGeometry()
       for (const name of ['position', 'normal', 'skinIndex', 'skinWeight', 'color']) g.setAttribute(name, b.geo.getAttribute(name))
-      const swing = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); swing.setUsage(THREE.DynamicDrawUsage)
-      g.setAttribute('aSwing', swing)
-      const pose = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); pose.setUsage(THREE.DynamicDrawUsage)
-      g.setAttribute('aPose', pose)
-      return { g, swing, pose, mat: swingMaterial(b.side, rig, b.mat) }
-    })
-  }, [buckets, plan, gltf.scene])
-  const T = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), p: new THREE.Vector3(), s: new THREE.Vector3() }), [])
-
-  useLayoutEffect(() => {
-    const c = new THREE.Color()
-    plan.people.forEach((p) => { for (const [k, slot] of p.slots) { const t = p.tint[buckets[k].mat]; meshes.current[k]?.setColorAt(slot, t ? c.set(t) : c.copy(buckets[k].color)) } })
-    for (const m of meshes.current) if (m?.instanceColor) m.instanceColor.needsUpdate = true
-  }, [plan, buckets])
+      g.setIndex(b.geo.index)
+      const attr = (name: string, size: number) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, t); return t }
+      const body = b.mat === 'body', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat), n)
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)
+      mesh.frustumCulled = false; mesh.castShadow = shadows; mesh.visible = false; mesh.count = 0
+      group.add(mesh)
+      return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
+    }))
+    return { people, mats, swing, pose, lod, group, draw }
+  }, [buckets, count, ctx, seed, looks, shadows, gltf.scene])
+  useEffect(() => () => { for (const d of crowd.draw.flat()) if (d) { d.mesh.dispose(); (d.mesh.material as THREE.Material).dispose() } }, [crowd])
+  const T = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), p: new THREE.Vector3(), s: new THREE.Vector3(), f: new THREE.Frustum(), ball: new THREE.Sphere() }), [])
 
   useImperativeHandle(ref, () => ({
-    set(i, x, y, z, ry, phase) {
-      const p = plan.people[i]
+    set(i, x, y, z, ry, phase, jog = 0) {
+      const p = crowd.people[i]
       if (!p) return
       T.e.set(0, ry, 0); T.q.setFromEuler(T.e); T.s.set(p.sx, p.sy, p.sx)
-      // saat kaki terentang badan turun sedikit supaya telapak tetap di lantai (pemanggil menambah ayunan naik 3 cm)
-      const sn = phase ? Math.sin(phase) * p.stride : 0, cs = phase ? Math.cos(phase) : 0
+      // saat kaki terentang badan turun sedikit supaya telapak tetap di lantai (pemanggil menambah ayunan naik 3 cm).
+      // langkah pemakai jubah, izar, dan lansia lebih pendek supaya kain tidak tertarik meruncing
+      const sn = phase ? Math.sin(phase) * p.stride : 0, cs = phase ? Math.cos(phase) * (p.l.elder ? 0.6 : 1) : 0
       T.p.set(x, y - Math.abs(sn) * 0.073 * p.sy, z)
-      T.m.compose(T.p, T.q, T.s)
-      // langkah: kaki dan lengan berayun mengikuti fase langkah orang ini; langkah pemakai jubah dan izar lebih pendek supaya kain tidak tertarik meruncing
-      for (const [k, slot] of p.slots) { meshes.current[k]?.setMatrixAt(slot, T.m); const d = draw[k]; if (d) { d.swing.array[slot * 3] = sn; d.swing.array[slot * 3 + 1] = cs } }
+      T.m.compose(T.p, T.q, T.s).toArray(crowd.mats, i * 16)
+      const o = i * 4
+      crowd.swing[o] = sn; crowd.swing[o + 1] = cs; crowd.swing[o + 3] = phase ? jog : 0
     },
-    pose(i, q) {
-      const p = plan.people[i]
-      if (!p) return
-      for (const [k, slot] of p.slots) { const d = draw[k]; if (d) { d.pose.array.set([q.bend, q.leg, q.arm, q.knee], slot * 4); d.swing.array[slot * 3 + 2] = q.fold } }
-      posed.current = true
-    },
-    commit() {
-      for (const m of meshes.current) if (m) m.instanceMatrix.needsUpdate = true
-      for (const d of draw) if (d) { d.swing.needsUpdate = true; if (posed.current) d.pose.needsUpdate = true }
-      posed.current = false
-    },
-  }), [plan, T, draw])
+    pose(i, q) { if (crowd.people[i]) { crowd.pose.set([q.bend, q.leg, q.arm, q.knee], i * 4); crowd.swing[i * 4 + 2] = q.fold } },
+    commit() { /* penyusunan per tingkat detail dikerjakan tiap frame di bawah, karena bergantung pada kamera */ },
+  }), [crowd, T])
 
-  return (
-    <>
-      {buckets.map((b, k) => { const d = draw[k]; return d && (
-        <instancedMesh key={`${b.part}|${b.mat}|${plan.members[k].length}`} ref={(el) => { meshes.current[k] = el }} args={[d.g, d.mat, plan.members[k].length]} castShadow={shadows} frustumCulled={false} />
-      ) })}
-    </>
-  )
+  // tiap frame: orang yang terlihat dibagi ke tingkat detail menurut jaraknya, lalu datanya disalin berurutan ke kelompok gambarnya
+  useFrame(({ camera }) => {
+    const { people, mats, swing, pose, lod, group, draw } = crowd, k = CROWD_LOD_FACTOR[quality], c = camera.position
+    camera.updateMatrixWorld(); T.f.setFromProjectionMatrix(T.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const lv of draw) for (const d of lv) if (d) d.n = 0
+    for (let i = 0; i < people.length; i++) {
+      const o = i * 16, y = mats[o + 13]
+      if (y < -30) continue
+      T.ball.center.set(mats[o + 12], y + 0.85, mats[o + 14]).applyMatrix4(group.matrixWorld)
+      const dist = T.ball.center.distanceTo(c)
+      // yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun sedikit di luar pandangan
+      T.ball.radius = shadows && dist < 40 ? 7 : 1.3
+      if (!T.f.intersectsSphere(T.ball)) continue
+      const p = people[i], a = (lod[i] = crowdLod(dist, lod[i], k))
+      for (const b of p.parts[a]) {
+        const d = draw[a][b]!, at = d.n++
+        for (let e = 0; e < 16; e++) d.mesh.instanceMatrix.array[at * 16 + e] = mats[o + e]
+        for (let e = 0; e < 4; e++) { d.swing.array[at * 4 + e] = swing[i * 4 + e]; d.pose.array[at * 4 + e] = pose[i * 4 + e] }
+        if (d.who[at] === i) continue
+        d.who[at] = i; d.tinted = true
+        const col = (name: string, t: THREE.BufferAttribute, size: number) => { LONE.set(p.tint[name]); t.array[at * size] = LONE.r; t.array[at * size + 1] = LONE.g; t.array[at * size + 2] = LONE.b }
+        if (d.cloth && d.hip) {
+          col('skin', d.mesh.instanceColor!, 3); col('torso', d.cloth, 4); col('hip', d.hip, 3)
+          d.cloth.array[at * 4 + 3] = (p.tint.leg === p.tint.skin ? 1 : 0) + (p.tint.foot === p.tint.skin ? 2 : 0) + (p.tint.armLo === p.tint.skin ? 4 : 0)
+        } else if (d.b.mat) col(d.b.mat, d.mesh.instanceColor!, 3)
+      }
+    }
+    for (const lv of draw) for (const d of lv) {
+      if (!d) continue
+      d.mesh.count = d.n; d.mesh.visible = d.n > 0
+      if (!d.n) continue
+      for (const t of [d.mesh.instanceMatrix, d.swing, d.pose]) { t.clearUpdateRanges(); t.addUpdateRange(0, d.n * t.itemSize); t.needsUpdate = true }
+      if (d.tinted) { d.tinted = false; for (const t of [d.mesh.instanceColor, d.cloth, d.hip]) if (t) t.needsUpdate = true }
+    }
+  })
+  return <primitive object={crowd.group} />
 })
 
 class FigFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

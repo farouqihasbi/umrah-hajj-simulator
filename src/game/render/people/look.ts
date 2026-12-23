@@ -23,6 +23,12 @@ export interface Look {
   /** ransel di punggung dan tas tangan kecil di tangan kiri */
   backpack?: boolean
   handbag?: boolean
+  /** sikap lanjut usia: badan membungkuk, langkah pendek */
+  elder?: boolean
+  /** bertongkat (hanya bersama `elder`) */
+  cane?: boolean
+  /** warna rompi; kosong = warna rompi rombongan */
+  vest?: string
   /** model rambut pria; kosong = ikal */
   hairStyle?: HairStyle
   /** model hijab wanita; kosong = sedang */
@@ -51,6 +57,8 @@ export const NATURAL = '#c08a5c'
 export const realSkin = (skin: string): string => (skin === '#f2c230' ? NATURAL : skin)
 /** warna rompi petugas dan bendera rombongan; ubah di sini untuk menyesuaikan seragam travel */
 export const VEST_COLOR = '#0E4F45'
+/** rompi petugas masjid: kuning supaya mudah dibedakan dari pemandu rombongan (rancangan permainan, bukan seragam resmi) */
+export const GUARD_VEST = '#d9b52c'
 export const FLAG_COLOR = '#0E4F45'
 export const SKIN = ['#f0c8a0', '#e3b48c', '#cf9f72', '#b98558', '#9a6a44', '#74492d', '#553622']
 const HAIR = ['#15110e', '#1f1611', '#2b1d14']
@@ -89,7 +97,10 @@ export function makeLook(seed: number, ctx: Ctx = 'city', force?: Partial<Look>)
   look.hijabStyle = k < 5 ? 'sedang' : k < 8 ? 'panjang' : 'pendek'
   // model rambut yang bervolume (ikal, sedang) lebih sering; potongan pendek hanya untuk rambut gelap, botak jarang
   look.hairStyle = age === 2 ? (k < 5 ? 'ikal' : k < 9 ? 'sedang' : 'botak') : k < 4 ? 'ikal' : k < 7 ? 'pendek' : 'sedang'
-  return { ...look, ...force }
+  const out: Look = { ...look, ...force }
+  // lanjut usia: membungkuk, sebagian bertongkat; petugas tidak
+  if (out.age === 2 && ctx !== 'staff') { out.elder = force?.elder ?? true; out.cane = force?.cane ?? (out.elder && !out.handbag && k % 2 === 0) }
+  return out
 }
 
 // ---------- Clothing State System ----------

@@ -92,6 +92,20 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 | Meja Zamzam | 3,4 × 0,9 × 1,1 | estimasi | Titik minum marmer di Mas'a terverifikasi [20]; bentuk dan letaknya penempatan simulasi |
 | Wadah Zamzam | tinggi 0,77, garis tengah 0,5 | estimasi | Berita menyebut wadah 40 liter [21]; ukuran luarnya perkiraan |
 
+## Tahap 4: Jamaah
+
+Skrip: `tools/blender/build_human.py` (orang) dan `tools/blender/build_tahap4.py` (kursi roda). Tidak ada ukuran di tahap ini yang diambil dari sumber terukur; semuanya perkiraan proporsi umum.
+
+| Bagian | Di model | Tanda | Sumber dan catatan |
+|---|---|---|---|
+| Tinggi orang | 1,68; di game 0,89 sampai 1,06 kalinya | estimasi | Lansia 3 cm lebih pendek |
+| Lebar badan | 0,97 sampai 1,02 kali | estimasi | |
+| Sikap lansia | condong 0,22 radian (sekitar 13°) bila bertongkat, 0,13 bila tidak | estimasi | |
+| Tongkat | panjang sekitar 0,8, garis tengah 2,3 cm | estimasi | Mengikuti tinggi genggaman tangan pada sikap itu |
+| Kecepatan jalan | dewasa 0,9 sampai 1,7 m/detik; lansia 0,5 sampai 1,05; lari kecil 1,8 kali jalan | estimasi | Rancangan permainan |
+| Kursi roda | lebar 0,64, tinggi 0,92, panjang 0,94; dudukan 0,49; roda besar garis tengah 0,60 | estimasi | Ukuran kursi roda manual pada umumnya |
+| Rompi kuning petugas | warna | estimasi | Rancangan permainan supaya mudah dikenali, bukan seragam resmi |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)

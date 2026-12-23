@@ -51,8 +51,8 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
       if (P.hidden || (hideUp && P.y > 9)) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (P.moving && Math.abs(P.y - playerPos.y) < 2) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
       // orang yang jauh atau berdiri: tanpa ayunan langkah
-      const ph = P.moving && every === 1 ? t * 5 + n.bob : 0
-      f.set(i, P.x, P.y + (P.moving ? Math.abs(Math.sin(t * 5 + n.bob)) * 0.03 : 0), P.z, P.ry, ph)
+      const rate = n.role === 'lansia' ? 3.6 : 5, ph = P.moving && every === 1 ? t * rate + n.bob : 0
+      f.set(i, P.x, P.y + (P.moving ? Math.abs(Math.sin(t * rate + n.bob)) * 0.03 : 0), P.z, P.ry, ph)
     }
     f.commit()
   })

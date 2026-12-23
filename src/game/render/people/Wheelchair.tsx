@@ -1,6 +1,7 @@
 'use client'
-import { useRef, type MutableRefObject } from 'react'
+import { Suspense, useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Clone, Detailed, useGLTF } from '@react-three/drei'
 import type * as THREE from 'three'
 import { underRoof } from '../../config/haram'
 import { WHEEL_TRIP, tripPose, type TripPose } from '../../data/haramUpper'
@@ -9,30 +10,31 @@ import { wheelPose, type WheelLane } from '../../data/saiCrowd'
 import { playerPos } from '../../input/input'
 import { callLift, inCabin, inDoorway, liftRig } from '../../logic/haramLift'
 import { Character, SIT_VALUE } from '../Character'
-import type { Look } from './look'
+import { IHRAM, makeLook, type Look } from './look'
+
+const URL = '/assets/characters/kursi_roda.glb'
+/** jarak kamera pergantian tingkat detail kursi roda */
+const CHAIR_LOD = [0, 10, 28]
+/** kursi roda kosong (tools/blender/build_tahap4.py), tiga tingkat detail */
+export function ChairModel() {
+  const { nodes, materials } = useGLTF(URL)
+  useMemo(() => { for (const m of Object.values(materials)) m.userData.noBrick = true }, [materials])
+  return <Detailed distances={CHAIR_LOD}>{[0, 1, 2].map((l) => <Clone key={l} object={nodes[`kursi_roda_lod${l}`]} castShadow={l < 2} />)}</Detailed>
+}
+useGLTF.preload(URL)
+const RIDER = makeLook(907, 'haram', { female: false, outfit: 'ihram', cloth: IHRAM, age: 2, hair: '#6b6b6b', sling: false }), PUSHER = makeLook(911, 'haram', { female: false, outfit: 'ihram', cloth: IHRAM, age: 1, sling: false })
 
 /**
  * Kursi roda dengan jamaah yang duduk dan pendorong di belakangnya; `walk` = kecepatan langkah pendorong.
- * `rider` dan `pusher` memberi tampilan tetap (NPC beridentitas); tanpa keduanya tampilannya acak. `alone` = tanpa pendorong.
+ * `rider` dan `pusher` memberi tampilan tetap (NPC beridentitas); tanpa keduanya: lansia berihram didorong jamaah dewasa. `alone` = tanpa pendorong.
  */
-export function Chair({ walk, rider, pusher, alone = false }: { walk: MutableRefObject<number>; rider?: Look; pusher?: Look; alone?: boolean }) {
+export function Chair({ walk, rider = RIDER, pusher = PUSHER, alone = false }: { walk: MutableRefObject<number>; rider?: Look; pusher?: Look; alone?: boolean }) {
   const sit = useRef(SIT_VALUE), still = useRef(0)
-  const metal = <meshStandardMaterial color="#8a8f96" metalness={0.6} roughness={0.35} />
   return (
     <>
-      <mesh position={[0, 0.47, 0.05]}><boxGeometry args={[0.46, 0.05, 0.44]} /><meshStandardMaterial color="#22303c" roughness={0.8} /></mesh>
-      <mesh position={[0, 0.78, -0.18]}><boxGeometry args={[0.46, 0.6, 0.04]} /><meshStandardMaterial color="#22303c" roughness={0.8} /></mesh>
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * 0.27, 0.3, -0.06]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.28, 0.02, 6, 20]} />{metal}</mesh>
-          <mesh position={[s * 0.22, 0.09, 0.36]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.07, 0.02, 6, 12]} />{metal}</mesh>
-          <mesh position={[s * 0.24, 1.02, -0.26]} rotation={[0.3, 0, 0]}><cylinderGeometry args={[0.012, 0.012, 0.3, 6]} />{metal}</mesh>
-        </group>
-      ))}
-      <mesh position={[0, 0.16, 0.42]}><boxGeometry args={[0.4, 0.02, 0.14]} />{metal}</mesh>
+      <Suspense fallback={null}><ChairModel /></Suspense>
       <group position={[0, 0.06, -0.02]}><Character speed={still} outfit="ihram" look={rider} pray={sit} /></group>
-      {/* pendorong */}
-      {!alone && <group position={[0, 0, -0.75]}><Character speed={walk} outfit="ihram" look={pusher} /></group>}
+      {!alone && <group position={[0, 0, -0.75]}><Character speed={walk} outfit="ihram" look={pusher} push /></group>}
     </>
   )
 }
