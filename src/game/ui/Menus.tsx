@@ -10,6 +10,8 @@ import { ShoppingSummary } from './ShopUi'
 import { MiqatSummary } from './Miqat'
 import { ChapterDone } from './Journey'
 import { VoicePicker } from './Subtitle'
+import { LearnPicker, NextAfterTawaf, RunSummary } from './Learn'
+import { DuaSource } from './Review'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
@@ -107,6 +109,7 @@ export function MainMenu() {
         <div className="menu-start">
           {canResume && <button className="btn primary big" onClick={resume}><small>Lanjutkan</small>{stepsFor(mode) ? `${cap(RESUME_NAME[mode] ?? 'misi')} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `${mode === 'sai' ? "Latihan sa'i" : 'Umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Jelajah dari posisi terakhir'}</button>}
           {role === 'jamaah' && <button className={`btn big${canResume ? '' : ' primary'}`} onClick={() => set({ journeyOpen: true })}><small>{canResume ? 'Cerita lengkap' : 'Mulai di sini'}</small>Perjalanan umrah lengkap<small>{journeyDone ? `${journeyDone} dari ${CHAPTERS.length} bab selesai` : `${CHAPTERS.length} bab: Madinah → Bir Ali → Makkah`}</small></button>}
+          {role === 'jamaah' && <button className="btn big" onClick={() => set({ learnOpen: true })}><small>Belajar tata cara</small>Umrah utuh: miqat sampai tahallul<small>Belajar, Latihan, atau Jelajah</small></button>}
           {role === 'manager' && <button className="btn primary big" onClick={() => set({ mgrOpen: true })}><small>Mulai di sini</small>Buka dasbor operasional<small>Paket, jamaah contoh, rooming list, manifest bus, petugas, jadwal</small></button>}
         </div>
         {role === 'jamaah' && (
@@ -128,6 +131,7 @@ export function MainMenu() {
         )}
         <div className="menu-tiles">
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
+          <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita<small className="done-note">termasuk keadaan haid</small></button>
           {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik<small className="done-note">{learnedN} dari {KB.length} topik</small></button>}
           {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>}
           {role === 'jamaah' && <button className="btn" disabled={!cert} onClick={() => set({ certOpen: true })}>Sertifikat manasik{!cert && <small className="done-note">selesaikan misi umrah dulu</small>}</button>}
@@ -171,6 +175,10 @@ export function PauseMenu() {
   const unpause = useGame((s) => s.unpause)
   const toMenu = useGame((s) => s.toMenu)
   const set = useGame((s) => s.set)
+  const back = useGame((s) => s.backToCheckpoint)
+  // titik kembali ada pada misi berlangkah dan tahap umrah; jelajah bebas tidak punya
+  const canBack = useGame((s) => (stepsFor(s.mode) ? !s.mission.done : s.phase !== 'done'))
+  const learnable = useGame((s) => s.run.flow || s.mode === 'umrah' || s.mode === 'sai')
   return (
     <div className="overlay">
       <div className="panel">
@@ -178,9 +186,12 @@ export function PauseMenu() {
         <p className="lead">Progres tersimpan otomatis di perangkat ini.</p>
         <div className="menu-list">
           <button className="btn primary" onClick={unpause}>Lanjut</button>
+          {canBack && <button className="btn" data-back onClick={back}>Kembali ke titik terakhir<small>Putaran, lintasan, dan langkah yang sudah selesai tidak hilang</small></button>}
+          <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita</button>
           <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>
           <button className="btn" onClick={toMenu}>Simpan &amp; ke menu utama</button>
         </div>
+        {learnable && <LearnPicker />}
         <Schedule />
         <TimePicker />
         <QualityPicker />
@@ -193,6 +204,16 @@ export function PauseMenu() {
 
 export function TawafDoneScreen() {
   const next = useGame((s) => s.continueAfterTawaf)
+  const practice = useGame((s) => s.run.learn === 'latihan')
+  if (practice) return (
+    <div className="overlay">
+      <div className="panel learn">
+        <p className="eyebrow">Tawaf tujuh putaran lengkap</p>
+        <h2>Apa langkah berikutnya?</h2>
+        <NextAfterTawaf next={next} />
+      </div>
+    </div>
+  )
   return (
     <div className="overlay">
       <div className="panel">
@@ -450,12 +471,14 @@ export function CompleteScreen() {
           <h2>Umrah selesai — ini sertifikat Anda</h2>
           <p className="lead">Tawaf, shalat di belakang Maqam Ibrahim, Zamzam, sa&apos;i dan tahallul sudah Anda jalani. Semoga menjadi bekal umrah yang mabrur.</p>
           <CertificateCard />
+          <RunSummary />
           <h3 className="cert-next">Sekarang Anda bebas jalan-jalan</h3>
           <div className="menu-list">
             <button className="btn" onClick={() => set({ screen: 'playing' })}>Jalan-jalan di Masjidil Haram<small>Lanjut dari tempat Anda berdiri, tanpa misi</small></button>
             <button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah<small>Masjidil Haram, Abraj Al-Bait Mall dan hotel</small></button>
             <button className="btn" onClick={() => set({ screen: 'intercity' })}>Lanjut ke Madinah<small>Masjid Nabawi dan tempat ziarah</small></button>
             <button className="btn" onClick={() => newGame('umrah')}>Ulangi umrah</button>
+            <button className="btn" onClick={() => set({ screen: 'menu', learnOpen: true })}>Coba Mode Latihan<small>Miqat sampai tahallul tanpa petunjuk</small></button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
           <p className="note">Sertifikat tersimpan di perangkat ini dan bisa dibuka lagi dari menu utama. Ini tanda selesai latihan simulasi, bukan bukti ibadah.</p>
@@ -473,6 +496,7 @@ export function CompleteScreen() {
             ? "Tujuh lintasan sa'i dan tahallul sudah Anda jalani."
             : "Ihram, tawaf, shalat di Maqam Ibrahim, sa'i dan tahallul sudah Anda jalani. Semoga menjadi umrah yang mabrur."}
         </p>
+        <RunSummary />
         <div className="menu-list">
           <button className="btn primary" onClick={() => set({ screen: 'intercity' })}>Lanjut ke Madinah</button>
           <button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah, mal dan hotel</button>
@@ -503,7 +527,7 @@ export function DuaBook() {
                 <div className="arabic" dir="rtl" lang="ar">{d.arabic}</div>
                 <div className="latin">{d.latin}</div>
                 <div className="meaning">{d.meaning}</div>
-                <div className="source">{d.specific ? 'Sumber' : 'Catatan'}: {d.source}</div>
+                <DuaSource d={d} />
               </article>
             ))}
           </section>

@@ -4,6 +4,7 @@ import { DUAS } from '../data/duas'
 import { MIQAT_STEPS } from '../data/miqat'
 import { IHRAM_LABEL, IHRAM_ORDER, clothedForIhram, inIhram } from '../logic/ihram'
 import { useGame } from '../state/store'
+import { DuaSource } from './Review'
 
 /** satu bacaan dari buku doa: Arab, cara baca, arti, rujukan (teks diambil dari data/duas.ts, tidak ditulis ulang di sini) */
 function Reading({ id }: { id: 'niat' | 'talbiyah' }) {
@@ -14,7 +15,7 @@ function Reading({ id }: { id: 'niat' | 'talbiyah' }) {
       <div className="arabic" dir="rtl" lang="ar">{d.arabic}</div>
       <div className="latin">{d.latin}</div>
       <div className="meaning">{d.meaning}</div>
-      <div className="source">Sumber: {d.source}</div>
+      <DuaSource d={d} />
     </div>
   )
 }
@@ -28,6 +29,9 @@ export function MiqatScreen() {
   const guided = useGame((s) => s.mode === 'miqat'), step = useGame((s) => s.mission.index)
   const ihramDo = useGame((s) => s.ihramDo), set = useGame((s) => s.set)
   const [clean, setClean] = useState(false)
+  // Mode Latihan: pemain memilih sendiri apa yang memulai ihram, sebelum lafaz niat ditampilkan
+  const practice = useGame((s) => s.run.learn === 'latihan' && !s.hintOn), err = useGame((s) => s.err)
+  const [knows, setKnows] = useState(false)
   const clothed = clothedForIhram(female, prep)
   // langkah niat dibuka setelah briefing mutawwif
   const briefed = step > MIQAT_STEPS.findIndex((s) => s.id === 'mqmutawwif')
@@ -60,7 +64,16 @@ export function MiqatScreen() {
             <h3>2. Niat umrah di miqat</h3>
             {!briefed
               ? <p className="lead">Anda siap berniat, tetapi belum berihram. Temui mutawwif di halaman dalam masjid untuk mendengar penjelasannya, lalu buka panduan ini lagi.</p>
-              : (
+              : practice && !knows ? (
+                <>
+                  <p className="lead">Pakaian sudah siap dan rombongan akan berangkat. Apa yang harus Anda lakukan supaya mulai berihram?</p>
+                  <div className="menu-list" role="group" aria-label="Pilihan di miqat">
+                    <button className="btn" onClick={() => err('miqat')}>{female ? 'Tidak ada lagi: busana ihram sudah dikenakan' : 'Tidak ada lagi: kain ihram sudah dikenakan'}</button>
+                    <button className="btn" onClick={() => err('miqat')}>Langsung naik bus, niatnya nanti di Makkah</button>
+                    <button className="btn" data-right onClick={() => setKnows(true)}>Berniat umrah di dalam hati dan mengucapkan lafaznya di sini</button>
+                  </div>
+                </>
+              ) : (
                 <>
                   <p className="lead">Ihram dimulai dengan niat di dalam hati untuk masuk ibadah umrah. Lafaz berikut diucapkan bersama niat itu.</p>
                   <Reading id="niat" />

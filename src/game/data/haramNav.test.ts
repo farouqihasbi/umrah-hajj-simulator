@@ -18,13 +18,13 @@ describe('graf navigasi Masjidil Haram', () => {
       else expect(a!.floor).not.toBe(b!.floor)
     }
   })
-  test('ruas jalan kaki di lantai dasar tidak menabrak tiang, Ka\'bah, atau Hijr Ismail', () => {
+  test('ruas jalan kaki di lantai dasar tidak menabrak tiang, Ka\'bah, atau Hijir Ismail', () => {
     const c = Math.cos(KAABA.yaw), s = Math.sin(KAABA.yaw), bad: string[] = []
     for (const e of G.edges.filter((x) => x.kind === 'walk')) {
       const a = byId.get(e.a)!, b = byId.get(e.b)!
       if (a.floor !== 0) continue
       if (cols.some(([x, z]) => distSeg(x, z, a.pos, b.pos) <= 1.1)) bad.push(`${e.a}-${e.b}`)
-      // 24 titik contoh di sepanjang ruas tidak berada di dalam Ka'bah maupun Hijr Ismail
+      // 24 titik contoh di sepanjang ruas tidak berada di dalam Ka'bah maupun Hijir Ismail
       for (let k = 0; k <= 24; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 24, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 24
         const lx = x * c - z * s, lz = x * s + z * c

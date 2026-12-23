@@ -1,6 +1,6 @@
 /** kecepatan jalan dan lari kecil (m/detik); lari kecil sengaja di bawah kecepatan lari bebas */
 export const PACE = { walk: 3.2, jog: 4.6 } as const
-/** jarak terdekat ke pusat Ka'bah untuk jalan otomatis: di luar Hijr Ismail dan Maqam Ibrahim */
+/** jarak terdekat ke pusat Ka'bah untuk jalan otomatis: di luar Hijir Ismail dan Maqam Ibrahim */
 export const AUTO_MIN_R = 19.5
 
 /**

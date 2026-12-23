@@ -26,6 +26,9 @@ import { ticketLine } from '../data/rail'
 import { isMakkahSite } from '../data/ziarahMk'
 import { incidentNote, openIncident } from '../logic/incident'
 import { TRAVEL_GROUP } from '../data/npc'
+import { isGuided } from '../state/store'
+import { DuaSource } from './Review'
+import { useHintTimer } from './Learn'
 
 const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
 const SITE: Rect = { x0: -150, x1: 150, z0: -150, z1: 150 }
@@ -116,7 +119,10 @@ export function MadinahHud() {
   const balance = useGame((s) => s.wallet.balance)
   const bagCount = useGame((s) => Object.values(s.wallet.inventory).reduce((a, b) => a + b, 0))
   const exit = step && viaBus ? exitFor(zone, step.zone as ZoneId) : null
-  const text = exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
+  useHintTimer()
+  // Mode Latihan di miqat: langkah bersiap dan berniat harus diingat sendiri
+  const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && s.mode === 'miqat'), hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint)
+  const text = !guide ? 'Lakukan yang perlu dilakukan di miqat sebelum berangkat ke Makkah' : exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
   const where = zone !== 'city' ? ZONES[zone].name : mm[1] > 2900 ? 'Kawasan Masjid Quba' : mm[1] > 300 && mm[0] < 560 ? 'Quba Avenue' : ZONES.city.name
   const dua = card?.dua ? DUAS[card.dua] : null
   const waiting = step?.kind === 'wait' && !viaBus && mission.waited > 0
@@ -126,8 +132,13 @@ export function MadinahHud() {
     return stopSpeaking
   }, [voice, text])
 
+  /** kartu penjelasan terakhir di misi ini, supaya bisa dibuka lagi */
+  const lastCard = useRef(card)
+  useEffect(() => { if (card) lastCard.current = card }, [card])
+  const repeat = () => { if (lastCard.current) set({ card: lastCard.current }); speak(lastCard.current ? `${text}. ${lastCard.current.title}. ${lastCard.current.body}` : text) }
+
   return (
-    <div className="hud">
+    <div className="hud" data-guide={guide ? 1 : 0}>
       <div className="hud-top">
         <div className="card mission">
           <StoryChip />
@@ -141,7 +152,10 @@ export function MadinahHud() {
           {mode in ROOMING && roomingNote(party, ROOMING[mode].hotel) && <span className="goal floor" data-rooming>{roomingNote(party, ROOMING[mode].hotel)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
-          {goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
+          {guide && goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
+          {practice && (!guide || hintOn)
+            ? <button className="mini-btn" disabled={hintOn} onClick={askHint}>{hintOn ? 'Petunjuk sedang tampil' : 'Butuh petunjuk'}</button>
+            : step && <button className="mini-btn" onClick={repeat}>Ulangi penjelasan</button>}
           {waiting && <div className="bar"><i style={{ width: `${Math.min(100, (mission.waited / (step?.waitSec ?? 3)) * 100)}%` }} /></div>}
           {/* eksplorasi interior boleh dilewati oleh pemain yang ingin langsung berlatih manasik (master prompt V3 bagian 11) */}
           {mode === 'interior' && step && <button className="nav-cancel" data-skip="interior" onClick={skipMission}>Lewati eksplorasi</button>}
@@ -174,7 +188,7 @@ export function MadinahHud() {
               <div className="arabic" dir="rtl" lang="ar">{dua.arabic}</div>
               <div className="latin">{dua.latin}</div>
               <div className="meaning">{dua.meaning}</div>
-              <div className="source">Sumber: {dua.source}</div>
+              <DuaSource d={dua} />
             </>
           )}
           <button className="card-close" aria-label="Tutup keterangan" onClick={() => set({ card: null })}>×</button>

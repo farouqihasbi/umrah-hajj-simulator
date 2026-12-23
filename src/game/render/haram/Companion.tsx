@@ -14,7 +14,7 @@ export const companionStats = { seen: false, breach: false, maxGap: 0 }
 /**
  * Mutawwif pendamping di Masjidil Haram: berjalan di sisi kanan-belakang pemain selama umrah dan latihan sa'i.
  * Tanpa tabrakan dan tanpa pengaruh pada hitungan. Posisinya selalu dari `logic/companion.ts`, yang tidak pernah
- * menaruhnya di dalam Ka'bah atau Hijr Ismail.
+ * menaruhnya di dalam Ka'bah atau Hijir Ismail.
  */
 export function Companion() {
   const on = useGame((s) => hasCompanion(s.mode, s.role) && s.phase !== 'done')

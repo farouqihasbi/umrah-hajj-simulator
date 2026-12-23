@@ -28,7 +28,7 @@ export const mathAngle = (x: number, z: number) => Math.atan2(-z, x)
 export const START_ANGLE = mathAngle(BLACK_STONE[0], BLACK_STONE[1])
 
 /**
- * Hijr Ismail: dinding setengah lingkaran lonjong di sisi barat laut, tinggi ±1,3 m dan tebal ±1,5 m,
+ * Hijir Ismail: dinding setengah lingkaran lonjong di sisi barat laut, tinggi ±1,3 m dan tebal ±1,5 m,
  * dengan celah ±2,3 m di kedua ujungnya. depth = jarak dinding Ka'bah ke sisi dalam dinding terjauh (±8,4 m). Angka dari literatur umum, perlu divalidasi.
  */
 export const HIJR = { halfWidth: 5, depth: 8.44, gap: 2.3, wallHeight: 1.3, wallThickness: 1.5 } as const

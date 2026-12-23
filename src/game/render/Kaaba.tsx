@@ -4,12 +4,15 @@ import * as THREE from 'three'
 import { Detailed, useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HIJR, KAABA, START_ANGLE } from '../config/world'
+import { hijrWall } from '../logic/hijr'
+
+const HIJR_WALL = hijrWall()
 
 /**
- * Ka'bah beserta Hijr Ismail, Maqam Ibrahim dan lampu awal tawaf dari satu berkas model (tools/blender/build_tahap1.py), tiga tingkat detail.
+ * Ka'bah beserta Hijir Ismail, Maqam Ibrahim dan lampu awal tawaf dari satu berkas model (tools/blender/build_tahap1.py), tiga tingkat detail.
  * Tabrakan TIDAK diambil dari model, tetapi dari config/world.ts, jadi hitungan tawaf tidak bergantung pada bentuk modelnya.
  * Sumbu lokal: +x = dinding timur laut (pintu), +z = dinding tenggara, sudut (+x,+z) = Hajar Aswad,
- * sudut (-x,+z) = Rukun Yamani, -z = dinding barat laut (Mizab dan Hijr Ismail).
+ * sudut (-x,+z) = Rukun Yamani, -z = dinding barat laut (Mizab dan Hijir Ismail).
  * Bidang kaligrafi kosong bertanda "perlu aset kaligrafi" memakai bahan bernama `kaligrafi`.
  */
 export const KAABA_URL = '/assets/buildings/kaaba.glb'
@@ -36,11 +39,11 @@ function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
 
 export function Kaaba() {
   const { sizeX: sx, sizeZ: sz, height: h } = KAABA
-  const T = HIJR.wallThickness, a = HIJR.halfWidth, b = HIJR.depth + T / 2 - HIJR.gap, hijrDepth = HIJR.gap + b + T / 2
   return (
     <RigidBody type="fixed" colliders={false} rotation={[0, KAABA.yaw, 0]}>
       <CuboidCollider args={[sx / 2 + 0.5, h / 2, sz / 2 + 0.5]} position={[0, h / 2, 0]} />
-      <CuboidCollider args={[a + T / 2, 1.5, hijrDepth / 2]} position={[0, 1.5, -sz / 2 - hijrDepth / 2]} />
+      {/* dinding Hijr mengikuti lengkungannya dan kedua celahnya terbuka: pemain bisa masuk, dan penjelasan "memotong lewat Hijir" muncul bila ia menembusnya */}
+      {HIJR_WALL.map((w, i) => <CuboidCollider key={i} args={[w.half, 1.5, HIJR.wallThickness / 2]} position={[w.x, 1.5, w.z]} rotation={[0, w.ry, 0]} />)}
       <Detailed distances={KAABA_LOD}><Part name="kaaba_lod0" /><Part name="kaaba_lod1" /><Part name="kaaba_lod2" /></Detailed>
     </RigidBody>
   )

@@ -6,7 +6,7 @@ import { Sky } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { playerPos } from '../input/input'
-import { QUALITY, isMadinah, useGame } from '../state/store'
+import { QUALITY, isMadinah, isGuided, useGame } from '../state/store'
 import { MadinahWorld } from './madinah/MadinahWorld'
 import { Crowd } from './Crowd'
 import { LINEUP, Lineup } from './people/Lineup'
@@ -25,7 +25,7 @@ installStoneStyle()
 /** tiang cahaya hijau di titik tujuan saat ini */
 function GoalMarker() {
   const goal = useGame((s) => s.goal)
-  const show = useGame((s) => s.screen === 'playing' && (s.mode !== 'free' || !!s.hnav))
+  const show = useGame((s) => s.screen === 'playing' && (isGuided(s) || !!s.hnav))
   const slim = useGame((s) => !!s.hnav)
   if (!goal || !show) return null
   // saat navigasi peta aktif jalurnya digambar di lantai, jadi tiang dibuat ramping supaya tidak menutupi pandangan

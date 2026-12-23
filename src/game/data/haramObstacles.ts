@@ -65,7 +65,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
   }
   if (inShaft(x, z)) return 'poros lift'
   if (y <= 0.5) {
-    if (inKaabaOrHijr(x, z, 0.5)) return "Ka'bah atau Hijr Ismail"
+    if (inKaabaOrHijr(x, z, 0.5)) return "Ka'bah atau Hijir Ismail"
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
     if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'

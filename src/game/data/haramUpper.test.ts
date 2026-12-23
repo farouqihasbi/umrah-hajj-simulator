@@ -25,7 +25,7 @@ describe('benda padat sebagai data', () => {
   test('dikenali: dinding, tiang, Ka\'bah, poros lift, bukaan eskalator, udara kosong; lantai dan eskalator sah', () => {
     const [a, b] = GROUND_WALLS[0]
     expect(blockedAt((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2)).toBe('dinding luar')
-    expect(blockedAt(0, 0, 0)).toBe("Ka'bah atau Hijr Ismail")
+    expect(blockedAt(0, 0, 0)).toBe("Ka'bah atau Hijir Ismail")
     expect(blockedAt(INTERIOR.lift[0], 0, INTERIOR.lift[1])).toBe('poros lift'); expect(blockedAt(INTERIOR.lift[0], UPPER_Y, INTERIOR.lift[1])).toBe('poros lift')
     expect(blockedAt(0, UPPER_Y, 30)).toBe('tidak ada lantai')
     expect(blockedAt(-84.25, UPPER_Y, -4)).toBe('bukaan eskalator')

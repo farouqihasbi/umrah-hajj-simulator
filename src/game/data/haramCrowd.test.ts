@@ -17,8 +17,8 @@ const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 const TIMES_S = Array.from({ length: 1500 }, (_, k) => k * 0.61)
 const gap = (f: Facility, x: number, z: number) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.hypot(Math.max(0, Math.abs(lx) - w / 2), Math.max(0, Math.abs(lz) - d / 2)) }
 
-describe('bentuk Ka\'bah dan Hijr Ismail untuk uji', () => {
-  test('titik di dalam Ka\'bah, di dalam Hijr Ismail, dan di dindingnya dikenali; titik di luar tidak', () => {
+describe('bentuk Ka\'bah dan Hijir Ismail untuk uji', () => {
+  test('titik di dalam Ka\'bah, di dalam Hijir Ismail, dan di dindingnya dikenali; titik di luar tidak', () => {
     expect(inKaabaOrHijr(0, 0)).toBe(true)
     const inside = kaabaToWorld(0, -(KAABA.sizeZ / 2 + 4)), wall = kaabaToWorld(0, -(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness / 2)), beyond = kaabaToWorld(0, -(HIJR_REACH + 0.6))
     expect(inKaabaOrHijr(inside[0], inside[1])).toBe(true); expect(inKaabaOrHijr(wall[0], wall[1])).toBe(true); expect(inKaabaOrHijr(beyond[0], beyond[1])).toBe(false)
@@ -62,16 +62,16 @@ describe('susunan kerumunan', () => {
   })
 })
 
-describe('jalur: UJI WAJIB Hijr Ismail (seluruh orang, seluruh jumlah, sepanjang waktu)', () => {
-  test('tidak ada satu pun orang yang masuk Ka\'bah atau Hijr Ismail, termasuk dindingnya (jarak aman 1 m)', () => {
+describe('jalur: UJI WAJIB Hijir Ismail (seluruh orang, seluruh jumlah, sepanjang waktu)', () => {
+  test('tidak ada satu pun orang yang masuk Ka\'bah atau Hijir Ismail, termasuk dindingnya (jarak aman 1 m)', () => {
     let checked = 0
     for (const [n, pray] of SETUPS) for (const npc of buildCrowd(n, 7, pray)) for (const t of TIMES_S) {
       crowdPose(npc, t, P); checked++
-      if (inKaabaOrHijr(P.x, P.z, 1)) throw new Error(`${npc.role} masuk Ka'bah/Hijr Ismail pada t=${t} (jumlah ${n}): ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`)
+      if (inKaabaOrHijr(P.x, P.z, 1)) throw new Error(`${npc.role} masuk Ka'bah/Hijir Ismail pada t=${t} (jumlah ${n}): ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`)
     }
     expect(checked).toBeGreaterThan(1_000_000)
   })
-  test('setiap orang yang mengelilingi Ka\'bah berada di luar jangkauan terjauh Hijr Ismail dan di dalam pelataran tawaf', () => {
+  test('setiap orang yang mengelilingi Ka\'bah berada di luar jangkauan terjauh Hijir Ismail dan di dalam pelataran tawaf', () => {
     for (const n of COUNTS) for (const npc of buildCrowd(n)) if (npc.ring) {
       expect(npc.ring.r).toBeGreaterThanOrEqual(TAWAF_MIN_R); expect(npc.ring.r).toBeGreaterThan(HIJR_REACH + 1); expect(npc.ring.r).toBeLessThanOrEqual(TAWAF_MAX_R + 1)
       // lingkaran penuh berada di dalam pelataran Mataf

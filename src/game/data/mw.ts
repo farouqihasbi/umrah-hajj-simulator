@@ -13,7 +13,7 @@ import { LED_MEMBER_IDS, shortNames } from './npc'
 export const MW_MEMBERS = shortNames(LED_MEMBER_IDS)
 const angle = (p: Pt) => Math.atan2(-p[1], p[0])
 const polar = (r: number, a: number): Pt => [Math.cos(a) * r, -Math.sin(a) * r]
-/** jari-jari lingkar jalan rombongan di pelataran, di luar Ka'bah, Hijr Ismail dan Maqam Ibrahim */
+/** jari-jari lingkar jalan rombongan di pelataran, di luar Ka'bah, Hijir Ismail dan Maqam Ibrahim */
 export const MW_RING = 25
 export const MW_START: Pt = [BLACK_STONE[0] * 4, BLACK_STONE[1] * 4]
 

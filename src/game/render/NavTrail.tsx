@@ -28,7 +28,7 @@ export function NavTrail() {
     t.current = 0
     const g = useGame.getState()
     let n = 0
-    if (g.hnav && g.screen === 'playing' && !(g.mode !== 'free' && (g.phase === 'tawaf' || g.phase === 'sai'))) {
+    if (g.hnav && g.screen === 'playing' && g.phase !== 'tawaf' && g.phase !== 'sai') {
       const level = levelOf(playerPos.y), r = guide(HARAM_NAV_OPEN, playerPos.x, playerPos.z, level, g.hnav.to, { accessible: g.navAccess })
       if (r && !r.arrived) {
         const y = level * floorH('makkah') + 0.09

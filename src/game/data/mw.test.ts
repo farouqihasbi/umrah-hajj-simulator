@@ -22,7 +22,7 @@ describe('sesi bimbingan mutawwif', () => {
   test('tiap titik didahului langkah mengumpulkan rombongan', () => {
     for (const id of MW_GROUP_STEPS) { const i = MW_STEPS.findIndex((s) => s.id === id); expect(MW_STEPS[i].kind).toBe('task'); expect(MW_STEPS[i + 1].id).toBe(id.replace('ke_', 'jl_')) }
   })
-  test('jalur rombongan tetap di pelataran dan tidak menembus Ka\'bah, Hijr Ismail, atau Maqam Ibrahim', () => {
+  test('jalur rombongan tetap di pelataran dan tidak menembus Ka\'bah, Hijir Ismail, atau Maqam Ibrahim', () => {
     const c = Math.cos(KAABA.yaw), s = Math.sin(KAABA.yaw), bad: string[] = []
     for (const st of MW_STEPS.filter((x) => x.kind === 'task')) {
       for (let i = 1; i < st.route.length; i++) for (let k = 0; k <= 20; k++) {

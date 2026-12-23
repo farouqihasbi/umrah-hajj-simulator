@@ -16,7 +16,7 @@ export const HARAM_SPOTS: InfoSpot[] = [
     body: 'Pintu Ka\'bah berada di dinding timur laut, sekitar dua meter di atas lantai Mataf. Bagian dinding antara pintu dan Hajar Aswad dikenal sebagai Multazam.' },
   { id: 'yamani', pos: out(YAMANI, 3.2), label: 'Rukun Yamani', title: 'Rukun Yamani',
     body: 'Sudut selatan Ka\'bah, satu sudut sebelum Hajar Aswad pada arah tawaf. Doa yang dibaca di antara kedua sudut ini ada di buku doa.', dua: 'yamani' },
-  { id: 'hijr', pos: kaabaToWorld(0, -(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness + 2.6)), label: 'Hijr Ismail', title: 'Hijr Ismail',
+  { id: 'hijr', pos: kaabaToWorld(0, -(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness + 2.6)), label: 'Hijir Ismail', title: 'Hijir Ismail',
     body: 'Area setengah lingkaran di sisi barat laut Ka\'bah, dibatasi dinding rendah. Area ini termasuk bagian Ka\'bah, sehingga tawaf dilakukan di luar dindingnya dan tidak memotong lewat dalam. Di permainan, dinding ini tidak bisa ditembus.' },
   { id: 'maqam', pos: out(MAQAM, 2.6), label: 'Maqam Ibrahim', title: 'Maqam Ibrahim',
     body: 'Batu pijakan Nabi Ibrahim عليه السلام saat membangun Ka\'bah, kini berada dalam pelindung kaca dan logam. Setelah tawaf, jamaah shalat dua rakaat di belakangnya bila memungkinkan, atau di tempat lain di dalam masjid.', dua: 'maqam' },

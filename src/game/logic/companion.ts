@@ -5,8 +5,8 @@ import { KB_BY_ID } from '../data/kb'
  * Mutawwif pendamping di Masjidil Haram (fungsi murni): di mana ia berdiri, bagaimana ia menyusul pemain, dan apa
  * yang ia sampaikan di tiap tahap.
  *
- * - Tawaf yang melewati bagian dalam Hijr Ismail tidak sah. Karena itu pendamping TIDAK PERNAH berada di dalam
- *   Ka'bah atau di dalam area Hijr Ismail (termasuk dindingnya): setiap posisi yang dihasilkan modul ini melewati `safe`.
+ * - Tawaf yang melewati bagian dalam Hijir Ismail tidak sah. Karena itu pendamping TIDAK PERNAH berada di dalam
+ *   Ka'bah atau di dalam area Hijir Ismail (termasuk dindingnya): setiap posisi yang dihasilkan modul ini melewati `safe`.
  * - Semua kalimat pendamping adalah kalimat knowledge base (`data/kb.ts`), tanpa materi baru.
  * - Pendamping tidak punya tabrakan dan tidak mengubah hitungan tawaf, sa'i, atau status ihram.
  */
@@ -16,12 +16,12 @@ const cos = Math.cos(KAABA.yaw), sin = Math.sin(KAABA.yaw)
 /** titik dunia → koordinat lokal Ka'bah (kebalikan `kaabaToWorld`) */
 export const worldToKaaba = (x: number, z: number): Pt => [x * cos - z * sin, x * sin + z * cos]
 
-/** kotak terlarang dalam koordinat lokal Ka'bah: bangunan Ka'bah, dan Hijr Ismail beserta dinding dan celahnya */
+/** kotak terlarang dalam koordinat lokal Ka'bah: bangunan Ka'bah, dan Hijir Ismail beserta dinding dan celahnya */
 const KAABA_BOX = { x: KAABA.sizeX / 2, z0: -KAABA.sizeZ / 2, z1: KAABA.sizeZ / 2 }
 const HIJR_BOX = { x: HIJR.halfWidth + HIJR.wallThickness / 2, z0: -(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness), z1: -KAABA.sizeZ / 2 }
 /** jarak aman tambahan dari dinding (meter) */
 export const CLEAR = 0.6
-/** di dalam Ka'bah atau Hijr Ismail (termasuk dindingnya), diperluas `margin` meter */
+/** di dalam Ka'bah atau Hijir Ismail (termasuk dindingnya), diperluas `margin` meter */
 export function forbidden(x: number, z: number, margin = 0): boolean {
   const [lx, lz] = worldToKaaba(x, z)
   const inBox = (b: { x: number; z0: number; z1: number }) => Math.abs(lx) <= b.x + margin && lz >= b.z0 - margin && lz <= b.z1 + margin

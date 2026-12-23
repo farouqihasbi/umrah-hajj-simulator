@@ -42,8 +42,8 @@ export const TOPIC_QUIZ: Record<string, Quiz[]> = {
   tawaf: [
     { id: 'tawaf-1', q: 'Bagaimana tawaf dilakukan?', correct: 'tujuh', explain: T('tawaf').summary,
       options: [o('tiga', 'Tiga putaran searah jarum jam'), o('satu', 'Satu putaran, arahnya bebas'), o('tujuh', "Tujuh putaran berlawanan arah jarum jam, dengan Ka'bah di sebelah kiri")] },
-    { id: 'tawaf-2', q: 'Mengapa tawaf tidak memotong lewat bagian dalam Hijr Ismail?', correct: 'bagian', explain: T('tawaf').points[1],
-      options: [o('bagian', "Karena Hijr Ismail termasuk bagian Ka'bah"), o('licin', 'Karena lantainya licin'), o('petugas', 'Karena tempat itu khusus petugas')] },
+    { id: 'tawaf-2', q: 'Mengapa tawaf tidak memotong lewat bagian dalam Hijir Ismail?', correct: 'bagian', explain: T('tawaf').points[1],
+      options: [o('bagian', "Karena Hijir Ismail termasuk bagian Ka'bah"), o('licin', 'Karena lantainya licin'), o('petugas', 'Karena tempat itu khusus petugas')] },
   ],
   sai: [
     { id: 'sai-1', q: "Sa'i dimulai dan berakhir di mana?", correct: 'safa', explain: T('sai').summary,

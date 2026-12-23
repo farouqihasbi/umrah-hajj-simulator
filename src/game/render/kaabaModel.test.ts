@@ -20,7 +20,7 @@ test('ukuran model sama dengan config/world.ts, jadi tabrakan dan hitungan tawaf
     const k = box(`kaaba_lod${lod}`, 'kain')
     expect(k.max[1]).toBeCloseTo(KAABA.height, 2)
     expect(Math.abs(k.max[0] - KAABA.sizeX / 2)).toBeLessThan(0.2); expect(Math.abs(k.max[2] - KAABA.sizeZ / 2)).toBeLessThan(0.2)
-    // tidak keluar dari kotak tabrakan: bagian terlebar adalah dinding Hijr Ismail (setengah lebar + setengah tebal)
+    // tidak keluar dari kotak tabrakan: bagian terlebar adalah dinding Hijir Ismail (setengah lebar + setengah tebal)
     const all = box(`kaaba_lod${lod}`)
     expect(all.max[0]).toBeLessThanOrEqual(HIJR.halfWidth + HIJR.wallThickness / 2 + 0.01); expect(all.max[2]).toBeLessThan(KAABA.sizeZ / 2 + 0.65); expect(all.min[1]).toBeGreaterThan(-0.01)
     expect(all.min[2]).toBeCloseTo(-(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness), 1)

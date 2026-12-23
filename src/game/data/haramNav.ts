@@ -10,7 +10,7 @@ import { INTERIOR } from './interior'
  * Graf navigasi Masjidil Haram (prototipe): pelataran Mataf, lorong Gerbang Umrah dan Gerbang Raja Abdulaziz,
  * eskalator dan lift di sisi barat, teras lantai atas, Mas'a, dan pelataran selatan sampai pintu hotel.
  * Simpul diletakkan di lorong bebas tiang dan lajur di antara tiang; uji `haramNav.test.ts` memeriksa bahwa
- * tiap ruas tidak menabrak tiang, Ka'bah, atau Hijr Ismail. Letak fasilitas mengikuti model permainan, bukan denah resmi.
+ * tiap ruas tidak menabrak tiang, Ka'bah, atau Hijir Ismail. Letak fasilitas mengikuti model permainan, bukan denah resmi.
  */
 export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akomodasi' | 'Pandangan'
 export interface NavPlace { id: string; name: string; cat: NavCat; note?: string; /** bisa dicapai dan dipakai pengguna kursi roda (ditandai di peta) */ access?: boolean }
@@ -68,7 +68,7 @@ const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
 
 export const HARAM_NAV: NavGraph = {
   nodes: [
-    // pelataran Mataf (lingkar luar, jauh dari Ka'bah dan Hijr Ismail)
+    // pelataran Mataf (lingkar luar, jauh dari Ka'bah dan Hijir Ismail)
     n('mataf_w', -62, 10), n('mataf_nw', -68, -14.8), n('mataf_n', -10, -62), n('mataf_e', 58, 0), n('mataf_s', -13.4, 58.3), n('hajar', hajar[0], hajar[1]),
     // lorong Gerbang Umrah (barat) dan lajur menuju eskalator
     n('umrah_out', INTERIOR.start[0], INTERIOR.start[1]), n('umrah', -169, -37), n('umrah_a', -128, -28), n('umrah_b', -96, -21),

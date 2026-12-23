@@ -23,7 +23,7 @@ describe('jalan otomatis dan lari kecil otomatis', () => {
     const [ix, iz] = autoTawafVelocity(12, 0, PACE.walk)
     expect(Math.hypot(12 + ix, iz)).toBeGreaterThan(12)
   })
-  test('tujuh putaran selesai dengan jalan otomatis, tanpa pernah mendekat ke Hijr Ismail', () => {
+  test('tujuh putaran selesai dengan jalan otomatis, tanpa pernah mendekat ke Hijir Ismail', () => {
     const cfg = { startAngle: 0, inner: 8.5, outer: 63 }
     let s = newTawaf(), x = 21, z = 0, minR = Infinity, done = false
     for (let i = 0; i < 200000 && !done; i++) {

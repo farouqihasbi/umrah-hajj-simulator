@@ -62,7 +62,7 @@ describe('knowledge base manasik', () => {
     expect(src.replace(/ﷺ/g, '')).not.toMatch(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/)
     expect(src).not.toMatch(/HR\.|QS\.|no\. \d/)
   })
-  test('lintasan sa\'i: materi menyebut tujuh lintasan yang berakhir di Marwah; tawaf: tujuh putaran di luar Hijr Ismail', () => {
+  test('lintasan sa\'i: materi menyebut tujuh lintasan yang berakhir di Marwah; tawaf: tujuh putaran di luar Hijir Ismail', () => {
     const sai = [KB_BY_ID.sai.summary, ...KB_BY_ID.sai.points].join(' ')
     expect(sai).toContain('tujuh lintasan'); expect(sai).toContain('berakhir di Marwah')
     const tawaf = [KB_BY_ID.tawaf.summary, ...KB_BY_ID.tawaf.points].join(' ')

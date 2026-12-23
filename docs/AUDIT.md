@@ -8,6 +8,8 @@ Tanggal 2026-12-23, branch `claude/tahap-0-audit` (berisi semua pekerjaan aset s
 
 Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 simpul, 10.206 hubungan. Pusatnya `useGame` (`src/game/state/store.ts`, 155 hubungan). Karena itu perubahan di store berdampak paling luas. Keadaan saat audit: 647 test lulus.
 
+Baris umrah dan cara bermain diperbarui pada akhir Tahap 2 (2026-12-23, branch `claude/tahap-2-umrah-utuh`): temuan 1 dan 3 sudah dikerjakan.
+
 ## Temuan utama
 
 1. **Putaran lewat dalam Hijir Ismail masih dihitung.** `stepTawaf` diberi jalur tujuh putaran yang memotong Hijir Ismail dan mengembalikan 7 putaran. Pemain sekarang hanya terhalang kotak tabrakan di `src/game/render/Kaaba.tsx`. Aturan, penjelasan dan test-nya belum ada.
@@ -66,12 +68,12 @@ Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 sim
 | Ihram dan niat di miqat | selesai | `src/game/ui/Miqat.tsx`, `src/game/logic/ihram.ts`, `src/game/logic/ihram.test.ts` | Belum ditinjau pembimbing |
 | Talbiyah | sebagian | `src/game/data/duas.ts`, `src/game/ui/Miqat.tsx` | Teks ada; audio belum |
 | Tawaf 7 putaran | selesai | `src/game/logic/tawaf.ts`, `src/game/logic/tawaf.test.ts` | |
-| Putaran lewat dalam Hijir Ismail tidak dihitung | belum | `src/game/logic/tawaf.ts` | Temuan 1 |
+| Putaran lewat dalam Hijir Ismail tidak dihitung | selesai | `src/game/logic/hijr.ts`, `src/game/logic/tawaf.ts`, `src/game/logic/hijr.test.ts` |  |
 | Shalat 2 rakaat | sebagian | `src/game/render/Player.tsx`, `src/game/data/duas.ts` | Satu tombol dan penjelasan; pemain tidak memeragakan |
 | Zamzam | selesai | `src/game/data/haramFacilities.ts`, `src/game/data/duas.ts` | |
-| Sa'i 7 lintasan | selesai | `src/game/logic/sai.ts`, `src/game/logic/sai.test.ts` | Mulai dari Marwah hanya memberi 6 lintasan, jadi hitungannya benar; penjelasan dan test khususnya belum ada |
+| Sa'i 7 lintasan | selesai | `src/game/logic/sai.ts`, `src/game/logic/sai.test.ts`, `src/game/data/kesalahan.ts` | Mulai dari Marwah kini dijelaskan |
 | Tahallul | selesai | `src/game/logic/tahallul.ts`, `src/game/ui/Tahallul.tsx`, `src/game/logic/tahallul.test.ts` | |
-| Alur miqat sampai tahallul tanpa terputus | selesai | `src/game/logic/journey.ts`, `src/game/state/e2e.test.ts` | Bab 4 sampai 8 |
+| Alur miqat sampai tahallul tanpa terputus | selesai | `src/game/state/store.ts` (`startUmrah`, `flowNext`) | Jalan kaki hotel ke gerbang dilewati di alur ini |
 
 ## Haji
 
@@ -93,12 +95,12 @@ Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 sim
 
 | Butir | Status | Bukti | Kekurangan |
 |---|---|---|---|
-| Mode Belajar | sebagian | `src/game/ui/Hud.tsx`, `src/game/logic/mission.ts` | Semua misi dipandu; belum bernama mode |
-| Mode Latihan tanpa petunjuk | belum | `src/game/logic/practice.ts` | Yang ada kuis, bukan ritual tanpa petunjuk |
-| Mode Jelajah | selesai | `src/game/ui/Menus.tsx`, `src/game/data/jelajah.ts`, `src/game/logic/roles.ts` | |
-| Penjelasan kesalahan | sebagian | `src/game/ui/Hud.tsx` | Temuan 3 |
-| Panduan pria dan wanita | sebagian | `src/game/logic/outfit.ts`, `src/game/logic/tahallul.ts` | Ihram dan tahallul dibedakan |
-| Kondisi haid | belum | `src/game/logic/ask.ts` | Pertanyaan tentang haid hanya diarahkan ke pembimbing |
+| Mode Belajar | selesai | `src/game/logic/learn.ts`, `src/game/ui/Learn.tsx` | Belum diuji jamaah |
+| Mode Latihan tanpa petunjuk | selesai | `src/game/logic/learn.ts`, `src/game/ui/Hud.tsx`, `src/game/logic/learn.test.ts` | Perjalanan bus tetap dipandu |
+| Mode Jelajah | selesai | `src/game/ui/Menus.tsx`, `src/game/data/jelajah.ts`, `src/game/logic/roles.ts` | Tawaf dan sa'i sukarela sudah bisa |
+| Penjelasan kesalahan | selesai | `src/game/data/kesalahan.ts`, `src/game/ui/Learn.tsx` | Untuk umrah; belum ditinjau pembimbing |
+| Panduan pria dan wanita | selesai | `src/game/data/panduan.ts`, `src/game/ui/Learn.tsx` | Belum ditinjau pembimbing |
+| Kondisi haid | selesai | `src/game/data/panduan.ts`, `src/game/ui/Learn.tsx` | Berupa panduan dan pilihan, bukan adegan 3D; belum ditinjau pembimbing |
 | Skenario terpisah rombongan | selesai | `src/game/logic/incident.ts`, `src/game/logic/incident.test.ts` | Pemain menolong jamaah lain; pemain sendiri yang tersesat belum |
 | Skenario lupa hitungan | belum | `src/game/logic/ask.ts` | Pertanyaan diarahkan ke pembimbing |
 | Skenario kelelahan | belum | `src/game/data/haramFacilities.ts` | Hanya ada bangku istirahat |
@@ -108,8 +110,8 @@ Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 sim
 | Narasi suara | sebagian | `src/game/ui/voice.ts`, `src/game/logic/subtitle.ts` | Memakai suara bawaan perangkat; belum diuji dengar |
 | Kontrol satu jari | sebagian | `src/game/ui/Controls.tsx`, `src/game/logic/auto.ts` | Jalan otomatis hanya saat tawaf dan sa'i |
 | Simpan otomatis | selesai | `src/game/state/store.ts`, `src/game/logic/save.test.ts` | |
-| "Ulangi penjelasan" | belum | `src/game/ui/Hud.tsx` | Tombolnya belum ada saat bermain |
-| "Kembali ke titik terakhir" | belum | `src/game/state/store.ts` | Posisi tersimpan, tombolnya belum ada |
+| "Ulangi penjelasan" | selesai | `src/game/ui/Hud.tsx`, `src/game/ui/MadinahUi.tsx` |  |
+| "Kembali ke titik terakhir" | selesai | `src/game/state/store.ts`, `src/game/ui/Menus.tsx` |  |
 | Nilai hanya pemahaman tata cara | selesai | `src/game/logic/practice.ts`, `src/game/ui/Journal.tsx` | Kuis tanpa skor |
 
 ## Ketepatan, performa, dan uji coba
@@ -117,13 +119,13 @@ Peta kode dibuat dengan graphify dari `src/` dan `tools/`: 305 berkas, 2.988 sim
 | Butir | Status | Bukti | Kekurangan |
 |---|---|---|---|
 | Doa: Arab, latin, arti, sumber | selesai | `src/game/data/duas.ts` | |
-| Status tinjauan per materi | sebagian | `src/game/data/kb.ts` | Ada pada topik; belum ada pada tiap doa dan langkah haji |
-| Perbedaan pendapat dengan sumber | belum | `src/game/data/haji.ts` | Hanya ditulis "berbeda antar-mazhab" |
+| Status tinjauan per materi | sebagian | `src/game/data/review.ts`, `src/game/data/duas.ts`, `src/game/data/kesalahan.ts` | Langkah haji belum |
+| Perbedaan pendapat dengan sumber | sebagian | `src/game/data/kesalahan.ts`, `src/game/data/panduan.ts` | Umrah sudah; haji belum |
 | Pernyataan alat belajar | selesai | `src/game/ui/Menus.tsx`, `src/game/ui/Certificate.tsx` | |
 | Muatan awal di bawah 15 MB | selesai | `src/game/render/Kaaba.tsx`, `src/game/render/haram/InstLod.tsx` | Sekitar 3,0 MB model ditambah 1,4 MB seluruh kode dalam gzip, dihitung dari ukuran berkas |
 | 30 FPS di HP kelas menengah | belum | `src/game/render/GameCanvas.tsx` | Belum diuji; alat ukur `?stats=1` sudah ada |
 | Kualitas turun otomatis | belum | `src/game/state/store.ts` | Kualitas awal hanya dipilih dari lebar layar |
-| Test alur umrah | sebagian | `src/game/state/e2e.test.ts`, `src/game/logic/sai.test.ts` | Belum ada test Hijir Ismail dan mulai dari Marwah |
+| Test alur umrah | selesai | `src/game/state/e2e.test.ts`, `src/game/logic/hijr.test.ts`, `src/game/logic/learn.test.ts` |  |
 | PWA | belum | `docs/ROADMAP.md` | |
 | `docs/TINJAUAN.md` | belum | `docs/SPESIFIKASI.md` | Berkasnya belum dibuat |
 | Tombol "Lapor masalah" | belum | `src/game/ui/Menus.tsx` | |

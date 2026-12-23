@@ -1,7 +1,9 @@
 // Buku doa. Hanya bacaan yang punya sumber jelas, dan sumbernya ditulis apa adanya.
 // CATATAN: isi ini BELUM ditinjau pembimbing manasik; tinjau sebelum dipakai mengajar.
+import type { Reviewed } from './review'
+
 export type DuaCategory = 'ihram' | 'tawaf' | 'sai' | 'masjid' | 'madinah' | 'safar'
-export interface Dua {
+interface DuaEntry {
   id: string
   category: DuaCategory
   title: string
@@ -12,6 +14,14 @@ export interface Dua {
   /** true = bacaan bersumber khusus untuk tempat/waktu ini; false = zikir atau lafaz umum */
   specific: boolean
 }
+/** satu bacaan beserta status peninjauannya */
+export type Dua = DuaEntry & Reviewed
+
+/**
+ * Doa yang sudah ditinjau pembimbing manasik: id doa → nama peninjau. HANYA diisi pemilik proyek berdasarkan jawaban pembimbing.
+ * Doa yang tidak tercantum di sini tampil dengan label "belum ditinjau pembimbing manasik".
+ */
+export const DUA_DITINJAU: Record<string, string> = {}
 
 export const CATEGORIES: { id: DuaCategory; label: string }[] = [
   { id: 'ihram', label: 'Ihram dan talbiyah' },
@@ -22,7 +32,7 @@ export const CATEGORIES: { id: DuaCategory; label: string }[] = [
   { id: 'safar', label: 'Perjalanan' },
 ]
 
-export const DUA_LIST: Dua[] = [
+const ENTRIES: DuaEntry[] = [
   {
     id: 'niat', category: 'ihram', title: 'Lafaz ihram umrah',
     arabic: 'لَبَّيْكَ اللَّهُمَّ عُمْرَةً',
@@ -193,4 +203,5 @@ export const DUA_LIST: Dua[] = [
   },
 ]
 
+export const DUA_LIST: Dua[] = ENTRIES.map((d) => (DUA_DITINJAU[d.id] ? { ...d, review: 'DITINJAU', reviewer: DUA_DITINJAU[d.id] } : { ...d, review: 'BELUM_DITINJAU' }))
 export const DUAS: Record<string, Dua> = Object.fromEntries(DUA_LIST.map((d) => [d.id, d]))

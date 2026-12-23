@@ -78,6 +78,7 @@ export function MadinahPlayer() {
   const body = useRef<RapierRigidBody>(null)
   const visual = useRef<THREE.Group>(null)
   const m = useMemo(createMotion, [])
+  const run = useMemo(() => useGame.getState().runId, [])
   const live = useRef(useGame.getState().mission)
   // sync dimulai di atas ambang supaya HUD (tombol interaksi, jarak tujuan) terisi sejak frame pertama
   const t = useRef({ sync: 1, save: 0, tap: useGame.getState().tap, busWp: 0, did: '' })
@@ -126,8 +127,10 @@ export function MadinahPlayer() {
     if (!b) return
     const dt = Math.min(rawDt, 0.05)
     const g = useGame.getState()
+    // permainan baru sudah dimulai: komponen lama tidak menulis lagi ke store
+    if (g.runId !== run) return
     const pos = b.translation()
-    const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen && !g.mistake && !g.guideOpen
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
     const tapped = g.tap !== t.current.tap
     t.current.tap = g.tap
@@ -235,7 +238,7 @@ export function MadinahPlayer() {
         else g.travelTo(a.to, a.by ?? 'lift', a.arrive)
       } else if (a.type === 'bus') {
         // mode terpandu: bus tidak melanjutkan perjalanan melewati miqat sebelum langkah ihram selesai (pengingat belajar, bukan fatwa)
-        if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.set({ card: { title: 'Belum berihram', body: 'Di misi terpandu ini rombongan melanjutkan perjalanan ke Makkah setelah langkah ihram selesai. Selesaikan dulu persiapan dan langkah niat lewat panduan miqat. Ini pengingat untuk belajar urutan, bukan fatwa.' } })
+        if (g.mode === 'miqat' && g.zone === 'birali' && !inIhram(g.ihram)) g.err('miqat')
         else g.set({ busMenu: true, busNote: null })
       } else if (a.type === 'miqat') g.set({ miqatOpen: true })
       else if (a.type === 'talk') g.set({ talk: a.key })

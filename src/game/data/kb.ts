@@ -1,4 +1,5 @@
 import { DUAS } from './duas'
+import { REVIEW_LABEL, type ReviewStatus } from './review'
 
 /**
  * Knowledge base manasik: sepuluh topik yang boleh dipakai pembimbing di dalam permainan (mutawwif) untuk menjawab.
@@ -17,11 +18,7 @@ import { DUAS } from './duas'
  * - Selama belum ditinjau, materi tidak boleh ditampilkan sebagai rujukan resmi (`isOfficial` bernilai false) dan
  *   antarmuka wajib menampilkan `REVIEW_LABEL` di samping jawaban.
  */
-export type ReviewStatus = 'BELUM_DITINJAU' | 'DITINJAU'
-export const REVIEW_LABEL: Record<ReviewStatus, string> = {
-  BELUM_DITINJAU: 'belum ditinjau pembimbing manasik',
-  DITINJAU: 'sudah ditinjau',
-}
+export { REVIEW_LABEL, type ReviewStatus } from './review'
 /** tahap perjalanan tempat sebuah topik relevan */
 export type Stage = 'madinah' | 'miqat' | 'perjalanan' | 'makkah' | 'tawaf' | 'sai' | 'tahallul'
 export const STAGES: Stage[] = ['madinah', 'miqat', 'perjalanan', 'makkah', 'tawaf', 'sai', 'tahallul']
@@ -126,7 +123,7 @@ export const KB: KbTopic[] = [
     summary: 'Tawaf mengelilingi Ka\'bah tujuh putaran berlawanan arah jarum jam, dengan Ka\'bah di sebelah kiri.',
     points: [
       'Tawaf dimulai dan diakhiri sejajar sudut Hajar Aswad.',
-      'Hijr Ismail termasuk bagian Ka\'bah, sehingga tawaf dilakukan di luar dindingnya dan tidak memotong lewat dalam.',
+      'Hijir Ismail termasuk bagian Ka\'bah, sehingga tawaf dilakukan di luar dindingnya dan tidak memotong lewat dalam.',
       'Tidak ada bacaan wajib khusus untuk tiap putaran. Perbanyak zikir, doa, dan bacaan Al-Qur\'an.',
       'Saat padat, cukup memberi isyarat ke arah Hajar Aswad dari jauh; tidak perlu berdesakan atau menyakiti jamaah lain.',
       'Laki-laki berlari kecil pada tiga putaran pertama; perempuan berjalan biasa.',
@@ -136,7 +133,7 @@ export const KB: KbTopic[] = [
     keywords: ['tawaf', 'thawaf', 'putaran', 'kabah', 'ka\'bah', 'hajar aswad', 'hijr', 'yamani', 'maqam', 'mataf', 'zamzam'],
     qa: [
       { id: 'tawaf-cara', q: 'Bagaimana tawaf dilakukan?', a: 'Kelilingi Ka\'bah tujuh putaran berlawanan arah jarum jam, dengan Ka\'bah di sebelah kiri. Tawaf dimulai dan diakhiri sejajar sudut Hajar Aswad.' },
-      { id: 'tawaf-hijr', q: 'Mengapa tidak boleh memotong lewat Hijr Ismail?', a: 'Hijr Ismail termasuk bagian Ka\'bah, sehingga tawaf dilakukan di luar dindingnya dan tidak memotong lewat dalam.' },
+      { id: 'tawaf-hijr', q: 'Mengapa tidak boleh memotong lewat Hijir Ismail?', a: 'Hijir Ismail termasuk bagian Ka\'bah, sehingga tawaf dilakukan di luar dindingnya dan tidak memotong lewat dalam.' },
       { id: 'tawaf-doa', q: 'Doa apa yang dibaca tiap putaran?', a: 'Tidak ada bacaan wajib khusus untuk tiap putaran. Perbanyak zikir, doa, dan bacaan Al-Qur\'an. Bacaan yang bersumber untuk tempat tertentu ada di buku doa.' },
       { id: 'tawaf-padat', q: 'Bagaimana kalau di dekat Hajar Aswad padat?', a: 'Saat padat, cukup memberi isyarat dari jauh; tidak perlu berdesakan atau menyakiti jamaah lain.' },
       { id: 'tawaf-sesudah', q: 'Apa yang dilakukan setelah tujuh putaran?', a: 'Shalat dua rakaat di belakang Maqam Ibrahim bila memungkinkan, atau di tempat lain di dalam masjid; lalu minum air Zamzam dan menuju Bukit Safa untuk sa\'i.' },

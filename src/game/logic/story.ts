@@ -76,7 +76,7 @@ export const STORY: StoryChapter[] = [
     objectives: ['Masuk lewat gerbang', 'Naik ke lantai atas dan melihat Ka\'bah dari balkon', 'Turun ke pelataran Mataf'],
     parts: [{ c: 'c7' }], completion: 'Tiba di pelataran Mataf.' },
   { id: 'CH10', missionId: 'M10_TAWAF', title: 'Tawaf', location: 'Mataf', npc: ['MUTAWWIF'], prerequisites: ['CH09'], topics: ['tawaf', 'adabHaram'],
-    objectives: ['Menuju garis sejajar Hajar Aswad', 'Tawaf tujuh putaran dengan Ka\'bah di sebelah kiri, di luar Hijr Ismail', 'Shalat dua rakaat di belakang Maqam Ibrahim', 'Minum air Zamzam'],
+    objectives: ['Menuju garis sejajar Hajar Aswad', 'Tawaf tujuh putaran dengan Ka\'bah di sebelah kiri, di luar Hijir Ismail', 'Shalat dua rakaat di belakang Maqam Ibrahim', 'Minum air Zamzam'],
     parts: [{ c: 'c8', untilPhase: 'zamzam' }], completion: 'Tujuh putaran tervalidasi, lalu Maqam Ibrahim dan Zamzam.' },
   { id: 'CH11', missionId: 'M11_SAI', title: 'Sa\'i', location: 'Mas\'a (Safa–Marwah)', npc: ['MUTAWWIF'], prerequisites: ['CH10'], topics: ['sai'],
     objectives: ['Menuju Bukit Safa', 'Sa\'i tujuh lintasan, dimulai di Safa dan berakhir di Marwah'],

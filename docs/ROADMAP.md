@@ -117,4 +117,5 @@ Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. B
 
 ## Tahapan paket pengembangan (`prompts/`, 2026-12-23)
 - **0. Audit — disetujui**: `docs/AUDIT.md`.
-- **1. Aset contoh — selesai, menunggu persetujuan**: satu petak lengkungan dan pilarnya dari Rhino 9/Grasshopper 1 ke Blender ke GLB (`tools/rhino/README.md`). Ka'bah dan mataf memakai model yang sudah disetujui.
+- **1. Aset contoh — disetujui**: satu petak lengkungan dan pilarnya dari Rhino 9/Grasshopper 1 ke Blender ke GLB (`tools/rhino/README.md`). Ka'bah dan mataf memakai model yang sudah disetujui.
+- **2. Umrah utuh — selesai, menunggu persetujuan**: aturan Hijir Ismail, Mode Belajar dan Latihan, penjelasan sebelas kesalahan, panduan pria, wanita dan haid (README, "Umrah utuh").

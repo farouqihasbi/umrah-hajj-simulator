@@ -4,7 +4,7 @@ import { DUAS } from './duas'
 import { HARAM_SPOTS, SPOT_R, spotNear } from './haramInfo'
 
 describe('titik informasi di sekitar Ka\'bah', () => {
-  test('setiap titik berada di luar Ka\'bah dan Hijr Ismail, tetapi masih dekat', () => {
+  test('setiap titik berada di luar Ka\'bah dan Hijir Ismail, tetapi masih dekat', () => {
     const c = Math.cos(KAABA.yaw), s = Math.sin(KAABA.yaw)
     for (const p of HARAM_SPOTS) {
       // ke koordinat lokal Ka'bah (kebalikan kaabaToWorld)

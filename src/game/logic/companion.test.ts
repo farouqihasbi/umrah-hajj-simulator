@@ -9,7 +9,7 @@ import { CLEAR, COMPANION, COMPANION_LINES, SAFE_RADIUS, companionCue, companion
 /** pembangkit acak tetap supaya uji bisa diulang */
 function rng(seed: number) { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } }
 
-describe('area terlarang: Ka\'bah dan Hijr Ismail', () => {
+describe('area terlarang: Ka\'bah dan Hijir Ismail', () => {
   test('koordinat lokal adalah kebalikan kaabaToWorld', () => {
     for (const [lx, lz] of [[3, -7], [-5, 5.85], [0, 0], [5.75, -15]] as Pt[]) {
       const [x, z] = kaabaToWorld(lx, lz), [bx, bz] = worldToKaaba(x, z)
@@ -39,7 +39,7 @@ describe('area terlarang: Ka\'bah dan Hijr Ismail', () => {
   })
 })
 
-describe('pendamping tidak pernah berada di dalam Hijr Ismail atau Ka\'bah', () => {
+describe('pendamping tidak pernah berada di dalam Hijir Ismail atau Ka\'bah', () => {
   test('tempat berdiri aman untuk semua posisi dan arah pemain di pelataran', () => {
     let n = 0
     for (let x = -30; x <= 30; x += 1) for (let z = -30; z <= 30; z += 1) for (let h = 0; h < 16; h++) {

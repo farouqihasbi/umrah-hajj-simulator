@@ -8,9 +8,10 @@ import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { MASAA, MASAA_MID_X, fromMasaa } from '../config/world'
+import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from '../config/world'
 import { AP_SPAWN } from '../config/airport'
-import { HOTEL_START, ZONES, type ZoneId } from '../data/madinahMission'
+import { HOTEL_START, ZONES, stepsFor, type ZoneId } from '../data/madinahMission'
+import { MIQAT_STEPS } from '../data/miqat'
 import { newTag } from '../logic/arrival'
 import { HOTELS, hotelOfZone } from '../data/hotels'
 import { ZAMZAM_START } from '../data/zamzam'
@@ -30,8 +31,12 @@ import { checkout, newWallet, pack, type CartLine, type CheckoutResult, type Wal
 import { newSai, type SaiState } from '../logic/sai'
 import { newTawaf, type TawafState } from '../logic/tawaf'
 import type { SubLine } from '../logic/subtitle'
+import { addMistake, checkpointOf, claimSai, claimStart, claimTawaf, guided, newRun, rewindSai, rewindTawaf, safeRun, type CheckpointId, type LearnMode, type Run } from '../logic/learn'
+import { MAQAM_PRAY, SPAWN, START_ANGLE, ZAMZAM_STAND } from '../config/world'
+import { relAngle } from '../logic/tawaf'
 
-export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity'
+/** `haid` = latihan mengambil keputusan saat haid, di antara tiba di Makkah dan umrah (hanya bila dipilih di menu) */
+export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity' | 'haid'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
 export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'kereta' | 'ziarahMk' | 'ziarahMd' | 'nabawi' | 'jelajah'
 /** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
@@ -240,6 +245,33 @@ interface GameState {
   /** pindah seketika (fast travel mode jelajah) */
   teleport: (zone: ZoneId, pos: [number, number]) => void
   missionDone: () => void
+  // ---------- cara belajar umrah (logic/learn.ts) ----------
+  /** permainan umrah berjalan: mode belajar atau latihan, alur utuh, kesalahan dan petunjuk yang dibuka */
+  run: Run
+  /** kesalahan yang penjelasannya sedang tampil (id di data/kesalahan.ts) */
+  mistake: string | null
+  /** Mode Latihan: petunjuk sedang dibuka sementara */
+  hintOn: boolean
+  /** panduan pria dan wanita terbuka; `haid` langsung ke bagian haid */
+  guideOpen: 'umum' | 'haid' | null
+  /** layar pilihan "Umrah utuh" (Belajar, Latihan, Jelajah) di menu utama */
+  learnOpen: boolean
+  /** mulai umrah utuh dari miqat sampai tahallul */
+  startUmrah: (learn: LearnMode, haid?: boolean) => void
+  /** ganti mode belajar/latihan di tengah permainan */
+  setLearn: (learn: LearnMode) => void
+  /** catat satu kesalahan dan buka penjelasannya bila perlu */
+  err: (id: string) => void
+  /** Mode Latihan: tampilkan petunjuk sementara (dicatat) */
+  askHint: () => void
+  /** Mode Latihan dan jelajah: pemain menyatakan mulai tawaf atau sa'i dari tempat ia berdiri */
+  startHere: () => void
+  /** Mode Latihan dan jelajah: pemain menyatakan tawaf atau sa'inya selesai */
+  finishHere: () => void
+  /** alur utuh: berpindah dari satu bagian ke bagian berikutnya tanpa layar menu */
+  flowNext: () => void
+  /** kembali ke titik terakhir tahap ini; putaran, lintasan dan langkah yang sudah selesai tidak hilang */
+  backToCheckpoint: () => void
   /** lewati misi: langsung ke layar pilihan lanjutan; progres misi TIDAK dicatat selesai, tetapi bab perjalanan tetap berlanjut */
   skipMission: () => void
   /** peran Explorer: langsung menuju satu tempat (kunci EXPLORER_PLACES) */
@@ -254,12 +286,26 @@ const chapterEnd = (s: { journey: Journey; mode: Mode; party: Party }): { journe
   return { journey, party: journey === s.journey && !GROUP_MODES.includes(s.mode) && !(s.mode in ROOMING) ? s.party : partyForJourney({ ...journey, active: false }) }
 }
 const HAJI_TOD: Record<string, TimeOfDay> = { mina: 'sore', arafah: 'siang', muzdalifah: 'malam', jamarat: 'pagi' }
+/** di lintasan Mas'a, dan di ujung Safa (kerangka dunia) */
+const inMasaa = (x: number, z: number) => { const [mx, mz] = toMasaa(x, z); return mx >= MASAA.x0 && mx <= MASAA.x1 && mz <= MASAA.safaZ + 12 && mz >= MASAA.marwahZ - 12 }
+const atSafa = (x: number, z: number) => toMasaa(x, z)[1] >= MASAA.safaZ - 12
+/** alur umrah utuh berhenti di antara dua bagian (bagian sebelumnya selesai, berikutnya belum dimulai) */
+const betweenParts = (s: { run: Run; mode: Mode; mission: MissionState }) => s.run.flow && s.mission.done && (s.mode === 'miqat' || s.mode === 'keMakkah')
 const defaultQuality = (): Quality =>
   typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
   prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  mistake: null, hintOn: false, guideOpen: null, learnOpen: false,
 }
+
+/** letak titik kembali tiap tahap umrah di dunia */
+const CHECKPOINT_POS: Record<CheckpointId, [number, number]> = {
+  gerbang: SPAWN, hajar: [Math.cos(START_ANGLE) * 20, -Math.sin(START_ANGLE) * 20], maqam: MAQAM_PRAY, zamzam: ZAMZAM_STAND,
+  safa: fromMasaa(MASAA_MID_X, MASAA.safaZ - 3), marwah: fromMasaa(MASAA_MID_X, MASAA.marwahZ + 3),
+}
+/** petunjuk boleh tampil: selalu di Mode Belajar, dan hanya sementara (tombol "Butuh petunjuk") di Mode Latihan */
+export const isGuided = (s: { run: Run; mode: string; hintOn: boolean; mission: MissionState }): boolean => guided(s.run, s.mode, s.hintOn, s.mode === 'miqat' ? MIQAT_STEPS[s.mission.index]?.id : undefined)
 
 export const useGame = create<GameState>()(
   persist(
@@ -309,6 +355,46 @@ export const useGame = create<GameState>()(
       ...newLearning(),
       party: partyForJourney(newJourney()),
       incidentsDone: [],
+      run: newRun(),
+      startUmrah: (learn, haid = false) => {
+        get().newGame('miqat')
+        set((s) => ({ run: newRun({ learn, flow: true, haid: haid && s.gender === 'wanita' }) }))
+      },
+      setLearn: (learn) => set((s) => ({ run: { ...s.run, learn }, hintOn: false })),
+      err: (id) => set((s) => { const r = addMistake(s.run, id); return { run: r.run, ...(r.show ? { mistake: id } : {}) } }),
+      askHint: () => set((s) => (s.hintOn ? {} : { hintOn: true, run: { ...s.run, hints: s.run.hints + 1 } })),
+      startHere: () => {
+        const s = get(), [x, z] = s.mm
+        if (s.screen !== 'playing') return
+        if (s.phase === 'toStart' || (s.mode === 'free' && s.phase === 'done' && !inMasaa(x, z))) {
+          if (claimStart(relAngle(x, z, START_ANGLE)) === 'mulai') set({ phase: 'tawaf', tawaf: newTawaf(), wrongWay: false, outside: false })
+          else get().err('mulaiTawaf')
+        } else if (s.phase === 'toSafa' || s.phase === 'zamzam' || (s.mode === 'free' && s.phase === 'done')) {
+          if (!inMasaa(x, z)) return
+          if (atSafa(x, z)) set({ phase: 'sai', sai: newSai(), near: false, wrongWay: false, outside: false })
+          else get().err('mulaiMarwah')
+        }
+      },
+      finishHere: () => {
+        const s = get()
+        if (s.phase === 'tawaf') { const c = claimTawaf(s.tawaf); if (c === 'selesai') get().tawafDone(); else get().err(c) }
+        else if (s.phase === 'sai') { const c = claimSai(s.sai); if (c === 'selesai') get().saiDone(); else get().err(c) }
+      },
+      flowNext: () => {
+        const { run, mode, ihram, gender, screen } = get()
+        const go = (m: Mode, st: IhramState, card: Card) => { get().newGame(m); set({ run, ihram: st, card }) }
+        if (mode === 'miqat') go('keMakkah', ihram, { title: 'Di dalam bus ke Makkah', body: 'Anda sudah berihram (simulasi). Perjalanan ke Makkah dilanjutkan bersama rombongan. Cari kursi Anda.' })
+        else if (mode === 'keMakkah' && run.haid && gender === 'wanita' && screen !== 'haid') set({ screen: 'haid' })
+        else go('umrah', 'UMRAH_IN_PROGRESS', { title: 'Di pelataran Masjidil Haram', body: 'Rombongan sudah masuk Masjidil Haram. Talbiyah dibaca sampai tawaf dimulai. Tawaf dimulai sejajar sudut Hajar Aswad.', dua: 'masuk' })
+      },
+      backToCheckpoint: () => {
+        const s = get(), id = isMadinah(s.mode) ? null : checkpointOf(s.phase, s.sai)
+        const base = { ...transient, screen: 'playing' as Screen, savedY: 0, runId: s.runId + 1 }
+        if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
+        // misi berlangkah: tujuan langkah sebelumnya bila di tempat yang sama, selain itu titik masuk tempat itu
+        const steps = stepsFor(s.mode), prev = steps?.slice(0, s.mission.index).reverse().find((q) => q.zone === s.zone && q.route.length > 0)
+        set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: prev ? prev.route[prev.route.length - 1] : isMadinah(s.mode) ? ZONES[s.zone].spawn : SPAWN })
+      },
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
         if (!c || !canStart(s.journey, id)) return
@@ -332,12 +418,13 @@ export const useGame = create<GameState>()(
       hasSave: () => {
         const s = get()
         if (s.savedPos === null) return false
+        if (betweenParts(s)) return true
         if (hasMission(s.mode)) return !s.mission.done
         return (s.mode === 'umrah' || s.mode === 'sai') && s.phase !== 'done'
       },
       newGame: (mode) =>
         set((s) => ({
-          ...transient, screen: 'playing', mode,
+          ...transient, screen: 'playing', mode, run: newRun(),
           // misi yang dimulai dari daftar misi biasa berada di luar perjalanan berbab (startChapter mengaktifkannya kembali)
           journey: { ...s.journey, active: false },
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
@@ -359,21 +446,25 @@ export const useGame = create<GameState>()(
           savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'ziarahMk' ? ZAMZAM_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? fromMasaa(MASAA_MID_X, MASAA.safaZ - 22) : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
           runId: s.runId + 1,
         })),
-      resume: () =>
+      resume: () => {
+        // alur utuh yang ditutup tepat di antara dua bagian: langsung ke bagian berikutnya
+        if (betweenParts(get())) { get().flowNext(); return }
         set((s) => ({
           ...transient,
           screen: s.phase === 'tahallul' ? 'tahallul' : s.phase === 'tawaf' && s.tawaf.done ? 'tawafDone' : 'playing',
-          tawaf: { ...s.tawaf, lastAngle: null }, sai: { ...s.sai, lastT: null },
+          tawaf: { ...s.tawaf, lastAngle: null }, sai: { ...s.sai, lastT: null }, run: safeRun(s.run),
           runId: s.runId + 1,
-        })),
+        }))
+      },
       pause: () => set((s) => (s.screen === 'playing' ? { screen: 'paused' } : {})),
       unpause: () => set((s) => (s.screen === 'paused' ? { screen: 'playing' } : {})),
-      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false, practiceOpen: false }),
-      tawafDone: () => set({ screen: 'tawafDone', wrongWay: false, outside: false }),
+      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false, practiceOpen: false, mistake: null, hintOn: false, guideOpen: null, learnOpen: false }),
+    // jelajah bebas: tawaf sukarela selesai tanpa layar antar-tahap
+      tawafDone: () => set((s) => (s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, autoWalk: false, card: { title: 'Tawaf tujuh putaran selesai', body: 'Setelah tawaf dianjurkan shalat dua rakaat di belakang Maqam Ibrahim. Anda kembali menjelajah bebas.', dua: 'maqam' } } : { screen: 'tawafDone', wrongWay: false, outside: false })),
       continueAfterTawaf: () => set({ screen: 'playing', phase: 'maqam' }),
       interact: () => {
         const s = get()
-        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen) return
+        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen || s.mistake || s.guideOpen) return
         if (isMadinah(s.mode)) { if (s.prompt) set({ tap: s.tap + 1 }); return }
         // misi jelajah: tombol interaksi di titik langkah (mis. arahan mutawwif) dibaca pengendali pemain lewat hitungan `tap`
         if (s.near && s.phase === 'explore') { set({ tap: s.tap + 1 }); return }
@@ -395,7 +486,7 @@ export const useGame = create<GameState>()(
         if (s.phase === 'maqam') set({ phase: 'zamzam', near: false })
         else if (s.phase === 'zamzam') set({ phase: 'toSafa', near: false, drinkN: s.drinkN + 1 })
       },
-      saiDone: () => set({ screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
+      saiDone: () => set((s) => s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, inGreen: false, autoWalk: false, card: { title: "Sa'i tujuh lintasan selesai", body: "Sa'i berakhir di Marwah. Dalam umrah, setelah ini tahallul. Anda kembali menjelajah bebas." } } : { screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
       // misi jelajah: setelah tahallul permainan berlanjut (berjalan kembali ke hotel); misi ditutup oleh missionDone
       doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), progress: mark(s.progress, 'jamaah', s.mode) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
@@ -443,7 +534,9 @@ export const useGame = create<GameState>()(
       rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
       teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
       skipMission: () => set((s) => ({ screen: 'complete', skipped: true, ...chapterEnd(s) })),
-      missionDone: () => set((s) => ({ screen: 'complete', ...chapterEnd(s), progress: mark(mark(mark(s.progress, 'jamaah', s.mode), 'tourleader', s.mode), 'mutawwif', s.mode) })),
+      missionDone: () => get().run.flow && (get().mode === 'miqat' || get().mode === 'keMakkah') ? (set((s) => ({ progress: mark(s.progress, 'jamaah', s.mode) })),
+        // sesudah frame berjalan selesai, supaya komponen dunia yang lama tidak sempat menulis ke bagian yang baru
+        setTimeout(() => { if (betweenParts(get()) && get().screen === 'playing') get().flowNext() }, 0)) : set((s) => ({ screen: 'complete', ...chapterEnd(s), progress: mark(mark(mark(s.progress, 'jamaah', s.mode), 'tourleader', s.mode), 'mutawwif', s.mode) })),
       explore: (place) => {
         const p = EXPLORER_PLACES.find((x) => x.id === place)
         if (!p) return
@@ -459,7 +552,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

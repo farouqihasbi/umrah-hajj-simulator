@@ -30,7 +30,7 @@ export const INTERIOR_STEPS: Step[] = [
   { id: 'naik', zone: 'makkah', kind: 'reach', level: 1, text: 'Naik eskalator ke lantai atas', route: [[-96, -20], [-94.5, -8], [-94.5, 14], [-88, 14.5], [-85.5, 13.5], INTERIOR.up.bottom, [INTERIOR.up.top[0], INTERIOR.up.top[1] - 2]],
     card: { title: 'Lantai atas', body: 'Anda berada di teras di atas serambi. Pagar di sisi timur menghadap Mataf. Lift di sisi selatan juga menghubungkan kedua lantai.' } },
   { id: 'balkon', zone: 'makkah', kind: 'reach', level: 1, text: 'Menuju pagar balkon dan lihat Ka\'bah dari atas', route: [INTERIOR.balcony],
-    card: { title: 'Pemandangan Mataf', body: 'Dari sini terlihat Ka\'bah, Hijr Ismail di sisi barat lautnya, dan arus tawaf yang berlawanan arah jarum jam. Tawaf dari lantai atas menempuh lingkaran yang jauh lebih panjang daripada di pelataran.' } },
+    card: { title: 'Pemandangan Mataf', body: 'Dari sini terlihat Ka\'bah, Hijir Ismail di sisi barat lautnya, dan arus tawaf yang berlawanan arah jarum jam. Tawaf dari lantai atas menempuh lingkaran yang jauh lebih panjang daripada di pelataran.' } },
   { id: 'turun', zone: 'makkah', kind: 'reach', level: 0, text: 'Turun dengan eskalator (atau lift) ke lantai dasar', route: [[INTERIOR.down.top[0], -14.5], INTERIOR.down.top, [INTERIOR.down.bottom[0], INTERIOR.down.bottom[1] + 3]] },
   { id: 'mataf', zone: 'makkah', kind: 'reach', level: 0, text: 'Keluar ke pelataran Mataf lewat lengkung serambi', route: [[-79, 15], [-60, 8]],
     card: { title: 'Mataf', body: 'Anda sudah di pelataran tawaf. Mutawwif menunggu di tepi pelataran, di sebelah kanan Anda.' } },

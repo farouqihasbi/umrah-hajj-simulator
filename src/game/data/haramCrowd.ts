@@ -13,7 +13,7 @@ import { PRAY_LEN, PRAY_SHARE, praySlots, type PrayTiming } from './haramPrayer'
  * keluar-masuk lewat gerbang, petugas keamanan dan petugas kebersihan.
  *
  * Posisi tiap orang adalah FUNGSI MURNI DARI WAKTU (`crowdPose`), tanpa angka acak saat berjalan. Karena itu seluruh jalur bisa
- * diuji: tidak ada satu pun orang yang masuk Ka'bah atau Hijr Ismail (termasuk dindingnya) — tawaf yang memotong Hijr Ismail tidak sah.
+ * diuji: tidak ada satu pun orang yang masuk Ka'bah atau Hijir Ismail (termasuk dindingnya) — tawaf yang memotong Hijir Ismail tidak sah.
  * Kerumunan tidak punya tabrakan fisik, jadi tidak pernah menghalangi pemain; orang yang berjalan hanya menyingkir dari pemain (`sidestep`).
  * Jumlah, peran, warna seragam dan jalur adalah rancangan permainan, bukan data lapangan.
  */
@@ -35,15 +35,15 @@ export interface CrowdNpc {
   /** bolak-balik di jalur: titik-titik jalur, panjang kumulatif, kecepatan, posisi awal, jarak ke kanan dari garis jalur */ path?: { pts: Pt[]; cum: number[]; len: number; v: number; s0: number; side: number }
 }
 
-/** titik terjauh Hijr Ismail (sisi luar dindingnya) dari pusat Ka'bah, dan jari-jari tawaf terdekat yang dipakai kerumunan */
+/** titik terjauh Hijir Ismail (sisi luar dindingnya) dari pusat Ka'bah, dan jari-jari tawaf terdekat yang dipakai kerumunan */
 export const HIJR_REACH = KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness
 export const TAWAF_MIN_R = 17
 export const TAWAF_MAX_R = MATAF.outer - 2
-/** di dalam Ka'bah atau Hijr Ismail (termasuk dinding), dengan jarak aman `pad` */
+/** di dalam Ka'bah atau Hijir Ismail (termasuk dinding), dengan jarak aman `pad` */
 export function inKaabaOrHijr(x: number, z: number, pad = 0): boolean {
   const c = Math.cos(KAABA.yaw), s = Math.sin(KAABA.yaw), lx = x * c - z * s, lz = x * s + z * c
   if (Math.abs(lx) < KAABA.sizeX / 2 + pad && Math.abs(lz) < KAABA.sizeZ / 2 + pad) return true
-  // Hijr Ismail di sisi -z lokal: setengah lonjong dari dinding Ka'bah sampai sisi luar dindingnya
+  // Hijir Ismail di sisi -z lokal: setengah lonjong dari dinding Ka'bah sampai sisi luar dindingnya
   const d = -(lz + KAABA.sizeZ / 2)
   if (d < -pad) return false
   const a = HIJR.halfWidth + HIJR.wallThickness + pad, b = HIJR.depth + HIJR.wallThickness + pad
@@ -168,7 +168,7 @@ export function crowdPose(n: CrowdNpc, t: number, out: CrowdPose): CrowdPose {
 export const SIDESTEP_R = 1.3
 /**
  * Orang yang berjalan menyingkir dari pemain supaya tidak berjalan menembusnya. Orang yang sedang tawaf tidak pernah terdorong
- * ke dalam jari-jari tawaf terdekat, jadi menyingkir tidak bisa membawanya ke Hijr Ismail.
+ * ke dalam jari-jari tawaf terdekat, jadi menyingkir tidak bisa membawanya ke Hijir Ismail.
  */
 export function sidestep(pose: CrowdPose, px: number, pz: number, ring: boolean): void {
   const dx = pose.x - px, dz = pose.z - pz, d = Math.hypot(dx, dz)

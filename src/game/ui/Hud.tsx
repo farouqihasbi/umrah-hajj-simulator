@@ -8,7 +8,10 @@ import { DUAS, type Dua } from '../data/duas'
 import { TOTAL_TRIPS, saiProgress, type SaiState } from '../logic/sai'
 import { CHECKPOINTS, TOTAL_LAPS, relAngle, tawafProgress } from '../logic/tawaf'
 import { input } from '../input/input'
-import { useGame, type Phase } from '../state/store'
+import { isGuided, useGame, type Phase } from '../state/store'
+import { MASAA, MATAF, toMasaa } from '../config/world'
+import { DuaSource } from './Review'
+import { useHintTimer } from './Learn'
 import { LIFT, callLift } from '../logic/haramLift'
 import { say, speak, stopSpeaking } from './voice'
 import { ritualPace } from '../logic/auto'
@@ -49,6 +52,19 @@ function missionText(phase: Phase, sai: SaiState, stepText = ''): string {
   }
 }
 
+/** Mode Latihan: tugas tahap ini tanpa arah, hitungan, atau penanda */
+function practiceText(phase: Phase): string {
+  switch (phase) {
+    case 'toStart': return 'Mulailah tawaf dari tempat yang benar'
+    case 'tawaf': return 'Kerjakan tawaf sampai selesai. Hitung sendiri putaran Anda'
+    case 'maqam': return 'Kerjakan shalat dua rakaat setelah tawaf'
+    case 'zamzam': return 'Minum air Zamzam, atau langsung menuju tempat sa\'i'
+    case 'toSafa': return "Mulailah sa'i dari tempat yang benar"
+    case 'sai': return "Kerjakan sa'i sampai selesai. Hitung sendiri lintasan Anda"
+    default: return 'Jelajah bebas di kawasan Masjidil Haram'
+  }
+}
+
 export function Hud() {
   const mode = useGame((s) => s.mode)
   const phase = useGame((s) => s.phase)
@@ -73,13 +89,22 @@ export function Hud() {
   const shoes = useGame((s) => s.shoes)
   const set = useGame((s) => s.set)
 
-  const p: Phase = mode === 'free' ? 'done' : phase
+  const p: Phase = phase
+  useHintTimer()
+  // petunjuk (arah, hitungan, doa otomatis, kalimat mutawwif) disembunyikan di Mode Latihan kecuali diminta
+  const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && (s.mode === 'umrah' || s.mode === 'sai'))
+  const hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint), startHere = useGame((s) => s.startHere), finishHere = useGame((s) => s.finishHere)
+  // tombol "mulai dari sini": di pelataran tawaf untuk tawaf, di Mas'a untuk sa'i (Mode Latihan, dan sukarela di jelajah bebas)
+  const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); return s.savedY > 3 ? '' : r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })
+  const atLine = useGame((s) => Math.abs(relAngle(s.mm[0], s.mm[1], START_ANGLE)) < 0.11), atSafa = useGame((s) => toMasaa(s.mm[0], s.mm[1])[1] > MASAA.safaZ - 12)
+  const free = mode === 'free' && p === 'done'
+  const canStart = (practice && p === 'toStart' && place === 'mataf') || (free && place === 'mataf' && atLine) ? 'tawaf' : (practice && (p === 'toSafa' || p === 'zamzam') && place === 'masaa') || (free && place === 'masaa' && atSafa) ? 'sai' : null
   // misi jelajah: teks dan tombol langkah jalan kaki
   const walkStep = useGame((s) => (s.mode === 'jelajah' && s.phase === 'explore' ? JELAJAH_STEPS[s.mission.index] ?? null : null))
-  const mission = missionText(p, sai, walkStep?.text)
-  const autoDua = p === 'tawaf' ? tawafDua(tawaf.lapAngle) : p === 'sai' ? saiDua(sai, inGreen) : p === 'maqam' && near ? DUAS.maqam : p === 'zamzam' && near ? DUAS.zamzam : null
+  const mission = guide ? missionText(p, sai, walkStep?.text) : practiceText(p)
+  const autoDua = !guide ? null : p === 'tawaf' ? tawafDua(tawaf.lapAngle) : p === 'sai' ? saiDua(sai, inGreen) : p === 'maqam' && near ? DUAS.maqam : p === 'zamzam' && near ? DUAS.zamzam : null
   // doa yang dipilih lewat tombol (Istilam atau Doa) tampil menggantikan doa otomatis selama beberapa detik
-  const dua = (p === 'tawaf' || p === 'sai') && duaPin && DUAS[duaPin] ? DUAS[duaPin] : autoDua
+  const dua = card ? null : (p === 'tawaf' || p === 'sai') && duaPin && DUAS[duaPin] ? DUAS[duaPin] : autoDua
   useEffect(() => {
     if (!duaPin) return
     const id = setTimeout(() => set({ duaPin: null }), 12000)
@@ -90,17 +115,18 @@ export function Hud() {
   const pace = ritualPace({ phase: p, male, laps: tawaf.laps, inGreen, autoJog })
   const ritualButtons = (
     <div className="ritual-buttons">
-      <button className={autoWalk ? 'chip on' : 'chip'} aria-pressed={autoWalk} onClick={() => set({ autoWalk: !autoWalk })}>Jalan otomatis: {autoWalk ? 'nyala' : 'mati'}</button>
-      {male && <button className={autoJog ? 'chip on' : 'chip'} aria-pressed={autoJog} onClick={() => set({ autoJog: !autoJog })}>Lari kecil otomatis: {autoJog ? 'nyala' : 'mati'}</button>}
+      {guide && <button className={autoWalk ? 'chip on' : 'chip'} aria-pressed={autoWalk} onClick={() => set({ autoWalk: !autoWalk })}>{autoWalk ? '✓ ' : ''}Jalan otomatis</button>}
+      {male && <button className={autoJog ? 'chip on' : 'chip'} aria-pressed={autoJog} onClick={() => set({ autoJog: !autoJog })}>{autoJog ? '✓ ' : ''}Lari kecil</button>}
       {p === 'tawaf' && <button className="chip" onClick={() => { set({ gestureN: useGame.getState().gestureN + 1 }); showDua('istilam') }}>Istilam</button>}
       <button className="chip" onClick={() => showDua(p === 'tawaf' ? (autoDua === DUAS.yamani ? 'yamani' : 'umum') : inGreen ? 'hijau' : 'saiumum')}>Baca doa</button>
+      {mode === 'free' && <button className="chip" onClick={() => set({ phase: 'done', autoWalk: false, wrongWay: false, outside: false, inGreen: false })}>Berhenti</button>}
     </div>
   )
-  const hasGoal = p !== 'tawaf' && p !== 'done' && goalDist >= 0
+  const hasGoal = guide && p !== 'tawaf' && p !== 'done' && goalDist >= 0
 
   // pembimbing suara: bacakan misi setiap kali berganti
   // mutawwif pendamping: satu kalimat knowledge base tiap tahap, tampil sebentar di HUD dan ikut dibacakan bila suara menyala
-  const companion = useGame((s) => hasCompanion(s.mode, s.role)), runId = useGame((s) => s.runId)
+  const companion = useGame((s) => hasCompanion(s.mode, s.role) && isGuided(s)), runId = useGame((s) => s.runId)
   const cue = companion ? companionCue(p, inGreen) : null
   const fresh = cue !== null && !toldAlready(runId, cue)
   const [bubble, setBubble] = useState<CompanionCue | null>(null)
@@ -132,8 +158,15 @@ export function Hud() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice, mission])
 
+  /** bacakan lagi misi dan penjelasan tahap ini, walau suara pembimbing sedang mati */
+  const repeat = () => {
+    const cueNow = companion ? companionCue(p, inGreen) : null
+    if (cueNow) { setBubble(cueNow); setTimeout(() => setBubble((b) => (b === cueNow ? null : b)), 14000) }
+    speak(cueNow ? `${mission}. ${COMPANION_LINES[cueNow].text}` : mission)
+  }
+
   return (
-    <div className="hud" data-spot={spot ?? ''} data-card={card ? card.title : ''} data-floor={floorNow} data-lift={`${liftPhase}|${liftFloor}`}>
+    <div className="hud" data-guide={guide ? 1 : 0} data-spot={spot ?? ''} data-card={card ? card.title : ''} data-floor={floorNow} data-lift={`${liftPhase}|${liftFloor}`}>
       <div className="hud-top">
         <div className="card mission">
           <StoryChip />
@@ -145,6 +178,9 @@ export function Hud() {
           {(hasGoal || (hnav && goalDist >= 0 && p !== 'tawaf' && p !== 'sai')) && (
             <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>
           )}
+          {p !== 'done' && (practice
+            ? <button className="mini-btn" disabled={hintOn} onClick={askHint}>{hintOn ? 'Petunjuk sedang tampil' : 'Butuh petunjuk'}</button>
+            : <button className="mini-btn" onClick={repeat}>Ulangi penjelasan</button>)}
         </div>
         <div className="hud-buttons six">
           <button className="icon" aria-label="Peta Masjidil Haram" title="Peta Masjidil Haram (M)" onClick={() => set({ navOpen: true })}>🗺️</button>
@@ -156,7 +192,14 @@ export function Hud() {
         </div>
       </div>
 
-      {p === 'tawaf' && (
+      {!guide && (p === 'tawaf' || p === 'sai') && (
+        <div className="card laps practice-card">
+          <div className="cps">{p === 'tawaf' ? 'Tekan tombol di bawah bila tawaf Anda sudah lengkap' : "Tekan tombol di bawah bila sa'i Anda sudah lengkap"}</div>
+          <button className="btn primary" data-finish={p} onClick={finishHere}>{p === 'tawaf' ? 'Tawaf saya selesai' : "Sa'i saya selesai"}</button>
+          {ritualButtons}
+        </div>
+      )}
+      {guide && p === 'tawaf' && (
         <div className="card laps" role="status">
           <div className="laps-num"><b>{tawaf.laps}</b> / {TOTAL_LAPS} <span>putaran</span></div>
           <div className="bar"><i style={{ width: `${Math.round(tawafProgress(tawaf) * 100)}%` }} /></div>
@@ -169,11 +212,12 @@ export function Hud() {
             <span key={i} className={i < tawaf.checkpoint || (i === 0 && tawaf.lapAngle > 0.05) ? 'cp on' : 'cp'} />
           ))}</div>
           {pace === 'jog' && <div className="cps">Putaran 1–3: laki-laki berlari kecil (ramal)</div>}
+          {(tawaf.cutAt ?? null) !== null && <div className="cps warn-text">Putaran ini memotong Hijir Ismail, jadi tidak dihitung</div>}
           {ritualButtons}
         </div>
       )}
 
-      {p === 'sai' && (
+      {guide && p === 'sai' && (
         <div className="card laps" role="status">
           <div className="laps-num"><b>{sai.trips}</b> / {TOTAL_TRIPS} <span>lintasan</span></div>
           <div className="bar"><i style={{ width: `${Math.round(saiProgress(sai) * 100)}%` }} /></div>
@@ -203,11 +247,12 @@ export function Hud() {
       {outside && p === 'tawaf' && <div className="banner">Anda di luar pelataran tawaf. Hitungan dijeda sampai Anda kembali.</div>}
       {wrongWay && p === 'sai' && <div className="banner warn">Anda menjauhi tujuan lintasan ini. Tujuan: {sai.heading === 'marwah' ? 'Marwah (utara)' : 'Safa (selatan)'}.</div>}
       {outside && p === 'sai' && <div className="banner">Anda di luar lintasan Mas&apos;a. Hitungan dijeda sampai Anda kembali.</div>}
-      {inGreen && p === 'sai' && !wrongWay && <div className="banner green">Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari).</div>}
+      {guide && inGreen && p === 'sai' && !wrongWay && <div className="banner green">Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari).</div>}
 
       <Subtitle />
+      {canStart && !card && <button className="interact" data-start={canStart} onClick={startHere}>{canStart === 'tawaf' ? (free ? 'Coba tawaf dari sini' : 'Mulai tawaf dari sini') : free ? "Coba sa'i dari sini" : "Mulai sa'i dari sini"}</button>}
       {near && p === 'explore' && walkStep?.kind === 'interact' && <button className="interact" onClick={interact}>{walkStep.prompt ?? 'Lanjut'} <kbd>E</kbd></button>}
-      {near && (p === 'maqam' || p === 'zamzam') && (
+      {near && (p === 'maqam' || p === 'zamzam') && !canStart && (
         <button className="interact" onClick={interact}>{p === 'maqam' ? 'Shalat dua rakaat' : 'Minum air Zamzam'} <kbd>E</kbd></button>
       )}
 
@@ -237,7 +282,7 @@ export function Hud() {
               <div className="arabic" dir="rtl" lang="ar">{DUAS[card.dua].arabic}</div>
               <div className="latin">{DUAS[card.dua].latin}</div>
               <div className="meaning">{DUAS[card.dua].meaning}</div>
-              <div className="source">{DUAS[card.dua].specific ? 'Sumber' : 'Catatan'}: {DUAS[card.dua].source}</div>
+              <DuaSource d={DUAS[card.dua]} />
             </>
           )}
           <button className="card-close" aria-label="Tutup keterangan" onClick={() => set({ card: null })}>×</button>
@@ -250,7 +295,7 @@ export function Hud() {
           <div className="arabic" dir="rtl" lang="ar">{dua.arabic}</div>
           <div className="latin">{dua.latin}</div>
           <div className="meaning">{dua.meaning}</div>
-          <div className="source">{dua.specific ? 'Sumber' : 'Catatan'}: {dua.source}</div>
+          <DuaSource d={dua} />
         </div>
       )}
 
