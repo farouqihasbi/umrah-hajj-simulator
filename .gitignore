@@ -10,3 +10,4 @@ graphify-out/
 # rahasia dan tautan proyek lokal: jangan pernah ikut ter-commit
 .env*
 .vercel
+__pycache__/
