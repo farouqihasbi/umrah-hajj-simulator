@@ -14,7 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy
 import numpy as np
-from asetlib import Atlas, Mesh, V, export, pbr, save_set, side_frame, to_object, tris
+from asetlib import Atlas, Mesh, V, export, noise, pbr, save_set, side_frame, to_object, tris
 
 OUT = os.path.abspath((sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])[0]); os.makedirs(OUT, exist_ok=True)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -78,13 +78,6 @@ fill('kisi', (206, 196, 170), 70, 140, 0)                   # panel ukir bermoti
 for j in range(5):
     for i in range(7): star('kisi', i * 40, j * 40 + 20, 21, 4, PUTIH, 200, 0, .72); star('kisi', i * 40 + 20, j * 40 + 40, 9, 2.4, PUTIH, 190, 0, .5, 4)
 atlas = A.bake(OUT, 'atlas_masaa', 2.0)
-
-
-def noise(n, f, s):
-    """derau halus n × n yang menyambung di tepi"""
-    yy, xx = np.mgrid[0:n, 0:n] / n; g = np.random.default_rng(s).uniform(0, 1, (f, f)); a, b = xx * f, yy * f; i, j = np.floor(a).astype(int), np.floor(b).astype(int); p, q = a - i, b - j
-    p, q = p * p * (3 - 2 * p), q * q * (3 - 2 * q); G = lambda y, x: g[y % f, x % f]
-    return (G(j, i) * (1 - p) + G(j, i + 1) * p) * (1 - q) + (G(j + 1, i) * (1 - p) + G(j + 1, i + 1) * p) * q
 
 
 # lantai: petak marmer putih kekuningan, 4 × 4 lembar per 4 m

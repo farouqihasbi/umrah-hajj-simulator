@@ -69,8 +69,8 @@ Dibandingkan 2026-12-23 dengan peta gerbang UmrahCore [22] (data mereka bertangg
 | Gerbang | Selisih posisi | Catatan |
 |---|---|---|
 | 1, 3, 5, 30, 35, 39, 40, 79, 100 | 2 sampai 3 m | nomor dan nama sama |
-| 14 (An-Nabi) | 24 m | nomor dan nama sama; di permainan lebih ke barat karena Mas'a dibuat lurus dan lebih sempit |
-| Bab As-Salam | 13 m | sebab yang sama; di sana juga tanpa nomor |
+| 14 (An-Nabi) | 24 m, dihitung sebelum Mas'a dimiringkan | nomor dan nama sama; gerbang sekarang di (150,2; 30,5), lebih ke timur. Selisih barunya belum dihitung ulang |
+| Bab As-Salam | 13 m, dihitung sebelum Mas'a dimiringkan | gerbang sekarang di (139,6; −60,9); di sana juga tanpa nomor. Selisih barunya belum dihitung ulang |
 
 Peta itu juga menunjukkan sisi timur Mas'a yang miring: sekitar 150 m di timur Ka'bah di dekat Safa, menyempit ke sekitar 120 m di dekat Marwah. Sejak Mas'a dimiringkan, sisi itu di permainan 155 m di Safa dan 113 m di Marwah.
 
@@ -107,6 +107,30 @@ Skrip: `tools/blender/build_human.py` (orang) dan `tools/blender/build_tahap4.py
 | Kursi roda | lebar 0,64, tinggi 0,92, panjang 0,94; dudukan 0,49; roda besar garis tengah 0,60 | estimasi | Ukuran kursi roda manual pada umumnya |
 | Rompi kuning petugas | warna | estimasi | Rancangan permainan supaya mudah dikenali, bukan seragam resmi |
 
+## Tahap 5: Masyair (Mina, Arafah, Muzdalifah, Jamarat)
+
+Denah: `tools/data_masyair.py` (OpenStreetMap lewat Overture) → `src/game/data/masyairOsm.ts`. Model: `tools/blender/build_tahap5.py` → `masyair.glb`. "Terverifikasi" berarti ada di sumber yang disebut, bukan diukur di lapangan.
+
+| Bagian | Di model | Tanda | Sumber dan catatan |
+|---|---|---|---|
+| Tenda Mina | modul 8 × 8 | terverifikasi | [24]. Kain berlapis PTFE. Tinggi dinding 2,7 dan puncak 5,6 estimasi |
+| Letak petak tenda Mina | 152 petak di kawasan jalan, 599 di luarnya | terverifikasi | [23]. Jendela 300 m di Mina yang jalannya paling cocok dengan rute permainan, diputar 330°. Petak di jalur rute dihapus. Isi petak (jumlah modul, letak pintu) estimasi |
+| Tenda Arafah | 12 × 8, letak dan jumlahnya | estimasi | Penataan sendiri |
+| Jabal Rahmah: tinggi, tugu | 65; tugu 7 | terverifikasi | [25]. Sumber lain berbeda: Wikipedia sekitar 70, WikiShia tugu 4 |
+| Jabal Rahmah: garis kaki | sekitar 200 × 176 | terverifikasi | [23]; cocok dengan 200 × 170 di [25] |
+| Jabal Rahmah: tembok puncak | 0,57 | terverifikasi | [25]. Bentuk lereng, tangga selebar 4 dan pelataran puncak estimasi |
+| Masjid Namirah | 340 × 240, enam menara 60, tiga kubah | terverifikasi | [26]. Tinggi dinding 13, letak menara dan kubah, dan ragam dinding estimasi |
+| Jarak Namirah ke Jabal Rahmah | sekitar 200 | **tidak sesuai aslinya** | Aslinya sekitar 1,9 km [23]; didekatkan supaya keduanya bisa dilihat dalam satu kawasan |
+| Masjid Masy'aril Haram | 90 × 56, dua menara 32 | terverifikasi | [27]. Tinggi dinding 9, kubah, dan ragam dinding estimasi |
+| Jembatan Jamarat: denah | garis lantai, empat kanopi, 11 menara eskalator, jalan lengkung | terverifikasi | [23], diputar 29,9° supaya deret jumrah sejajar sumbu x |
+| Jembatan Jamarat: tingkat | lima tingkat, 12 per tingkat | terverifikasi | [28]. Lantai digambar datar; tanjakannya tidak dimodelkan |
+| Jarak antarjumrah | Ula–Wustha 152,7; Wustha–Aqabah 230,3 | estimasi | Diambil dari pusat tiga kanopi terbesar di peta, karena letak tugu tidak tercatat di sana. Sumber yang ditemukan menyebut 135 dan 225; sumber lain untuk susunan lama 156 dan 117 |
+| Tugu jumrah dan bak | tugu 26 × 3,4 × 12; bak 35 × 16 | estimasi | Bentuk dinding lonjong umum disebut, ukurannya tidak ditemukan di sumber terukur |
+| Kolom jembatan | dua deret tepi tiap 24 | estimasi | |
+| Papan batas: warna | Mina biru, Muzdalifah ungu, Arafah kuning | estimasi | Perlu dicocokkan dengan foto lapangan |
+| Lampu jalan 12, pohon mimba 7, tikar 2 × 1,2, gunung latar | | estimasi | |
+| Kerikil | beberapa sentimeter | estimasi | Hiasan, bukan panduan ukuran kerikil |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)
@@ -132,3 +156,8 @@ Skrip: `tools/blender/build_human.py` (orang) dan `tools/blender/build_tahap4.py
 21. https://www.arabnews.pk/node/2123431
 22. https://www.umrahcore.com/id/haram-gates
 23. OpenStreetMap (© kontributor OpenStreetMap, ODbL) lewat Overture Maps, rilis 2026-12-16.0: https://overturemaps.org
+24. https://www.tensinet.com/index.php/projects-database/projects/4127, https://arabnews.com/node/1896291
+25. https://saudipedia.com/en/jabal-al-rahmah
+26. https://saudipedia.com/en/nimrah-mosque
+27. https://saudipedia.com/en/al-mash%22ar-al-haram-mosque
+28. https://saudipedia.com/en/timeline-of-the-development-stages-of-al-jamarat-bridge, https://bernama.com/en/news.php?id=2431557, https://www.worldhighways.com/wh1/feature/bridge-design-using-flow-modelling-techniques

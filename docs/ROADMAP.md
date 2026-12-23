@@ -109,5 +109,7 @@ Menggantikan keputusan V2 "balok sungguhan untuk Ka'bah dan empat gerbang utama"
 Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. Batas awal: model utama 30 ribu segitiga, karakter 5 ribu, satu layar 300 ribu (disesuaikan setelah diukur di HP).
 - **1. Ka'bah lengkap — disetujui**: `kaaba.glb`. Satu layar di pelataran masih sekitar 555 ribu segitiga, hampir seluruhnya dari bangunan dan kerumunan (tahap 2 dan 4).
 - **2. Mataf dan bangunan Masjidil Haram — disetujui**: `masjid.glb`, dua belas modul dengan tingkat detail per benda. Garis cokelat awal tawaf dihapus.
-- **3. Mas'a — selesai dibuat, menunggu persetujuan**: `masaa.glb`, lajur dua arah berpanah, lampu hijau, bukit Safa dan Marwah, dan empat titik Zamzam baru.
-- 4. Jamaah. 5. Masyair. 6. Masjid Nabawi, Bir Ali, bandara, hotel, bus.
+- **3. Mas'a — disetujui**, lalu disesuaikan dengan peta (miring 6,6°, lebar 40 m): `masaa.glb`, lajur dua arah berpanah, lampu hijau, bukit Safa dan Marwah, dan empat titik Zamzam baru.
+- 4. Jamaah — disetujui.
+- **5. Masyair — selesai dibuat, menunggu persetujuan**: `masyair.glb`, empat kawasan haji dengan denah OSM.
+- 6. Masjid Nabawi, Bir Ali, bandara, hotel, bus.

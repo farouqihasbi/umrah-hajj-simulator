@@ -5,10 +5,11 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import type { Pt } from '../../config/madinah'
-import { HAJI, isHajiZone } from '../../data/haji'
+import { HAJI_BOUNDS, isHajiZone } from '../../data/haji'
 import { ZONES, type ZoneId } from '../../data/madinahMission'
 import { arcadeTexture } from '../textures'
 import { useGame } from '../../state/store'
+import { Masyair } from '../masyair/Masyair'
 import { BirAli } from './BirAli'
 import { KHA, QIB } from '../../config/madinahSites'
 import { Character } from '../Character'
@@ -51,129 +52,8 @@ function Mountain({ x, z, r, h, color }: { x: number; z: number; r: number; h: n
   return <mesh geometry={geo} position={[x, h / 2 - 1, z]} scale={[r, h, r]} castShadow receiveShadow><meshStandardMaterial color={color} roughness={1} flatShading /></mesh>
 }
 
-const KLOTERIN = '#0E4F45', GOLD = '#D4A646', TENT = '#fbf9f3'
-
-/** deret tenda putih berpuncak limas; `rows` = [z, x0, x1] tiap baris. Satu tabrakan panjang per baris */
-function Tents({ rows, step = 7 }: { rows: [number, number, number][]; step?: number }) {
-  const { body, top } = useMemo(() => {
-    const body: InstItem[] = [], top: InstItem[] = []
-    for (const [z, x0, x1] of rows) for (let x = x0 + step / 2; x < x1; x += step) { body.push({ p: [x, 1.25, z] }); top.push({ p: [x, 3.4, z], ry: Math.PI / 4 }) }
-    return { body, top }
-  }, [rows, step])
-  return (
-    <>
-      {rows.map(([z, x0, x1], i) => <CuboidCollider key={i} args={[(x1 - x0) / 2, 2, 2.6]} position={[(x0 + x1) / 2, 2, z]} />)}
-      <Inst items={body}><boxGeometry args={[5.6, 2.5, 5.2]} /><meshStandardMaterial color={TENT} roughness={0.5} /></Inst>
-      <Inst items={top}><coneGeometry args={[4.1, 1.8, 4]} /><meshStandardMaterial color="#ffffff" roughness={0.5} flatShading /></Inst>
-    </>
-  )
-}
-/** tiang lampu dengan bola lampu; menyala saat gelap */
-function Lamps({ list, night }: { list: Pt[]; night: boolean }) {
-  const post = useMemo<InstItem[]>(() => list.map(([x, z]) => ({ p: [x, 4, z] })), [list])
-  const bulb = useMemo<InstItem[]>(() => list.map(([x, z]) => ({ p: [x, 8.3, z] })), [list])
-  return (
-    <>
-      <Inst items={post} shadow={false}><boxGeometry args={[0.35, 8, 0.35]} /><meshStandardMaterial color="#e9e6dc" roughness={0.5} /></Inst>
-      <Inst items={bulb} shadow={false}><sphereGeometry args={[0.6, 10, 8]} /><meshStandardMaterial color="#fff6dc" emissive="#ffd98a" emissiveIntensity={night ? 2.2 : 0.4} userData={{ noBrick: true }} /></Inst>
-    </>
-  )
-}
-const grid = (x0: number, x1: number, z0: number, z1: number, step: number): Pt[] => {
-  const out: Pt[] = []
-  for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) out.push([x, z])
-  return out
-}
-/** tenda rombongan: tenda besar bertanda (tujuan misi) dengan papan nama */
-function GroupTent({ at, label }: { at: Pt; label: string }) {
-  return (
-    <>
-      <Block x={at[0]} z={at[1] - 9} w={16} d={9} h={3.4} color={TENT} />
-      <mesh position={[at[0], 4.6, at[1] - 9]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[9.5, 2.6, 4]} /><meshStandardMaterial color={KLOTERIN} roughness={0.5} flatShading /></mesh>
-      <mesh position={[at[0], 2.9, at[1] - 4.4]}><boxGeometry args={[16.2, 0.5, 0.2]} /><meshStandardMaterial color={GOLD} roughness={0.4} /></mesh>
-      <Plaque lines={[label]} position={[at[0], 1.9, at[1] - 4.4]} width={9} />
-    </>
-  )
-}
-const MINA_ROWS: [number, number, number][] = (() => {
-  const r: [number, number, number][] = []
-  for (let z = -136; z <= -24; z += 14) { r.push([z, -140, -44]); r.push([z, 44, 140]); if (z < -40) r.push([z, -36, 36]) }
-  return r
-})()
-const ARAFAH_ROWS: [number, number, number][] = [[-124, -140, 30], [-110, -140, 30], [-96, -140, 30], [-10, 0, 30]]
-const ARAFAH_PALMS: Pt[] = [[-110, 30], [-100, 70], [20, 60], [130, 30], [120, 70], [-40, 80]]
-// tiang lampu digeser dari sumbu x = 0 supaya tidak berdiri di jalur dari halte
-const LAMPS = grid(-100, 100, 30, 90, 40), LAMPS_WIDE = grid(-105, 105, -90, 90, 30)
-const PEBBLES: InstItem[] = Array.from({ length: 160 }, (_, i): InstItem => ({ p: [((i * 53) % 260) - 130, 0.12, ((i * 97) % 150) - 60], ry: i }))
-const BRIDGE_COLS = grid(-120, 120, -70, -70, 40)
-
-/** kawasan haji: Mina, Arafah, Muzdalifah, Jamarat. Tata letak ILUSTRATIF untuk belajar urutan manasik, bukan denah asli */
-function HajiContent({ zone }: { zone: ZoneId }) {
-  const night = useGame((s) => s.tod === 'malam' || s.tod === 'isya' || s.tod === 'subuh' || s.tod === 'magrib')
-  if (zone === 'mina') {
-    return (
-      <>
-        {[[-230, -300, 160, 90], [-40, -320, 190, 110], [170, -300, 170, 95]].map(([x, z, r, h]) => <Mountain key={x} x={x} z={z} r={r} h={h} color="#9a7a62" />)}
-        <Tents rows={MINA_ROWS} />
-        <GroupTent at={HAJI.tent} label="TENDA ROMBONGAN" />
-        <Lamps list={LAMPS} night={night} />
-        <Sign lines={['MINA', 'منى']} position={[0, 26, -60]} width={22} />
-      </>
-    )
-  }
-  if (zone === 'arafah') {
-    const rx = HAJI.rahmah[0], rz = HAJI.rahmah[1] - 34
-    return (
-      <>
-        {[[-240, -320, 170, 80], [60, -340, 200, 100], [260, -300, 150, 70]].map(([x, z, r, h]) => <Mountain key={x} x={x} z={z} r={r} h={h} color="#a58467" />)}
-        {/* Jabal Rahmah: bukit batu kecil dengan tugu putih di puncaknya */}
-        <Mountain x={rx} z={rz} r={30} h={20} color="#8c6d52" />
-        <CuboidCollider args={[20, 6, 20]} position={[rx, 6, rz]} />
-        <mesh position={[rx, 22, rz]} castShadow><boxGeometry args={[1.6, 8, 1.6]} /><meshStandardMaterial color="#ffffff" roughness={0.4} /></mesh>
-        <Sign lines={['JABAL RAHMAH', 'جبل الرحمة']} position={[rx, 34, rz]} width={16} />
-        <Mosque x0={44} x1={128} z0={-70} z1={-6} h={12} name="MASJID NAMIRAH" ar="مسجد نمرة" domes={[[86, -38, 10], [60, -22, 5], [112, -22, 5]]} minarets={[[41, -73], [131, -73], [41, -3], [131, -3]]} />
-        <Tents rows={ARAFAH_ROWS} />
-        <GroupTent at={HAJI.wukuf} label="TENDA ROMBONGAN" />
-        <Palms list={ARAFAH_PALMS} />
-        <Lamps list={LAMPS} night={night} />
-        <Sign lines={['ARAFAH', 'عرفات']} position={[0, 30, -90]} width={22} />
-      </>
-    )
-  }
-  if (zone === 'muzdalifah') {
-    return (
-      <>
-        {[[-220, -280, 170, 85], [0, -320, 210, 105], [230, -280, 160, 80]].map(([x, z, r, h]) => <Mountain key={x} x={x} z={z} r={r} h={h} color="#8f735c" />)}
-        <Lamps list={LAMPS_WIDE} night={night} />
-        <Inst items={PEBBLES} shadow={false}><dodecahedronGeometry args={[0.22, 0]} /><meshStandardMaterial color="#8a7a66" roughness={1} flatShading userData={{ noBrick: true }} /></Inst>
-        <Mosque x0={-110} x1={-60} z0={-70} z1={-34} h={10} name="Masjid Masy'aril Haram" ar="مسجد المشعر الحرام" domes={[[-85, -52, 7]]} minarets={[[-113, -31], [-57, -31]]} />
-        <Sign lines={['MUZDALIFAH', 'مزدلفة']} position={[0, 26, -60]} width={22} />
-      </>
-    )
-  }
-  // Jamarat: tiga tugu berbentuk dinding di dalam bak lonjong, berjajar dari Ula (timur) ke Aqabah (barat)
-  return (
-    <>
-      {HAJI.pillars.map(([x, z, name, ar]) => (
-        <group key={name}>
-          <CuboidCollider args={[14, 6, 9]} position={[x, 6, z]} />
-          <mesh position={[x, 8, z]} castShadow receiveShadow><boxGeometry args={[22, 16, 3]} /><meshStandardMaterial color="#b9b2a4" roughness={0.6} /></mesh>
-          <mesh position={[x, 0.9, z]} scale={[1, 1, 0.62]} receiveShadow><cylinderGeometry args={[14, 12.5, 1.8, 28, 1, true]} /><meshStandardMaterial color="#e6e1d4" roughness={0.6} side={THREE.DoubleSide} /></mesh>
-          <mesh position={[x, 0.1, z]} scale={[1, 0.62, 1]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[12.5, 28]} /><meshStandardMaterial color="#8d887c" roughness={1} /></mesh>
-          <Sign lines={[name, ar]} position={[x, 22, z]} width={16} />
-        </group>
-      ))}
-      {/* pilar dan lantai jembatan jamarat di belakang tugu, hanya sebagai latar */}
-      {BRIDGE_COLS.map(([x, z]) => <Block key={x} x={x} z={z} w={4} d={4} h={20} color="#dcd6c8" />)}
-      <mesh position={[0, 21, -70]} castShadow><boxGeometry args={[280, 2, 30]} /><meshStandardMaterial color="#e9e4d8" roughness={0.6} userData={{ studs: true }} /></mesh>
-      <Lamps list={LAMPS} night={night} />
-      <Sign lines={['JAMARAT', 'الجمرات']} position={[0, 32, -70]} width={22} />
-    </>
-  )
-}
-
 function SiteContent({ zone }: { zone: ZoneId }) {
-  return isHajiZone(zone) ? <HajiContent zone={zone} /> : <ZiarahContent zone={zone} />
+  return isHajiZone(zone) ? <Masyair zone={zone} /> : <ZiarahContent zone={zone} />
 }
 /** papan sejarah dengan mutawwif pemandu di sampingnya; mutawwif hanya tampil di misi ziarah sejarah terpandu */
 function HistoryBoard({ at, guide, title }: { at: Pt; guide: Pt; title: string }) {
@@ -270,18 +150,19 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
 
 /** lokasi ziarah: kawasan kecil yang dimuat tersendiri setelah perjalanan bus */
 export function Site({ zone }: { zone: ZoneId }) {
-  const bus = ZONES[zone].bus as Pt
+  const bus = ZONES[zone].bus as Pt, haji = isHajiZone(zone), B = haji ? HAJI_BOUNDS[zone] : { x0: -HALF, x1: HALF, z0: -HALF, z1: HALF }
+  const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, hw = (B.x1 - B.x0) / 2, hd = (B.z1 - B.z0) / 2
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[HALF, 0.5, HALF]} position={[0, -0.5, 0]} />
-        <CuboidCollider args={[HALF, 10, 1]} position={[0, 10, -HALF]} />
-        <CuboidCollider args={[HALF, 10, 1]} position={[0, 10, HALF]} />
-        <CuboidCollider args={[1, 10, HALF]} position={[-HALF, 10, 0]} />
-        <CuboidCollider args={[1, 10, HALF]} position={[HALF, 10, 0]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cdbd98" roughness={1} /></mesh>
-        <mesh position={[0, 0.04, 40]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[150, 120]} /><meshStandardMaterial color="#e6dfcf" roughness={0.5} /></mesh>
-        <mesh position={[0, 0.05, 132]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[300, 16]} /><meshStandardMaterial color="#3b3e45" roughness={0.95} /></mesh>
+        <CuboidCollider args={[hw, 0.5, hd]} position={[cx, -0.5, cz]} />
+        <CuboidCollider args={[hw, 10, 1]} position={[cx, 10, B.z0]} />
+        <CuboidCollider args={[hw, 10, 1]} position={[cx, 10, B.z1]} />
+        <CuboidCollider args={[1, 10, hd]} position={[B.x0, 10, cz]} />
+        <CuboidCollider args={[1, 10, hd]} position={[B.x1, 10, cz]} />
+        {!haji && <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cdbd98" roughness={1} /></mesh>}
+        {!haji && <mesh position={[0, 0.04, 40]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[150, 120]} /><meshStandardMaterial color="#e6dfcf" roughness={0.5} /></mesh>}
+        <mesh position={[0, 0.05, 132]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[haji ? 700 : 300, 16]} /><meshStandardMaterial color="#3b3e45" roughness={0.95} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-40} /></mesh>
         <Block x={bus[0] + 12} z={bus[1] + 8} w={11} d={2.6} h={3.1} color="#f3f3ef" />
         <SiteContent zone={zone} />
       </RigidBody>

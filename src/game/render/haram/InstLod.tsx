@@ -4,11 +4,12 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGame } from '../../state/store'
+import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
 import { MODULES, type Mod, type ModName } from './modules'
 
-export const MASJID_URL = '/assets/buildings/masjid.glb', MASAA_URL = '/assets/buildings/masaa.glb'
-const ALL = { ...MODULES, ...MASAA_MODULES }
+export const MASJID_URL = '/assets/buildings/masjid.glb', MASAA_URL = '/assets/buildings/masaa.glb', MASYAIR_URL = '/assets/buildings/masyair.glb'
+const ALL = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES }
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
@@ -37,8 +38,8 @@ export function useMasjidLight(night: boolean) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false }: { name: ModName | MasaaModName; items: Mod[]; shadow?: boolean }) {
-  const { nodes } = useGLTF(name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export function InstLod({ name, items, shadow = false }: { name: ModName | MasaaModName | MasyairModName; items: Mod[]; shadow?: boolean }) {
+  const { nodes } = useGLTF(name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
     const spec = ALL[name], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()

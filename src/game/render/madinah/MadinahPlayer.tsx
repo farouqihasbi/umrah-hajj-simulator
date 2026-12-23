@@ -1,4 +1,5 @@
 'use client'
+import { photoCam } from '../photoCam'
 import { HARAM_NAV_OPEN } from '../../data/haramAccess'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -311,6 +312,7 @@ export function MadinahPlayer() {
     }
     if (praying) m.heading = 0 // menghadap kiblat (selatan)
     applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
+    photoCam(camera)
     if (!playing) return
 
     // tinggi lantai yang disimpan: lantai bangunan, atau tinggi jalur daki dan teras di bukit sejarah (supaya saat dilanjutkan pemain tidak muncul di dalam bukit)

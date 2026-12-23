@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { newMission, stepMission } from '../logic/mission'
-import { HAJI_STEPS, HAJI_ZONES, isHajiZone } from './haji'
+import { HAJI_BOUNDS, HAJI_STEPS, HAJI_ZONES, isHajiZone } from './haji'
 import { ZONES, stopsFor } from './madinahMission'
 
 describe('misi manasik haji', () => {
@@ -8,7 +8,8 @@ describe('misi manasik haji', () => {
     for (const s of HAJI_STEPS) {
       expect(isHajiZone(s.zone)).toBe(true)
       expect(s.route.length).toBeGreaterThan(0)
-      for (const [x, z] of s.route) { expect(Math.abs(x)).toBeLessThan(140); expect(Math.abs(z)).toBeLessThan(140) }
+      const b = HAJI_BOUNDS[s.zone as 'mina']
+      for (const [x, z] of s.route) { expect(x).toBeGreaterThan(b.x0 + 10); expect(x).toBeLessThan(b.x1 - 10); expect(z).toBeGreaterThan(b.z0 + 10); expect(z).toBeLessThan(b.z1 - 10) }
     }
     for (const z of HAJI_ZONES) expect(ZONES[z].bus).not.toBeNull()
   })

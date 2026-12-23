@@ -16,6 +16,7 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Menara | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
 | Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
 | Mas'a (Safa–Marwah) | `masaa.glb` (`build_tahap3.py`), satu lantai, lebar 40 m, miring sesuai OSM | pencocokan dengan denah atau BIM: empat lantai, tanjakan ke bukit |
+| Masyair (Mina, Arafah, Muzdalifah, Jamarat) | `masyair.glb` (`build_tahap5.py`), denah OSM | foto acuan jumrah dan papan batas; lantai atas jembatan yang bisa dijelajahi |
 | Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |
 | Papan penunjuk | papan teks dari canvas (Safa, Marwah, Zamzam) | signage berbahasa Arab/Inggris |
 

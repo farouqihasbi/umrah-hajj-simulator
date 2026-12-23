@@ -141,6 +141,13 @@ def save_set(out, stem, col, h, rough, metal, strength, wrap):
     return paths
 
 
+def noise(n, f, s):
+    """derau halus n × n yang menyambung di tepi"""
+    yy, xx = np.mgrid[0:n, 0:n] / n; g = np.random.default_rng(s).uniform(0, 1, (f, f)); a, b = xx * f, yy * f; i, j = np.floor(a).astype(int), np.floor(b).astype(int); p, q = a - i, b - j
+    p, q = p * p * (3 - 2 * p), q * q * (3 - 2 * q); G = lambda y, x: g[y % f, x % f]
+    return (G(j, i) * (1 - p) + G(j, i + 1) * p) * (1 - q) + (G(j + 1, i) * (1 - p) + G(j + 1, i + 1) * p) * q
+
+
 def pbr(name, tex=None, color=(1, 1, 1), rough=.5, metal=0.0, alpha=1.0, emit=None, extras=None):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes['Principled BSDF']

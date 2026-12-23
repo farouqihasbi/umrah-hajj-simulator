@@ -103,3 +103,10 @@ Simpul hijab: `hijab_short`, `hijab`, `hijab_long` (fungsi `hood()` dan `drape(l
 ## Kepala bulat
 
 Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun simpul wajah. Argumen kedua `head` merender kepala dengan tiap model rambut dan hijab.
+
+## Masyair: `build_tahap5.py`
+
+`python tools/data_masyair.py [folder simpanan]` (pyarrow, shapely, numpy; butuh internet) menulis denah `src/game/data/masyairOsm.ts`. `python build_tahap5.py <OUT>` membaca garis kaki Jabal Rahmah dari sana dan menulis `masyair.glb`; salin, kompres (`buildings/masyair.glb`), lalu `bun test src/game/render/masyair`.
+
+- Penataan: `src/game/render/masyair/modules.ts`; tabrakan dan pemasangan: `Masyair.tsx`.
+- Batas jalan tiap kawasan: `HAJI_BOUNDS` di `src/game/data/haji.ts`. Uji `masyairModel.test.ts` memastikan rute misi tidak menembus tenda, kolom, bak jumrah, atau bukit.

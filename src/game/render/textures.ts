@@ -348,3 +348,30 @@ export function hallCeilingTexture(glow = false) {
   t.repeat.set(1 / 9, 1 / 9)
   return t
 }
+
+/** tanah kawasan haji: aspal berbintik (Mina, Jamarat) atau pasir berkerikil (Arafah, Muzdalifah); diulang tiap 12 m pada bidang 4000 m */
+export function groundTexture(asphalt: boolean): THREE.CanvasTexture {
+  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N
+  const g = cv.getContext('2d')!, d = g.createImageData(N, N)
+  let s = 11
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+  const wave = (x: number, y: number, k: number) => Math.sin((x * k * 6.283) / N + 2.1 * Math.sin((y * (k + 1) * 6.283) / N)) * Math.cos((y * k * 6.283) / N)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = 224 + (rnd() - 0.5) * (asphalt ? 40 : 26) + wave(x, y, 1) * 2 + wave(y, x, 3) * 2, o = (y * N + x) * 4
+    d.data[o] = v; d.data[o + 1] = v; d.data[o + 2] = v - (asphalt ? 0 : 5); d.data[o + 3] = 255
+  }
+  g.putImageData(d, 0, 0)
+  if (!asphalt) for (let i = 0; i < 260; i++) { const c = 150 + rnd() * 70; g.fillStyle = `rgb(${c},${c - 6},${c - 14})`; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 0.8 + rnd() * 1.6, 0.7 + rnd(), rnd() * 3, 0, 7); g.fill() }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(333, 333); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+}
+
+/** langit-langit dan lantai jembatan Jamarat: panel beton 8 m dengan garis sambungan dan deret lampu */
+export function deckTexture(): THREE.CanvasTexture {
+  const t = canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#c4c0b7'; g.fillRect(0, 0, w, h)
+    g.fillStyle = '#b3afa6'; for (let k = 0; k < 4; k++) { g.fillRect(k * 64, 0, 3, h); g.fillRect(0, k * 64, w, 3) }
+    g.fillStyle = '#a19d94'; g.fillRect(0, 0, w, 7); g.fillRect(0, 0, 7, h)
+    g.fillStyle = '#ffffff'; g.fillRect(52, 124, 152, 9)
+  }, true)
+  t.repeat.set(1 / 8, 1 / 8); return t
+}

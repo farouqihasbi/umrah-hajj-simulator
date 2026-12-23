@@ -7,6 +7,8 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `public/assets/buildings/kaaba.glb` beserta teksturnya | dibuat `tools/blender/build_tahap1.py`; tekstur digambar oleh skrip, tanpa foto atau berkas luar | milik proyek |
 | `public/assets/buildings/masjid.glb` beserta teksturnya | dibuat `tools/blender/build_tahap2.py`; tekstur digambar oleh skrip | milik proyek; lantai Mataf memakai poligon OpenStreetMap (ODbL) |
 | `public/assets/buildings/masaa.glb` beserta teksturnya | dibuat `tools/blender/build_tahap3.py`; tekstur digambar oleh skrip | milik proyek |
+| `public/assets/buildings/masyair.glb` beserta teksturnya | dibuat `tools/blender/build_tahap5.py`; tekstur digambar oleh skrip | milik proyek; garis kaki Jabal Rahmah dari OpenStreetMap (ODbL) |
+| `src/game/data/masyairOsm.ts` (tenda Mina, jembatan Jamarat, Jabal Rahmah) dan lebar serta kemiringan Mas'a | OpenStreetMap lewat Overture Maps, rilis 2026-12-16.0 | ODbL, © kontributor OpenStreetMap |
 | Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |
 | `public/assets/characters/minifig.glb`, `minifig_crowd.glb` | dibuat `tools/blender/build_human.py` | milik proyek |
 | `public/assets/characters/kursi_roda.glb` | dibuat `tools/blender/build_tahap4.py`; tanpa tekstur | milik proyek |

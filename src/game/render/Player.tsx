@@ -15,6 +15,7 @@ import { ritualOf, visualState } from '../logic/outfit'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { photoCam } from './photoCam'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import { camRig, input, moveVector, playerPos } from '../input/input'
@@ -58,7 +59,6 @@ function safaRouteStart(x: number, z: number): number {
 
 /** alat uji: ?minum=1 membuat pemain terus memainkan klip minum saat diam (untuk tangkapan layar) */
 const FORCE_DRINK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('minum')
-/** alat uji: window.__kamera = [x, y, z, x tujuan, y tujuan, z tujuan] menggantikan kamera pemain (untuk tangkapan layar) */
 /** alat uji: ?duduk=1 langsung duduk di bangku istirahat terdekat begitu permainan dimulai (untuk tangkapan layar) */
 const FORCE_SIT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('duduk')
 /**
@@ -281,8 +281,7 @@ export function Player() {
       tmp.look.set(pos.x, pos.y + 1.35, pos.z)
     }
     camera.lookAt(tmp.look)
-    const foto = (window as unknown as { __kamera?: number[] }).__kamera
-    if (foto) { camera.position.set(foto[0], foto[1], foto[2]); camera.lookAt(foto[3], foto[4], foto[5]); snap.current = true }
+    if (photoCam(camera)) snap.current = true
 
     if (!playing) return
 

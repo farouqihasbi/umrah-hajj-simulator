@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
 import { LANDMARKS, type Lang } from '../data/landmarks'
 import { DUAS } from '../data/duas'
-import { isHajiZone } from '../data/haji'
+import { HAJI_BOUNDS, isHajiZone } from '../data/haji'
+import { hajiMap } from '../render/masyair/modules'
 import { BUS_DESTINATIONS, HAJI_DESTINATIONS, MK_DESTINATIONS, WALK_MIN, ZONES, cityStop, exitFor, isMakkahZone, isTransit, stepsFor, type ZoneId } from '../data/madinahMission'
 import { input } from '../input/input'
 import { AUTOPILOT } from '../render/Player'
@@ -41,7 +42,7 @@ function MiniMap() {
     const g = cv.getContext('2d')
     if (!g) return
     // di kota peta mengikuti pemain (jendela 760 m); di lokasi ziarah seluruh kawasan
-    const B = zone === 'city' ? { x0: mm[0] - 380, x1: mm[0] + 380, z0: mm[1] - 380, z1: mm[1] + 380 } : SITE, N = cv.width
+    const B = zone === 'city' ? { x0: mm[0] - 380, x1: mm[0] + 380, z0: mm[1] - 380, z1: mm[1] + 380 } : isHajiZone(zone) ? HAJI_BOUNDS[zone] : SITE, N = cv.width
     const s = N / Math.max(B.x1 - B.x0, B.z1 - B.z0), cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2
     const X = (x: number) => (x - cx) * s + N / 2, Z = (z: number) => (z - cz) * s + N / 2
     const rect = (r: Rect, c: string) => { g.fillStyle = c; g.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s) }
@@ -60,6 +61,10 @@ function MiniMap() {
       rect({ x0: HOME.x0, x1: HOME.x1, z0: HOME.z0, z1: HOME.z1 }, '#c9a227')
       g.fillStyle = '#2f6fd0'
       for (const b of [BUS_STOP, QUBA_BUS]) { g.beginPath(); g.arc(X(b[0]), Z(b[1]), 8, 0, 7); g.fill() }
+    } else if (isHajiZone(zone)) {
+      for (const { c, p } of hajiMap(zone)) { g.fillStyle = c; g.beginPath(); p.forEach(([x, z], k) => (k ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.fill() }
+      const b = ZONES[zone].bus as [number, number]
+      g.fillStyle = '#2f6fd0'; g.beginPath(); g.arc(X(b[0]), Z(b[1]), 8, 0, 7); g.fill()
     } else {
       rect({ x0: -75, x1: 75, z0: -20, z1: 100 }, '#f1ebdc')
       rect({ x0: -45, x1: 45, z0: -70, z1: 0 }, '#c2a868')
