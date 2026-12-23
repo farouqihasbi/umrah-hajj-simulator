@@ -62,6 +62,18 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 | Petak dinding luar, pagar, lentera | 4,5 × 10,5; tinggi 1,0; 2,6 | estimasi | |
 | Kubah: tiga di barat, satu di ujung Safa, satu di utara | jari-jari 8, 12, 26 | estimasi | |
 
+## Gerbang: pencocokan dengan peta UmrahCore
+
+Dibandingkan 2026-12-23 dengan peta gerbang UmrahCore [22] (data mereka bertanggal 2026-11-07). Hak cipta situs itu dilindungi, jadi datanya hanya dipakai untuk memeriksa, tidak disalin ke permainan. Posisi mereka mungkin juga berasal dari OpenStreetMap, jadi ini bukan bukti yang sepenuhnya terpisah.
+
+| Gerbang | Selisih posisi | Catatan |
+|---|---|---|
+| 1, 3, 5, 30, 35, 39, 40, 79, 100 | 2 sampai 3 m | nomor dan nama sama |
+| 14 (An-Nabi) | 24 m | nomor dan nama sama; di permainan lebih ke barat karena Mas'a dibuat lurus dan lebih sempit |
+| Bab As-Salam | 13 m | sebab yang sama; di sana juga tanpa nomor |
+
+Peta itu juga menunjukkan sisi timur Mas'a yang asli miring: sekitar 150 m di timur Ka'bah di dekat Safa, menyempit ke sekitar 120 m di dekat Marwah. Di permainan sisi itu lurus di 128 m.
+
 ## Tahap 3: Mas'a
 
 Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` di `src/game/config/world.ts`.
@@ -103,3 +115,4 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 19. https://archive-1446.islamqa.info/en/answers/109178
 20. https://gulfnews.com/world/gulf/saudi/saudi-arabia-zamzam-water-containers-return-to-grand-mosque-in-mecca-1.82911120
 21. https://www.arabnews.pk/node/2123431
+22. https://www.umrahcore.com/id/haram-gates

@@ -34,7 +34,8 @@ export const MINARETS: { x: number; z: number; h: number }[] = [
 
 /**
  * Gerbang: posisi, nama dan nomor dari node `entrance` OSM. Nomor gerbang pernah diubah;
- * angka di sini mengikuti OSM dan PERLU divalidasi dengan papan gerbang terbaru.
+ * angka di sini mengikuti OSM, dan pada 2026-12-23 nomor serta namanya sama dengan peta UmrahCore (docs/UKURAN.md).
+ * Papan gerbang di lokasi tetap rujukan terakhir.
  * on: main = menembus dinding bangunan utama; masaa = di dinding timur Mas'a; sign = hanya papan (bangunan belum bisa dimasuki)
  */
 export interface Gate { id: string; no: string; name: string; ar: string; pos: Pt; on: 'main' | 'masaa' | 'sign'; major?: boolean }
