@@ -88,7 +88,10 @@ export function TourGroup() {
   const inc = useRef({ wait: 0, was: '', back: null as { id: string; from: Pt; t: number; dur: number } | null }), mark = useRef<THREE.Mesh>(null)
   const placed = useMemo<Placed[]>(() => [...WALKERS, ...(PAIR ? [PAIR.rider] : []), MWID].map((id) => ({ id, x: 0, z: 0, ry: 0 })), [])
   useEffect(() => { partyStats.shown = placed.length - 1 + (PAIR?.pusher ? 1 : 0) + 1; return () => { partyStats.shown = 0; partyStats.lead = null; useGame.setState({ nearNpc: null }) } }, [placed])
+  const run = useMemo(() => useGame.getState().runId, [])
   useFrame((state, dt) => {
+    // bus baru tiba (permainan sudah berpindah): posisi pemain masih yang lama, jadi komponen lama tidak boleh mengubah rombongan lagi
+    if (useGame.getState().runId !== run) return
     const g = useGame.getState(), cur = g.mission.done ? null : stepsFor(g.mode)?.[g.mission.index]?.id ?? null
     const plan = trip === 'miqat' ? miqatPlan(cur, g.zone) : leadPlan(cur, playerPos.z), t = st.current, L = pathLength(plan.path), step = Math.min(dt, 0.1), live = g.screen === 'playing'
     if (t.path !== plan.path) { t.path = plan.path; t.s = plan.mode === 'end' ? L : 0 }
