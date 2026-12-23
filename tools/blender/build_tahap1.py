@@ -1,10 +1,10 @@
-# Tahap 1: Ka'bah lengkap (kiswah, pintu, Hajar Aswad, Rukun Yamani, Mizab, syadzarwan), Hijr Ismail, Maqam Ibrahim, garis awal tawaf.
+# Tahap 1: Ka'bah lengkap (kiswah, pintu, Hajar Aswad, Rukun Yamani, Mizab, syadzarwan), Hijr Ismail, Maqam Ibrahim, lampu awal tawaf.
 #
 #   python tools/blender/build_tahap1.py <folder keluaran>          (modul bpy, Pillow, numpy)
 #   blender --background --factory-startup --python tools/blender/build_tahap1.py -- <folder keluaran>
 # lalu salin kaaba.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/kaaba.glb
 #
-# Simpul: kaaba_lod0..2 (Ka'bah + Hijr, sumbu lokal Ka'bah), maqam_lod0..2, garis_tawaf (+x = arah menjauh dari Ka'bah).
+# Simpul: kaaba_lod0..2 (Ka'bah + Hijr, sumbu lokal Ka'bah), maqam_lod0..2, lampu_tawaf (+x = arah menjauh dari Ka'bah).
 # Sumbu lokal: +x = dinding pintu (timur laut), +z = tenggara, sudut (+x,+z) = Hajar Aswad, (-x,+z) = Rukun Yamani, -z = Hijr Ismail.
 # Ukuran: docs/UKURAN.md. SX, SZ, H, HIJR dan TAWAF harus sama dengan src/game/config/world.ts (dijaga uji render/kaabaModel.test.ts).
 #
@@ -25,7 +25,7 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 SX, SZ, H = 10.2, 11.7, 13.1                                # KAABA
 HIJR = dict(a=5.0, depth=8.44, gap=2.3, h=1.3, t=1.5)       # HIJR
-TAWAF = dict(r0=8.0, r1=60.0, lampu=61.0)                   # MATAF.outer
+TAWAF = dict(lampu=61.0)                                    # MATAF.outer + 1
 Y0 = .30                                                    # alas kain, di atas syadzarwan
 PARAPET = .40
 BELT = (8.73, 9.68)                                         # hizam: lebar 0,95 m, sekitar dua pertiga tinggi
@@ -117,7 +117,7 @@ kain = save_set(OUT, 'kain', np.dstack([base, base, base * 1.10]), motif * .35 +
 M = {
     'kain': pbr('kain', kain), 'ornamen': pbr('ornamen', atlas), 'kaligrafi': pbr('kaligrafi', atlas, extras={'status': LABEL}),
     'marmer': pbr('marmer', color=(.86, .84, .79), rough=.3), 'kaca': pbr('kaca', color=(.80, .90, .92), rough=.06, alpha=.22),
-    'garis': pbr('garis', color=(.145, .070, .015), rough=.6), 'lampu_hijau': pbr('lampu_hijau', color=(.02, .5, .12), rough=.4, emit=(.02, .5, .12)),
+    'lampu_hijau': pbr('lampu_hijau', color=(.02, .5, .12), rough=.4, emit=(.02, .5, .12)),
 }
 uv = A.uv
 EMAS, TUA, PERAK = uv('emas'), uv('emas_tua'), uv('perak')
@@ -281,16 +281,16 @@ def maqam(lod):
     return m
 
 
-def garis():
-    """garis bantu dari sudut Hajar Aswad ke tepi mataf dan lampu hijau penanda di ujungnya"""
-    m = Mesh(); F = world_frame()
-    m.box('garis', F, TAWAF['r0'], TAWAF['r1'], -.2, .2, .024, .045, (0, 0, 1, 1))
+def lampu():
+    """lampu hijau penanda awal tawaf di tepi mataf, sejajar sudut Hajar Aswad. Garis cokelat di lantai sengaja tidak dibuat:
+    di Masjidil Haram garis itu sudah dihapus (docs/UKURAN.md)"""
+    m = Mesh()
     for y0, y1, w, mat in ((0, .5, .34, 'marmer'), (.5, 3.5, .20, 'marmer'), (3.5, 4.5, .25, 'lampu_hijau'), (4.5, 4.62, .32, 'marmer')):
         m.box(mat, world_frame(V(TAWAF['lampu'], 0, 0)), -w, w, -w, w, y0, y1, (0, 0, 1, 1), back=True)
     return m
 
 
-objs = [to_object(f'kaaba_lod{i}', kaaba(i), M) for i in range(3)] + [to_object(f'maqam_lod{i}', maqam(i), M) for i in range(3)] + [to_object('garis_tawaf', garis(), M)]
+objs = [to_object(f'kaaba_lod{i}', kaaba(i), M) for i in range(3)] + [to_object(f'maqam_lod{i}', maqam(i), M) for i in range(3)] + [to_object('lampu_tawaf', lampu(), M)]
 for o in objs: print('SEGITIGA', o.name, tris(o))
 export(os.path.join(OUT, 'kaaba.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'kaaba.blend'))

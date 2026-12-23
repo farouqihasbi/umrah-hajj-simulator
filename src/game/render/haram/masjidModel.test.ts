@@ -1,0 +1,55 @@
+import { expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, arcadeColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
+import { DECOR } from '../../data/haramDecor'
+import { UPPER_Y } from '../../data/interior'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, extFacade, mainFacade, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+
+const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
+const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
+const prims = (name: string) => gltf.meshes[gltf.nodes.find((n: { name: string }) => n.name === name).mesh].primitives as { indices: number; attributes: { POSITION: number } }[]
+const tris = (name: string) => prims(name).reduce((s, p) => s + gltf.accessors[p.indices].count / 3, 0)
+const box = (name: string) => { const a = prims(name).map((p) => gltf.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
+const names = Object.keys(MODULES) as ModName[]
+
+test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pembungkusnya', () => {
+  for (const n of names) {
+    const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`))
+    expect(t[0]).toBeLessThanOrEqual(30000); expect(t[1], n).toBeLessThan(t[0] * 0.5); expect(t[2], n).toBeLessThan(t[1] * 0.6)
+    const b = box(`${n}_lod0`), far = Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - MODULES[n].cy, MODULES[n].cy - b.min[1]), Math.max(-b.min[2], b.max[2]))
+    expect(far, n).toBeLessThanOrEqual(MODULES[n].r + 1)
+    expect(MODULES[n].lod[0]).toBeLessThan(MODULES[n].lod[1])
+  }
+})
+
+test('tinggi modul cocok dengan lantai bangunan: tiang menyentuh plafon, lengkung setinggi lantainya', () => {
+  for (const l of [0, 1]) {
+    expect(box(`tiang_lod${l}`).max[1]).toBeCloseTo(HH.ceil, 2); expect(box(`tiang2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(DECOR.ceil2, 1)
+    expect(box(`lengkung_lod${l}`).max[1]).toBeCloseTo(HH.ring, 2); expect(box(`lengkung2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(HH.main, 2)
+  }
+})
+
+test('kaki lengkung serambi jatuh tepat di tiangnya, jadi tabrakan tiang cocok dengan yang terlihat', () => {
+  const feet = arcade().flatMap(({ p, ry = 0, s }) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * BAY * s![0]) / 2, p[2] - (k * Math.sin(ry) * BAY * s![0]) / 2]))
+  for (const [x, z] of arcadeColumns()) expect(Math.min(...feet.map(([a, b]) => Math.hypot(a - x, b - z)))).toBeLessThan(0.01)
+  for (const { p } of arcadeLamps()) expect(distPoly(p[0], p[2], MATAF_POLY)).toBeLessThan(0.01)
+})
+
+test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan gerbang', () => {
+  const main = mainFacade(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)))
+  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
+  for (const g of GATES.filter((q) => q.on === 'main')) for (const { p } of main) expect(Math.hypot(p[0] - g.pos[0], p[2] - g.pos[1])).toBeGreaterThan(6)
+  expect(main.every((m) => m.s![0] * FASAD_W < FASAD_W * 1.6)).toBe(true)
+})
+
+test('pagar tidak bertumpuk di sisi yang sama', () => {
+  const at = [...terraceRail(), ...roofRail(), ...terraceEnds(), ...balconyRail()].map(({ p }) => p.map((v) => v.toFixed(1)).join())
+  expect(new Set(at).size).toBe(at.length)
+})
+
+test('lantai Mataf berada di dalam pelataran OSM, dan berkasnya terkompresi di bawah 1 MB', () => {
+  const b = box('lantai_mataf'), xs = MATAF_POLY.map((p) => p[0]), zs = MATAF_POLY.map((p) => p[1])
+  expect(b.min[0]).toBeCloseTo(Math.min(...xs), 1); expect(b.max[0]).toBeCloseTo(Math.max(...xs), 1); expect(b.min[2]).toBeCloseTo(Math.min(...zs), 1); expect(b.max[2]).toBeCloseTo(Math.max(...zs), 1)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1024 * 1024)
+})

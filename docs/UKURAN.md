@@ -7,7 +7,7 @@ Satuan meter. Tanda:
 
 Folder `referensi/` (denah atau data BIM) belum ada. Bila nanti diisi, angkanya didahulukan dari tabel ini.
 
-## Tahap 1: Ka'bah, Hijr Ismail, Maqam Ibrahim, garis awal tawaf
+## Tahap 1: Ka'bah, Hijr Ismail, Maqam Ibrahim, lampu awal tawaf
 
 Skrip: `tools/blender/build_tahap1.py`. Ukuran induk ada di `src/game/config/world.ts` (tabrakan dan hitungan tawaf memakainya).
 
@@ -40,8 +40,27 @@ Skrip: `tools/blender/build_tahap1.py`. Ukuran induk ada di `src/game/config/wor
 | Batu maqam | sisi ±0,5 | terverifikasi | Saudipedia [11] |
 | Alas marmer dan kurungan kuningan Maqam | garis tengah 2,24, tinggi 3,36 | estimasi | Alas marmer berpelipit granit hijau disebut [11] |
 | Letak Maqam | 14,2 dari pusat Ka'bah | estimasi | Sumber hanya menulis "lebih dari 10 m" [11] |
-| Garis awal tawaf | lebar 0,4, panjang 52 | estimasi | **Garis ini sudah tidak ada di lantai mataf yang asli** (Saudi Gazette [12], Saudipedia [13]). Di game dipertahankan sebagai garis bantu belajar |
+| Garis cokelat awal tawaf | tidak dibuat | terverifikasi | Garis ini sudah dihapus dari lantai mataf yang asli (Saudi Gazette [12], Saudipedia [13]); keputusan pemilik proyek 2026-12-23: ikuti kondisi asli |
 | Lampu hijau penanda | tiang 4,6 di tepi mataf | estimasi | Lampu aslinya di dinding seberang Hajar Aswad [14] |
+
+## Tahap 2: Mataf dan bangunan Masjidil Haram
+
+Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/game/config/haram.ts`.
+
+| Bagian | Di model | Tanda | Sumber dan catatan |
+|---|---|---|---|
+| Garis luar pelataran Mataf, serambi, bangunan utama, perluasan Raja Abdullah | poligon | terverifikasi | OpenStreetMap, diunduh 2026-11-14; disederhanakan ±2,5 m (perluasan utara ±7 m) |
+| Tinggi serambi 9,5, bangunan utama 21, perluasan utara 35,5 | sama | terverifikasi | Tag tinggi OpenStreetMap |
+| Jumlah menara | 13 | terverifikasi | Saudipedia [15]; enam menara lagi disebut masih dibangun |
+| Tinggi menara | 89 (9 buah) dan 137,5 (4 buah) | estimasi | Tag OpenStreetMap. Saudipedia [15] menyebut 89 untuk semuanya, Wikipedia 139 |
+| Lantai Mataf: marmer putih | sama | terverifikasi | Marmer Thassos, Arab News [16] |
+| Ukuran lembar marmer Mataf | ±1,2 × 0,67, melingkar | estimasi | Sumber hanya menyebut tebal 5 cm [16] |
+| Tinggi plafon lantai dasar | 9,0 | estimasi | |
+| Tiang: jarak, garis tengah 1,0 sampai 1,1, bentuk kapital | kisi 9 dan 18; serambi 5,6 | estimasi | Tata tiang asli belum direkonstruksi |
+| Lengkung serambi | bentang 5,6, puncak 7,95 | estimasi | |
+| Lengkung lantai 2 | bentang 9,0, puncak 9,9 | estimasi | |
+| Petak dinding luar, pagar, lentera | 4,5 × 10,5; tinggi 1,0; 2,6 | estimasi | |
+| Kubah: tiga di barat, satu di ujung Safa, satu di utara | jari-jari 8, 12, 26 | estimasi | |
 
 ### Sumber
 
@@ -59,3 +78,5 @@ Skrip: `tools/blender/build_tahap1.py`. Ukuran induk ada di `src/game/config/wor
 12. https://saudigazette.com.sa/article/167274
 13. https://saudipedia.com/en/mataf-of-the-grand-mosque
 14. https://houseofsaud.com/travel/masjid-al-haram-guide/
+15. https://saudipedia.com/en/what-is-the-height-of-the-minarets-at-the-grand-mosque, https://saudipedia.com/en/grand-mosque
+16. https://www.arabnews.com/node/2286491/amp

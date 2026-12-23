@@ -79,23 +79,6 @@ export function matafTexture() {
   })
 }
 
-/** lantai Mataf: marmer putih dengan sambungan melingkar tiap 4 m dan sambungan jari-jari; 1 tekstur = 200 m x 200 m, pusat di Ka'bah */
-export function matafFloorTexture() {
-  const t = canvasTexture(2048, 2048, (g, w, h) => {
-    g.fillStyle = '#f2efe8'; g.fillRect(0, 0, w, h)
-    grain(g, w, h, 6)
-    const c = w / 2, m = w / 200
-    for (let r = 8; r < 140; r += 4) {
-      g.strokeStyle = r % 16 === 0 ? 'rgba(150,140,120,.55)' : 'rgba(170,160,140,.3)'; g.lineWidth = r % 16 === 0 ? 2.5 : 1.2
-      g.beginPath(); g.arc(c, c, r * m, 0, 7); g.stroke()
-    }
-    g.strokeStyle = 'rgba(170,160,140,.28)'; g.lineWidth = 1.2
-    for (let k = 0; k < 72; k++) { const a = (k / 72) * Math.PI * 2; g.beginPath(); g.moveTo(c + Math.cos(a) * 12 * m, c + Math.sin(a) * 12 * m); g.lineTo(c + Math.cos(a) * 140 * m, c + Math.sin(a) * 140 * m); g.stroke() }
-  }, true)
-  t.repeat.set(1 / 200, 1 / 200); t.offset.set(0.5, 0.5)
-  return t
-}
-
 /** panel lengkung serambi dengan bukaan tembus pandang (alpha); satu lengkung = satu pengulangan */
 export function archCutTexture() {
   return canvasTexture(128, 256, (g, w, h) => {
@@ -125,39 +108,6 @@ export function arcadeTexture() {
     g.fillStyle = '#8a6a1c'; g.fillRect(63, 104, 2, 30)
     g.fillStyle = '#fff6d8'; g.fillRect(56, 134, 16, 20)
     g.strokeStyle = '#b8902a'; g.lineWidth = 3; g.strokeRect(56, 134, 16, 20)
-  }, true)
-}
-
-/**
- * fasad luar Masjidil Haram: marmer abu-abu kebiruan berurat, lis krem di atas, pita hias, dan jendela lengkung berkisi di tiap bentang.
- * Satu pengulangan = satu bentang lengkung. Warna dan susunannya mengikuti rujukan visual bangunan; polanya pendekatan, bukan salinan ornamen asli.
- */
-export function haramFacadeTexture() {
-  return canvasTexture(128, 256, (g, w, h) => {
-    let s = 4711
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-    // balok marmer berselang-seling dengan urat
-    for (let row = 0; row < 8; row++) for (let col = -1; col < 4; col++) {
-      const x = col * 32 + (row % 2) * 16, y = row * 32, v = 132 + Math.floor(r() * 34)
-      g.fillStyle = `rgb(${v},${v + 8},${v + 22})`; g.fillRect(x, y, 32, 32)
-      g.strokeStyle = 'rgba(245,247,250,.55)'; g.lineWidth = 1.2
-      for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + r() * 32, y); g.bezierCurveTo(x + r() * 32, y + 10, x + r() * 32, y + 22, x + r() * 32, y + 32); g.stroke() }
-      g.strokeStyle = 'rgba(40,48,62,.35)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, 31, 31)
-    }
-    // lis krem bergerigi di puncak dan pita hias di bawahnya
-    g.fillStyle = '#f1e7c9'; g.fillRect(0, 0, w, 16)
-    g.fillStyle = '#d9c692'; for (let x = 0; x < w; x += 16) g.fillRect(x + 2, 3, 12, 6)
-    g.fillStyle = '#e9dcb8'; g.fillRect(0, 72, w, 12)
-    g.fillStyle = '#0E4F45'; g.fillRect(0, 84, w, 3)
-    g.fillStyle = '#b9a56a'; for (let x = 0; x < w; x += 8) { g.beginPath(); g.moveTo(x, 82); g.lineTo(x + 4, 74); g.lineTo(x + 8, 82); g.fill() }
-    // jendela lengkung berkisi dengan bingkai krem
-    g.fillStyle = '#f1e7c9'; g.beginPath(); g.moveTo(38, 232); g.lineTo(38, 150); g.quadraticCurveTo(38, 112, 64, 102); g.quadraticCurveTo(90, 112, 90, 150); g.lineTo(90, 232); g.fill()
-    g.fillStyle = '#3a2c1a'; g.beginPath(); g.moveTo(44, 228); g.lineTo(44, 152); g.quadraticCurveTo(44, 120, 64, 112); g.quadraticCurveTo(84, 120, 84, 152); g.lineTo(84, 228); g.fill()
-    g.strokeStyle = '#c9a45a'; g.lineWidth = 1.5
-    for (let k = -6; k < 8; k++) { g.beginPath(); g.moveTo(44 + k * 8, 228); g.lineTo(84 + k * 8, 112); g.stroke(); g.beginPath(); g.moveTo(84 - k * 8, 228); g.lineTo(44 - k * 8, 112); g.stroke() }
-    // rapikan kisi yang keluar dari bukaan jendela
-    g.fillStyle = `rgb(140,148,162)`; g.fillRect(0, 100, 37, 134); g.fillRect(91, 100, 37, 134)
-    g.fillStyle = '#e9dcb8'; g.fillRect(0, 236, w, 8)
   }, true)
 }
 

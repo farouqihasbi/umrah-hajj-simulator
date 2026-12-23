@@ -11,9 +11,9 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Hajar Aswad | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
 | Hijr Ismail | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
 | Maqam Ibrahim | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
-| Lantai mataf | lingkaran bertekstur | ubin marmer bermotif |
-| Serambi dan lantai atas | balok dengan tekstur lengkung | modul lengkung, kolom, lantai bertingkat |
-| Menara | silinder bertingkat | model menara sesuai gaya asli |
+| Lantai mataf | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
+| Serambi dan lantai atas | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
+| Menara | `masjid.glb` (`build_tahap2.py`) | pencocokan dengan denah atau BIM |
 | Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
 | Mas'a (Safa–Marwah) | lantai, dinding rendah, tiang hijau, bukit batu poligon (`Masaa.tsx`) | galeri beratap bertingkat, bukit Safa dan Marwah, lampu hijau |
 | Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |

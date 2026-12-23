@@ -1,0 +1,79 @@
+'use client'
+import { useEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
+import { useGame } from '../../state/store'
+import { MODULES, type Mod, type ModName } from './modules'
+
+export const MASJID_URL = '/assets/buildings/masjid.glb'
+const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
+/** benda yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun di luar pandangan */
+const SHADOW_NEAR = 60
+
+/** mesh-mesh satu simpul model (satu per bahan) */
+export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
+  const out: THREE.Mesh[] = []
+  nodes[name].traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh) })
+  for (const m of out) {
+    const mat = m.material as THREE.MeshStandardMaterial
+    if (mat.name !== 'marmer') mat.userData.noBrick = true
+    for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 8
+  }
+  return out
+}
+
+/** terang lampu modul (bahan `cahaya` dipakai bersama semua modul) */
+export function useMasjidLight(night: boolean) {
+  const { materials } = useGLTF(MASJID_URL)
+  useEffect(() => { (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.8 }, [materials, night])
+}
+
+/**
+ * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
+ * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
+ */
+export function InstLod({ name, items, shadow = false }: { name: ModName; items: Mod[]; shadow?: boolean }) {
+  const { nodes } = useGLTF(MASJID_URL)
+  const quality = useGame((s) => s.quality)
+  const g = useMemo(() => {
+    const spec = MODULES[name], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()
+    const mats = new Float32Array(items.length * 16), balls = new Float32Array(items.length * 4)
+    items.forEach((it, i) => {
+      const s = it.s ?? [1, 1, 1]
+      M.compose(P.set(...it.p), q.setFromAxisAngle(Y, it.ry ?? 0), S.set(...s)); M.toArray(mats, i * 16)
+      balls.set([it.p[0], it.p[1] + spec.cy * s[1], it.p[2], spec.r * Math.max(...s) + 1], i * 4)
+    })
+    const levels = [0, 1, 2].map((l) => partsOf(nodes, `${name}_lod${l}`).map((m) => {
+      const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
+      im.castShadow = shadow; im.receiveShadow = true; im.frustumCulled = false; im.visible = false
+      return im
+    }))
+    const group = new THREE.Group(); levels.flat().forEach((im) => group.add(im))
+    return { mats, balls, levels, group, last: new THREE.Matrix4().makeScale(0, 0, 0) }
+  }, [nodes, name, items, shadow])
+  useEffect(() => () => { g.levels.flat().forEach((im) => im.dispose()) }, [g])
+  const tmp = useMemo(() => ({ f: new THREE.Frustum(), m: new THREE.Matrix4(), s: new THREE.Sphere(), q: '' }), [])
+  useFrame(({ camera }) => {
+    camera.updateMatrixWorld()
+    tmp.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    if (tmp.q === quality && tmp.m.elements.every((v, i) => Math.abs(v - g.last.elements[i]) < 1e-4)) return
+    tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
+    const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
+    // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
+    const [d1, d2] = MODULES[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0]
+    for (let i = 0; i < items.length; i++) {
+      const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
+      const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
+      if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
+      const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
+      for (const im of g.levels[l]) for (let e = 0; e < 16; e++) im.instanceMatrix.array[at + e] = g.mats[i * 16 + e]
+    }
+    g.levels.forEach((ims, l) => ims.forEach((im) => {
+      im.count = n[l]; im.visible = n[l] > 0
+      if (n[l]) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, n[l] * 16); im.instanceMatrix.needsUpdate = true }
+    }))
+  })
+  return <primitive object={g.group} />
+}
+useGLTF.preload(MASJID_URL)

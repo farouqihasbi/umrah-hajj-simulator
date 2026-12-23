@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, arcadeColumns, distPoly, floor2Columns, hallColumns, inMainHall, ringPiers, underRoof } from '../config/haram'
 import { UPPER_H, inHole } from '../config/haramStairs'
-import { CAPITAL, DECOR, hallChandeliers, hallLamps } from './haramDecor'
+import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
 import { blockedAt, inEscalatorWell, inShaft } from './haramObstacles'
 
 const near = (list: [number, number][], x: number, z: number) => list.reduce((m, [cx, cz]) => Math.min(m, Math.hypot(cx - x, cz - z)), Infinity)
@@ -58,13 +58,5 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
 
   test('tidak ada dua lampu di tempat yang sama', () => {
     for (const list of [lamps, chand]) expect(new Set(list.map(([x, z]) => `${x},${z}`)).size).toBe(list.length)
-  })
-
-  test('kapital tiang menyentuh plafon: lantai dasar sampai 9 m, lantai 2 sampai plafon lantai 2', () => {
-    expect(CAPITAL.ground.y + CAPITAL.ground.h / 2).toBeCloseTo(HH.ceil, 5)
-    expect(CAPITAL.upper.y + CAPITAL.upper.h / 2).toBeCloseTo(DECOR.ceil2, 5)
-    // kaki kapital bertemu ujung batang tiang (render/haram/Building.tsx dan Floor2.tsx)
-    expect(CAPITAL.ground.y - CAPITAL.ground.h / 2).toBeCloseTo(7.9, 5)
-    expect(CAPITAL.upper.y - CAPITAL.upper.h / 2).toBeCloseTo(UPPER_H + 10.1, 5)
   })
 })

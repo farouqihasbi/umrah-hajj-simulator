@@ -21,6 +21,8 @@ export const MAIN_OUTER: Pt[] = [[E, 105.6], [E, -153], [75.9, -151.3], [74.9, -
 export const KA_EXT: Pt[] = [[32, -368], [21, -200], [-46, -196], [-98, -176], [-159, -124], [-193, -58], [-353, -115], [-373, -131], [-363, -157], [-344, -150], [-291, -239], [-305, -251], [-290, -268], [-277, -261], [-231, -291], [-236, -306], [-193, -333], [-180, -325], [-134, -355], [-139, -368], [-114, -377], [-109, -359], [-5, -373], [-5, -394], [24, -393]]
 
 /** tinggi (m): serambi dan bangunan utama dari tag OSM; plafon lantai dasar adalah perkiraan */
+/** tinggi satu petak modul dinding luar di masjid.glb (dibuat setinggi satu lantai bangunan utama) */
+export const FASAD_H = 10.5
 export const HH = { ring: 9.5, main: 21, masaa: 30, ka: 35.5, ceil: 9 } as const
 
 /** menara (way OSM man_made=tower, tower:type=minaret). Tinggi: 89 m menara lama, 137,5 m menara perluasan Raja Abdullah */

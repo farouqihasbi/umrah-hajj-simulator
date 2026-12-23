@@ -1,5 +1,5 @@
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, distPoly, distSeg, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
-import { INCLINES, UPPER_H, rect } from '../config/haramStairs'
+import { INCLINES, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
 import { MASAA } from '../config/world'
 import { INTERIOR } from './interior'
@@ -46,9 +46,3 @@ export function hallChandeliers(): Pt[] {
     inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 4 && distPoly(x, z, MAIN_OUTER) > 4 && x < MASAA.x0 - 3
     && !INCLINES.some((i) => i.slab === 'lantai2' && inPoly(x, z, rect(i, -0.05, 1.05, 2))))
 }
-
-/** ukuran kapital tiang: lebar papan atas, tinggi seluruhnya, dan setengah lebar kaki lonceng (sedikit lebih besar dari batang tiang) */
-export const CAPITAL = {
-  ground: { w: 1.7, h: 1.1, foot: 0.55, y: 8.45 },
-  upper: { w: 2, h: DECOR.ceil2 - (UPPER_H + 10.1), foot: 0.6, y: (DECOR.ceil2 + UPPER_H + 10.1) / 2 },
-} as const

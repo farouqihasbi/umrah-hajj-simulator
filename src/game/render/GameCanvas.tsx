@@ -66,8 +66,10 @@ function NearLamp({ power }: { power: number }) {
 /** alat ukur `?stats=1`: jumlah draw call dan segitiga per frame ditulis ke atribut <html> dan ke sudut layar */
 const STATS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stats')
 function StatsProbe() {
-  const gl = useThree((s) => s.gl)
+  const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene)
   const n = useRef(0)
+  // alat uji: rincian segitiga per benda dibaca dari luar lewat window.__scene
+  useEffect(() => { (window as unknown as { __scene?: THREE.Scene }).__scene = scene }, [scene])
   useFrame(() => {
     // frame-frame awal ditulis semua (uji tanpa layar hanya menggambar beberapa frame), sesudahnya tiap 20 frame
     if (++n.current > 20 && n.current % 20) return

@@ -26,7 +26,8 @@ test('ukuran model sama dengan config/world.ts, jadi tabrakan dan hitungan tawaf
     expect(all.min[2]).toBeCloseTo(-(KAABA.sizeZ / 2 + HIJR.depth + HIJR.wallThickness), 1)
   }
   expect(script).toContain(`SX, SZ, H = ${KAABA.sizeX}, ${KAABA.sizeZ}, ${KAABA.height}`)
-  expect(box('garis_tawaf', 'garis').max[0]).toBeCloseTo(MATAF.outer, 2)
+  // lampu awal tawaf berdiri tepat di luar area tawaf, dan tidak ada garis di lantai
+  expect(box('lampu_tawaf').min[0]).toBeGreaterThan(MATAF.outer); expect(gltf.materials.map((m: { name: string }) => m.name)).not.toContain('garis')
 })
 
 test('anggaran: tiap model utama paling banyak 30 ribu segitiga dan tiap tingkat detail jauh lebih ringan dari sebelumnya', () => {

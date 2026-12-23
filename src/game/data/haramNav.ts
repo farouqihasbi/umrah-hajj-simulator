@@ -113,7 +113,7 @@ export const HARAM_NAV: NavGraph = {
 
 /** tujuan yang bisa dipilih pemain */
 export const NAV_PLACES: NavPlace[] = [
-  { id: 'hajar', name: "Ka'bah · garis awal tawaf (Hajar Aswad)", cat: 'Ibadah' },
+  { id: 'hajar', name: "Ka'bah · awal tawaf (Hajar Aswad)", cat: 'Ibadah' },
   { id: 'mataf_w', name: 'Mataf (pelataran tawaf)', cat: 'Ibadah' },
   { id: 'safa', name: 'Safa', cat: 'Ibadah' },
   { id: 'marwah', name: 'Marwah', cat: 'Ibadah' },

@@ -6,7 +6,7 @@ import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HIJR, KAABA, START_ANGLE } from '../config/world'
 
 /**
- * Ka'bah beserta Hijr Ismail, Maqam Ibrahim dan garis awal tawaf dari satu berkas model (tools/blender/build_tahap1.py), tiga tingkat detail.
+ * Ka'bah beserta Hijr Ismail, Maqam Ibrahim dan lampu awal tawaf dari satu berkas model (tools/blender/build_tahap1.py), tiga tingkat detail.
  * Tabrakan TIDAK diambil dari model, tetapi dari config/world.ts, jadi hitungan tawaf tidak bergantung pada bentuk modelnya.
  * Sumbu lokal: +x = dinding timur laut (pintu), +z = dinding tenggara, sudut (+x,+z) = Hajar Aswad,
  * sudut (-x,+z) = Rukun Yamani, -z = dinding barat laut (Mizab dan Hijr Ismail).
@@ -51,8 +51,8 @@ export function Maqam() {
   return <Detailed distances={MAQAM_LOD}><Part name="maqam_lod0" /><Part name="maqam_lod1" /><Part name="maqam_lod2" /></Detailed>
 }
 
-/** garis bantu dari sudut Hajar Aswad ke tepi mataf dan lampu hijau di ujungnya */
-export function TawafLine() {
-  return <group rotation={[0, START_ANGLE, 0]}><Part name="garis_tawaf" shadow={false} /></group>
+/** lampu hijau penanda awal tawaf di tepi mataf, sejajar sudut Hajar Aswad (garis cokelat di lantai tidak ada lagi, seperti di tempat aslinya) */
+export function TawafLamp() {
+  return <group rotation={[0, START_ANGLE, 0]}><Part name="lampu_tawaf" shadow={false} /></group>
 }
 useGLTF.preload(KAABA_URL)

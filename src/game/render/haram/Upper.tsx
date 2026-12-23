@@ -8,10 +8,10 @@ import { RIDES } from '../../config/mall'
 import { INTERIOR, UPPER_Y } from '../../data/interior'
 import { Escalator } from '../makkah/Mall'
 import { Plaque } from '../madinah/parts'
-import { closedRuns, railGeo, runBox } from './geo'
+import { closedRuns, runBox } from './geo'
+import { InstLod } from './InstLod'
 import { HaramLift } from './Lift'
-
-const WHITE = '#fbf9f3', GOLD = '#D4A646'
+import { terraceEnds } from './modules'
 
 /**
  * Lantai atas yang bisa dipijak: pelat teras di atas serambi Mataf (bentuk C), pagar di seluruh tepinya,
@@ -27,7 +27,7 @@ export function HaramUpper() {
     // tepi teras yang berimpit dengan deret lengkung lantai 2 dibiarkan terbuka (jalan masuk ke ruang shalat lantai 2)
     const onOuter = (p: [number, number]) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
     const runs = closedRuns(RING_ROOF).filter(([a, b]) => !(onOuter(a) && onOuter(b)))
-    return { slab: [v, idx] as [Float32Array, Uint32Array], edges: runs.map(runBox), rail: railGeo(runs, UPPER_Y, UPPER_Y + 0.95, 0.45) }
+    return { slab: [v, idx] as [Float32Array, Uint32Array], edges: runs.map(runBox), rail: terraceEnds() }
   }, [])
   return (
     <>
@@ -35,7 +35,8 @@ export function HaramUpper() {
         <TrimeshCollider args={slab} />
         {edges.map((b, i) => <CuboidCollider key={i} args={[b.half, 1.1, 0.25]} position={[b.x, UPPER_Y + 1.1, b.z]} rotation={[0, b.ry, 0]} />)}
       </RigidBody>
-      <mesh geometry={rail}><meshStandardMaterial color={WHITE} roughness={0.4} /></mesh>
+      {/* pagar di tepi Mataf digambar HaramArches (render/haram/Building.tsx); di sini hanya kedua ujung teras */}
+      <InstLod name="pagar" items={rail} />
       {RIDES.filter((r) => r.zone === 'makkah').map((r, i) => <Escalator key={i} from={r.from} to={r.to} />)}
       {/* bukaan eskalator di lantai teras */}
       <mesh position={[(INTERIOR.up.top[0] + INTERIOR.down.top[0]) / 2, UPPER_Y + 0.03, -4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4.6, 11]} /><meshStandardMaterial color="#2b2f33" roughness={0.9} userData={{ noBrick: true }} /></mesh>

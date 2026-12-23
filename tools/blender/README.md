@@ -9,12 +9,19 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/` dan jalankan `bun tool
 - Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
 - Klip: 31 klip lama ditambah `Qiyam`. Simpul baru: `shirt`, `pants`, dan `bag_f` (tali tas di balik hijab).
 
-## Ka'bah, Hijr Ismail, Maqam Ibrahim, garis tawaf: `build_tahap1.py`
+## Ka'bah, Hijr Ismail, Maqam Ibrahim, lampu awal tawaf: `build_tahap1.py`
 
 `python build_tahap1.py <OUT>` (bpy, numpy, Pillow; beberapa detik), atau `blender --background --factory-startup --python build_tahap1.py -- <OUT>`. Menulis `kaaba.glb`, `kaaba.blend` dan teksturnya. Salin GLB ke `public/assets/buildings/`, lalu `bun tools/assets/compress_minifig.mjs buildings/kaaba.glb` dan `bun test src/game/render/kaabaModel.test.ts`.
 
-- Simpul: `kaaba_lod0..2`, `maqam_lod0..2`, `garis_tawaf`. Bahan: `kain`, `ornamen`, `kaligrafi`, `marmer`, `kaca`, `garis`, `lampu_hijau`.
+- Simpul: `kaaba_lod0..2`, `maqam_lod0..2`, `lampu_tawaf`. Bahan: `kain`, `ornamen`, `kaligrafi`, `marmer`, `kaca`, `lampu_hijau`.
 - `asetlib.py`: alat bersama untuk tahap berikutnya (bentuk, atlas warna/normal/ORM, ekspor).
+
+## Mataf dan bangunan Masjidil Haram: `build_tahap2.py`
+
+`python build_tahap2.py <OUT>` menulis `masjid.glb`; salin dan kompres seperti di atas (`buildings/masjid.glb`), lalu `bun test src/game/render/haram/masjidModel.test.ts`.
+
+- Modul, masing-masing `_lod0..2`: `tiang`, `tiang2`, `lengkung`, `lengkung2`, `pagar`, `bola`, `lentera`, `fasad`, `menara89`, `menara137`, `kubah`, `kubah_putih`. Ditambah `lantai_mataf`, yang dipotong pada `MATAF_POLY` di `src/game/config/haram.ts`; jalankan ulang skrip bila poligon itu berubah.
+- Penataan: `src/game/render/haram/modules.ts`. Pemilihan tingkat detail per benda: `InstLod.tsx`.
 
 ## Adegan video: `render_video.py`
 

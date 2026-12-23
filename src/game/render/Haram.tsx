@@ -1,29 +1,29 @@
 'use client'
 import { useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { MATAF_POLY } from '../config/haram'
 import { MAQAM, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
-import { Maqam, TawafLine } from './Kaaba'
+import { Maqam, TawafLamp } from './Kaaba'
 import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallFloor, HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
 import { HaramPrayerZones } from './haram/PrayerZones'
 import { HaramGates } from './haram/Gates'
-import { capGeo } from './haram/geo'
+import { MASJID_URL, partsOf } from './haram/InstLod'
 import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
 import { HaramInclines } from './haram/Inclines'
-import { marbleTexture, matafFloorTexture } from './textures'
+import { marbleTexture } from './textures'
 
-/** pelataran Mataf: bentuk poligon dari OSM, lantai marmer dengan sambungan melingkar, garis awal tawaf, Maqam Ibrahim */
+/** pelataran Mataf: ubin marmer melingkar dari masjid.glb (dipotong pada poligon OSM), lampu awal tawaf, Maqam Ibrahim */
 export function Mataf() {
-  const floor = useMemo(() => capGeo(MATAF_POLY, [], 0.02), [])
-  const tex = useMemo(matafFloorTexture, [])
+  const { nodes } = useGLTF(MASJID_URL)
+  const floor = useMemo(() => partsOf(nodes, 'lantai_mataf'), [nodes])
   return (
     <>
-      <mesh geometry={floor} receiveShadow><meshStandardMaterial map={tex} roughness={0.18} metalness={0.05} userData={{ brick: true }} /></mesh>
-      <TawafLine />
+      {floor.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={m.material} receiveShadow />)}
+      <TawafLamp />
       <RigidBody type="fixed" colliders={false}>
         <group position={[MAQAM[0], 0, MAQAM[1]]}>
           <CylinderCollider args={[1.4, 1.1]} position={[0, 1.4, 0]} />
@@ -56,13 +56,13 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramUpper />
       <HaramFloor2 night={night} />
       <HaramHallFloor />
-      <HaramHallLamps night={night} />
+      <HaramHallLamps />
       <HaramInclines />
       <HaramColumns />
       <HaramGates />
       <HaramFacilities />
       <HaramPrayerZones />
-      <HaramMinarets night={night} />
+      <HaramMinarets />
       <HaramEnvironment />
       <HaramLighting night={night} />
       <Abraj night={night} />
