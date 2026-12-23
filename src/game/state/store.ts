@@ -1,3 +1,4 @@
+import { arahanCard } from '../data/arahan'
 import { TIMES, type TimeOfDay } from '../config/timeOfDay'
 import type { OutfitPreset } from '../logic/outfit'
 import { DEFAULT_AVATAR, type Avatar } from '../render/people/look'
@@ -84,6 +85,8 @@ interface GameState {
   wrongWay: boolean
   inGreen: boolean
   quality: Quality
+  /** kualitas boleh diturunkan sendiri bila FPS di bawah target; mati bila pemain memilih kualitasnya */
+  qualityAuto: boolean
   cam: CamMode
   voice: boolean
   /** karakter pemain */
@@ -256,6 +259,8 @@ interface GameState {
   guideOpen: 'umum' | 'haid' | null
   /** layar pilihan "Umrah utuh" (Belajar, Latihan, Jelajah) di menu utama */
   learnOpen: boolean
+  /** layar "Lapor masalah" */
+  reportOpen: boolean
   /** mulai umrah utuh dari miqat sampai tahallul */
   startUmrah: (learn: LearnMode, haid?: boolean) => void
   /** ganti mode belajar/latihan di tengah permainan */
@@ -296,7 +301,7 @@ const defaultQuality = (): Quality =>
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
   prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|0|D', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
-  mistake: null, hintOn: false, guideOpen: null, learnOpen: false,
+  mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false,
 }
 
 /** letak titik kembali tiap tahap umrah di dunia */
@@ -318,6 +323,7 @@ export const useGame = create<GameState>()(
       savedPos: null,
       ...transient,
       quality: defaultQuality(),
+      qualityAuto: true,
       cam: 'third',
       voice: false,
       gender: 'pria',
@@ -458,13 +464,13 @@ export const useGame = create<GameState>()(
       },
       pause: () => set((s) => (s.screen === 'playing' ? { screen: 'paused' } : {})),
       unpause: () => set((s) => (s.screen === 'paused' ? { screen: 'playing' } : {})),
-      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false, practiceOpen: false, mistake: null, hintOn: false, guideOpen: null, learnOpen: false }),
+      toMenu: () => set({ screen: 'menu', bookOpen: false, certOpen: false, charOpen: false, roleOpen: false, mgrOpen: false, busMenu: false, travel: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, askOpen: false, journalOpen: false, practiceOpen: false, mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false }),
     // jelajah bebas: tawaf sukarela selesai tanpa layar antar-tahap
-      tawafDone: () => set((s) => (s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, autoWalk: false, card: { title: 'Tawaf tujuh putaran selesai', body: 'Setelah tawaf dianjurkan shalat dua rakaat di belakang Maqam Ibrahim. Anda kembali menjelajah bebas.', dua: 'maqam' } } : { screen: 'tawafDone', wrongWay: false, outside: false })),
+      tawafDone: () => set((s) => (s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, autoWalk: false, card: { ...arahanCard('tawafBebas'), dua: 'maqam' } } : { screen: 'tawafDone', wrongWay: false, outside: false })),
       continueAfterTawaf: () => set({ screen: 'playing', phase: 'maqam' }),
       interact: () => {
         const s = get()
-        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen || s.mistake || s.guideOpen) return
+        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen || s.mistake || s.guideOpen || s.reportOpen) return
         if (isMadinah(s.mode)) { if (s.prompt) set({ tap: s.tap + 1 }); return }
         // misi jelajah: tombol interaksi di titik langkah (mis. arahan mutawwif) dibaca pengendali pemain lewat hitungan `tap`
         if (s.near && s.phase === 'explore') { set({ tap: s.tap + 1 }); return }
@@ -486,7 +492,7 @@ export const useGame = create<GameState>()(
         if (s.phase === 'maqam') set({ phase: 'zamzam', near: false })
         else if (s.phase === 'zamzam') set({ phase: 'toSafa', near: false, drinkN: s.drinkN + 1 })
       },
-      saiDone: () => set((s) => s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, inGreen: false, autoWalk: false, card: { title: "Sa'i tujuh lintasan selesai", body: "Sa'i berakhir di Marwah. Dalam umrah, setelah ini tahallul. Anda kembali menjelajah bebas." } } : { screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
+      saiDone: () => set((s) => s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, inGreen: false, autoWalk: false, card: arahanCard('saiBebas') } : { screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
       // misi jelajah: setelah tahallul permainan berlanjut (berjalan kembali ke hotel); misi ditutup oleh missionDone
       doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), progress: mark(s.progress, 'jamaah', s.mode) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
@@ -552,7 +558,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

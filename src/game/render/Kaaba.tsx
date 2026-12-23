@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Detailed, useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HIJR, KAABA, START_ANGLE } from '../config/world'
+import { assetUrl } from '../config/build'
 import { hijrWall } from '../logic/hijr'
 
 const HIJR_WALL = hijrWall()
@@ -15,7 +16,7 @@ const HIJR_WALL = hijrWall()
  * sudut (-x,+z) = Rukun Yamani, -z = dinding barat laut (Mizab dan Hijir Ismail).
  * Bidang kaligrafi kosong bertanda "perlu aset kaligrafi" memakai bahan bernama `kaligrafi`.
  */
-export const KAABA_URL = '/assets/buildings/kaaba.glb'
+export const KAABA_URL = assetUrl('/assets/buildings/kaaba.glb')
 /** jarak kamera (m) mulai memakai tiap tingkat detail */
 export const KAABA_LOD = [0, 60, 170], MAQAM_LOD = [0, 22, 70]
 

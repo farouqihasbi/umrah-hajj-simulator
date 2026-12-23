@@ -430,3 +430,10 @@ h2 { font: 600 1.55rem/1.2 var(--disp); color: var(--char); text-wrap: balance; 
 /* penjelasan kesalahan selalu paling depan, juga di atas panel miqat dan panduan, supaya tombolnya tidak tertutup */
 .overlay.on-top { z-index: 80; }
 .overlay.on-top.guide { z-index: 70; }
+
+/* ---------- Tahap 3: lapor masalah dan simpanan luring ---------- */
+.report-note { width: 100%; margin: 6px 0 4px; padding: 12px; border: 1.5px solid var(--gold); border-radius: 12px; background: #fff; color: var(--ink); font: 500 1rem/1.5 var(--ui); resize: vertical; -webkit-user-select: text; user-select: text; }
+.report-text { margin: 6px 0 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--mut); background: #fff; color: var(--ink); font: 500 .92rem/1.55 var(--ui); white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.book.learn > .label { display: block; margin-top: 14px; }
+.offline { display: grid; gap: 8px; margin: 10px 0; }
+a.btn { text-decoration: none; }

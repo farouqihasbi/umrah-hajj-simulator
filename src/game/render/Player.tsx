@@ -19,17 +19,13 @@ import { photoCam } from './photoCam'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import { camRig, input, moveVector, playerPos } from '../input/input'
-import { END_EPS, inCorridor, inGreenZone, newSai, saiT, stepSai, type SaiState } from '../logic/sai'
-import { insideHijr } from '../logic/hijr'
-import { newTawaf, relAngle, stepTawaf } from '../logic/tawaf'
-import { isGuided, useGame, type Phase } from '../state/store'
+import type { SaiState } from '../logic/sai'
+import { ritualTick, type RitualLive } from '../state/ritual'
+import { useGame, type Phase } from '../state/store'
 import { Character, type Act } from './Character'
 import { useCamClip } from './camClip'
 import { clothingState, playerLook } from './people/look'
 
-const TAWAF_CFG = { startAngle: START_ANGLE, inner: MATAF.inner, outer: MATAF.outer, inHijr: insideHijr }
-/** lintasan sa'i dalam kerangka lokal Mas'a; posisi pemain diubah dulu dengan `toMasaa` */
-export const SAI_CFG = { x0: MASAA.x0, x1: MASAA.x1, safaZ: MASAA.safaZ, marwahZ: MASAA.marwahZ, greenZ0: MASAA.greenZ0, greenZ1: MASAA.greenZ1 }
 /** titik di garis awal yang dituju pemain */
 const START_R = 20
 export const START_POINT: [number, number] = [Math.cos(START_ANGLE) * START_R, -Math.sin(START_ANGLE) * START_R]
@@ -91,8 +87,7 @@ export function Player() {
   useMemo(() => { liftRig.s = liftStart(levelOf(startY)); if (LIFT_TEST) callLift(LIFT_TEST[0]) }, [startY])
   const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
-  const marwah = useRef(false)
-  const live = useRef({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai })
+  const live = useRef<RitualLive>({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai, atMarwah: false })
   const { camera } = useThree()
   const camClip = useCamClip()
   const tmp = useMemo(() => ({ target: new THREE.Vector3(), look: new THREE.Vector3() }), [])
@@ -123,7 +118,7 @@ export function Player() {
     const dt = Math.min(rawDt, 0.05)
     const g = useGame.getState()
     const pos = b.translation()
-    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
     const manual = g.mode === 'free' || (g.run.learn === 'latihan' && (g.mode === 'umrah' || g.mode === 'sai'))
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
@@ -133,7 +128,7 @@ export function Player() {
     const n = nav.current
     if (n.phase !== g.phase) {
       // hitungan yang dimulai lewat tombol (Latihan, jelajah) dibaca dari store; kartu tahap sebelumnya ditutup supaya doa tampil
-      if (n.phase !== null && (g.phase === 'tawaf' || g.phase === 'sai')) { live.current = { tawaf: g.tawaf, sai: g.sai }; if (g.card) g.set({ card: null }) }
+      if (n.phase !== null && (g.phase === 'tawaf' || g.phase === 'sai')) { live.current = { tawaf: g.tawaf, sai: g.sai, atMarwah: false }; if (g.card) g.set({ card: null }) }
       n.phase = g.phase; n.wp = g.phase === 'toSafa' ? safaRouteStart(pos.x, pos.z) : 0
     }
     const route = routeFor(g.phase, live.current.sai)
@@ -303,66 +298,21 @@ export function Player() {
         near = stepNear
         if (AUTOPILOT && near) { useGame.setState({ near: true }); useGame.getState().interact() }
         break
-      case 'toStart': {
-        const r = Math.hypot(pos.x, pos.z)
-        if (manual) { if (AUTOPILOT && gd >= 0 && gd < 0.6) { useGame.setState({ mm: [pos.x, pos.z, camRig.yaw] }); g.startHere() } break }
-        if (Math.abs(relAngle(pos.x, pos.z, START_ANGLE)) < 0.07 && r > MATAF.inner && r < MATAF.outer) {
-          live.current.tawaf = newTawaf()
-          g.set({ phase: 'tawaf', tawaf: live.current.tawaf })
-        }
+      case 'toStart':
+        if (manual && AUTOPILOT && gd >= 0 && gd < 0.6) { useGame.setState({ mm: [pos.x, pos.z, camRig.yaw] }); g.startHere() }
         break
-      }
-      case 'tawaf': {
-        const hijrWas = live.current.tawaf.hijrAt ?? null
-        const { state, event } = stepTawaf(live.current.tawaf, pos.x, pos.z, dt, TAWAF_CFG)
-        live.current.tawaf = state
-        const wrong = state.wrongWay > 1.2, outside = event === 'outside'
-        // putaran batal (`void`) dijelaskan lagi saat sampai di garis akhir hanya di Mode Latihan; di Mode Belajar penjelasannya sudah tampil saat menembus Hijir
-        if (event === 'cut') g.err('hijir')
-        if (wrong && !g.wrongWay) g.err('arah')
-        if (event === 'hijr' && isGuided(g)) g.set({ card: { title: 'Anda masuk Hijir Ismail', body: "Hijir termasuk bagian Ka'bah. Keluarlah lewat celah yang sama, lalu memutar di luar dinding lengkung. Bila diteruskan ke celah seberang, putaran ini tidak dihitung." } })
-        if (event === 'void') g.set({ card: { title: 'Putaran tadi tidak dihitung', body: 'Karena memotong lewat Hijir Ismail. Ulangi putaran ini mulai dari garis Hajar Aswad, di luar dinding Hijir.' } })
-        if (g.card && (event === 'lap' || event === 'cut' || (hijrWas !== null && state.hijrAt === null))) g.set({ card: null })
-        if (event === 'lap' || event === 'void' || event === 'checkpoint' || event === 'done' || wrong !== g.wrongWay || outside !== g.outside || tick) {
-          g.set({ tawaf: state, wrongWay: wrong, outside })
-          if (g.mode === 'free' ? event === 'done' : event === 'done' && !manual) g.tawafDone()
-          else if (manual && state.done && AUTOPILOT) g.finishHere()
-        }
-        break
-      }
       case 'maqam':
       case 'zamzam':
         near = gd >= 0 && gd < INTERACT_R
         if (AUTOPILOT && near) { useGame.setState({ near: true }); useGame.getState().interact() }
         break
-      case 'toSafa': {
-        const [mx, mz] = toMasaa(pos.x, pos.z)
-        if (manual) { if (AUTOPILOT && gd >= 0 && gd < 1) { useGame.setState({ mm: [pos.x, pos.z, camRig.yaw] }); g.startHere() } break }
-        // sampai di ujung Marwah sebelum memulai sa'i di Safa: dijelaskan sekali tiap kali tiba di sana
-        const atMarwah = inCorridor(mx, mz, SAI_CFG) && saiT(mz, SAI_CFG) >= 1 - END_EPS * 2
-        if (atMarwah && !marwah.current) g.err('mulaiMarwah')
-        marwah.current = atMarwah
-        if (inCorridor(mx, mz, SAI_CFG) && saiT(mz, SAI_CFG) <= END_EPS) {
-          live.current.sai = newSai()
-          g.set({ phase: 'sai', sai: live.current.sai })
-        }
+      case 'toSafa':
+        if (manual && AUTOPILOT && gd >= 0 && gd < 1) { useGame.setState({ mm: [pos.x, pos.z, camRig.yaw] }); g.startHere() }
         break
-      }
-      case 'sai': {
-        const [mx, mz] = toMasaa(pos.x, pos.z)
-        const { state, event } = stepSai(live.current.sai, mx, mz, dt, SAI_CFG)
-        live.current.sai = state
-        const wrong = state.wrongWay > 1.5, outside = event === 'outside'
-        const green = !outside && inGreenZone(mz, SAI_CFG)
-        if (wrong && !g.wrongWay) g.err('balikSai')
-        if (event === 'trip' || event === 'done' || wrong !== g.wrongWay || outside !== g.outside || green !== g.inGreen || tick) {
-          g.set({ sai: state, wrongWay: wrong, outside, inGreen: green })
-          if (g.mode === 'free' ? event === 'done' : event === 'done' && !manual) g.saiDone()
-          else if (manual && state.done && AUTOPILOT) g.finishHere()
-        }
-        break
-      }
     }
+    // tawaf dan sa'i: aturan dan hitungannya ada di state/ritual.ts
+    ritualTick(live.current, pos.x, pos.z, dt, manual, tick)
+    if (AUTOPILOT && manual && g.mode !== 'free' && ((g.phase === 'tawaf' && live.current.tawaf.done) || (g.phase === 'sai' && live.current.sai.done))) g.finishHere()
 
     if (tick) {
       t.sync = 0

@@ -68,4 +68,12 @@ describe("sa'i", () => {
     s = walk(s, -60, SAFA)
     expect(s.trips).toBe(2)
   })
+
+  test('berjalan sampai ujung bukit setelah lintasan sah tidak dianggap berbalik arah; berbalik di tengah tetap dianggap', () => {
+    let s = walk(newSai(), SAFA, cfg.marwahZ + 5, 110, 0.1)
+    expect(s.trips).toBe(1)
+    s = walk(s, cfg.marwahZ + 5, cfg.marwahZ, 110, 0.02); expect(s.wrongWay).toBe(0)
+    s = walk(s, cfg.marwahZ, -100, 110, 0.1); expect(s.wrongWay).toBe(0)
+    s = walk(s, -100, -120, 110, 0.1); expect(s.wrongWay).toBeGreaterThan(1.5)
+  })
 })

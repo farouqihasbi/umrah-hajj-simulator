@@ -1,4 +1,5 @@
 'use client'
+import { assetUrl } from '../../config/build'
 import { Suspense, useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Clone, Detailed, useGLTF } from '@react-three/drei'
@@ -12,7 +13,7 @@ import { callLift, inCabin, inDoorway, liftRig } from '../../logic/haramLift'
 import { Character, SIT_VALUE } from '../Character'
 import { IHRAM, makeLook, type Look } from './look'
 
-const URL = '/assets/characters/kursi_roda.glb'
+const URL = assetUrl('/assets/characters/kursi_roda.glb')
 /** jarak kamera pergantian tingkat detail kursi roda */
 const CHAIR_LOD = [0, 10, 28]
 /** kursi roda kosong (tools/blender/build_tahap4.py), tiga tingkat detail */

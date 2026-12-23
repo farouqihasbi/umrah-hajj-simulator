@@ -16,7 +16,8 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |
 | `public/assets/characters/minifig.glb`, `minifig_crowd.glb` | dibuat `tools/blender/build_human.py` | milik proyek |
 | `public/assets/characters/kursi_roda.glb` | dibuat `tools/blender/build_tahap4.py`; tanpa tekstur | milik proyek |
-| `public/assets/brand/*` | logo Kloterin | milik pemilik proyek |
+| `public/assets/brand/*`, `public/icons/*` | logo Kloterin; ikon aplikasi digambar dari `app/icon.svg` | milik pemilik proyek |
+| Huruf Amiri, Fraunces, Plus Jakarta Sans | paket `@fontsource/*`, disimpan di situs sendiri | SIL OFL 1.1 |
 | Denah Masjidil Haram dan sekitarnya di `src/game/config/` | OpenStreetMap | ODbL, © kontributor OpenStreetMap |
 | `video/public/*.mp4`, `video/tekstur/*` | dirender dari model proyek ini | milik proyek |
 

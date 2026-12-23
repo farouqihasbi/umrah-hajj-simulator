@@ -1,9 +1,10 @@
+import { assetUrl } from '../../config/build'
 import { FLAG_COLOR, VEST_COLOR, hairNodes, hijabNodes, type Look } from './look'
 
 /** satu berkas untuk semua karakter (tools/blender/build_human.py): badan berproporsi manusia tanpa wajah + busana dan aksesori sebagai simpul */
-export const CHARACTER_URL = '/assets/characters/minifig.glb'
+export const CHARACTER_URL = assetUrl('/assets/characters/minifig.glb')
 /** model yang sama khusus kerumunan (dibuat skrip yang sama), tiga tingkat detail: nama simpul berakhiran `_lod0..2`; bahan dan tulangnya sama */
-export const CROWD_URL = '/assets/characters/minifig_crowd.glb'
+export const CROWD_URL = assetUrl('/assets/characters/minifig_crowd.glb')
 const SHOE = '#1c1b19'
 
 /** warna tiap bahan menurut busana. Bagian badan di balik kain diwarnai sama dengan kainnya, jadi celah saat duduk atau sujud tidak menampakkan kulit;

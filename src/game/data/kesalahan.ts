@@ -8,7 +8,7 @@ import type { Reviewed } from './review'
  *   berdasarkan jawaban pembimbing (isi juga `reviewer`).
  * - Perbedaan pendapat ulama ditulis sebagai perbedaan di `pendapat`, bukan dipilihkan.
  * - Ini penjelasan umum untuk belajar, bukan fatwa untuk keadaan nyata seseorang.
- * Daftar pertanyaan untuk pembimbing (docs/TINJAUAN.md) dibuat di Tahap 3.
+ * Daftar tinjauan untuk pembimbing: docs/TINJAUAN.md (dibuat ulang dengan `bun run tinjauan`).
  */
 export type Kedudukan = 'syarat' | 'rukun' | 'wajib' | 'sunnah' | 'larangan'
 export const KEDUDUKAN_LABEL: Record<Kedudukan, string> = {

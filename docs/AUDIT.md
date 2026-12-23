@@ -15,7 +15,7 @@ Baris umrah dan cara bermain diperbarui pada akhir Tahap 2 (2026-12-23, branch `
 1. **Putaran lewat dalam Hijir Ismail masih dihitung.** `stepTawaf` diberi jalur tujuh putaran yang memotong Hijir Ismail dan mengembalikan 7 putaran. Pemain sekarang hanya terhalang kotak tabrakan di `src/game/render/Kaaba.tsx`. Aturan, penjelasan dan test-nya belum ada.
 2. **Haji berhenti di hari Tasyriq.** Hadyu, tahallul, tawaf ifadhah, sa'i haji, nafar dan tawaf wada' hanya berupa teks. Waktu wukuf dan jumlah kerikil tidak punya aturan.
 3. **Kesalahan belum dijelaskan sebagai rukun, wajib, atau sunnah.** Yang ada hanya peringatan arah.
-4. **Belum ada suara lingkungan dan PWA.** Kualitas grafis juga belum turun otomatis.
+4. **Belum ada suara lingkungan.** PWA dan kualitas otomatis dikerjakan di Tahap 3.
 5. **FPS di HP belum diuji.**
 
 ## Lokasi
@@ -123,13 +123,13 @@ Baris umrah dan cara bermain diperbarui pada akhir Tahap 2 (2026-12-23, branch `
 | Perbedaan pendapat dengan sumber | sebagian | `src/game/data/kesalahan.ts`, `src/game/data/panduan.ts` | Umrah sudah; haji belum |
 | Pernyataan alat belajar | selesai | `src/game/ui/Menus.tsx`, `src/game/ui/Certificate.tsx` | |
 | Muatan awal di bawah 15 MB | selesai | `src/game/render/Kaaba.tsx`, `src/game/render/haram/InstLod.tsx` | Sekitar 3,0 MB model ditambah 1,4 MB seluruh kode dalam gzip, dihitung dari ukuran berkas |
-| 30 FPS di HP kelas menengah | belum | `src/game/render/GameCanvas.tsx` | Belum diuji; alat ukur `?stats=1` sudah ada |
-| Kualitas turun otomatis | belum | `src/game/state/store.ts` | Kualitas awal hanya dipilih dari lebar layar |
+| 30 FPS di HP kelas menengah | belum | `src/game/render/GameCanvas.tsx` | Belum diuji di HP; alat ukur FPS `?stats=1` sudah ada |
+| Kualitas turun otomatis | selesai | `src/game/logic/perf.ts`, `src/game/render/AutoQuality.tsx`, `src/game/logic/perf.test.ts` | Belum dicoba di HP sungguhan |
 | Test alur umrah | selesai | `src/game/state/e2e.test.ts`, `src/game/logic/hijr.test.ts`, `src/game/logic/learn.test.ts` |  |
-| PWA | belum | `docs/ROADMAP.md` | |
-| `docs/TINJAUAN.md` | belum | `docs/SPESIFIKASI.md` | Berkasnya belum dibuat |
-| Tombol "Lapor masalah" | belum | `src/game/ui/Menus.tsx` | |
-| LICENSE | belum | `README.md` | Berkas lisensi belum ada; pilihannya perlu diusulkan |
+| PWA | selesai | `tools/pwa/sw.js`, `src/game/ui/Offline.tsx`, `public/manifest.webmanifest` | Diuji di Chromium; pemasangan di Android dan iPhone belum diuji |
+| `docs/TINJAUAN.md` | selesai | `docs/TINJAUAN.md`, `tools/tinjauan/build.ts`, `tools/tinjauan/tinjauan.test.ts` | Menunggu diisi pembimbing |
+| Tombol "Lapor masalah" | selesai | `src/game/ui/Report.tsx`, `src/game/logic/report.ts`, `src/game/logic/report.test.ts` | Tujuan WhatsApp belum diisi pemilik proyek |
+| LICENSE | belum | `docs/PILIHAN-LISENSI.md` | Tiga pilihan sudah diusulkan; menunggu keputusan pemilik proyek |
 
 ## Alat 3D di komputer pemilik proyek
 

@@ -130,7 +130,7 @@ export function MadinahPlayer() {
     // permainan baru sudah dimulai: komponen lama tidak menulis lagi ke store
     if (g.runId !== run) return
     const pos = b.translation()
-    const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen && !g.mistake && !g.guideOpen
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen && !g.mistake && !g.guideOpen && !g.reportOpen
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
     const tapped = g.tap !== t.current.tap
     t.current.tap = g.tap

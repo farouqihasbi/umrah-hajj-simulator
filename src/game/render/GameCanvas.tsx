@@ -3,6 +3,8 @@ import { crowdAt, haramAtmos, timeInfo } from '../config/timeOfDay'
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
+import { perf } from '../logic/perf'
+import { AutoQuality } from './AutoQuality'
 import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { playerPos } from '../input/input'
@@ -78,7 +80,7 @@ function StatsProbe() {
     el.dataset.calls = String(r.calls); el.dataset.tris = String(r.triangles)
     let box = document.getElementById('stats')
     if (!box) { box = document.createElement('div'); box.id = 'stats'; box.style.cssText = 'position:fixed;left:8px;bottom:56px;z-index:99;background:#14181c;color:#ffb347;font:700 12px ui-monospace,monospace;padding:4px 8px;border-radius:8px'; document.body.appendChild(box) }
-    box.textContent = `draw ${r.calls} · tri ${r.triangles.toLocaleString('id-ID')}`
+    box.textContent = `${perf.fps === null ? 'FPS: mengukur…' : `FPS ${perf.fps} (terendah ${perf.min})`} · ${useGame.getState().quality} · draw ${r.calls} · tri ${r.triangles.toLocaleString('id-ID')}`
   })
   return null
 }
@@ -111,6 +113,7 @@ export function GameCanvas() {
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
       {AUTOPILOT && <AutoAdvance />}
       {STATS && <StatsProbe />}
+      {!AUTOPILOT && <AutoQuality />}
       {madinah ? (
         <Suspense fallback={null}>
           <MadinahWorld shadows={q.shadows} crowd={q.crowd} />

@@ -54,7 +54,9 @@ export function stepSai(prev: SaiState, x: number, z: number, dt: number, cfg: S
 
   const s: SaiState = { ...prev, lastT: t }
   const forward = s.heading === 'marwah' ? d : -d
-  if (forward < -1e-6) s.wrongWay += dt
+  // masih di bukit tempat lintasan ini berangkat: berjalan sampai ujung bukit bukan berbalik arah
+  const atOrigin = s.heading === 'marwah' ? t <= END_EPS : t >= 1 - END_EPS
+  if (forward < -1e-6) { if (!atOrigin) s.wrongWay += dt }
   else if (forward > 1e-6) s.wrongWay = Math.max(0, s.wrongWay - dt * 2)
 
   // titik tengah: sah bila dilewati searah tujuan, batal bila dilewati balik

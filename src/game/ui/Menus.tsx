@@ -12,6 +12,7 @@ import { ChapterDone } from './Journey'
 import { VoicePicker } from './Subtitle'
 import { LearnPicker, NextAfterTawaf, RunSummary } from './Learn'
 import { DuaSource } from './Review'
+import { OfflineNote } from './Offline'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
@@ -67,16 +68,17 @@ function Schedule() {
 }
 
 function QualityPicker() {
-  const quality = useGame((s) => s.quality)
+  const quality = useGame((s) => s.quality), auto = useGame((s) => s.qualityAuto)
   const set = useGame((s) => s.set)
   return (
     <div className="quality">
       <span className="label">Kualitas grafis</span>
       <div className="seg">
         {(Object.keys(QUALITY) as Quality[]).map((k) => (
-          <button key={k} className={k === quality ? 'on' : ''} onClick={() => set({ quality: k })}>{QUALITY[k].label}</button>
+          <button key={k} className={k === quality ? 'on' : ''} onClick={() => set({ quality: k, qualityAuto: false })}>{QUALITY[k].label}</button>
         ))}
       </div>
+      <label className="row check"><span><input type="checkbox" checked={auto} onChange={(e) => set({ qualityAuto: e.target.checked })} /> Turunkan otomatis bila tersendat</span></label>
     </div>
   )
 }
@@ -132,6 +134,7 @@ export function MainMenu() {
         <div className="menu-tiles">
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
           <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita<small className="done-note">termasuk keadaan haid</small></button>
+          <button className="btn" data-lapor-buka onClick={() => set({ reportOpen: true })}>Lapor masalah</button>
           {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik<small className="done-note">{learnedN} dari {KB.length} topik</small></button>}
           {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>}
           {role === 'jamaah' && <button className="btn" disabled={!cert} onClick={() => set({ certOpen: true })}>Sertifikat manasik{!cert && <small className="done-note">selesaikan misi umrah dulu</small>}</button>}
@@ -140,6 +143,7 @@ export function MainMenu() {
           <button className="btn" onClick={() => set({ roleOpen: true })}>Peran: {roleDef(role).name}<small className="done-note">{sum.done} dari {sum.total} {role === 'explorer' ? 'tempat dikunjungi' : role === 'manager' ? 'tugas selesai' : 'misi selesai'}</small></button>
           <CharacterRow />
         </div>
+        <OfflineNote />
         <details className="fold">
           <summary><span>Pengaturan dan cara bermain<small>Grafis, kamera, ukuran teks, suara</small></span></summary>
         <QualityPicker />
@@ -150,7 +154,7 @@ export function MainMenu() {
           <li><b>HP:</b> sentuh sisi kiri layar untuk joystick, geser sisi kanan untuk memutar kamera, cubit untuk zoom.</li>
         </ul>
         </details>
-        <p className="note">Model bangunan masih aset sementara dan bukan rekonstruksi 1:1. Materi doa belum ditinjau pembimbing manasik.</p>
+        <p className="note">Alat belajar, bukan pengganti ibadah atau bimbingan pembimbing manasik. Materi doa dan hukum belum ditinjau pembimbing manasik. Bangunan adalah pendekatan, bukan replika resmi. Denah: © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
       </div>
     </div>
   )
@@ -188,6 +192,7 @@ export function PauseMenu() {
           <button className="btn primary" onClick={unpause}>Lanjut</button>
           {canBack && <button className="btn" data-back onClick={back}>Kembali ke titik terakhir<small>Putaran, lintasan, dan langkah yang sudah selesai tidak hilang</small></button>}
           <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita</button>
+          <button className="btn" data-lapor-buka onClick={() => set({ reportOpen: true })}>Lapor masalah</button>
           <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>
           <button className="btn" onClick={toMenu}>Simpan &amp; ke menu utama</button>
         </div>

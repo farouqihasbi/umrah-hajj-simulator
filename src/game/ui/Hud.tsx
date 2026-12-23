@@ -1,4 +1,5 @@
 'use client'
+import { ARAHAN } from '../data/arahan'
 import { JELAJAH_STEPS } from '../data/jelajah'
 import { HARAM_SPOTS } from '../data/haramInfo'
 import { facilityById, facilityPrompt } from '../data/haramFacilities'
@@ -247,7 +248,7 @@ export function Hud() {
       {outside && p === 'tawaf' && <div className="banner">Anda di luar pelataran tawaf. Hitungan dijeda sampai Anda kembali.</div>}
       {wrongWay && p === 'sai' && <div className="banner warn">Anda menjauhi tujuan lintasan ini. Tujuan: {sai.heading === 'marwah' ? 'Marwah (utara)' : 'Safa (selatan)'}.</div>}
       {outside && p === 'sai' && <div className="banner">Anda di luar lintasan Mas&apos;a. Hitungan dijeda sampai Anda kembali.</div>}
-      {guide && inGreen && p === 'sai' && !wrongWay && <div className="banner green">Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari).</div>}
+      {guide && inGreen && p === 'sai' && !wrongWay && <div className="banner green">{ARAHAN.lampuHijau.body}</div>}
 
       <Subtitle />
       {canStart && !card && <button className="interact" data-start={canStart} onClick={startHere}>{canStart === 'tawaf' ? (free ? 'Coba tawaf dari sini' : 'Mulai tawaf dari sini') : free ? "Coba sa'i dari sini" : "Mulai sa'i dari sini"}</button>}
