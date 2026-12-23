@@ -1,0 +1,16 @@
+# Lisensi aset
+
+Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini pada commit yang sama dengan asetnya.
+
+| Aset | Asal | Lisensi |
+|---|---|---|
+| `public/assets/buildings/kaaba.glb` beserta teksturnya | dibuat `tools/blender/build_tahap1.py`; tekstur digambar oleh skrip, tanpa foto atau berkas luar | milik proyek |
+| Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |
+| `public/assets/characters/minifig.glb`, `minifig_crowd.glb` | dibuat `tools/blender/build_human.py` | milik proyek |
+| `public/assets/brand/*` | logo Kloterin | milik pemilik proyek |
+| Denah Masjidil Haram dan sekitarnya di `src/game/config/` | OpenStreetMap | ODbL, © kontributor OpenStreetMap |
+| `video/public/*.mp4`, `video/tekstur/*` | dirender dari model proyek ini | milik proyek |
+
+## Menunggu aset dari pemilik proyek
+
+Kaligrafi kiswah: hizam, panel di bawah hizam, sitarah, dan plat pintu. Bidangnya kosong bertanda "perlu aset kaligrafi", memakai bahan `kaligrafi` di `kaaba.glb`. Berkasnya harus sudah diperiksa; catat pemeriksa dan lisensinya di tabel di atas.

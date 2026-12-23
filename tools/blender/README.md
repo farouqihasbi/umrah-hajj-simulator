@@ -9,6 +9,13 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/` dan jalankan `bun tool
 - Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
 - Klip: 31 klip lama ditambah `Qiyam`. Simpul baru: `shirt`, `pants`, dan `bag_f` (tali tas di balik hijab).
 
+## Ka'bah, Hijr Ismail, Maqam Ibrahim, garis tawaf: `build_tahap1.py`
+
+`python build_tahap1.py <OUT>` (bpy, numpy, Pillow; beberapa detik), atau `blender --background --factory-startup --python build_tahap1.py -- <OUT>`. Menulis `kaaba.glb`, `kaaba.blend` dan teksturnya. Salin GLB ke `public/assets/buildings/`, lalu `bun tools/assets/compress_minifig.mjs buildings/kaaba.glb` dan `bun test src/game/render/kaabaModel.test.ts`.
+
+- Simpul: `kaaba_lod0..2`, `maqam_lod0..2`, `garis_tawaf`. Bahan: `kain`, `ornamen`, `kaligrafi`, `marmer`, `kaca`, `garis`, `lampu_hijau`.
+- `asetlib.py`: alat bersama untuk tahap berikutnya (bentuk, atlas warna/normal/ORM, ekspor).
+
 ## Adegan video: `render_video.py`
 
 Dipakai `video/` (lihat `video/README.md`). Memakai `manusia.blend` dan Cycles CPU, sekitar 7 detik per bingkai 960×540.

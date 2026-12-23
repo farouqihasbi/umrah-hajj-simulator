@@ -104,3 +104,8 @@ Yang tidak diikuti dari prompt: 12 berkas `Haram_*.glb` (tetap prosedural dengan
 Menggantikan keputusan V2 "balok sungguhan untuk Ka'bah dan empat gerbang utama". Keputusan "kiswah tanpa tulisan" tetap berlaku.
 - **Selesai 2026-12-23**: menu utama dirapikan; karakter manusia tanpa wajah; dunia batu dan marmer, Ka'bah berkiswah kain, gerbang berlengkung; video pembuka Blender + Remotion (`video/`).
 - **Belum**: FPS di HP sungguhan; tinjauan pembimbing manasik untuk gerakan shalat; perabot hotel, bus dan kereta masih bentuk sederhana.
+
+## Aset 3D bertahap (2026-12-23)
+Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. Batas awal: model utama 30 ribu segitiga, karakter 5 ribu, satu layar 300 ribu (disesuaikan setelah diukur di HP).
+- **1. Ka'bah lengkap — selesai dibuat, menunggu persetujuan**: `kaaba.glb`. Satu layar di pelataran masih sekitar 555 ribu segitiga, hampir seluruhnya dari bangunan dan kerumunan (tahap 2 dan 4).
+- 2. Mataf dan bangunan Masjidil Haram. 3. Mas'a dan Zamzam. 4. Jamaah. 5. Masyair. 6. Masjid Nabawi, Bir Ali, bandara, hotel, bus.

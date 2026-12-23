@@ -1,0 +1,170 @@
+# Alat bersama untuk skrip aset bangunan (dipakai build_tahap1.py dan tahap berikutnya).
+#
+# Kesepakatan: satuan meter, titik ditulis dalam sumbu permainan (+Y atas, +X timur, +Z selatan) lalu diubah ke sumbu Blender
+# (x, -z, y) saat mesh dibuat; ekspor glTF mengembalikannya. Pivot di lantai. Satu mesh per (simpul, tingkat detail), dan
+# tiap bahan di dalamnya menjadi satu primitif, jadi jumlah gambar per benda = jumlah bahannya.
+import math
+import os
+
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Vector
+from PIL import Image, ImageDraw, ImageFont
+
+UP = Vector((0, 1, 0))
+V = lambda x, y, z: Vector((x, y, z))
+
+
+class Mesh:
+    """penampung titik, UV dan sisi; setiap sisi mengingat bahannya"""
+
+    def __init__(self): self.v, self.f = [], []
+
+    def quad(self, mat, pts, uv=None):
+        b = len(self.v); self.v += pts
+        self.f.append((mat, list(range(b, b + len(pts))), uv or [(0, 0)] * len(pts)))
+
+    def grid(self, mat, nu, nv, fn, uv=lambda u, v: (u, v)):
+        """permukaan nu × nv petak dari fn(u, v), u dan v 0..1; muka depan = arah (du × dv)"""
+        b = len(self.v)
+        for j in range(nv + 1):
+            for i in range(nu + 1): self.v.append(fn(i / nu, j / nv))
+        for j in range(nv):
+            for i in range(nu):
+                k = b + j * (nu + 1) + i
+                c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                self.f.append((mat, [k, k + 1, k + nu + 2, k + nu + 1], [uv(p / nu, q / nv) for p, q in c]))
+
+    def box(self, mat, fr, u0, u1, v0, v1, d0, d1, uv, edge=None, back=False):
+        """kotak pada bingkai sisi `fr`(u, v, d): muka depan memakai kotak UV `uv`, sisi-sisinya kotak UV `edge` (titik tengahnya)"""
+        P = fr
+        x0, y0, x1, y1 = uv; e = edge or uv; m = ((e[0] + e[2]) / 2, (e[1] + e[3]) / 2)
+        self.quad(mat, [P(u0, v0, d1), P(u1, v0, d1), P(u1, v1, d1), P(u0, v1, d1)], [(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+        for a, b_ in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
+            self.quad(mat, [P(*a, d0), P(*b_, d0), P(*b_, d1), P(*a, d1)], [m] * 4)
+        if back: self.quad(mat, [P(u1, v0, d0), P(u0, v0, d0), P(u0, v1, d0), P(u1, v1, d0)], [m] * 4)
+
+    def lathe(self, mat, prof, n, at, uv, axis=UP, ref=Vector((1, 0, 0)), sy=1.0, turn=0.0):
+        """benda putar: prof = [(jari-jari, jarak sepanjang sumbu)] dari bawah ke atas; ref = arah sudut 0; sy = pemipihan arah kedua"""
+        o = axis.cross(ref)          # ref → o → axis tangan kanan terbalik: keliling searah supaya muka menghadap keluar
+        L = len(prof) - 1; x0, y0, x1, y1 = uv
+        def fn(u, v):
+            r, h = prof[round(v * L)]; t = -u * 2 * math.pi + turn
+            return at + ref * (math.cos(t) * r) + o * (-math.sin(t) * r * sy) * -1 + axis * h
+        # du × dv harus menghadap keluar
+        self.grid(mat, n, L, lambda u, v: fn(1 - u, v), lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v))
+
+
+def side_frame(n, off):
+    """bingkai sisi tegak bernormal n sejauh off dari pusat: u ke kanan (dilihat dari luar), v ke atas, d ke luar"""
+    r = UP.cross(n)
+    return lambda u, v, d: n * (off + d) + r * u + UP * v
+
+
+def world_frame(at=Vector((0, 0, 0)), yaw=0.0):
+    """bingkai mendatar: u = +x, v = -z, d = ke atas (untuk kotak di lantai)"""
+    c, s = math.cos(yaw), math.sin(yaw)
+    return lambda u, v, d: at + Vector((u * c - v * s, d, -(u * s + v * c)))
+
+
+def to_object(name, m, mats, sharp=38):
+    names = list(dict.fromkeys(f[0] for f in m.f))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(p.x, -p.z, p.y) for p in m.v], [], [f[1] for f in m.f])
+    lay = me.uv_layers.new(name='UVMap')
+    k = 0
+    for poly, f in zip(me.polygons, m.f):
+        poly.material_index = names.index(f[0]); poly.use_smooth = True
+        for q in f[2]: lay.data[k].uv = q; k += 1
+    for n in names: me.materials.append(mats[n])
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    me.set_sharp_from_angle(angle=math.radians(sharp))
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+# ---------------------------------------------------------------- tekstur
+class Atlas:
+    """tiga gambar sekaligus: warna, tinggi (jadi peta normal), dan kasar/logam. Digambar 2× lalu dikecilkan."""
+    S = 2
+
+    def __init__(self, size):
+        self.n = size; w = size * self.S
+        self.c = Image.new('RGB', (w, w), (12, 11, 11)); self.h = Image.new('L', (w, w), 90)
+        self.r = Image.new('L', (w, w), 190); self.m = Image.new('L', (w, w), 0)
+        self.d = [ImageDraw.Draw(i) for i in (self.c, self.h, self.r, self.m)]
+        self.at = {}
+
+    def region(self, name, x, y, w, h):
+        self.at[name] = (x, y, w, h); return name
+
+    def uv(self, name, pad=1.5):
+        x, y, w, h = self.at[name]; n = self.n
+        return ((x + pad) / n, 1 - (y + h - pad) / n, (x + w - pad) / n, 1 - (y + pad) / n)
+
+    def pen(self, name):
+        x, y, w, h = self.at[name]; S = self.S
+        return lambda p: [((x + a * w) * S, (y + b * h) * S) for a, b in p]
+
+    def poly(self, pts, col, hgt, rough, metal):
+        for d, c in zip(self.d, (col, hgt, rough, metal)): d.polygon(pts, fill=c)
+
+    def line(self, pts, w, col, hgt, rough, metal):
+        for d, c in zip(self.d, (col, hgt, rough, metal)): d.line(pts, fill=c, width=max(1, round(w * self.S)), joint='curve')
+
+    def text(self, xy, s, px, col):
+        f = ImageFont.load_default(size=px * self.S)
+        self.d[0].text((xy[0] * self.S, xy[1] * self.S), s, font=f, fill=col, anchor='mm')
+
+    def bake(self, out, stem, strength=2.0, grain=0.0):
+        n = self.n; dn = lambda i: i.resize((n, n), Image.LANCZOS)
+        h = np.asarray(dn(self.h), float) / 255
+        if grain: h = h + np.random.default_rng(7).normal(0, grain, h.shape)
+        return save_set(out, stem, np.asarray(dn(self.c)), h, np.asarray(dn(self.r)), np.asarray(dn(self.m)), strength, wrap=False)
+
+
+def save_set(out, stem, col, h, rough, metal, strength, wrap):
+    """simpan warna, normal (OpenGL, +Y ke atas) dan ORM; kembalikan jalurnya"""
+    if wrap: gx, gy = np.roll(h, -1, 1) - np.roll(h, 1, 1), np.roll(h, -1, 0) - np.roll(h, 1, 0)
+    else: gy, gx = np.gradient(h); gx, gy = gx * 2, gy * 2
+    n = np.dstack([-gx * strength, gy * strength, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
+    orm = np.dstack([np.full(h.shape, 255), rough, metal])
+    paths = {}
+    for k, a in (('warna', col), ('normal', (n * .5 + .5) * 255), ('orm', orm)):
+        paths[k] = os.path.join(out, f'{stem}_{k}.png'); Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(paths[k])
+    return paths
+
+
+def pbr(name, tex=None, color=(1, 1, 1), rough=.5, metal=0.0, alpha=1.0, emit=None, extras=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*color, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    m.use_backface_culling = alpha == 1
+    if alpha < 1: b.inputs['Alpha'].default_value = alpha; m.surface_render_method = 'BLENDED'
+    if emit: b.inputs['Emission Color'].default_value = (*emit, 1); b.inputs['Emission Strength'].default_value = 1
+    if tex:
+        def img(k, data):
+            t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(tex[k], check_existing=True)
+            if data: t.image.colorspace_settings.name = 'Non-Color'
+            return t.outputs['Color']
+        nt.links.new(img('warna', False), b.inputs['Base Color'])
+        s = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(img('orm', True), s.inputs[0])
+        nt.links.new(s.outputs['Green'], b.inputs['Roughness']); nt.links.new(s.outputs['Blue'], b.inputs['Metallic'])
+        k = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(img('normal', True), k.inputs['Color']); nt.links.new(k.outputs[0], b.inputs['Normal'])
+    for k, v in (extras or {}).items(): m[k] = v
+    return m
+
+
+def tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def export(path, objs):
+    for o in bpy.data.objects: o.select_set(o in objs)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_image_format='WEBP',
+                              export_image_quality=88, export_extras=True, export_animations=False, export_cameras=False, export_lights=False)

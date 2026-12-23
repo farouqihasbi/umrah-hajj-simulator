@@ -1,16 +1,16 @@
 # Daftar aset 3D yang perlu dibuat
 
-Format: GLB (glTF 2.0), satuan meter, +Y ke atas, pivot di lantai. Taruh di `public/models/`.
+Format: GLB (glTF 2.0), satuan meter, +Y ke atas, pivot di lantai. Bangunan di `public/assets/buildings/`, karakter di `public/assets/characters/`. Ukuran: `UKURAN.md`; lisensi: `LISENSI-ASET.md`.
 Kolom "Sekarang" adalah aset sementara di kode.
 
 ## Fase 1–2: Masjidil Haram
 
 | Aset | Sekarang | Yang dibutuhkan |
 |---|---|---|
-| Ka'bah | balok bertekstur canvas (`Kaaba.tsx`) | model dengan kiswah, hizam, pintu, syadzarwan, mizab; tekstur 2K |
-| Hajar Aswad | cincin perak + bola hitam | bingkai perak detail |
-| Hijr Ismail | busur torus | dinding marmer dengan lampu |
-| Maqam Ibrahim | silinder kaca emas | kubah kaca dan kisi emas |
+| Ka'bah | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | kaligrafi yang sudah diperiksa |
+| Hajar Aswad | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
+| Hijr Ismail | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
+| Maqam Ibrahim | `kaaba.glb` (`build_tahap1.py`), tiga tingkat detail | pencocokan ukuran dengan denah |
 | Lantai mataf | lingkaran bertekstur | ubin marmer bermotif |
 | Serambi dan lantai atas | balok dengan tekstur lengkung | modul lengkung, kolom, lantai bertingkat |
 | Menara | silinder bertingkat | model menara sesuai gaya asli |
@@ -46,4 +46,4 @@ Menara Jam dan Abraj Al-Bait (sekarang siluet balok), hotel Jabal Omar, lobi dan
 
 ## Masjidil Haram
 
-Seluruh bangunan dibangkitkan dari poligon OpenStreetMap di `config/haram.ts` dan tekstur kanvas di `render/textures.ts`. Yang layak diganti model GLB lebih dulu: Ka'bah (kini dari kode, tanpa tulisan), satu modul tiang dan lengkung serambi, satu modul gerbang utama, dua ragam menara.
+Seluruh bangunan dibangkitkan dari poligon OpenStreetMap di `config/haram.ts` dan tekstur kanvas di `render/textures.ts`. Yang layak diganti model GLB lebih dulu: satu modul tiang dan lengkung serambi, satu modul gerbang utama, dua ragam menara.

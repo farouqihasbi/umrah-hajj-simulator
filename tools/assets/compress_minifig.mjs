@@ -7,7 +7,7 @@
 // Pemuatnya di permainan: useGLTF (drei) sudah membawa pembuka meshopt, jadi tidak ada unduhan tambahan.
 // Urutan setelah build_minifig.py: 1) build_crowd_lod.mjs  2) compress_minifig.mjs.
 import { NodeIO, PropertyType } from '@gltf-transform/core'
-import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
+import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { dedup, quantize, reorder } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 // tanpa argumen: model karakter; dengan argumen: berkas GLB lain di public/assets (mis. buildings/kaaba.glb)
 const FILE = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets', process.argv[2] ?? 'characters/minifig.glb')
 await MeshoptEncoder.ready; await MeshoptDecoder.ready
-const newIO = () => new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
+const newIO = () => new NodeIO().registerExtensions([EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
 
 /** sidik isi model yang tidak bergantung pada urutan titik: tiap segitiga ditulis sebagai byte semua atributnya, lalu diurutkan */
 function fingerprint(doc) {
