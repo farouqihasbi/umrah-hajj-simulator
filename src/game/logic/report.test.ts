@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test'
+import { LAPOR_WA } from '../config/lapor'
 import { MAX_NOTE, browserFamily, buildReport, cleanNote, type ReportFacts } from './report'
 
 const F: ReportFacts = { version: 'abc1234', place: 'umrah, tahap tawaf', quality: 'Sedang', auto: true, fps: 28, minFps: 22, screen: '360×780', browser: 'Chrome di Android', offline: true }
 describe('laporan masalah', () => {
+  test('nomor WhatsApp penerima kosong atau berformat wa.me (62…, angka saja)', () => expect(LAPOR_WA).toMatch(/^(62\d{8,13})?$/))
   test('memuat jenis, cerita, bagian, kelancaran, perangkat, dan versi', () => {
     const t = buildReport('macet', 'Putaran ketiga tidak bertambah', F)
     for (const s of ['macet', 'Putaran ketiga tidak bertambah', 'tahap tawaf', '28 FPS (terendah 22)', 'otomatis', '360×780', 'tanpa internet', 'abc1234']) expect(t).toContain(s)

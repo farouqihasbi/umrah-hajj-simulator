@@ -128,7 +128,7 @@ Baris umrah dan cara bermain diperbarui pada akhir Tahap 2 (2026-12-23, branch `
 | Test alur umrah | selesai | `src/game/state/e2e.test.ts`, `src/game/logic/hijr.test.ts`, `src/game/logic/learn.test.ts` |  |
 | PWA | selesai | `tools/pwa/sw.js`, `src/game/ui/Offline.tsx`, `public/manifest.webmanifest` | Diuji di Chromium; pemasangan di Android dan iPhone belum diuji |
 | `docs/TINJAUAN.md` | selesai | `docs/TINJAUAN.md`, `tools/tinjauan/build.ts`, `tools/tinjauan/tinjauan.test.ts` | Menunggu diisi pembimbing |
-| Tombol "Lapor masalah" | selesai | `src/game/ui/Report.tsx`, `src/game/logic/report.ts`, `src/game/logic/report.test.ts` | Tujuan WhatsApp belum diisi pemilik proyek |
+| Tombol "Lapor masalah" | selesai | `src/game/ui/Report.tsx`, `src/game/logic/report.ts`, `src/game/logic/report.test.ts` | Tujuan WhatsApp diisi pemilik proyek 2026-12-24 |
 | LICENSE | belum | `docs/PILIHAN-LISENSI.md` | Tiga pilihan sudah diusulkan; menunggu keputusan pemilik proyek |
 
 ## Alat 3D di komputer pemilik proyek

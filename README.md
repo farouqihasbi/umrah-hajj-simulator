@@ -63,7 +63,7 @@ tools/tinjauan/      penyusun daftar tinjauan
 ## Cara kerja bagian Tahap 3
 
 - **Luring** (`tools/pwa/sw.js`, `ui/Offline.tsx`): berkas inti (4,8 MB) disimpan saat kunjungan pertama, model 3D (5,5 MB) menyusul satu per satu 12 detik sesudahnya, kecuali mode hemat data menyala. Halaman diambil dari jaringan paling lama 3 detik, lalu dari simpanan. Alamat model memuat sidik isinya, jadi versi lama dan baru tidak tertukar.
-- **Lapor masalah** (`logic/report.ts`, `ui/Report.tsx`): situs tidak mengirim apa pun. Pengguna melihat seluruh isi laporan, lalu menyalin atau membagikannya sendiri. Nomor HP, paspor, KTP, surel, dan tautan disamarkan. Isi `LAPOR_WA` di `config/lapor.ts` untuk menampilkan tombol WhatsApp; nomornya akan terlihat publik.
+- **Lapor masalah** (`logic/report.ts`, `ui/Report.tsx`): situs tidak mengirim apa pun. Pengguna melihat seluruh isi laporan, lalu menyalin atau membagikannya sendiri. Nomor HP, paspor, KTP, surel, dan tautan disamarkan. Tombol WhatsApp membuka pesan yang sudah terisi ke nomor `LAPOR_WA` di `config/lapor.ts`; nomor itu terlihat publik, dan pesan baru terkirim setelah pengguna menekan kirim.
 - **Kualitas otomatis** (`logic/perf.ts`): bila FPS di bawah 30 selama dua pengukuran lima detik berturut-turut, kualitas turun satu tingkat. Tidak pernah naik sendiri, dan berhenti bila pemain memilih kualitasnya. Lihat angkanya dengan `?stats=1`.
 - **Uji alur** (`state/umrahJalan.test.ts`): jamaah berjalan langkah demi langkah dari miqat sampai tahallul lewat aturan yang dipakai permainan.
 
