@@ -198,7 +198,7 @@ Bangunan lama (serambi persegi generik dengan delapan menara seragam) diganti. D
 
 - **Bisa dijelajahi:** dari pelataran luar lewat gerbang, melintasi ruang shalat bertiang di lantai dasar, sampai Mataf dan Mas'a. Atap disembunyikan selama pemain berada di bawahnya supaya kamera tetap melihat ke dalam.
 - **Waktu:** subuh, pagi, siang, sore, magrib, malam (di mode berzona; mode umrah lama tetap siang).
-- **Penyederhanaan yang disengaja:** Mas'a dibuat sejajar sumbu padahal aslinya miring ±5° dan lebarnya 32 m; sisi timur bangunan utama diluruskan mengikuti itu; semua lantai berada pada satu ketinggian.
+- **Penyederhanaan yang disengaja:** Mas'a (miring 6,6° dan selebar 40 m seperti di peta; kerangka lokalnya di `config/world.ts`, `fromMasaa` dan `toMasaa`) hanya satu lantai; semua lantai berada pada satu ketinggian.
 - **Belum dibuat:** lantai atas, atap yang bisa dipijak, tangga, eskalator, lift dan ramp di dalam masjid; tata tiang radial yang sebenarnya; kubah dan detail fasad; interior perluasan Raja Abdullah; karpet, rak mushaf, tempat wudhu; jalan, terowongan dan hotel di sekeliling masjid selain Abraj Al-Bait. Model GLB belum dipakai; semuanya geometri prosedural.
 - **Perlu divalidasi:** nomor gerbang (mengikuti OSM, sedangkan penomoran resmi pernah berubah), tinggi plafon, ukuran Hijr Ismail, letak dan panjang area lampu hijau, lebar menara Abraj. Kaligrafi kiswah hanya memuat lafaz yang memang dikenal ada pada kiswah (syahadat, "Ya Hayyu Ya Qayyum", "Allah"), tetapi bukan salinan khat tsuluts aslinya.
 - **Uji:** `/?autopilot=1` (umrah) tetap `laps=7 trips=7 screen=complete` dengan geometri baru; sa'i sekarang 7 × 373 m. Mode uji otomatis tidak lagi menggambar adegan supaya cepat di mesin tanpa GPU.

@@ -1,6 +1,6 @@
 import { GATES, distSeg, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
-import { MASAA, ZAMZAM, ZAMZAM_STAND } from '../config/world'
+import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
 
 /**
@@ -66,10 +66,10 @@ function plazaSide(t: number, side: 1 | -1) {
   return { pos: at(side * 6), ry: yaw([-side * p[0], -side * p[1]]), stand: at(side * 3.6) }
 }
 
-/** benda menempel pada sisi timur (1) atau barat (-1) Mas'a, di antara dua tiang tepi, menghadap lintasan sa'i */
+/** benda menempel pada sisi timur (1) atau barat (-1) Mas'a (`z` = kerangka lokal Mas'a), di antara dua tiang tepi, menghadap lintasan sa'i */
 function masaaSide(z: number, side: 1 | -1) {
   const x = side > 0 ? MASAA.x1 - 0.75 : MASAA.x0 + 0.75
-  return { pos: [x, z] as Pt, ry: yaw([-side, 0]), stand: [x - side * 2.1, z] as Pt, masaa: true }
+  return { pos: fromMasaa(x, z), ry: yaw([-side, 0]) + MASAA_ANGLE, stand: fromMasaa(x - side * 2.1, z), masaa: true }
 }
 
 const PLAZA = ['plaza', 'plaza_w']

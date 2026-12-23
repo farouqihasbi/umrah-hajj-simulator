@@ -8,7 +8,7 @@ import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { MASAA, MASAA_MID_X } from '../config/world'
+import { MASAA, MASAA_MID_X, fromMasaa } from '../config/world'
 import { AP_SPAWN } from '../config/airport'
 import { HOTEL_START, ZONES, type ZoneId } from '../data/madinahMission'
 import { newTag } from '../logic/arrival'
@@ -356,7 +356,7 @@ export const useGame = create<GameState>()(
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' || mode === 'ziarahMd' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
-          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'ziarahMk' ? ZAMZAM_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? [MASAA_MID_X, MASAA.safaZ - 22] : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
+          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'ziarahMk' ? ZAMZAM_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? [-186, -40] : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? fromMasaa(MASAA_MID_X, MASAA.safaZ - 22) : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
           runId: s.runId + 1,
         })),
       resume: () =>

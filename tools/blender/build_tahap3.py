@@ -4,7 +4,7 @@
 #   python tools/blender/build_tahap3.py <folder keluaran>          (modul bpy, Pillow, numpy)
 # lalu salin masaa.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/masaa.glb
 #
-# Letak dan panjang lintasan dibaca dari MASAA di src/game/config/world.ts; penataan modul ada di src/game/render/haram/masaaModules.ts.
+# Lebar dan panjang lintasan (kerangka lokal Mas'a, sumbunya di x = 0) dibaca dari MASAA di src/game/config/world.ts; penataan modul ada di src/game/render/haram/masaaModules.ts.
 # Modul: x melintang/sepanjang dinding, y ke atas, +z ke depan (ke arah orang yang melihatnya). Ukuran: docs/UKURAN.md.
 import math
 import os
@@ -133,10 +133,14 @@ def lantai_masaa():
     return m
 
 
+BK = W / 2 - 1                                  # setengah lebar tapak bukit; sama dengan tabrakan di Masaa.tsx
+NK = round(W / 8)                               # jumlah kaset 8 m melintang
+
+
 def bukit(seed, top, lod):
-    """batu Safa/Marwah di balik kaca pengaman. Muka depan (+z) menghadap lintasan; tapaknya sama dengan kotak tabrakan 30 × 7 m"""
-    m = Mesh(); nu, nv = ((54, 16), (24, 8), (10, 3))[lod]; r = np.random.default_rng(seed); w, dp = 14.6, 3.0
-    bumps = [(r.uniform(-12, 12), r.uniform(-1.8, 1.2), r.uniform(2.2, 5), r.uniform(1, 2.2), r.uniform(.45, 1)) for _ in range(9)] + [(0, -.6, 6, 2.2, 1.0)]
+    """batu Safa/Marwah di balik kaca pengaman. Muka depan (+z) menghadap lintasan; tapaknya sama dengan kotak tabrakan 38 × 7 m"""
+    m = Mesh(); nu, nv = ((54, 16), (24, 8), (10, 3))[lod]; r = np.random.default_rng(seed); w, dp = BK - .4, 3.0
+    bumps = [(r.uniform(-15.5, 15.5), r.uniform(-1.8, 1.2), r.uniform(2.2, 5), r.uniform(1, 2.2), r.uniform(.45, 1)) for _ in range(11)] + [(0, -.6, 7, 2.2, 1.0)]
     ph = r.uniform(0, 6.28, (6, 2)); fr = [(.5, .8), (.9, 1.3), (1.6, 1.9), (2.3, 3.1), (3.7, 2.7), (5.1, 4.3)]
     def fn(u, v):
         x, z = (u * 2 - 1) * w, (1 - v * 2) * dp
@@ -144,20 +148,20 @@ def bukit(seed, top, lod):
         ridge = sum((1 - abs(math.sin(x * a + p[0] + math.sin(z * b_ + p[1])))) * .30 / (i + 1.5) for i, ((a, b_), p) in enumerate(zip(fr, ph)))
         edge = min(1, (1 - abs(u * 2 - 1)) * 7) * min(1, v * 5) * (1 if v < .85 else 1 - (v - .85) * 1.5)
         return V(x, .05 + top * edge * min(1.08, .18 + h * .72 + ridge * .5), z)
-    m.grid('batu', nu, nv, fn, lambda u, v: (u * 9.7, v * 2.2 + fn(u, v).y * .22))
+    m.grid('batu', nu, nv, fn, lambda u, v: (u * 12.4, v * 2.2 + fn(u, v).y * .22))
     F = side_frame(NZ, 3.1)
-    m.box('marmer', F, -15, 15, 0, .5, 0, .4, ONE); m.quad('marmer', [F(-15, .5, 0), F(-15, .5, .4), F(15, .5, .4), F(15, .5, 0)])
-    m.box('ornamen', F, -15, 15, .40, .50, .4, .44, EMAS)
+    m.box('marmer', F, -BK, BK, 0, .5, 0, .4, ONE); m.quad('marmer', [F(-BK, .5, 0), F(-BK, .5, .4), F(BK, .5, .4), F(BK, .5, 0)])
+    m.box('ornamen', F, -BK, BK, .40, .50, .4, .44, EMAS)
     for s in (1, -1):
-        c = side_frame(V(s, 0, 0), 14.8); m.box('marmer', c, -3.5, 3.1, 0, .5, -.2, .2, ONE, back=True)
-    k = (13, 9, 4)[lod]
+        c = side_frame(V(s, 0, 0), BK - .2); m.box('marmer', c, -3.5, 3.1, 0, .5, -.2, .2, ONE, back=True)
+    k = (17, 11, 5)[lod]
     for i in range(k):
-        a, b_ = -15 + 30 * i / k, -15 + 30 * (i + 1) / k
+        a, b_ = -BK + 2 * BK * i / k, -BK + 2 * BK * (i + 1) / k
         for q in ((1, -1) if lod == 0 else (1,)):
             p = [F(a + .06, .5, .2), F(b_ - .06, .5, .2), F(b_ - .06, 1.45, .2), F(a + .06, 1.45, .2)]; m.quad('kaca', p if q > 0 else p[::-1])
         if lod < 2: m.box('ornamen', F, a - .04 if i else a, a + .04, .5, 1.45, .16, .24, EMAS)
-    m.box('ornamen', F, -15, 15, 1.45, 1.53, .14, .26, EMAS, back=lod == 0)
-    m.quad('ornamen', [F(-15, 1.53, .26), F(15, 1.53, .26), F(15, 1.53, .14), F(-15, 1.53, .14)], [mid(EMAS)] * 4)
+    m.box('ornamen', F, -BK, BK, 1.45, 1.53, .14, .26, EMAS, back=lod == 0)
+    m.quad('ornamen', [F(-BK, 1.53, .26), F(BK, 1.53, .26), F(BK, 1.53, .14), F(-BK, 1.53, .14)], [mid(EMAS)] * 4)
     return m
 
 
@@ -177,12 +181,12 @@ def tiang(lod):
 
 
 def plafon(lod):
-    """satu bentang plafon 32 × 8 m: balok melintang di kedua tepi bersama (separuh-separuh) dan empat kaset 8 × 8 m"""
+    """satu bentang plafon selebar Mas'a × 8 m: balok melintang di kedua tepi bersama (separuh-separuh) dan kaset 8 × 8 m"""
     m = Mesh(); k = uv('kaset'); D = V
-    for i in range(4):
-        x0, x1 = -W / 2 + i * W / 4, -W / 2 + (i + 1) * W / 4; z0, z1 = -BAY / 2, BAY / 2
+    for i in range(NK):
+        x0, x1 = -W / 2 + i * W / NK, -W / 2 + (i + 1) * W / NK; z0, z1 = -BAY / 2, BAY / 2
         if lod == 0:                                        # kaset cekung: bingkai miring ke bidang yang lebih tinggi
-            e = 58 / 512; ex, ez = W / 4 * e, BAY * e; y0, y1 = H, H + .35; a, b_ = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], [(x0 + ex, z0 + ez), (x1 - ex, z0 + ez), (x1 - ex, z1 - ez), (x0 + ex, z1 - ez)]
+            e = 58 / 512; ex, ez = W / NK * e, BAY * e; y0, y1 = H, H + .35; a, b_ = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], [(x0 + ex, z0 + ez), (x1 - ex, z0 + ez), (x1 - ex, z1 - ez), (x0 + ex, z1 - ez)]
             U = lambda x, z: (k[0] + (x - x0) / (x1 - x0) * (k[2] - k[0]), k[1] + (z - z0) / BAY * (k[3] - k[1]))
             for j in range(4):
                 p, q = a[j], a[(j + 1) % 4]; r, s = b_[(j + 1) % 4], b_[j]; m.quad('plafon', [D(p[0], y0, p[1]), D(q[0], y0, q[1]), D(r[0], y1, r[1]), D(s[0], y1, s[1])], [U(*p), U(*q), U(*r), U(*s)])
@@ -191,7 +195,7 @@ def plafon(lod):
     if lod < 2:
         for s in (1, -1):
             z = s * (BAY / 2 - .45); p = [D(-W / 2, H - .6, z), D(W / 2, H - .6, z), D(W / 2, H, z), D(-W / 2, H, z)]; pt = uv('pita')
-            for i in range(4):
+            for i in range(NK):
                 x0, x1 = -W / 2 + i * 8, -W / 2 + i * 8 + 8; q = [D(x0, H - .6, z), D(x0, H, z), D(x1, H, z), D(x1, H - .6, z)]; t = [(pt[0], pt[1]), (pt[0], pt[3]), (pt[2], pt[3]), (pt[2], pt[1])]
                 m.quad('ornamen', q if s > 0 else q[::-1], t if s > 0 else t[::-1])
             z2 = s * BAY / 2; q = [D(-W / 2, H - .6, z), D(W / 2, H - .6, z), D(W / 2, H - .6, z2), D(-W / 2, H - .6, z2)]

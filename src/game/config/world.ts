@@ -47,7 +47,7 @@ export const SPAWN: [number, number] = [14, 40]
 
 // ---------- Fase 2: Mas'a, Zamzam, rute ----------
 /** batas dunia yang bisa dijelajahi */
-export const WORLD = { minX: -270, maxX: 176, minZ: -345, maxZ: 330 } as const
+export const WORLD = { minX: -270, maxX: 200, minZ: -345, maxZ: 330 } as const
 
 /**
  * Kompleks Abraj Al-Bait di selatan Masjidil Haram. Letak tiap menara dari OpenStreetMap;
@@ -67,12 +67,14 @@ export const CLOCK_TOWER = { x: -69, z: 478, w: 60, h: 400 } as const
 
 /**
  * Mas'a: lintasan sa'i di timur Ka'bah, Safa di selatan dan Marwah di utara.
- * Skala asli: titik Safa (z=77) dan Marwah (z=-296) dari node OSM, berjarak 373 m; panjang lintasan
- * yang biasa dikutip 394,5 m. PENYEDERHANAAN: lintasan dibuat sejajar sumbu Z (aslinya miring ±5°)
- * dan lebarnya 32 m. Letak lampu hijau (±75 m dari Safa, panjang ±55 m) adalah perkiraan.
+ * KERANGKA LOKAL: x melintang (0 = sumbu Mas'a, + ke timur), z sepanjang lintasan (+ ke Safa). Kerangka ini diputar MASAA_ANGLE dan
+ * digeser ke MASAA_AT; pakai `fromMasaa` / `toMasaa` untuk berpindah dari dan ke koordinat dunia.
+ * Letak, arah dan lebar dari OpenStreetMap (relasi 12790673 "المسعى", kubah Safa way 136524020 dan Marwah way 136524024, lewat Overture Maps
+ * 2026-12-16): sumbunya miring 6,6 derajat terhadap utara Ka'bah dan melewati pusat kedua kubah. Titik Safa dan Marwah berjarak 373 m;
+ * panjang lintasan yang biasa dikutip 394,5 m. Letak lampu hijau (±75 m dari Safa, panjang ±55 m) adalah perkiraan.
  */
 export const MASAA = {
-  x0: 96, x1: 128,
+  x0: -20, x1: 20,
   safaZ: 77, marwahZ: -296,
   greenZ0: 2, greenZ1: -53,
   /** celah masuk di dinding barat, sejajar gerbang timur pelataran */
@@ -80,6 +82,12 @@ export const MASAA = {
   realLength: 394,
 } as const
 export const MASAA_MID_X = (MASAA.x0 + MASAA.x1) / 2
+/** putaran kerangka Mas'a terhadap sumbu y (rad) dan letak titik asalnya di dunia */
+export const MASAA_ANGLE = (6.6 * Math.PI) / 180
+export const MASAA_AT: [number, number] = [126.5, 0]
+const MC = Math.cos(MASAA_ANGLE), MS = Math.sin(MASAA_ANGLE)
+export const fromMasaa = (x: number, z: number): [number, number] => [MASAA_AT[0] + x * MC + z * MS, MASAA_AT[1] - x * MS + z * MC]
+export const toMasaa = (x: number, z: number): [number, number] => { const dx = x - MASAA_AT[0], dz = z - MASAA_AT[1]; return [dx * MC - dz * MS, dx * MS + dz * MC] }
 
 const maqamLen = Math.hypot(MAQAM[0], MAQAM[1])
 /** titik berdiri di belakang Maqam Ibrahim (Maqam berada di antara pemain dan Ka'bah) */
@@ -89,4 +97,4 @@ export const ZAMZAM: [number, number] = [50, 16]
 export const ZAMZAM_STAND: [number, number] = [50, 21]
 
 /** rute dari pelataran ke Bukit Safa: lorong timur di bawah bangunan, celah Mas'a, lalu ke selatan */
-export const ROUTE_TO_SAFA: [number, number][] = [[58, 19], [58, 0], [72, 0], [92, 0], [102, 0], [MASAA_MID_X, MASAA.safaZ - 4]]
+export const ROUTE_TO_SAFA: [number, number][] = [[58, 19], [58, 0], [72, 0], [102, 0], [113, 0], fromMasaa(MASAA_MID_X, MASAA.safaZ - 4)]

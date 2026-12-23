@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { GATES, KA_EXT, MAIN_OUTER, distPoly, inPoly } from './haram'
 import { MAIN_GATES, gateFrame, gatePoint, gateSpec, outward } from './haramGates'
-import { MASAA } from './world'
+import { MASAA, toMasaa } from './world'
 import { HARAM_ACCESS } from '../data/haramAccess'
 
 test('tiap gerbang berada di dinding bangunannya dan +z lokal menghadap ke luar', () => {
@@ -9,7 +9,7 @@ test('tiap gerbang berada di dinding bangunannya dan +z lokal menghadap ke luar'
     const f = gateFrame(g), [ox, oz] = outward(f.ry), out = gatePoint(f, 0, 6), inn = gatePoint(f, 0, -6)
     expect(Math.hypot(ox, oz)).toBeCloseTo(1, 6)
     if (g.on === 'masaa') {
-      expect(ox).toBeCloseTo(1, 6); expect(out[0]).toBeGreaterThan(MASAA.x1); expect(inn[0]).toBeLessThan(MASAA.x1)
+      expect(ox).toBeGreaterThan(0.99); expect(toMasaa(...out)[0]).toBeGreaterThan(MASAA.x1); expect(toMasaa(...inn)[0]).toBeLessThan(MASAA.x1)
     } else {
       const poly = g.on === 'sign' ? KA_EXT : MAIN_OUTER
       expect(distPoly(f.x, f.z, poly)).toBeLessThan(2.5) // gerbang tidak ditaruh sembarangan: menempel di garis dinding dari OSM

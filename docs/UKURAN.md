@@ -72,7 +72,7 @@ Dibandingkan 2026-12-23 dengan peta gerbang UmrahCore [22] (data mereka bertangg
 | 14 (An-Nabi) | 24 m | nomor dan nama sama; di permainan lebih ke barat karena Mas'a dibuat lurus dan lebih sempit |
 | Bab As-Salam | 13 m | sebab yang sama; di sana juga tanpa nomor |
 
-Peta itu juga menunjukkan sisi timur Mas'a yang asli miring: sekitar 150 m di timur Ka'bah di dekat Safa, menyempit ke sekitar 120 m di dekat Marwah. Di permainan sisi itu lurus di 128 m.
+Peta itu juga menunjukkan sisi timur Mas'a yang miring: sekitar 150 m di timur Ka'bah di dekat Safa, menyempit ke sekitar 120 m di dekat Marwah. Sejak Mas'a dimiringkan, sisi itu di permainan 155 m di Safa dan 113 m di Marwah.
 
 ## Tahap 3: Mas'a
 
@@ -81,14 +81,15 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 | Bagian | Di model | Tanda | Sumber dan catatan |
 |---|---|---|---|
 | Jarak titik Safa ke Marwah | 373 | terverifikasi | Titik OpenStreetMap. Saudipedia menyebut 375 [17] dan 394 [18]; bedanya cara mengukur, dan tujuh kali jalan 2.761,5 m memakai angka 394 |
-| Lebar Mas'a | 32 | berbeda dari aslinya | Aslinya 40 [18]. Game memakai 32 sejak awal; melebarkannya menggeser gerbang timur, lajur dan navigasi |
+| Lebar Mas'a | 40 | terverifikasi | [18]. Garis luar bangunan di OpenStreetMap 44 sampai 45, termasuk dinding [23] |
 | Lantai Mas'a | satu lantai yang bisa dimasuki | berbeda dari aslinya | Aslinya empat lantai [18] |
-| Arah lintasan | sejajar sumbu utara-selatan | berbeda dari aslinya | Aslinya miring ±5° |
+| Arah dan letak lintasan | miring 6,6° terhadap utara; sumbunya 126,5 di timur Ka'bah | terverifikasi | Garis luar "المسعى" (relasi OSM 12790673): sisi barat 6,2° sampai 6,6°, sisi timur 7,0°; sumbunya melewati pusat kubah Safa dan Marwah [23]. Garis antara titik Safa dan Marwah sendiri 4,9° |
+| Kubah Safa | garis tengah 29, puncak 40 | terverifikasi | way OSM 136524020 [23]; bentuk dan warnanya estimasi |
 | Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
 | Lampu hijau di plafon dan tiang hijau di batasnya | bentuk | estimasi | Lampu hijau sebagai penanda lari kecil disebut sumber umum; bentuknya perkiraan |
 | Jalur kursi roda | 4,2 di tengah, rata dengan lantai | estimasi | Jalur kursi roda memang ada [19]; letak dan lebarnya rancangan permainan |
 | Tinggi plafon, jarak tiang | 9,6; 8,0 | estimasi | |
-| Batu Safa dan Marwah | 29 × 6, tinggi 3,3 dan 2,3 | estimasi | Bentuk batu acak dari skrip, bukan pindaian; aslinya ada tanjakan menuju bukit, di permainan lantainya datar |
+| Batu Safa dan Marwah | 37 × 6, tinggi 3,3 dan 2,3 | estimasi | Bentuk batu acak dari skrip, bukan pindaian; aslinya ada tanjakan menuju bukit, di permainan lantainya datar |
 | Meja Zamzam | 3,4 × 0,9 × 1,1 | estimasi | Titik minum marmer di Mas'a terverifikasi [20]; bentuk dan letaknya penempatan simulasi |
 | Wadah Zamzam | tinggi 0,77, garis tengah 0,5 | estimasi | Berita menyebut wadah 40 liter [21]; ukuran luarnya perkiraan |
 
@@ -130,3 +131,4 @@ Skrip: `tools/blender/build_human.py` (orang) dan `tools/blender/build_tahap4.py
 20. https://gulfnews.com/world/gulf/saudi/saudi-arabia-zamzam-water-containers-return-to-grand-mosque-in-mecca-1.82911120
 21. https://www.arabnews.pk/node/2123431
 22. https://www.umrahcore.com/id/haram-gates
+23. OpenStreetMap (© kontributor OpenStreetMap, ODbL) lewat Overture Maps, rilis 2026-12-16.0: https://overturemaps.org

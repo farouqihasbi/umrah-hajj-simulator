@@ -1,7 +1,7 @@
 // Denah Masjidil Haram dari OpenStreetMap (© kontributor OpenStreetMap, ODbL), diambil 2026-11-14.
 // Titik asal = Ka'bah (21.4225 LU, 39.8262 BT). Satuan meter, +X timur, +Z selatan, 1 unit = 1 m.
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
-import { MASAA } from './world'
+import { MASAA, fromMasaa } from './world'
 
 export type Pt = [number, number]
 
@@ -13,10 +13,13 @@ export const RING_OUTER: Pt[] = [[-100.8, -0.3], [-91.9, -44.2], [-83.3, -57], [
 export const RING_ROOF: Pt[] = [[35.6, -72.5], [-9.6, -82.3], [-72.4, -40.6], [-80.6, 3.2], [-40, 66.4], [4.3, 75.5], [42.4, 49.9], [54.1, 67.2], [15.8, 92], [1, 95.4], [-43.7, 85.9], [-56.6, 77.4], [-97.6, 14.9], [-100.8, -0.3], [-91.9, -44.2], [-83.3, -57], [-20.7, -98.2], [-5.2, -101.1], [39.7, -91.8]]
 /**
  * Garis luar bangunan utama dua lantai (relasi OSM 12795517, termasuk perluasan Raja Fahd di barat).
- * PENYEDERHANAAN: sisi timur diluruskan di x = MASAA.x0 karena Mas'a di permainan sejajar sumbu (aslinya miring ±5°).
+ * Sisi timurnya (MAIN_EAST) berimpit dengan sisi barat Mas'a, dari ujung Safa ke utara, jadi ikut miring.
  */
-const E = MASAA.x0
-export const MAIN_OUTER: Pt[] = [[E, 105.6], [E, -153], [75.9, -151.3], [74.9, -158.1], [9.6, -171.8], [-3.6, -179], [-64.9, -166.2], [-129, -124.5], [-165.1, -73.3], [-172, -7.6], [-231.8, 31.3], [-242.8, 82.7], [-228.2, 103.9], [-232.6, 122.1], [-215.2, 152.2], [-204.3, 152.7], [-192.4, 159.6], [-177.7, 182.2], [-126.3, 193], [-63.4, 152.3], [-17, 164.7], [0.3, 158.9], [38.6, 155.4], [45.8, 142.7], [89.2, 117.8]]
+const r1 = ([x, z]: Pt): Pt => [Math.round(x * 100) / 100, Math.round(z * 100) / 100]
+export const MAIN_EAST: [Pt, Pt] = [r1(fromMasaa(MASAA.x0, MASAA.safaZ + 10.3)), r1(fromMasaa(MASAA.x0, -153))]
+/** ruas dinding ini adalah batas terbuka dengan Mas'a */
+export const isMasaaSide = ([a, b]: [Pt, Pt]) => a[0] === MAIN_EAST[0][0] && a[1] === MAIN_EAST[0][1] && b[0] === MAIN_EAST[1][0]
+export const MAIN_OUTER: Pt[] = [...MAIN_EAST, [75.9, -151.3], [74.9, -158.1], [9.6, -171.8], [-3.6, -179], [-64.9, -166.2], [-129, -124.5], [-165.1, -73.3], [-172, -7.6], [-231.8, 31.3], [-242.8, 82.7], [-228.2, 103.9], [-232.6, 122.1], [-215.2, 152.2], [-204.3, 152.7], [-192.4, 159.6], [-177.7, 182.2], [-126.3, 193], [-63.4, 152.3], [-17, 164.7], [0.3, 158.9], [38.6, 155.4], [45.8, 142.7], [89.2, 117.8], [103.5, 107.5]]
 /** perluasan Raja Abdullah di utara (relasi OSM 13020659), disederhanakan ±7 m; di permainan berupa massa tertutup */
 export const KA_EXT: Pt[] = [[32, -368], [21, -200], [-46, -196], [-98, -176], [-159, -124], [-193, -58], [-353, -115], [-373, -131], [-363, -157], [-344, -150], [-291, -239], [-305, -251], [-290, -268], [-277, -261], [-231, -291], [-236, -306], [-193, -333], [-180, -325], [-134, -355], [-139, -368], [-114, -377], [-109, -359], [-5, -373], [-5, -394], [24, -393]]
 
@@ -48,8 +51,8 @@ export const GATES: Gate[] = [
   { id: 'hudaybiyah', no: '39', name: 'Bab Al-Hudaybiyah', ar: 'باب الحديبية', pos: [-151, -94], on: 'main' },
   { id: 'quds', no: '35', name: 'Gerbang Al-Quds', ar: 'باب القدس', pos: [-96, -146], on: 'main' },
   { id: 'fath', no: '30', name: 'Gerbang Al-Fath', ar: 'باب الفتح', pos: [33, -168], on: 'main', major: true },
-  { id: 'salam', no: '', name: 'Bab As-Salam', ar: 'باب السلام', pos: [MASAA.x1, -59], on: 'masaa', major: true },
-  { id: 'nabi', no: '14', name: 'Gerbang An-Nabi', ar: 'باب النبي', pos: [MASAA.x1, 33], on: 'masaa' },
+  { id: 'salam', no: '', name: 'Bab As-Salam', ar: 'باب السلام', pos: fromMasaa(MASAA.x1, -59), on: 'masaa', major: true },
+  { id: 'nabi', no: '14', name: 'Gerbang An-Nabi', ar: 'باب النبي', pos: fromMasaa(MASAA.x1, 33), on: 'masaa' },
   { id: 'abdullah', no: '100', name: 'Gerbang Raja Abdullah', ar: 'باب الملك عبدالله', pos: [-214, -320], on: 'sign', major: true },
 ]
 export const GATE_HALF = 7
@@ -75,7 +78,7 @@ export const underRoof = (x: number, z: number) => inPoly(x, z, MAIN_OUTER) && !
 /** lorong bebas tiang dari tiap gerbang ke Mataf, ditambah lorong timur ke Mas'a */
 export const AISLES: [Pt, Pt][] = [
   ...GATES.filter((g) => g.on === 'main').map((g) => [g.pos, [g.pos[0] * 0.3, g.pos[1] * 0.3]] as [Pt, Pt]),
-  [[50, 0], [E + 2, 0]],
+  [[50, 0], [109, 0]],
 ]
 const nearAisle = (x: number, z: number, r: number) => AISLES.some(([a, b]) => distSeg(x, z, a, b) < r)
 
@@ -106,7 +109,7 @@ export function arcadeColumns(): Pt[] {
 /** tiang ruang shalat: kisi `step` meter di bawah atap, di luar lorong. PERKIRAAN: tata tiang asli (radial di sekitar Mataf) belum direkonstruksi */
 export function hallColumns(step = 9): Pt[] {
   const out: Pt[] = []
-  for (let x = -243; x <= E; x += step) for (let z = -180; z <= 194; z += step) {
+  for (let x = -243; x <= MAIN_EAST[0][0]; x += step) for (let z = -180; z <= 194; z += step) {
     if (!underRoof(x, z) || nearAisle(x, z, 5) || distPoly(x, z, MATAF_POLY) < 4.5 || distPoly(x, z, MAIN_OUTER) < 3.5) continue
     out.push([x, z])
   }

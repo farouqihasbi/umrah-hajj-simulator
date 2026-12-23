@@ -4,8 +4,8 @@ import { useFrame } from '@react-three/fiber'
 import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, inMainHall, underRoof, wallRuns, type Pt } from '../../config/haram'
-import { MASAA } from '../../config/world'
+import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, inMainHall, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
+import { MASAA, fromMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { hallTileTexture } from '../textures'
 import { useCeilingMaterial } from './Decor'
@@ -25,16 +25,16 @@ export function HideWhenInside({ inside, insideUpper, children }: { inside: (x: 
 }
 
 /** letak kubah merah bata (x, z, jari-jari): pendekatan */
-const DOMES = ([[-178, 52, 8], [-189, 70, 8], [-200, 88, 8], [112, 58, 12]] as const).map<Mod>(([x, z, r]) => ({ p: [x, x > 0 ? HH.masaa : HH.main, z], s: [r, r, r] }))
+const DOMES = ([[-178, 52, 8], [-189, 70, 8], [-200, 88, 8]] as const).map<Mod>(([x, z, r]) => ({ p: [x, HH.main, z], s: [r, r, r] }))
+/** kubah Safa: pusat, garis tengah 29 m dan tinggi puncak 40 m dari OSM (way 136524020) */
+const SAFA_AT = fromMasaa(0, MASAA.safaZ - 4)
+DOMES.push({ p: [SAFA_AT[0], HH.masaa, SAFA_AT[1]], s: [14.5, 10, 14.5] })
 const WHITE_DOME: Mod[] = [{ p: [-190, HH.ka, -210], s: [26, 26, 26] }]
 
 /** dinding luar bangunan utama (dua lantai, 21 m) dengan bukaan di tiap gerbang, plafon lantai dasar, atap, dan fasad atas yang menghadap Mataf */
 export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }) {
-  const runs = useMemo(() => {
-    const r = wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos))
-    // sisi timur berbatasan dengan Mas'a: hanya potongan di selatan ujung Safa yang berdinding
-    return [...r.filter(([a, b]) => !(a[0] === MASAA.x0 && b[0] === MASAA.x0)), [[MASAA.x0, 105.6], [MASAA.x0, MASAA.safaZ + 10.3]] as [Pt, Pt]]
-  }, [])
+  // sisi timur berbatasan dengan Mas'a dan tidak berdinding
+  const runs = useMemo(() => wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), [])
   const wall = useMemo(() => runsGeo(runs, 0, HH.main, ARCH, 2), [runs])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2')], HH.ceil, false), [])

@@ -1,22 +1,24 @@
 import { FASAD_H, GATES, HH, type Pt } from '../../config/haram'
-import { MASAA, MASAA_MID_X, ZAMZAM } from '../../config/world'
+import { MASAA, MASAA_ANGLE, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITIES } from '../../data/haramFacilities'
 import { FASAD_W, along, type Mod, type ModSpec } from './modules'
 
-/** Penataan modul Mas'a (public/assets/buildings/masaa.glb, tools/blender/build_tahap3.py). Data murni; tabrakan ada di render/Masaa.tsx. */
+/** Penataan modul Mas'a (public/assets/buildings/masaa.glb, tools/blender/build_tahap3.py) dalam KERANGKA LOKAL Mas'a (config/world.ts). Data murni; tabrakan ada di render/Masaa.tsx. */
 export type MasaaModName = 'bukit_safa' | 'bukit_marwah' | 'tiang_masaa' | 'plafon' | 'dinding' | 'pembatas' | 'lampu_hijau' | 'tanda_hijau' | 'zamzam'
 export const MASAA_MODULES: Record<MasaaModName, ModSpec> = {
-  bukit_safa: { lod: [32, 90], r: 15.8, cy: 1.5 }, bukit_marwah: { lod: [32, 90], r: 15.8, cy: 1.2 },
-  tiang_masaa: { lod: [16, 45], r: 4.8, cy: 4.5 }, plafon: { lod: [26, 90], r: 16.6, cy: 9.6 }, dinding: { lod: [22, 60], r: 6.3, cy: 4.8 },
-  pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 14.5, cy: 9.1 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
+  bukit_safa: { lod: [32, 90], r: 19.8, cy: 1.5 }, bukit_marwah: { lod: [32, 90], r: 19.8, cy: 1.2 },
+  tiang_masaa: { lod: [16, 45], r: 4.8, cy: 4.5 }, plafon: { lod: [26, 90], r: 20.6, cy: 9.6 }, dinding: { lod: [22, 60], r: 6.3, cy: 4.8 },
+  pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 18.5, cy: 9.1 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
 }
+/** modul dari kerangka lokal Mas'a ke dunia; `InstLod` menghitung jarak dan pandangan dalam koordinat dunia */
+export const placed = (mods: Mod[]): Mod[] => mods.map((m) => { const [x, z] = fromMasaa(m.p[0], m.p[2]); return { ...m, p: [x, m.p[1], z], ry: (m.ry ?? 0) + MASAA_ANGLE } })
 /** dinding ujung 10 m di belakang titik Safa dan Marwah */
 export const Z_SOUTH = MASAA.safaZ + 10, Z_NORTH = MASAA.marwahZ - 10
 export const CEIL_H = 9.6, BAY_Z = 8
 /** batas utara bangunan utama: di utaranya sisi barat Mas'a adalah dinding luar */
 export const WEST_END = -153
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5
-const GATE_Z = GATES.filter((g) => g.on === 'masaa').map((g) => g.pos[1]).sort((a, b) => a - b)
+const GATE_Z = GATES.filter((g) => g.on === 'masaa').map((g) => toMasaa(...g.pos)[1]).sort((a, b) => a - b)
 
 /** dinding penuh: sisi timur dengan bukaan gerbang, kedua ujung, dan sisi barat di utara bangunan utama */
 export function shellRuns(): [Pt, Pt][] {

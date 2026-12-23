@@ -16,7 +16,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
-import { MAQAM_PRAY, MASAA, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND } from '../config/world'
+import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import { camRig, input, moveVector, playerPos } from '../input/input'
 import { END_EPS, inCorridor, inGreenZone, newSai, saiT, stepSai, type SaiState } from '../logic/sai'
 import { newTawaf, relAngle, stepTawaf } from '../logic/tawaf'
@@ -26,6 +26,7 @@ import { useCamClip } from './camClip'
 import { clothingState, playerLook } from './people/look'
 
 const TAWAF_CFG = { startAngle: START_ANGLE, inner: MATAF.inner, outer: MATAF.outer }
+/** lintasan sa'i dalam kerangka lokal Mas'a; posisi pemain diubah dulu dengan `toMasaa` */
 export const SAI_CFG = { x0: MASAA.x0, x1: MASAA.x1, safaZ: MASAA.safaZ, marwahZ: MASAA.marwahZ, greenZ0: MASAA.greenZ0, greenZ1: MASAA.greenZ1 }
 /** titik di garis awal yang dituju pemain */
 const START_R = 20
@@ -44,19 +45,20 @@ function routeFor(phase: Phase, sai: SaiState): Pt[] | null {
     case 'maqam': return [MAQAM_PRAY]
     case 'zamzam': return [ZAMZAM_STAND]
     case 'toSafa': return ROUTE_TO_SAFA
-    case 'sai': return [[MASAA_MID_X, sai.heading === 'marwah' ? MASAA.marwahZ + 2 : MASAA.safaZ - 2]]
+    case 'sai': return [fromMasaa(MASAA_MID_X, sai.heading === 'marwah' ? MASAA.marwahZ + 2 : MASAA.safaZ - 2)]
     default: return null
   }
 }
 /** titik rute pertama yang masih relevan bila pemain sudah berada di tengah jalan menuju Safa */
 function safaRouteStart(x: number, z: number): number {
-  if (x > MASAA.x0 - 2) return ROUTE_TO_SAFA.length - 1
-  if (x > 54 && Math.abs(z) < 4) return x > 90 ? 4 : x > 70 ? 3 : 2
+  if (toMasaa(x, z)[0] > MASAA.x0 - 2) return ROUTE_TO_SAFA.length - 1
+  if (x > 54 && Math.abs(z) < 4) return x > 100 ? 4 : x > 70 ? 3 : 2
   return 0
 }
 
 /** alat uji: ?minum=1 membuat pemain terus memainkan klip minum saat diam (untuk tangkapan layar) */
 const FORCE_DRINK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('minum')
+/** alat uji: window.__kamera = [x, y, z, x tujuan, y tujuan, z tujuan] menggantikan kamera pemain (untuk tangkapan layar) */
 /** alat uji: ?duduk=1 langsung duduk di bangku istirahat terdekat begitu permainan dimulai (untuk tangkapan layar) */
 const FORCE_SIT = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('duduk')
 /**
@@ -104,7 +106,7 @@ export function Player() {
   useEffect(() => {
     // arahkan kamera awal ke Ka'bah
     // di dalam Mas'a: pandang sepanjang lintasan ke arah Safa
-    camRig.yaw = start[0] > MASAA.x0 && start[0] < MASAA.x1 ? Math.PI : Math.atan2(start[0], start[1])
+    camRig.yaw = Math.abs(toMasaa(...start)[0]) < MASAA.x1 && start[1] < 100 ? Math.PI + MASAA_ANGLE : Math.atan2(start[0], start[1])
     // alat uji: ?dist=meter dan ?yaw=derajat mengatur kamera awal
     const q = new URLSearchParams(window.location.search)
     if (q.get('dist')) camRig.dist = Number(q.get('dist'))
@@ -279,6 +281,8 @@ export function Player() {
       tmp.look.set(pos.x, pos.y + 1.35, pos.z)
     }
     camera.lookAt(tmp.look)
+    const foto = (window as unknown as { __kamera?: number[] }).__kamera
+    if (foto) { camera.position.set(foto[0], foto[1], foto[2]); camera.lookAt(foto[3], foto[4], foto[5]); snap.current = true }
 
     if (!playing) return
 
@@ -315,17 +319,20 @@ export function Player() {
         near = gd >= 0 && gd < INTERACT_R
         if (AUTOPILOT && near) { useGame.setState({ near: true }); useGame.getState().interact() }
         break
-      case 'toSafa':
-        if (inCorridor(pos.x, pos.z, SAI_CFG) && saiT(pos.z, SAI_CFG) <= END_EPS) {
+      case 'toSafa': {
+        const [mx, mz] = toMasaa(pos.x, pos.z)
+        if (inCorridor(mx, mz, SAI_CFG) && saiT(mz, SAI_CFG) <= END_EPS) {
           live.current.sai = newSai()
           g.set({ phase: 'sai', sai: live.current.sai })
         }
         break
+      }
       case 'sai': {
-        const { state, event } = stepSai(live.current.sai, pos.x, pos.z, dt, SAI_CFG)
+        const [mx, mz] = toMasaa(pos.x, pos.z)
+        const { state, event } = stepSai(live.current.sai, mx, mz, dt, SAI_CFG)
         live.current.sai = state
         const wrong = state.wrongWay > 1.5, outside = event === 'outside'
-        const green = !outside && inGreenZone(pos.z, SAI_CFG)
+        const green = !outside && inGreenZone(mz, SAI_CFG)
         if (event === 'trip' || event === 'done' || wrong !== g.wrongWay || outside !== g.outside || green !== g.inGreen || tick) {
           g.set({ sai: state, wrongWay: wrong, outside, inGreen: green })
           if (event === 'done') g.saiDone()

@@ -3,8 +3,7 @@ import { useMemo } from 'react'
 import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
-import { HH, MAIN_OUTER, RING_OUTER, floor2Columns, ringPiers, ringRuns, underRoof } from '../../config/haram'
-import { MASAA } from '../../config/world'
+import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, floor2Columns, ringPiers, ringRuns, underRoof } from '../../config/haram'
 import { UPPER_Y } from '../../data/interior'
 import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
@@ -45,7 +44,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
   }, [])
   const ceilMat = useCeilingMaterial(night)
   const carpet = useMemo(() => { const t = carpetTexture('#1f6a4a', 'rgba(255,236,170,.55)'); t.repeat.set(1 / 3, 1 / 3); return t }, [])
-  const E = MASAA.x0, eastLen = 105.6 + 153, eastMid = (105.6 - 153) / 2
+  const east = runBox(MAIN_EAST)
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -55,7 +54,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         {g.cols.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.8]} position={[x, UPPER_Y + 3, z]} />)}
         {/* pagar balkon di sisi timur dan dinding penutup ke arah Mas'a */}
         {g.balcony.map((b, i) => <CuboidCollider key={`b${i}`} args={[b.half, 1.1, 0.3]} position={[b.x, UPPER_Y + 1.1, b.z]} rotation={[0, b.ry, 0]} />)}
-        <CuboidCollider args={[0.4, (HH.main - UPPER_Y) / 2, eastLen / 2]} position={[E, (HH.main + UPPER_Y) / 2, eastMid]} />
+        <CuboidCollider args={[east.half, (HH.main - UPPER_Y) / 2, 0.4]} position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]} />
       </RigidBody>
       {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam */}
       <HideWhenInside inside={underRoof}>
@@ -63,7 +62,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <InstLod name="lengkung2" items={g.arches} shadow />
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="tiang2" items={g.columns} />
-        <mesh position={[E, (HH.main + UPPER_Y) / 2, eastMid]}><boxGeometry args={[0.8, HH.main - UPPER_Y, eastLen]} /><meshStandardMaterial color={STONE} roughness={0.5} /></mesh>
+        <mesh position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]}><boxGeometry args={[east.half * 2, HH.main - UPPER_Y, 0.8]} /><meshStandardMaterial color={STONE} roughness={0.5} /></mesh>
         <mesh geometry={g.ceil} material={ceilMat} />
         <Plaque lines={['LANTAI 2 · RUANG SHALAT']} position={[-103.5, UPPER_Y + 4.2, 7]} ry={-Math.PI / 2 - 0.2} width={8} />
       </HideWhenInside>

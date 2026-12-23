@@ -2,7 +2,7 @@
 import { HARAM_ACCESS, HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useState } from 'react'
 import { MAIN_OUTER, MATAF_POLY, RING_ROOF, type Pt } from '../config/haram'
-import { ABRAJ, KAABA, MASAA, kaabaToWorld } from '../config/world'
+import { ABRAJ, KAABA, MASAA, MASAA_ANGLE, MASAA_AT, kaabaToWorld } from '../config/world'
 import { FLOOR_NAME, HARAM_NAV, HOTEL_NODE, NAV_PLACES } from '../data/haramNav'
 import { guide } from '../logic/navgraph'
 import { useGame } from '../state/store'
@@ -43,7 +43,7 @@ export function HaramNavScreen() {
           <svg className="map-svg" viewBox={`${VB.x0} ${VB.z0} ${VB.w} ${VB.h}`} role="img" aria-label={`Denah ${FLOOR_NAME[floor]} Masjidil Haram dengan posisi pemain dan tujuan`}>
             <rect x={VB.x0} y={VB.z0} width={VB.w} height={VB.h} fill="#eef2f0" />
             <rect x={ABRAJ.x0} y={ABRAJ.z0} width={ABRAJ.x1 - ABRAJ.x0} height={VB.z0 + VB.h - ABRAJ.z0} fill="#cfd8d4" />
-            <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} fill={floor === 0 ? '#e0efea' : '#e6e9e7'} stroke="#9fb3ac" />
+            <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} transform={`translate(${MASAA_AT[0]} ${MASAA_AT[1]}) rotate(${(-MASAA_ANGLE * 180) / Math.PI})`} fill={floor === 0 ? '#e0efea' : '#e6e9e7'} stroke="#9fb3ac" />
             <polygon points={pts(MAIN_OUTER)} fill={floor === 0 ? '#fafcfb' : '#e6e9e7'} stroke="#7f968e" strokeWidth={1.5} />
             {floor === 1 && <polygon points={pts(RING_ROOF)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}
             <polygon points={pts(MATAF_POLY)} fill={floor === 0 ? '#ffffff' : '#dfe6e3'} stroke="#D4A646" strokeWidth={1.5} />

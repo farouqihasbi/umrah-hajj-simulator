@@ -1,6 +1,6 @@
 import { incline } from '../config/haramStairs'
 import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
-import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND } from '../config/world'
+import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
@@ -22,7 +22,9 @@ const hajar: Pt = [BLACK_STONE[0] * 3.1, BLACK_STONE[1] * 3.1]
 /** gerbang lain yang punya lorong bebas tiang lurus ke arah Mataf: simpul di gerbang dan di ujung dalam lorong (30% jarak ke pusat) */
 const EXTRA_GATES: [string, string][] = [['fahd', 'mataf_w'], ['hudaybiyah', 'mataf_nw'], ['quds', 'mataf_n'], ['fath', 'mataf_n'], ['ajyad3', 'mataf_s'], ['ajyad5', 'mataf_s']]
 const gate = (id: string) => GATES.find((g) => g.id === id)!
-const SALAM = gate('salam')
+const SALAM = gate('salam'), SALAM_Z = toMasaa(...SALAM.pos)[1]
+/** simpul di dalam Mas'a, dari koordinat lokalnya */
+const m = (id: string, x: number, z: number) => n(id, ...fromMasaa(x, z))
 /**
  * Bila ujung lorong masih di bawah serambi (belum di pelataran), rute menyeberang ke Mataf lewat celah di antara
  * dua tiang serambi terdekat: satu simpul 4 m sebelum celah dan satu simpul 5 m sesudahnya, tegak lurus deret tiang.
@@ -57,7 +59,7 @@ const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
   const groups = new Map<string, typeof FACILITIES>()
   for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
   for (const [key, list] of groups) {
-    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'masaa_mid' ? [MASAA_MID_X, 0] : a === 'masaa_salam' ? [MASAA_MID_X, SALAM.pos[1]] : gate(a.slice(2)).pos
+    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'masaa_mid' ? fromMasaa(MASAA_MID_X, 0) : a === 'masaa_salam' ? fromMasaa(MASAA_MID_X, SALAM_Z) : gate(a.slice(2)).pos
     const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
     chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
     facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
@@ -88,9 +90,9 @@ export const HARAM_NAV: NavGraph = {
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1]), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1]),
     ...gateNodes, ...facNodes,
-    n('masaa_w', 92, 0), n('masaa', 104, 0), n('safa', MASAA_MID_X, MASAA.safaZ - 4), n('masaa_mid', MASAA_MID_X, 0), n('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
+    n('masaa_w', 100, 0), n('masaa', 113, 0), m('safa', MASAA_MID_X, MASAA.safaZ - 4), m('masaa_mid', MASAA_MID_X, 0), m('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
     // Bab As-Salam di dinding timur Mas'a: simpul di lintasan sejajar gerbang, lalu simpul di ambang gerbang
-    n('masaa_salam', MASAA_MID_X, SALAM.pos[1]), n('g_salam', MASAA.x1 + 0.5, SALAM.pos[1]),
+    m('masaa_salam', MASAA_MID_X, SALAM_Z), m('g_salam', MASAA.x1 + 0.5, SALAM_Z),
   ],
   edges: [
     ...([['mataf_w', 'mataf_nw'], ['mataf_nw', 'mataf_n'], ['mataf_n', 'mataf_e'], ['mataf_e', 'mataf_s'], ['mataf_s', 'mataf_w'], ['hajar', 'mataf_e'], ['hajar', 'mataf_s'],

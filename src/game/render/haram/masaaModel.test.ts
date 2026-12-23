@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GATES } from '../../config/haram'
-import { MASAA, MASAA_MID_X } from '../../config/world'
+import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITY_SIZE } from '../../data/haramFacilities'
 import { LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, inGreen } from '../../data/saiCrowd'
 import { BAY_Z, CEIL_H, HILL_OFF, MASAA_MODULES, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, outerWalls, type MasaaModName } from './masaaModules'
@@ -30,7 +30,7 @@ test("lantai menutup seluruh Mas'a, dan jalur kursi roda tidak menyentuh lajur p
 test('bukit Safa dan Marwah berada di belakang titik balik jamaah dan di dalam kotak tabrakannya', () => {
   for (const n of ['bukit_safa', 'bukit_marwah']) {
     const b = box(`${n}_lod0`)
-    expect(b.max[0] - b.min[0]).toBeLessThanOrEqual(30.1); expect(b.max[2]).toBeLessThanOrEqual(3.6); expect(b.min[2]).toBeGreaterThanOrEqual(-3.6)
+    expect(b.max[0] - b.min[0]).toBeLessThanOrEqual(38.1); expect(b.max[2]).toBeLessThanOrEqual(3.6); expect(b.min[2]).toBeGreaterThanOrEqual(-3.6)
   }
   expect(MASAA.safaZ + HILL_OFF - 3.55).toBeGreaterThan(TURN_SAFA); expect(MASAA.marwahZ - HILL_OFF + 3.55).toBeLessThan(TURN_MARWAH)
 })
@@ -45,7 +45,7 @@ test('lampu hijau membentang tepat dari batas ke batas lari kecil, dan tiang hij
 test('tiang berada di luar lajur, tidak menutup gerbang dan celah masuk; plafon rapat dan menyentuh kepala tiang', () => {
   for (const { p } of edgeColumns()) {
     expect(Math.abs(p[0] - MASAA_MID_X) - 0.75).toBeGreaterThan(LANE_MAX)
-    if (p[0] > MASAA_MID_X) for (const g of GATES.filter((q) => q.on === 'masaa')) expect(Math.abs(p[2] - g.pos[1])).toBeGreaterThan(5.6)
+    if (p[0] > MASAA_MID_X) for (const g of GATES.filter((q) => q.on === 'masaa')) expect(Math.abs(p[2] - toMasaa(...g.pos)[1])).toBeGreaterThan(5.6)
     else expect(Math.abs(p[2])).toBeGreaterThan(4)
   }
   const c = ceiling().map((m) => [m.p[2] - (BAY_Z / 2) * (m.s?.[2] ?? 1), m.p[2] + (BAY_Z / 2) * (m.s?.[2] ?? 1)]).sort((a, b) => a[0] - b[0])
@@ -65,4 +65,13 @@ test('meja Zamzam cocok dengan tapak tabrakannya; berkas terkompresi di bawah 1 
   const b = box('zamzam_lod0', 'marmer'), { w, d, h } = FACILITY_SIZE.zamzam
   expect(b.max[0] - b.min[0]).toBeCloseTo(w + 0.1, 1); expect(b.max[2] - b.min[2]).toBeCloseTo(d + 0.06, 1); expect(b.max[1]).toBeCloseTo(h + 0.06, 1)
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1024 * 1024)
+})
+
+test("Mas'a miring 6,6 derajat, selebar 40 m, dan melewati titik Safa dan Marwah pada peta", () => {
+  expect(MASAA.x1 - MASAA.x0).toBe(40); expect((MASAA_ANGLE * 180) / Math.PI).toBeCloseTo(6.6, 6)
+  // node OSM Safa (128, 78) dan Marwah (96, -296): masing-masing di ujung lintasan dan di dalam lebarnya
+  const s = toMasaa(128, 78), m = toMasaa(96, -296)
+  expect(Math.abs(s[1] - MASAA.safaZ)).toBeLessThan(3); expect(Math.abs(m[1] - MASAA.marwahZ)).toBeLessThan(3)
+  for (const p of [s, m]) expect(Math.abs(p[0])).toBeLessThan(20)
+  for (const [x, z] of [[-20, 77], [20, -296], [3, 0]]) { const q = toMasaa(...fromMasaa(x, z)); expect(q[0]).toBeCloseTo(x, 9); expect(q[1]).toBeCloseTo(z, 9) }
 })

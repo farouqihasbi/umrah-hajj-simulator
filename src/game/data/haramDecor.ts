@@ -1,7 +1,7 @@
-import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, distPoly, distSeg, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
+import { HH, MAIN_EAST, MAIN_OUTER, MATAF_POLY, RING_OUTER, distPoly, distSeg, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
-import { MASAA } from '../config/world'
+import { MASAA, toMasaa } from '../config/world'
 import { INTERIOR } from './interior'
 
 /**
@@ -29,7 +29,7 @@ const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.li
 
 function bays(off: number, ok: (x: number, z: number) => boolean): Pt[] {
   const out: Pt[] = []
-  for (let x = DECOR.x0 + off; x <= MASAA.x0; x += DECOR.lampStep) for (let z = DECOR.z0 + off; z <= 194; z += DECOR.lampStep) if (ok(x, z)) out.push([x, z])
+  for (let x = DECOR.x0 + off; x <= MAIN_EAST[0][0]; x += DECOR.lampStep) for (let z = DECOR.z0 + off; z <= 194; z += DECOR.lampStep) if (ok(x, z)) out.push([x, z])
   return out
 }
 
@@ -43,6 +43,6 @@ export function hallLamps(): Pt[] {
 /** lampu gantung besar lantai 2: di tengah petak tiang lantai 2 (kisi 18 m), menjauh dari deret lengkung, dinding dan lubang ramp */
 export function hallChandeliers(): Pt[] {
   return bays(DECOR.grid, (x, z) =>
-    inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 4 && distPoly(x, z, MAIN_OUTER) > 4 && x < MASAA.x0 - 3
+    inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 4 && distPoly(x, z, MAIN_OUTER) > 4 && toMasaa(x, z)[0] < MASAA.x0 - 3
     && !INCLINES.some((i) => i.slab === 'lantai2' && inPoly(x, z, rect(i, -0.05, 1.05, 2))))
 }

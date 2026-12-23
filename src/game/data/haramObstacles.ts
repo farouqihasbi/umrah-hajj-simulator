@@ -1,7 +1,6 @@
-import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { INCLINES, inHole, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
-import { MASAA } from '../config/world'
 import { LIFT } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
@@ -16,10 +15,9 @@ import { INTERIOR, UPPER_Y } from './interior'
 /** jarak bebas badan NPC (meter) dari tiap jenis benda */
 export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2, col2: 1, ride: 0.7 } as const
 
-/** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang, sisi timur hanya di selatan ujung Safa */
+/** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang, sisi timur terbuka ke Mas'a */
 export const GROUND_WALLS: [Pt, Pt][] = [
-  ...wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter(([a, b]) => !(a[0] === MASAA.x0 && b[0] === MASAA.x0)),
-  [[MASAA.x0, 105.6], [MASAA.x0, MASAA.safaZ + 10.3]],
+  ...wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)),
 ]
 const onOuter = (p: Pt) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
 /** pagar lantai atas: tepi teras (kecuali sisi yang terbuka ke ruang lantai 2) dan balkon timur lantai 2 */

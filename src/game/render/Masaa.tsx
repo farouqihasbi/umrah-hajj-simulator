@@ -7,14 +7,14 @@ import { Figures, type FiguresHandle } from './people/Figures'
 import { WheelchairPilgrim } from './people/Wheelchair'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HH } from '../config/haram'
-import { MASAA, MASAA_MID_X, ZAMZAM } from '../config/world'
+import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../config/world'
 import { lodEvery, sidestep } from '../data/haramCrowd'
 import { WHEEL_LANES, buildSai, saiPose, type SaiPose } from '../data/saiCrowd'
 import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
-import { HILL_OFF, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
+import { HILL_OFF, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture } from './textures'
 
@@ -55,20 +55,21 @@ function SaiCrowd({ count }: { count: number }) {
     for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i]
       saiPose(n, t, P)
-      const every = all ? 1 : lodEvery(Math.hypot(P.x - cam.x, P.z - cam.z))
+      const [wx, wz] = fromMasaa(P.x, P.z)
+      const every = all ? 1 : lodEvery(Math.hypot(wx - cam.x, wz - cam.z))
       if ((s.frame + i) % every) continue
-      M.x = P.x; M.z = P.z
+      M.x = wx; M.z = wz
       sidestep(M, playerPos.x, playerPos.z, false)
       // lari kecil: langkah lebih cepat dan lebih memantul
       const rate = P.jog ? 8.5 : n.look.elder ? 4 : 5, ph = t * rate + n.bob
-      f.set(i, M.x, Math.abs(Math.sin(ph)) * (P.jog ? 0.07 : 0.03), M.z, P.ry, every === 1 ? ph : 0, P.jog ? 1 : 0)
+      f.set(i, M.x, Math.abs(Math.sin(ph)) * (P.jog ? 0.07 : 0.03), M.z, P.ry + MASAA_ANGLE, every === 1 ? ph : 0, P.jog ? 1 : 0)
     }
     f.commit()
   })
   return <Figures ref={fig} count={count} ctx="haram" seed={2} looks={looks} />
 }
 
-const inMasaa = (x: number, z: number) => x > MASAA.x0 - 1 && x < MASAA.x1 + 1 && z > Z_NORTH - 1 && z < Z_SOUTH + 1
+const inMasaa = (wx: number, wz: number) => { const [x, z] = toMasaa(wx, wz); return x > MASAA.x0 - 1 && x < MASAA.x1 + 1 && z > Z_NORTH - 1 && z < Z_SOUTH + 1 }
 
 /** bahan lampu dan plafon mengikuti waktu; lampu hijau menyala siang dan malam */
 function useMasaaLight(night: boolean) {
@@ -87,60 +88,66 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
   const g = useMemo(() => {
     const shell = shellRuns()
     return {
-      shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(), ceil: ceiling(), inner: innerWalls(), outer: outerWalls(), low: lowWall(),
-      lamps: greenLamps(), marks: greenMarks(), safa: safaHill(), marwah: marwahHill(),
+      shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
+      tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), outer: placed(outerWalls()), low: placed(lowWall()),
+      lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
     }
   }, [])
   const greenLen = MASAA.greenZ0 - MASAA.greenZ1, greenMid = (MASAA.greenZ0 + MASAA.greenZ1) / 2, laneX = WIDTH / 4 + 1
   return (
     <>
+      {/* semua di dalam grup ini memakai kerangka lokal Mas'a yang miring; modul InstLod dan kerumunan sudah dalam koordinat dunia */}
+      <group position={[MASAA_AT[0], 0, MASAA_AT[1]]} rotation={[0, MASAA_ANGLE, 0]}>
+        <RigidBody type="fixed" colliders={false}>
+          <LowWall z0={Z_NORTH} z1={-MASAA.gateZ} />
+          <LowWall z0={MASAA.gateZ} z1={Z_SOUTH} />
+          {g.shell.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.masaa / 2, 0.5]} position={[b.x, HH.masaa / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
+          <group position={[MASAA_MID_X, 0, 0]}>
+            <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_SOUTH + 0.3]} />
+            <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_NORTH - 0.3]} />
+            {[MASAA.safaZ + HILL_OFF, MASAA.marwahZ - HILL_OFF].map((z) => <CuboidCollider key={z} args={[WIDTH / 2 - 1, 1.5, 3.5]} position={[0, 1.5, z]} />)}
+          </group>
+          {g.cols.map(({ p }, i) => <CuboidCollider key={i} args={[0.6, 2, 0.6]} position={[p[0], 2, p[2]]} />)}
+        </RigidBody>
+
+        {/* lantai: dua lajur berpanah (timur ke Marwah, barat ke Safa) dan jalur kursi roda di tengah; semuanya rata, tanpa pagar */}
+        {floor.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={m.material} receiveShadow />)}
+        <Sign lines={['SAFA', 'الصفا']} position={[MASAA_MID_X, 6.2, MASAA.safaZ + HILL_OFF]} />
+        <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
+
+        <mesh geometry={g.shellGeo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
+        <HideWhenInside inside={inMasaa}>
+          <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
+          <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
+        </HideWhenInside>
+        {/* portal dan papan nama gerbang di dinding timur dibuat di render/haram/Gates.tsx */}
+        <Plaque lines={['Jalur kursi roda']} position={[MASAA_MID_X, 7.6, MASAA.safaZ - 14]} width={6} />
+        {/* papan arah: tiap papan menghadap orang yang berjalan di lajurnya */}
+        {[MASAA.safaZ - 14, -100, -200].map((z) => <Plaque key={z} lines={['KE MARWAH', 'إلى المروة']} position={[MASAA_MID_X + laneX, 7.4, z]} width={5} />)}
+        {[MASAA.marwahZ + 14, -200, -100].map((z) => <Plaque key={z} lines={['KE SAFA', 'إلى الصفا']} position={[MASAA_MID_X - laneX, 7.4, z - 0.1]} ry={Math.PI} width={5} />)}
+
+        {/* area lari kecil: deret lampu hijau di plafon, tiang hijau di kedua batasnya, dan pantulan cahaya di lantai */}
+        <mesh position={[MASAA_MID_X, 0.036, greenMid]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[WIDTH, greenLen]} /><meshBasicMaterial color="#22c060" transparent opacity={0.18} depthWrite={false} />
+        </mesh>
+        {/* jamaah berkursi roda di jalur tengah */}
+        {WHEEL_LANES.map((l) => <WheelchairPilgrim key={l.x} lane={l} />)}
+      </group>
       <RigidBody type="fixed" colliders={false}>
-        <LowWall z0={Z_NORTH} z1={-MASAA.gateZ} />
-        <LowWall z0={MASAA.gateZ} z1={Z_SOUTH} />
-        {g.shell.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.masaa / 2, 0.5]} position={[b.x, HH.masaa / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
-        <group position={[MASAA_MID_X, 0, 0]}>
-          <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_SOUTH + 0.3]} />
-          <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_NORTH - 0.3]} />
-          {[MASAA.safaZ + HILL_OFF, MASAA.marwahZ - HILL_OFF].map((z) => <CuboidCollider key={z} args={[WIDTH / 2 - 1, 1.5, 3.5]} position={[0, 1.5, z]} />)}
-        </group>
-        {g.cols.map(({ p }, i) => <CuboidCollider key={i} args={[0.6, 2, 0.6]} position={[p[0], 2, p[2]]} />)}
         {/* dua meja Zamzam di pelataran timur */}
         <CuboidCollider args={[4.2, 1.05, 0.5]} position={[ZAMZAM[0] + 0.35, 1.05, ZAMZAM[1]]} />
       </RigidBody>
-
-      {/* lantai: dua lajur berpanah (timur ke Marwah, barat ke Safa) dan jalur kursi roda di tengah; semuanya rata, tanpa pagar */}
-      {floor.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={m.material} receiveShadow />)}
+      {[-2.1, 2.05].map((x) => <Plaque key={x} lines={['ZAMZAM', 'زمزم']} position={[ZAMZAM[0] + x, 2.605, ZAMZAM[1] - 0.335]} width={2.4} />)}
       <InstLod name="bukit_safa" items={g.safa} />
       <InstLod name="bukit_marwah" items={g.marwah} />
-      <Sign lines={['SAFA', 'الصفا']} position={[MASAA_MID_X, 6.2, MASAA.safaZ + HILL_OFF]} />
-      <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
-      {[-2.1, 2.05].map((x) => <Plaque key={x} lines={['ZAMZAM', 'زمزم']} position={[ZAMZAM[0] + x, 2.605, ZAMZAM[1] - 0.335]} width={2.4} />)}
-
-      <InstLod name="tiang_masaa" items={g.cols} />
+      <InstLod name="tiang_masaa" items={g.tiang} />
       <InstLod name="plafon" items={g.ceil} />
       <InstLod name="dinding" items={g.inner} />
       <InstLod name="pembatas" items={g.low} />
       <InstLod name="fasad" items={g.outer} />
-      <mesh geometry={g.shellGeo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
-      <HideWhenInside inside={inMasaa}>
-        <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
-        <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
-      </HideWhenInside>
-      {/* portal dan papan nama gerbang di dinding timur dibuat di render/haram/Gates.tsx */}
-      <Plaque lines={['Jalur kursi roda']} position={[MASAA_MID_X, 7.6, MASAA.safaZ - 14]} width={6} />
-      {/* papan arah: tiap papan menghadap orang yang berjalan di lajurnya */}
-      {[MASAA.safaZ - 14, -100, -200].map((z) => <Plaque key={z} lines={['KE MARWAH', 'إلى المروة']} position={[MASAA_MID_X + laneX, 7.4, z]} width={5} />)}
-      {[MASAA.marwahZ + 14, -200, -100].map((z) => <Plaque key={z} lines={['KE SAFA', 'إلى الصفا']} position={[MASAA_MID_X - laneX, 7.4, z - 0.1]} ry={Math.PI} width={5} />)}
-
-      {/* area lari kecil: deret lampu hijau di plafon, tiang hijau di kedua batasnya, dan pantulan cahaya di lantai */}
       <InstLod name="lampu_hijau" items={g.lamps} />
       <InstLod name="tanda_hijau" items={g.marks} />
-      <mesh position={[MASAA_MID_X, 0.036, greenMid]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[WIDTH, greenLen]} /><meshBasicMaterial color="#22c060" transparent opacity={0.18} depthWrite={false} />
-      </mesh>
       <SaiCrowd count={crowd} />
-      {/* jamaah berkursi roda di jalur tengah */}
-      {WHEEL_LANES.map((l) => <WheelchairPilgrim key={l.x} lane={l} />)}
     </>
   )
 }

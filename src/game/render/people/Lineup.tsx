@@ -39,11 +39,6 @@ function Copies() {
 }
 export function Lineup() {
   const push = useRef(1)
-  // letak kamera untuk foto: diisi dari luar, [x, y, z, x tujuan, y tujuan, z tujuan]
-  useFrame(({ camera }) => {
-    const k = (window as unknown as { __kamera?: number[] }).__kamera
-    if (k) { camera.position.set(k[0], k[1], k[2]); camera.lookAt(k[3], k[4], k[5]) }
-  })
   return (
     <group position={[0, 0, 36]}>
       {FRONT.map((l, i) => <group key={i} position={[i * 1.3 - 3.25, 0, 3]}><Actor look={l} speed={0} /></group>)}
