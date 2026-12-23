@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { MAIN_OUTER, MATAF_POLY, arcadeColumns, porticoColumns, hallColumns, inPoly } from '../config/haram'
-import { TIMES, crowdAt, timeInfo } from '../config/timeOfDay'
+import { crowdFor, TIMES, timeInfo } from '../config/timeOfDay'
 import { PRAY_SHARE } from './haramPrayer'
 import { HIJR, KAABA, MATAF, kaabaToWorld } from '../config/world'
 import { QUALITY } from '../state/store'
@@ -8,9 +8,9 @@ import { FACILITIES, FACILITY_SIZE, type Facility } from './haramFacilities'
 import { GATE_ROUTES, GROUP_SIZE, GUARD_POSTS, HIJR_REACH, SIDESTEP_R, TAWAF_MAX_R, TAWAF_MIN_R, buildCrowd, crowdPose, crowdShare, inKaabaOrHijr, lodEvery, sidestep, type CrowdNpc, type CrowdPose, type CrowdRole } from './haramCrowd'
 
 /** semua jumlah kerumunan yang bisa muncul di permainan: tiap kualitas grafis × tiap waktu */
-const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.map((t) => crowdAt(q.crowd, t))))].sort((a, b) => a - b)
+const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [crowdFor(q.crowd, t, false), crowdFor(q.crowd, t, true)])))].sort((a, b) => a - b)
 /** semua susunan yang bisa muncul: jumlah × bagian jamaah di zona shalat menurut waktu (ditambah bagian bawaan dunia tanpa pilihan waktu) */
-const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), timeInfo(t).pray] as [number, number])), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
+const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), timeInfo(t).pray] as [number, number]))), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
 const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 /** contoh waktu yang menyapu seluruh jalur: orang tawaf paling lambat butuh ±12 menit per putaran, jalur terpanjang ±10 menit bolak-balik */

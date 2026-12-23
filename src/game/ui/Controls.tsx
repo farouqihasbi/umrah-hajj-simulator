@@ -1,13 +1,14 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { input, rotateCam, zoomCam } from '../input/input'
+import { useGame } from '../state/store'
 
 const R = 52 // jari-jari joystick (px)
 
 /**
  * Lapisan kontrol layar penuh.
- * - Sentuh di sisi kiri: joystick gerak (muncul di titik sentuh).
- * - Sentuh/seret di sisi kanan, atau seret dengan mouse: putar kamera.
+ * - Sentuh di sisi joystick (kiri, atau kanan bila dipilih di pengaturan): joystick gerak, muncul di titik sentuh.
+ * - Sentuh/seret di sisi lainnya, atau seret dengan mouse: putar kamera.
  * - Roda mouse / cubit: zoom.
  */
 export function Controls() {
@@ -16,9 +17,13 @@ export function Controls() {
   const pinch = useRef(0)
   const [joy, setJoy] = useState<{ x: number; y: number; kx: number; ky: number } | null>(null)
 
+  const side = useGame((s) => s.joySide)
+  // tombol lari pindah ke sisi seberang joystick (globals.css)
+  useEffect(() => { document.documentElement.dataset.joy = side }, [side])
+
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
-    if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45 && !stick.current) {
+    if (e.pointerType === 'touch' && (side === 'kiri' ? e.clientX : window.innerWidth - e.clientX) < window.innerWidth * 0.45 && !stick.current) {
       stick.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
       setJoy({ x: e.clientX, y: e.clientY, kx: 0, ky: 0 })
     } else {

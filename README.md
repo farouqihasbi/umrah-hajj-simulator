@@ -79,7 +79,7 @@ Uji main otomatis di browser: `?autopilot=utuh`, `utuhlatihan`, `latihan`, `1`, 
 
 ## Dokumen
 
-[Audit](docs/AUDIT.md) · [Rencana](docs/ROADMAP.md) · [Tinjauan pembimbing](docs/TINJAUAN.md) · [Penayangan](docs/DEPLOY.md) · [Lisensi aset](docs/LISENSI-ASET.md) · [Pilihan lisensi](docs/PILIHAN-LISENSI.md) · [Catatan pengembangan](docs/CATATAN-PENGEMBANGAN.md)
+[Audit](docs/AUDIT.md) · [Rencana](docs/ROADMAP.md) · [Pelajaran dari panduan lain](docs/REFERENSI-HARAMAIN.md) · [Tinjauan pembimbing](docs/TINJAUAN.md) · [Penayangan](docs/DEPLOY.md) · [Lisensi aset](docs/LISENSI-ASET.md) · [Pilihan lisensi](docs/PILIHAN-LISENSI.md) · [Catatan pengembangan](docs/CATATAN-PENGEMBANGAN.md)
 
 ## Lisensi
 

@@ -13,6 +13,7 @@ import { VoicePicker } from './Subtitle'
 import { LearnPicker, NextAfterTawaf, RunSummary } from './Learn'
 import { DuaSource } from './Review'
 import { OfflineNote } from './Offline'
+import { belumLengkap, langkahKini } from '../logic/langkah'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
@@ -33,7 +34,7 @@ function CharacterRow() {
 }
 /** kepekaan kamera dan ukuran teks */
 function ComfortPicker() {
-  const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize)
+  const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize), joySide = useGame((s) => s.joySide), sepi = useGame((s) => s.sepi)
   const set = useGame((s) => s.set)
   return (
     <>
@@ -44,6 +45,15 @@ function ComfortPicker() {
       <div className="quality">
         <span className="label">Ukuran teks</span>
         <div className="seg">{([[1, 'Normal'], [1.15, 'Besar'], [1.3, 'Lebih besar']] as [number, string][]).map(([v, t]) => <button key={v} className={textSize === v ? 'on' : ''} aria-pressed={textSize === v} onClick={() => set({ textSize: v })}>{t}</button>)}</div>
+      </div>
+      <div className="quality" data-atur="jempol">
+        <span className="label">Berjalan dengan jempol (HP)</span>
+        <div className="seg">{([['kiri', 'Kiri'], ['kanan', 'Kanan']] as const).map(([v, t]) => <button key={v} className={joySide === v ? 'on' : ''} aria-pressed={joySide === v} onClick={() => set({ joySide: v })}>{t}</button>)}</div>
+      </div>
+      <div className="quality" data-atur="ramai">
+        <span className="label">Jamaah lain</span>
+        <div className="seg">{([[false, 'Ramai'], [true, 'Sepi']] as [boolean, string][]).map(([v, t]) => <button key={t} className={sepi === v ? 'on' : ''} aria-pressed={sepi === v} onClick={() => set({ sepi: v })}>{t}</button>)}</div>
+        <p className="note">Pilih Sepi bila gambar tersendat atau ingin lebih tenang.</p>
       </div>
     </>
   )
@@ -182,6 +192,8 @@ export function PauseMenu() {
   const back = useGame((s) => s.backToCheckpoint)
   // titik kembali ada pada misi berlangkah dan tahap umrah; jelajah bebas tidak punya
   const canBack = useGame((s) => (stepsFor(s.mode) ? !s.mission.done : s.phase !== 'done'))
+  // di Mode Latihan urutan langkah harus diingat sendiri, jadi daftarnya tidak ditawarkan
+  const steps = useGame((s) => langkahKini(s.mode, s.phase) !== null && s.run.learn === 'belajar')
   const learnable = useGame((s) => s.run.flow || s.mode === 'umrah' || s.mode === 'sai')
   return (
     <div className="overlay">
@@ -191,6 +203,7 @@ export function PauseMenu() {
         <div className="menu-list">
           <button className="btn primary" onClick={unpause}>Lanjut</button>
           {canBack && <button className="btn" data-back onClick={back}>Kembali ke titik terakhir<small>Putaran, lintasan, dan langkah yang sudah selesai tidak hilang</small></button>}
+          {steps && <button className="btn" data-langkah-buka onClick={() => set({ stepsOpen: true })}>Langkah umrah<small>Bacaan dan alasannya, atau langsung ke satu langkah</small></button>}
           <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita</button>
           <button className="btn" data-lapor-buka onClick={() => set({ reportOpen: true })}>Lapor masalah</button>
           <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>
@@ -233,6 +246,26 @@ export function TawafDoneScreen() {
   )
 }
 
+/** Mode Belajar dengan langkah yang dilompati: ditutup jujur, tanpa sertifikat */
+function UmrahSebagian({ kurang }: { kurang: string }) {
+  const newGame = useGame((s) => s.newGame), toMenu = useGame((s) => s.toMenu), pindah = useGame((s) => s.pindahTahap), tawaf = useGame((s) => s.tawaf.done)
+  return (
+    <div className="overlay">
+      <div className="panel" data-screen="sebagian">
+        <p className="eyebrow">Latihan selesai sebagian</p>
+        <h2>Belum lengkap: {kurang}</h2>
+        <p className="lead">Anda melompati langkah tadi, jadi latihan ini belum dicatat selesai dan sertifikat belum terbit. Kerjakan bagian yang kurang untuk melengkapinya.</p>
+        <RunSummary />
+        <div className="menu-list">
+          <button className="btn primary" onClick={() => pindah(tawaf ? 'sai' : 'tawaf')}>Lengkapi {kurang}</button>
+          <button className="btn" onClick={() => newGame('umrah')}>Ulangi umrah dari awal</button>
+          <button className="btn" onClick={toMenu}>Menu utama</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function CompleteScreen() {
   const newGame = useGame((s) => s.newGame)
   const toMenu = useGame((s) => s.toMenu)
@@ -241,6 +274,7 @@ export function CompleteScreen() {
   const travelTo = useGame((s) => s.travelTo)
   const cert = useGame((s) => s.cert)
   const inJourney = useGame((s) => s.journey.active)
+  const kurang = useGame((s) => belumLengkap(s.tawaf, s.sai).map((x) => (x === 'tawaf' ? 'tawaf' : "sa'i")).join(' dan '))
   const skipped = useGame((s) => s.skipped)
   // dalam perjalanan berbab, tiap bab (kecuali umrah yang punya layar sertifikat) ditutup dengan layar bab
   if (inJourney && mode !== 'umrah') return <ChapterDone />
@@ -468,6 +502,7 @@ export function CompleteScreen() {
       </div>
     )
   }
+  if (mode === 'umrah' && kurang) return <UmrahSebagian kurang={kurang} />
   if (mode === 'umrah' && cert) {
     return (
       <div className="overlay">

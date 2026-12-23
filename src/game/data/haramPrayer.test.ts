@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { AISLES, MAIN_OUTER, MATAF_POLY, distSeg, hallColumns, inPoly } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, SLOT_GAP, WOMEN_FROM, inSector, qiblaYaw, safPoint, sectorSlots } from '../config/haramPrayer'
-import { TIMES, TIME_INFO, crowdAt } from '../config/timeOfDay'
+import { crowdFor, TIMES, TIME_INFO, crowdAt } from '../config/timeOfDay'
 import { QUALITY } from '../state/store'
 import { buildCrowd, crowdPose, crowdShare, inKaabaOrHijr, type CrowdPose } from './haramCrowd'
 import { FACILITIES, FACILITY_TITLES, facilityAction, facilityPrompt } from './haramFacilities'
@@ -12,7 +12,7 @@ const cols = hallColumns()
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0, y: 0 }
 /** semua susunan yang dipakai permainan: jumlah jamaah × bagian di zona shalat, per kualitas grafis dan waktu */
-const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), TIME_INFO[t].pray] as [number, number]))
+const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), TIME_INFO[t].pray] as [number, number])))
 
 describe('zona shalat: bentuk dan letak', () => {
   test('ada tiga zona dengan id unik; tiap zona punya papan di lorong gerbangnya dan menjadi tujuan peta kategori Ibadah', () => {

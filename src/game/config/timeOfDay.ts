@@ -35,6 +35,9 @@ export const TIME_INFO: Record<TimeOfDay, TimeInfo> = {
 export const timeInfo = (t: TimeOfDay): TimeInfo => TIME_INFO[t] ?? TIME_INFO.siang
 /** jumlah jamaah yang digambar pada waktu `t`, dari jumlah dasar menurut kualitas grafis */
 export const crowdAt = (base: number, t: TimeOfDay) => (base <= 0 ? 0 : Math.max(1, Math.round(base * timeInfo(t).crowd)))
+/** pilihan "Sepi": paling banyak sejumlah malam hari di kualitas Rendah (susunan paling kecil yang masih lengkap: petugas, saf shalat, orang tawaf) */
+export const SEPI = 27
+export const crowdFor = (base: number, t: TimeOfDay, sepi: boolean) => (sepi ? Math.min(crowdAt(base, t), Math.round(SEPI * Math.min(1, base / 60))) : crowdAt(base, t))
 
 /** suasana dunia Masjidil Haram (mesin utama). Zuhur memakai angka yang sama dengan tampilan sebelum ada pilihan waktu. */
 export interface HaramAtmos { bg: string; fog: string; sky: [number, number, number] | null; hemi: [string, string, number]; fill: number; sun: { color: string; power: number; offset: [number, number, number]; shadow: boolean } }

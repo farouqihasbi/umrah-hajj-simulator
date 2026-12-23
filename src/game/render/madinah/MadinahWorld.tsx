@@ -10,7 +10,6 @@ import { Sign } from './parts'
 import type * as THREE from 'three'
 import { playerPos } from '../../input/input'
 import { useGame, type TimeOfDay } from '../../state/store'
-import { QUALITY } from '../../state/store'
 import { Crowd } from '../Crowd'
 import { Haram } from '../Haram'
 import { Kaaba } from '../Kaaba'
@@ -142,7 +141,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {rooming && <RoomingDriver />}
         {party && (zone === 'city' || zone === 'makkah' || zone === 'zlobby') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
       </Physics>
-      {zone === 'makkah' && <Crowd count={QUALITY[quality].crowd} shadows={quality === 'high'} />}
+      {zone === 'makkah' && <Crowd count={crowd} shadows={quality === 'high'} />}
       {zone === 'makkah' && <NavTrail />}
     </>
   )

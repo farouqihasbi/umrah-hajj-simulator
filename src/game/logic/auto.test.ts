@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AUTO_MIN_R, PACE, autoTawafVelocity, ritualPace } from './auto'
+import { AUTO_MIN_R, FAST_X, PACE, autoSpeed, autoTawafVelocity, ritualPace } from './auto'
 import { newTawaf, relAngle, stepTawaf } from './tawaf'
 
 describe('jalan otomatis dan lari kecil otomatis', () => {
@@ -35,5 +35,23 @@ describe('jalan otomatis dan lari kecil otomatis', () => {
     }
     expect(done).toBe(true); expect(s.laps).toBe(7)
     expect(minR).toBeGreaterThanOrEqual(AUTO_MIN_R - 0.5)
+  })
+})
+
+describe('jalan otomatis dipercepat', () => {
+  test('empat kali jalan biasa; tanpa percepatan kecepatannya tidak berubah', () => {
+    expect(autoSpeed(PACE.jog, false)).toBe(PACE.jog)
+    expect(autoSpeed(PACE.walk, true)).toBe(PACE.walk * FAST_X)
+  })
+  test('melambat menjelang tujuan, jadi tidak melewatinya dalam satu frame walau HP lambat', () => {
+    for (const dt of [1 / 60, 1 / 20]) for (const d of [1, 0.6]) expect(autoSpeed(PACE.walk, true, d, dt) * dt).toBeLessThanOrEqual(d)
+  })
+  test('tawaf dipercepat pada 20 FPS: tujuh putaran tetap terhitung semua', () => {
+    let s = newTawaf(), x = Math.cos(0) * 22, z = 0, t = 0
+    const cfg = { startAngle: 0, inner: 8, outer: 60 }
+    while (!s.done && t < 400) { const [vx, vz] = autoTawafVelocity(x, z, autoSpeed(PACE.walk, true), undefined, undefined, 0.05); x += vx * 0.05; z += vz * 0.05; t += 0.05; s = stepTawaf(s, x, z, 0.05, cfg).state }
+    expect(s.laps).toBe(7); expect(t).toBeLessThan(90); expect(s.wrongWay).toBe(0)
+    // jaraknya dari Ka'bah tidak melebar
+    expect(Math.abs(Math.hypot(x, z) - 22)).toBeLessThan(0.5)
   })
 })

@@ -15,7 +15,8 @@ import { DuaSource } from './Review'
 import { useHintTimer } from './Learn'
 import { LIFT, callLift } from '../logic/haramLift'
 import { say, speak, stopSpeaking } from './voice'
-import { ritualPace } from '../logic/auto'
+import { FAST_X, ritualPace } from '../logic/auto'
+import { LangkahBar } from './Langkah'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
 import { COMPANION_LINES, PRAY_ADAB, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
@@ -84,7 +85,7 @@ export function Hud() {
   const spot = useGame((s) => s.spot)
   const [liftPhase, liftFloor, liftInd] = useGame((s) => s.liftView).split('|')
   const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
-  const autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
+  const fast = useGame((s) => s.fast), autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
   const card = useGame((s) => s.card)
   const shoes = useGame((s) => s.shoes)
@@ -116,7 +117,8 @@ export function Hud() {
   const pace = ritualPace({ phase: p, male, laps: tawaf.laps, inGreen, autoJog })
   const ritualButtons = (
     <div className="ritual-buttons">
-      {guide && <button className={autoWalk ? 'chip on' : 'chip'} aria-pressed={autoWalk} onClick={() => set({ autoWalk: !autoWalk })}>{autoWalk ? '✓ ' : ''}Jalan otomatis</button>}
+      {guide && <button className={autoWalk ? 'chip on' : 'chip'} aria-pressed={autoWalk} onClick={() => set({ autoWalk: !autoWalk, fast: false })}>{autoWalk ? '✓ ' : ''}Jalan otomatis</button>}
+      {guide && <button className={fast ? 'chip on' : 'chip'} data-cepat aria-pressed={fast} onClick={() => set(fast ? { fast: false } : { fast: true, autoWalk: true })}>{fast ? '✓ ' : ''}Percepat {FAST_X}×</button>}
       {male && <button className={autoJog ? 'chip on' : 'chip'} aria-pressed={autoJog} onClick={() => set({ autoJog: !autoJog })}>{autoJog ? '✓ ' : ''}Lari kecil</button>}
       {p === 'tawaf' && <button className="chip" onClick={() => { set({ gestureN: useGame.getState().gestureN + 1 }); showDua('istilam') }}>Istilam</button>}
       <button className="chip" onClick={() => showDua(p === 'tawaf' ? (autoDua === DUAS.yamani ? 'yamani' : 'umum') : inGreen ? 'hijau' : 'saiumum')}>Baca doa</button>
@@ -182,6 +184,7 @@ export function Hud() {
           {p !== 'done' && (practice
             ? <button className="mini-btn" disabled={hintOn} onClick={askHint}>{hintOn ? 'Petunjuk sedang tampil' : 'Butuh petunjuk'}</button>
             : <button className="mini-btn" onClick={repeat}>Ulangi penjelasan</button>)}
+          {guide && !practice && <LangkahBar />}
         </div>
         <div className="hud-buttons six">
           <button className="icon" aria-label="Peta Masjidil Haram" title="Peta Masjidil Haram (M)" onClick={() => set({ navOpen: true })}>🗺️</button>

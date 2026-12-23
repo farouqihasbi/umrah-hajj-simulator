@@ -10,7 +10,7 @@ import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../da
 import { stepMission } from '../logic/mission'
 import { guide } from '../logic/navgraph'
 import { applyBarrier, barrierPush, prayRig } from '../logic/prayBarrier'
-import { PACE, autoTawafVelocity, ritualPace } from '../logic/auto'
+import { autoSpeed, PACE, autoTawafVelocity, ritualPace } from '../logic/auto'
 import { ritualOf, visualState } from '../logic/outfit'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -118,7 +118,7 @@ export function Player() {
     const dt = Math.min(rawDt, 0.05)
     const g = useGame.getState()
     const pos = b.translation()
-    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen && !g.stepsOpen
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
     const manual = g.mode === 'free' || (g.run.learn === 'latihan' && (g.mode === 'umrah' || g.mode === 'sai'))
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
@@ -221,8 +221,8 @@ export function Player() {
         const base = pace === 'jog' ? PACE.jog : PLAYER.walk
         if (Math.hypot(mx, my) < 0.05 && g.autoWalk && ritual) {
           // jalan otomatis: tawaf menyusuri lingkaran berlawanan arah jarum jam; sa'i menuju ujung lintasan berikutnya
-          if (g.phase === 'tawaf') [vx, vz] = autoTawafVelocity(pos.x, pos.z, base, undefined, MATAF.outer - 3)
-          else if (goal && gd > 0.4) { vx = ((goal[0] - pos.x) / gd) * base; vz = ((goal[1] - pos.z) / gd) * base }
+          if (g.phase === 'tawaf') [vx, vz] = autoTawafVelocity(pos.x, pos.z, autoSpeed(base, g.fast), undefined, MATAF.outer - 3, dt)
+          else if (goal && gd > 0.4) { const sp = autoSpeed(base, g.fast, gd, dt); vx = ((goal[0] - pos.x) / gd) * sp; vz = ((goal[1] - pos.z) / gd) * sp }
         } else {
           const sp = input.sprint ? PLAYER.sprint : base
           const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw)
@@ -255,7 +255,8 @@ export function Player() {
     const lv = b.linvel()
     b.setLinvel({ x: vx, y: ride.current ? 0 : lv.y, z: vz }, true)
     const v = Math.hypot(vx, vz)
-    speed.current += (v - speed.current) * Math.min(1, dt * 10)
+    // saat dipercepat kaki tetap melangkah wajar
+    speed.current += ((g.fast ? Math.min(v, PACE.jog) : v) - speed.current) * Math.min(1, dt * 10)
     if (v > 0.2) {
       const want = Math.atan2(vx, vz)
       let d = want - heading.current

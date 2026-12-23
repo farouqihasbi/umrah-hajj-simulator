@@ -1,5 +1,5 @@
 'use client'
-import { crowdAt, haramAtmos, timeInfo } from '../config/timeOfDay'
+import { crowdFor, SEPI, haramAtmos, timeInfo } from '../config/timeOfDay'
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
@@ -103,7 +103,7 @@ export function GameCanvas() {
   const quality = useGame((s) => s.quality)
   const runId = useGame((s) => s.runId)
   const paused = useGame((s) => s.screen !== 'playing' || s.bookOpen || s.navOpen)
-  const q = QUALITY[quality]
+  const q = QUALITY[quality], sepi = useGame((s) => s.sepi)
   const madinah = useGame((s) => isMadinah(s.mode))
   const tod = useGame((s) => s.tod)
   const env = quality !== 'low' && !AUTOPILOT
@@ -116,7 +116,7 @@ export function GameCanvas() {
       {!AUTOPILOT && <AutoQuality />}
       {madinah ? (
         <Suspense fallback={null}>
-          <MadinahWorld shadows={q.shadows} crowd={q.crowd} />
+          <MadinahWorld shadows={q.shadows} crowd={sepi ? SEPI : q.crowd} />
           <GoalMarker />
         </Suspense>
       ) : (
@@ -135,10 +135,10 @@ export function GameCanvas() {
             <Physics gravity={[0, -20, 0]} paused={paused} timeStep="vary">
               <Haram night={lamps} />
               <Kaaba />
-              <Masaa crowd={crowdAt(Math.round(q.crowd / 3), tod)} night={lamps} />
+              <Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} />
               <Player key={runId} />
             </Physics>
-            {LINEUP ? <Lineup /> : <Crowd count={crowdAt(q.crowd, tod)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
+            {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.crowd, tod, sepi)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
             <Companion />
             <GoalMarker />
             <NavTrail />

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { TIMES, TIME_INFO, crowdAt } from '../config/timeOfDay'
+import { crowdFor, TIMES, TIME_INFO } from '../config/timeOfDay'
 import { buildCrowd } from '../data/haramCrowd'
 import { HARAM_NAV } from '../data/haramNav'
 import { KB_BY_ID, REVIEW_LABEL, isOfficial, sourceLine } from '../data/kb'
@@ -71,8 +71,8 @@ describe('penghalang lembut di saf yang sedang shalat', () => {
   test('pada tiap susunan permainan: penghalang tidak menyentuh ruas peta lantai dasar mana pun, jadi rute dan autopilot tidak terganggu', () => {
     const walks = HARAM_NAV.edges.flatMap((e) => { const a = HARAM_NAV.nodes.find((n) => n.id === e.a)!, b = HARAM_NAV.nodes.find((n) => n.id === e.b)!; return a.floor === 0 && b.floor === 0 ? [[a.pos, b.pos]] : [] })
     // jumlah dasar kerumunan per kualitas grafis (state/store.ts: QUALITY); tidak diimpor supaya uji ini tidak membuat store
-    for (const base of [60, 140, 260]) for (const t of TIMES) {
-      const list = worshippers(crowdAt(base, t), TIME_INFO[t].pray)
+    for (const base of [60, 140, 260]) for (const t of TIMES) for (const sepi of [false, true]) {
+      const list = worshippers(crowdFor(base, t, sepi), TIME_INFO[t].pray)
       expect(list.length).toBeGreaterThanOrEqual(3)
       for (const [a, b] of walks) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5); for (let k = 0; k <= n; k++) expect(barrierPush(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, list)).toBeNull() }
     }

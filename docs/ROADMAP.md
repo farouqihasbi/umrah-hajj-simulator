@@ -119,4 +119,4 @@ Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. B
 - **0. Audit — disetujui**: `docs/AUDIT.md`.
 - **1. Aset contoh — disetujui**: satu petak lengkungan dan pilarnya dari Rhino 9/Grasshopper 1 ke Blender ke GLB (`tools/rhino/README.md`). Ka'bah dan mataf memakai model yang sudah disetujui.
 - **2. Umrah utuh — disetujui dan tayang 2026-12-23**: aturan Hijir Ismail, Mode Belajar dan Latihan, penjelasan sebelas kesalahan, panduan pria, wanita dan haid (docs/CATATAN-PENGEMBANGAN.md, "Umrah utuh").
-- **3. Uji coba jamaah — selesai, menunggu persetujuan**: uji alur umrah, PWA, `docs/TINJAUAN.md`, Lapor masalah, kualitas otomatis, README, pilihan lisensi (README, "Cara kerja bagian Tahap 3").
+- **3. Uji coba jamaah — selesai, menunggu persetujuan**: uji alur umrah, PWA, `docs/TINJAUAN.md`, Lapor masalah, kualitas otomatis, README, pilihan lisensi (README, "Cara kerja bagian Tahap 3"). Ditambah pelajaran dari guide.haramain.com: langkah umrah, percepat 4×, pilihan jempol dan keramaian ([rincian](REFERENSI-HARAMAIN.md)).

@@ -27,7 +27,7 @@ const seenStep = new WeakSet<TahallulState>()
 /** latihan tahallul di Marwah: pelajari, jawab soal pemahaman, pilih cara, lalu lakukan langkah tahallul (simulasi) */
 export function TahallulScreen() {
   const g: Gender = useGame((s) => (s.gender === 'wanita' ? 'wanita' : 'pria'))
-  const voice = useGame((s) => s.voice)
+  const voice = useGame((s) => s.voice), saiDone = useGame((s) => s.sai.done)
   const doTahallul = useGame((s) => s.doTahallul), set = useGame((s) => s.set)
   const [s, send] = useReducer((st: TahallulState, e: TahallulEvent) => { const n = tahallulNext(st, e, g); if (n !== st && !seenStep.has(n)) { seenStep.add(n); tahallulTrail.current = trailStep(tahallulTrail.current, st, n) } return n }, null, () => initial(useGame.getState().learned.includes(TAHALLUL_TOPIC), g))
   const topic = KB_BY_ID[TAHALLUL_TOPIC]
@@ -63,13 +63,13 @@ export function TahallulScreen() {
   return (
     <div className="overlay">
       <div className="panel tahallul" role="dialog" aria-label="Latihan tahallul" data-stage={s.stage} data-quiz={s.quiz} data-right={s.right ? 1 : 0}>
-        <p className="eyebrow">Sa&apos;i selesai di Marwah</p>
+        <p className="eyebrow">{saiDone ? "Sa'i selesai di Marwah" : "Belajar tahallul (sa'i dilompati)"}</p>
         <h2>Tahallul</h2>
         <ol className="stepper">{TAHALLUL_STAGES.map(step)}</ol>
 
         {s.stage === 'belajar' && (
           <>
-            <p className="lead">Tujuh lintasan sudah lengkap. {TAHALLUL_TEXT.apa}</p>
+            <p className="lead">{saiDone ? 'Tujuh lintasan sudah lengkap. ' : ''}{TAHALLUL_TEXT.apa}</p>
             <ul className="help">
               <li className={g === 'pria' ? 'mine' : ''}>{TAHALLUL_TEXT.pria}</li>
               <li className={g === 'wanita' ? 'mine' : ''}>{TAHALLUL_TEXT.wanita}</li>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { TIMES, crowdAt } from '../config/timeOfDay'
+import { crowdFor, TIMES } from '../config/timeOfDay'
 import { MASAA, MASAA_MID_X } from '../config/world'
 import { inCorridor } from '../logic/sai'
 import { QUALITY } from '../state/store'
@@ -7,7 +7,7 @@ import { JOG, LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, WHEEL_LANE
 
 const CFG = { x0: MASAA.x0, x1: MASAA.x1, safaZ: MASAA.safaZ, marwahZ: MASAA.marwahZ, greenZ0: MASAA.greenZ0, greenZ1: MASAA.greenZ1 }
 /** semua jumlah jamaah sa'i yang bisa muncul: sepertiga kerumunan tiap kualitas × tiap waktu */
-const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.map((t) => crowdAt(Math.round(q.crowd / 3), t))))].sort((a, b) => a - b)
+const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => crowdFor(Math.round(q.crowd / 3), t, sepi)))))].sort((a, b) => a - b)
 const ALL = COUNTS.flatMap((n) => buildSai(n))
 const P: SaiPose = { x: 0, z: 0, ry: 0, jog: false, leg: 'marwah' }
 const DT = 0.5

@@ -66,6 +66,8 @@ export function MistakeScreen() {
   )
 }
 
+/** perbedaan pokok pria dan wanita yang ditampilkan sebelum mulai */
+const BEDA = PANDUAN.filter((r) => ['pakaian', 'ramal', 'tahallul'].includes(r.id))
 /** pilihan cara belajar umrah utuh: Belajar (dipandu), Latihan (tanpa petunjuk), Jelajah (bebas) */
 export function LearnMenu() {
   const start = useGame((s) => s.startUmrah), explore = useGame((s) => s.explore), set = useGame((s) => s.set), female = useGame((s) => s.gender === 'wanita')
@@ -81,9 +83,13 @@ export function LearnMenu() {
           <button className="btn big" onClick={() => start('latihan', haid)}>Latihan<small>Tanpa petunjuk. Hitung sendiri putaran Anda; bila keliru, dijelaskan cara memperbaikinya</small></button>
           <button className="btn big" onClick={() => explore('haram')}>Jelajah<small>Bebas berjalan di Masjidil Haram. Boleh mencoba tawaf atau sa&apos;i kapan saja</small></button>
         </div>
-        {female
-          ? <label className="row check"><span><input type="checkbox" checked={haid} onChange={(e) => setHaid(e.target.checked)} /> Sertakan latihan keadaan haid sebelum tawaf</span></label>
-          : <p className="note">Karakter Anda pria. Untuk berlatih sebagai jamaah wanita, ubah dulu di menu Karakter.</p>}
+        <div className="quality" data-pilih="jamaah">
+          <span className="label">Sebagai jamaah</span>
+          <div className="seg">{([['pria', 'Pria'], ['wanita', 'Wanita']] as const).map(([v, t]) => <button key={v} className={female === (v === 'wanita') ? 'on' : ''} aria-pressed={female === (v === 'wanita')} onClick={() => { set({ gender: v }); setHaid(false) }}>{t}</button>)}</div>
+          <ul className="plain">{BEDA.map((r) => <li key={r.id}>{female ? r.wanita : r.pria}</li>)}</ul>
+          <p className="source">Dari panduan pria dan wanita · <ReviewTag of={BEDA[0]} /></p>
+        </div>
+        {female && <label className="row check"><span><input type="checkbox" checked={haid} onChange={(e) => setHaid(e.target.checked)} /> Sertakan latihan keadaan haid sebelum tawaf</span></label>}
         <div className="menu-tiles">
           <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita</button>
           <button className="btn" onClick={() => set({ learnOpen: false })}>Kembali</button>

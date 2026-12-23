@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { RING_ROOF, inMainHall, inPoly } from '../config/haram'
 import { RIDES } from '../config/mall'
-import { TIMES, crowdAt, timeInfo } from '../config/timeOfDay'
+import { crowdFor, TIMES, timeInfo } from '../config/timeOfDay'
 import { QUALITY } from '../state/store'
 import { buildCrowd, crowdPose, crowdShare, type CrowdNpc, type CrowdPose } from './haramCrowd'
 import { GROUND_WALLS, UPPER_RAILS, blockedAt, escalatorHeight, inEscalatorWell, inShaft } from './haramObstacles'
@@ -12,7 +12,7 @@ import { INTERIOR, UPPER_Y } from './interior'
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 const T = { x: 0, y: 0, z: 0, ry: 0, moving: false, hidden: false } as TripPose
 /** semua susunan kerumunan yang bisa muncul: jumlah × bagian zona shalat menurut waktu, dan dunia tanpa pilihan waktu */
-const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.map((t) => [crowdAt(q.crowd, t), timeInfo(t).pray] as [number, number])), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
+const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), timeInfo(t).pray] as [number, number]))), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
 /** lama yang perlu disapu supaya seluruh jalur seorang NPC terlewati, dan jarak antarcontoh waktu */
 function sweep(n: CrowdNpc): [number, number] {
   if (n.trip) return [n.trip.len, 0.2]
