@@ -1,8 +1,4 @@
-import { MQ, type Pt } from '../../config/madinah'
+import type { Pt } from '../../config/madinah'
 
-/** letak 27 kubah di atap perluasan: tiga baris, sembilan lajur (susunan pendekatan) */
-export const SLIDING_DOMES: Pt[] = (() => {
-  const out: Pt[] = []
-  for (let c = 0; c < 9; c++) for (const z of [MQ.zNorth + 48, MQ.zNorth + 118, MQ.zNorth + 188]) out.push([MQ.x0 + 40 + c * 40, z])
-  return out
-})()
+/** letak 27 kubah geser di atap perluasan: tiga baris, sembilan lajur, tepat di tengah petak kisi tiang 18 m. Lajur tengah bergeser karena halaman dalam. Susunannya estimasi */
+export const SLIDING_DOMES: Pt[] = Array.from({ length: 9 }, (_, c) => -141 + c * 36).flatMap((x) => (x === 3 ? [-259, -223, -187] : [-241, -169, -97]).map((z): Pt => [x, z]))

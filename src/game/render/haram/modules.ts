@@ -8,7 +8,7 @@ import { UPPER_Y } from '../../data/interior'
  */
 export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number] }
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
-export interface ModSpec { lod: [number, number]; r: number; cy: number }
+export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lewat jarak ini tidak digambar */ far?: number }
 export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih'
 export const MODULES: Record<ModName, ModSpec> = {
   tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },

@@ -5,11 +5,15 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGame } from '../../state/store'
 import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
+import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
+import { NABAWI_MODULES, type NabawiModName } from '../madinah/nabawiModules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
-import { MODULES, type Mod, type ModName } from './modules'
+import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 
-export const MASJID_URL = '/assets/buildings/masjid.glb', MASAA_URL = '/assets/buildings/masaa.glb', MASYAIR_URL = '/assets/buildings/masyair.glb'
-const ALL = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES }
+export const MASJID_URL = '/assets/buildings/masjid.glb', MASAA_URL = '/assets/buildings/masaa.glb', MASYAIR_URL = '/assets/buildings/masyair.glb', NABAWI_URL = '/assets/buildings/nabawi.glb', LAYANAN_URL = '/assets/buildings/layanan.glb'
+export type AnyMod = ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName
+const ALL: Record<AnyMod, ModSpec> = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES }
+const urlOf = (name: AnyMod) => (name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
@@ -34,12 +38,31 @@ export function useMasjidLight(night: boolean) {
   useEffect(() => { (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.8 }, [materials, night])
 }
 
+/** terang lampu model Masjid Nabawi dan Bir Ali, serta model bandara, hotel dan bus (lampu dan jendela kamar hotel) */
+export function useNabawiLight(night: boolean) {
+  const { materials } = useGLTF(NABAWI_URL)
+  useEffect(() => {
+    (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.7
+    // malam: bangunan disorot lampu dari bawah, didekati dengan pancaran tipis berwarna hangat
+    const m = materials.nabawi as THREE.MeshStandardMaterial
+    m.emissiveMap = m.map; m.emissive.set('#ffe0ae'); m.emissiveIntensity = night ? 0.3 : 0; m.needsUpdate = true
+  }, [materials, night])
+}
+export function useLayananLight(night: boolean) {
+  const { materials } = useGLTF(LAYANAN_URL)
+  useEffect(() => {
+    (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.6 : 0.8
+    const w = materials.jendela_hotel as THREE.MeshStandardMaterial
+    w.emissiveMap = w.map; w.emissive.set('#ffd9a0'); w.emissiveIntensity = night ? 2.4 : 0; w.needsUpdate = true
+  }, [materials, night])
+}
+
 /**
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false }: { name: ModName | MasaaModName | MasyairModName; items: Mod[]; shadow?: boolean }) {
-  const { nodes } = useGLTF(name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export function InstLod({ name, items, shadow = false }: { name: AnyMod; items: Mod[]; shadow?: boolean }) {
+  const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
     const spec = ALL[name], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()
@@ -66,10 +89,11 @@ export function InstLod({ name, items, shadow = false }: { name: ModName | Masaa
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0]
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], far = ALL[name].far ?? Infinity
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
+      if (d > far) continue
       if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
       const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
       for (const im of g.levels[l]) for (let e = 0; e < 16; e++) im.instanceMatrix.array[at + e] = g.mats[i * 16 + e]

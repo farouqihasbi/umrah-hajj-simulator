@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
@@ -11,6 +11,9 @@ import { facadeLights, facadeTexture, roadTexture, zebraTexture } from '../textu
 import { mergeBoxes } from './geometry'
 import { Block, Dome, Inst, Palms, Plaque, Sign, type InstItem } from './parts'
 import { QubaArea } from './Quba'
+import { InstLod, useLayananLight } from '../haram/InstLod'
+import { BusAt, Fleet, Prop, Solid } from '../transit/Props'
+import { HOME_H, homeDoor, hotelFacades } from '../transit/layananModules'
 
 const CHUNK = 240
 const STREAM_R = 560
@@ -94,38 +97,23 @@ function Roads() {
 
 // ---------- kendaraan (mengikuti rute tetap, tanpa tabrakan) ----------
 function Traffic({ count }: { count: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null)
   const cars = useMemo(() => {
     let s = 5
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-    const tones = ['#f3f3ef', '#2f8f57', '#d8d8d2', '#3a4a66', '#8a8f96', '#e7c860']
+    const tones = ['#f3f3ef', '#ffffff', '#d8d8d2', '#5a6a86', '#8a8f96', '#c9b27a']
     return Array.from({ length: count }, (_, i) => {
-      const road = ROADS[[0, 0, 1, 1, 2, 3, 5, 6, 6][i % 9]], dir = i % 2 ? 1 : -1
-      const len = road.along === 'x' ? road.r.x1 - road.r.x0 : road.r.z1 - road.r.z0, wid = road.along === 'x' ? road.r.z1 - road.r.z0 : road.r.x1 - road.r.x0
-      const bus = i % 5 === 0
-      return { road, dir, len, lane: dir * wid * 0.25, t: r() * len, v: 7 + r() * 5, bus, color: bus ? (i % 10 ? '#f3f3ef' : '#2f8f57') : tones[Math.floor(r() * tones.length)] }
+      const road = ROADS[[0, 0, 1, 1, 2, 3, 5, 6, 6][i % 9]], dir = i % 2 ? 1 : -1, x = road.along === 'x'
+      const len = x ? road.r.x1 - road.r.x0 : road.r.z1 - road.r.z0, wid = x ? road.r.z1 - road.r.z0 : road.r.x1 - road.r.x0, bus = i % 5 === 0
+      // depan kendaraan menghadap −x sebelum diputar
+      return { road, dir, len, lane: dir * wid * 0.25, t: r() * len, v: 7 + r() * 5, bus, p: [0, 0, 0] as [number, number, number], ry: x ? (dir > 0 ? Math.PI : 0) : (dir * Math.PI) / 2, c: bus ? '#ffffff' : tones[Math.floor(r() * tones.length)] }
     })
   }, [count])
-  const tmp = useMemo(() => ({ M: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), P: new THREE.Vector3(), S: new THREE.Vector3() }), [])
-  useEffect(() => {
-    const c = new THREE.Color()
-    cars.forEach((k, i) => ref.current?.setColorAt(i, c.set(k.color)))
-    if (ref.current?.instanceColor) ref.current.instanceColor.needsUpdate = true
-  }, [cars])
-  useFrame((_, dt) => {
-    const m = ref.current
-    if (!m) return
-    cars.forEach((k, i) => {
-      k.t = (k.t + k.dir * k.v * dt + k.len) % k.len
-      const r = k.road.r
-      if (k.road.along === 'x') { tmp.P.set(r.x0 + k.t, k.bus ? 1.7 : 0.95, (r.z0 + r.z1) / 2 + k.lane); tmp.e.set(0, 0, 0) }
-      else { tmp.P.set((r.x0 + r.x1) / 2 - k.lane, k.bus ? 1.7 : 0.95, r.z0 + k.t); tmp.e.set(0, Math.PI / 2, 0) }
-      tmp.S.set(k.bus ? 11 : 4.4, k.bus ? 3.1 : 1.5, k.bus ? 2.6 : 1.8)
-      tmp.q.setFromEuler(tmp.e); tmp.M.compose(tmp.P, tmp.q, tmp.S); m.setMatrixAt(i, tmp.M)
-    })
-    m.instanceMatrix.needsUpdate = true
-  })
-  return <instancedMesh ref={ref} args={[undefined, undefined, count]} castShadow frustumCulled={false}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial roughness={0.35} metalness={0.1} userData={{ noBrick: true }} /></instancedMesh>
+  const step = useCallback((dt: number) => cars.forEach((k) => {
+    k.t = (k.t + k.dir * k.v * dt + k.len) % k.len
+    const r = k.road.r
+    if (k.road.along === 'x') { k.p[0] = r.x0 + k.t; k.p[2] = (r.z0 + r.z1) / 2 + k.lane } else { k.p[0] = (r.x0 + r.x1) / 2 - k.lane; k.p[2] = r.z0 + k.t }
+  }), [cars])
+  return <Fleet list={cars} step={step} />
 }
 
 // ---------- pejalan kaki ----------
@@ -156,6 +144,7 @@ function Walkers({ count }: { count: number }) {
 
 // ---------- hotel pemain: menara + lobi yang bisa dimasuki ----------
 function HomeHotel() {
+  const door = useMemo(homeDoor, [])
   const speed = useRef(0)
   const w = HOME.x1 - HOME.x0, d = HOME.z1 - HOME.z0, cx = (HOME.x0 + HOME.x1) / 2, cz = (HOME.z0 + HOME.z1) / 2, H = 4.2
   const dl = HOME_DOOR.x - HOME_DOOR.half - HOME.x0, dr = HOME.x1 - (HOME_DOOR.x + HOME_DOOR.half)
@@ -171,13 +160,20 @@ function HomeHotel() {
         <CuboidCollider args={[0.4, 3, d / 2]} position={[HOME.x1, 3, cz]} />
         {/* meja resepsionis dan sofa */}
         <Block x={-34} z={241} w={8} d={1.4} h={1.1} color="#6b4a2a" />
-        <Block x={-6} z={222} w={4} d={1.5} h={0.8} color="#3f5a72" />
-        <Block x={-40} z={220} w={1.5} d={4} h={0.8} color="#3f5a72" />
+        <Solid x={-6} z={222} w={4.6} d={1.1} />
+        <Solid x={-40} z={220} w={1.1} d={4.6} />
+        {[-5.4, -3.6, 3.6, 5.4].map((dx) => <CuboidCollider key={dx} args={[0.42, 2.4, 0.42]} position={[HOME_DOOR.x + dx, 2.4, HOME.z0 - 4.6]} />)}
       </RigidBody>
       {/* menara hotel: dari dalam tidak tergambar, sehingga lobi terlihat */}
-      <mesh position={[cx, 22, cz]}><boxGeometry args={[w, 44, d]} /><meshStandardMaterial color="#d2c3a0" roughness={0.75} /></mesh>
+      <mesh position={[cx, HOME_H / 2, cz]}><boxGeometry args={[w, HOME_H, d]} /><meshStandardMaterial color="#d2c3a0" roughness={0.75} /></mesh>
       <mesh position={[HOME_DOOR.x, 1.7, HOME.z0 - 0.06]} rotation={[0, Math.PI, 0]}><planeGeometry args={[HOME_DOOR.half * 2, 3.4]} /><meshStandardMaterial color="#2a2118" roughness={0.6} /></mesh>
-      <Plaque lines={['HOTEL JAMAAH', 'فندق']} position={[HOME_DOOR.x, 6.4, HOME.z0 - 0.08]} ry={Math.PI} width={12} />
+      <Plaque lines={['HOTEL JAMAAH', 'فندق']} position={[HOME_DOOR.x, 7.6, HOME.z0 - 1.1]} ry={Math.PI} width={10} />
+      <InstLod name="hotel_pintu" items={door} shadow />
+      {[-7.4, -4.6].map((x) => <Prop key={x} name="prb_sofa" p={[x, 0, 222]} s={[0.98, 1, 1]} ry={Math.PI} c="#5b87a8" />)}
+      {[218.7, 221.3].map((z) => <Prop key={z} name="prb_sofa" p={[-40, 0, z]} s={[0.98, 1, 1]} ry={Math.PI / 2} c="#5b87a8" />)}
+      <Prop name="prb_meja" p={[-37.6, 0, 220]} s={[0.8, 0.45, 1.4]} />
+      {[[-44, 214], [-44, 248], [2, 214], [-28.5, 248]].map(([x, z]) => <Prop key={`${x}${z}`} name="prb_tanaman" p={[x, 0, z]} s={[1.2, 1.2, 1.2]} />)}
+      <Prop name="prb_troli_hotel" p={[-1.5, 0, 239.5]} ry={Math.PI / 2} c="#ffffff" /><Prop name="prb_koper" p={[-1.5, 0.25, 239.5]} c="#b05a4a" />
       {/* interior lobi: bidang menghadap ke dalam */}
       <mesh position={[cx, 0.06, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[w, d]} /><meshStandardMaterial color="#e9dcc0" roughness={0.35} /></mesh>
       <mesh position={[cx, H, cz]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, d]} /><meshStandardMaterial color="#f6f1e4" /></mesh>
@@ -187,7 +183,7 @@ function HomeHotel() {
       <mesh position={[HOME.x0 + 0.1, H / 2, cz]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[d, H]} />{wall}</mesh>
       <mesh position={[HOME.x1 - 0.1, H / 2, cz]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[d, H]} />{wall}</mesh>
       <Plaque lines={['RESEPSIONIS']} position={[-34, 3, HOME.z1 - 0.2]} ry={Math.PI} width={6} />
-      <mesh position={[HOME.x1 - 0.2, 1.3, 244]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[2.2, 2.6]} /><meshStandardMaterial color="#8a8f96" metalness={0.7} roughness={0.3} /></mesh>
+      <Prop name="prb_lift" p={[HOME.x1 - 0.2, 0, 244]} ry={-Math.PI / 2} />
       <Plaque lines={['LIFT']} position={[HOME.x1 - 0.25, 3.2, 244]} ry={-Math.PI / 2} width={2.4} />
       <group position={[-34, 0, 243]} rotation={[0, Math.PI, 0]}><Character speed={speed} outfit="staff" /></group>
     </>
@@ -198,6 +194,8 @@ const SHOPS: [number, string][] = [[-81, 'Toko Kurma'], [-128, 'Minimarket'], [-
 
 export function City({ night, crowd }: { night: boolean; crowd: number }) {
   const W = { w: M_WORLD.x1 - M_WORLD.x0, d: M_WORLD.z1 - M_WORLD.z0, cx: (M_WORLD.x0 + M_WORLD.x1) / 2, cz: (M_WORLD.z0 + M_WORLD.z1) / 2 }
+  useLayananLight(night)
+  const hotels = useMemo(hotelFacades, [])
   const lamps = useMemo<Pt[]>(() => {
     const out: Pt[] = []
     for (let x = -520; x <= 640; x += 40) { out.push([x, 177], [x, 203]) }
@@ -238,8 +236,7 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
         <mesh position={[BAQI.x0 - 0.5, 2.4, 6]} castShadow><boxGeometry args={[1.6, 4.8, 12]} /><meshStandardMaterial color="#efe7d4" roughness={0.7} /></mesh>
 
         {/* halte bus ziarah dan bus yang menunggu */}
-        <Block x={254} z={172} w={11} d={2.6} h={3.1} color="#f3f3ef" />
-        <mesh position={[254, 1.2, 172]}><boxGeometry args={[11.05, 0.7, 2.65]} /><meshStandardMaterial color="#2f8f57" /></mesh>
+        <BusAt x={254} z={172} solid />
         {/* tempat wudhu dan toilet */}
         <Block x={-200} z={165} w={14} d={8} h={4} color="#e9e4d6" />
         <Block x={120} z={170} w={14} d={7} h={4} color="#e9e4d6" />
@@ -247,6 +244,9 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
 
       <Roads />
       <Buildings night={night} />
+      <InstLod name="hotel_petak" items={hotels.petak} />
+      <InstLod name="hotel_toko" items={hotels.toko} />
+      <InstLod name="hotel_mahkota" items={hotels.mahkota} />
       <HomeHotel />
       <Traffic count={40} />
       <QubaArea night={night} crowd={crowd} />
@@ -265,7 +265,6 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
       <Sign lines={['Wudhu & toilet']} position={[120, 6, 170]} width={7} />
       {SHOPS.map(([x, name]) => (
         <group key={name}>
-          <mesh position={[x, 3.4, 210.4]}><boxGeometry args={[18, 0.3, 2.4]} /><meshStandardMaterial color="#2f6b46" /></mesh>
           <Plaque lines={[name]} position={[x, 4.6, 209.6]} ry={Math.PI} width={Math.min(16, 5 + name.length * 0.55)} />
         </group>
       ))}

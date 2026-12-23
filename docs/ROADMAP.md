@@ -111,5 +111,5 @@ Satu kelompok per tahap; tahap berikutnya menunggu persetujuan pemilik proyek. B
 - **2. Mataf dan bangunan Masjidil Haram — disetujui**: `masjid.glb`, dua belas modul dengan tingkat detail per benda. Garis cokelat awal tawaf dihapus.
 - **3. Mas'a — disetujui**, lalu disesuaikan dengan peta (miring 6,6°, lebar 40 m): `masaa.glb`, lajur dua arah berpanah, lampu hijau, bukit Safa dan Marwah, dan empat titik Zamzam baru.
 - 4. Jamaah — disetujui.
-- **5. Masyair — selesai dibuat, menunggu persetujuan**: `masyair.glb`, empat kawasan haji dengan denah OSM.
-- 6. Masjid Nabawi, Bir Ali, bandara, hotel, bus.
+- **5. Masyair — disetujui**: `masyair.glb`, empat kawasan haji dengan denah OSM.
+- **6. Masjid Nabawi, Bir Ali, bandara, hotel, bus — selesai, menunggu persetujuan**: `nabawi.glb` dan `layanan.glb`.

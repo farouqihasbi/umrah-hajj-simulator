@@ -20,6 +20,7 @@ import { Masaa } from '../Masaa'
 import { Mall } from '../makkah/Mall'
 import { ZLobby, ZRoom } from '../makkah/ZamzamHotel'
 import { Airport } from '../transit/Airport'
+import { BusAt } from '../transit/Props'
 import { BusRide } from '../transit/BusRide'
 import { Station } from '../transit/Station'
 import { TrainRide } from '../transit/TrainRide'
@@ -55,12 +56,7 @@ function MakkahBusStop() {
   const [bx, bz] = MK_STOP.bus
   return (
     <>
-      <RigidBody type="fixed" colliders={false} position={[bx, 0, bz]}>
-        <CuboidCollider args={[5.5, 1.8, 1.3]} position={[0, 1.8, 0]} />
-        <mesh position={[0, 1.95, 0]} castShadow><boxGeometry args={[11, 3.1, 2.6]} /><meshStandardMaterial color="#f4f1e8" roughness={0.5} /></mesh>
-        <mesh position={[0, 2.5, 0]}><boxGeometry args={[10.4, 1, 2.64]} /><meshStandardMaterial color="#22303c" metalness={0.5} roughness={0.2} /></mesh>
-        <mesh position={[0, 1.2, 0]}><boxGeometry args={[11.02, 0.3, 2.65]} /><meshStandardMaterial color="#2f6b46" /></mesh>
-      </RigidBody>
+      <RigidBody type="fixed" colliders={false}><BusAt x={bx} z={bz} solid /></RigidBody>
       <Sign lines={['HALTE BUS ZIARAH', 'Jabal Nur · Jabal Tsur']} position={[MK_STOP.at[0], 5, MK_STOP.at[1] + 2.5]} width={8} />
     </>
   )

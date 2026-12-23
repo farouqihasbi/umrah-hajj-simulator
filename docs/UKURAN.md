@@ -131,6 +131,30 @@ Denah: `tools/data_masyair.py` (OpenStreetMap lewat Overture) → `src/game/data
 | Lampu jalan 12, pohon mimba 7, tikar 2 × 1,2, gunung latar | | estimasi | |
 | Kerikil | beberapa sentimeter | estimasi | Hiasan, bukan panduan ukuran kerikil |
 
+## Tahap 6: Masjid Nabawi, Bir Ali, bandara, hotel, bus
+
+Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/build_tahap6_layanan.py` → `layanan.glb`. Halaman sumber [29]–[36] tidak bisa dibuka dari lingkungan kerja ini; angkanya dibaca dari cuplikan hasil pencarian, jadi sebaiknya dicek ulang ke halamannya.
+
+| Bagian | Ukuran di model (m) | Status | Catatan |
+|---|---|---|---|
+| Masjid Nabawi: denah luar, tinggi 13 (model 12 + gerigi) | persegi panjang 400 × 235 dan bagian lama 94 × 40 | terverifikasi | [23], disederhanakan menjadi persegi panjang |
+| Menara perluasan kedua (6) | tinggi 103,6 | terverifikasi | [29] menyebut 104; halaman lain di sumber yang sama 105 |
+| Menara perluasan pertama (2) | tinggi 69,6 | terverifikasi | [29] menyebut 70; sumber lain "33 m lebih rendah" dari yang baru |
+| Menara sisi kiblat (2) | tinggi 59,6 | estimasi | Sumber sejarah menyebut 120 hasta untuk menara tenggara. Letaknya digeser beberapa meter ke luar supaya jalur Gerbang 41 bebas |
+| Kubah geser | 27 buah, alas 18 × 18 | terverifikasi | [30]. Letak tiap kubah, garis tengah 15 dan hiasannya estimasi; tidak bergeser di permainan |
+| Payung halaman | 26 × 26, tepi 14,04 dan 15,03, tertutup 21,07 | terverifikasi | [31], [32]. Aslinya 250 buah; di model 244 di kisi 26 m yang letaknya estimasi |
+| Dua halaman dalam | 54 × 36 masing-masing | estimasi | Peta: 53 × 37 dan 51 × 38; dipaskan ke kisi tiang 18 m. Enam payung kecil di tiap halaman estimasi |
+| Kubah Hijau | alas 18, garis tengah 16,4, tinggi 19 di atas atap | estimasi | Peta mencatat tapak 16 × 17; tinggi mengikuti foto |
+| Tiang 6,2, lengkung sampai 12, kisi 18 | | estimasi | |
+| Kamar makam 22 × 26 × 7, mimbar, rak, dispenser zamzam | | estimasi | |
+| Bir Ali: denah luar | 80 × 80 | terverifikasi | [23]: 79 × 80 (6.281 m²), sesuai luas ± 6.400 m² di [33] |
+| Bir Ali: menara utama 64, lima menara, 13 kubah | | terverifikasi | [33] untuk tinggi dan jumlah. Tinggi empat menara sudut (26), letak dan ukuran kubah estimasi |
+| Bir Ali: petak lengkung 8,9 × 8, puncak atap 16, halaman 44 × 24, peneduh, tempat wudhu, kolam | | estimasi | Rancangan interpretatif |
+| Bandara Madinah: kolom palem | jarak 27, tinggi bersih 18 | terverifikasi | [34]. Di model jarak melintang dilebarkan menjadi 30. Tata ruang aula interpretatif, dipakai juga untuk Jeddah |
+| Terminal Haji Jeddah: tenda | petak 45,75 × 45,75, tiang 45 | terverifikasi | [35]. Tinggi tepi (20) dan cincin (33,5) estimasi; hanya tiga dari 210 petak yang digambar |
+| Bus | 12,3 × 2,55 × 3,68 | terverifikasi | [36], ukuran umum bus pariwisata; bentuk dan warna buatan sendiri, tanpa merek |
+| Hotel: petak 4,2 × 3,6 per lantai, toko 6, mahkota 3; mobil 4,5 × 1,8 × 1,45; pohon kurma 7–9; semua perabot | | estimasi | Tidak meniru hotel tertentu |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)
@@ -161,3 +185,11 @@ Denah: `tools/data_masyair.py` (OpenStreetMap lewat Overture) → `src/game/data
 26. https://saudipedia.com/en/nimrah-mosque
 27. https://saudipedia.com/en/al-mash%22ar-al-haram-mosque
 28. https://saudipedia.com/en/timeline-of-the-development-stages-of-al-jamarat-bridge, https://bernama.com/en/news.php?id=2431557, https://www.worldhighways.com/wh1/feature/bridge-design-using-flow-modelling-techniques
+29. https://saudipedia.com (menara Masjid Nabawi), https://www.al-jazirah.com (2020)
+30. https://saudigazette.com.sa/article/641433
+31. https://www.arabnews.com/node/1356691
+32. https://www.tensinet.com/index.php/projects-database/projects/3761
+33. https://en.wikipedia.org/wiki/Dhu_al-Hulayfah_Mosque
+34. https://www.scottbrownrigg.com (Contrasting landscapes, Bandara Madinah)
+35. https://www.tensinet.com/index.php/projects-database/projects/3859, https://www.som.com
+36. https://www.daimlertruck.com (Mercedes-Benz Tourismo 15 RHD: 12.295 × 2.550 × 3.680 mm)

@@ -1,96 +1,72 @@
 'use client'
 import { useMemo } from 'react'
+import { CuboidCollider, CylinderCollider } from '@react-three/rapier'
 import { MIQAT } from '../../data/miqat'
+import { timeInfo } from '../../config/timeOfDay'
 import { Character } from '../Character'
 import { useGame } from '../../state/store'
+import { InstLod, useLayananLight, useNabawiLight } from '../haram/InstLod'
+import type { Mod } from '../haram/modules'
 import { MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook } from '../people/look'
-import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
+import { carpetTexture } from '../textures'
+import { BusAt, Fleet, Prop, Solid, type Ride } from '../transit/Props'
+import * as N from './nabawiModules'
+import { Block, Palms, Plaque, Sign } from './parts'
 
-// Masjid Dzul Hulaifah (Bir Ali), miqat penduduk Madinah. RANCANGAN INTERPRETATIF bergaya balok:
-// kompleks berdinding putih-krem dengan halaman dalam berpohon kurma, serambi bertiang, ruang shalat berkubah,
-// satu menara tinggi di sudut, area persiapan ihram, tempat wudhu, dan parkir bus. Bukan denah masjid yang sebenarnya.
-const WALL = '#f3ede0', CREAM = '#e6dcc4', STILL = { current: 0 }
-const mesh = (p: [number, number, number], s: [number, number, number], c: string, r = 0.8) => (
-  <mesh position={p} castShadow receiveShadow><boxGeometry args={s} /><meshStandardMaterial color={c} roughness={r} /></mesh>
-)
+// Masjid Dzul Hulaifah (Bir Ali), miqat penduduk Madinah. Ukuran luar 80 × 80 m, menara 64 m, lima menara dan tiga belas kubah bersumber (docs/UKURAN.md);
+// susunan petak lengkung, halaman dalam, letak kubah, area persiapan, tempat wudhu dan parkir bus adalah RANCANGAN INTERPRETATIF.
+const STILL = { current: 0 }, CAR: Ride[] = [{ p: [68, 0, 112], ry: Math.PI / 2, c: '#c9ccd1' }, { p: [73, 0, 112], ry: Math.PI / 2, c: '#7a8794' }], TREES = N.BA_PALMS
 
 export function BirAli() {
-  const led = useGame((g) => g.mode === 'miqat')
-  // tiang serambi di sekeliling halaman dalam
-  const pillars = useMemo<InstItem[]>(() => {
-    const out: InstItem[] = []
-    for (let z = -52; z <= -14; z += 6.4) { out.push({ p: [-34, 3, z] }); out.push({ p: [34, 3, z] }) }
-    for (let x = -27; x <= 27; x += 6) if (Math.abs(x) > 4) out.push({ p: [x, 3, -50] })
-    return out
-  }, [])
-  const prep = useMemo<InstItem[]>(() => [[-55, 25], [-45, 25], [-55, 35], [-45, 35]].map(([x, z]): InstItem => ({ p: [x, 2, z] })), [])
+  const led = useGame((g) => g.mode === 'miqat'), night = timeInfo(useGame((g) => g.tod)).dark
+  useNabawiLight(night); useLayananLight(night)
+  const m = useMemo(() => ({ arches: N.birAliArches(), piers: N.birAliPiers(), vaults: N.birAliVaults(), ends: N.birAliEnds(), walls: N.birAliWalls(), gate: N.birAliGate(), towers: N.birAliTowers(), domes: N.birAliDomes(), menara: [{ p: [50, 0, -6] }] as Mod[], teduh: [{ p: [-50, 0, 30] }] as Mod[], wudhu: [{ p: [56, 0, 28] }] as Mod[], kolam: [{ p: [N.BA_POOL[0], 0, N.BA_POOL[1]] }] as Mod[] }), [])
+  const carpet = useMemo(() => { const t = carpetTexture('#1f6b50', 'rgba(255,240,200,.5)'); t.repeat.set(26, 13); return t }, [])
   const pilgrims = useMemo(() => [makeLook(5, 'haram', { female: false, outfit: 'ihram' }), makeLook(9, 'haram', { female: true }), makeLook(12, 'haram', { female: false, outfit: 'ihram' }), makeLook(17, 'city'), makeLook(23, 'haram', { female: true })], [])
+  const C = N.BA.court
   return (
     <>
-      {/* ---------- dinding keliling (gerbang di tengah sisi selatan) ---------- */}
-      <Block x={0} z={-80} w={96} d={3} h={9} color={WALL} />
-      <Block x={-46.5} z={-45} w={3} d={73} h={9} color={WALL} />
-      <Block x={46.5} z={-45} w={3} d={73} h={9} color={WALL} />
-      <Block x={-26} z={-10} w={38} d={3} h={9} color={WALL} />
-      <Block x={26} z={-10} w={38} d={3} h={9} color={WALL} />
-      {/* gerbang: dua menara kecil dan ambang di atas bukaan */}
-      <Block x={-8.5} z={-10} w={4} d={5} h={12} color={CREAM} />
-      <Block x={8.5} z={-10} w={4} d={5} h={12} color={CREAM} />
-      <Block x={0} z={-10} w={13} d={3.4} h={3} y={7} color={CREAM} solid={false} />
-      {[-8.5, 8.5].map((x) => <Dome key={x} at={[x, -10]} y={12} r={2.2} color="#e9e2d0" />)}
-      {/* lis krem di puncak dinding */}
-      {mesh([0, 9.3, -80], [97, 0.6, 3.6], CREAM)}
-      {mesh([-46.5, 9.3, -45], [3.6, 0.6, 73], CREAM)}
-      {mesh([46.5, 9.3, -45], [3.6, 0.6, 73], CREAM)}
-
-      {/* ---------- ruang shalat berkubah di sisi utara (bagian dalamnya belum dimodelkan) ---------- */}
-      <Block x={0} z={-67} w={86} d={22} h={12} color="#f6f2e8" />
-      <Dome at={[0, -67]} y={12} r={9} drum={2.4} />
-      {[-28, 28].map((x) => <Dome key={x} at={[x, -67]} y={12} r={5} drum={1.4} />)}
-      <Plaque lines={['RUANG SHALAT']} position={[0, 8.6, -55.9]} width={9} />
-
-      {/* ---------- halaman dalam: lantai, serambi bertiang, pohon kurma ---------- */}
-      <mesh position={[0, 0.05, -33]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[90, 44]} /><meshStandardMaterial color="#efe8d8" roughness={0.45} /></mesh>
-      <Inst items={pillars}><cylinderGeometry args={[0.5, 0.6, 6, 12]} /><meshStandardMaterial color="#f6f2e8" roughness={0.6} /></Inst>
-      {mesh([-39.5, 6.3, -33], [11, 0.6, 44], CREAM)}
-      {mesh([39.5, 6.3, -33], [11, 0.6, 44], CREAM)}
-      {mesh([0, 6.3, -52.5], [68, 0.6, 5], CREAM)}
-      <Palms list={[[-22, -40], [22, -40], [-22, -24], [22, -24], [-12, -32], [12, -32]]} />
-      {/* kolam kecil di tengah halaman */}
-      <Block x={0} z={-36} w={5} d={5} h={0.5} color="#e9e2d0" />
-      {mesh([0, 0.56, -36], [4, 0.06, 4], '#7fb6d6', 0.2)}
-
-      {/* ---------- menara tunggal di sudut tenggara ---------- */}
-      <Block x={50} z={-6} w={7} d={7} h={10} color={CREAM} />
-      <Minaret at={[50, -6]} h={58} cap="#e8e2d0" solid={false} />
+      {/* ---------- bangunan: dinding, gerbang, petak lengkung, kubah barel, halaman dalam ---------- */}
+      {N.BA_WALLS.map(([a, b], i) => <CuboidCollider key={i} args={[Math.max(0.8, Math.abs(b[0] - a[0]) / 2), 6, Math.max(0.8, Math.abs(b[1] - a[1]) / 2)]} position={[(a[0] + b[0]) / 2, 6, (a[1] + b[1]) / 2]} />)}
+      {[-1, 1].map((s) => <CuboidCollider key={s} args={[0.6, 6, 1.2]} position={[s * 4.2, 6, N.BA.z1]} />)}
+      {m.piers.map(([x, z]) => <CuboidCollider key={`${x},${z}`} args={[0.9, 3, 0.8]} position={[x, 3, z]} />)}
+      <InstLod name="ba_dinding" items={m.walls} shadow />
+      <InstLod name="ba_gerbang" items={m.gate} shadow />
+      <InstLod name="ba_lengkung" items={m.arches} shadow />
+      <InstLod name="ba_kubah_panjang" items={m.vaults} />
+      <InstLod name="ba_ujung" items={m.ends} />
+      <InstLod name="kubah_birali" items={m.domes} />
+      <InstLod name="menara_sudut" items={m.towers} shadow />
+      <InstLod name="menara_birali" items={m.menara} shadow />
+      <CuboidCollider args={[4.4, 6, 4.4]} position={[50, 6, -6]} />
+      <mesh position={[0, 0.05, -50]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#e4dac4" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.08, -70]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[78, 38]} /><meshStandardMaterial map={carpet} roughness={0.9} /></mesh>
+      <mesh position={[0, 0.08, (C.z0 + C.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[C.x1 - C.x0, C.z1 - C.z0]} /><meshStandardMaterial color="#f3eee2" roughness={0.4} /></mesh>
+      <Palms list={TREES} />
+      <InstLod name="ba_kolam" items={m.kolam} />
+      <CylinderCollider args={[1.5, 2.6]} position={[N.BA_POOL[0], 1.5, N.BA_POOL[1]]} />
+      <Plaque lines={['RUANG SHALAT']} position={[0, 9.4, C.z0 + 0.95]} width={7} />
+      {/* di Madinah kiblat menghadap ke selatan */}
+      <Plaque lines={['ARAH KIBLAT']} position={[13.3, 5, N.BA.z1 - 0.95]} ry={Math.PI} width={5} />
 
       {/* ---------- papan nama dan papan miqat ---------- */}
-      <Sign lines={['MASJID DZUL HULAIFAH', 'مسجد ذي الحليفة']} position={[0, 20, -10]} width={22} />
+      <Sign lines={['MASJID DZUL HULAIFAH', 'مسجد ذي الحليفة']} position={[0, 25, -10]} width={22} />
       <Block x={MIQAT.board[0] + 6} z={MIQAT.board[1]} w={5} d={0.5} h={3.4} color="#0E4F45" />
       <Plaque lines={['MIQAT', 'ميقات ذي الحليفة']} position={[MIQAT.board[0] + 6, 2.2, MIQAT.board[1] + 0.27]} width={4.6} />
 
-      {/* ---------- area persiapan ihram (barat pelataran) ---------- */}
-      <Inst items={prep}><boxGeometry args={[0.6, 4, 0.6]} /><meshStandardMaterial color="#f6f2e8" roughness={0.6} /></Inst>
-      {mesh([-50, 4.2, 30], [12, 0.5, 12], '#0E4F45')}
-      {[26.5, 33.5].map((z) => <Block key={z} x={-51} z={z} w={6} d={1} h={0.5} color="#8a6a48" />)}
-      <Sign lines={['AREA PERSIAPAN IHRAM']} position={[-50, 6.6, 30]} width={11} />
-
-      {/* ---------- tempat wudhu dan toilet (timur pelataran) ---------- */}
-      <Block x={56} z={28} w={16} d={12} h={4.6} color="#f3ede0" />
-      {mesh([56, 4.9, 28], [17, 0.6, 13], CREAM)}
-      <Plaque lines={['TEMPAT WUDHU', 'TOILET']} position={[47.95, 3, 28]} ry={-Math.PI / 2} width={6} />
+      {/* ---------- area persiapan ihram (barat pelataran), tempat wudhu dan toilet (timur pelataran) ---------- */}
+      <InstLod name="ba_teduh" items={m.teduh} shadow />
+      {[26.5, 33.5].map((z) => <group key={z}><Solid x={-51} z={z} w={3} d={0.8} /><Prop name="bangku_tunggu" p={[-51, 0, z]} ry={z > 30 ? Math.PI : 0} /></group>)}
+      <Sign lines={['AREA PERSIAPAN IHRAM']} position={[-50, 8.4, 30]} width={11} />
+      <Solid x={56} z={28} w={17} d={12} h={4.6} />
+      <InstLod name="ba_wudhu" items={m.wudhu} shadow />
+      <Sign lines={['TEMPAT WUDHU', 'TOILET']} position={[56, 7, 28]} width={7} />
 
       {/* ---------- parkir bus dan mobil di dekat jalan ---------- */}
-      <mesh position={[52, 0.06, 110]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[56, 26]} /><meshStandardMaterial color="#4a4d54" roughness={0.95} /></mesh>
-      {[36, 46, 56].map((x, i) => (
-        <group key={x}>
-          <Block x={x} z={110} w={3.2} d={12} h={3.3} color={i === 0 ? '#f3f3ef' : i === 1 ? '#e9e2d0' : '#f3f3ef'} />
-          {mesh([x, 1.2, 110], [3.3, 0.5, 12.1], '#0E4F45')}
-          {mesh([x, 2.4, 110], [3.3, 0.8, 10.6], '#22303c', 0.2)}
-        </group>
-      ))}
-      <Block x={68} z={112} w={2} d={4.4} h={1.5} color="#c9ccd1" />
-      {mesh([68, 1.75, 112.2], [1.8, 0.6, 2.4], '#22303c', 0.2)}
+      <mesh position={[54, 0.06, 110]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[58, 26]} /><meshStandardMaterial color="#4a4d54" roughness={0.95} /></mesh>
+      {[36, 46, 56].map((x) => <BusAt key={x} x={x} z={110} ry={Math.PI / 2} solid />)}
+      <Fleet list={CAR} />
+      {CAR.map((c) => <Solid key={c.p[0]} x={c.p[0]} z={c.p[2]} w={2} d={4.5} h={1.5} />)}
       <Sign lines={['PARKIR BUS']} position={[52, 6.5, 98]} width={8} />
 
       {/* ---------- orang: Tour Leader di parkir, mutawwif di halaman, jamaah ---------- */}
@@ -99,7 +75,7 @@ export function BirAli() {
       <group position={[MIQAT.tlPark[0], 0, MIQAT.tlPark[1]]} rotation={[0, Math.PI, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} hero pose="RaiseFlag" /></group>
       <group position={[MIQAT.mutawwif[0], 0, MIQAT.mutawwif[1]]} rotation={[0, Math.PI / 4, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>
       </>}
-      {([[-11, -27, 1.2], [-10, -32.5, 0.4], [-46, 29, 1.6], [-48, 32, 1.2], [14, -20, -2]] as const).map(([x, z, ry], i) => (
+      {([[-11, -28.6, 1.2], [-10, -32.5, 0.4], [-46, 29, 1.6], [-48, 32, 1.2], [14, -22, -2]] as const).map(([x, z, ry], i) => (
         <group key={i} position={[x, 0, z]} rotation={[0, ry, 0]}><Character speed={STILL} outfit="thobe" look={pilgrims[i]} pose="Wait" /></group>
       ))}
     </>

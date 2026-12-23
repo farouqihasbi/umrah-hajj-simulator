@@ -110,3 +110,12 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 
 - Penataan: `src/game/render/masyair/modules.ts`; tabrakan dan pemasangan: `Masyair.tsx`.
 - Batas jalan tiap kawasan: `HAJI_BOUNDS` di `src/game/data/haji.ts`. Uji `masyairModel.test.ts` memastikan rute misi tidak menembus tenda, kolom, bak jumrah, atau bukit.
+
+## Madinah dan layanan: `build_tahap6_nabawi.py`, `build_tahap6_layanan.py`
+
+`python build_tahap6_nabawi.py <OUT>` menulis `nabawi.glb` (Masjid Nabawi dan Masjid Bir Ali); `python build_tahap6_layanan.py <OUT>` menulis `layanan.glb` (bus, mobil, hotel, bandara, pohon kurma, perabot). Salin ke `public/assets/buildings/`, lalu `bun tools/assets/compress_minifig.mjs buildings/nabawi.glb` dan `buildings/layanan.glb`.
+
+- Penataan: `src/game/render/madinah/nabawiModules.ts` dan `src/game/render/transit/layananModules.ts`; pemasangan: `Nabawi.tsx`, `BirAli.tsx`, `City.tsx`, `Airport.tsx`, `transit/Props.tsx`.
+- Modul bertingkat detail (`_lod0..2`) digambar `InstLod`; benda dalam ruangan (satu tingkat) digambar `Prop` atau `PropInst`. Warna sofa dan koper dikalikan dari bahan `polos`.
+- Bus dan mobil menghadap −x, pintu bus di sisi −z. Jendela hotel memakai bahan `jendela_hotel` supaya menyala pada malam hari.
+- Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang.

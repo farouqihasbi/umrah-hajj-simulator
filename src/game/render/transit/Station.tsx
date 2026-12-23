@@ -6,6 +6,8 @@ import { RAIL } from '../../data/rail'
 import { Character } from '../Character'
 import { Block, Inst, Palms, Plaque, Sign, type InstItem } from '../madinah/parts'
 
+const PALMS0: [number, number][] = [[-18, -47], [18, -47]]
+
 const { hx: HX, h: H } = ST
 const SOUTH = Math.PI // papan yang dibaca orang yang berjalan ke selatan (menuju peron)
 
@@ -66,7 +68,7 @@ export function Station({ city }: { city: 'stmk' | 'stmd' }) {
       <Inst items={columns}><cylinderGeometry args={[0.35, 0.35, H, 12]} /><meshStandardMaterial color="#c9ccd1" metalness={0.4} roughness={0.4} /></Inst>
       <Inst items={lamps} shadow={false}><boxGeometry args={[2.4, 0.12, 0.5]} /><meshStandardMaterial color="#fff6e0" emissive="#fff1d6" emissiveIntensity={1.2} userData={{ noBrick: true }} /></Inst>
       <Inst items={posts} shadow={false}><boxGeometry args={[0.25, 1.1, 0.9]} /><meshStandardMaterial color="#55585e" metalness={0.4} roughness={0.4} /></Inst>
-      <Palms list={[[-18, -47], [18, -47]]} />
+      <Palms list={PALMS0} />
 
       {/* papan petunjuk dwibahasa */}
       <Plaque lines={A.sign} position={[0, 7.4, ST.zFront - 0.4]} ry={SOUTH} width={16} />

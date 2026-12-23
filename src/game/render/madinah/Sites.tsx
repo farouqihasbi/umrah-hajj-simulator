@@ -13,8 +13,12 @@ import { Masyair } from '../masyair/Masyair'
 import { BirAli } from './BirAli'
 import { KHA, QIB } from '../../config/madinahSites'
 import { Character } from '../Character'
+import { BusAt, Prop, Solid } from '../transit/Props'
 import { MUTAWWIF_LOOK } from '../people/look'
 import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
+
+const PALMS0: [number, number][] = [[-70, 20], [-60, 50], [70, 20], [60, 50], [-80, -40], [80, -40], [-30, 70], [30, 70], [-90, 80], [90, 80]]
+const PALMS1: [number, number][] = [[-50, 20], [50, 20], [-60, -30], [60, -30], [-20, 60], [20, 60]]
 
 const HALF = 150
 
@@ -85,7 +89,7 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
     return (
       <>
         <Mosque x0={-45} x1={45} z0={-70} z1={0} h={12} name="MASJID QUBA" ar="مسجد قباء" domes={[[0, -35, 12], [-26, -20, 6], [26, -20, 6], [-26, -52, 6], [26, -52, 6]]} minarets={[[-48, -73], [48, -73], [-48, 3], [48, 3]]} />
-        <Palms list={[[-70, 20], [-60, 50], [70, 20], [60, 50], [-80, -40], [80, -40], [-30, 70], [30, 70], [-90, 80], [90, 80]]} />
+        <Palms list={PALMS0} />
       </>
     )
   }
@@ -96,7 +100,7 @@ function ZiarahContent({ zone }: { zone: ZoneId }) {
     return (
       <>
         <Mosque x0={-26} x1={26} z0={-46} z1={0} h={11} name="MASJID QIBLATAIN" ar="مسجد القبلتين" domes={[[-9, -24, 8], [11, -24, 6]]} minarets={[[-29, 3], [29, 3]]} />
-        <Palms list={[[-50, 20], [50, 20], [-60, -30], [60, -30], [-20, 60], [20, 60]]} />
+        <Palms list={PALMS1} />
         <HistoryBoard at={QIB.board} guide={QIB.guide} title="MASJID QIBLATAIN" />
         {/* dua penanda arah kiblat (alat bantu di permainan): panah di lantai dan papan */}
         <QiblaMarker at={QIB.oldQibla} north lines={['KIBLAT LAMA', 'arah Baitul Maqdis (utara)']} />
@@ -163,7 +167,7 @@ export function Site({ zone }: { zone: ZoneId }) {
         {!haji && <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cdbd98" roughness={1} /></mesh>}
         {!haji && <mesh position={[0, 0.04, 40]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[150, 120]} /><meshStandardMaterial color="#e6dfcf" roughness={0.5} /></mesh>}
         <mesh position={[0, 0.05, 132]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[haji ? 700 : 300, 16]} /><meshStandardMaterial color="#3b3e45" roughness={0.95} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-40} /></mesh>
-        <Block x={bus[0] + 12} z={bus[1] + 8} w={11} d={2.6} h={3.1} color="#f3f3ef" />
+        <BusAt x={bus[0] + 12} z={bus[1] + 8} solid />
         <SiteContent zone={zone} />
       </RigidBody>
       <Sign lines={['HALTE BUS']} position={[bus[0], 5, bus[1] + 3]} width={6} />
@@ -183,11 +187,11 @@ export function Kamar({ night }: { night: boolean }) {
         <CuboidCollider args={[W / 2, 3, 0.3]} position={[0, 3, D / 2 + 0.3]} />
         <CuboidCollider args={[0.3, 3, D / 2]} position={[-W / 2 - 0.3, 3, 0]} />
         <CuboidCollider args={[0.3, 3, D / 2]} position={[W / 2 + 0.3, 3, 0]} />
-        <Block x={-2.6} z={-2.2} w={2} d={2.2} h={0.55} color="#f6f2e8" shadow={false} />
-        <Block x={-2.6} z={0.6} w={2} d={2.2} h={0.55} color="#f6f2e8" shadow={false} />
+        <Solid x={-2.9} z={-2.2} w={2.1} d={2.2} />
+        <Solid x={-2.9} z={0.6} w={2.1} d={2.2} />
         <Block x={3.9} z={-2.4} w={0.7} d={2} h={2.2} color="#6b4a2a" shadow={false} />
         {/* koper */}
-        <Block x={1} z={-2.9} w={1.3} d={0.8} h={0.5} color="#3f5a72" shadow={false} />
+        <Solid x={1} z={-2.9} w={1.3} d={0.8} />
       </RigidBody>
       <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[W, D]} /><meshStandardMaterial color="#8a6a48" roughness={0.6} /></mesh>
       <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[W, D]} /><meshStandardMaterial color="#f6f1e4" /></mesh>
@@ -195,6 +199,9 @@ export function Kamar({ night }: { night: boolean }) {
       <mesh position={[0, H / 2, D / 2]} rotation={[0, Math.PI, 0]}><planeGeometry args={[W, H]} />{wall}</mesh>
       <mesh position={[-W / 2, H / 2, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[D, H]} />{wall}</mesh>
       <mesh position={[W / 2, H / 2, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[D, H]} />{wall}</mesh>
+      {[-2.2, 0.6].map((z) => <group key={z}><Prop name="prb_ranjang" p={[-3.35, 0, z]} s={[1, 1, 1.75]} /><Prop name="prb_nakas" p={[-4.2, 0, z + 1.35]} /></group>)}
+      <Prop name="prb_rak_koper" p={[1, 0, -2.9]} /><Prop name="prb_koper" p={[0.8, 0.5, -2.9]} c="#5b87a8" /><Prop name="prb_tanaman" p={[3.8, 0, 3]} s={[0.8, 0.8, 0.8]} />
+      <Prop name="prb_meja" p={[-3.9, 0, 2.95]} s={[1, 0.75, 0.6]} /><Prop name="prb_kursi" p={[-3.9, 0, 2.4]} />
       {/* jendela ke arah kota */}
       <mesh position={[0.6, 1.7, -D / 2 + 0.02]}><planeGeometry args={[3, 1.6]} /><meshBasicMaterial color={night ? '#0e1430' : '#bcd9f0'} /></mesh>
       <mesh position={[0.6, 1.25, -D / 2 + 0.03]}><planeGeometry args={[3, 0.7]} /><meshBasicMaterial color={night ? '#2a2f4a' : '#e9e1cf'} /></mesh>

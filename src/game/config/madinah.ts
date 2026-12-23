@@ -55,7 +55,8 @@ export const GATE_SIGNS: GateSign[] = [
   { text: '16–18 · Umar', x: -110, z: -295 },
   { text: '24–26 · pintu wanita', x: 129, z: -295, women: true },
 ]
-export const MINARETS: Pt[] = [[-41, -16.5], [53.5, -16.5], [-40, -190], [49, -190], [-191, -64], [201, -64], [-191, -291], [201, -291], [-27, -291], [38, -291]]
+/** sepuluh menara (OpenStreetMap): dua di sisi kiblat, dua dari perluasan pertama (70 m), enam dari perluasan kedua (104 m). Dua yang pertama digeser beberapa meter ke luar supaya jalur Gerbang 41 tetap bebas */
+export const MINARETS: Pt[] = [[-41, -16.5], [53.5, -16.5], [-40, -190], [49, -190], [-187.5, -86.5], [199.5, -84.5], [-186.5, -280], [199.5, -281.5], [-26.5, -292.5], [38, -291.5]]
 
 /** pagar halaman; `gates` = posisi celah */
 export const FENCES: WallSeg[] = [

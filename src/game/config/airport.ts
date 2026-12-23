@@ -6,7 +6,8 @@ export type Pt = [number, number]
 export const AP = {
   /** setengah lebar aula */
   hx: 30,
-  h: 8,
+  /** tinggi bersih di bawah kolom palem (m) */
+  h: 18,
   /** lorong dari pintu pesawat */
   gateHx: 6, zGate: -60,
   /** awal aula imigrasi */

@@ -17,6 +17,8 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
 | Mas'a (Safa–Marwah) | `masaa.glb` (`build_tahap3.py`), satu lantai, lebar 40 m, miring sesuai OSM | pencocokan dengan denah atau BIM: empat lantai, tanjakan ke bukit |
 | Masyair (Mina, Arafah, Muzdalifah, Jamarat) | `masyair.glb` (`build_tahap5.py`), denah OSM | foto acuan jumrah dan papan batas; lantai atas jembatan yang bisa dijelajahi |
+| Masjid Nabawi, Bir Ali | `nabawi.glb` (`build_tahap6_nabawi.py`) | kaligrafi pintu, foto acuan Kubah Hijau dan interior; bagian dalam lama masih sederhana |
+| Bus, hotel, bandara, kurma, perabot | `layanan.glb` (`build_tahap6_layanan.py`) | foto acuan aula bandara; kamar mandi hotel masih bentuk sederhana |
 | Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |
 | Papan penunjuk | papan teks dari canvas (Safa, Marwah, Zamzam) | signage berbahasa Arab/Inggris |
 

@@ -13,9 +13,10 @@ import { npcLook } from '../people/npcLook'
 import { NPC_BY_ID, TRAVEL_GROUP } from '../../data/npc'
 import { ROSTER } from '../../logic/group'
 import { busOrder } from '../../logic/boarding'
+import { Prop, PropInst } from './Props'
 import { Inst, Plaque, type InstItem } from '../madinah/parts'
 
-const { hx: HX, hz: HZ, h: H } = BUS
+const { hx: HX, hz: HZ } = BUS
 /** panjang satu pola pemandangan yang diulang */
 const L = 160
 const SEAT_W = HX - 0.45
@@ -70,12 +71,11 @@ export function BusRide({ city }: { city: ArrivalCity }) {
     const free = [...BUS.rows].reverse().flatMap((z) => [-1, 1].map((side) => ({ x: side * 0.87, z }))).filter((q) => !(q.x > 0 && q.z === BUS.seat[1]))
     return busOrder(onBus.split(',').map((t) => t.split(':')[0])).slice(0, free.length).map((id, i) => ({ id, ...free[i], look: npcLook(NPC_BY_ID[id], onBus.includes(`${id}:ihram`) ? 'ihram' : 'perjalanan') }))
   }, [onBus])
-  const panel = <meshStandardMaterial color="#e9e4d6" roughness={0.8} />
   const pz = BUS.seat[1]
   // kursi: dua sisi lorong; kursi pemain dibiarkan kosong dan tanpa tabrakan
   const seats = BUS.rows.flatMap((z) => [-1, 1].map((s) => ({ x: s * (0.45 + SEAT_W / 2), z, mine: s > 0 && z === pz })))
   const riders: [number, number][] = [[-0.87, -3.8], [0.87, -3.8], [-0.87, -1.4], [0.87, -1.4], [-0.87, 1], [-0.87, 2.2], [0.87, 2.2], [0.87, -0.2]]
-  const pillars = useMemo<InstItem[]>(() => [-1, 1].flatMap((s) => [-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6].map((z) => ({ p: [s * HX, 1.45, z] as [number, number, number] }))), [])
+  const seatItems = useMemo(() => seats.filter((s) => !s.mine).map((s) => ({ p: [s.x, 0, s.z] as [number, number, number] })), []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -87,23 +87,9 @@ export function BusRide({ city }: { city: ArrivalCity }) {
         {seats.filter((s) => !s.mine).map((s) => <CuboidCollider key={`${s.x}${s.z}`} args={[SEAT_W / 2, 0.6, 0.25]} position={[s.x, 0.6, s.z]} />)}
         <CuboidCollider args={[0.5, 0.6, 0.5]} position={[-0.75, 0.6, 5.2]} />
       </RigidBody>
-      {seats.map((s) => (
-        <group key={`${s.x}${s.z}`} position={[s.x, 0, s.z]}>
-          <mesh position={[0, 0.25, 0]}><boxGeometry args={[SEAT_W, 0.5, 0.5]} /><meshStandardMaterial color={s.mine ? '#2f6b46' : '#3f5a72'} roughness={0.9} /></mesh>
-          <mesh position={[0, 0.85, -0.3]}><boxGeometry args={[SEAT_W, 0.9, 0.1]} /><meshStandardMaterial color={s.mine ? '#2f6b46' : '#3f5a72'} roughness={0.9} /></mesh>
-        </group>
-      ))}
-      {/* lantai, atap, dinding bawah dan atas jendela (menghadap ke dalam) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[HX * 2, HZ * 2]} /><meshStandardMaterial color="#55585e" roughness={0.9} /></mesh>
-      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[HX * 2, HZ * 2]} /><meshStandardMaterial color="#f1ece0" emissive="#fff6e0" emissiveIntensity={0.25} /></mesh>
-      {[-1, 1].flatMap((s) => [[0.5, 1], [2.15, 0.5]].map(([y, h]) => (
-        <mesh key={`${s}${y}`} position={[s * HX, y, 0]} rotation={[0, -s * Math.PI / 2, 0]}><planeGeometry args={[HZ * 2, h]} />{panel}</mesh>
-      )))}
-      <mesh position={[0, H / 2, -HZ]}><planeGeometry args={[HX * 2, H]} />{panel}</mesh>
-      <mesh position={[0, 0.5, HZ]} rotation={[0, Math.PI, 0]}><planeGeometry args={[HX * 2, 1]} />{panel}</mesh>
-      <mesh position={[0, 2.15, HZ]} rotation={[0, Math.PI, 0]}><planeGeometry args={[HX * 2, 0.5]} />{panel}</mesh>
-      <Inst items={pillars} shadow={false}><boxGeometry args={[0.08, 0.9, 0.12]} /><meshStandardMaterial color="#c9ccd1" /></Inst>
-      <mesh position={[-0.75, 0.55, 5.55]}><boxGeometry args={[0.9, 1.1, 0.5]} /><meshStandardMaterial color="#2a2c30" /></mesh>
+      <Prop name="bus_dalam" shadow={false} />
+      <PropInst name="kursi_bus" items={seatItems} />
+      {seats.filter((s) => s.mine).map((s) => <Prop key="mine" name="kursi_bus" p={[s.x, 0, s.z]} c="#a8f0c0" shadow={false} />)}
       <Plaque lines={['Pintu']} position={[HX - 0.02, 2.15, 4.8]} ry={-Math.PI / 2} width={1} />
       <Plaque lines={['Kursi Anda']} position={[HX - 0.02, 2.15, pz]} ry={-Math.PI / 2} width={1.5} />
 

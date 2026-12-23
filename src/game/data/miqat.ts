@@ -11,7 +11,7 @@ import { H1, type Talk } from './hari1'
 export const MIQAT = {
   tl: H1.tl,
   /** Bir Ali (zona `birali`) */
-  park: [0, 104] as Pt, board: [3, -4] as Pt, prep: [-44, 34] as Pt, mutawwif: [-8, -30] as Pt, niat: [-6, -27] as Pt, bus: [10, 116] as Pt, tlPark: [4, 108] as Pt,
+  park: [0, 104] as Pt, board: [3, -4] as Pt, prep: [-44, 34] as Pt, mutawwif: [-8, -30] as Pt, niat: [-5, -31] as Pt, bus: [10, 116] as Pt, tlPark: [4, 108] as Pt,
 }
 
 /**
@@ -21,8 +21,8 @@ export const MIQAT = {
 export const MIQAT_PATHS = {
   papan: [[4, 108], [0, 60], [3, 2]] as Pt[],
   persiapan: [[3, 2], [-20, 20], [-40, 36]] as Pt[],
-  halaman: [[-40, 36], [0, 8], [0, -14], [3, -22]] as Pt[],
-  bus: [[3, -22], [0, -14], [0, 8], [6, 110]] as Pt[],
+  halaman: [[-40, 36], [0, 8], [0, -14], [1.5, -29]] as Pt[],
+  bus: [[1.5, -29], [0, -14], [0, 8], [6, 110]] as Pt[],
 }
 /** bus rombongan di parkir Bir Ali: pusat badan bus dan titik pintunya */
 export const MIQAT_BUS = { at: [17, 119.5] as Pt, door: [13, 117.6] as Pt }
@@ -53,10 +53,10 @@ export const MIQAT_STEPS: Step[] = [
     card: { title: 'Miqat Dzul Hulaifah', body: 'Dzul Hulaifah, dikenal jamaah Indonesia sebagai Bir Ali, adalah miqat bagi yang berangkat umrah atau haji dari arah Madinah. Di batas inilah jamaah mulai berihram sebelum melanjutkan perjalanan ke Makkah.' } },
   { id: 'mqsiap', zone: 'birali', kind: 'task', text: 'Bersiap di area persiapan ihram (buka panduan persiapan)', route: [MIQAT.prep],
     card: { title: 'Persiapan selesai', body: 'Anda siap berniat, tetapi belum berihram. Temui mutawwif di halaman dalam masjid.' } },
-  { id: 'mqmutawwif', zone: 'birali', kind: 'interact', text: 'Masuk lewat gerbang dan temui mutawwif di halaman masjid', route: [[0, 0], [0, -14], [MIQAT.mutawwif[0] + 1.6, MIQAT.mutawwif[1] + 1.6]], prompt: 'Dengarkan briefing mutawwif' },
+  { id: 'mqmutawwif', zone: 'birali', kind: 'interact', text: 'Masuk lewat gerbang dan temui mutawwif di halaman masjid', route: [[0, 0], [0, -14], [0, -28], [MIQAT.mutawwif[0] + 1.6, MIQAT.mutawwif[1] + 1.6]], prompt: 'Dengarkan briefing mutawwif' },
   { id: 'mqniat', zone: 'birali', kind: 'task', text: 'Buka panduan miqat dan selesaikan langkah niat umrah (simulasi)', route: [MIQAT.niat],
     card: { title: 'Anda sudah berihram (simulasi)', body: 'Status ihram berlaku sampai tahallul dan tidak berubah karena naik bus atau masuk hotel. Talbiyah dibaca selama perjalanan; teksnya ada di buku doa.', dua: 'talbiyah' } },
-  { id: 'mqbus', zone: 'birali', kind: 'reach', text: 'Kembali ke bus di area parkir', route: [[0, -14], [0, 0], [MIQAT.bus[0] - 3, MIQAT.bus[1] - 4]],
+  { id: 'mqbus', zone: 'birali', kind: 'reach', text: 'Kembali ke bus di area parkir', route: [[0, -28], [0, -14], [0, 0], [MIQAT.bus[0] - 3, MIQAT.bus[1] - 4]],
     card: { title: 'Rombongan berkumpul', body: 'Tour Leader menghitung ulang jamaah sebelum berangkat ke Makkah.' } },
   { id: 'mqlanjut', zone: 'birali', kind: 'interact', text: 'Naik bus untuk melanjutkan perjalanan ke Makkah', route: [MIQAT.bus], prompt: 'Naik bus: lanjut ke Makkah' },
 ]

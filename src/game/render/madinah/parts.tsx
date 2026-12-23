@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider } from '@react-three/rapier'
 import type { Pt } from '../../config/madinah'
 import { signTexture } from '../textures'
+import { InstLod } from '../haram/InstLod'
+import { palmMods } from '../transit/layananModules'
 
 export interface InstItem { p: [number, number, number]; s?: [number, number, number]; ry?: number; c?: string }
 /** banyak salinan satu bentuk dalam satu draw call */
@@ -79,15 +81,8 @@ export function Block({ x, z, w, d, h, color, y = 0, solid = true, shadow = true
   )
 }
 
-export function palmItems(list: Pt[]): { trunks: InstItem[]; crowns: InstItem[] } {
-  return { trunks: list.map(([x, z]) => ({ p: [x, 3.5, z] })), crowns: list.map(([x, z]) => ({ p: [x, 7.6, z], s: [1, 0.55, 1] })) }
-}
+/** pohon kurma (modul kurma di layanan.glb); tinggi sekitar 7–9 m */
 export function Palms({ list }: { list: Pt[] }) {
-  const { trunks, crowns } = useMemo(() => palmItems(list), [list])
-  return (
-    <>
-      <Inst items={trunks}><cylinderGeometry args={[0.22, 0.34, 7, 7]} /><meshStandardMaterial color="#7a5a3c" roughness={1} /></Inst>
-      <Inst items={crowns}><icosahedronGeometry args={[3, 1]} /><meshStandardMaterial color="#3f8a3c" roughness={0.9} flatShading /></Inst>
-    </>
-  )
+  const items = useMemo(() => palmMods(list), [list])
+  return <InstLod name="kurma" items={items} shadow />
 }

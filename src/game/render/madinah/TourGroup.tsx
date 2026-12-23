@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef } from 'react'
+import { BusAt } from '../transit/Props'
 import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import type * as THREE from 'three'
@@ -47,18 +48,13 @@ const PRESEAT = typeof window !== 'undefined' ? Number(new URLSearchParams(windo
 function GroupBus({ at, solid }: { at: Pt; solid: boolean }) {
   const { w, d } = BUS
   return (
+    <>
+    <BusAt x={at[0]} z={at[1]} />
     <group position={[at[0], 0, at[1]]}>
       {solid && <RigidBody type="fixed" colliders={false}><CuboidCollider args={[w / 2, 1.8, d / 2]} position={[0, 1.8, 0]} /></RigidBody>}
-      <mesh position={[0, 1.95, 0]} castShadow><boxGeometry args={[w, 3.1, d]} /><meshStandardMaterial color="#f4f1e8" roughness={0.5} /></mesh>
-      <mesh position={[0, 2.5, 0]}><boxGeometry args={[w - 0.6, 1, d + 0.04]} /><meshStandardMaterial color="#22303c" metalness={0.5} roughness={0.2} /></mesh>
-      <mesh position={[0, 1.2, 0]}><boxGeometry args={[w + 0.02, 0.3, d + 0.05]} /><meshStandardMaterial color="#2f6b46" /></mesh>
-      {/* pintu di sisi halte */}
-      <mesh position={[-4, 1.5, -d / 2 - 0.03]}><boxGeometry args={[1.2, 2.2, 0.05]} /><meshStandardMaterial color="#39424a" metalness={0.4} roughness={0.3} /></mesh>
-      {[-w / 2 + 2, w / 2 - 2].flatMap((wx) => [-d / 2, d / 2].map((wz) => (
-        <mesh key={`${wx}${wz}`} position={[wx, 0.5, wz]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.5, 0.5, 0.3, 14]} /><meshStandardMaterial color="#1c1b19" /></mesh>
-      )))}
-      <Sign lines={[`BUS ${TRAVEL_GROUP.vehicle.number}`, 'Rombongan']} position={[0, 4.4, 0]} width={5} />
+      <Sign lines={[`BUS ${TRAVEL_GROUP.vehicle.number}`, 'Rombongan']} position={[0, 4.9, 0]} width={5} />
     </group>
+    </>
   )
 }
 
