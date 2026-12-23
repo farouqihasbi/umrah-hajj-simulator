@@ -45,9 +45,22 @@ function inFacility(x: number, z: number, pad: number) {
 interface Box { x: number; z: number; ry: number; hw: number; hd: number }
 const SCREENS: Box[] = prayerScreens().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: SEKAT.w / 2, hd: SEKAT.d / 2 + 0.06 }))
 const PIERS: Box[] = aisleArches().flatMap(({ piers, ry = 0 }) => piers.map(([x, z]) => ({ x, z, ry, hw: LORONG.pier / 2 + 0.14, hd: LORONG.depth / 2 + 0.2 })))
-function inBox(list: Box[], x: number, z: number, pad: number) {
-  return list.some((b) => { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) return false; const lx = dx * Math.cos(b.ry) - dz * Math.sin(b.ry), lz = dx * Math.sin(b.ry) + dz * Math.cos(b.ry); return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad })
+/** kisi pencarian kotak (seperti `grid` untuk tiang): hanya kotak di sel sekitar titik yang diperiksa teliti */
+function boxGrid(list: Box[], cell = 10) {
+  const map = new Map<string, Box[]>()
+  for (const b of list) { const k = `${Math.floor(b.x / cell)},${Math.floor(b.z / cell)}`; map.set(k, [...(map.get(k) ?? []), b]) }
+  return (x: number, z: number, pad: number) => {
+    const cx = Math.floor(x / cell), cz = Math.floor(z / cell)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of map.get(`${cx + i},${cz + j}`) ?? []) {
+      const dx = x - b.x, dz = z - b.z
+      if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue
+      const lx = dx * Math.cos(b.ry) - dz * Math.sin(b.ry), lz = dx * Math.sin(b.ry) + dz * Math.cos(b.ry)
+      if (Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad) return true
+    }
+    return false
+  }
 }
+const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS)
 const ESC = RIDES.filter((r) => r.zone === 'makkah')
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
 export const inShaft = (x: number, z: number) => Math.abs(x - INTERIOR.lift[0]) < LIFT.half + 0.2 && Math.abs(z - INTERIOR.lift[1]) < LIFT.half + 0.2
@@ -78,8 +91,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
-    if (inBox(PIERS, x, z, CLEAR.screen)) return 'pilar lengkung lorong'
-    if (inBox(SCREENS, x, z, CLEAR.screen)) return 'sekat area salat'
+    if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'
+    if (inScreen(x, z, CLEAR.screen)) return 'sekat area salat'
     if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
     for (const r of ESC) { const lo = r.from[1] < 1 ? r.from[2] : r.to[2], hi = r.from[1] < 1 ? r.to[2] : r.from[2], k = (z - lo) / (hi - lo); if (Math.abs(x - r.from[0]) < 1.1 && k > 0.06 && k < 1.02) return 'badan eskalator' }

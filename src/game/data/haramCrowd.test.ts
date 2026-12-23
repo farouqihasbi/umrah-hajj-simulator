@@ -133,7 +133,7 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
       for (let k = 0; k < 4000; k++) {
         crowdPose(npc, k * 0.25, P)
         expect(Math.min(...cols.map(([x, z]) => Math.hypot(x - P.x, z - P.z)))).toBeGreaterThan(1)
-        for (const f of placed) expect(gap(f, P.x, P.z)).toBeGreaterThan(0.4)
+        expect(Math.min(...placed.map((f) => gap(f, P.x, P.z)))).toBeGreaterThan(0.4)
         // 0,25 detik dengan kecepatan paling tinggi 1,4 m/detik: perpindahan wajar walaupun sedang berbalik atau berbelok
         if (k) expect(Math.hypot(P.x - px, P.z - pz)).toBeLessThan(1.6)
         px = P.x; pz = P.z

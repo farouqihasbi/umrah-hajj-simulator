@@ -24,6 +24,8 @@ export const JOG = 1.8
 const GREEN_HI = Math.max(MASAA.greenZ0, MASAA.greenZ1), GREEN_LO = Math.min(MASAA.greenZ0, MASAA.greenZ1)
 export const inGreen = (z: number) => z <= GREEN_HI && z >= GREEN_LO
 
+/** panjang ujung lintasan (dari titik Safa/Marwah) yang dibiarkan tanpa tonggak pembatas, tempat jamaah berputar dan berpindah lajur */
+export const SAI_END_OPEN = 18
 /** lajur pemain saat sa'i, meter dari garis tengah Mas'a: timur menuju Marwah, barat kembali ke Safa; di luar jalur kursi roda dan tonggaknya */
 export const SAI_LANE = 5
 /** tujuan satu perjalanan sa'i dalam kerangka lokal Mas'a: ujung lajur yang searah */
@@ -32,12 +34,16 @@ export function saiGoal(heading: 'marwah' | 'safa'): [number, number] {
 }
 /**
  * Titik yang dituju langkah jalan otomatis dari (x, z) lokal Mas'a. Pemain yang masih di sisi lajur lawan menyeberang dulu di ujung
- * lintasan (dekat bukit, di luar jalur kursi roda), lalu menyusuri lajurnya; tidak pernah memotong jalur kursi roda di tengah lintasan.
+ * lintasan (dekat bukit, di luar deretan tonggak), lalu menyusuri lajurnya; jalur kursi roda tidak pernah dipotong di tengah lintasan.
  */
 export function saiSteer(heading: 'marwah' | 'safa', x: number, z: number): [number, number] {
-  const toM = heading === 'marwah', side = toM ? 1 : -1, [lane, end] = saiGoal(heading)
-  if ((x - MASAA_MID_X) * side < WHEEL_HALF + 0.9) return [lane, toM ? MASAA.safaZ - 4 : MASAA.marwahZ + 4]
-  return [lane, toM ? Math.max(end, z - 10) : Math.min(end, z + 10)]
+  const toM = heading === 'marwah', side = toM ? 1 : -1, [lane, end] = saiGoal(heading), off = (x - MASAA_MID_X) * side
+  const ahead = toM ? Math.max(end, z - 10) : Math.min(end, z + 10)
+  if (off >= WHEEL_HALF + 0.9) return [lane, ahead]
+  // di ujung yang sedang ditinggalkan (tanpa tonggak): menyeberang ke lajur yang searah
+  if (toM ? z > MASAA.safaZ - SAI_END_OPEN + 2 : z < MASAA.marwahZ + SAI_END_OPEN - 2) return [lane, toM ? MASAA.safaZ - 4 : MASAA.marwahZ + 4]
+  // di tengah lintasan tetapi di sisi lawan: teruskan di sisi itu sampai ujung; perjalanan tetap terhitung, jalur kursi roda tidak dipotong
+  return [off <= -(WHEEL_HALF + 0.9) ? MASAA_MID_X - side * SAI_LANE : lane, ahead]
 }
 
 /** jalur kursi roda: dua jamaah berkursi roda dengan pendorongnya, masing-masing di lajur tengahnya sendiri */

@@ -3,7 +3,8 @@ import { crowdFor, TIMES } from '../config/timeOfDay'
 import { MASAA, MASAA_MID_X } from '../config/world'
 import { inCorridor } from '../logic/sai'
 import { QUALITY } from '../state/store'
-import { JOG, LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, WHEEL_LANES, buildSai, inGreen, saiPose, wheelPose, type SaiPose } from './saiCrowd'
+import { TONGGAK, wheelPosts } from './haramInterior'
+import { JOG, LANE_MAX, LANE_MIN, SAI_LANE, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, WHEEL_LANES, buildSai, inGreen, saiGoal, saiPose, saiSteer, wheelPose, type SaiPose } from './saiCrowd'
 
 const CFG = { x0: MASAA.x0, x1: MASAA.x1, safaZ: MASAA.safaZ, marwahZ: MASAA.marwahZ, greenZ0: MASAA.greenZ0, greenZ1: MASAA.greenZ1 }
 /** semua jumlah jamaah sa'i yang bisa muncul: sepertiga kerumunan tiap kualitas × tiap waktu */
@@ -91,5 +92,56 @@ describe('kerumunan sa\'i', () => {
     // kedua kursi roda berada di lajur yang berbeda
     expect(WHEEL_LANES[0].x).not.toBe(WHEEL_LANES[1].x)
     expect(wheelPose(WHEEL_LANES[0], 0).z).toBeCloseTo(WHEEL_LANES[0].z0 + (WHEEL_LANES[0].z1 - WHEEL_LANES[0].z0) * 0.12, 6)
+  })
+})
+
+describe("lajur pemain saat sa'i (jalan otomatis)", () => {
+  const posts = wheelPosts()
+  /** jalan otomatis dari (x, z) sampai tujuan perjalanan `heading`; mengembalikan jejaknya */
+  function run(heading: 'marwah' | 'safa', x: number, z: number) {
+    const [gx, gz] = saiGoal(heading), trail: [number, number][] = [[x, z]]
+    for (let i = 0; i < 4000 && Math.hypot(gx - x, gz - z) > 0.4; i++) {
+      const [ax, az] = saiSteer(heading, x, z), d = Math.hypot(ax - x, az - z) || 1, step = Math.min(0.25, d)
+      x += ((ax - x) / d) * step; z += ((az - z) / d) * step; trail.push([x, z])
+    }
+    return trail
+  }
+  test('lajur searah ada di kedua sisi jalur kursi roda: timur menuju Marwah, barat kembali ke Safa, di dalam lajur pejalan kaki', () => {
+    expect(SAI_LANE).toBeGreaterThan(LANE_MIN); expect(SAI_LANE).toBeLessThan(LANE_MAX)
+    const m = saiGoal('marwah'), s = saiGoal('safa')
+    expect(m[0] - MASAA_MID_X).toBe(SAI_LANE); expect(s[0] - MASAA_MID_X).toBe(-SAI_LANE)
+    // tujuan cukup dekat dengan bukit supaya perjalanan terhitung, dan masih di dalam lintasan
+    expect(inCorridor(m[0], m[1], CFG)).toBe(true); expect(inCorridor(s[0], s[1], CFG)).toBe(true)
+    expect(m[1] - MASAA.marwahZ).toBeLessThan(0.025 * (MASAA.safaZ - MASAA.marwahZ)); expect(MASAA.safaZ - s[1]).toBeLessThan(0.025 * (MASAA.safaZ - MASAA.marwahZ))
+  })
+  test('tujuh perjalanan berturut-turut sampai ke tujuannya tanpa pernah masuk jalur kursi roda di tengah lintasan dan tanpa menabrak tonggak', () => {
+    let x = MASAA_MID_X, z = MASAA.safaZ - 4 // titik mulai di Safa (ujung rute dari Mataf)
+    for (let leg = 0; leg < 7; leg++) {
+      const heading = leg % 2 ? 'safa' : 'marwah', trail = run(heading, x, z), [gx, gz] = saiGoal(heading), end = trail[trail.length - 1]
+      expect(Math.hypot(end[0] - gx, end[1] - gz)).toBeLessThanOrEqual(0.4)
+      for (const [px, pz] of trail) {
+        expect(inCorridor(px, pz, CFG)).toBe(true)
+        // menyeberang hanya di ujung lintasan, di luar deretan tonggak
+        if (pz < MASAA.safaZ - TONGGAK.end + 2 && pz > MASAA.marwahZ + TONGGAK.end - 2) expect(Math.abs(px - MASAA_MID_X)).toBeGreaterThan(WHEEL_HALF + 0.5)
+        for (const { p } of posts) expect(Math.hypot(p[0] - px, p[2] - pz)).toBeGreaterThan(TONGGAK.r + 0.45)
+      }
+      // arah jalan tidak pernah berbalik di tengah lintasan (tidak terhitung salah arah)
+      for (let i = 1; i < trail.length; i++) if (Math.abs(trail[i][0] - MASAA_MID_X) > WHEEL_HALF + 0.9) expect((trail[i][1] - trail[i - 1][1]) * (heading === 'marwah' ? 1 : -1)).toBeLessThanOrEqual(1e-9)
+      ;[x, z] = end
+    }
+  })
+  test('pemain yang tersesat ke sisi lawan di tengah lintasan dibawa kembali ke lajurnya lewat ujung, bukan memotong jalur kursi roda', () => {
+    // di tengah lintasan, di sisi lawan: tetap di sisi itu dan terus maju ke tujuan
+    const [ax, az] = saiSteer('marwah', MASAA_MID_X - 6, 0)
+    expect(ax - MASAA_MID_X).toBe(-SAI_LANE); expect(az).toBe(-10)
+    const [bx, bz] = saiSteer('safa', MASAA_MID_X + 6, -100)
+    expect(bx - MASAA_MID_X).toBe(SAI_LANE); expect(bz).toBe(-90)
+    // di ujung yang ditinggalkan (tanpa tonggak): menyeberang ke lajur yang searah
+    expect(saiSteer('marwah', MASAA_MID_X - 5, MASAA.safaZ - 6)).toEqual([MASAA_MID_X + SAI_LANE, MASAA.safaZ - 4])
+    expect(saiSteer('safa', MASAA_MID_X + 5, MASAA.marwahZ + 3)).toEqual([MASAA_MID_X - SAI_LANE, MASAA.marwahZ + 4])
+    // jalan dari sisi lawan di tengah lintasan tidak pernah melewati jalur kursi roda
+    for (const [px] of run('marwah', MASAA_MID_X - 6, 0)) expect(px - MASAA_MID_X).toBeLessThan(-(WHEEL_HALF + 0.5))
+    // di lajur yang benar: titik tuju selalu di depan, paling jauh 10 m
+    const [cx, cz] = saiSteer('marwah', MASAA_MID_X + 5, 0); expect(cx - MASAA_MID_X).toBe(SAI_LANE); expect(cz).toBe(-10)
   })
 })

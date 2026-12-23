@@ -1,11 +1,12 @@
 import { AISLES, GATES, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, hallColumns, underRoof, type Pt } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
-import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../config/world'
+import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
 import { DECOR, hallLamps, nearIncline, nearLift, nearRide } from './haramDecor'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { INTERIOR } from './interior'
-import { WHEEL_HALF } from './saiCrowd'
+import { HARAM_NAV } from './haramNav'
+import { SAI_END_OPEN, WHEEL_HALF } from './saiCrowd'
 
 /**
  * Penataan modul interior Masjidil Haram (public/assets/buildings/interior_haram.glb; bentuknya dari tools/rhino/interior.py dan
@@ -174,15 +175,24 @@ export function hillGlass(): Placed[] {
   return out
 }
 /** jarak tonggak dari garis tengah Mas'a, jarak antartonggak, dan jari-jari tabrakannya */
-export const TONGGAK = { x: WHEEL_HALF + 0.45, step: 6, r: 0.12, h: 0.95, end: 18 } as const
+export const TONGGAK = { x: WHEEL_HALF + 0.45, step: 6, r: 0.12, h: 0.95, end: SAI_END_OPEN, clear: 1 } as const
 /** bagian lintasan yang dibiarkan tanpa tonggak supaya orang bisa menyeberang: celah masuk dari masjid, kedua gerbang timur, dan tiap tempat minum */
 const CROSS = [0, ...GATES.filter((g) => g.on === 'masaa').map((g) => toMasaa(...g.pos)[1])]
-/** tonggak pembatas di kedua sisi jalur kursi roda (kerangka lokal Mas'a) */
+/** ruas jalan yang memotong jalur kursi roda secara serong (rute ke Safa dan ruas graf navigasi), dalam kerangka lokal Mas'a */
+function crossings(): [Pt, Pt][] {
+  const node = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
+  const segs: [Pt, Pt][] = HARAM_NAV.edges.map((e) => [node(e.a), node(e.b)] as const).filter(([a, b]) => !a.floor && !b.floor).map(([a, b]) => [toMasaa(...a.pos), toMasaa(...b.pos)])
+  for (let i = 0; i + 1 < ROUTE_TO_SAFA.length; i++) segs.push([toMasaa(...ROUTE_TO_SAFA[i]), toMasaa(...ROUTE_TO_SAFA[i + 1])])
+  return segs.filter(([a, b]) => Math.abs(a[0] - b[0]) > 1)
+}
+/** tonggak pembatas di kedua sisi jalur kursi roda (kerangka lokal Mas'a); sepasang tonggak dilewati bila salah satunya terlalu dekat dengan ruas jalan yang memotong */
 export function wheelPosts(): Placed[] {
-  const out: Placed[] = [], fac = FACILITIES.filter((f) => f.masaa).map((f) => toMasaa(...f.pos)[1])
+  const out: Placed[] = [], fac = FACILITIES.filter((f) => f.masaa).map((f) => toMasaa(...f.pos)[1]), cut = crossings()
   for (let z = MASAA.safaZ - TONGGAK.end; z >= MASAA.marwahZ + TONGGAK.end; z -= TONGGAK.step) {
     if (CROSS.some((c) => Math.abs(c - z) < 9) || fac.some((c) => Math.abs(c - z) < 3)) continue
-    for (const k of [-1, 1]) out.push({ p: [MASAA_MID_X + k * TONGGAK.x, 0, z] })
+    const pair = [-1, 1].map((k) => MASAA_MID_X + k * TONGGAK.x)
+    if (pair.some((x) => cut.some(([a, b]) => distSeg(x, z, a, b) < TONGGAK.clear))) continue
+    for (const x of pair) out.push({ p: [x, 0, z] })
   }
   return out
 }
