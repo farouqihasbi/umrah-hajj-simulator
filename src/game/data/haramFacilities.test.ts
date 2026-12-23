@@ -42,12 +42,12 @@ describe('letak fasilitas Masjidil Haram', () => {
   test('benda berada di bawah atap bangunan utama, tidak di pelataran tawaf, dan tidak menempel dinding luar', () => {
     for (const f of placed.filter((x) => !outdoor(x) && !x.masaa)) expect({ id: f.id, ok: inPoly(f.pos[0], f.pos[1], MAIN_OUTER) && !inPoly(f.pos[0], f.pos[1], MATAF_POLY) && distPoly(f.pos[0], f.pos[1], MAIN_OUTER) > 3 && distPoly(f.pos[0], f.pos[1], MATAF_POLY) > 10 }).toEqual({ id: f.id, ok: true })
   })
-  test("titik Zamzam di Mas'a: di tepi, di luar lajur sa'i, tidak menabrak tiang, tanda hijau, maupun gerbang", () => {
+  test("benda di Mas'a (tempat minum dan titik informasi): di tepi, di luar lajur sa'i, tidak menabrak tiang, tanda hijau, maupun gerbang", () => {
     const list = placed.filter((f) => f.masaa).map((f) => ({ ...f, pos: toMasaa(...f.pos), stand: toMasaa(...f.stand) })), mid = (MASAA.x0 + MASAA.x1) / 2
     expect(list.length).toBeGreaterThanOrEqual(3)
     for (const f of list) {
-      expect(Math.abs(f.pos[0] - mid) - FACILITY_SIZE.zamzam.d / 2).toBeGreaterThan(LANE_MAX)
-      expect(Math.abs(f.pos[0] - mid) + FACILITY_SIZE.zamzam.d / 2).toBeLessThan((MASAA.x1 - MASAA.x0) / 2)
+      expect(Math.abs(f.pos[0] - mid) - FACILITY_SIZE[f.kind].d / 2).toBeGreaterThan(LANE_MAX)
+      expect(Math.abs(f.pos[0] - mid) + FACILITY_SIZE[f.kind].d / 2).toBeLessThan((MASAA.x1 - MASAA.x0) / 2)
       expect(f.pos[1]).toBeLessThan(MASAA.safaZ - 10); expect(f.pos[1]).toBeGreaterThan(MASAA.marwahZ + 10)
       for (const { p } of [...edgeColumns(), ...greenMarks()]) expect(gap(f, p[0], p[2])).toBeGreaterThan(1)
       for (const g of GATES.filter((q) => q.on === 'masaa')) expect(Math.abs(toMasaa(...g.pos)[1] - f.pos[1])).toBeGreaterThan(9)

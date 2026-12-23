@@ -28,9 +28,9 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
       expect(near(cols, x, z)).toBeGreaterThan(DECOR.clear)
       expect(distPoly(x, z, MAIN_OUTER)).toBeGreaterThan(DECOR.clear)
       expect(inShaft(x, z)).toBe(false)
-      // tidak ada benda padat setinggi lantai di bawah lampu selain fasilitas rendah: bukan dinding, tiang, tangga atau badan eskalator
+      // tidak ada benda padat setinggi lantai di bawah lampu selain fasilitas rendah dan sekat kisi (1,65 m): bukan dinding, tiang, tangga atau badan eskalator
       const why = blockedAt(x, 0, z)
-      expect(why === null || why === 'fasilitas').toBe(true)
+      expect(why === null || why === 'fasilitas' || why === 'sekat area salat').toBe(true)
     }
   })
 

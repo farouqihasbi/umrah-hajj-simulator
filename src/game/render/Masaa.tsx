@@ -5,10 +5,11 @@ import { Billboard, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from './people/Figures'
 import { WheelchairPilgrim } from './people/Wheelchair'
-import { CuboidCollider, RigidBody } from '@react-three/rapier'
+import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { HH } from '../config/haram'
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../config/world'
 import { lodEvery, sidestep } from '../data/haramCrowd'
+import { KACA, TONGGAK, hillGlass, wheelPosts } from '../data/haramInterior'
 import { WHEEL_LANES, buildSai, saiPose, type SaiPose } from '../data/saiCrowd'
 import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
@@ -16,7 +17,7 @@ import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
 import { HILL_OFF, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
-import { signTexture } from './textures'
+import { signTexture, triTexture } from './textures'
 
 const WIDTH = MASAA.x1 - MASAA.x0
 
@@ -28,6 +29,12 @@ function Sign({ lines, position, width = 7 }: { lines: string[]; position: [numb
       <mesh><planeGeometry args={[width, h]} /><meshBasicMaterial map={tex} /></mesh>
     </Billboard>
   )
+}
+
+/** papan lajur tiga bahasa (Arab, Inggris, Indonesia) menempel di plafon, menghadap arah `ry` */
+function LanePlaque({ ar, en, id, position, ry = 0 }: { ar: string; en: string; id: string; position: [number, number, number]; ry?: number }) {
+  const tex = useMemo(() => triTexture({ ar, en, id, arrow: 'lurus' }), [ar, en, id])
+  return <mesh position={position} rotation={[0, ry, 0]}><planeGeometry args={[5.4, 1.4]} /><meshBasicMaterial map={tex} /></mesh>
 }
 
 /** tabrakan pembatas rendah sepanjang sumbu z; gambarnya modul `pembatas` */
@@ -91,6 +98,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
       tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), outer: placed(outerWalls()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
+      posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
     }
   }, [])
   const greenLen = MASAA.greenZ0 - MASAA.greenZ1, greenMid = (MASAA.greenZ0 + MASAA.greenZ1) / 2, laneX = WIDTH / 4 + 1
@@ -108,6 +116,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
             {[MASAA.safaZ + HILL_OFF, MASAA.marwahZ - HILL_OFF].map((z) => <CuboidCollider key={z} args={[WIDTH / 2 - 1, 1.5, 3.5]} position={[0, 1.5, z]} />)}
           </group>
           {g.cols.map(({ p }, i) => <CuboidCollider key={i} args={[0.6, 2, 0.6]} position={[p[0], 2, p[2]]} />)}
+          {/* pagar kaca di depan batu Safa dan Marwah, dan tonggak pembatas jalur kursi roda (gambarnya modul interior, data/haramInterior.ts) */}
+          {[MASAA.safaZ + KACA.off, MASAA.marwahZ - KACA.off].map((z) => <CuboidCollider key={z} args={[g.glassHalf, KACA.h / 2, 0.08]} position={[MASAA_MID_X, KACA.h / 2, z]} />)}
+          {g.posts.map(({ p }, i) => <CylinderCollider key={i} args={[TONGGAK.h / 2, TONGGAK.r]} position={[p[0], TONGGAK.h / 2, p[2]]} />)}
         </RigidBody>
 
         {/* lantai: dua lajur berpanah (timur ke Marwah, barat ke Safa) dan jalur kursi roda di tengah; semuanya rata, tanpa pagar */}
@@ -121,10 +132,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
           <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
         </HideWhenInside>
         {/* portal dan papan nama gerbang di dinding timur dibuat di render/haram/Gates.tsx */}
-        <Plaque lines={['Jalur kursi roda']} position={[MASAA_MID_X, 7.6, MASAA.safaZ - 14]} width={6} />
-        {/* papan arah: tiap papan menghadap orang yang berjalan di lajurnya */}
-        {[MASAA.safaZ - 14, -100, -200].map((z) => <Plaque key={z} lines={['KE MARWAH', 'إلى المروة']} position={[MASAA_MID_X + laneX, 7.4, z]} width={5} />)}
-        {[MASAA.marwahZ + 14, -200, -100].map((z) => <Plaque key={z} lines={['KE SAFA', 'إلى الصفا']} position={[MASAA_MID_X - laneX, 7.4, z - 0.1]} ry={Math.PI} width={5} />)}
+        {/* papan arah tiga bahasa: tiap papan menghadap orang yang berjalan di lajurnya (papan jalur kursi roda ada di data/haramInterior.ts) */}
+        {[MASAA.safaZ - 14, -100, -200].map((z) => <LanePlaque key={z} ar="إلى المروة" en="To Marwah" id="Ke Marwah" position={[MASAA_MID_X + laneX, 7.4, z]} />)}
+        {[MASAA.marwahZ + 14, -200, -100].map((z) => <LanePlaque key={z} ar="إلى الصفا" en="To Safa" id="Ke Safa" position={[MASAA_MID_X - laneX, 7.4, z - 0.1]} ry={Math.PI} />)}
 
         {/* area lari kecil: deret lampu hijau di plafon, tiang hijau di kedua batasnya, dan pantulan cahaya di lantai */}
         <mesh position={[MASAA_MID_X, 0.036, greenMid]} rotation={[-Math.PI / 2, 0, 0]}>

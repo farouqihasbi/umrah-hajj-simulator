@@ -8,13 +8,16 @@ import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
 import { NABAWI_MODULES, type NabawiModName } from '../madinah/nabawiModules'
+import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
 import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 
 export const MASJID_URL = assetUrl('/assets/buildings/masjid.glb'), MASAA_URL = assetUrl('/assets/buildings/masaa.glb'), MASYAIR_URL = assetUrl('/assets/buildings/masyair.glb'), NABAWI_URL = assetUrl('/assets/buildings/nabawi.glb'), LAYANAN_URL = assetUrl('/assets/buildings/layanan.glb')
-export type AnyMod = ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName
-const ALL: Record<AnyMod, ModSpec> = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES }
-const urlOf = (name: AnyMod) => (name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+/** interior Masjidil Haram: TIDAK dimuat di awal; baru diunduh saat pemain mendekati bangunan (render/haram/Interior.tsx) */
+export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
+export type AnyMod = ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName
+const ALL: Record<AnyMod, ModSpec> = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES }
+const urlOf = (name: AnyMod) => (name in INTERIOR_MODULES ? INTERIOR_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const

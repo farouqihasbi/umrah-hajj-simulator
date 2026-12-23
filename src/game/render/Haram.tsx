@@ -6,9 +6,9 @@ import { MAQAM, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
 import { Maqam, TawafLamp } from './Kaaba'
 import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
-import { HaramHallFloor, HaramHallLamps } from './haram/Decor'
+import { HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
-import { HaramPrayerZones } from './haram/PrayerZones'
+import { HaramInterior, HaramInteriorSolids } from './haram/Interior'
 import { HaramGates } from './haram/Gates'
 import { MASJID_URL, partsOf } from './haram/InstLod'
 import { HaramUpper } from './haram/Upper'
@@ -56,13 +56,13 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramPortico />
       <HaramUpper />
       <HaramFloor2 night={night} />
-      <HaramHallFloor />
+      <HaramInterior night={night} />
+      <HaramInteriorSolids />
       <HaramHallLamps />
       <HaramInclines />
       <HaramColumns />
       <HaramGates />
       <HaramFacilities />
-      <HaramPrayerZones />
       <HaramMinarets />
       <HaramEnvironment />
       <HaramLighting night={night} />

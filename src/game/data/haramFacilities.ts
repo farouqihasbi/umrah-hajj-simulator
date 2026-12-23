@@ -1,4 +1,4 @@
-import { GATES, distSeg, hallColumns, type Pt } from '../config/haram'
+import { GATES, MATAF_POLY, distPoly, distSeg, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -10,7 +10,7 @@ import { INTERIOR } from './interior'
  * dan tidak menutup jalur; uji haramFacilities.test.ts memeriksa jaraknya ke tiang, dinding, dan ruas navigasi.
  * Teks keterangan ringkas dan BELUM DITINJAU pembimbing manasik.
  */
-export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board' | 'rest' | 'wudhu' | 'toilet' | 'pray'
+export type FacilityKind = 'zamzam' | 'quran' | 'shoes' | 'board' | 'rest' | 'wudhu' | 'toilet' | 'pray' | 'info'
 export interface Facility {
   id: string; kind: FacilityKind
   /** nama di peta dan di kartu */ name: string
@@ -21,6 +21,7 @@ export interface Facility {
   /** papan arah: arah berjalan orang yang membacanya (vektor satuan); kata "lurus/kiri/kanan" dihitung terhadap arah ini */ heading?: Pt
   /** benda sudah digambar oleh komponen lain (tempat minum di pelataran timur, render/Masaa.tsx) */ drawn?: boolean
   /** berada di dalam Mas'a, bukan di bangunan utama */ masaa?: boolean
+  /** titik informasi zona interior: fungsi tempat ini dan adabnya; `dua` = bacaan di buku doa yang ikut ditampilkan */ info?: { fungsi: string; adab: string; dua?: string }
 }
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
@@ -72,6 +73,25 @@ function masaaSide(z: number, side: 1 | -1) {
   return { pos: fromMasaa(x, z), ry: yaw([-side, 0]) + MASAA_ANGLE, stand: fromMasaa(x - side * 2.1, z), masaa: true }
 }
 
+/** jarak dari gerbang di sepanjang lorongnya ke titik yang tinggal `back` meter dari tepi Mataf */
+function nearMataf(id: string, back: number) {
+  const a = aisle(id)
+  for (let d = 0; d < 400; d += 0.5) { const [x, z] = a.at(d, 0); if (distPoly(x, z, MATAF_POLY) < back) return d }
+  throw new Error(`lorong ${id} tidak mencapai Mataf`)
+}
+const GATE_INFO = (id: string, d: number, side: 1 | -1): Facility => {
+  const g = gate(id)
+  return { id: `info_gerbang_${id}`, kind: 'info', name: `Pintu masuk: ${g.name} (nomor ${g.no})`, ...beside(id, d, side), node: '', link: [], info: {
+    fungsi: `${g.name} adalah salah satu gerbang utama. Dari sini lorong lurus menuju Mataf. Ingat nama dan nomor gerbang tempat Anda masuk, karena masjid ini punya banyak pintu dan rombongan biasanya berkumpul lagi di gerbang yang sama.`,
+    adab: 'Masuk dengan tenang tanpa berdesakan, dan beri jalan kepada lansia serta pengguna kursi roda. Banyak pembimbing mengajarkan masuk masjid dengan mendahulukan kaki kanan sambil membaca doa masuk masjid. Sandal disimpan di rak atau dibawa dalam kantong.', dua: 'masuk' } }
+}
+const RIWAQ_INFO = (id: string, side: 1 | -1): Facility => ({ id: `info_riwaq_${id}`, kind: 'info', name: 'Riwaq (serambi berpilar)', ...beside(id, nearMataf(id, 15), side), node: '', link: [], info: {
+  fungsi: "Deretan pilar dan lengkungan yang mengelilingi Mataf. Dari bawah lengkungan inilah Ka'bah pertama kali terlihat oleh jamaah yang datang dari lorong gerbang.",
+  adab: "Saat pertama kali melihat Ka'bah, banyak jamaah berhenti sejenak untuk berdoa. Menepilah supaya tidak menghalangi arus orang di belakang, dan jangan memotret sambil berjalan." } })
+const MUSALA_INFO = (s: (typeof PRAYER_SECTORS)[number], d: number): Facility => ({ id: `info_musala_${s.id}`, kind: 'info', name: `Ruang salat berkarpet (${s.name.replace('Area shalat ', '')})`, ...beside(s.gate, d, s.side), node: '', link: [], info: {
+  fungsi: "Area karpet hijau untuk salat dan duduk berzikir. Garis terang di karpet adalah penanda saf; semuanya menghadap Ka'bah. Di permainan ini saf pria di depan dan saf wanita di belakang sekat kisi kayu, masing-masing dengan papan petunjuk tiga bahasa. Di lokasi, area pria dan wanita diatur petugas dan bisa berubah.",
+  adab: 'Jangan berjalan tepat di depan orang yang sedang salat; lewatlah di lorong. Jaga suara, senyapkan HP, dan tempati area yang sesuai petunjuk.' } })
+
 const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
 const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
@@ -102,13 +122,35 @@ export const FACILITIES: Facility[] = [
   { id: 'toilet_selatan', kind: 'toilet', name: 'Toilet (pelataran selatan)', ...plazaSide(40, 1), node: 'f_toilet_selatan', link: PLAZA },
   // papan "Area shalat" di tepi lorong, di sisi zona shalatnya (config/haramPrayer.ts)
   ...PRAYER_SECTORS.map((s): Facility => ({ id: `shalat_${s.id}`, kind: 'pray', name: s.name, ...beside(s.gate, s.signD, s.side), node: `f_shalat_${s.id}`, link: LINK[s.gate] })),
+  // titik informasi tiap zona interior (nama tempat, fungsi, adab); tanpa simpul navigasi
+  GATE_INFO('abdulaziz', 8, 1), GATE_INFO('umrah', 8, -1), GATE_INFO('fahd', 8, -1),
+  ...PRAYER_SECTORS.map((s) => MUSALA_INFO(s, s.signD + 6)),
+  RIWAQ_INFO('abdulaziz', -1), RIWAQ_INFO('umrah', -1), RIWAQ_INFO('fath', 1),
+  { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: [INTERIOR.up.bottom[0] - 12, INTERIOR.up.bottom[1] + 5.8], ry: yaw([1, 0]), stand: [INTERIOR.up.bottom[0] - 10, INTERIOR.up.bottom[1] + 5.8], node: '', link: [], info: {
+    fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Pengguna kursi roda memakai lift atau ramp.',
+    adab: 'Berdiri tenang dan berpegangan, rapikan kain ihram atau gamis supaya tidak terjepit, dan dahulukan lansia. Jangan berhenti tepat di ujung eskalator.' } },
+  { id: 'info_ke_masaa', kind: 'info', name: "Jalan ke Mas'a", pos: [92, -4.3], ry: 0, stand: [92, -2.3], node: '', link: [], info: {
+    fungsi: "Lorong timur ini menghubungkan Mataf dengan Mas'a, tempat sa'i. Sa'i dimulai dari Safa, di ujung selatan Mas'a.",
+    adab: "Sa'i dikerjakan setelah tawaf. Ikuti papan arah dan arus orang, dan jangan memotong barisan rombongan lain." } },
+  { id: 'info_safa', kind: 'info', name: 'Bukit Safa', ...masaaSide(64, 1), node: '', link: [], info: {
+    fungsi: "Titik awal sa'i. Batu Bukit Safa yang tersisa kini dilindungi pagar kaca; jamaah tidak perlu memanjat atau menyentuhnya. Perjalanan dari Safa ke Marwah dihitung satu, dan sa'i selesai di Marwah pada hitungan ketujuh.",
+    adab: "Di Safa jamaah menghadap Ka'bah, berzikir dan berdoa; bacaannya ada di buku doa. Jangan berhenti lama di tengah arus orang.", dua: 'safa' } },
+  { id: 'info_kursi_roda', kind: 'info', name: 'Jalur kursi roda', ...masaaSide(16, -1), node: '', link: [], info: {
+    fungsi: "Jalur di tengah Mas'a, dibatasi tonggak, untuk jamaah berkursi roda dan pendorongnya. Lajur timur dipakai berjalan ke Marwah dan lajur barat untuk kembali ke Safa.",
+    adab: 'Pejalan kaki tidak berjalan di jalur kursi roda dan tidak berhenti di depannya. Menyeberanglah hanya di bagian yang terbuka.' } },
+  { id: 'info_hijau', kind: 'info', name: 'Lampu hijau (tempat lari kecil)', ...masaaSide(-8, 1), node: '', link: [], info: {
+    fungsi: 'Di antara dua tanda lampu hijau ini, jamaah laki-laki berlari kecil bila mampu; jamaah perempuan tetap berjalan biasa.',
+    adab: 'Berlari kecil secukupnya tanpa mendorong orang lain. Lansia dan yang sedang sakit berjalan biasa.', dua: 'hijau' } },
+  { id: 'info_marwah', kind: 'info', name: 'Bukit Marwah', ...masaaSide(-280, -1), node: '', link: [], info: {
+    fungsi: "Ujung utara Mas'a. Tiba di Marwah dari Safa dihitung satu perjalanan; perjalanan ketujuh berakhir di sini, lalu jamaah umrah bertahallul dengan mencukur atau memotong rambut.",
+    adab: "Berzikir dan berdoa menghadap Ka'bah seperti di Safa. Tahallul dilakukan di tempat yang disediakan, bukan di lintasan sa'i." } },
 ]
 export const facilityById = (id: string) => FACILITIES.find((f) => f.id === id)
 
 /** ukuran tapak tiap jenis (lebar sepanjang sisi depan, kedalaman, tinggi), dipakai gambar, tabrakan, dan uji jarak */
 export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: number }> = {
   zamzam: { w: 3.4, d: 0.9, h: 1.1 }, quran: { w: 1.5, d: 0.45, h: 1.7 }, shoes: { w: 3.6, d: 0.6, h: 1.6 }, board: { w: 2.6, d: 0.25, h: 3.4 },
-  rest: { w: 2.4, d: 0.6, h: 0.45 }, wudhu: { w: 4.2, d: 0.8, h: 1.2 }, toilet: { w: 3, d: 0.3, h: 3.2 }, pray: { w: 3, d: 0.3, h: 3.2 },
+  rest: { w: 2.4, d: 0.6, h: 0.45 }, wudhu: { w: 4.2, d: 0.8, h: 1.2 }, toilet: { w: 3, d: 0.3, h: 3.2 }, pray: { w: 3, d: 0.3, h: 3.2 }, info: { w: 0.7, d: 0.3, h: 1.6 },
 }
 
 export const FACILITY_R = 2.4
@@ -131,6 +173,7 @@ export function facilityPrompt(f: Facility, shoes: string | null): string {
     case 'wudhu': return 'Lihat tempat wudhu'
     case 'toilet': return 'Lihat petunjuk toilet'
     case 'pray': return 'Baca papan area shalat'
+    case 'info': return `Baca: ${f.name}`
   }
 }
 
@@ -161,7 +204,9 @@ export function facilityAction(f: Facility, shoes: string | null): FacilityResul
       return { card: { title: 'Toilet', body: `Di permainan ini toilet berada di pelataran, di luar ruang shalat, terpisah untuk pria dan wanita. Sebaiknya ke toilet sebelum masuk masjid, karena dari Mataf jaraknya jauh dan jalannya padat. Di lokasi, ikuti papan petunjuk dan arahan petugas. ${NOTE}` } }
     case 'pray':
       return { card: { title: 'Area shalat', body: `Karpet hijau di samping lorong ini adalah area shalat. Garis-garis terangnya penanda saf: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tanpa azan dan tanpa jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
+    case 'info':
+      return { card: { title: f.name, dua: f.info!.dua, body: `${f.info!.fungsi}\n\nAdab: ${f.info!.adab}\n\n${NOTE}` } }
   }
 }
 /** judul kartu yang berasal dari fasilitas: kartu ini ditutup otomatis saat pemain menjauh */
-export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', 'Beristirahat', 'Tempat wudhu', 'Toilet', 'Area shalat', ...FACILITIES.filter((f) => f.kind === 'board').map((f) => f.name)])
+export const FACILITY_TITLES = new Set(['Air Zamzam', 'Rak mushaf', 'Sandal disimpan', 'Sandal diambil', 'Bukan rak Anda', 'Beristirahat', 'Tempat wudhu', 'Toilet', 'Area shalat', ...FACILITIES.filter((f) => f.kind === 'board' || f.kind === 'info').map((f) => f.name)])

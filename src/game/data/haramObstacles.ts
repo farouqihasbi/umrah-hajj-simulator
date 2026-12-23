@@ -4,6 +4,7 @@ import { RIDES } from '../config/mall'
 import { LIFT } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
+import { LORONG, SEKAT, aisleArches, prayerScreens } from './haramInterior'
 import { INTERIOR, UPPER_Y } from './interior'
 
 /**
@@ -13,7 +14,7 @@ import { INTERIOR, UPPER_Y } from './interior'
  * (render/haram/*.tsx), tetapi tanpa mesin 3D.
  */
 /** jarak bebas badan NPC (meter) dari tiap jenis benda */
-export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2, col2: 1, ride: 0.7 } as const
+export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2, col2: 1, ride: 0.7, screen: 0.35 } as const
 
 /** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang, sisi timur terbuka ke Mas'a */
 export const GROUND_WALLS: [Pt, Pt][] = [
@@ -39,6 +40,13 @@ const nearCol = grid([...hallColumns(), ...arcadeColumns(), ...porticoColumns()]
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number) {
   return SOLID.some((f) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
+}
+/** benda interior bertabrakan (render/haram/Interior.tsx): sekat area salat wanita dan pilar lengkung lorong, sebagai persegi panjang berputar */
+interface Box { x: number; z: number; ry: number; hw: number; hd: number }
+const SCREENS: Box[] = prayerScreens().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: SEKAT.w / 2, hd: SEKAT.d / 2 + 0.06 }))
+const PIERS: Box[] = aisleArches().flatMap(({ piers, ry = 0 }) => piers.map(([x, z]) => ({ x, z, ry, hw: LORONG.pier / 2 + 0.14, hd: LORONG.depth / 2 + 0.2 })))
+function inBox(list: Box[], x: number, z: number, pad: number) {
+  return list.some((b) => { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3) return false; const lx = dx * Math.cos(b.ry) - dz * Math.sin(b.ry), lz = dx * Math.sin(b.ry) + dz * Math.cos(b.ry); return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad })
 }
 const ESC = RIDES.filter((r) => r.zone === 'makkah')
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
@@ -70,6 +78,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
+    if (inBox(PIERS, x, z, CLEAR.screen)) return 'pilar lengkung lorong'
+    if (inBox(SCREENS, x, z, CLEAR.screen)) return 'sekat area salat'
     if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
     for (const r of ESC) { const lo = r.from[1] < 1 ? r.from[2] : r.to[2], hi = r.from[1] < 1 ? r.to[2] : r.from[2], k = (z - lo) / (hi - lo); if (Math.abs(x - r.from[0]) < 1.1 && k > 0.06 && k < 1.02) return 'badan eskalator' }

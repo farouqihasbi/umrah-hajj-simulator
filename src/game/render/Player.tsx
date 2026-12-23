@@ -17,7 +17,8 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { photoCam } from './photoCam'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
-import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MASAA_MID_X, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
+import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
+import { saiGoal, saiSteer } from '../data/saiCrowd'
 import { camRig, input, moveVector, playerPos } from '../input/input'
 import type { SaiState } from '../logic/sai'
 import { ritualTick, type RitualLive } from '../state/ritual'
@@ -43,7 +44,7 @@ function routeFor(phase: Phase, sai: SaiState): Pt[] | null {
     case 'maqam': return [MAQAM_PRAY]
     case 'zamzam': return [ZAMZAM_STAND]
     case 'toSafa': return ROUTE_TO_SAFA
-    case 'sai': return [fromMasaa(MASAA_MID_X, sai.heading === 'marwah' ? MASAA.marwahZ + 2 : MASAA.safaZ - 2)]
+    case 'sai': return [fromMasaa(...saiGoal(sai.heading))]
     default: return null
   }
 }
@@ -199,6 +200,9 @@ export function Player() {
     } else if (playing && carried) {
       // diam di dalam kabin selama lift bergerak
     } else if (playing) {
+      // sa'i: langkah otomatis mengikuti lajur yang searah (timur ke Marwah, barat ke Safa) dan menyeberang hanya di ujung lintasan
+      let aim = goal, ad = gd
+      if (g.phase === 'sai' && goal) { aim = fromMasaa(...saiSteer(live.current.sai.heading, ...toMasaa(pos.x, pos.z))); ad = Math.hypot(aim[0] - pos.x, aim[1] - pos.z) || 1 }
       // uji `?autopilot=auto`: tawaf dan sa'i dijalankan oleh fitur jalan otomatis milik pemain, bukan oleh pengemudi uji
       if (AUTOPILOT && WALK_TO) {
         const w = WALK_TO[Math.min(walkIdx.current, WALK_TO.length - 1)], d = Math.hypot(w[0] - pos.x, w[1] - pos.z)
@@ -211,8 +215,8 @@ export function Player() {
           // tangen berlawanan arah jarum jam + koreksi radius
           const r = Math.hypot(pos.x, pos.z) || 1, k = (START_R - r) * 0.5
           vx = (pos.z / r) * 22 + (pos.x / r) * k; vz = (-pos.x / r) * 22 + (pos.z / r) * k
-        } else if (goal && gd > 0.4) {
-          vx = ((goal[0] - pos.x) / gd) * 20; vz = ((goal[1] - pos.z) / gd) * 20
+        } else if (goal && aim && gd > 0.4) {
+          vx = ((aim[0] - pos.x) / ad) * 20; vz = ((aim[1] - pos.z) / ad) * 20
         }
       } else {
         const [mx, my] = moveVector()
@@ -222,7 +226,7 @@ export function Player() {
         if (Math.hypot(mx, my) < 0.05 && g.autoWalk && ritual) {
           // jalan otomatis: tawaf menyusuri lingkaran berlawanan arah jarum jam; sa'i menuju ujung lintasan berikutnya
           if (g.phase === 'tawaf') [vx, vz] = autoTawafVelocity(pos.x, pos.z, autoSpeed(base, g.fast), undefined, MATAF.outer - 3, dt)
-          else if (goal && gd > 0.4) { const sp = autoSpeed(base, g.fast, gd, dt); vx = ((goal[0] - pos.x) / gd) * sp; vz = ((goal[1] - pos.z) / gd) * sp }
+          else if (goal && aim && gd > 0.4) { const sp = autoSpeed(base, g.fast, gd, dt); vx = ((aim[0] - pos.x) / ad) * sp; vz = ((aim[1] - pos.z) / ad) * sp }
         } else {
           const sp = input.sprint ? PLAYER.sprint : base
           const sy = Math.sin(camRig.yaw), cy = Math.cos(camRig.yaw)

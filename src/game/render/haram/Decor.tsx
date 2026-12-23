@@ -33,10 +33,14 @@ function ShowWhen({ when, children }: { when: (y: number) => boolean; children: 
   return <group ref={ref}>{children}</group>
 }
 
-/** lantai ruang shalat lantai dasar dengan pola ubin yang sejajar kisi tiang (satu draw call, di atas lantai dunia) */
-export function HaramHallFloor() {
+/**
+ * lantai ruang shalat lantai dasar dengan pola ubin yang sejajar kisi tiang (satu draw call, di atas lantai dunia).
+ * `baked` = bahan lantai dari interior_haram.glb yang cahayanya sudah di-bake; tanpa itu dipakai tekstur ubin sederhana.
+ */
+export function HaramHallFloor({ baked }: { baked?: THREE.Material }) {
   const geo = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY], 0.015), [])
-  const tex = useMemo(hallTileTexture, [])
+  const tex = useMemo(() => (baked ? null : hallTileTexture()), [baked])
+  if (baked) return <mesh geometry={geo} material={baked} receiveShadow />
   return <mesh geometry={geo} receiveShadow><meshStandardMaterial map={tex} roughness={0.3} metalness={0.03} /></mesh>
 }
 

@@ -23,9 +23,9 @@ export const DECOR = {
 } as const
 
 const ESC = RIDES.filter((r) => r.zone === 'makkah')
-const nearRide = (x: number, z: number, r: number) => ESC.some((e) => distSeg(x, z, [e.from[0], e.from[2]], [e.to[0], e.to[2]]) < r)
-const nearIncline = (x: number, z: number, pad: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, pad)))
-const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.lift[0], z - INTERIOR.lift[1]) < r
+export const nearRide = (x: number, z: number, r: number) => ESC.some((e) => distSeg(x, z, [e.from[0], e.from[2]], [e.to[0], e.to[2]]) < r)
+export const nearIncline = (x: number, z: number, pad: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, pad)))
+export const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.lift[0], z - INTERIOR.lift[1]) < r
 
 function bays(off: number, ok: (x: number, z: number) => boolean): Pt[] {
   const out: Pt[] = []

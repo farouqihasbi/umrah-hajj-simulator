@@ -163,6 +163,30 @@ export function signTexture(lines: string[], color = '#0A3A33', fg = '#FAFCFB') 
   })
 }
 
+/**
+ * Papan petunjuk tiga bahasa (docs/SPESIFIKASI.md): Arab di atas, lalu Inggris dan Indonesia, dengan panah arah yang digambar (bukan huruf).
+ * Perbandingan sisi 768 × 200 mengikuti rangka papan gantung interior (3,44 × 0,9 m).
+ */
+export function triTexture(t: { ar: string; en: string; id: string; arrow?: 'lurus' | 'kiri' | 'kanan' }) {
+  return canvasTexture(768, 200, (g, w, h) => {
+    g.fillStyle = '#0A3A33'; g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#D4A646'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6)
+    const box = t.arrow ? 150 : 0, right = t.arrow === 'kanan', x0 = right ? 0 : box, cx = x0 + (w - box) / 2, max = w - box - 44
+    if (t.arrow) {
+      // panah putih dalam kotak emas: digambar menghadap atas, lalu diputar
+      const ax = right ? w - box / 2 : box / 2
+      g.save(); g.translate(ax, h / 2); g.rotate(t.arrow === 'kiri' ? -Math.PI / 2 : t.arrow === 'kanan' ? Math.PI / 2 : 0)
+      g.fillStyle = '#D4A646'; g.beginPath(); g.arc(0, 0, 58, 0, 7); g.fill()
+      g.fillStyle = '#0A3A33'; g.beginPath(); g.moveTo(0, -42); g.lineTo(34, -2); g.lineTo(13, -2); g.lineTo(13, 40); g.lineTo(-13, 40); g.lineTo(-13, -2); g.lineTo(-34, -2); g.closePath(); g.fill()
+      g.restore()
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillStyle = '#F3D48A'; g.font = `700 58px ${AR}`; g.fillText(t.ar, cx, 46, max)
+    g.fillStyle = '#FAFCFB'; g.font = "800 40px 'Plus Jakarta Sans','Segoe UI',sans-serif"; g.fillText(t.en, cx, 108, max)
+    g.fillStyle = '#DDEBE5'; g.font = "700 38px 'Plus Jakarta Sans','Segoe UI',sans-serif"; g.fillText(t.id, cx, 158, max)
+  })
+}
+
 /** papan arah: tiap baris berisi tujuan (kiri) dan kata arahnya (kanan, warna emas) */
 export function boardTexture(rows: [string, string][]) {
   return canvasTexture(512, 300, (g, w, h) => {
