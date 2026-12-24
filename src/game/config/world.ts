@@ -3,10 +3,10 @@
 // BUKAN rekonstruksi 1:1 yang sudah divalidasi.
 
 export const KAABA = {
-  /** panjang dinding tenggara/barat laut (sumbu x lokal) */
-  sizeX: 10.2,
-  /** panjang dinding timur laut/barat daya (sumbu z lokal) */
-  sizeZ: 11.7,
+  /** rata-rata panjang dinding tenggara dan barat laut (sumbu x lokal); bentuk sebenarnya ada di KAABA_CORNERS */
+  sizeX: 10.04,
+  /** rata-rata panjang dinding timur laut dan barat daya (sumbu z lokal) */
+  sizeZ: 11.86,
   height: 13.1,
   /** putaran terhadap Y agar sudut-sudutnya menghadap arah mata angin; +x lokal = timur laut (dinding pintu) */
   yaw: Math.PI / 4,
@@ -18,10 +18,35 @@ export function kaabaToWorld(lx: number, lz: number): [number, number] {
   return [lx * c + lz * s, -lx * s + lz * c]
 }
 
-/** sudut Hajar Aswad = sudut (+x,+z) lokal, jatuh di arah timur */
-export const BLACK_STONE = kaabaToWorld(KAABA.sizeX / 2, KAABA.sizeZ / 2)
-/** Rukun Yamani = sudut (-x,+z) lokal, jatuh di arah selatan */
-export const YAMANI = kaabaToWorld(-KAABA.sizeX / 2, KAABA.sizeZ / 2)
+/**
+ * Panjang keempat dinding (m), ukuran Pusat Penelitian Haji Universitas Umm al-Qura menurut Saudipedia (docs/UKURAN.md):
+ * dinding pintu (Hajar Aswad ke sudut utara), dinding Hijir (sudut utara ke sudut barat), dinding barat daya (sudut barat ke Rukun Yamani),
+ * dinding tenggara (Rukun Yamani ke Hajar Aswad).
+ */
+export const KAABA_SIDES = { door: 11.68, hijr: 9.9, southwest: 12.04, southeast: 10.18 } as const
+/**
+ * Keempat sudut dalam kerangka lokal Ka'bah, berurutan [Hajar Aswad, sudut utara, sudut barat, Rukun Yamani]; pusatnya di (0,0).
+ * Empat panjang sisi belum menentukan sudut-sudutnya (sumber tidak menyebut sudut atau diagonal), jadi dipilih segi empat yang
+ * paling mendekati siku: 90,4°; 91,7°; 89,7°; 88,3°. Skrip model (tools/blender/build_tahap1.py) membaca baris ini.
+ */
+export const KAABA_CORNERS: [number, number][] = [[5.087, 5.837], [4.952, -5.842], [-4.947, -6.017], [-5.092, 6.022]]
+/** garis luar Ka'bah dalam kerangka lokal, digeser `pad` meter ke luar pada tiap sisi (sudutnya bertemu tepat) */
+export function kaabaOutline(pad = 0): [number, number][] {
+  const P = KAABA_CORNERS, n = P.length
+  // tiap sisi i (P[i] ke P[i+1]) digeser sepanjang normal luarnya; sudut baru = titik potong dua sisi yang bertetangga
+  const line = (i: number) => {
+    const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L
+    return { x: ax - dz * pad, z: az + dx * pad, dx, dz }
+  }
+  return P.map((_, i) => {
+    const a = line((i + n - 1) % n), b = line(i), den = a.dx * b.dz - a.dz * b.dx, t = ((b.x - a.x) * b.dz - (b.z - a.z) * b.dx) / den
+    return [a.x + a.dx * t, a.z + a.dz * t]
+  })
+}
+/** sudut Hajar Aswad, jatuh di arah timur */
+export const BLACK_STONE = kaabaToWorld(...KAABA_CORNERS[0])
+/** Rukun Yamani, jatuh di arah selatan */
+export const YAMANI = kaabaToWorld(...KAABA_CORNERS[3])
 
 /** sudut matematis (berlawanan jarum jam dilihat dari atas, 0 = timur) */
 export const mathAngle = (x: number, z: number) => Math.atan2(-z, x)

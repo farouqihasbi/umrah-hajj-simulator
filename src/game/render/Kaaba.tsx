@@ -2,12 +2,15 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { Detailed, useGLTF } from '@react-three/drei'
-import { CuboidCollider, RigidBody } from '@react-three/rapier'
-import { HIJR, KAABA, START_ANGLE } from '../config/world'
+import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
+import { HIJR, KAABA, START_ANGLE, kaabaOutline } from '../config/world'
 import { assetUrl } from '../config/build'
 import { hijrWall } from '../logic/hijr'
 
 const HIJR_WALL = hijrWall()
+/** badan tabrakan Ka'bah: segi empat sebenarnya ditambah 0,5 m untuk syadzarwan */
+export const KAABA_PAD = 0.5
+const HULL = new Float32Array(kaabaOutline(KAABA_PAD).flatMap(([x, z]) => [x, 0, z, x, KAABA.height, z]))
 
 /**
  * Ka'bah beserta Hijir Ismail, Maqam Ibrahim dan lampu awal tawaf dari satu berkas model (tools/blender/build_tahap1.py), tiga tingkat detail.
@@ -39,10 +42,9 @@ function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
 }
 
 export function Kaaba() {
-  const { sizeX: sx, sizeZ: sz, height: h } = KAABA
   return (
     <RigidBody type="fixed" colliders={false} rotation={[0, KAABA.yaw, 0]}>
-      <CuboidCollider args={[sx / 2 + 0.5, h / 2, sz / 2 + 0.5]} position={[0, h / 2, 0]} />
+      <ConvexHullCollider args={[HULL]} />
       {/* dinding Hijr mengikuti lengkungannya dan kedua celahnya terbuka: pemain bisa masuk, dan penjelasan "memotong lewat Hijir" muncul bila ia menembusnya */}
       {HIJR_WALL.map((w, i) => <CuboidCollider key={i} args={[w.half, 1.5, HIJR.wallThickness / 2]} position={[w.x, 1.5, w.z]} rotation={[0, w.ry, 0]} />)}
       <Detailed distances={KAABA_LOD}><Part name="kaaba_lod0" /><Part name="kaaba_lod1" /><Part name="kaaba_lod2" /></Detailed>

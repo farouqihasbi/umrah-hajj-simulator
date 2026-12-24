@@ -981,3 +981,18 @@ Cabang `claude/haram-langkah-3-masaa`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **Segitiga per layar** (batas 300.000): 50.000 sampai 281.000 di sembilan pandangan Mas'a; yang terbanyak pandangan dari bawah plafon ke sepanjang lintasan (281.000, 426 panggilan gambar).
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `e5aeb56`: dari Safa ke arah Marwah setinggi mata 87; dari bawah plafon sepanjang lintasan 88; ke barat (ruang masjid dan Ka'bah) 64; ke Bab As-Salam 92; lampu hijau 82; Marwah 103; dari ruang masjid ke Mas'a 66; kamera permainan di tengah lintasan 91; dari atas 85. Semua di atas target 30.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan sepanjang tujuh lintasan.
+
+## Masjidil Haram langkah 4: empat dinding Ka'bah dan pintunya (2026-12-24)
+
+Cabang `claude/haram-langkah-4-kabah`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Langkah 4". Langkah 3 (ruang Mas'a 11,75 m, commit `6f53cc4`) sudah tayang di manasik.kloterin.id pada 2026-12-24.
+
+- **Bentuk**: `KAABA_SIDES` dan `KAABA_CORNERS` di `config/world.ts`. Dinding pintu 11,68; dinding Hijir 9,90; barat daya 12,04; tenggara 10,18 (Saudipedia, ukuran Universitas Umm al-Qura). Sudut-sudutnya 88,3° sampai 91,7°: dipilih segi empat yang paling mendekati siku karena sumber tidak menyebut sudut.
+- **Pintu**: 1,71 × 3,18, ambang 2,22 (sebelumnya 1,9 × 3,1 dan 2,25).
+- **Model** (`public/assets/buildings/kaaba.glb`, 531 KB; 15.921 / 1.877 / 359 segitiga): `tools/blender/build_tahap1.py` sekarang membaca sudut dari `world.ts` dan memberi tiap dinding bingkainya sendiri (`edge_frame`).
+- **Tabrakan** (`render/Kaaba.tsx`): badan cembung dari `kaabaOutline(0,5)`, bukan kotak lagi. **Peta kecil** (`ui/HaramNav.tsx`) menggambar keempat sudut yang sama.
+- **Aturan yang tidak diubah**: Hijir Ismail, kerumunan tawaf dan pendamping tetap memakai lebar rata-rata (`KAABA.sizeX` 10,04 dan `sizeZ` 11,86); hitungan tawaf dihitung dari sudut terhadap pusat. Awal tawaf bergeser 0,01°.
+- **Teks penjelasan Ka'bah** (`data/haramInfo.ts`) sekarang menyebut keempat panjang dinding.
+- **Uji**: `render/kaabaModel.test.ts` bertambah satu uji (panjang sisi, sudut, pusat, garis luar tabrakan, ukuran pintu); `bun test` 802 lulus, 0 gagal; `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,4 MB).
+- **Uji main otomatis**: `latihan` (tawaf 7 putaran dan sa'i 7 lintasan), `mw` dan `tl` selesai (`screen=complete`).
+- **Segitiga per layar** (batas 300.000): 59.000 sampai 206.000 di delapan pandangan Ka'bah.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan mengelilingi Ka'bah menempel syadzarwan.

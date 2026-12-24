@@ -2,7 +2,7 @@
 import { HARAM_ACCESS, HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useState } from 'react'
 import { MAIN_OUTER, MATAF_POLY, RING_ROOF, type Pt } from '../config/haram'
-import { ABRAJ, KAABA, MASAA, MASAA_ANGLE, MASAA_AT, kaabaToWorld } from '../config/world'
+import { ABRAJ, KAABA_CORNERS, MASAA, MASAA_ANGLE, MASAA_AT, kaabaToWorld } from '../config/world'
 import { FLOOR_NAME, HARAM_NAV, HOTEL_NODE, NAV_PLACES } from '../data/haramNav'
 import { guide } from '../logic/navgraph'
 import { useGame } from '../state/store'
@@ -11,7 +11,7 @@ import { useGame } from '../state/store'
 const VB = { x0: -260, z0: -310, w: 420, h: 640 }
 const pts = (p: Pt[]) => p.map(([x, z]) => `${x},${z}`).join(' ')
 const byId = new Map(HARAM_NAV.nodes.map((n) => [n.id, n]))
-const KAABA_PTS = pts([[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => kaabaToWorld((a * KAABA.sizeX) / 2, (b * KAABA.sizeZ) / 2)))
+const KAABA_PTS = pts(KAABA_CORNERS.map(([x, z]) => kaabaToWorld(x, z)))
 
 /** peta dan pemilih tujuan Masjidil Haram: pilih lantai, cari tempat, mulai navigasi, atau kembali ke hotel */
 export function HaramNavScreen() {

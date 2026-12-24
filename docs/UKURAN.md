@@ -14,9 +14,12 @@ Skrip: `tools/blender/build_tahap1.py`. Ukuran induk ada di `src/game/config/wor
 | Bagian | Di model | Tanda | Sumber dan catatan |
 |---|---|---|---|
 | Tinggi Ka'bah, termasuk tepi atap | 13,1 | terverifikasi | Wikipedia "Kaaba" [1]. Sebelumnya tepi atap menambah tinggi menjadi 13,8; sudah dibetulkan |
-| Panjang dinding | 10,2 × 11,7 | estimasi | Sumber berbeda-beda: 11,03 × 12,86 [1]; 10,5 × 12 [2]; 10,22 × 11,58 (sumber lain di hasil pencarian). Keempat dinding aslinya tidak sama panjang; model memakai persegi panjang |
-| Pintu | 1,9 × 3,1 | terverifikasi | Al Jazeera [3]. Saudi Gazette [4] menyebut 1,71 × 3,18 |
-| Tinggi pintu dari lantai mataf | 2,25 | terverifikasi | Al Jazeera [3]; sumber lain 2,13 |
+| Panjang keempat dinding | dinding pintu (Hajar Aswad ke sudut utara) 11,68; dinding Hijir (sudut utara ke sudut barat) 9,90; barat daya (sudut barat ke Rukun Yamani) 12,04; tenggara (Rukun Yamani ke Hajar Aswad) 10,18 | terverifikasi | Ukuran Pusat Penelitian Haji Universitas Umm al-Qura menurut Saudipedia [15]. Saudipedia menamai sudut utara "Shami" dan sudut barat "Western". Sumber lain: 11,03 × 12,86 [1]; 10,5 × 12 [2]; 10,22 × 11,58. Sebelumnya persegi panjang 10,2 × 11,7 |
+| Sudut-sudut Ka'bah | 90,4° (Hajar Aswad); 91,7° (utara); 89,7° (barat); 88,3° (Yamani) | estimasi | Empat panjang sisi belum menentukan bentuk; sumber tidak menyebut sudut atau diagonal. Dipilih segi empat yang paling mendekati siku (`KAABA_CORNERS` di `src/game/config/world.ts`) |
+| Arah Ka'bah | sudut-sudutnya menghadap empat arah mata angin (diputar 45°) | estimasi | Belum diukur dari peta |
+| Lebar rata-rata untuk aturan | 10,04 × 11,86 | akibat ukuran | Dipakai aturan Hijir Ismail, kerumunan dan pendamping; selisihnya dengan bentuk sebenarnya paling banyak 0,09 |
+| Pintu | 1,71 × 3,18 | terverifikasi | Saudipedia [15] (3,18 × 1,71, tebal 0,5) dan Saudi Gazette [4]. Al Jazeera [3] menyebut 1,9 × 3,1; itu yang dipakai sebelumnya |
+| Tinggi ambang pintu dari lantai mataf | 2,22 | terverifikasi | Saudipedia [15]. Al Jazeera [3] 2,25; sumber lain 2,13 |
 | Jarak pintu ke sudut Hajar Aswad | 2,0 | estimasi | |
 | Lebar hizam | 0,95 | terverifikasi | Wikipedia "Kiswa" [5] |
 | Hizam: 4 lembar per sisi, 16 seluruhnya | 16 | terverifikasi | TRC Leiden / Wikipedia (kutipan pencarian) [5] |

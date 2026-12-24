@@ -1,4 +1,4 @@
-import { BLACK_STONE, HIJR, KAABA, MAQAM, YAMANI, kaabaToWorld } from '../config/world'
+import { BLACK_STONE, HIJR, KAABA, KAABA_SIDES, MAQAM, YAMANI, kaabaToWorld } from '../config/world'
 import type { Pt } from '../logic/mission'
 
 /**
@@ -21,7 +21,7 @@ export const HARAM_SPOTS: InfoSpot[] = [
   { id: 'maqam', pos: out(MAQAM, 2.6), label: 'Maqam Ibrahim', title: 'Maqam Ibrahim',
     body: 'Batu pijakan Nabi Ibrahim عليه السلام saat membangun Ka\'bah, kini berada dalam pelindung kaca dan logam. Setelah tawaf, jamaah shalat dua rakaat di belakangnya bila memungkinkan, atau di tempat lain di dalam masjid.', dua: 'maqam' },
   { id: 'kaabah', pos: kaabaToWorld(-(KAABA.sizeX / 2 + 4.2), 0), label: 'Ka\'bah', title: 'Ka\'bah',
-    body: `Bangunan di tengah Masjidil Haram yang menjadi kiblat. Di model ini ukurannya sekitar ${KAABA.sizeX.toFixed(0)} × ${KAABA.sizeZ.toFixed(0)} m dengan tinggi ${KAABA.height.toFixed(0)} m (pendekatan, bukan ukuran resmi). Tawaf mengelilinginya tujuh putaran dengan Ka\'bah di sebelah kiri.` },
+    body: `Bangunan di tengah Masjidil Haram yang menjadi kiblat. Keempat dindingnya tidak sama panjang: di model ini ${[KAABA_SIDES.door, KAABA_SIDES.hijr, KAABA_SIDES.southwest, KAABA_SIDES.southeast].map((v) => v.toFixed(2).replace('.', ',')).join('; ')} m (dinding pintu, dinding Hijir, barat daya, tenggara), tingginya sekitar ${KAABA.height.toFixed(0)} m. Tawaf mengelilinginya tujuh putaran dengan Ka\'bah di sebelah kiri.` },
 ]
 export const SPOT_R = 2.6
 /** titik informasi terdekat dalam jangkauan, atau null */

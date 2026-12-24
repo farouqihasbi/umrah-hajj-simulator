@@ -52,8 +52,8 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Eskalator | Perluasan Raja Fahd: "satu bangunan eskalator di utara dan satu lagi di sisi selatan, serta dua eskalator di dalam", sehingga seluruh masjid waktu itu punya sembilan eskalator [S4]; sekarang 56 unit [S1]. Blok selatan "tangga listrik" 307 m², 25 m, tiga lantai, pusat (−85, 182); blok utara tampak sebagai tonjolan garis luar sayap [P1] | dua bangunan eskalator di letak peta, masing-masing empat lajur ke lantai atas; sepasang eskalator dalam di sisi barat (penempatan simulasi) | **sesuai letak dan tapak** sejak langkah 1c; susunan di dalam blok perkiraan, letak dua eskalator dalam belum bersumber |
 | Tata tiang cincin perluasan Saudi pertama | sisi cincin berarah dua sistem siku berputar 45°, modul fasad ±15,1 m [P1][F1]; jarak tiang di dalam belum bersumber | **sudah diubah (langkah 2)**: 775 tiang dalam deret sejajar tiap sisi cincin, tiap setengah modul (±7,5 m), bertemu di tiang sudut pada garis bagi; lantai atas 164 tiang di garis modul dan 38 lengkung besar selebar satu modul | arah dan modul fasad dari sumber; jarak tiang di dalam tetap "perkiraan" sampai ada denah |
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
-| Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | persegi panjang 11,7 × 10,2 | **diubah** menjadi segi empat dengan empat sisi itu (tabrakan dan hitungan tawaf ikut) |
-| Pintu Ka'bah | 3,18 × 1,71; ambang 2,22 [S2] | 3,1 × 1,9; 2,25 | **diubah** |
+| Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | **sudah diubah (langkah 4)**: segi empat dengan empat sisi itu; model, tabrakan dan peta kecil mengikutinya | selesai; sudut-sudutnya perkiraan (paling mendekati siku) |
+| Pintu Ka'bah | 3,18 × 1,71; ambang 2,22 [S2] | **sudah diubah (langkah 4)**: 3,18 × 1,71; ambang 2,22 | selesai; jarak pintu ke sudut Hajar Aswad (2,0) perkiraan |
 | Tinggi ruang Mas'a | 11,75 [S2] | **sudah diubah (langkah 3)**: 11,75 dari lantai sampai plafon | selesai; tinggi balok, kepala tiang dan pita dinding perkiraan |
 | Lantai Mas'a | dua lantai bangunan awal (lantai pertama tinggi 8,5 [S2]), sekarang lebih [S2][P1] | satu lantai | belum; dicatat sebagai kekurangan |
 | Tinggi menara | 89 [S3]; 96 untuk dua menara Raja Fahd [S1] | 89 (sembilan) dan 137,5 (empat, tag peta) | dibiarkan; perbedaan sumber dicatat |
@@ -150,6 +150,21 @@ Yang belum: lantai atas Mas'a (8,5 [S2]) dan lantai di atasnya; sebelas pintu ti
 tanjakan ke bukit Safa dan Marwah; balkon bundar dan persegi di ujung lantai atas [S2]. Tinggi lantai atas masjid (9,80) dan lantai atas Mas'a (di atas 11,75) memang berbeda,
 jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersumber.
 
+## Langkah 4: yang dibangun dan dasarnya (2026-12-24)
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Panjang keempat dinding | dinding pintu 11,68; dinding Hijir 9,90; barat daya 12,04; tenggara 10,18 (selisih dengan sumber di bawah 2 mm) | [S2]: ukuran Pusat Penelitian Haji Universitas Umm al-Qura. Sebelumnya persegi panjang 10,2 × 11,7 |
+| Sudut-sudutnya | 90,4° di Hajar Aswad; 91,7° di sudut utara; 89,7° di sudut barat; 88,3° di Rukun Yamani | **perkiraan**. Empat panjang sisi belum menentukan bentuk; sumber tidak menyebut sudut atau diagonal, jadi dipilih segi empat yang paling mendekati siku |
+| Letak dan arah | pusat keempat sudut di titik asal; sudut-sudut menghadap empat arah mata angin seperti sebelumnya | arah **perkiraan**, belum diukur dari peta |
+| Pintu | daun 1,71 × 3,18; ambang 2,22 di atas lantai Mataf; tepinya 2,0 dari sudut Hajar Aswad | ukuran dan ambang dari [S2]; jarak 2,0 (Multazam) **perkiraan** |
+| Model | kain, hizam, tepi atap, syadzarwan, bingkai Hajar Aswad, bukaan Rukun Yamani dan Mizab mengikuti dinding masing-masing | skrip membaca sudut dari `KAABA_CORNERS` |
+| Tabrakan | badan cembung dari keempat sudut ditambah 0,5 m (syadzarwan), sebelumnya kotak | mengikuti bentuk |
+| Aturan Hijir Ismail, kerumunan tawaf, pendamping | memakai lebar rata-rata 10,04 × 11,86; selisih dengan bentuk sebenarnya paling banyak 0,09 | penyederhanaan; hitungan tawaf dihitung dari sudut terhadap pusat, jadi tidak berubah |
+| Awal tawaf | sejajar sudut Hajar Aswad yang baru; arahnya bergeser 0,01° dari sebelumnya, praktis tetap | akibat bentuk |
+
+Yang belum: tebal pintu 0,5 [S2]; tinggi Ka'bah tetap 13,1 dari sumber lama; arah Ka'bah terhadap utara belum diukur; tangga pintu dan bagian dalam Ka'bah tidak dibuat.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
@@ -158,7 +173,7 @@ jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersu
    - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa. Letak dua eskalator dalam belum bersumber.
 2. Cincin perluasan Saudi pertama. **(selesai 2026-12-24)**: deret tiang sejajar tiap sisi cincin dengan modul fasad 15,1 m dari peta, tiang sudut di garis bagi, lengkung besar lantai atas satu per modul, tiang lantai atas di garis modul.
 3. Mas'a: tinggi 11,75. **(selesai 2026-12-24)**: ruang lantai dasar 11,75 dari lantai sampai plafon; tiang, dinding dalam, lampu hijau dan ambang ke ruang masjid mengikutinya.
-4. Ka'bah: empat sisi terukur dan pintunya.
+4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.
 5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.

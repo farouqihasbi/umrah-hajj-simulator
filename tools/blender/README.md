@@ -18,6 +18,8 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/`, jalankan `bun tools/a
 
 ## Ka'bah, Hijr Ismail, Maqam Ibrahim, lampu awal tawaf: `build_tahap1.py`
 
+Keempat sudut Ka'bah (`KAABA_CORNERS`), lebar rata-rata dan tingginya dibaca skrip langsung dari `src/game/config/world.ts`; tiap dinding punya bingkainya sendiri (`edge_frame`) karena panjangnya berbeda. Ubah ukuran di `world.ts`, lalu jalankan ulang skrip.
+
 `python build_tahap1.py <OUT>` (bpy, numpy, Pillow; beberapa detik), atau `blender --background --factory-startup --python build_tahap1.py -- <OUT>`. Menulis `kaaba.glb`, `kaaba.blend` dan teksturnya. Salin GLB ke `public/assets/buildings/`, lalu `bun tools/assets/compress_minifig.mjs buildings/kaaba.glb` dan `bun test src/game/render/kaabaModel.test.ts`.
 
 - Simpul: `kaaba_lod0..2`, `maqam_lod0..2`, `lampu_tawaf`. Bahan: `kain`, `ornamen`, `kaligrafi`, `marmer`, `kaca`, `lampu_hijau`.
