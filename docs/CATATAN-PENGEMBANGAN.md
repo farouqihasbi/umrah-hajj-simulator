@@ -908,3 +908,17 @@ Cabang `claude/nabawi-arsitektur-asli` (berangkat dari `claude/haram-arsitektur-
 - **Belum terbaca**: halaman model TurboSquid dari pemilik proyek (menolak pembukaan otomatis) dan foto udara Wikimedia Commons (dibatasi, kode 429). Letak 27 kubah geser karena itu masih perkiraan.
 - **Rencana**: empat langkah di `docs/ARSITEKTUR-NABAWI.md` bagian "Urutan pengerjaan"; menunggu persetujuan pemilik proyek sebelum langkah 1.
 
+
+## Masjid Nabawi langkah 1: denah dan perluasan Raja Fahd (2026-12-24)
+
+Cabang `claude/nabawi-arsitektur-asli`, commit `619999f`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md` bagian "Langkah 1"; ukuran dan sumbernya di `docs/UKURAN.md` Tahap 6, sumber [48]–[50].
+
+- **Yang berubah**: `config/madinah.ts` (`MQ` dengan ukuran peta, `NB_BAY`, `OLD_WALLS`, sumbu gerbang di tengah petak), `render/madinah/domes.ts` (27 petak kubah sebagai nomor petak kisi), `render/madinah/nabawiModules.ts` (kisi 6 m, bangunan lama, lengkung, plafon, atap), `Nabawi.tsx`, `NabawiParts.tsx`, `data/nabawiRef.ts`, `tools/blender/build_tahap6_nabawi.py` dan `nabawi.glb` (1.050 KB).
+- **Angka**: 1.998 tiang perluasan (sumber 2.028 dan 2.104), 246 tiang bangunan lama (sumber 232 tiang lepas), 21 tiang sementara di bagian Utsmani, 4.155 lengkung, 2.375 petak langit-langit, 27 kubah geser, 23 pintu.
+- **Uji**: `bun test` 786 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (inti 4,9 MB, 10 model 6,1 MB). Uji baru `render/madinah/nabawiPlan.test.ts` (9 uji).
+- **Uji main otomatis**: `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw` semuanya `screen=complete` tanpa galat. Uji ini memeriksa alur misi, bukan tabrakan saat berjalan.
+- **Segitiga per layar** (batas 300.000): 90.000 sampai 226.000; terberat pandangan dari Gerbang Raja Fahd ke dalam.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `619999f`: pelataran selatan 64; depan dari selatan 80; depan Gerbang Raja Fahd 65; dari atas 84; dari atas miring 84; lorong sayap barat 54; bawah kubah geser 74; dari Gerbang Raja Fahd ke dalam 52 (terendah 51); dalam sayap dengan kamera permainan 70; pintu bangunan lama 63; halaman dalam 62; bagian Utsmani 69.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan langsung menembus tiap pintu (yang ada uji hitung: bukaan pintu bebas dari dinding padat dan tiang).
+- **Menyimpang dari rencana**: lengkung dan plafon dibuat dengan skrip Blender, belum lewat Grasshopper.
+- **Sisa untuk langkah berikutnya**: tata ruang bangunan lama yang sebenarnya (langkah 2), gerbang dan menara di letak peta (langkah 3), pelataran (langkah 4); letak 27 kubah dibetulkan begitu ada foto udara atau denah.

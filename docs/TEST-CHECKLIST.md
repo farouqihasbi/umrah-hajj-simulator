@@ -196,3 +196,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Tangkapan layar depan (Mataf), atas, dan setinggi mata (ruang salat barat laut, garis sudut utara, sisi timur, lantai atas).
 - [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 52 sampai 85 di sepuluh sudut pandang.
 - [ ] Belum diuji: HP Android sungguhan; tampilan lebar 360 px untuk tata tiang baru.
+
+## Masjid Nabawi langkah 1: denah dan perluasan Raja Fahd (2026-12-24)
+
+- [x] `bun test` 786 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (commit `619999f`).
+- [x] Aturan baru punya uji: `render/madinah/nabawiPlan.test.ts` (luas, kisi 6 m, jumlah tiang, 27 petak kubah, halaman dalam, pintu, lengkung, atap dan langit-langit, menara).
+- [x] Uji lama tetap lulus: rute misi Nabawi dan Quba bebas dari tiang, payung, menara dan kamar makam (`tahap6Model.test.ts`).
+- [x] Uji main otomatis `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw`: semuanya `screen=complete`.
+- [x] Tangkapan layar depan (selatan dan Gerbang Raja Fahd), atas, dan setinggi mata (lorong sayap barat, bawah kubah geser, pintu bangunan lama, halaman dalam, bagian Utsmani).
+- [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 52 sampai 84 di dua belas sudut pandang.
+- [ ] Belum diuji: HP Android sungguhan; lebar layar 360 px; berjalan langsung menembus tiap pintu bangunan lama.
