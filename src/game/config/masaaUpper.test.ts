@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { GATES, HH, MAIN_EAST } from './haram'
 import { HEADROOM, UPPER_H } from './haramStairs'
 import { levelOf } from './mall'
-import { ANNEX, ANNEXES, ANNEX_DECK, FLOOR_Y, MASAA_RIDES, MASAA_UP, MASAA_UP_CEIL, SAI_TURN_UP, UP_BOX, annex, annexEnd, annexLane, annexMouth, annexNav, annexTop, annexZ, holeRails, inAnnex, inUpHole, navFloor, onMasaaUpper, saiAimUpper, upHoles } from './masaaUpper'
+import { ANNEX, ANNEXES, ANNEX_DECK, ANNEX_LIFT, FLOOR_Y, MASAA_RIDES, MASAA_UP, MASAA_UP_CEIL, SAI_TURN_UP, UP_BOX, annex, annexEnd, annexLane, annexLift, annexMouth, annexNav, annexRails, annexTop, annexZ, floorAt, holeRails, inAnnex, inUpHole, navFloor, onMasaaUpper, saiAimUpper, upHoles } from './masaaUpper'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from './world'
 import { HARAM_ACCESS, HARAM_NAV_OPEN, zoneOfNode } from '../data/haramAccess'
 import { HARAM_NAV, NAV_PLACES } from '../data/haramNav'
@@ -110,12 +110,43 @@ describe("lantai satu Mas'a", () => {
       expect(onMasaaUpper(hi[0], hi[2])).toBe(true); expect(px).toBeGreaterThan(SAI_CFG.x1)
     }
   })
+  test('lift Al-Arqam dan Marwah: poros di dalam bangunannya, tidak menyentuh bidang miring, pintu ke bordes, dan jalur lantai dasarnya bebas', () => {
+    for (const k of ANNEXES) {
+      const l = annexLift(k), [lx, lz] = toMasaa(...l.at), o = ANNEX_LIFT.out, [sx, sz] = toMasaa(...l.stand), [za, zb] = annexZ(k)
+      expect(lx - o).toBeGreaterThan(ANNEX.mid + ANNEX_DECK / 2 + 0.4); expect(lx + o).toBeLessThan(ANNEX.x1 - ANNEX.wallT)
+      // muka poros tepat di tepi bordes dan titik tunggunya di atas bordes; di lantai dasar titik yang sama berada di bawah bordes
+      expect(lz + k.dir * o).toBeCloseTo(annexTop(k), 6); expect(Math.hypot(...l.door)).toBeCloseTo(1, 6); expect(sx).toBeCloseTo(lx, 6); expect(onMasaaUpper(...l.stand)).toBe(true); expect(MASAA_UP.y - MASAA_UP.slab).toBeGreaterThan(HEADROOM)
+      expect(ANNEX.h).toBeGreaterThan(MASAA_UP.y + 3.2 + 0.4)
+      // pagar bordes terbuka tepat di bidang miring dan di depan pintu lift
+      const railed = (x: number) => annexRails().some(([p, q]) => x > p && x < q)
+      expect(railed(ANNEX.mid)).toBe(false); expect(railed(lx)).toBe(false); expect(railed(ANNEX.x0 + 1)).toBe(true); expect(railed((ANNEX.mid + ANNEX_DECK / 2 + lx - o) / 2)).toBe(true)
+      // jalur lantai dasar: di dalam bangunan, 0,4 m dari poros, dan di bawah bidang miring hanya bila ruang kepalanya cukup
+      const n = annexNav(k), way = [n.front, n.side0, n.side1, n.under, n.lift].map((p) => toMasaa(...p))
+      for (let i = 1; i < way.length; i++) for (let j = 0; j <= 60; j++) {
+        const x = way[i - 1][0] + ((way[i][0] - way[i - 1][0]) * j) / 60, z = way[i - 1][1] + ((way[i][1] - way[i - 1][1]) * j) / 60, up = (z - k.foot) * k.dir, at = `${k.id} ${x.toFixed(1)},${z.toFixed(1)}`
+        if (z > za && z < zb) { expect({ at, ok: x < ANNEX.x1 - ANNEX.wallT - 0.4 && x > ANNEX.x0 + 1.2 + 0.4 }).toEqual({ at, ok: true }) }
+        expect({ at, shaft: Math.abs(x - lx) < o + 0.4 && Math.abs(z - lz) < o + 0.4 }).toEqual({ at, shaft: false })
+        if (up > -0.5 && Math.abs(x - ANNEX.mid) < ANNEX_DECK / 2 + 0.4) expect({ at, head: up * Math.tan(Math.PI / 6) - 0.6 > HEADROOM }).toEqual({ at, head: true })
+      }
+      expect(sz * k.dir).toBeGreaterThan(annexTop(k) * k.dir)
+    }
+  })
+  test('lantai pemain di dalam kabin yang bergerak: hanya dasar atau lantai satu, tidak pernah "lantai atas" masjid', () => {
+    for (const k of ANNEXES) for (let y = 0; y <= MASAA_UP.y; y += 0.25) expect(floorAt(...annexLift(k).at, y)).toBe(y > MASAA_UP.y / 2 ? 2 : 0)
+    expect(floorAt(...fromMasaa(MASAA_MID_X, 0), MASAA_UP.y + 0.05)).toBe(2)
+    // di luar Mas'a (teras dan ruang salat lantai atas) tetap menurut ketinggian
+    expect(floorAt(-90, 22.5, UPPER_H)).toBe(1); expect(floorAt(...fromMasaa(MASAA.x0 - 3, 0), UPPER_H)).toBe(1)
+  })
   test('navigasi: lantai satu punya nomor lantai sendiri, tujuannya terjangkau lewat eskalator Al-Arqam atau tangga Marwah, dan zonanya terbuka', () => {
     const up = HARAM_NAV.nodes.filter((n) => n.floor === 2)
     expect(up.length).toBeGreaterThanOrEqual(12)
     for (const n of up) { expect({ id: n.id, on: onMasaaUpper(n.pos[0], n.pos[1]) }).toEqual({ id: n.id, on: true }); expect(zoneOfNode(n)).toBe('masaa1') }
     expect(HARAM_ACCESS.find((z) => z.id === 'masaa1')!.open).toBe(true)
-    for (const id of ['safa_1', 'marwah_1']) { expect(NAV_PLACES.find((p) => p.id === id)!.noWheel).toBe(true); expect(findPath(HARAM_NAV_OPEN, 'hotel', id, { accessible: true })).toBeNull() }
+    // kursi roda: naik lewat lift di bangunan terdekat, tanpa eskalator, tangga atau ramp
+    const wheelUp = findPath(HARAM_NAV_OPEN, 'safa', 'safa_1', { accessible: true })!, wheelDown = findPath(HARAM_NAV_OPEN, 'marwah_1', 'marwah', { accessible: true })!
+    expect(wheelUp).toContain('arqam_lift0'); expect(wheelUp).toContain('arqam_lift1'); expect(wheelDown).toContain('tangga_marwah_lift1'); expect(wheelDown).toContain('tangga_marwah_lift0')
+    for (const r of [wheelUp, wheelDown]) expect(r.some((id) => /_naik|_turun|^tangga_[01]$|^ramp_/.test(id))).toBe(false)
+    for (const id of ['arqam_lift0', 'tangga_marwah_lift0']) expect(NAV_PLACES.find((q) => q.id === id)!.access).toBe(true)
     const safa = findPath(HARAM_NAV_OPEN, 'safa', 'safa_1')!, marwah = findPath(HARAM_NAV_OPEN, 'marwah_1', 'marwah')!
     expect(safa).toContain('arqam_naik1'); expect(safa).toContain('masaa_nabi'); expect(marwah).toContain('tangga_marwah')
     // eskalator searah: turun dari lantai satu lewat lajur turun, tidak pernah melawan arah

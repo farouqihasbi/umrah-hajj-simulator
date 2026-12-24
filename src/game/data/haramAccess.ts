@@ -13,7 +13,7 @@ export const HARAM_ACCESS: AccessZone[] = [
   { id: 'dasar', name: 'Lantai dasar: Mataf, ruang shalat, Mas\'a', open: true, via: 'gerbang' },
   { id: 'teras', name: 'Lantai atas: teras di atas serambi Mataf', open: true, via: 'eskalator, lift, tangga' },
   { id: 'lantai2', name: 'Lantai atas: ruang shalat lantai 2', open: true, via: 'ramp, atau dari teras lewat deret lengkung', note: 'tata ruang interpretatif' },
-  { id: 'masaa1', name: "Lantai satu Mas'a", open: true, via: 'eskalator Gerbang 16 Al-Arqam, tangga Marwah', note: 'bentuk bangunan naiknya perkiraan; lift belum ada' },
+  { id: 'masaa1', name: "Lantai satu Mas'a", open: true, via: 'eskalator dan lift Gerbang 16 Al-Arqam, tangga dan lift Marwah', note: 'bentuk bangunan naiknya dan letak persis liftnya perkiraan' },
   { id: 'lantai3', name: 'Lantai 3', open: false, via: '-', note: 'belum dimodelkan' },
   { id: 'atap', name: 'Atap', open: false, via: '-', note: 'belum dimodelkan sebagai lantai yang bisa dipijak' },
   { id: 'utara', name: 'Perluasan Raja Abdullah (utara)', open: false, via: '-', note: 'masih massa tertutup; Gerbang Raja Abdullah sudah berdiri tetapi pintunya tertutup' },

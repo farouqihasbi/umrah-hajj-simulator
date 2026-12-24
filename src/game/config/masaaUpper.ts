@@ -33,6 +33,15 @@ export const FLOOR_Y = [0, UPPER_H, MASAA_UP.y] as const
 /** lantai navigasi dari ketinggian pemain: 0 dasar, 1 lantai atas masjid (9,80 m), 2 lantai satu Mas'a (12,75 m) */
 export const navFloor = (y: number): 0 | 1 | 2 => (y > MASAA_UP.y - 1.4 ? 2 : y > 3 ? 1 : 0)
 
+/**
+ * Lantai navigasi pemain di titik denah dunia (x, z) pada ketinggian y. Di dalam Mas'a dan bangunan naiknya tidak ada lantai 9,80, jadi di sana (misalnya di tengah
+ * perjalanan lift atau eskalator) lantainya adalah yang terdekat dari lantai dasar dan lantai satu.
+ */
+export function floorAt(wx: number, wz: number, y: number): 0 | 1 | 2 {
+  const [x, z] = toMasaa(wx, wz)
+  return x > MASAA.x0 + 0.5 && x < ANNEX.x1 && z > UP_BOX.z0 && z < UP_BOX.z1 ? (y > MASAA_UP.y / 2 ? 2 : 0) : navFloor(y)
+}
+
 const HOLES = [MASAA_UP.safa, MASAA_UP.marwah]
 /** garis lingkaran bersegi `n` berjari-jari `r` di sekeliling titik (0, cz) */
 export const ring = (cz: number, r: number, n = 32): Pt[] => Array.from({ length: n }, (_, i): Pt => { const a = (i / n) * Math.PI * 2; return [MASAA_MID_X + r * Math.cos(a), cz + r * Math.sin(a)] })
@@ -74,6 +83,18 @@ export const annexMouth = (k: MasaaAnnex) => k.foot - k.dir * ANNEX.vest
 export const annexZ = (k: MasaaAnnex): [number, number] => [Math.min(annexMouth(k), annexEnd(k)), Math.max(annexMouth(k), annexEnd(k))]
 /** sumbu lajur: orang berjalan di kanan, jadi lajur naik selalu di kanan arah naik */
 export const annexLane = (k: MasaaAnnex, up: boolean) => ANNEX.mid - k.dir * ANNEX.half * (up ? 1 : -1)
+/**
+ * Lift di tiap bangunan naik: sumber menyebut lift di tangga Al-Arqam dan di tangga Marwah [M2] tanpa titik pastinya. Di sini porosnya berdiri
+ * di sisi timur bidang miring, tepat sebelum bordes, dengan pintu menghadap bordes; di lantai dasar pintunya dicapai lewat bawah bordes.
+ * `out`: setengah sisi luar poros; `x`: sumbu poros; `stand`: jarak titik tunggu dari sumbu poros ke arah pintu. PERKIRAAN.
+ */
+export const ANNEX_LIFT = { out: 1.5, x: MASAA.x1 + 11.4, stand: 2.8, name: { arqam: 'Lift Al-Arqam', marwah: 'Lift Marwah' } } as const
+export function annexLift(k: MasaaAnnex): { at: Pt; door: Pt; stand: Pt } {
+  const z = annexTop(k) - k.dir * ANNEX_LIFT.out, p = fromMasaa(ANNEX_LIFT.x, z), q = fromMasaa(ANNEX_LIFT.x, z + k.dir)
+  return { at: p, door: [q[0] - p[0], q[1] - p[1]], stand: fromMasaa(ANNEX_LIFT.x, z + k.dir * ANNEX_LIFT.stand) }
+}
+/** ruas pagar bordes di sisi bidang miring: penuh di sisi barat, dan di kiri-kanan poros lift di sisi timur (rentang x lokal) */
+export const annexRails = (): [number, number][] => { const h = ANNEX_DECK / 2; return [[ANNEX.x0, ANNEX.mid - h], [ANNEX.mid + h, ANNEX_LIFT.x - ANNEX_LIFT.out], [ANNEX_LIFT.x + ANNEX_LIFT.out, ANNEX.x1]] }
 /** lebar bidang miring (kedua lajur beserta tepinya) */
 export const ANNEX_DECK = 2 * ANNEX.half + ANNEX.lane + 0.6
 /** titik lokal berada di dalam tapak salah satu bangunan naik (dengan kelonggaran `pad`) */
@@ -110,6 +131,8 @@ export function annexNav(k: MasaaAnnex) {
   return {
     front: fromMasaa(ANNEX.mid, annexMouth(k) - d * 2.5), up0: fromMasaa(up, k.foot - d * 0.5), dn0: fromMasaa(dn, k.foot - d * 1.2),
     up1: fromMasaa(up, top + d * 1.6), dn1: fromMasaa(dn, top + d * 0.5), land: fromMasaa(ANNEX.mid, k.door), door: fromMasaa(MASAA.x1 - 3, k.door), lane: fromMasaa(MASAA_MID_X, k.door),
+    // jalur lift di lantai dasar: menyusuri sisi timur bidang miring, lalu lewat bawahnya memutari poros sampai ke depan pintu
+    lift: annexLift(k).stand, side0: fromMasaa(ANNEX.x1 - 2.3, k.foot + d * 1.5), side1: fromMasaa(ANNEX.x1 - 2.5, top - d * 8), under: fromMasaa(ANNEX.mid + 0.5, top + d * 1),
   }
 }
 

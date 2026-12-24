@@ -202,8 +202,8 @@ diputus), archnet.org (429).
 | Hal | Di permainan | Menurut sumber | Kenapa belum |
 |---|---|---|---|
 | Gerbang 3 Bab Ajyad | pintu lantai dasar di (21; 159) | pintu **lantai satu**, ramah kursi roda, di (20,3; 160,9) [G1]; salah satu jembatan ke lantai satu adalah "Jembatan Ajyad" [M3] | perlu jembatan dari tanah yang lebih tinggi; medan permainan masih datar |
-| Gerbang 16 Al-Arqam | bangunan eskalator ke lantai satu Mas'a di titik gerbang | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | **dibangun 2026-12-24** (bentuk perkiraan); liftnya belum |
-| Marwah, Gerbang 25 | tangga ke lantai satu Mas'a, 6 m dari titik gerbang | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | **sebagian dibangun 2026-12-24**: tangga dan pintu lantai satu; pintu lantai dasar, lift dan jembatan belum |
+| Gerbang 16 Al-Arqam | bangunan eskalator ke lantai satu Mas'a di titik gerbang | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | **dibangun 2026-12-24**: eskalator dan satu lift (bentuk dan letak persis lift perkiraan) |
+| Marwah, Gerbang 25 | tangga ke lantai satu Mas'a, 6 m dari titik gerbang | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | **sebagian dibangun 2026-12-24**: tangga, satu lift dan pintu lantai satu; pintu lantai dasar dan jembatan belum |
 | Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (9,80) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | permainan belum punya tingkat atap |
 | Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
 | Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level dan mezanin di kiri-kanan Gerbang 79, kereta golf di atap [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
@@ -246,7 +246,7 @@ Sumber: [S2] (Wikipedia Arab "الصفا والمروة"), [M2], [M3], [M4], [G1
 | Peta dan navigasi: lantai ketiga "Lantai satu Mas'a", tujuan ujung Safa dan Marwah, Gerbang 16, tangga Marwah, Gerbang An-Nabi | rancangan permainan |
 
 Yang belum, dan alasannya:
-- **Lift**: sumber menyebut lift di tangga Al-Arqam dan Marwah [M2] dan enam lift Mataf–Mas'a [M4]. Permainan baru punya satu lift dua lantai, jadi lantai satu Mas'a belum terjangkau kursi roda dan ditandai begitu di peta.
+- **Lift**: satu lift di tiap bangunan naik (Al-Arqam dan Marwah) dibuat di tahap "lift ke lantai satu" (2026-12-24), jadi lantai satu terjangkau kursi roda. Sumber [M2] menyebut lift itu dalam bentuk jamak tanpa titik, jumlah atau ukuran; satu lift dan letaknya di tepi bordes adalah perkiraan. Enam lift Mataf–Mas'a [M4] belum dibuat karena letaknya tidak disebut.
 - **Dari lantai dasar bukaan belum terlihat**: plafon lantai dasar masih utuh; bukaan hanya tampak dari lantai satu (plafon lantai dasar disembunyikan selama pemain di atas).
 - **Jamaah lain dan jalur kursi roda** belum ada di lantai satu.
 - **Eskalator Al-Arqam berhenti di lantai satu**; aslinya sampai atap [M4]. Lantai dua, mezanin dan atap Mas'a belum ada.

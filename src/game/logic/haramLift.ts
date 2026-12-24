@@ -1,11 +1,13 @@
 import { INTERIOR, UPPER_Y } from '../data/interior'
+import { ANNEXES, ANNEX_LIFT, MASAA_UP, annexLift, type MasaaAnnex } from '../config/masaaUpper'
 
 /**
  * Lift Masjidil Haram (master prompt V3 bagian 6): satu kabin, dua lantai, pintu otomatis.
  * Mesin keadaan murni supaya bisa diuji tanpa mesin 3D:
  *   tertutup → membuka → terbuka → menutup → bergerak → membuka → terbuka …
  * Pintu tidak menutup selama ada orang di ambang pintu, dan kabin tidak bergerak selama pintu belum tertutup rapat.
- * Letak lift adalah penempatan simulasi (lihat data/interior.ts).
+ * Tiga lift memakai mesin yang sama (`LIFTS`): lift sisi barat (penempatan simulasi, lihat data/interior.ts), dan lift di bangunan eskalator
+ * Al-Arqam serta bangunan tangga Marwah ke lantai satu Mas'a (config/masaaUpper.ts).
  */
 export type LiftPhase = 'closed' | 'opening' | 'open' | 'closing' | 'moving'
 export interface LiftState {
@@ -33,16 +35,33 @@ export const LIFT = {
   floors: ['Lantai dasar', 'Lantai atas'] as const,
   labels: ['D', '1'] as const,
 }
+type Pt = [number, number]
+export type LiftId = 'barat' | MasaaAnnex['id']
+/** satu lift di dunia: titik tengah poros, arah hadap pintu (vektor satuan), tinggi lantai atasnya, dan titik tunggu di depan pintu */
+export interface LiftDef { id: LiftId; name: string; at: Pt; door: Pt; top: number; stand: Pt; floors: readonly [string, string]; /** detik perjalanan: kecepatan semua kabin sama */ travel: number }
+export const LIFTS: LiftDef[] = [
+  { id: 'barat', name: 'Lift sisi barat', at: INTERIOR.lift, door: [1, 0], top: UPPER_Y, stand: INTERIOR.liftDoor, floors: LIFT.floors, travel: LIFT.travel },
+  ...ANNEXES.map((k): LiftDef => { const l = annexLift(k); return { id: k.id, name: ANNEX_LIFT.name[k.id], at: l.at, door: l.door, top: MASAA_UP.y, stand: l.stand, floors: ['Lantai dasar', "Lantai satu Mas'a"], travel: (LIFT.travel * MASAA_UP.y) / UPPER_Y } }),
+]
+export const liftDef = (id: LiftId) => LIFTS.find((l) => l.id === id)!
+/** lift yang titik tengahnya paling dekat dengan (x, z) */
+export const nearestLift = (x: number, z: number) => LIFTS.reduce((a, b) => (Math.hypot(b.at[0] - x, b.at[1] - z) < Math.hypot(a.at[0] - x, a.at[1] - z) ? b : a))
 export const liftStart = (floor = 0): LiftState => ({ phase: 'closed', floor, target: floor, door: 0, t: 0, hold: 0 })
-export const floorY = (floor: number) => floor * UPPER_Y
+export const floorY = (floor: number, top: number = UPPER_Y) => floor * top
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** tinggi lantai kabin saat ini */
-export function liftY(s: LiftState): number {
-  return s.phase === 'moving' ? floorY(s.floor) + (floorY(s.target) - floorY(s.floor)) * ease(s.t) : floorY(s.floor)
+export function liftY(s: LiftState, top: number = UPPER_Y): number {
+  return s.phase === 'moving' ? floorY(s.floor, top) + (floorY(s.target, top) - floorY(s.floor, top)) * ease(s.t) : floorY(s.floor, top)
 }
 /** bukaan pintu di lantai tertentu: pintu lantai lain selalu rapat */
 export const doorAt = (s: LiftState, floor: number) => (s.phase !== 'moving' && s.floor === floor ? s.door : 0)
+
+/**
+ * Pijakan poros di lantai atas: selalu ada, kecuali selama kabin bergerak (pemain ikut kabin dan tidak boleh terdorong oleh pijakan itu).
+ * Karena ada sejak awal, pemain yang membuka lagi permainan di dalam kabin lantai atas tidak jatuh ke dasar poros.
+ */
+export const cabinStands = (s: LiftState) => s.phase !== 'moving'
 
 /** tombol panggil di luar atau tombol lantai di dalam kabin */
 export function liftCall(s: LiftState, floor: number): LiftState {
@@ -57,7 +76,7 @@ export function liftCall(s: LiftState, floor: number): LiftState {
 
 export interface LiftCtx { /** ada orang di dalam kabin */ inside: boolean; /** ada orang di ambang pintu */ blocking: boolean }
 
-export function liftStep(s: LiftState, dt: number, ctx: LiftCtx): LiftState {
+export function liftStep(s: LiftState, dt: number, ctx: LiftCtx, travel: number = LIFT.travel): LiftState {
   switch (s.phase) {
     case 'closed':
       return s.target !== s.floor ? { ...s, phase: 'moving', t: 0 } : s
@@ -78,7 +97,7 @@ export function liftStep(s: LiftState, dt: number, ctx: LiftCtx): LiftState {
       return s.target !== s.floor ? { ...s, phase: 'moving', door: 0, t: 0 } : { ...s, phase: 'closed', door: 0 }
     }
     case 'moving': {
-      const t = Math.min(1, s.t + dt / LIFT.travel)
+      const t = Math.min(1, s.t + dt / travel)
       return t >= 1 ? { ...s, phase: 'opening', floor: s.target, t: 0, door: 0 } : { ...s, t }
     }
   }
@@ -91,12 +110,15 @@ export function liftIndicator(s: LiftState): string {
   return `${s.target > s.floor ? '▲' : '▼'} ${LIFT.labels[near]}`
 }
 
-const [LX, LZ] = INTERIOR.lift
+/** letak titik terhadap sebuah lift: `a` ke arah pintu, `b` ke samping */
+const toLift = (l: LiftDef, x: number, z: number): Pt => { const dx = x - l.at[0], dz = z - l.at[1]; return [dx * l.door[0] + dz * l.door[1], dz * l.door[0] - dx * l.door[1]] }
 /** titik (x, z) di dalam tapak kabin */
-export const inCabin = (x: number, z: number) => Math.abs(x - LX) < LIFT.half && Math.abs(z - LZ) < LIFT.half
-/** titik di ambang pintu (pintu menghadap timur) */
-export const inDoorway = (x: number, z: number) => x >= LX + LIFT.half - 0.25 && x < LX + LIFT.half + 0.95 && Math.abs(z - LZ) < LIFT.doorHalf + 0.15
+export const inCabin = (x: number, z: number, l: LiftDef = LIFTS[0]) => { const [a, b] = toLift(l, x, z); return Math.abs(a) < LIFT.half && Math.abs(b) < LIFT.half }
+/** titik di ambang pintu */
+export const inDoorway = (x: number, z: number, l: LiftDef = LIFTS[0]) => { const [a, b] = toLift(l, x, z); return a >= LIFT.half - 0.25 && a < LIFT.half + 0.95 && Math.abs(b) < LIFT.doorHalf + 0.15 }
 
-/** keadaan lift yang dipakai bersama oleh pemain, gambar lift, dan HUD (satu lift di dunia) */
-export const liftRig = { s: liftStart(0) }
-export const callLift = (floor: number) => { liftRig.s = liftCall(liftRig.s, floor) }
+/** keadaan tiap lift yang dipakai bersama oleh pemain, gambar lift, dan HUD */
+export const liftRigs: Record<LiftId, { s: LiftState }> = { barat: { s: liftStart(0) }, arqam: { s: liftStart(0) }, marwah: { s: liftStart(0) } }
+/** lift sisi barat, yang juga dipakai jamaah berkursi roda (render/people/Wheelchair.tsx) */
+export const liftRig = liftRigs.barat
+export const callLift = (floor: number, id: LiftId = 'barat') => { liftRigs[id].s = liftCall(liftRigs[id].s, floor) }

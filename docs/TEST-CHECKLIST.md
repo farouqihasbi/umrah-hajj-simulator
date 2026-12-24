@@ -271,3 +271,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [ ] Manual: naik lewat Gerbang 16, sa'i di lantai satu, turun lewat tangga Marwah; tidak tersangkut di pintu dan tidak menembus pagar bukaan.
 - [ ] Manual: simpan dan buka lagi permainan saat berada di lantai satu; pemain tetap di lantai satu.
 - [ ] HP Android sungguhan dan lebar layar 360 px.
+
+## Masjidil Haram: lift ke lantai satu Mas'a (2026-12-24)
+
+- [x] `bun test` 824 lulus, 0 gagal; `tsc` bersih; build lulus.
+- [x] Uji jalan otomatis: naik dan turun di Lift Al-Arqam dan Lift Marwah; lift barat tetap berfungsi.
+- [x] Uji main otomatis `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
+- [x] Tangkapan layar: depan, atas, setinggi mata; panel lift di lebar layar 360 px.
+- [ ] Manual: panggil lift dengan tombol, pilih lantai, keluar; ulangi dengan rute "Tanpa eskalator dan tangga".
+- [ ] Manual: tutup dan buka lagi permainan saat berada di dalam kabin.
+- [ ] HP Android sungguhan.

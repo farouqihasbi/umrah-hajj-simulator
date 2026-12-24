@@ -3,8 +3,7 @@ import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
-import { INTERIOR, UPPER_Y } from '../../data/interior'
-import { LIFT, doorAt, floorY, liftIndicator, liftRig, liftY } from '../../logic/haramLift'
+import { LIFT, doorAt, floorY, cabinStands, liftDef, liftIndicator, liftRigs, liftY, type LiftId } from '../../logic/haramLift'
 import { Plaque } from '../madinah/parts'
 
 const WHITE = '#fbf9f3', GOLD = '#D4A646', STEEL = '#aeb3b8', DARK = '#3a3f44'
@@ -13,20 +12,22 @@ const OUT = 1.5, WALL = 0.2, DOOR_H = 2.3, CABIN_H = 2.7
 const FLOORS = [0, 1]
 
 /**
- * Lift Masjidil Haram: poros berongga dengan dinding di tiga sisi, pintu geser otomatis di tiap lantai,
+ * Sebuah lift Masjidil Haram (`LIFTS` di logic/haramLift.ts), digambar dalam kerangkanya sendiri dengan +x ke arah pintu: poros berongga dengan dinding di tiga sisi, pintu geser otomatis di tiap lantai,
  * kabin (lantai, plafon berlampu, panel tombol) yang naik turun, dan papan indikator di atas tiap pintu.
- * Keadaan diambil dari `liftRig` (logic/haramLift.ts) yang dimajukan oleh pengendali pemain.
+ * Keadaan diambil dari `liftRigs` (logic/haramLift.ts) yang dimajukan oleh pengendali pemain.
  * Tabrakan: dinding poros tetap; pintu tiap lantai baru bisa dilewati setelah terbuka lebih dari separuh.
+ * `landing`: poros berdiri di luar pelat lantai atas, jadi di dalamnya dipasang pijakan sendiri.
+ * Pijakan itu hilang selama kabin bergerak, supaya pemain di dalamnya tidak terdorong keluar.
  */
-export function HaramLift() {
-  const [lx, lz] = INTERIOR.lift, H = UPPER_Y + 3.2
+export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; landing?: boolean }) {
+  const def = liftDef(id), rig = liftRigs[id], lx = 0, lz = 0, UPPER_Y = def.top, H = UPPER_Y + 3.2
   const cabin = useRef<THREE.Group>(null)
   const panels = useRef<(THREE.Mesh | null)[]>([])
   // yang memengaruhi tabrakan dan tulisan disimpan sebagai state, dan hanya diubah saat nilainya berganti
-  const [view, setView] = useState({ pass0: false, pass1: false, ind: liftIndicator(liftRig.s) })
+  const [view, setView] = useState({ pass0: false, pass1: false, stand: cabinStands(rig.s), ind: liftIndicator(rig.s) })
   useFrame(() => {
-    const s = liftRig.s
-    if (cabin.current) cabin.current.position.y = liftY(s)
+    const s = rig.s
+    if (cabin.current) cabin.current.position.y = liftY(s, def.top)
     FLOORS.forEach((f) => {
       const d = doorAt(s, f)
       for (const side of [0, 1]) {
@@ -36,13 +37,14 @@ export function HaramLift() {
         m.scale.z = 1 - d * 0.7
       }
     })
-    const pass0 = doorAt(s, 0) > 0.55, pass1 = doorAt(s, 1) > 0.55, ind = liftIndicator(s)
-    if (pass0 !== view.pass0 || pass1 !== view.pass1 || ind !== view.ind) setView({ pass0, pass1, ind })
+    const pass0 = doorAt(s, 0) > 0.55, pass1 = doorAt(s, 1) > 0.55, ind = liftIndicator(s), stand = cabinStands(s)
+    if (pass0 !== view.pass0 || pass1 !== view.pass1 || ind !== view.ind || stand !== view.stand) setView({ pass0, pass1, ind, stand })
   })
   const jambHalf = (OUT - LIFT.doorHalf) / 2, jambZ = LIFT.doorHalf + jambHalf, ex = lx + OUT - WALL / 2
   return (
-    <>
+    <group position={[def.at[0], 0, def.at[1]]} rotation={[0, Math.atan2(-def.door[1], def.door[0]), 0]}>
       <RigidBody type="fixed" colliders={false}>
+        {landing && view.stand && <CuboidCollider args={[OUT - WALL, 0.3, OUT - WALL / 2]} position={[lx + WALL / 2, UPPER_Y - 0.3, lz]} />}
         <CuboidCollider args={[WALL / 2, H / 2, OUT]} position={[lx - OUT + WALL / 2, H / 2, lz]} />
         {[-1, 1].map((k) => <CuboidCollider key={k} args={[OUT, H / 2, WALL / 2]} position={[lx, H / 2, lz + k * (OUT - WALL / 2)]} />)}
         {[-1, 1].map((k) => <CuboidCollider key={`j${k}`} args={[WALL / 2, H / 2, jambHalf]} position={[ex, H / 2, lz + k * jambZ]} />)}
@@ -57,7 +59,7 @@ export function HaramLift() {
       <mesh position={[lx, H + 0.2, lz]}><boxGeometry args={[OUT * 2 + 0.3, 0.4, OUT * 2 + 0.3]} /><meshStandardMaterial color={GOLD} roughness={0.4} /></mesh>
 
       {FLOORS.map((f) => {
-        const y = floorY(f), top = f === 0 ? UPPER_Y - 0.6 : H
+        const y = floorY(f, def.top), top = f === 0 ? UPPER_Y - 0.6 : H
         return (
           <group key={f}>
             {/* dinding di atas bukaan pintu */}
@@ -87,6 +89,6 @@ export function HaramLift() {
         <mesh position={[lx - OUT + WALL + 0.03, 1.25, lz + 0.75]}><boxGeometry args={[0.04, 0.6, 0.3]} /><meshStandardMaterial color={DARK} roughness={0.5} userData={{ noBrick: true }} /></mesh>
         {FLOORS.map((f) => <mesh key={f} position={[lx - OUT + WALL + 0.06, 1.12 + f * 0.26, lz + 0.75]}><boxGeometry args={[0.02, 0.14, 0.14]} /><meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.5} userData={{ noBrick: true }} /></mesh>)}
       </group>
-    </>
+    </group>
   )
 }

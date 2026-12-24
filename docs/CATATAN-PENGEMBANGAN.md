@@ -1069,3 +1069,19 @@ Cabang `claude/haram-masaa-lantai-atas`. Dasar dan sumbernya di `docs/ARSITEKTUR
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `d9496f2`: depan bangunan Al-Arqam 70; kaki eskalator 71; bordes dan pintu 53 (terendah 52); lantai satu ke arah Safa 78; bukaan Safa dari atas 95; area lampu hijau 70; ujung Marwah 95; tangga Marwah dari luar 62; kamera permainan 70; pembanding lantai dasar di depan Safa 90.
 - **Segitiga per layar** (batas 300.000): 59.000 sampai 269.000; paling banyak di luar tangga Marwah (269.414, 545 panggilan gambar), sudah dekat batas.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan; naik ke lantai satu di tengah umrah Mode Belajar. Selama sa'i berjalan eskalator tidak membawa pemain (kunci lama yang berlaku di semua eskalator), jadi pindah lantai di tengah sa'i belum dirancang.
+
+## Masjidil Haram: lift ke lantai satu Mas'a (2026-12-24)
+
+Cabang `claude/haram-masaa-lift`. Dasar: Makkawi 784 menyebut lift di tangga Al-Arqam dan Marwah; letak persis, jumlah dan ukurannya tidak disebut, jadi perkiraan (`docs/UKURAN.md`).
+
+- **Yang dibangun**: satu lift di bangunan eskalator Al-Arqam dan satu di bangunan tangga Marwah, dari lantai dasar ke lantai satu Mas'a. Pagar bordes dibuka di depan pintunya; papan penunjuk lift tiga bahasa di muka masuk.
+- **Mesin lift**: `logic/haramLift.ts` sekarang melayani tiga lift (`LIFTS`), masing-masing dengan keadaan sendiri dan kecepatan kabin yang sama. `render/haram/Lift.tsx` dipakai bersama oleh ketiganya.
+- **Navigasi**: rute "Tanpa eskalator dan tangga" sekarang sampai ke lantai satu Mas'a. Penanda `noWheel` dihapus karena semua tujuan di peta kembali terjangkau kursi roda.
+- **Lantai pemain**: `floorAt` memakai letak dan ketinggian, supaya di tengah perjalanan lift peta tidak menyebut "lantai atas" masjid.
+- **Kesalahan yang ditemukan saat uji**: pijakan kabin di lantai satu mendorong pemain keluar saat lift turun. Pijakan itu sekarang hilang selama kabin bergerak, dan sudah ada sejak permainan dibuka supaya pemain yang tersimpan di dalam kabin tidak jatuh (`cabinStands`, dengan uji).
+- **Uji**: 4 uji baru; `bun test` 824 lulus, 0 gagal; `tsc` bersih; build lulus.
+- **Uji jalan otomatis**: dari muka masuk sampai depan pintu lift, naik lalu ke lantai satu, dan turun lalu keluar, di Al-Arqam dan Marwah; lift barat turun seperti semula. Uji main lama `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
+- **Perangkat lambat**: pemain yang sudah terbawa kabin tetap terbawa sampai tiba, juga bila bingkainya jarang (di peramban uji 2 sampai 3 FPS sebelumnya sempat tertinggal).
+- **Uji tombol** (peramban otomatis, layar 360 × 740): "Panggil lift" membuka pintu; membuka permainan di dalam kabin lantai satu lalu menekan "Lantai dasar" membawa pemain turun.
+- **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan; menutup permainan tepat saat kabin bergerak.
+- **Belum ada**: jamaah berkursi roda di lift baru. Lift terkunci selama tawaf dan sa'i berlangsung (aturan lama).

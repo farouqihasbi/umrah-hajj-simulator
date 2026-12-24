@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { INTERIOR, UPPER_Y } from '../data/interior'
-import { LIFT, doorAt, inCabin, inDoorway, liftCall, liftIndicator, liftStart, liftStep, liftY, type LiftCtx, type LiftState } from './haramLift'
+import { LIFT, LIFTS, cabinStands, callLift, doorAt, inCabin, inDoorway, liftCall, liftIndicator, liftRigs, liftStart, liftStep, liftY, nearestLift, type LiftCtx, type LiftState } from './haramLift'
 
 const EMPTY: LiftCtx = { inside: false, blocking: false }, INSIDE: LiftCtx = { inside: true, blocking: false }
 /** jalankan mesin selama `sec` detik dengan langkah 1/60 */
@@ -69,6 +69,20 @@ describe('lift Masjidil Haram', () => {
     expect(liftCall(liftStart(0), 2)).toEqual(liftStart(0))
   })
 
+  test('pijakan poros di lantai atas ada sejak awal dan hanya hilang selama kabin bergerak', () => {
+    // permainan dibuka lagi di dalam kabin lantai atas: pijakan sudah ada sebelum bingkai pertama
+    expect(cabinStands(liftStart(1))).toBe(true); expect(cabinStands(liftStart(0))).toBe(true)
+    for (const from of [0, 1]) {
+      let off = 0
+      run(liftCall(liftStart(from), 1 - from), LIFT.travel + LIFT.door + 0.3, INSIDE, (x) => {
+        if (!cabinStands(x)) off++
+        // kabin di antara dua lantai: tidak pernah ada pijakan yang menghalangi
+        if (liftY(x) > 0 && liftY(x) < UPPER_Y) expect(cabinStands(x)).toBe(false)
+      })
+      expect(off).toBeGreaterThan(LIFT.travel * 60 - 5)
+    }
+  })
+
   test('indikator menunjukkan lantai kabin dan arah selama bergerak', () => {
     let s = liftStart(0)
     expect(liftIndicator(s)).toBe('D')
@@ -87,5 +101,25 @@ describe('lift Masjidil Haram', () => {
     expect(inDoorway(...INTERIOR.liftDoor)).toBe(false)
     expect(inDoorway(lx + LIFT.half + 0.3, lz)).toBe(true)
     expect(inDoorway(lx + LIFT.half + 0.3, lz + 1.4)).toBe(false)
+  })
+
+  test("tiga lift: barat, Al-Arqam dan Marwah; keadaannya terpisah, kecepatan kabinnya sama", () => {
+    expect(LIFTS.map((l) => l.id)).toEqual(['barat', 'arqam', 'marwah'])
+    callLift(1, 'arqam')
+    expect(liftRigs.arqam.s.target).toBe(1); expect(liftRigs.marwah.s.target).toBe(0); expect(liftRigs.barat.s.target).toBe(0)
+    liftRigs.arqam.s = liftStart(0)
+    for (const l of LIFTS) {
+      expect(l.top / l.travel).toBeCloseTo(UPPER_Y / LIFT.travel, 6)
+      // pusat di dalam kabin; titik tunggu di depan pintu, di luar kabin dan ambang; titik di belakang poros bukan ambang
+      expect(inCabin(...l.at, l)).toBe(true); expect(inCabin(...l.stand, l)).toBe(false); expect(inDoorway(...l.stand, l)).toBe(false)
+      const p = (a: number): [number, number] => [l.at[0] + l.door[0] * a, l.at[1] + l.door[1] * a]
+      expect(inDoorway(...p(LIFT.half + 0.4), l)).toBe(true); expect(inDoorway(...p(-LIFT.half - 0.4), l)).toBe(false)
+      expect((l.stand[0] - l.at[0]) * l.door[0] + (l.stand[1] - l.at[1]) * l.door[1]).toBeCloseTo(2.8, 6)
+      expect(nearestLift(...l.stand).id).toBe(l.id)
+      // naik sampai lantai atas lift itu sendiri
+      let s = liftCall(liftStart(0), 1), sec = 0
+      while (s.phase !== 'open' && sec < 30) { s = liftStep(s, 1 / 60, EMPTY, l.travel); sec += 1 / 60 }
+      expect(liftY(s, l.top)).toBe(l.top); expect(sec).toBeCloseTo(l.travel + LIFT.door, 0)
+    }
   })
 })

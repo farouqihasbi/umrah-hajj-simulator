@@ -15,7 +15,7 @@ import { navFloor } from '../config/masaaUpper'
 import { FLOOR_NAME } from '../data/haramNav'
 import { DuaSource } from './Review'
 import { useHintTimer } from './Learn'
-import { LIFT, callLift } from '../logic/haramLift'
+import { callLift, liftDef, type LiftId } from '../logic/haramLift'
 import { say, speak, stopSpeaking } from './voice'
 import { FAST_X, ritualPace } from '../logic/auto'
 import { LangkahBar } from './Langkah'
@@ -85,7 +85,7 @@ export function Hud() {
   const pause = useGame((s) => s.pause)
   const interact = useGame((s) => s.interact)
   const spot = useGame((s) => s.spot)
-  const [liftPhase, liftFloor, liftInd] = useGame((s) => s.liftView).split('|')
+  const [liftPhase, liftFloor, liftInd, liftId] = useGame((s) => s.liftView).split('|') as [string, string, string, LiftId]
   const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
   const fast = useGame((s) => s.fast), autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0)), navFloorNow = useGame((s) => navFloor(s.savedY))
@@ -269,8 +269,8 @@ export function Hud() {
       {spot === 'liftIn' && (
         <div className="lift-panel" role="group" aria-label="Panel lift">
           <span className="lift-ind" aria-live="polite">{liftInd}</span>
-          {LIFT.floors.map((name, f) => (
-            <button key={name} className={Number(liftFloor) === f && liftPhase !== 'moving' ? 'on' : ''} disabled={liftPhase === 'moving' || Number(liftFloor) === f} onClick={() => callLift(f)}>{name}</button>
+          {liftDef(liftId).floors.map((name, f) => (
+            <button key={name} className={Number(liftFloor) === f && liftPhase !== 'moving' ? 'on' : ''} disabled={liftPhase === 'moving' || Number(liftFloor) === f} onClick={() => callLift(f, liftId)}>{name}</button>
           ))}
           <small>{liftPhase === 'moving' ? 'Lift bergerak…' : liftPhase === 'closing' ? 'Pintu menutup…' : 'Pilih lantai tujuan'}</small>
         </div>
