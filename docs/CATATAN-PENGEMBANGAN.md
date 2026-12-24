@@ -1052,3 +1052,6 @@ Cabang `claude/kabah-bentuk-referensi`. Pemilik proyek meminta bentuk Ka'bah men
 - **Perbedaan sumber yang dicatat**: tirai pintu 6,5 × 3,5 (sumber lama) atau 7,5 × 4 (Wikipedia bahasa Arab). Dipakai 3,5 × 6,37.
 - **Mengikuti gambar acuan, belum dicocokkan dengan foto**: jumlah dan ukuran medali, deret medali tegak, bentuk belahan tirai, ukuran bukaan sudut, tepi atap, pagar dan bilik tangga.
 - **Uji main otomatis**: `latihan` (tawaf 7 putaran dan sa'i 7 lintasan) dan `mw` selesai (`screen=complete`).
+- **Segitiga per layar** (batas 300.000): 62.000 sampai 206.000 di delapan pandangan Ka'bah; paling banyak 311 panggilan gambar.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `baf1e37`: dinding pintu dari depan 71 (terendah 63); dari atas 124; Hajar Aswad setinggi mata 81 (terendah 70); pintu dan Multazam 69 (terendah 68); Rukun Yamani 82; sisi Hijir Ismail 83; sudut barat dari atas 78; kamera permainan di Mataf 80. Dibanding langkah 4, dua pandangan ke dinding pintu turun (85 menjadi 71, 76 menjadi 69); yang lain tetap.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; melihat tirai dan bukaan sudut dari dekat dengan tangan.
