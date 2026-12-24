@@ -846,3 +846,21 @@ Cabang `claude/haram-arsitektur-asli`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **Tiruan HP di laptop yang sama** (412 × 915, CPU diperlambat 4 kali): ruang salat sayap 61, tengah lorong 48, Mataf 48; kualitas turun sendiri ke "rendah". Bukan pengukuran HP.
 - **Belum diuji**: HP Android sungguhan.
 - **Belum dikerjakan (langkah 1b)**: tinggi lantai dasar 9,80 (masih 9,0); lantai atas sayap masih kisi 18 m; kubah belum terlihat dari dalam (tambur 32 jendela); dua kompleks eskalator belum di letak peta; ramp masih penempatan simulasi dan kakinya masuk 14,5 m ke dalam sayap; zona salat di sayap hanya 82% tempatnya terpakai karena tiang lebih rapat.
+
+## Sayap Raja Fahd menurut arsitektur aslinya, langkah 1b (2026-12-24)
+
+Cabang `claude/haram-arsitektur-asli`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Langkah 1b".
+
+- **Tinggi lantai**: lantai atas dan teras serambi naik dari 9,5 ke 9,80 m (Saudipedia: tinggi lantai dasar sayap Raja Fahd); plafon lantai dasar dari 9,0 ke 9,20 m (pelat 0,6 m, perkiraan). Ikut berubah: modul tiang dan lengkung di `masjid.glb`, semua modul interior, tangga (52 anak tangga), ramp (1:6,8), eskalator, lift, lampu.
+- **Lantai atas sayap**: 706 tiang menerus dari kisi 5 m lantai dasar (sebelumnya kisi 18 m), 1.316 lengkungan `riwaq5a` setinggi ruangnya (awal 6,2, puncak 8,6, plafon 11,15 di atas lantai), 706 kapital dan 610 plafon berpanel dari modul lantai dasar yang digeser ke atas. Dua lantai menjadi 1.420 tiang; sumber menyebut 1.453.
+- **Kubah dari dalam**: tiga petak 15 × 15 m terbuka di plafon lantai atas, tanpa tiang di dalamnya. Modul `ih_kubah` dari Grasshopper: ceruk peralihan, tambur dengan 32 jendela lengkung berpendar, pelipit emas, cangkang dengan cincin dan medali emas; puncak 10 m di atas plafon. Cahayanya di-bake.
+- **Hemat gambar**: isi lantai atas sayap hanya digambar selama pemain berada di lantai atas atau teras; interior lantai dasar tidak digambar saat itu.
+- **Uji**: `bun test` 760 lulus (9 uji baru: tinggi lantai, tiang lantai atas, petak kubah, lengkungan dan plafon lantai atas, pembagian zona, ukuran model kubah dan jumlah jendelanya). `bunx tsc --noEmit` bersih, `bun run build` berhasil. `interior_haram.glb` 622 KB (sebelumnya 496 KB).
+- **Uji main** (Chrome tanpa layar, build produksi): `?autopilot=interior`, `jelajah`, `sai` dan `1` berakhir `screen=complete`. `?autopilot=walk`: naik ramp lalu berjalan ke bawah kubah tengah sampai; eskalator naik ke teras sampai; berjalan di lantai atas ke kubah samping sampai; menembus tiang lantai atas tertahan; Gerbang Raja Fahd ke Mataf dan Gerbang Umrah ke kaki ramp tetap sampai; menembus sekat tetap tertahan.
+- **Beban gambar** (kualitas sedang, 1280 × 720): lantai atas 52 sampai 177 ribu segitiga; terberat tetap gerbang dilihat dari pelataran, 258 ribu (batas 300 ribu).
+- **FPS terukur** (2026-12-24, laptop pemilik proyek: Chrome 159, Windows, grafis bawaan Intel UHD (0xA788), jendela 1280 × 720, pratinjau Vercel commit `4004699`, kualitas "sedang"): lantai atas, kubah tengah dari lorong 95; ruang salat lantai atas searah deret tiang 79 (terendah 75); kubah samping 88; lantai atas dengan kamera permainan biasa 67 (terendah 63); teras di atas serambi 73. Lantai dasar: lorong tengah dari gerbang 55 (terendah 51); ruang salat 88; gerbang dari pelataran 68. Pembanding Mataf 72.
+- **Tiruan HP di laptop**: tidak terukur kali ini (jendela Chrome tertutup jendela lain sehingga hitungannya berhenti di 1 bingkai per detik; angka itu bukan hasil ukur).
+- **Belum diuji**: HP Android sungguhan.
+- **Belum sesuai sumber**: squinch muqarnas di sudut petak kubah masih ceruk polos; tinggi tambur, bentuk cangkang, dan ukuran lengkungan lantai atas masih perkiraan; lampu gantung di bawah kubah belum ada; karpet lantai atas sayap masih berpola searah mata angin; tiang lantai atas memakai modul bangunan lama yang dirampingkan.
+- **Dipisahkan menjadi langkah 1c**: dua kompleks eskalator di letak peta (bangunan baru di luar dinding sayap, jalur dan tabrakan baru; letak kompleks kedua belum ada di peta).
+

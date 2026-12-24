@@ -27,7 +27,7 @@ export function useCeilingMaterial(night: boolean) {
 }
 
 /** tampil hanya selama tinggi pemain memenuhi `when` (lampu satu lantai tidak digambar saat pemain di lantai lain) */
-function ShowWhen({ when, children }: { when: (y: number) => boolean; children: ReactNode }) {
+export function ShowWhen({ when, children }: { when: (y: number) => boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   useFrame(() => { if (ref.current) ref.current.visible = when(playerPos.y) })
   return <group ref={ref}>{children}</group>
