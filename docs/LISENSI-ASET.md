@@ -12,6 +12,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `public/assets/buildings/interior_haram.glb` beserta teksturnya (atlas ornamen, karpet, lantai) | dibuat `tools/blender/build_interior_haram.py` dari keluaran Rhino di atas; tekstur digambar oleh skrip, tanpa foto, tanpa tulisan ayat | milik proyek |
 | Garis luar sayap Raja Fahd dan letak tiga kubahnya (`FAHD_WING`, `FAHD_HALL`, `FAHD` di `src/game/config/haram.ts`) | OpenStreetMap lewat Overture Maps rilis 2026-12-16.0, disederhanakan | © kontributor OpenStreetMap, ODbL |
 | Tapak dan tinggi Abraj Al-Bait serta bangunan sekitar (`src/game/data/abrajOsm.ts`, dari `tools/data_abraj.py`) | OpenStreetMap lewat Overture Maps rilis 2026-12-16.0, disederhanakan | © kontributor OpenStreetMap, ODbL |
+| `public/assets/buildings/abraj.glb` beserta teksturnya | dibuat `tools/blender/build_abraj.py`; tekstur dipotret dari benda yang dimodelkan skrip itu, tanpa foto dan tanpa tulisan | milik proyek; tapak dan tinggi dari OpenStreetMap (ODbL) |
 | `referensi/interior/haram/*.jpg` | foto Wikimedia Commons, diperkecil; daftar pembuat dan lisensi di `referensi/interior/SUMBER.md` | CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0 (per berkas); hanya rujukan, tidak dimuat permainan |
 | `public/assets/buildings/masaa.glb` beserta teksturnya | dibuat `tools/blender/build_tahap3.py`; tekstur digambar oleh skrip | milik proyek |
 | `public/assets/buildings/masyair.glb` beserta teksturnya | dibuat `tools/blender/build_tahap5.py`; tekstur digambar oleh skrip | milik proyek; garis kaki Jabal Rahmah dari OpenStreetMap (ODbL) |
@@ -45,6 +46,8 @@ Gerbang, menara dan bangunan eskalator Masjid Nabawi (langkah 3, 2026-12-24): mo
 Pelataran Masjid Nabawi (langkah 4, 2026-12-24): modul `nb_layanan` dan `nb_pilar` dibuat skrip proyek sendiri. Garis pagar, nomor gerbang, letak bangunan layanan dan letak kubah geser dari OpenStreetMap (ODbL).
 
 Enam model TurboSquid lain yang tautannya dikirim pemilik proyek 2026-12-24 (Masjid Nabawi 2285285, payung 2380022, menara 2352555, Raudhah 1516818, Ka'bah 1111981, Abraj Al-Bait 1080484): model berbayar, halamannya belum terbaca dari lingkungan kerja. Pemilik proyek memilih memakainya sebagai acuan bentuk saja; tidak ada mesh, tekstur atau gambar darinya di repositori ini.
+
+Abraj Al-Bait mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim 20 gambar (gapura, menara, Menara Jam, maket masjid, atlas tekstur). Semuanya acuan bentuk saja; tidak ada mesh, tekstur, kaligrafi atau gambar darinya di repositori, dan gambarnya tidak disimpan di sini.
 
 Ka'bah mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim tangkapan layar model TurboSquid "Kaaba" (1111981) dan halaman beserta gambar model "Masjid Al-Haram Makkah With Expansion" (2465189; berbayar, berlabel "Editorial Uses Only"). Keduanya dipakai sebagai acuan bentuk saja. `kaaba.glb` tetap dibuat seluruhnya oleh `tools/blender/build_tahap1.py`; tidak ada mesh, tekstur atau gambar dari kedua model itu di repositori, dan tangkapan layarnya tidak disimpan di sini. Gambar acuan memuat tekstur kaligrafi kiswah; tekstur itu tidak dipakai.
 

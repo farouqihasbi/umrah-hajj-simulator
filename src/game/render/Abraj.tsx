@@ -1,75 +1,75 @@
 'use client'
-import { useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import * as THREE from 'three'
+import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
-import { ABRAJ_DOOR, CLOCK, CLOCK_SHOWS, cityWalls, clockHands, northFace, tower } from '../config/abraj'
-import { abrajGeo, arcadeGeo, hotelsGeo } from './abrajGeo'
+import { ABRAJ_DOOR, ARCADE, CLOCK, PORTAL, arcadeRuns, cityWalls, northFace, runsOf, tower } from '../config/abraj'
+import { ABRAJ_BODY, bays, clockHead, gateway } from './abrajModules'
+import { hotelsGeo } from './hotelGeo'
 import { runBox } from './haram/geo'
+import { ABRAJ_URL, InstLod, partsOf, useAbrajLight } from './haram/InstLod'
 import { Plaque, Sign } from './madinah/parts'
-import { abrajLights, abrajTexture, facadeLights, facadeTexture } from './textures'
+import { facadeLights, facadeTexture } from './textures'
 
-const GOLD = '#D4A646', FACE = '#f6f1df', GREEN = '#2f6b46', INK = '#1c1b19'
-const wallMat = (map: THREE.Texture, lights: THREE.Texture, night: boolean) => new THREE.MeshStandardMaterial({ map, emissiveMap: lights, emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: night ? 1.1 : 0, vertexColors: true, roughness: 0.55, userData: { brick: true } })
+const GOLD = '#D4A646'
 
-/** satu muka jam: bidang, cincin hijau, dua belas tanda jam dan dua jarum (menghadap +z) */
-function ClockFace({ r, night }: { r: number; night: boolean }) {
-  const h = clockHands(...CLOCK_SHOWS), mark = <meshStandardMaterial color={INK} userData={{ noBrick: true }} />
+/** model Abraj Al-Bait dari Blender: badan bertekstur, petak kaki podium, gapura, dan kepala Menara Jam */
+function Model({ night }: { night: boolean }) {
+  const { nodes } = useGLTF(ABRAJ_URL)
+  useAbrajLight(night)
+  const body = useMemo(() => ABRAJ_BODY.flatMap((n) => partsOf(nodes, n).map((m, i) => ({ key: n + i, m }))), [nodes])
+  const mods = useMemo(() => ({ ...bays(), gate: gateway(), head: clockHead() }), [])
   return (
     <>
-      <mesh><circleGeometry args={[r, 48]} /><meshStandardMaterial color={FACE} emissive={FACE} emissiveIntensity={night ? 1 : 0.2} userData={{ noBrick: true }} /></mesh>
-      <mesh position={[0, 0, 0.1]}><ringGeometry args={[r * 0.9, r, 48]} /><meshStandardMaterial color={GREEN} emissive={GREEN} emissiveIntensity={night ? 0.8 : 0} userData={{ noBrick: true }} /></mesh>
-      {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, big = i % 3 === 0; return <mesh key={i} position={[Math.sin(a) * r * 0.79, Math.cos(a) * r * 0.79, 0.12]} rotation={[0, 0, -a]}><planeGeometry args={[big ? r * 0.075 : r * 0.04, r * 0.16]} />{mark}</mesh> })}
-      {/* jarum berputar searah jarum jam dari angka 12; pangkalnya di pusat */}
-      {([[h.hour, 0.5, 0.085], [h.minute, 0.74, 0.055]] as const).map(([a, l, w], i) => (
-        <group key={i} rotation={[0, 0, -a]} position={[0, 0, 0.2 + i * 0.1]}><mesh position={[0, r * l * 0.42, 0]}><planeGeometry args={[r * w, r * l]} />{mark}</mesh></group>
-      ))}
-      <mesh position={[0, 0, 0.4]}><circleGeometry args={[r * 0.07, 20]} /><meshStandardMaterial color={GOLD} userData={{ noBrick: true }} /></mesh>
+      {body.map(({ key, m }) => <mesh key={key} geometry={m.geometry} material={m.material} castShadow receiveShadow />)}
+      <InstLod name="petak" items={mods.petak} />
+      <InstLod name="sayap" items={mods.sayap} shadow />
+      <InstLod name="gapura" items={mods.gate} shadow />
+      <InstLod name="kepala" items={mods.head} />
     </>
   )
 }
 
 /**
  * Kompleks Abraj Al-Bait dan hotel di sekitar Masjidil Haram, dari tapak dan tinggi OpenStreetMap (config/abraj.ts, data/abrajOsm.ts).
- * Semua bangunan digabung per bahan: tiga geometri untuk Abraj, dua untuk bangunan sekitar, tiga untuk deret lengkung di kaki podium.
- * Letak pintu, bentuk lengkung, warna batu dan pola jendela adalah perkiraan. Bidang tulisan di atas muka jam sengaja dibiarkan polos.
+ * Abraj memakai model Blender (abraj.glb); bangunan sekitar digabung menjadi dua geometri. Letak pintu dan susunan muka bangunan adalah
+ * perkiraan. Bidang kaligrafi Menara Jam (di atas muka jam dan pita di bawahnya) dibiarkan kosong: perlu aset kaligrafi.
  */
 export function Abraj({ night = false }: { night?: boolean }) {
-  const g = useMemo(() => ({ a: abrajGeo(), h: hotelsGeo(), k: arcadeGeo(), walls: cityWalls().map(runBox) }), [])
-  const m = useMemo(() => ({ abraj: wallMat(abrajTexture(), abrajLights(), night), hotel: wallMat(facadeTexture(), facadeLights(), night) }), [night])
-  const C = CLOCK, D = ABRAJ_DOOR
-  const door = (d: { x: number; z: number }, lines: string[], out = 1.7) => (
-    <group key={d.x} position={[d.x, 0, d.z - out]}>
-      <mesh position={[0, 3.2, -0.08]} rotation={[0, Math.PI, 0]}><planeGeometry args={[9.2, 6.4]} /><meshStandardMaterial color="#231a12" emissive="#ffcf87" emissiveIntensity={night ? 0.55 : 0.1} roughness={0.4} userData={{ noBrick: true }} /></mesh>
-      {[-1, 1].map((s) => <mesh key={s} position={[s * 4.8, 3.2, 0.4]}><boxGeometry args={[0.6, 6.4, 1.2]} /><meshStandardMaterial color={GOLD} metalness={0.4} roughness={0.4} /></mesh>)}
-      <mesh position={[0, 6.6, -0.6]}><boxGeometry args={[12, 0.5, 3.2]} /><meshStandardMaterial color={GOLD} metalness={0.4} roughness={0.4} /></mesh>
-      <Plaque lines={lines} position={[0, 9.2, -0.5]} ry={Math.PI} width={12} />
-    </group>
-  )
-  const zamzam = tower('zamzam')
+  const g = useMemo(() => ({
+    h: hotelsGeo(), walls: cityWalls().map((r) => ({ ...runBox(r), t: 0.5 })),
+    // petak dan gapura menonjol dari garis dinding, jadi tabrakannya lebih tebal
+    front: [...arcadeRuns().map((r) => ({ ...runBox(r), t: ARCADE.depth })), ...runsOf(PORTAL.p).filter(([a, b]) => Math.max(a[1], b[1]) < 317).map((r) => ({ ...runBox(r), t: 1.5 }))],
+  }), [])
+  const hotel = useMemo(() => new THREE.MeshStandardMaterial({ map: facadeTexture(), emissiveMap: facadeLights(), emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: night ? 1.1 : 0, vertexColors: true, roughness: 0.55, userData: { brick: true } }), [night])
+  const { mall, hotel: lobby } = ABRAJ_DOOR
+  const glow = <meshStandardMaterial color="#6b4a24" emissive="#ffcf87" emissiveIntensity={night ? 0.7 : 0.22} roughness={0.4} userData={{ noBrick: true }} />
+  const gold = <meshStandardMaterial color={GOLD} metalness={0.4} roughness={0.4} />
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {g.walls.map((b, i) => <CuboidCollider key={i} args={[b.half, 10, 0.5]} position={[b.x, 10, b.z]} rotation={[0, b.ry, 0]} />)}
+        {[...g.walls, ...g.front].map((b, i) => <CuboidCollider key={i} args={[b.half, 10, b.t]} position={[b.x, 10, b.z]} rotation={[0, b.ry, 0]} />)}
       </RigidBody>
       {/* tanah di luar pelataran marmer, tempat hotel-hotel berdiri */}
       <mesh position={[-60, -0.12, 60]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cbbfa6" roughness={0.95} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.a.wall} material={m.abraj} castShadow receiveShadow />
-      <mesh geometry={g.a.stone} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.5} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.a.gold} castShadow><meshStandardMaterial vertexColors metalness={0.45} roughness={0.35} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.h.wall} material={m.hotel} castShadow receiveShadow />
+      <Suspense fallback={null}><Model night={night} /></Suspense>
+      <mesh geometry={g.h.wall} material={hotel} castShadow receiveShadow />
       <mesh geometry={g.h.roof} receiveShadow><meshStandardMaterial vertexColors roughness={0.6} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.k.stone} castShadow receiveShadow><meshStandardMaterial color="#efe4c9" roughness={0.45} /></mesh>
-      <mesh geometry={g.k.glass}><meshStandardMaterial color="#2a3a44" emissive="#ffcf87" emissiveIntensity={night ? 0.5 : 0.04} metalness={0.3} roughness={0.2} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.k.trim}><meshStandardMaterial color={GOLD} metalness={0.4} roughness={0.35} /></mesh>
-      {/* empat muka jam pada bidang bloknya, dan bulan sabit di puncak 601 m */}
-      {[[0, 1, C.hz, C.rNS], [Math.PI, -1, C.hz, C.rNS], [Math.PI / 2, 1, C.hx, C.rEW], [-Math.PI / 2, -1, C.hx, C.rEW]].map(([ry, s, d, r], i) => (
-        <group key={i} position={i < 2 ? [C.x, C.y, C.z + s * (d + 0.3)] : [C.x + s * (d + 0.3), C.y, C.z]} rotation={[0, ry, 0]}><ClockFace r={r} night={night} /></group>
-      ))}
-      <mesh position={[C.x, (C.moon + C.top) / 2 + 1, C.z]} rotation={[0, 0, Math.PI * 0.78]}><torusGeometry args={[9.6, 1.6, 8, 28, Math.PI * 1.45]} /><meshStandardMaterial color="#e7c860" metalness={0.5} roughness={0.3} userData={{ noBrick: true }} /></mesh>
-      {door(D.mall, ['ABRAJ AL-BAIT MALL', 'أبراج البيت'])}
-      {door(D.hotel, ['PULLMAN ZAMZAM', 'لوبي الفندق'], 0.8)}
-      <Sign lines={['Menara Jam Makkah']} position={[C.x, 96, northFace(tower('jam'), C.x) - 6]} width={18} />
-      <Sign lines={['Menara Zamzam']} position={[-135, 96, northFace(zamzam, -135) - 6]} width={14} />
+      {/* pintu mal di dalam relung gapura */}
+      <group position={[mall.x, 0, mall.z + 2.75]}>
+        <mesh position={[0, 2.6, 0]} rotation={[0, Math.PI, 0]}><planeGeometry args={[6.4, 5.2]} />{glow}</mesh>
+        <mesh position={[0, 5.4, -0.2]}><boxGeometry args={[7, 0.35, 0.8]} />{gold}</mesh>
+        <Plaque lines={['ABRAJ AL-BAIT MALL', 'أبراج البيت']} position={[0, 7.6, -0.15]} ry={Math.PI} width={7.4} />
+      </group>
+      {/* pintu lobi hotel di etalase petak tengah */}
+      <group position={[lobby.x, 0, lobby.z]}>
+        <mesh position={[0, 2, -0.2]} rotation={[0, Math.PI, 0]}><planeGeometry args={[4.4, 4]} />{glow}</mesh>
+        {[-1, 1].map((s) => <mesh key={s} position={[s * 2.1, 2.1, -0.3]}><boxGeometry args={[0.22, 4.2, 0.3]} />{gold}</mesh>)}
+        <mesh position={[0, 4.35, -1.1]}><boxGeometry args={[5, 0.25, 2.2]} />{gold}</mesh>
+        <Plaque lines={['PULLMAN ZAMZAM', 'لوبي الفندق']} position={[0, 5.7, -1.15]} ry={Math.PI} width={5} />
+      </group>
+      <Sign lines={['Menara Jam Makkah']} position={[CLOCK.x, 96, northFace(tower('jam'), CLOCK.x) - 6]} width={18} />
+      <Sign lines={['Menara Zamzam']} position={[-135, 96, northFace(tower('zamzam'), -135) - 6]} width={14} />
     </>
   )
 }

@@ -100,10 +100,12 @@ Sumber: OpenStreetMap lewat Overture Maps rilis 2026-12-16.0 (© kontributor Ope
 | Menara Zamzam dan Hajar | 80 sampai 279 | peta |
 | Menara Qibla dan Maqam | 51 sampai 232,4 | peta |
 | Menara Jam | badan sampai 356; blok jam 426 sampai 469; puncak 601 | peta |
-| Muka jam | garis tengah 40 (utara, selatan) dan 36 (timur, barat) | perkiraan dari lebar bidangnya |
-| Lengkung di kaki podium | modul 7,4; bukaan 5; tinggi deret 18 | perkiraan |
-| Lengkung gapura tengah | bukaan 21; puncak ±40 | perkiraan |
-| Pintu mal dan pintu lobi hotel | (−63,4; 315,9) dan (−98; 319,6) | penempatan simulasi |
+| Muka jam | panel persegi 41,8 (utara, selatan) dan 37,8 (timur, barat); piringannya ±95% dari panel | perkiraan dari lebar bidang di peta. Guinness World Records menyebut garis tengah 43 (https://www.guinnessworldrecords.com/world-records/105132-largest-clock-face); angka itu lebih lebar daripada bidang di peta, jadi belum dipakai |
+| Petak kaki podium (Blender) | selebar 7,4 (dibulatkan per ruas dinding); tinggi 31; lengkung bawah selebar 3,6 dengan puncak 16,9 | perkiraan dari gambar acuan |
+| Gapura tengah (Blender) | 32,7 × 55 dari peta; lengkung besar selebar 10,4 dengan puncak 26,6; relung sedalam 4,2 | lebar dan tinggi dari peta; pembagian di dalamnya perkiraan |
+| Permata kaca, tiang puncak, bulan sabit | 501 sampai 529; 529 sampai 578; 584 sampai 601 | batas tinggi dari peta; bentuknya perkiraan |
+| Tenda atap, landasan helikopter, jembatan antarmenara | tinggi tenda 9 dan 15; garis tengah landasan 30; jembatan setinggi 3,4 | perkiraan dari gambar acuan |
+| Pintu mal dan pintu lobi hotel | (−63,4; 315,9) dan (−97,45; 319,6) | penempatan simulasi |
 | Abraj as-Safwah; Menara al-Jawar; Dar at-Tauhid; Istana Safa | tinggi 160; 115; 70; 50 | peta |
 | 131 bangunan sekitar lain | jumlah lantai × 3,6, atau 25, atau 15; menara Jabal Omar 100 seperti menara di sebelahnya | perkiraan |
 

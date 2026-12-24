@@ -259,9 +259,11 @@ Yang belum, dan alasannya:
 Sumber bentuknya satu: OpenStreetMap lewat Overture Maps [P1], bagian bangunan (*building parts*) dengan tapak, tinggi dasar dan tinggi puncak masing-masing. Data dibuat `tools/data_abraj.py`.
 
 - **Dari peta**: 73 bagian kompleks Abraj (podium, enam menara, Menara Jam sampai tiang puncaknya) dan 169 bangunan sekitar. Titik (0, 0) di tengah Ka'bah, satuan meter.
-- **Perkiraan**: tinggi 131 bangunan sekitar yang tidak bertanda tinggi (jumlah lantai × 3,6 m; tanpa jumlah lantai 25 m, atau 15 m bila tapaknya di bawah 400 m²; menara tanpa tinggi di atas podium Jabal Omar disamakan dengan menara di sebelahnya yang bertanda 100 m); lengkung di kaki podium (modul 7,4 m, tinggi 18 m); gapura tengah; pola jendela; warna batu; muka jam; lengkung di atas muka jam utara dan selatan (di peta hanya timur dan barat).
+- **Perkiraan**: tinggi 131 bangunan sekitar yang tidak bertanda tinggi (jumlah lantai × 3,6 m; tanpa jumlah lantai 25 m, atau 15 m bila tapaknya di bawah 400 m²; menara tanpa tinggi di atas podium Jabal Omar disamakan dengan menara di sebelahnya yang bertanda 100 m); petak lengkung di kaki podium (modul 7,4 m, tinggi 31 m); pembagian gapura tengah; pola jendela; warna batu; muka jam; panel berundak di atas keempat muka jam; tenda atap, landasan helikopter dan jembatan antarmenara.
 - **Penempatan simulasi**: pintu mal di tengah gapura dan pintu lobi hotel di sebelah baratnya. Letak pintu yang sebenarnya tidak tercatat di peta.
-- **Dibiarkan kosong**: bidang tulisan di atas muka jam ("perlu aset kaligrafi"). Jarum jam tetap di 10.10 dan tidak menunjukkan waktu shalat.
+- **Model Blender**: `tools/blender/build_abraj.py` membaca tapak dan tinggi itu langsung, lalu menambahkan susunan muka bangunan menurut 20 gambar acuan dari pemilik proyek (2026-12-24, acuan bentuk saja). Pola jendela dimodelkan sebagai benda dan dipotret menjadi tekstur, jadi tidak ada foto yang dipakai.
+- **Google Earth dan Google Maps tidak dijadikan sumber.** Syarat pakainya (https://www.google.com/help/terms_maps-earth/), menurut cuplikan hasil pencarian 2026-12-24, melarang menyalin isi dan membuat kumpulan data peta darinya. Halaman lengkapnya belum terbaca dari lingkungan kerja. Tapak dan tinggi tetap dari OpenStreetMap.
+- **Dibiarkan kosong**: panel putih di atas muka jam, pita di bawahnya, panel pilar sudut, papan hijau di gapura, dan lambang di tengah muka jam ("perlu aset kaligrafi"). Jarum jam tetap di 10.10 dan tidak menunjukkan waktu shalat.
 - **Tidak digambar**: lima bangunan kecil tanpa keterangan di pelataran, bangunan toilet, dan delapan bagian peta yang bertumpuk dengan bangunan masjid.
 
 ## Urutan pengerjaan
@@ -276,7 +278,7 @@ Sumber bentuknya satu: OpenStreetMap lewat Overture Maps [P1], bagian bangunan (
 4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.
    - **Bentuk mengikuti gambar acuan (2026-12-24)**: tirai pintu, syadzarwan tiga sisi dengan 41 gelang, bukaan kain di kedua sudut, tepi atap, tiga lentera Hijir; rinciannya di bagian "Ka'bah: bentuk mengikuti gambar acuan".
    - **Lantai satu Mas'a (2026-12-24)**: pelat 12,75 dengan bukaan bundar di atas Safa dan Marwah, eskalator Gerbang 16 Al-Arqam, tangga Marwah; rinciannya di bagian "Mas'a lantai satu".
-5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta. **(selesai 2026-12-24, menunggu persetujuan)**: rinciannya di bagian "Abraj Al-Bait dan hotel sekitar".
+5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta; Abraj dibuat di Blender. **(selesai 2026-12-24, menunggu persetujuan)**: rinciannya di bagian "Abraj Al-Bait dan hotel sekitar".
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.
 

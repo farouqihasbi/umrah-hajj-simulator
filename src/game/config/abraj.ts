@@ -33,13 +33,13 @@ export function northFace(p: OsmPart, x: number): number {
  * peta, jadi ini PENEMPATAN SIMULASI di dinding yang letaknya benar. `use`: titik interaksi, `out`: titik muncul saat keluar.
  */
 const doorAt = (p: OsmPart, x: number) => { const z = northFace(p, x); return { x, z, use: [x, z - 4] as Pt, out: [x, z - 9] as Pt } }
-export const ABRAJ_DOOR = { mall: doorAt(PORTAL, -63.4), hotel: doorAt(FRONT, -98) } as const
+export const ABRAJ_DOOR = { mall: doorAt(PORTAL, -63.4), hotel: doorAt(FRONT, -97.45) } as const
 
 /**
- * Deret lengkung di kaki podium (setinggi `h`), di muka yang terlihat dari pelataran. Tiap ruas dipotong pada bagian yang benar-benar di
+ * Deret petak berlengkung di kaki podium (modul `petak` dan `sayap` di abraj.glb, setinggi `h`), di muka yang terlihat dari pelataran. Tiap ruas dipotong pada bagian yang benar-benar di
  * luar: satu meter di depannya tidak ada bagian lain yang berdiri di tanah. Gapura tengah punya bentuknya sendiri. Ukuran lengkung PERKIRAAN.
  */
-export const ARCADE = { bay: 7.4, h: 18, depth: 0.7, z1: 352 } as const
+export const ARCADE = { bay: 7.4, h: 31, depth: 0.95, z1: 352 } as const
 export function arcadeRuns(): Run[] {
   const base = ABRAJ_PARTS.filter((p) => p.y0 === 0 && p.y1 >= 30), out: Run[] = []
   for (const p of base) {

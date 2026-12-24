@@ -1103,3 +1103,13 @@ Cabang `claude/haram-abraj-hotel`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM
 - **Segitiga per layar** (batas 300.000): 42.000 sampai 280.000; terbanyak tetap di luar tangga Marwah (280.309, 586 panggilan gambar), naik sekitar 10.500 dari tahap lift karena bangunan sekitar ikut terlihat.
 - **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan.
 - **Belum ada**: jalan, terowongan, bukit dan kontur tanah di sekitar hotel (semua bangunan berdiri di tanah datar); pintu dan papan nama hotel lain; ukiran dan bidang tulisan Menara Jam.
+
+## Abraj Al-Bait dibuat di Blender (2026-12-24)
+
+Cabang `claude/haram-abraj-hotel`, lanjutan langkah 5. Pemilik proyek meminta bentuknya mengikuti 20 gambar acuan dan dibuat dengan Blender.
+
+- **Yang dibangun**: `abraj.glb` dari `tools/blender/build_abraj.py`: gapura granit dengan lengkung besar, petak kaki podium berlengkung dua warna, sayap barat berkisi dengan kanopi tenda, enam menara dengan tenda atap atau landasan helikopter, jembatan antarmenara, dan Menara Jam lengkap (muka jam, pilar sudut, panel berundak, galeri, paviliun berkubah, permata kaca, bulan sabit).
+- **Berkas**: `render/abrajModules.ts` (penataan modul), `render/abrajModel.test.ts` (uji model). `render/abrajGeo.ts` diganti `render/hotelGeo.ts` yang hanya memuat hotel sekitar.
+- **Pintu lobi hotel** bergeser 0,55 m ke (−97,45; 319,6) supaya tepat di tengah satu petak.
+- **Muatan**: 1,5 MB, dimuat bersama kawasan Haram dan tidak menahan layar pembuka.
+- **Segitiga per layar** (diukur di Chrome tanpa kartu grafis): 58.000 sampai 268.000; terbanyak di luar tangga Marwah.

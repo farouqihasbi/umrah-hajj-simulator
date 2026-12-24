@@ -41,6 +41,10 @@ Keempat sudut Ka'bah (`KAABA_CORNERS`), lebar rata-rata dan tingginya dibaca skr
 - Penataan: `src/game/render/haram/masaaModules.ts`; tabrakan: `src/game/render/Masaa.tsx`.
 - Tinggi ruang `H = 11,75` di skrip harus sama dengan `CEIL_H` di `masaaModules.ts` (diuji). Tekstur dinding digambar untuk 9,6 m (`H0`); di atasnya jalur polos.
 
+## Abraj Al-Bait: `build_abraj.py`
+
+`python build_abraj.py <OUT>` (±2 menit; memotret ubin tekstur dengan Cycles) membaca `src/game/data/abrajOsm.ts` dan menulis `abraj.glb`; salin dan kompres (`buildings/abraj.glb`), lalu `bun test src/game/render/abrajModel.test.ts`. Isi: `badan_podium`, `badan_barat`, `badan_timur`, `badan_jam` (koordinat dunia), `kepala_lod0..2` (Menara Jam di atas 356 m), `gapura_lod0..2`, `petak_lod0..2`, `sayap_lod0..2`. Tingkat terjauh `petak` dan `sayap` adalah satu bidang bertekstur. `--ubin` hanya membuat teksturnya.
+
 ## Adegan video: `render_video.py`
 
 Dipakai `video/` (lihat `video/README.md`). Memakai `manusia.blend` dan Cycles CPU, sekitar 7 detik per bingkai 960×540.

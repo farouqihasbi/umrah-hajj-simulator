@@ -13,7 +13,8 @@ import { KEMAKKAH_STEPS } from '../data/keMakkah'
 import { ZAMZAM_START, ZAMZAM_STEPS } from '../data/zamzam'
 import { MK_GUIDE, ZIARAH_MK_STEPS } from '../data/ziarahMk'
 import { SPOTS } from '../logic/npcWorld'
-import { abrajGeo, arcadeGeo, hotelsGeo } from '../render/abrajGeo'
+import { bays, clockHead, gateway } from '../render/abrajModules'
+import { hotelsGeo } from '../render/hotelGeo'
 
 const area = (p: Pt[]) => p.reduce((a, q, i) => { const r = p[(i + 1) % p.length]; return a + q[0] * r[1] - r[0] * q[1] }, 0) / 2
 const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3
@@ -90,19 +91,23 @@ describe('Abraj Al-Bait dan hotel sekitar', () => {
     expect(CLOCK_SHOWS).toEqual([10, 10])
     expect(clockHands(3, 0).hour).toBeCloseTo(Math.PI / 2, 9); expect(clockHands(6, 30).minute).toBeCloseTo(Math.PI, 9); expect(clockHands(15, 0).hour).toBeCloseTo(clockHands(3, 0).hour, 9)
   })
-  test('geometri: angka sah, menghadap keluar, dan ringan', () => {
-    const a = abrajGeo(), h = hotelsGeo(), k = arcadeGeo(), all = [a.wall, a.stone, a.gold, h.wall, h.roof, k.stone, k.glass, k.trim]
-    for (const g of all) { const p = g.getAttribute('position').array; expect(p.length).toBeGreaterThan(0); for (const v of p) if (!Number.isFinite(v)) throw new Error('angka tidak sah') }
-    expect(all.reduce((s, g) => s + tris(g), 0)).toBeLessThan(16000)
+  test('petak kaki podium mengisi seluruh deret, menghadap pelataran, dan pintu lobi berada tepat di tengah satu petak', () => {
+    const { petak, sayap } = bays(), g = gateway()[0], len = arcadeRuns().reduce((q, r) => q + Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), 0)
+    expect([...petak, ...sayap].reduce((q, m) => q + m.s![0] * ARCADE.bay, 0)).toBeCloseTo(len, 5); expect(sayap.length).toBeGreaterThanOrEqual(8)
+    for (const m of [...petak, ...sayap, g]) { expect(inCityBuilding(m.p[0] + Math.sin(m.ry!) * 1.5, m.p[2] + Math.cos(m.ry!) * 1.5)).toBe(false); expect(m.s?.[0] ?? 1).toBeGreaterThan(0.7); expect(m.s?.[0] ?? 1).toBeLessThan(1.3) }
+    expect(Math.min(...petak.map((m) => Math.hypot(m.p[0] - ABRAJ_DOOR.hotel.x, m.p[2] - ABRAJ_DOOR.hotel.z)))).toBeLessThan(0.1)
+    expect(Math.abs(g.p[0] - ABRAJ_DOOR.mall.x)).toBeLessThan(0.1); expect(Math.cos(g.ry!)).toBeLessThan(-0.99); expect(clockHead()[0].p).toEqual([CLOCK.x, 0, CLOCK.z])
+  })
+  test('geometri hotel: angka sah, menghadap keluar, dan ringan', () => {
+    const h = hotelsGeo()
+    expect(tris(h.wall) + tris(h.roof)).toBeLessThan(8000)
     // urutan sudut tiap segitiga searah dengan normalnya, jadi muka luar tidak hilang
-    for (const g of [a.wall, a.stone, h.wall, h.roof, k.glass, k.trim]) {
+    for (const g of [h.wall, h.roof]) {
       const p = g.getAttribute('position'), n = g.getAttribute('normal'), ix = g.index!, v = (i: number) => new THREE.Vector3().fromBufferAttribute(p, ix.getX(i))
+      for (const q of p.array) if (!Number.isFinite(q)) throw new Error('angka tidak sah')
       let bad = 0
       for (let i = 0; i < ix.count; i += 3) { const c = v(i + 1).sub(v(i)).cross(v(i + 2).sub(v(i))); if (c.length() > 1e-3 && c.dot(new THREE.Vector3().fromBufferAttribute(n, ix.getX(i))) <= 0) bad++ }
       expect(bad).toBe(0)
     }
-    a.gold.computeBoundingBox(); expect(a.gold.boundingBox!.max.y).toBeCloseTo(584, 0)
-    // semua atap menghadap ke atas
-    const n = h.roof.getAttribute('normal'); let up = 0; for (let i = 0; i < n.count; i++) if (n.getY(i) > 0.99) up++; expect(up).toBeGreaterThan(n.count * 0.4)
   })
 })

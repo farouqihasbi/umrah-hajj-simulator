@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGame } from '../../state/store'
+import { ABRAJ_MODULES, type AbrajModName } from '../abrajModules'
 import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
@@ -15,9 +16,11 @@ import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 export const MASJID_URL = assetUrl('/assets/buildings/masjid.glb'), MASAA_URL = assetUrl('/assets/buildings/masaa.glb'), MASYAIR_URL = assetUrl('/assets/buildings/masyair.glb'), NABAWI_URL = assetUrl('/assets/buildings/nabawi.glb'), LAYANAN_URL = assetUrl('/assets/buildings/layanan.glb')
 /** interior Masjidil Haram: TIDAK dimuat di awal; baru diunduh saat pemain mendekati bangunan (render/haram/Interior.tsx) */
 export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
-export type AnyMod = ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName
-const ALL: Record<AnyMod, ModSpec> = { ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES }
-const urlOf = (name: AnyMod) => (name in INTERIOR_MODULES ? INTERIOR_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+/** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
+export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
+export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName
+const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES }
+const urlOf = (name: AnyMod) => (name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
@@ -30,7 +33,7 @@ export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
   nodes[name].traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh) })
   for (const m of out) {
     const mat = m.material as THREE.MeshStandardMaterial
-    if (mat.name !== 'marmer') mat.userData.noBrick = true
+    if (mat.name !== 'marmer' && mat.name !== 'ab_batu') mat.userData.noBrick = true
     for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 8
   }
   return out
@@ -40,6 +43,18 @@ export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
 export function useMasjidLight(night: boolean) {
   const { materials } = useGLTF(MASJID_URL)
   useEffect(() => { (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.8 }, [materials, night])
+}
+
+/** malam di Abraj Al-Bait: jendela, kaca dan muka jam menyala; siang mati */
+export function useAbrajLight(night: boolean) {
+  const { materials } = useGLTF(ABRAJ_URL)
+  useEffect(() => {
+    for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) {
+      // batu polos ikut disorot lampu lembut supaya tidak hitam di samping dinding bertekstur
+      if (m.name === 'ab_batu' || m.name === 'ab_tenda') m.emissive.set(m.name === 'ab_batu' ? '#3a3122' : '#4a4a46')
+      if (m.emissiveMap || m.name.startsWith('ab_') && m.name !== 'ab_emas') m.emissiveIntensity = !night ? 0 : m.name === 'ab_kaca' ? 0.45 : m.name === 't_jam_muka' ? 0.95 : 1
+    }
+  }, [materials, night])
 }
 
 /** terang lampu model Masjid Nabawi dan Bir Ali, serta model bandara, hotel dan bus (lampu dan jendela kamar hotel) */
