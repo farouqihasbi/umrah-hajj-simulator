@@ -186,3 +186,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Fase 10 (`9e7b960`): `bun test` 374 lulus (36 berkas), termasuk uji seluruh jalur pendamping terhadap Hijr Ismail dan Ka'bah. 18 autopilot: sama dengan pembanding selain tambahan `pendamping=` dan pergeseran 2 m pada `1`; `1`, `auto`, `sai`, `journey` melaporkan `pendamping=ok`, lainnya `-`. Tangkapan layar: pendamping di samping pemain, kalimat mutawwif di HUD.
 - [x] Fase 11 (`b082e37`): `bun test` 381 lulus, 0 gagal (37 berkas). 18 autopilot: 17 sama persis dengan pembanding selain field baru; `1` posisi akhir bergeser 1 m. `1`, `auto`, `sai`, `journey` berakhir `tahallul=belajar,soal,praktik,selesai/12/3 paham=tahallul` (12 peristiwa lewat layar latihan, 3 jawaban keliru yang diulang) dan `ihram=TAHALLUL_COMPLETE`; `journey` berakhir `bab=8 cerita=13 pendamping=ok`. Panel tanya lewat tombol: dua pertanyaan pilihan tercatat (`asked=['tawaf-cara','tl-kumpul']`), status ihram dan hitungan tawaf tidak berubah.
 - [ ] Belum diuji: gerak pendamping ditonton langsung (hanya tangkapan layar diam dan angka `#autotest`); suara di perangkat nyata; mengetik sungguhan di kolom pertanyaan dan catatan jurnal; tampilan lebar HP; latihan tahallul lewat autopilot untuk karakter perempuan (autopilot memakai karakter bawaan pria; jalur perempuan diuji di uji unit, uji store, dan `run.sh click` fase 7).
+
+## Cincin perluasan Saudi pertama, langkah 2 (2026-12-24)
+
+- [x] `bun test` 777 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (commit `5d95d1b`).
+- [x] Aturan baru punya uji: `config/haramRing.test.ts` (9 uji), tiang padat di `data/haramInterior.test.ts`, bentang `lengkung2` di `render/haram/masjidModel.test.ts`.
+- [x] Autopilot `interior`, `jelajah`, `sai`, `1`: semuanya `screen=complete`.
+- [x] Uji jalan: lorong di antara deret tiang, Gerbang al-Fath dan al-Quds ke Mataf, lantai atas ke teras lewat lengkung besar: sampai. Kaki lengkung besar dan tiang: tertahan di permukaannya. Kasus 1b dan 1c diulang, hasil sama.
+- [x] Tangkapan layar depan (Mataf), atas, dan setinggi mata (ruang salat barat laut, garis sudut utara, sisi timur, lantai atas).
+- [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 52 sampai 85 di sepuluh sudut pandang.
+- [ ] Belum diuji: HP Android sungguhan; tampilan lebar 360 px untuk tata tiang baru.
