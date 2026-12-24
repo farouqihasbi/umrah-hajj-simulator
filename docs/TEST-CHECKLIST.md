@@ -225,6 +225,6 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Uji lama disesuaikan: enam pintu bagian Utsmani di tengah lorong (Bab as-Salam dan Bab al-Baqi' berhadapan, Bab ar-Rahmah dan Bab an-Nisa berhadapan); 125 kubah kecil.
 - [x] Uji main otomatis `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw`: semuanya `screen=complete`.
 - [x] Tangkapan layar depan, atas dan setinggi mata (dua belas pandangan); segitiga 87.000 sampai 163.000 per layar.
-- [ ] FPS di perangkat: dicatat di `docs/CATATAN-PENGEMBANGAN.md` sesudah diukur.
+- [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 82 sampai 122 di dua belas pandangan; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] HP Android sungguhan dan lebar layar 360 px: belum diuji.
 - [ ] Berjalan dengan tangan melewati tiap pintu gerbang besar: belum diuji.
