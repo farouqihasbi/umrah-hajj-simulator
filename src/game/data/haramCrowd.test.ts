@@ -125,6 +125,14 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
     expect(Math.max(...tawaf) - Math.min(...tawaf)).toBeGreaterThan(0.3)
   })
   test('pengunjung gerbang berjalan di lorong: bebas dari tiang dan fasilitas, bergerak mulus tanpa melompat', () => {
+    // tiang dikelompokkan per petak 8 m supaya pencarian tiang terdekat tetap cepat (sayap Raja Fahd saja punya 700 lebih tiang)
+    const cell = new Map<string, [number, number][]>()
+    for (const c of cols) { const k = `${Math.floor(c[0] / 8)},${Math.floor(c[1] / 8)}`; cell.set(k, [...(cell.get(k) ?? []), c as [number, number]]) }
+    const nearCol = (x: number, z: number) => {
+      let m = Infinity
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [cx, cz] of cell.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) m = Math.min(m, Math.hypot(cx - x, cz - z))
+      return m
+    }
     expect(GATE_ROUTES.length).toBe(3)
     for (const r of GATE_ROUTES) expect(r.length).toBeGreaterThanOrEqual(3)
     const placed = FACILITIES.filter((f) => !f.drawn)
@@ -132,7 +140,7 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
       let px = NaN, pz = NaN
       for (let k = 0; k < 4000; k++) {
         crowdPose(npc, k * 0.25, P)
-        expect(Math.min(...cols.map(([x, z]) => Math.hypot(x - P.x, z - P.z)))).toBeGreaterThan(1)
+        expect(nearCol(P.x, P.z)).toBeGreaterThan(1)
         expect(Math.min(...placed.map((f) => gap(f, P.x, P.z)))).toBeGreaterThan(0.4)
         // 0,25 detik dengan kecepatan paling tinggi 1,4 m/detik: perpindahan wajar walaupun sedang berbalik atau berbelok
         if (k) expect(Math.hypot(P.x - px, P.z - pz)).toBeLessThan(1.6)

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, MAIN_OUTER, MATAF_POLY, distSeg, hallColumns, inPoly } from '../config/haram'
+import { AISLES, MAIN_OUTER, MATAF_POLY, distSeg, hallColumns, inPoly, inFahd } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, SLOT_GAP, WOMEN_FROM, inSector, qiblaYaw, safPoint, sectorSlots } from '../config/haramPrayer'
 import { crowdFor, TIMES, TIME_INFO, crowdAt } from '../config/timeOfDay'
 import { QUALITY } from '../state/store'
@@ -57,11 +57,11 @@ describe('tempat shalat NPC', () => {
     const c = cols.find(([x, z]) => PRAYER_SECTORS.some((s) => inSector(s, x, z)))!
     expect(prayOk(c[0] + 0.5, c[1])).toBe(false)
   })
-  test('tiap zona punya tempat pria dan wanita yang cukup, dan lebih dari 85% juringnya bisa dipakai', () => {
+  test('tiap zona punya tempat pria dan wanita yang cukup, dan lebih dari 85% juringnya bisa dipakai (75% di sayap Raja Fahd yang tiangnya tiap 5 m)', () => {
     for (const s of PRAYER_SECTORS) {
       let ok = 0, all = 0
       for (let r = 0; r < s.rows; r++) for (let j = -sectorSlots(s); j <= sectorSlots(s); j++) { all++; const p = safPoint(s, r, j); if (prayOk(p[0], p[1])) ok++ }
-      expect({ id: s.id, usable: ok / all > 0.85 }).toEqual({ id: s.id, usable: true })
+      expect({ id: s.id, usable: ok / all > (inFahd(s.centre[0], s.centre[1]) ? 0.75 : 0.85) }).toEqual({ id: s.id, usable: true })
       expect(zoneSlots(s, false).length).toBeGreaterThan(60); expect(zoneSlots(s, true).length).toBeGreaterThan(30)
     }
     expect(PRAY_CAPACITY).toBeGreaterThan(Math.max(...SETUPS.map(([n, pray]) => crowdShare(n, pray).shalat)) * 4)

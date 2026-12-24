@@ -172,7 +172,7 @@ Rujukan bentuk dari pemilik proyek: [37]. Hanya dilihat (gambar pratinjau), tida
 Skrip: `tools/rhino/interior.py` (bentuk, lewat Grasshopper di Rhino 9; ukurannya di `tools/rhino/interior.json`), `tools/blender/build_interior_haram.py`
 (tekstur, bake cahaya, GLB), penataan di `src/game/data/haramInterior.ts`. Foto rujukan dan lisensinya: `referensi/interior/SUMBER.md`.
 Foto tidak memberi ukuran, jadi hampir semua angka di bawah ini **perkiraan** (sama artinya dengan "estimasi" di bagian lain): diambil dari
-perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang 9 m yang sudah ada.
+perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang (9 m di bangunan lama, 5 m di sayap Raja Fahd).
 
 | Bagian | Di model | Tanda | Sumber dan catatan |
 |---|---|---|---|
@@ -181,7 +181,13 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang 9 m
 | Plafon berpanel | bukaan 6,96 × 6,96 di antara balok selebar 2,0; dalam 0,5; dua tingkat bingkai; roset garis tengah 1,9 | perkiraan | Panel plafon yang menyala terlihat di foto [38]; di model panelnya memancarkan cahaya (lebih terang malam hari) |
 | Lengkung besar lorong gerbang | bentang antar-as pilar 12,4; pilar 1,2 × 1,1; awal 4,6; puncak 7,1; tiap ±18 m, mulai 14 m dari gerbang | perkiraan | 39 lengkung di lorong bebas tiang; dilewati bila pilarnya terlalu dekat tiang, fasilitas, tangga, atau tepi Mataf |
 | Lampu gantung besar | cincin garis tengah 2,2; panjang 2,5; dua belas bola lampu | perkiraan | Lampu gantung cincin berlentera kaca di foto [38]; jumlah lentera dua belas terhitung di satu foto |
-| Tiang ruang salat | 768 tiang pada kisi 9 m | berbeda dari aslinya | Perluasan Saudi kedua disebut punya 1.453 tiang berlapis marmer [41]; tata tiang asli belum direkonstruksi |
+| Tiang ruang salat sayap Raja Fahd (lantai dasar) | 714 tiang pada kisi 5,0 yang searah sayap (sumbu panjang 55,84° dari timur); titik asal di tengah dua menara Gerbang Raja Fahd | modul dan arah dari sumber; geseran kisi perkiraan | Kisi lima meter [43]; arah dan garis luar sayap dari peta [42]; 1.453 tiang untuk dua lantai [41], jadi ±726 per lantai. Rinciannya di `docs/ARSITEKTUR-HARAM.md` |
+| Tiang ruang salat bangunan lama | 538 tiang pada kisi 9 m searah mata angin, berhenti 3 m sebelum batas sayap | berbeda dari aslinya | Tata tiang riwaq perluasan Saudi pertama belum bersumber |
+| Lengkungan bentang 5 m (sayap Raja Fahd) | bentang 5,0; awal lengkung 4,9; puncak 7,1; tebal dinding 0,84; batu lengkung 0,36; balok plafon selebar 1,4; plafon 9,0 | bentang dari sumber, sisanya perkiraan | Bentang dari [43]. Tinggi lantai dasar aslinya 9,80 [41]; di model masih 9,0 |
+| Plafon berpanel 5 m | bukaan 3,56 × 3,56 di antara balok selebar 1,4; dalam 0,5; dua tingkat bingkai | perkiraan | Bentuknya sama dengan plafon 9 m |
+| Lorong tengah sayap Raja Fahd | bebas tiang selebar 15 (tiga modul) di sumbu gerbang, sepanjang ±121; lampu gantung besar tiap 15 | perkiraan | Lebar aslinya belum bersumber |
+| Lentera di sayap Raja Fahd | di tengah petak, tiap 15 (tiga petak) | penataan simulasi | |
+| Tiga kubah atap sayap Raja Fahd | berderet sejajar fasad, berjarak 20; jari-jari 7,3; yang tengah di sumbu gerbang, 86,2 dari gerbang | dari peta, dibulatkan ke kisi (selisih paling besar 2,1) | Tiga bagian atap berbentuk kubah di peta: luas 158 sampai 174 m², alas 21, puncak 33 [42] |
 | Eskalator | sepasang (naik dan turun) di sisi barat | berbeda dari aslinya | Aslinya dua kompleks berisi 56 eskalator [41] |
 | Lantai ruang salat | ubin 1,5 × 1,5 selang-seling krem kekuningan (228, 208, 150) dan putih berurat (238, 237, 231); pita abu-abu kehijauan (104, 120, 112) selebar 0,64 di sepanjang deret tiang dengan garis emas; bintang segi delapan ±2,1 di tengah petak | perkiraan | Warna dari foto [38]; susunan dan ukuran ubin perkiraan |
 | Karpet | hijau: dasar (30, 106, 76), motif (66, 150, 112), garis saf krem; satu petak 1,5 × 1,4 untuk dua tempat salat, relung lancip polos tanpa tulisan | warna terverifikasi, pola perkiraan | Karpet akrilik 100%, tinggi bulu 14 mm, tebal 16 mm; semula merah, kemudian hijau menjadi warna baku [39][40]. Motif aslinya tidak ditiru |
@@ -238,3 +244,5 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang 9 m
 39. https://www.arabnews.pk/node/2062116 (karpet Dua Masjid Suci: akrilik 100%, tinggi bulu 14 mm, tebal 16 mm, merah lalu hijau); dibaca lewat kutipan hasil pencarian 2026-12-24
 40. https://saudigazette.com.sa/article/525462 (30.000 karpet hijau Masjidil Haram); dibaca lewat kutipan hasil pencarian 2026-12-24
 41. https://saudipedia.com/en/the-second-saudi-expansion-of-the-grand-mosque (1.453 tiang berlapis marmer, 56 eskalator); dibaca lewat kutipan hasil pencarian 2026-12-24
+42. OpenStreetMap lewat Overture Maps rilis 2026-12-16.0 (bagian bangunan "توسعة الملك فهد", tiga bagian atap berbentuk kubah, menara); © kontributor OpenStreetMap, ODbL; diambil 2026-12-24
+43. https://www.archnet.org (halaman Masjid al-Haram: ruang salat perluasan Raja Fahd pada kisi lima meter); dibaca lewat kutipan hasil pencarian 2026-12-24, belum dibuka langsung

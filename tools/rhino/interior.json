@@ -2,9 +2,11 @@
   "satuan": "meter",
   "modul": {
     "riwaq": { "jenis": 1, "bentang": 9.0, "tinggi": 9.0, "tebal": 1.04, "kaki": 0.62, "awal": 4.9, "puncak": 7.2, "batu": 0.42, "pelipit": 7.98, "sayap": 1.0, "dalam": 0.5, "pilar": 0 },
+    "riwaq5": { "jenis": 1, "bentang": 5.0, "tinggi": 9.0, "tebal": 0.84, "kaki": 0.55, "awal": 4.9, "puncak": 7.1, "batu": 0.36, "pelipit": 7.98, "sayap": 0.7, "dalam": 0.5, "pilar": 0 },
     "lorong": { "jenis": 1, "bentang": 12.4, "tinggi": 9.0, "tebal": 1.1, "kaki": 0.6, "awal": 4.6, "puncak": 7.1, "batu": 0.5, "pelipit": 7.98, "sayap": 0.95, "dalam": 0.5, "pilar": 1 },
     "kapital": { "jenis": 4, "kaki": 0.55, "awal": 4.9, "sayap": 0.86, "sel": 3, "tingkat": 3 },
     "plafon": { "jenis": 2, "bentang": 9.0, "tinggi": 9.0, "sayap": 1.0, "dalam": 0.5, "tingkat": 2 },
+    "plafon5": { "jenis": 2, "bentang": 5.0, "tinggi": 9.0, "sayap": 0.7, "dalam": 0.5, "tingkat": 2 },
     "lampu": { "jenis": 3, "garis": 2.2, "gantung": 2.5, "lengan": 12 }
   }
 }

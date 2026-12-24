@@ -3,7 +3,7 @@
 #   python tools/blender/build_interior_haram.py <folder keluaran> [--rhino <folder json>] [--cepat]      (modul bpy, Pillow, numpy)
 # lalu salin interior_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/interior_haram.glb
 #
-# Bentuk parametrik (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung) berasal dari Grasshopper:
+# Bentuk parametrik (lengkungan riwaq bentang 9 m dan 5 m, lengkung lorong, kapital, plafon 9 m dan 5 m, lampu gantung) berasal dari Grasshopper:
 # tools/rhino/interior.py menulis tools/rhino/out/interior_<modul>.json, dan berkas ini merapikannya menjadi mesh tiga tingkat detail.
 # Benda sederhana (karpet saf, sekat, pagar kaca, tonggak jalur, rangka papan gantung) dibuat di sini. Nama simpul di GLB berawalan ih_.
 # Cahaya: lampu dan panel plafon dihitung Cycles dalam susunan 3 x 3 petak, lalu disimpan sebagai warna titik (COLOR_0) tiap modul dan
@@ -230,7 +230,7 @@ def lantai_petak():
     return m
 
 
-RHINO = ('riwaq', 'lorong', 'kapital', 'plafon', 'lampu')
+RHINO = ('riwaq', 'riwaq5', 'lorong', 'kapital', 'plafon', 'plafon5', 'lampu')
 POLOS = {'karpet': karpet, 'lantai': lantai_petak}
 # benda kecil tanpa tingkat detail: bentuk yang sama dipakai di tiga tingkat, supaya bisa ditata dan disaring jaraknya seperti modul lain
 KECIL = {'sekat': sekat, 'kaca': kaca, 'tonggak': tonggak, 'papan': papan_gantung}
@@ -319,6 +319,28 @@ temp.clear()
 for o in B.values(): o.location = (0, 0, 0)
 lp.location = (0, 0, 0)
 
+# susunan sayap Raja Fahd: tiang di kisi 5 m, lengkungan bentang 5 m ke dua arah, plafon berpanel 5 m, lampu di tengah petak
+BAY5 = 5.0
+for i in range(-3, 5):
+    for j in range(-3, 5):
+        x, z = i * BAY5, j * BAY5
+        m = Mesh(); m.lathe('marmer', [(.9, 0), (.84, .85), (.57, 1.0), (.5, H)], 12, V(x, 0, z), ONE); temp.append(to_object('t_tiang', m, M))
+        salin('kapital_lod0', x, z)
+        if i < 4 and (i, j) != (0, 0): salin('riwaq5_lod0', x + BAY5 / 2, z)
+        if j < 4: salin('riwaq5_lod0', x, z + BAY5 / 2, math.pi / 2)
+        if i < 4 and j < 4:
+            if (i, j) != (0, 0): salin('plafon5_lod0', x + BAY5 / 2, z + BAY5 / 2)
+            lampu_titik(x + BAY5 / 2, 7.0, z + BAY5 / 2, 800 if (i + j) % 2 == 0 else 280)
+kotak_sementara(-25, 30, -.5, 0, -25, 30, 'lantai'); kotak_sementara(-25, 30, H, H + .3, -25, 30, 'marmer')
+B5 = {n: objs[n] for n in ('riwaq5_lod0', 'plafon5_lod0')}
+B5['riwaq5_lod0'].location = (BAY5 / 2, 0, 0); B5['plafon5_lod0'].location = (BAY5 / 2, -BAY5 / 2, 0)
+for o in B.values(): o.hide_render = True
+warna.update({n: simpan_warna(o, bake_titik(o)) for n, o in B5.items()})
+for o in temp: bpy.data.objects.remove(o)
+temp.clear()
+for o in B5.values(): o.location = (0, 0, 0); o.hide_render = True
+for o in B.values(): o.hide_render = False
+
 # lengkung lorong: berdiri sendiri di bawah plafon datar, dengan lampu gantung di depan dan belakangnya
 kotak_sementara(-30, 30, -.5, 0, -30, 30, 'lantai'); kotak_sementara(-30, 30, H, H + .3, -30, 30, 'marmer')
 for z in (-9, 9, -27, 27): lampu_titik(0, 6.4, z, 5200, .6)
@@ -327,7 +349,7 @@ o = objs['lorong_lod0']; o.hide_render = False; warna['lorong_lod0'] = simpan_wa
 for q in temp: bpy.data.objects.remove(q)
 temp.clear()
 # tingkat detail 1 dan 2 mengambil terang dari titik terdekat di tingkat 0
-for n in ('riwaq', 'kapital', 'plafon', 'lorong'):
+for n in ('riwaq', 'riwaq5', 'kapital', 'plafon', 'plafon5', 'lorong'):
     src = objs[f'{n}_lod0']; kd = kdtree.KDTree(len(src.data.vertices)); col = src.data.color_attributes['Col'].data
     for i, vtx in enumerate(src.data.vertices): kd.insert(vtx.co, i)
     kd.balance()

@@ -1,4 +1,4 @@
-import { FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2Columns, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2Columns, fromFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 
@@ -74,8 +74,8 @@ export const portico = (): Mod[] => along(porticoRuns(), BAY, 0, 1, PORTICO_POLY
 export const porticoStand = () => stand(porticoColumns(), 0)
 
 // ---------- perlengkapan atap (letaknya pendekatan menurut foto udara umum dan model rujukan) ----------
-/** kubah merah bata di atap barat (x, z, jari-jari) */
-export const ROOF_DOMES = [[-178, 52, 8], [-189, 70, 8], [-200, 88, 8]] as const
+/** tiga kubah di atap sayap Raja Fahd (x, z, jari-jari): letak dan garis tengah ±15 m dari peta OSM, dibulatkan ke kisi sayap (config/haram.ts FAHD) */
+export const ROOF_DOMES: [number, number, number][] = FAHD.domes.map(([a, b]) => [...fromFahd(a, b), FAHD.domeR])
 /** cincin mengikuti bentuk serambi Mataf, diperbesar `f` kali; hanya bagian yang benar-benar di atas atap utama, `pad` meter dari tepinya */
 const ring = (f: number) => loop(RING_OUTER.map(([x, z]): Pt => [x * f, z * f]))
 const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z, MAIN_OUTER) && distPoly(x, z, MAIN_OUTER) > pad && !inPoly(x, z, RING_OUTER) && ROOF_DOMES.every(([a, b]) => Math.hypot(a - x, b - z) > dome)

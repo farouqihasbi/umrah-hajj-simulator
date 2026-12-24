@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -8,7 +8,7 @@ import { DECOR, hallChandeliers } from '../../data/haramDecor'
 import { playerPos } from '../../input/input'
 import { Inst, type InstItem } from '../madinah/parts'
 import { hallCeilingTexture, hallTileTexture } from '../textures'
-import { capGeo } from './geo'
+import { capGeo, fahdCapGeo } from './geo'
 import { InstLod } from './InstLod'
 import { hallLanterns } from './modules'
 
@@ -38,10 +38,13 @@ function ShowWhen({ when, children }: { when: (y: number) => boolean; children: 
  * `baked` = bahan lantai dari interior_haram.glb yang cahayanya sudah di-bake; tanpa itu dipakai tekstur ubin sederhana.
  */
 export function HaramHallFloor({ baked }: { baked?: THREE.Material }) {
-  const geo = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY], 0.015), [])
+  // lantai sayap Raja Fahd digambar tipis di atas lantai bangunan lama, dengan pola yang searah kisi 5 m sayap
+  const geo = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY], 0.015), []), wing = useMemo(() => fahdCapGeo(0.022), [])
   const tex = useMemo(() => (baked ? null : hallTileTexture()), [baked])
-  if (baked) return <mesh geometry={geo} material={baked} receiveShadow />
-  return <mesh geometry={geo} receiveShadow><meshStandardMaterial map={tex} roughness={0.3} metalness={0.03} /></mesh>
+  const plain = useMemo(() => (tex ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.03 }) : null), [tex])
+  useEffect(() => () => plain?.dispose(), [plain])
+  const mat = baked ?? plain!
+  return <><mesh geometry={geo} material={mat} receiveShadow /><mesh geometry={wing} material={mat} receiveShadow /></>
 }
 
 /** lentera gantung ruang shalat lantai dasar */

@@ -9,7 +9,7 @@ import { MASAA, fromMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { hallTileTexture } from '../textures'
 import { useCeilingMaterial } from './Decor'
-import { capGeo, closedRuns, runBox, runsGeo } from './geo'
+import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
 import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, extCrest, extFacade, extSkylights, extUpper, groundColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
@@ -38,6 +38,8 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const wall = useMemo(() => runsGeo(runs, 0, HH.main, ARCH, 2), [runs])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2')], HH.ceil, false), [])
+  // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
+  const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.03, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
   const bays = useMemo(() => mainFacade(runs), [runs])
@@ -53,6 +55,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
       <InstLod name="fasad" items={bays} />
       {/* plafon berpanel dengan panel lampu (render/haram/Decor.tsx) */}
       <mesh geometry={ceil} material={ceilMat} />
+      <mesh geometry={ceilWing} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
       <HideWhenInside inside={underRoof} insideUpper={inMainHall}>
         <mesh geometry={roof} receiveShadow><meshStandardMaterial color="#d6d5cc" roughness={0.45} userData={{ studs: true }} /></mesh>

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { FAHD } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { KACA, LORONG, SEKAT, SIGN, TONGGAK } from '../../data/haramInterior'
 import { INTERIOR_LOD, INTERIOR_MODULES, type InteriorModName } from './interiorModules'
@@ -36,6 +37,11 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
   expect(r.max[0] - r.min[0]).toBeCloseTo(DECOR.grid, 2); expect(r.min[1]).toBeCloseTo(param.riwaq.awal, 2); expect(r.max[1]).toBeCloseTo(param.riwaq.tinggi, 2); expect(r.max[2]).toBeCloseTo(param.riwaq.sayap, 2)
   // plafon berpanel mengisi bukaan di antara balok (dua balok selebar `sayap` mengambil sisanya), tepat di bawah plafon
   expect(p.max[0] - p.min[0]).toBeCloseTo(DECOR.grid - 2 * param.plafon.sayap - 0.04, 2); expect(p.max[1]).toBeLessThanOrEqual(param.plafon.tinggi); expect(p.min[1]).toBeGreaterThan(param.plafon.tinggi - param.plafon.dalam - 0.5)
+  // modul sayap Raja Fahd: bentang 5 m, awal lengkung dan tinggi sama dengan modul 9 m supaya kapital dan plafon datarnya bertemu
+  const r5 = box('ih_riwaq5_lod0'), p5 = box('ih_plafon5_lod0')
+  expect(param.riwaq5.bentang).toBe(FAHD.step); expect(param.plafon5.bentang).toBe(FAHD.step); expect(param.riwaq5.awal).toBe(param.kapital.awal); expect(param.riwaq5.tinggi).toBe(param.riwaq.tinggi)
+  expect(r5.max[0] - r5.min[0]).toBeCloseTo(FAHD.step, 2); expect(r5.min[1]).toBeCloseTo(param.riwaq5.awal, 2); expect(r5.max[1]).toBeCloseTo(param.riwaq5.tinggi, 2); expect(r5.max[2]).toBeCloseTo(param.riwaq5.sayap, 2)
+  expect(p5.max[0] - p5.min[0]).toBeCloseTo(FAHD.step - 2 * param.plafon5.sayap - 0.04, 2); expect(p5.max[1]).toBeLessThanOrEqual(param.plafon5.tinggi)
   // lengkung lorong berdiri dari lantai sampai plafon; pilarnya selebar LORONG.pier
   expect(l.min[1]).toBeCloseTo(0, 2); expect(l.max[1]).toBeCloseTo(param.lorong.tinggi, 2); expect(param.lorong.kaki * 2).toBe(LORONG.pier); expect(param.lorong.tebal).toBe(LORONG.depth)
   expect(l.max[0]).toBeGreaterThan(LORONG.span / 2); expect(l.max[0]).toBeLessThan(LORONG.span / 2 + 0.3)

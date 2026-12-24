@@ -2,6 +2,8 @@
 // Titik asal = Ka'bah (21.4225 LU, 39.8262 BT). Satuan meter, +X timur, +Z selatan, 1 unit = 1 m.
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
+import { INCLINES, rect } from './haramStairs'
+import { RIDES } from './mall'
 
 export type Pt = [number, number]
 
@@ -57,6 +59,34 @@ export const GATES: Gate[] = [
 ]
 export const GATE_HALF = 7
 
+// ---------- sayap Perluasan Raja Fahd (perluasan Saudi kedua) ----------
+/**
+ * Garis luar sayap: bagian bangunan OSM "توسعة الملك فهد" lewat Overture Maps rilis 2026-12-16.0, disederhanakan ±1,2 m (21.385 m²;
+ * Saudipedia menyebut lantai dasarnya 20.000 m²). Tonjolan di kedua ujungnya adalah dua kompleks eskalator.
+ */
+export const FAHD_WING: Pt[] = [[-89.4, 168.9], [-63.4, 152.5], [-172, -7.6], [-195.3, 7.6], [-197.7, 3.9], [-192.1, -1.8], [-198.3, -9.6], [-200.9, -10.3], [-217.4, 0.6], [-218, 3.2], [-212.2, 11.7], [-203.1, 7.5], [-200.9, 11.2], [-231.8, 31.4], [-242.8, 82.8], [-228.2, 104], [-230, 114.2], [-228.2, 116.8], [-233.2, 119.6], [-234.1, 124.6], [-212.5, 157.2], [-207.4, 158.1], [-203.1, 154.8], [-201.2, 157.9], [-192.4, 159.8], [-177.7, 182.4], [-126.3, 193.2], [-95.3, 172.8], [-92.6, 177.1], [-98.9, 181.3], [-99.2, 183.8], [-94.7, 191.1], [-91.6, 191.8], [-74.6, 180.9], [-74.1, 177.6], [-78.9, 170.7], [-81.6, 169.9], [-86.5, 173.2]]
+/** bagian sayap yang berada di dalam garis luar bangunan permainan (FAHD_WING ∩ MAIN_OUTER, dihitung sekali; 20.566 m²): di sinilah kisi 5 m berlaku */
+export const FAHD_HALL: Pt[] = [[-126.3, 193], [-63.5, 152.4], [-172, -7.6], [-231.8, 31.4], [-242.8, 82.7], [-228.2, 103.9], [-230, 114.2], [-228.2, 116.8], [-231.8, 118.8], [-232.6, 122.1], [-215.2, 152.2], [-204.3, 152.7], [-192.4, 159.6], [-177.7, 182.2]]
+/**
+ * Kerangka sayap. Titik asal di tengah Gerbang Raja Fahd, di antara dua menaranya; `a` sepanjang fasad (sumbu panjang sayap, 55,84° dari
+ * timur menurut kotak pembungkus garis luarnya), `b` masuk ke arah Ka'bah. Ruang salatnya disusun pada kisi 5 m (Archnet); tiga kubahnya
+ * ada di peta: berderet sejajar fasad, garis tengah ±15 m (tiga modul), berjarak 20 m, yang tengah di sumbu gerbang. Letak kubah di sini
+ * dibulatkan ke kisi (selisih dari peta paling besar 2,1 m). Kubah berada di atap, di atas lantai atas; tiang lantai dasar di bawahnya
+ * dibiarkan teratur karena belum ada sumber yang menyebut ruang bebas tiang di lantai dasar.
+ *  - step: jarak tiang; row0: baris tiang yang dilewati `b = row0 + k·step`
+ *  - nave: setengah lebar lorong tengah bebas tiang dari gerbang ke batas dalam sayap (tiga modul, PERKIRAAN: lebar aslinya belum bersumber)
+ *  - domes: pusat tiga kubah (a, b); domeR: jari-jari kubah di atap
+ *  - depth: jarak batas dalam sayap (bekas fasad barat bangunan lama) dari titik asal
+ */
+export const FAHD = { at: [-218.2, 137.4] as Pt, ang: (55.84 * Math.PI) / 180, step: 5, row0: 78.7, nave: 7.5, domes: [[-20, 86.2], [0, 86.2], [20, 86.2]] as Pt[], domeR: 7.3, depth: 119.6 } as const
+const FU: Pt = [Math.cos(FAHD.ang), Math.sin(FAHD.ang)], FV: Pt = [Math.sin(FAHD.ang), -Math.cos(FAHD.ang)]
+export const fromFahd = (a: number, b: number): Pt => [FAHD.at[0] + a * FU[0] + b * FV[0], FAHD.at[1] + a * FU[1] + b * FV[1]]
+export const toFahd = (x: number, z: number): Pt => { const dx = x - FAHD.at[0], dz = z - FAHD.at[1]; return [dx * FU[0] + dz * FU[1], dx * FV[0] + dz * FV[1]] }
+/** di dalam ruang salat sayap Raja Fahd */
+export const inFahd = (x: number, z: number) => inPoly(x, z, FAHD_HALL)
+/** ujung lorong tengah sayap, sedikit di luar batas dalamnya */
+export const FAHD_NAVE_END: Pt = fromFahd(0, FAHD.depth + 1.4)
+
 // ---------- geometri bantu ----------
 export function inPoly(x: number, z: number, poly: Pt[]): boolean {
   let inside = false
@@ -77,7 +107,11 @@ export const underRoof = (x: number, z: number) => inPoly(x, z, MAIN_OUTER) && !
 
 /** lorong bebas tiang dari tiap gerbang ke Mataf, ditambah lorong timur ke Mas'a */
 export const AISLES: [Pt, Pt][] = [
-  ...GATES.filter((g) => g.on === 'main').map((g) => [g.pos, [g.pos[0] * 0.3, g.pos[1] * 0.3]] as [Pt, Pt]),
+  ...GATES.filter((g) => g.on === 'main').flatMap((g): [Pt, Pt][] => {
+    const end: Pt = [g.pos[0] * 0.3, g.pos[1] * 0.3]
+    // Gerbang Raja Fahd: lorongnya mengikuti sumbu sayap sampai batas sayap, baru berbelok sedikit ke ujung lama di tepi serambi
+    return g.id === 'fahd' ? [[g.pos, FAHD_NAVE_END], [FAHD_NAVE_END, end]] : [[g.pos, end]]
+  }),
   [[50, 0], [109, 0]],
 ]
 const nearAisle = (x: number, z: number, r: number) => AISLES.some(([a, b]) => distSeg(x, z, a, b) < r)
@@ -139,8 +173,38 @@ export function porticoColumns(): Pt[] {
   for (const [a, b] of porticoRuns()) { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / BAY)); for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]) }
   return out
 }
-/** tiang ruang shalat: kisi `step` meter di bawah atap, di luar lorong. PERKIRAAN: tata tiang asli (radial di sekitar Mataf) belum direkonstruksi */
-export function hallColumns(step = 9): Pt[] {
+/** satu tiang ruang salat: letak, kisi asalnya (0 = kisi 9 m bangunan lama, 1 = kisi 5 m sayap Raja Fahd) dan nomor baris-kolomnya di kisi itu */
+export interface HallCol { p: Pt; g: 0 | 1; i: number; j: number }
+/** kisi tiang bangunan lama: PERKIRAAN (9 m, searah mata angin); tata tiang riwaq Saudi pertama belum bersumber */
+export const OLD_GRID = { step: 9, x0: -243, z0: -180 } as const
+/** benda tinggi di lantai dasar yang tidak boleh ditembus tiang sayap: tangga, ramp, eskalator */
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || RIDES.some((r) => r.zone === 'makkah' && distSeg(x, z, [r.from[0], r.from[2]], [r.to[0], r.to[2]]) < 3)
+let CELLS: HallCol[] | null = null
+/**
+ * Tiang ruang salat lantai dasar.
+ *  - Sayap Raja Fahd: kisi 5 m searah sayap (lihat FAHD), tanpa tiang di lorong tengah, di tangga dan eskalator, dan 2,2 m dari dindingnya.
+ *  - Bangunan lama: kisi 9 m searah mata angin (PERKIRAAN), berhenti 3 m sebelum batas sayap.
+ * Di kedua kisi tidak ada tiang di lorong gerbang (AISLES) dan di tepi Mataf.
+ */
+export function hallCells(): HallCol[] {
+  if (CELLS) return CELLS
+  const out: HallCol[] = [], G = OLD_GRID
+  for (let i = 0, x = G.x0; x <= MAIN_EAST[0][0]; x = G.x0 + ++i * G.step) for (let j = 0, z = G.z0; z <= 194; z = G.z0 + ++j * G.step) {
+    if (!underRoof(x, z) || nearAisle(x, z, 5) || distPoly(x, z, MATAF_POLY) < 4.5 || distPoly(x, z, MAIN_OUTER) < 3.5) continue
+    if (inFahd(x, z) || distPoly(x, z, FAHD_HALL) < 3) continue
+    out.push({ p: [x, z], g: 0, i, j })
+  }
+  const S = FAHD.step
+  for (let i = -26; i <= 26; i++) for (let j = -18; j <= 9; j++) {
+    const p = fromFahd((i + 0.5) * S, FAHD.row0 + j * S), [x, z] = p
+    if (!inFahd(x, z) || distPoly(x, z, FAHD_HALL) < 2.2 || nearAisle(x, z, 5) || nearClimb(x, z)) continue
+    out.push({ p, g: 1, i, j })
+  }
+  return (CELLS = out)
+}
+/** letak semua tiang ruang salat lantai dasar; dengan `step` diberikan: kisi polos searah mata angin (dipakai lantai 2) */
+export function hallColumns(step?: number): Pt[] {
+  if (step === undefined) return hallCells().map((c) => c.p)
   const out: Pt[] = []
   for (let x = -243; x <= MAIN_EAST[0][0]; x += step) for (let z = -180; z <= 194; z += step) {
     if (!underRoof(x, z) || nearAisle(x, z, 5) || distPoly(x, z, MATAF_POLY) < 4.5 || distPoly(x, z, MAIN_OUTER) < 3.5) continue

@@ -1,4 +1,4 @@
-import { GATES, MATAF_POLY, distPoly, distSeg, hallColumns, type Pt } from '../config/haram'
+import { AISLES, GATES, MATAF_POLY, distPoly, distSeg, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -25,11 +25,15 @@ export interface Facility {
 }
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
-/** kerangka lorong gerbang: `u` menuju pusat Mataf, `p` tegak lurus ke kanan orang yang berjalan masuk */
+/**
+ * kerangka lorong gerbang: `u` searah ruas pertama lorongnya (config/haram.ts AISLES; menuju pusat Mataf, kecuali Gerbang Raja Fahd yang
+ * mengikuti sumbu sayapnya), `p` tegak lurus ke kanan orang yang berjalan masuk, `end` ujung ruas itu
+ */
 function aisle(id: string) {
-  const g = gate(id).pos, l = Math.hypot(g[0], g[1]), u: Pt = [-g[0] / l, -g[1] / l], p: Pt = [-u[1], u[0]]
+  const g = gate(id).pos, end = AISLES.find(([a]) => a === g)?.[1] ?? ([g[0] * 0.3, g[1] * 0.3] as Pt)
+  const l = Math.hypot(end[0] - g[0], end[1] - g[1]), u: Pt = [(end[0] - g[0]) / l, (end[1] - g[1]) / l], p: Pt = [-u[1], u[0]]
   const at = (d: number, s: number): Pt => [g[0] + u[0] * d + p[0] * s, g[1] + u[1] * d + p[1] * s]
-  return { g, u, p, at, end: [g[0] * 0.3, g[1] * 0.3] as Pt }
+  return { g, u, p, at, end }
 }
 const yaw = (n: Pt) => Math.atan2(n[0], n[1])
 const SIDE = 4.2, STAND = 2
@@ -47,7 +51,7 @@ function board(id: string, d: number, side: 1 | -1) {
 const COLS = hallColumns()
 function shelf(id: string, d: number, side: 1 | -1) {
   const a = aisle(id), want = a.at(d, side * 7)
-  const ok = COLS.filter(([x, z]) => { const off = distSeg(x, z, a.g, a.end); return off >= 5 && off <= 7.5 && ((x - a.g[0]) * a.p[0] + (z - a.g[1]) * a.p[1]) * side > 0 })
+  const ok = COLS.filter(([x, z]) => { const off = distSeg(x, z, a.g, a.end); return off >= 5 && off <= 7.7 && ((x - a.g[0]) * a.p[0] + (z - a.g[1]) * a.p[1]) * side > 0 })
   const c = ok.reduce((b, q) => (Math.hypot(q[0] - want[0], q[1] - want[1]) < Math.hypot(b[0] - want[0], b[1] - want[1]) ? q : b))
   const n: Pt = [-side * a.p[0], -side * a.p[1]]
   return { pos: [c[0] + n[0] * 1.15, c[1] + n[1] * 1.15] as Pt, ry: yaw(n), stand: [c[0] + n[0] * 2.9, c[1] + n[1] * 2.9] as Pt }
@@ -93,7 +97,7 @@ const MUSALA_INFO = (s: (typeof PRAYER_SECTORS)[number], d: number): Facility =>
   adab: 'Jangan berjalan tepat di depan orang yang sedang salat; lewatlah di lorong. Jaga suara, senyapkan HP, dan tempati area yang sesuai petunjuk.' } })
 
 const PLAZA = ['plaza', 'plaza_w']
-const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_in']
+const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_nave']
 const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
 const BOARD_U = aisle('umrah').u
 export const FACILITIES: Facility[] = [

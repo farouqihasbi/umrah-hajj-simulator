@@ -1,4 +1,4 @@
-import { HH, MAIN_EAST, MAIN_OUTER, MATAF_POLY, RING_OUTER, distPoly, distSeg, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
+import { FAHD, FAHD_HALL, HH, MAIN_EAST, MAIN_OUTER, MATAF_POLY, OLD_GRID, RING_OUTER, distPoly, distSeg, fromFahd, inFahd, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
 import { MASAA, toMasaa } from '../config/world'
@@ -10,10 +10,12 @@ import { INTERIOR } from './interior'
  * Berkas ini hanya berisi letak dan ukuran (data murni), supaya bisa diuji: lampu tidak menembus tiang, tangga, eskalator atau lift.
  */
 export const DECOR = {
-  /** kisi tiang ruang shalat (config/haram.ts `hallColumns`): tiang berdiri di x = x0 + k·grid, z = z0 + k·grid */
-  grid: 9, x0: -243, z0: -180,
+  /** kisi tiang bangunan lama (config/haram.ts `OLD_GRID`): tiang berdiri di x = x0 + k·grid, z = z0 + k·grid */
+  grid: OLD_GRID.step, x0: OLD_GRID.x0, z0: OLD_GRID.z0,
   /** jarak antarlampu gantung di kedua lantai (dua petak tiang) */
   lampStep: 18,
+  /** jarak antarlentera di sayap Raja Fahd (tiga petak kisi 5 m) */
+  wingStep: 15,
   /** lampu lantai dasar: tergantung dari plafon (9 m), badan lentera di sekitar `lampY` */
   lampY: 7.15, lampDrop: HH.ceil - 7.15,
   /** plafon lantai 2 tepat di bawah atap, dan tinggi cincin lampu gantung besar */
@@ -33,11 +35,20 @@ function bays(off: number, ok: (x: number, z: number) => boolean): Pt[] {
   return out
 }
 
-/** lentera gantung lantai dasar: di tengah petak tiang (4,5 m dari keempat tiangnya), tiap dua petak */
+/**
+ * lentera gantung lantai dasar, selalu di tengah petak tiang. Bangunan lama: tiap dua petak (18 m). Sayap Raja Fahd: tiap tiga petak (15 m),
+ * tidak di lorong tengah.
+ */
 export function hallLamps(): Pt[] {
-  return bays(DECOR.grid / 2, (x, z) =>
-    underRoof(x, z) && distPoly(x, z, MATAF_POLY) > DECOR.clear && distPoly(x, z, MAIN_OUTER) > DECOR.clear
-    && !nearIncline(x, z, 1.5) && !nearRide(x, z, DECOR.clear) && !nearLift(x, z, 4))
+  const free = (x: number, z: number) => distPoly(x, z, MATAF_POLY) > DECOR.clear && distPoly(x, z, MAIN_OUTER) > DECOR.clear
+    && !nearIncline(x, z, 1.5) && !nearRide(x, z, DECOR.clear) && !nearLift(x, z, 4)
+  const out = bays(DECOR.grid / 2, (x, z) => underRoof(x, z) && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > DECOR.clear && free(x, z))
+  const W = DECOR.wingStep
+  for (let k = -9; k <= 9; k++) for (let m = -7; m <= 3; m++) {
+    const a = k * W, [x, z] = fromFahd(a, FAHD.row0 + 1.5 * FAHD.step + m * W)
+    if (Math.abs(a) > FAHD.nave && inFahd(x, z) && distPoly(x, z, FAHD_HALL) > DECOR.clear && free(x, z)) out.push([x, z])
+  }
+  return out
 }
 
 /** lampu gantung besar lantai 2: di tengah petak tiang lantai 2 (kisi 18 m), menjauh dari deret lengkung, dinding dan lubang ramp */

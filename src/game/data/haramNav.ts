@@ -1,5 +1,5 @@
 import { incline } from '../config/haramStairs'
-import { GATES, MATAF_POLY, arcadeColumns, inPoly } from '../config/haram'
+import { FAHD, FAHD_NAVE_END, GATES, MATAF_POLY, arcadeColumns, fromFahd, inPoly, toFahd } from '../config/haram'
 import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
@@ -16,6 +16,12 @@ export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akom
 export interface NavPlace { id: string; name: string; cat: NavCat; note?: string; /** bisa dicapai dan dipakai pengguna kursi roda (ditandai di peta) */ access?: boolean }
 
 const TANGGA = incline('tangga'), RAMP = incline('ramp')
+/**
+ * Lajur ke kaki ramp di dalam sayap Raja Fahd mengikuti kisi 5 m sayap: masuk lewat lajur di antara dua deret tiang (a tetap), lalu
+ * berbelok ke lajur yang segaris dengan kaki ramp (b tetap). Kedua lajur berada di tengah antara dua deret tiang.
+ */
+const half = (v: number, o: number) => Math.round((v - o) / FAHD.step) * FAHD.step + o
+const RAMP_LANE = { a: -90, b: half(toFahd(RAMP.bottom[0] - 1.5, RAMP.bottom[1])[1], FAHD.row0 + FAHD.step / 2) }
 const n = (id: string, x: number, z: number, floor = 0): NavNode => ({ id, pos: [x, z], floor })
 const hajar: Pt = [BLACK_STONE[0] * 3.1, BLACK_STONE[1] * 3.1]
 
@@ -41,7 +47,9 @@ const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
 for (const [id, ring] of EXTRA_GATES) {
   const p = gate(id).pos, end: Pt = [p[0] * 0.3, p[1] * 0.3]
   gateNodes.push(n(`g_${id}`, p[0], p[1]), n(`g_${id}_in`, end[0], end[1]))
-  gateEdges.push({ a: `g_${id}`, b: `g_${id}_in`, kind: 'walk' })
+  // lorong Gerbang Raja Fahd mengikuti sumbu sayap sampai batas dalam sayap (simpul `g_fahd_nave`), baru berbelok ke ujung lorong
+  if (id === 'fahd') { gateNodes.push(n('g_fahd_nave', FAHD_NAVE_END[0], FAHD_NAVE_END[1])); gateEdges.push({ a: 'g_fahd', b: 'g_fahd_nave', kind: 'walk' }, { a: 'g_fahd_nave', b: 'g_fahd_in', kind: 'walk' }) }
+  else gateEdges.push({ a: `g_${id}`, b: `g_${id}_in`, kind: 'walk' })
   if (inPoly(end[0], end[1], MATAF_POLY)) gateEdges.push({ a: `g_${id}_in`, b: ring, kind: 'walk' })
   else {
     const [a, b] = arcadeGap(end)
@@ -80,7 +88,7 @@ export const HARAM_NAV: NavGraph = {
     // tangga teras barat (config/haramStairs.ts): kaki tangga di lantai dasar, puncaknya di teras
     n('tangga_0', TANGGA.bottom[0], TANGGA.bottom[1] - 1.5), n('tangga_1', TANGGA.top[0], TANGGA.top[1] + 3, 1), n('teras_s', -81.5, 36, 1),
     // ramp ruang shalat barat: dari lajur di sebelah lorong Gerbang Umrah, naik ke lantai 2, lalu ke teras lewat lengkung
-    n('ramp_lane_n', -166.5, -36.4), n('ramp_lane_s', -166.5, RAMP.bottom[1]), n('ramp_0', RAMP.bottom[0] - 1.5, RAMP.bottom[1]),
+    n('ramp_lane_n', -166.5, -36.4), n('ramp_lane_m', ...fromFahd(RAMP_LANE.a, FAHD.depth + 4)), n('ramp_lane_s', ...fromFahd(RAMP_LANE.a, RAMP_LANE.b)), n('ramp_0', RAMP.bottom[0] - 1.5, RAMP.bottom[1]),
     n('ramp_1', RAMP.top[0] + 1.5, RAMP.top[1] + 0.5, 1), n('pintu_s', -84.75, 34.4, 1),
     // ruang shalat lantai 2 sisi barat (di atas lorong Gerbang Umrah), dicapai lewat lajur di sebelah ramp
     n('lt2_lajur', -91.5, 26.5, 1), n('lt2_barat', -130, 26.5, 1),
@@ -100,7 +108,7 @@ export const HARAM_NAV: NavGraph = {
       ['esc_up_0', 'esc_dn_0'], ['esc_dn_0', 'arcade_w'], ['arcade_w', 'arcade_m'], ['arcade_m', 'mataf_w'], ['esc_up_0', 'lift_0'],
       ['esc_up_1', 'balkon'], ['balkon', 'esc_dn_1'], ['esc_up_1', 'teras_n'], ['teras_n', 'teras'], ['teras', 'lift_1'],
       ['arcade_w', 'tangga_0'], ['tangga_1', 'teras_s'], ['teras_s', 'lift_1'], ['teras_s', 'pintu_s'], ['pintu_s', 'ramp_1'],
-      ['umrah', 'ramp_lane_n'], ['ramp_lane_n', 'umrah_a'], ['ramp_lane_n', 'ramp_lane_s'], ['ramp_lane_s', 'ramp_0'], ['ramp_1', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
+      ['umrah', 'ramp_lane_n'], ['ramp_lane_n', 'umrah_a'], ['ramp_lane_n', 'ramp_lane_m'], ['ramp_lane_m', 'ramp_lane_s'], ['ramp_lane_s', 'ramp_0'], ['ramp_1', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
       ['mataf_s', 'abdulaziz_a'], ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
       ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
     ...gateEdges, ...facEdges,

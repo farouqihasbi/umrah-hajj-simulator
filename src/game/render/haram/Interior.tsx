@@ -38,8 +38,10 @@ function Zone({ id }: { id: ZoneId }) {
   return (
     <>
       {g.arches.length > 0 && <InstLod name="ih_riwaq" items={g.arches} />}
+      {g.arches5.length > 0 && <InstLod name="ih_riwaq5" items={g.arches5} />}
       {g.capitals.length > 0 && <InstLod name="ih_kapital" items={g.capitals} />}
       {g.coffers.length > 0 && <InstLod name="ih_plafon" items={g.coffers} />}
+      {g.coffers5.length > 0 && <InstLod name="ih_plafon5" items={g.coffers5} />}
       {g.aisle.length > 0 && <InstLod name="ih_lorong" items={g.aisle} />}
       {g.lamps.length > 0 && <InstLod name="ih_lampu" items={g.lamps} />}
       {g.screens.length > 0 && <InstLod name="ih_sekat" items={g.screens} />}
