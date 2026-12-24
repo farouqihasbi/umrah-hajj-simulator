@@ -10,7 +10,7 @@ const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
 
 describe('graf navigasi Masjidil Haram', () => {
   test('setiap ruas menghubungkan simpul yang ada; pindah lantai hanya lewat eskalator atau lift', () => {
-    expect(HH.ring).toBe(9.5)
+    expect(HH.ring).toBe(9.8)
     for (const e of G.edges) {
       const a = byId.get(e.a), b = byId.get(e.b)
       expect(a && b).toBeTruthy()

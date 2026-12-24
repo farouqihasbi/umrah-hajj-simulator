@@ -29,7 +29,7 @@ function GatePortal({ g }: { g: Gate }) {
           : <Plaque lines={['Ke Mataf', 'المطاف']} position={[0, 13, -lb - 0.2]} ry={Math.PI} width={7} />
         : <Plaque lines={['Belum dibuka di simulasi ini']} position={[0, 3.2, lf - 1.6]} width={Math.min(12, W - 4)} />}
       {/* di ketinggian lantai 2 bukaan gerbang tertutup dinding ambang, jadi diberi tabrakan supaya pemain tidak jatuh keluar */}
-      {g.on === 'main' && <CuboidCollider args={[half, (HH.main - 9.5) / 2, 1]} position={[0, (HH.main + 9.5) / 2, 0]} />}
+      {g.on === 'main' && <CuboidCollider args={[half, (HH.main - HH.ring) / 2, 1]} position={[0, (HH.main + HH.ring) / 2, 0]} />}
       {/* pilarnya padat, supaya pemain dan kamera tidak menembus batu */}
       {g.id in GATE_SPECS && [-1, 1].map((s) => <CuboidCollider key={s} args={[pier / 2, h / 2, depth / 2]} position={[s * (half + pier / 2), h / 2, zc]} />)}
       {!spec.open && <CuboidCollider args={[half, clear / 2, 1]} position={[0, clear / 2, lf - 2]} />}

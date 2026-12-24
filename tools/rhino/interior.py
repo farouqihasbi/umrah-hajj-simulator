@@ -1,10 +1,11 @@
 #! python3
 # Modul interior Masjidil Haram sebagai permukaan NURBS (RhinoCommon, Rhino 9, Python 3): lengkungan di antara tiang ruang salat
 # (`riwaq`), lengkung besar lorong gerbang dengan pilarnya (`lorong`), kapital di awal lengkung (`kapital`), plafon berpanel
-# bertingkat (`plafon`) dan lampu gantung (`lampu`).
+# bertingkat (`plafon`), lampu gantung (`lampu`), dan sisi dalam kubah sayap Raja Fahd (`kubah`).
 #
 # Berkas ini adalah isi komponen Python 3 di interior.gh; jalankan_interior.py yang memasangnya. Masukannya slider (interior.json):
-#   jenis    1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital
+#   jenis    1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 sisi dalam kubah (bentang = sisi bukaan persegi, sayap = selisih setengah
+#            sisi dan jari-jari tambur, dalam = tinggi ceruk peralihan, awal = tinggi tambur, puncak = tinggi puncak, lengan = jumlah jendela)
 #   bentang  jarak antar-as tiang (lengkungan, plafon)      tinggi   tinggi plafon dari lantai
 #   tebal    tebal dinding lengkungan                      kaki     setengah lebar kaki lengkung (dengan pilar: setengah lebar pilar);
 #                                                                   kapital: jari-jari tiang di tempat kapital
@@ -189,9 +190,46 @@ def bangun(p):
         putar('bingkai', 'ornamen', 'emas', [(.38, -g + .47), (.30, -g + .60), (.04, yr + .5)], [None, (4, 2), (2, 2)], n=4, halus=False)
         putar('ujung', 'ornamen', 'emas', [(.0001, -g), (.035, -g + .03), (.02, -g + .07)], [(4, 2), None, None], n=4, halus=False)
 
+    def kubah():
+        """sisi dalam kubah sayap Raja Fahd, dilihat dari lantai atas: bukaan persegi di plafon (y = 0), peralihan ke lingkaran, tambur berjendela
+        lengkung, pelipit emas, dan cangkang kubah. Semua muka menghadap ke dalam."""
+        W, R, hd, ya, nj = p['bentang'] / 2, p['bentang'] / 2 - p['sayap'], p['awal'], p['puncak'], int(round(p['lengan']))
+        yc = p['dalam']; yd = yc + hd; ys = yd + .28
+        if nj % 4: raise ValueError('jumlah jendela harus kelipatan empat')
+        if ya < ys + .5 * R: raise ValueError('kubah terlalu datar')
+        if W - R < .2: raise ValueError('tambur terlalu lebar untuk bukaan plafonnya')
+        Q = math.pi / 2; n = nj // 4; DAL, BWH = (-1, 0, -1), (0, -1, 0)
+        # langit-langit di antara bukaan persegi dan lingkaran
+        def tepi(i, j):
+            q = Q * i / 8; c, s = math.cos(q), math.sin(q); m = max(c, s); ro = W - .05
+            return (ro * c, 0, ro * s) if j == 0 else (W * c / m, 0, W * s / m)
+        tambah('langit', 'marmer', '', tepi, 8, 1, [(8, 1), (4, 1), (2, 1)], BWH, halus=False)
+        # ceruk peralihan dari langit-langit ke tambur, dengan pita emas di atasnya
+        putar('ceruk', 'marmer', '', [(W - .05, 0), (W - .09, yc * .3), (R + .14, yc * .7), (R, yc)], [(2 * n, 3), (n, 2), (max(2, n // 2), 1)], n=8, arah=(-1, -1, -1))
+        putar('pita', 'ornamen', 'emas', [(R - .02, yc - .02), (R - .10, yc + .03), (R - .10, yc + .15), (R - .02, yc + .20)], [(2 * n, 3), None, None], n=16, arah=DAL, halus=False)
+        # tambur dan pelipit emasnya
+        putar('tambur', 'marmer', '', [(R, yc), (R, yd)], [(2 * n, 1), (n, 1), (max(2, n // 2), 1)], n=16, arah=DAL, halus=False)
+        putar('pelipit', 'ornamen', 'emas', [(R - .01, yd - .04), (R - .14, yd + .04), (R - .14, yd + .20), (R, ys)], [(2 * n, 3), (n, 1), None], n=16, arah=DAL, halus=False)
+        # jendela lengkung: kaca berpendar di depan dinding tambur, dengan bingkai emas di belakangnya
+        y1, y2 = yc + .5, yd - .32; yk = y1 + (y2 - y1) * .62; lebar = Q / n * .58
+        for k in range(n):
+            q0 = Q * (k + .5) / n
+            def kaca(i, j, q0=q0, r=R - .07, l=lebar, o=0.0):
+                f = (1, 1, .74, 0)[j]; y = (y1 - o, yk, yk + (y2 - yk) * .55, y2 + o)[j]; q = q0 + (i - 1) * (l / 2 + o / R) * f
+                return (r * math.cos(q), y, r * math.sin(q))
+            tambah('kaca', 'cahaya', '', kaca, 2, 3, [(2, 3), (2, 3), None], DAL, halus=False)
+            tambah('bingkai', 'ornamen', 'emas', lambda i, j, q0=q0: kaca(i, j, q0, R - .04, lebar, .09), 2, 3, [(2, 3), None, None], DAL, halus=False)
+        # dari jauh jendelanya menjadi satu pita cahaya
+        putar('kaca', 'cahaya', '', [(R - .07, y1), (R - .07, yk + (y2 - yk) * .4)], [None, None, (max(2, n // 2), 1)], n=16, arah=DAL, halus=False)
+        # cangkang kubah: lancip tumpul, dengan cincin emas di tengah dan medali emas di puncak
+        def kulit(t, o=0.0): return ((R - o) * math.cos(t * Q) ** .9 if t < 1 else .0001, ys + (ya - ys - o) * math.sin(t * Q))
+        putar('cangkang', 'marmer', '', [kulit(i / 10) for i in range(11)], [(2 * n, 10), (n, 5), (max(2, n // 2), 3)], n=8, arah=(-1, -1, -1))
+        putar('cincin', 'ornamen', 'emas', [kulit(.40, .04), kulit(.43, .07), kulit(.46, .04)], [(2 * n, 2), (n, 2), None], n=8, arah=(-1, -1, -1), halus=False)
+        putar('medali', 'ornamen', 'emas', [kulit(.80, .05), kulit(.86, .08), kulit(.93, .08), kulit(1, .08)], [(n, 3), (max(2, n // 2), 2), None], n=8, arah=(-1, -1, -1))
+
     j = int(round(p['jenis']))
-    if j not in (1, 2, 3, 4): raise ValueError('jenis tidak dikenal: %s' % j)
-    (lengkungan, plafon, lampu, kapital)[j - 1]()
+    if j not in (1, 2, 3, 4, 5): raise ValueError('jenis tidak dikenal: %s' % j)
+    (lengkungan, plafon, lampu, kapital, kubah)[j - 1]()
     return surf, json.dumps({'param': p, 'lod': lod}, separators=(',', ':'))
 
 

@@ -1,11 +1,12 @@
+import { UPPER_H } from '../config/haramStairs'
 import type { Pt, Step } from '../logic/mission'
 
 /**
  * Irisan vertikal interior Masjidil Haram: lantai dasar (ruang shalat di bawah serambi) dan lantai atas
- * (teras di atas serambi Mataf, 9,5 m) di sisi barat, dihubungkan dua eskalator dan satu lift.
+ * (teras di atas serambi Mataf, 9,8 m) di sisi barat, dihubungkan dua eskalator dan satu lift.
  * Letak eskalator dan lift adalah PENEMPATAN SIMULASI di antara tiang, bukan lokasi fasilitas yang sebenarnya.
  */
-export const UPPER_Y = 9.5
+export const UPPER_Y = UPPER_H
 export const INTERIOR = {
   /** eskalator naik dan turun: titik bawah dan atas [x, z] */
   up: { bottom: [-85.5, 10] as Pt, top: [-85.5, -12] as Pt },

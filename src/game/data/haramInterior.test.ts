@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, FAHD, GATES, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, hallColumns, inFahd, underRoof } from '../config/haram'
+import { AISLES, DOME_BAY, FAHD, GATES, HH, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, fromFahd, hallColumns, inDomeBay, inFahd, toFahd, underRoof, upperWingCells } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, safPoint, sectorSlots } from '../config/haramPrayer'
 import { HARAM_ZONES } from '../config/haramZones'
 import { MASAA, MASAA_MID_X, ROUTE_TO_SAFA, toMasaa } from '../config/world'
 import { DECOR, hallLamps } from './haramDecor'
 import { FACILITIES } from './haramFacilities'
-import { KACA, LORONG, SEKAT, SIGN, SPAN, TONGGAK, aisleArches, bollardAim, aisleLamps, hallArches, hallCapitals, hallCoffers, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
+import { ATAS, KACA, LORONG, SEKAT, SIGN, SPAN, TONGGAK, domeShells, upperArches, upperCapitals, upperCoffers, aisleArches, bollardAim, aisleLamps, hallArches, hallCapitals, hallCoffers, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
 import { HARAM_NAV } from './haramNav'
+import { UPPER_Y } from './interior'
 import { blockedAt } from './haramObstacles'
 import { LANE_MIN, SAI_LANE, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, WHEEL_LANES } from './saiCrowd'
 
@@ -77,7 +78,7 @@ describe('lengkung besar lorong gerbang', () => {
   test('lampu gantung besar tergantung di tengah lorong, di antara dua lengkung, bebas dari tiang', () => {
     const lamps = aisleLamps()
     expect(lamps.length).toBeGreaterThanOrEqual(3)
-    for (const { p } of lamps) { expect(p[1]).toBe(9); expect(colGap(p[0], p[2])).toBeGreaterThan(3); expect(AISLES.some(([a, b]) => distSeg(p[0], p[2], a, b) < 0.01)).toBe(true) }
+    for (const { p } of lamps) { expect(p[1]).toBe(HH.ceil); expect(colGap(p[0], p[2])).toBeGreaterThan(3); expect(AISLES.some(([a, b]) => distSeg(p[0], p[2], a, b) < 0.01)).toBe(true) }
     // lorong tengah sayap Raja Fahd tidak memakai lengkung besar berpilar, tetapi tetap berlampu gantung
     expect(arches.some(({ piers }) => piers.some(([x, z]) => inFahd(x, z)))).toBe(false)
     expect(lamps.filter(({ p }) => inFahd(p[0], p[2])).length).toBeGreaterThanOrEqual(5)
@@ -226,3 +227,46 @@ describe("jalan melewati deret tonggak jalur kursi roda", () => {
     expect(bollardAim(-140, 30, -160, 80)).toEqual([-160, 80])
   })
 })
+
+describe('lantai atas sayap Raja Fahd: lengkungan kisi 5 m dan tiga kubah dilihat dari dalam', () => {
+  const arches = upperArches(), caps = upperCapitals(), coffers = upperCoffers(), domes = domeShells()
+  test('lengkungan membentang 5 m di antara dua tiang lantai atas yang bersebelahan, berdiri di lantai atas', () => {
+    expect(arches.length).toBeGreaterThan(1100)
+    const cols = new Set(upperWingCells())
+    for (const a of arches) {
+      expect(a.g).toBe(1); expect(a.p[1]).toBe(UPPER_Y); expect(cols.has(a.ends[0]) && cols.has(a.ends[1])).toBe(true)
+      expect(Math.hypot(a.ends[0].p[0] - a.ends[1].p[0], a.ends[0].p[1] - a.ends[1].p[1])).toBeCloseTo(FAHD.step, 6)
+    }
+  })
+  test('kapital dan plafon berpanel memakai modul lantai dasar, digeser ke tinggi lantai atas', () => {
+    expect(caps.length).toBeGreaterThan(650); expect(coffers.length).toBeGreaterThan(450)
+    // kapital berakhir di awal lengkung lantai atas; plafon berpanel menempel di plafon lantai atas
+    for (const c of caps) expect(c.p[1] + ATAS.spring0).toBeCloseTo(UPPER_Y + ATAS.spring, 6)
+    for (const c of coffers) expect(c.p[1] + HH.ceil).toBeCloseTo(DECOR.ceil2, 6)
+    expect(ATAS.h).toBeCloseTo(HH.main - 0.05 - UPPER_Y, 6)
+  })
+  test('ruang di bawah kubah terbuka: tanpa plafon berpanel dan tanpa lengkungan di dalam petaknya; lengkungan hanya di tepi petak', () => {
+    for (const c of coffers) { const [a, b] = toFahd(c.p[0], c.p[2]); expect(inDomeBay(a, b, -0.1)).toBe(false) }
+    for (const k of arches) { const [a, b] = toFahd(k.p[0], k.p[2]); expect(inDomeBay(a, b, -0.1)).toBe(false) }
+    // tiap kubah samping dikelilingi dua belas lengkungan di tepi petaknya
+    for (const [da, db] of FAHD.domes.filter(([a]) => a !== 0)) {
+      const edge = arches.filter((k) => { const [a, b] = toFahd(k.p[0], k.p[2]); return Math.abs(Math.max(Math.abs(a - da), Math.abs(b - db)) - DOME_BAY) < 0.1 })
+      expect(edge.length).toBe(12)
+    }
+  })
+  test('tiga kubah berdiri di bukaan plafon lantai atas, searah kisi sayap, tepat di bawah kubah atap', () => {
+    expect(domes.length).toBe(3)
+    domes.forEach((d, k) => {
+      const [x, z] = fromFahd(FAHD.domes[k][0], FAHD.domes[k][1])
+      expect(d.p[0]).toBeCloseTo(x, 6); expect(d.p[2]).toBeCloseTo(z, 6); expect(d.p[1]).toBe(DECOR.ceil2); expect(d.ry).toBeCloseTo(-FAHD.ang, 6)
+      // puncak sisi dalam kubah di bawah puncak kubah atap (peta: alas 21, puncak 33)
+      expect(d.p[1] + ATAS.domeTop).toBeLessThan(33)
+    })
+  })
+  test('lantai atas ikut dibagi per zona, tanpa benda yang hilang atau ganda', () => {
+    const ids = ['selatan', 'barat', 'utara', 'timur', 'masaa'] as const, sum = (f: (z: ReturnType<typeof zoneSet>['up']) => number) => ids.reduce((t, id) => t + f(zoneSet(id).up), 0)
+    expect(sum((u) => u.arches.length)).toBe(arches.length); expect(sum((u) => u.capitals.length)).toBe(caps.length)
+    expect(sum((u) => u.coffers.length)).toBe(coffers.length); expect(sum((u) => u.domes.length)).toBe(3)
+  })
+})
+

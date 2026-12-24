@@ -53,6 +53,19 @@ function Zone({ id }: { id: ZoneId }) {
   )
 }
 
+/** lantai atas sayap Raja Fahd di satu zona: lengkungan kisi 5 m, kapital, plafon berpanel, dan sisi dalam kubah */
+function UpperZone({ id }: { id: ZoneId }) {
+  const g = useMemo(() => zoneSet(id).up, [id])
+  return (
+    <>
+      {g.arches.length > 0 && <InstLod name="ih_riwaq5a" items={g.arches} />}
+      {g.capitals.length > 0 && <InstLod name="ih_kapital" items={g.capitals} />}
+      {g.coffers.length > 0 && <InstLod name="ih_plafon5" items={g.coffers} />}
+      {g.domes.length > 0 && <InstLod name="ih_kubah" items={g.domes} />}
+    </>
+  )
+}
+
 /** interior yang sudah terunduh: lantai dan karpet memakai bahan ber-bake, lalu tiap zona di sekitar pemain dipasang */
 function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   const { nodes, materials } = useGLTF(INTERIOR_URL)
@@ -71,14 +84,15 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
     (materials.panel as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.25 : 0.8
     ;(materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.9 : 1.1
   }, [materials, night])
-  const ground = useRef<THREE.Group>(null)
-  // interior lantai dasar tidak digambar saat pemain berada di lantai atas atau atap
-  useFrame(() => { if (ground.current) ground.current.visible = playerPos.y < 8.6 })
+  const ground = useRef<THREE.Group>(null), upper = useRef<THREE.Group>(null)
+  // interior lantai dasar tidak digambar saat pemain berada di lantai atas atau atap, dan sebaliknya
+  useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up })
   return (
     <>
       <HaramHallFloor baked={mats.floor} />
       <HaramPrayerZones woven={mats.carpet} />
       <group ref={ground}>{zones.map((id) => <Zone key={id} id={id} />)}</group>
+      <group ref={upper} visible={false}>{zones.map((id) => <UpperZone key={id} id={id} />)}</group>
     </>
   )
 }

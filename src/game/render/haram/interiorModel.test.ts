@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { FAHD } from '../../config/haram'
+import { DOME_BAY, FAHD } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
-import { KACA, LORONG, SEKAT, SIGN, TONGGAK } from '../../data/haramInterior'
+import { ATAS, KACA, LORONG, SEKAT, SIGN, TONGGAK } from '../../data/haramInterior'
+import { UPPER_Y } from '../../data/interior'
 import { INTERIOR_LOD, INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 
 const root = join(import.meta.dir, '../../../..')
@@ -19,7 +20,8 @@ const NAMES = Object.keys(INTERIOR_MODULES) as InteriorModName[]
 test('tiap modul interior punya tiga tingkat detail, hemat segitiga, dan muat di bola pembungkusnya', () => {
   for (const n of NAMES) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = INTERIOR_MODULES[n]
-    expect(t[0], n).toBeLessThanOrEqual(3000)
+    // sisi dalam kubah benda besar yang hanya ada tiga buah; modul lain berulang ratusan kali
+    expect(t[0], n).toBeLessThanOrEqual(n === 'ih_kubah' ? 4000 : 3000)
     if (INTERIOR_LOD.includes(n)) { expect(t[1], n).toBeLessThan(t[0] * 0.45); expect(t[2], n).toBeLessThan(t[1] * 0.45) }
     else { expect(t[0], n).toBeLessThanOrEqual(100); expect(t[1]).toBe(t[0]); expect(t[2]).toBe(t[0]) }
     for (const l of [0, 1, 2]) {
@@ -47,6 +49,21 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
   expect(l.max[0]).toBeGreaterThan(LORONG.span / 2); expect(l.max[0]).toBeLessThan(LORONG.span / 2 + 0.3)
   // kapital berakhir di awal lengkung riwaq; lampu gantung tergantung dari titik asal ke bawah
   expect(k.max[1]).toBeCloseTo(param.riwaq.awal, 2); expect(c.max[1]).toBeCloseTo(0, 2); expect(c.min[1]).toBeCloseTo(-param.lampu.gantung, 2)
+})
+
+test('lantai atas sayap Raja Fahd: lengkung setinggi ruangnya, dan sisi dalam kubah muat di petak tiga modul dengan tambur 32 jendela', () => {
+  const a = box('ih_riwaq5a_lod0'), k = box('ih_kubah_lod0'), h = DECOR.ceil2 - UPPER_Y
+  expect(ATAS.h).toBeCloseTo(h, 6); expect(param.riwaq5a.tinggi).toBeCloseTo(h, 6); expect(param.riwaq5a.bentang).toBe(FAHD.step)
+  expect(param.riwaq5a.awal).toBe(ATAS.spring); expect(param.kapital.awal).toBe(ATAS.spring0); expect(param.riwaq5a.kaki).toBe(param.riwaq5.kaki)
+  expect(a.max[0] - a.min[0]).toBeCloseTo(FAHD.step, 2); expect(a.min[1]).toBeCloseTo(ATAS.spring, 2); expect(a.max[1]).toBeCloseTo(h, 2)
+  // kubah: bukaan persegi selebar petak kubah, berdiri di plafon (y = 0), puncak 10 m di atasnya
+  expect(param.kubah.bentang).toBe(2 * DOME_BAY); expect(param.kubah.lengan).toBe(ATAS.domeWindows); expect(param.kubah.awal).toBe(ATAS.domeDrum); expect(param.kubah.puncak).toBe(ATAS.domeTop)
+  expect(k.max[0] - k.min[0]).toBeCloseTo(2 * DOME_BAY, 2); expect(k.max[2] - k.min[2]).toBeCloseTo(2 * DOME_BAY, 2); expect(k.min[1]).toBeCloseTo(0, 2); expect(k.max[1]).toBeCloseTo(ATAS.domeTop, 1)
+  // sisi dalam kubah lebih kecil daripada kubah atap di luarnya (jari-jari FAHD.domeR)
+  expect(param.kubah.bentang / 2 - param.kubah.sayap).toBeLessThan(FAHD.domeR)
+  // jendela tambur: 32 buah, dihitung dari keluaran Rhino (delapan per seperempat lingkaran)
+  const out = JSON.parse(readFileSync(join(root, 'tools/rhino/out/interior_kubah.json'), 'utf8'))
+  expect(out.lod[0].filter((q: { n: string; b: string }) => q.n === 'kaca' && q.b === 'cahaya').length * 4).toBe(ATAS.domeWindows)
 })
 
 test('benda kecil cocok dengan ukuran tabrakan dan penataannya', () => {

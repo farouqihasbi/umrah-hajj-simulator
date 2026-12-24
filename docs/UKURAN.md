@@ -50,7 +50,9 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 | Bagian | Di model | Tanda | Sumber dan catatan |
 |---|---|---|---|
 | Garis luar pelataran Mataf, serambi, bangunan utama, perluasan Raja Abdullah | poligon | terverifikasi | OpenStreetMap, diunduh 2026-11-14; disederhanakan ±2,5 m (perluasan utara ±7 m) |
-| Tinggi serambi 9,5, bangunan utama 21, perluasan utara 35,5 | sama | terverifikasi | Tag tinggi OpenStreetMap |
+| Tinggi bangunan utama 21, perluasan utara 35,5 | sama | terverifikasi | Tag tinggi OpenStreetMap |
+| Tinggi lantai atas dan teras serambi | 9,80 | dari sumber | Tinggi lantai dasar sayap Raja Fahd 9,80 [41]; tag peta untuk serambi 9,5. Di permainan kedua lantai dibuat satu ketinggian |
+| Plafon lantai dasar | 9,20 | perkiraan | 9,80 dikurangi pelat 0,6; tebal pelat belum bersumber |
 | Jumlah menara | 13 | terverifikasi | Saudipedia [15]; enam menara lagi disebut masih dibangun |
 | Tinggi menara | 89 (9 buah) dan 137,5 (4 buah) | estimasi | Tag OpenStreetMap. Saudipedia [15] menyebut 89 untuk semuanya, Wikipedia 139 |
 | Lantai Mataf: marmer putih | sama | terverifikasi | Marmer Thassos, Arab News [16] |
@@ -183,11 +185,15 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang (9 
 | Lampu gantung besar | cincin garis tengah 2,2; panjang 2,5; dua belas bola lampu | perkiraan | Lampu gantung cincin berlentera kaca di foto [38]; jumlah lentera dua belas terhitung di satu foto |
 | Tiang ruang salat sayap Raja Fahd (lantai dasar) | 714 tiang pada kisi 5,0 yang searah sayap (sumbu panjang 55,84° dari timur); titik asal di tengah dua menara Gerbang Raja Fahd | modul dan arah dari sumber; geseran kisi perkiraan | Kisi lima meter [43]; arah dan garis luar sayap dari peta [42]; 1.453 tiang untuk dua lantai [41], jadi ±726 per lantai. Rinciannya di `docs/ARSITEKTUR-HARAM.md` |
 | Tiang ruang salat bangunan lama | 538 tiang pada kisi 9 m searah mata angin, berhenti 3 m sebelum batas sayap | berbeda dari aslinya | Tata tiang riwaq perluasan Saudi pertama belum bersumber |
-| Lengkungan bentang 5 m (sayap Raja Fahd) | bentang 5,0; awal lengkung 4,9; puncak 7,1; tebal dinding 0,84; batu lengkung 0,36; balok plafon selebar 1,4; plafon 9,0 | bentang dari sumber, sisanya perkiraan | Bentang dari [43]. Tinggi lantai dasar aslinya 9,80 [41]; di model masih 9,0 |
+| Lengkungan bentang 5 m (sayap Raja Fahd) | bentang 5,0; awal lengkung 4,9; puncak 7,1; tebal dinding 0,84; batu lengkung 0,36; balok plafon selebar 1,4; plafon 9,2 | bentang dari sumber, sisanya perkiraan | Bentang dari [43]. Tinggi lantai dasar aslinya 9,80 [41]; di model masih 9,0 |
 | Plafon berpanel 5 m | bukaan 3,56 × 3,56 di antara balok selebar 1,4; dalam 0,5; dua tingkat bingkai | perkiraan | Bentuknya sama dengan plafon 9 m |
 | Lorong tengah sayap Raja Fahd | bebas tiang selebar 15 (tiga modul) di sumbu gerbang, sepanjang ±121; lampu gantung besar tiap 15 | perkiraan | Lebar aslinya belum bersumber |
 | Lentera di sayap Raja Fahd | di tengah petak, tiap 15 (tiga petak) | penataan simulasi | |
 | Tiga kubah atap sayap Raja Fahd | berderet sejajar fasad, berjarak 20; jari-jari 7,3; yang tengah di sumbu gerbang, 86,2 dari gerbang | dari peta, dibulatkan ke kisi (selisih paling besar 2,1) | Tiga bagian atap berbentuk kubah di peta: luas 158 sampai 174 m², alas 21, puncak 33 [42] |
+| Tiang lantai atas sayap Raja Fahd | 706 tiang, menerus dari kisi 5,0 lantai dasar; garis tengah 0,96; tinggi 11,15 | kisi dari sumber, ukuran tiang perkiraan | Kisi lima meter [43]; delapan tiang di dalam dua petak kubah samping ditiadakan. Dua lantai 1.420 tiang; sumber menyebut 1.453 [41] |
+| Lengkungan lantai atas sayap (`riwaq5a`) | bentang 5,0; awal lengkung 6,2; puncak 8,6; plafon 11,15 di atas lantai atas | bentang dari sumber, sisanya perkiraan | 1.316 lengkungan, 610 plafon berpanel bentang 5 m |
+| Petak kubah sayap Raja Fahd | tiga petak 15 × 15 (tiga modul) yang terbuka ke atas, bertiang dan berlengkung di tepinya | dari peta dan sumber | Garis tengah kubah ±15 di peta [42]; tiga modul ditutup kubah [43] |
+| Sisi dalam kubah | tambur jari-jari 7,1, tinggi 3,0, dengan 32 jendela lengkung; ceruk peralihan 0,6; puncak 10,0 di atas plafon lantai atas | jumlah jendela dari sumber, sisanya perkiraan | Tambur 32 jendela [43]; squinch muqarnas di sumber belum dibuat (masih ceruk polos) |
 | Eskalator | sepasang (naik dan turun) di sisi barat | berbeda dari aslinya | Aslinya dua kompleks berisi 56 eskalator [41] |
 | Lantai ruang salat | ubin 1,5 × 1,5 selang-seling krem kekuningan (228, 208, 150) dan putih berurat (238, 237, 231); pita abu-abu kehijauan (104, 120, 112) selebar 0,64 di sepanjang deret tiang dengan garis emas; bintang segi delapan ±2,1 di tengah petak | perkiraan | Warna dari foto [38]; susunan dan ukuran ubin perkiraan |
 | Karpet | hijau: dasar (30, 106, 76), motif (66, 150, 112), garis saf krem; satu petak 1,5 × 1,4 untuk dua tempat salat, relung lancip polos tanpa tulisan | warna terverifikasi, pola perkiraan | Karpet akrilik 100%, tinggi bulu 14 mm, tebal 16 mm; semula merah, kemudian hijau menjadi warna baku [39][40]. Motif aslinya tidak ditiru |

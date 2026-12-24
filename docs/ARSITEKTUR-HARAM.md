@@ -33,11 +33,11 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 
 | Bagian | Aslinya | Di permainan | Tindakan |
 |---|---|---|---|
-| Tata tiang sayap Raja Fahd | kisi 5 m, searah sayap (55,8°) [A1][P1] | lantai dasar: **sudah diubah (langkah 1a)** menjadi kisi 5 m searah sayap, 714 tiang; lantai atas masih kisi 18 m | lantai atas menyusul di langkah 1b |
-| Tinggi lantai dasar | 9,80 [S1] | 9,0 | **diubah** bersama modul lengkung dan tangga |
+| Tata tiang sayap Raja Fahd | kisi 5 m, searah sayap (55,8°) [A1][P1] | **sudah diubah**: lantai dasar 714 tiang (langkah 1a), lantai atas 706 tiang di kisi yang sama (langkah 1b); jumlahnya 1.420, sumber menyebut 1.453 | selesai; geseran kisi tetap perkiraan |
+| Tinggi lantai dasar | 9,80 [S1] | **sudah diubah (langkah 1b)**: lantai atas dan teras di 9,80; plafon lantai dasar 9,20 (pelat 0,6) | selesai; tebal pelat perkiraan |
 | Basemen sayap Raja Fahd | ada, tinggi 4,30 [S1] | tidak ada | belum; dicatat sebagai kekurangan |
-| Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela [A1] | letak dan garis tengah **sudah diubah (langkah 1a)** mengikuti peta, dibulatkan ke kisi (selisih paling besar 2,1) | bentuk dalam (tambur 32 jendela, squinch muqarnas) menyusul di langkah 1b |
-| Eskalator | 56 buah dalam dua kompleks [S1]; satu blok "tangga listrik" 307 m², tiga lantai, di (−85, 179) [P1] | sepasang di sisi barat | **diubah**: dua kompleks di letak peta; jumlah unit yang digambar mengikuti ukuran blok |
+| Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela, di atas squinch muqarnas [A1] | letak dan garis tengah mengikuti peta (langkah 1a); **sisi dalam sudah dibangun (langkah 1b)**: petak 15 × 15 bebas tiang, tambur 32 jendela lengkung, puncak 10 m di atas plafon | squinch muqarnas belum (peralihan persegi ke lingkaran masih ceruk polos); tinggi tambur dan bentuk cangkang perkiraan |
+| Eskalator | 56 buah dalam dua kompleks [S1]; satu blok "tangga listrik" 307 m², tiga lantai, di (−85, 179) [P1] | sepasang di sisi barat (penempatan simulasi) | **belum**: dua kompleks di letak peta menjadi langkah 1c; letak kompleks kedua belum ada di peta |
 | Tata tiang cincin perluasan Saudi pertama | belum ada sumber terukur | kisi 9 m searah mata angin | **diubah** menjadi searah tiap sisi cincin; jarak tiang tetap "perkiraan" sampai ada denah |
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
 | Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | persegi panjang 11,7 × 10,2 | **diubah** menjadi segi empat dengan empat sisi itu (tabrakan dan hitungan tawaf ikut) |
@@ -68,11 +68,27 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 Catatan tentang kubah: di catatan awal tertulis "tiga modul di sumbu gerbang ke Ka'bah ditutup kubah". Peta menunjukkan tiga kubah berderet
 sejajar fasad, bukan berderet ke arah Ka'bah, dan garis tengah tiap kubah ±15 m, yaitu tiga modul. Letak di permainan mengikuti peta.
 
+## Langkah 1b: yang dibangun dan dasarnya (2026-12-24)
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Tinggi lantai atas dan teras serambi | 9,80 | [S1]: tinggi lantai dasar sayap Raja Fahd 9,80. Tag peta untuk serambi 9,5; di permainan kedua lantai satu ketinggian |
+| Plafon lantai dasar | 9,20 | 9,80 dikurangi pelat 0,6; tebal pelat **perkiraan** |
+| Tinggi ruang lantai atas | 11,15 (lantai 9,80 sampai plafon 20,95) | atap 21 dari [P1] |
+| Tiang lantai atas sayap | 706, menerus dari tiang lantai dasar | kisi 5 m [A1]; delapan tiang di dalam dua petak kubah samping ditiadakan (petak kubah tengah sudah bebas tiang karena lorong gerbang) |
+| Lengkungan lantai atas (`riwaq5a`) | bentang 5,0; awal 6,2; puncak 8,6 | bentang dari kisi; tinggi-tingginya **perkiraan** |
+| Petak kubah | 15 × 15 (tiga modul), terbuka ke atas, bertiang dan berlengkung di tepinya | garis tengah kubah ±15 di [P1]; "tiga modul ditutup kubah" di [A1] |
+| Sisi dalam kubah | tambur jari-jari 7,1 dan tinggi 3,0 dengan 32 jendela lengkung; ceruk peralihan 0,6; puncak 10,0 di atas plafon (30,95) | 32 jendela dari [A1]; puncak di bawah puncak kubah atap 33 [P1]; ukuran lain **perkiraan** |
+
+Yang belum mengikuti sumber: squinch muqarnas di sudut petak kubah [A1] masih berupa ceruk polos; lampu gantung di bawah kubah belum ada;
+karpet lantai atas sayap masih berpola searah mata angin.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
    - **1a (selesai 2026-12-24)**: lantai dasar memakai kisi 5 m searah sayap, modul lengkung dan plafon bentang 5 m (Grasshopper), lorong tengah di sumbu gerbang, tiga kubah atap di letak peta, jalur, fasilitas dan tabrakan disusun ulang.
-   - **1b (belum)**: tinggi lantai dasar 9,80 (sekarang 9,0), lantai atas sayap dengan kisi 5 m, kubah dari dalam (tambur 32 jendela), dua kompleks eskalator di letak peta.
+   - **1b (selesai 2026-12-24)**: tinggi lantai dasar 9,80, lantai atas sayap dengan kisi 5 m dan lengkungannya, tiga kubah dilihat dari dalam (tambur 32 jendela).
+   - **1c (belum)**: dua kompleks eskalator di letak peta. Dipisahkan dari 1b karena menyangkut jalur, tabrakan dan bangunan baru di luar dinding sayap, dan letak kompleks kedua belum bersumber.
 2. Cincin perluasan Saudi pertama: deret tiang searah tiap sisi cincin.
 3. Mas'a: tinggi 11,75.
 4. Ka'bah: empat sisi terukur dan pintunya.

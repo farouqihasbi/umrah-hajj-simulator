@@ -25,10 +25,13 @@ export const MAIN_OUTER: Pt[] = [...MAIN_EAST, [75.9, -151.3], [74.9, -158.1], [
 /** perluasan Raja Abdullah di utara (relasi OSM 13020659), disederhanakan ±7 m; di permainan berupa massa tertutup */
 export const KA_EXT: Pt[] = [[32, -368], [21, -200], [-46, -196], [-98, -176], [-159, -124], [-193, -58], [-353, -115], [-373, -131], [-363, -157], [-344, -150], [-291, -239], [-305, -251], [-290, -268], [-277, -261], [-231, -291], [-236, -306], [-193, -333], [-180, -325], [-134, -355], [-139, -368], [-114, -377], [-109, -359], [-5, -373], [-5, -394], [24, -393]]
 
-/** tinggi (m): serambi dan bangunan utama dari tag OSM; plafon lantai dasar adalah perkiraan */
+/**
+ * tinggi (m). Bangunan utama 21 dari tag OSM. Lantai atas dan teras serambi 9,80: tinggi lantai dasar sayap Raja Fahd menurut Saudipedia
+ * (tag OSM untuk serambi 9,5; di permainan kedua lantai dibuat satu ketinggian). Plafon lantai dasar = 9,80 dikurangi pelat 0,6.
+ */
 /** tinggi satu petak modul dinding luar di masjid.glb (dibuat setinggi satu lantai bangunan utama) */
 export const FASAD_H = 10.5
-export const HH = { ring: 9.5, main: 21, masaa: 30, ka: 35.5, ceil: 9 } as const
+export const HH = { ring: 9.8, main: 21, masaa: 30, ka: 35.5, ceil: 9.2 } as const
 
 /** menara (way OSM man_made=tower, tower:type=minaret). Tinggi: 89 m menara lama, 137,5 m menara perluasan Raja Abdullah */
 export const MINARETS: { x: number; z: number; h: number }[] = [
@@ -233,7 +236,25 @@ export function ringPiers(): Pt[] {
   })
   return out
 }
-/** tiang lantai 2: kisi 18 m di ruang shalat, menjauh dari dinding luar dan dari deret lengkung. PERKIRAAN, bukan tata tiang asli */
+/** setengah sisi petak kubah sayap Raja Fahd: tiga modul kali tiga modul (15 m), pusatnya di FAHD.domes */
+export const DOME_BAY = 1.5 * FAHD.step
+/** titik (a, b) di kerangka sayap berada di dalam salah satu petak kubah, dengan kelonggaran `pad` */
+export const inDomeBay = (a: number, b: number, pad = 0) => FAHD.domes.some(([da, db]) => Math.abs(a - da) < DOME_BAY + pad && Math.abs(b - db) < DOME_BAY + pad)
+/** keempat sudut tiap petak kubah (koordinat dunia): bukaan di plafon lantai atas */
+export const domeBays = (): Pt[][] => FAHD.domes.map(([a, b]) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => fromFahd(a + u * DOME_BAY, b + v * DOME_BAY)))
+let UPPER_WING: HallCol[] | null = null
+/**
+ * Tiang lantai atas sayap Raja Fahd: menerus dari tiang lantai dasar (kisi 5 m yang sama), kecuali empat tiang di dalam tiap petak kubah,
+ * supaya ruang di bawah kubah bebas tiang. Tiang di tepi petak kubah tetap ada dan menumpu kubahnya.
+ */
+export function upperWingCells(): HallCol[] {
+  return (UPPER_WING ??= hallCells().filter((c) => { if (!c.g) return false; const [a, b] = toFahd(c.p[0], c.p[1]); return !inDomeBay(a, b, -0.1) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 }))
+}
+/** tiang lantai 2 bangunan lama: kisi 18 m, menjauh dari dinding luar, deret lengkung dan sayap Raja Fahd. PERKIRAAN, bukan tata tiang asli */
+export function floor2OldColumns(): Pt[] {
+  return hallColumns(18).filter(([x, z]) => inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 5 && distPoly(x, z, MAIN_OUTER) > 5 && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 3)
+}
+/** semua tiang lantai 2: kisi 18 m di bangunan lama, kisi 5 m di sayap Raja Fahd */
 export function floor2Columns(): Pt[] {
-  return hallColumns(18).filter(([x, z]) => inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 5 && distPoly(x, z, MAIN_OUTER) > 5)
+  return [...floor2OldColumns(), ...upperWingCells().map((c) => c.p)]
 }

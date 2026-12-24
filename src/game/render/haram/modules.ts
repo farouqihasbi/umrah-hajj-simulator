@@ -1,4 +1,4 @@
-import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2Columns, fromFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 
@@ -54,7 +54,10 @@ const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, 
 /** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
 export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
 export const groundColumns = () => stand([...cornerColumns(), ...hallColumns()], 0)
-export const upperColumns = () => stand(floor2Columns(), UPPER_Y)
+export const upperColumns = () => stand(floor2OldColumns(), UPPER_Y)
+/** tiang lantai atas sayap Raja Fahd (kisi 5 m): modul `tiang2` yang dirampingkan menjadi garis tengah tiang lantai dasar */
+export const WING_COL2 = 0.48
+export const upperWingColumns = (): Mod[] => upperWingCells().map(({ p: [x, z] }) => ({ p: [x, UPPER_Y, z], s: [WING_COL2 / 0.56, 1, WING_COL2 / 0.56] }))
 export const hallLanterns = () => stand(hallLamps(), DECOR.lampY)
 
 /** dinding luar: satu modul per petak per lantai; ruas yang lebih pendek dari 1,5 m dibiarkan polos */

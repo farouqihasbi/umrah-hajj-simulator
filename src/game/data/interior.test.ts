@@ -59,5 +59,5 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
     expect(m.done).toBe(false); expect(m.index).toBe(INTERIOR_STEPS.length - 1)
   })
 
-  test('titik pandang balkon tetap di lantai atas', () => { expect(UPPER_Y).toBe(9.5) })
+  test('titik pandang balkon tetap di lantai atas', () => { expect(UPPER_Y).toBe(9.8) })
 })

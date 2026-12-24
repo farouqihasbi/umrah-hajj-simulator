@@ -38,7 +38,12 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
    dibuat ulang setelah angka diubah, atau bila ukuran modul tidak lagi cocok dengan kisi tiang (9 m dan 5 m) dan `LORONG` di `src/game/data/haramInterior.ts`.
 
 `bentang` modul `riwaq` dan `plafon` harus sama dengan kisi tiang bangunan lama (9 m), `bentang` modul `riwaq5` dan `plafon5` sama dengan
-kisi tiang sayap Raja Fahd (5 m, `FAHD.step` di `src/game/config/haram.ts`), dan `tinggi` semuanya sama dengan tinggi plafon lantai dasar (9 m).
+kisi tiang sayap Raja Fahd (5 m, `FAHD.step` di `src/game/config/haram.ts`), dan `tinggi` semuanya sama dengan tinggi plafon lantai dasar (9,2 m, `HH.ceil`).
 `awal` modul `riwaq5` harus sama dengan `awal` modul `kapital`, karena kapitalnya dipakai bersama.
 
-Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-24: lima modul, 115 permukaan. Grasshopper 2 belum dicoba.
+Lantai atas sayap Raja Fahd: `riwaq5a` adalah lengkungan bentang 5 m setinggi ruang lantai atas (`tinggi` = 11,15 = plafon lantai atas dikurangi tinggi
+lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapital dan plafon lantai atas memakai modul lantai dasar yang digeser ke atas.
+`kubah` (jenis 5) adalah sisi dalam kubah: `bentang` sisi bukaan persegi di plafon (tiga modul, 15 m), `sayap` selisih setengah sisi dan jari-jari tambur,
+`dalam` tinggi ceruk peralihan, `awal` tinggi tambur, `puncak` tinggi puncak dari plafon, `lengan` jumlah jendela tambur (kelipatan empat; aslinya 32).
+
+Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-24: sembilan modul, 191 permukaan. Grasshopper 2 belum dicoba.

@@ -16,7 +16,7 @@ export const DECOR = {
   lampStep: 18,
   /** jarak antarlentera di sayap Raja Fahd (tiga petak kisi 5 m) */
   wingStep: 15,
-  /** lampu lantai dasar: tergantung dari plafon (9 m), badan lentera di sekitar `lampY` */
+  /** lampu lantai dasar: tergantung dari plafon (9,2 m), badan lentera di sekitar `lampY` */
   lampY: 7.15, lampDrop: HH.ceil - 7.15,
   /** plafon lantai 2 tepat di bawah atap, dan tinggi cincin lampu gantung besar */
   ceil2: HH.main - 0.05, chandelierY: 17.2,
@@ -51,9 +51,10 @@ export function hallLamps(): Pt[] {
   return out
 }
 
-/** lampu gantung besar lantai 2: di tengah petak tiang lantai 2 (kisi 18 m), menjauh dari deret lengkung, dinding dan lubang ramp */
+/** lampu gantung besar lantai 2 bangunan lama: di tengah petak tiang (kisi 18 m), menjauh dari deret lengkung, dinding, lubang ramp dan sayap Raja Fahd */
 export function hallChandeliers(): Pt[] {
   return bays(DECOR.grid, (x, z) =>
     inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 4 && distPoly(x, z, MAIN_OUTER) > 4 && toMasaa(x, z)[0] < MASAA.x0 - 3
+    && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 3
     && !INCLINES.some((i) => i.slab === 'lantai2' && inPoly(x, z, rect(i, -0.05, 1.05, 2))))
 }

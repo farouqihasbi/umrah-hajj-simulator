@@ -26,8 +26,8 @@ assert len(MATAF) >= 8
 
 # kurva ornamen dari Rhino (tools/rhino/ornamen.py)
 ORN = json.load(open(os.path.join(HERE, '../rhino/ornamen.json'), encoding='utf8'))
-BAY, H1 = 5.6, 9.5                # serambi Mataf (HH.ring)
-BAY2, H2 = 9.0, 11.5              # deret lengkung lantai 2 (F2_BAY, HH.main - HH.ring)
+BAY, H1 = 5.6, 9.8                # serambi Mataf (HH.ring)
+BAY2, H2 = 9.0, 11.2              # deret lengkung lantai 2 (F2_BAY, HH.main - HH.ring)
 FASAD = (4.5, 10.5)               # satu petak dinding luar, satu lantai
 
 # ---------------------------------------------------------------- atlas
@@ -537,8 +537,8 @@ def lantai_mataf():
 
 
 MOD = {
-    'tiang': lambda l: tiang(9.0, .5, l), 'tiang2': lambda l: tiang(H2 - .05, .56, l),
-    'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, .85, 1.4, 6.15, 9.9, l),
+    'tiang': lambda l: tiang(9.2, .5, l), 'tiang2': lambda l: tiang(H2 - .05, .56, l),
+    'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, .85, 1.4, 5.85, 9.6, l),
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
     'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
     'fasad_krem': fasad_krem, 'mercon': mercon, 'serambi': serambi, 'tiang_serambi': tiang_serambi, 'lampu_atap': lampu_atap, 'ventilasi': ventilasi, 'atap_kaca': atap_kaca,

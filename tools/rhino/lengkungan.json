@@ -1,7 +1,7 @@
 {
   "satuan": "meter",
   "modul": {
-    "lengkungan": { "bentang": 5.6, "tinggi": 9.5, "tebal": 1.3, "kaki": 0.75, "awal": 5.7, "puncak": 7.95, "batu": 0.4, "sel": 3, "tingkat": 3 },
+    "lengkungan": { "bentang": 5.6, "tinggi": 9.8, "tebal": 1.3, "kaki": 0.75, "awal": 5.7, "puncak": 7.95, "batu": 0.4, "sel": 3, "tingkat": 3 },
     "lengkungan_uji": { "bentang": 9.0, "tinggi": 11.5, "tebal": 1.4, "kaki": 0.95, "awal": 6.15, "puncak": 9.9, "batu": 0.55, "sel": 4, "tingkat": 4 }
   }
 }

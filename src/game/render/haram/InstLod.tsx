@@ -65,7 +65,7 @@ export function useLayananLight(night: boolean) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false }: { name: AnyMod; items: Mod[]; shadow?: boolean }) {
+export function InstLod({ name, items, shadow = false, far: farProp }: { name: AnyMod; items: Mod[]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number }) {
   const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
@@ -93,7 +93,7 @@ export function InstLod({ name, items, shadow = false }: { name: AnyMod; items: 
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], far = ALL[name].far ?? Infinity
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], far = farProp ?? ALL[name].far ?? Infinity
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)

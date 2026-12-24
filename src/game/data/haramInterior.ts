@@ -1,10 +1,10 @@
-import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, GATES, MAIN_OUTER, MATAF_POLY, OLD_GRID, distPoly, distSeg, hallCells, inFahd, toFahd, underRoof, type HallCol, type Pt } from '../config/haram'
+import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, OLD_GRID, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
 import { DECOR, hallLamps, nearIncline, nearLift, nearRide } from './haramDecor'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
-import { INTERIOR } from './interior'
+import { INTERIOR, UPPER_Y } from './interior'
 import { HARAM_NAV } from './haramNav'
 import { SAI_END_OPEN, WHEEL_HALF } from './saiCrowd'
 
@@ -22,43 +22,62 @@ export const SPAN = [OLD_GRID.step, FAHD.step] as const
 const RY = [[0, Math.PI / 2], [-FAHD.ang, Math.PI / 2 - FAHD.ang]] as const
 const CELLS = hallCells(), COLS = CELLS.map((c) => c.p)
 const ck = (g: number, i: number, j: number) => `${g}:${i}:${j}`
-const AT = new Map(CELLS.map((c) => [ck(c.g, c.i, c.j), c]))
 const mid = (...c: HallCol[]): Pt => [c.reduce((t, k) => t + k.p[0], 0) / c.length, c.reduce((t, k) => t + k.p[1], 0) / c.length]
 /** benda tinggi (tangga, ramp, eskalator, lift) yang tidak boleh dilintasi lengkungan atau plafon berpanel */
 const tall = (x: number, z: number) => nearIncline(x, z, 2) || nearRide(x, z, DECOR.clear) || nearLift(x, z, 4.5)
 
 export interface HallArch extends Placed { g: 0 | 1; /** kedua tiang penumpunya */ ends: [HallCol, HallCol]; /** 0 = ke arah baris, 1 = ke arah kolom */ dir: 0 | 1 }
-let ARCHES: HallArch[] | null = null
-/** lengkungan riwaq di antara dua tiang ruang salat yang bersebelahan di kisinya (bentang 9 m di bangunan lama, 5 m di sayap Raja Fahd) */
-export function hallArches(): HallArch[] {
-  if (ARCHES) return ARCHES
-  const out: HallArch[] = []
-  for (const c of CELLS) for (const dir of [0, 1] as const) {
-    const n = AT.get(ck(c.g, c.i + 1 - dir, c.j + dir))
+/** lengkungan di antara dua tiang yang bersebelahan di kisinya, pada ketinggian `y` */
+function archesOf(cells: HallCol[], y: number): HallArch[] {
+  const at = new Map(cells.map((c) => [ck(c.g, c.i, c.j), c])), out: HallArch[] = []
+  for (const c of cells) for (const dir of [0, 1] as const) {
+    const n = at.get(ck(c.g, c.i + 1 - dir, c.j + dir))
     if (!n) continue
     const [x, z] = mid(c, n)
-    if (!tall(x, z)) out.push({ p: [x, 0, z], ry: RY[c.g][dir], g: c.g, ends: [c, n], dir })
-  }
-  return (ARCHES = out)
-}
-/** kapital di awal lengkung, pada tiap tiang yang menumpu sedikitnya satu lengkungan */
-export function hallCapitals(): Placed[] {
-  const used = new Set<HallCol>()
-  for (const { ends } of hallArches()) for (const c of ends) used.add(c)
-  return CELLS.filter((c) => used.has(c)).map((c) => ({ p: [c.p[0], 0, c.p[1]], ry: RY[c.g][0], g: c.g }))
-}
-/** plafon berpanel di tengah petak yang keempat sisinya berlengkung */
-export function hallCoffers(): Placed[] {
-  const arch = new Set(hallArches().map(({ ends: [c], dir }) => `${ck(c.g, c.i, c.j)}:${dir}`)), has = (c: HallCol | undefined, dir: number) => !!c && arch.has(`${ck(c.g, c.i, c.j)}:${dir}`)
-  const out: Placed[] = []
-  for (const c of CELLS) {
-    const e = AT.get(ck(c.g, c.i + 1, c.j)), s2 = AT.get(ck(c.g, c.i, c.j + 1)), d = AT.get(ck(c.g, c.i + 1, c.j + 1))
-    if (!e || !s2 || !d || !has(c, 0) || !has(c, 1) || !has(s2, 0) || !has(e, 1)) continue
-    const [x, z] = mid(c, e, s2, d)
-    if (!tall(x, z)) out.push({ p: [x, 0, z], ry: RY[c.g][0], g: c.g })
+    if (!tall(x, z)) out.push({ p: [x, y, z], ry: RY[c.g][dir], g: c.g, ends: [c, n], dir })
   }
   return out
 }
+/** kapital di awal lengkung, pada tiap tiang yang menumpu sedikitnya satu lengkungan */
+function capitalsOf(cells: HallCol[], arches: HallArch[], y: number): Placed[] {
+  const used = new Set<HallCol>()
+  for (const { ends } of arches) for (const c of ends) used.add(c)
+  return cells.filter((c) => used.has(c)).map((c) => ({ p: [c.p[0], y, c.p[1]], ry: RY[c.g][0], g: c.g }))
+}
+/** plafon berpanel di tengah petak yang keempat sisinya berlengkung */
+function coffersOf(cells: HallCol[], arches: HallArch[], y: number): Placed[] {
+  const at = new Map(cells.map((c) => [ck(c.g, c.i, c.j), c]))
+  const arch = new Set(arches.map(({ ends: [c], dir }) => `${ck(c.g, c.i, c.j)}:${dir}`)), has = (c: HallCol | undefined, dir: number) => !!c && arch.has(`${ck(c.g, c.i, c.j)}:${dir}`)
+  const out: Placed[] = []
+  for (const c of cells) {
+    const e = at.get(ck(c.g, c.i + 1, c.j)), s2 = at.get(ck(c.g, c.i, c.j + 1)), d = at.get(ck(c.g, c.i + 1, c.j + 1))
+    if (!e || !s2 || !d || !has(c, 0) || !has(c, 1) || !has(s2, 0) || !has(e, 1)) continue
+    const [x, z] = mid(c, e, s2, d)
+    if (!tall(x, z)) out.push({ p: [x, y, z], ry: RY[c.g][0], g: c.g })
+  }
+  return out
+}
+let ARCHES: HallArch[] | null = null
+/** lengkungan riwaq di antara dua tiang ruang salat yang bersebelahan di kisinya (bentang 9 m di bangunan lama, 5 m di sayap Raja Fahd) */
+export const hallArches = (): HallArch[] => (ARCHES ??= archesOf(CELLS, 0))
+export const hallCapitals = (): Placed[] => capitalsOf(CELLS, hallArches(), 0)
+export const hallCoffers = (): Placed[] => coffersOf(CELLS, hallArches(), 0)
+
+// ---------- lantai atas sayap Raja Fahd: lengkungan kisi 5 m setinggi ruangnya, dan sisi dalam tiga kubah ----------
+/**
+ * Ukuran lantai atas sayap (tools/rhino/interior.json): tinggi ruang dari lantai atas ke plafon, tinggi awal lengkung `riwaq5a`,
+ * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; sisanya PERKIRAAN.
+ */
+export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 4.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
+let UP_ARCHES: HallArch[] | null = null
+/** lengkungan lantai atas sayap: di antara tiang kisi 5 m yang bersebelahan; di petak kubah hanya tepi petaknya yang berlengkung */
+export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))
+/** kapital lantai atas: modul yang sama dengan lantai dasar, digeser ke tinggi awal lengkung lantai atas */
+export const upperCapitals = (): Placed[] => capitalsOf(upperWingCells(), upperArches(), UPPER_Y + ATAS.spring - ATAS.spring0)
+/** plafon berpanel lantai atas: modul bentang 5 m lantai dasar, digeser ke plafon lantai atas; petak kubah dibiarkan terbuka */
+export const upperCoffers = (): Placed[] => coffersOf(upperWingCells(), upperArches(), DECOR.ceil2 - HH.ceil)
+/** sisi dalam tiga kubah: berdiri di tepi bukaan plafon lantai atas, searah kisi sayap */
+export const domeShells = (): Placed[] => FAHD.domes.map(([a, b]) => { const [x, z] = fromFahd(a, b); return { p: [x, DECOR.ceil2, z], ry: -FAHD.ang } })
 
 // ---------- lorong gerbang: lengkung besar berpilar dan lampu gantung ----------
 /** ukuran modul lengkung lorong (tools/rhino/interior.json): bentang antar-as pilar, lebar pilar, tebal dinding */
@@ -106,7 +125,7 @@ export function aisleLamps(): Placed[] {
     if (d > LORONG.step * 1.6) continue
     const x = (p[0] + q[0]) / 2, z = (p[2] + q[2]) / 2
     // kedua lengkung harus di ruas lorong yang sama (lorong Gerbang Raja Fahd berbelok di batas sayap)
-    if (!tall(x, z) && colGap(x, z) > 3 && AISLES.some(([u, v]) => distSeg(x, z, u, v) < 0.01)) out.push({ p: [x, 9, z] })
+    if (!tall(x, z) && colGap(x, z) > 3 && AISLES.some(([u, v]) => distSeg(x, z, u, v) < 0.01)) out.push({ p: [x, HH.ceil, z] })
   }
   // lorong tengah sayap Raja Fahd: lampu gantung besar tiap tiga petak (15 m), sebaris dengan lentera ruang salat di kiri-kanannya
   const nave = AISLES.find(([, b]) => b === FAHD_NAVE_END)
@@ -114,7 +133,7 @@ export function aisleLamps(): Placed[] {
     const [a, b] = nave, b0 = toFahd(a[0], a[1])[1], b1 = toFahd(b[0], b[1])[1]
     for (let m = -6; m <= 3; m++) {
       const t = (FAHD.row0 + 1.5 * FAHD.step + m * DECOR.wingStep - b0) / (b1 - b0), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t
-      if (t > 0 && t < 1 && inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 8 && !tall(x, z) && colGap(x, z) > 3) out.push({ p: [x, 9, z] })
+      if (t > 0 && t < 1 && inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 8 && !tall(x, z) && colGap(x, z) > 3) out.push({ p: [x, HH.ceil, z] })
     }
   }
   return out
@@ -247,17 +266,20 @@ export function bollardAim(x: number, z: number, gx: number, gz: number): [numbe
 
 // ---------- pengelompokan per zona ----------
 /** `arches5` dan `coffers5`: lengkungan dan plafon berbentang 5 m di sayap Raja Fahd */
-export interface ZoneSet { arches: Placed[]; arches5: Placed[]; capitals: Placed[]; coffers: Placed[]; coffers5: Placed[]; aisle: AisleArch[]; lamps: Placed[]; screens: Placed[]; signs: HangSign[] }
+/** `up`: isi lantai atas sayap Raja Fahd di zona itu (lengkungan `riwaq5a`, kapital, plafon bentang 5 m, sisi dalam kubah) */
+export interface ZoneSet { arches: Placed[]; arches5: Placed[]; capitals: Placed[]; coffers: Placed[]; coffers5: Placed[]; aisle: AisleArch[]; lamps: Placed[]; screens: Placed[]; signs: HangSign[]; up: { arches: Placed[]; capitals: Placed[]; coffers: Placed[]; domes: Placed[] } }
 const inZone = <T extends { p: [number, number, number] }>(list: T[], id: ZoneId) => list.filter(({ p }) => zoneOf(p[0], p[2]) === id)
 let cache: Record<string, ZoneSet> | null = null
 /** isi interior satu zona (dihitung sekali) */
 export function zoneSet(id: ZoneId): ZoneSet {
   if (!cache) {
     const all = { arches: hallArches(), capitals: hallCapitals(), coffers: hallCoffers(), aisle: aisleArches(), lamps: aisleLamps(), screens: prayerScreens(), signs: hangSigns() }
+    const up = { arches: upperArches(), capitals: upperCapitals(), coffers: upperCoffers(), domes: domeShells() }
     cache = {}
     for (const z of ['selatan', 'barat', 'utara', 'timur', 'masaa'] as ZoneId[]) cache[z] = {
       arches: inZone(all.arches, z).filter((k) => !k.g), arches5: inZone(all.arches, z).filter((k) => k.g), capitals: inZone(all.capitals, z),
       coffers: inZone(all.coffers, z).filter((k) => !k.g), coffers5: inZone(all.coffers, z).filter((k) => k.g), aisle: inZone(all.aisle, z), lamps: inZone(all.lamps, z), screens: inZone(all.screens, z), signs: inZone(all.signs, z),
+      up: { arches: inZone(up.arches, z), capitals: inZone(up.capitals, z), coffers: inZone(up.coffers, z), domes: inZone(up.domes, z) },
     }
   }
   return cache[id]
