@@ -57,7 +57,7 @@ describe('UJI SELURUH JALUR NPC terhadap dinding, tiang, pagar dan lubang lantai
     }
     expect(checked).toBeGreaterThan(500_000)
     expect([...upper].sort()).toEqual(['balkon', 'eskalator', 'lantai2'])
-  })
+  }, 30000) // uji menyeluruh ini berat: di mesin yang lambat melewati batas bawaan 5 detik
   test('kursi roda: seluruh perjalanannya bebas benda padat, dan tidak pernah berada di eskalator, tangga atau ramp', () => {
     let hidden = 0, up = 0
     for (let t = 0; t <= WHEEL_TRIP.len; t += 0.1) {

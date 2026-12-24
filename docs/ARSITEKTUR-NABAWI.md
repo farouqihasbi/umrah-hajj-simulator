@@ -22,6 +22,8 @@ Ditulis 2026-12-24 di cabang `claude/nabawi-arsitektur-asli`.
 | N8 | Saudipedia, "The Pulpit of Prophet Muhammad (PBUH)" https://saudipedia.com/en/the-pulpit-of-prophet-muhammed-pbuh | dibaca lewat ringkasan hasil pencarian 2026-12-24; tidak ada ukuran yang diambil darinya |
 | W3 | Wikipedia bahasa Arab, "الروضة الشريفة" https://ar.wikipedia.org/wiki/الروضة_الشريفة (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
 | W4 | Wikipedia bahasa Arab, "الحجرة النبوية" https://ar.wikipedia.org/wiki/الحجرة_النبوية (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| M1 | Madain Project, "Gates of Masjid an-Nabawi" https://madainproject.com/gates_of_masjid_an_nabawi dan halaman tiap gerbang | dibaca lewat ringkasan hasil pencarian 2026-12-24 (nomor gerbang 3, 4, 39, 40, 41); belum dibuka langsung |
+| T2 | Enam model 3D berbayar di TurboSquid, tautan dari pemilik proyek 2026-12-24: Masjid Nabawi (2285285), payung (2380022), menara (2352555), Raudhah (1516818), Ka'bah (1111981), Abraj Al-Bait (1080484) | **belum terbaca** (halaman menolak pembukaan otomatis); pemilik proyek memilih memakainya sebagai acuan bentuk saja, lewat tangkapan layar yang menyusul |
 | J2 | Harian Al-Jazirah, 25-09-2008 https://www.al-jazirah.com/2008/20080925/ym1.htm | halaman dibuka langsung 2026-12-24 |
 | T1 | Model 3D berbayar "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek https://www.turbosquid.com/3d-models/masjid-nabawi-717820 | **belum terbaca**: situsnya sudah diizinkan pemilik proyek 2026-12-24, tetapi halamannya menolak pembukaan otomatis (pemeriksaan "bukan robot"), jadi isinya belum terlihat. Statusnya sama dengan model Sketchfab di `docs/LISENSI-ASET.md`: acuan bentuk saja; mesh, tekstur dan gambarnya tidak disalin |
 
@@ -140,6 +142,35 @@ Yang masih perkiraan atau belum dibuat:
 - Dua tiang bernama lain (Marba'at al-Qabr dan Tahajjud) berada di balik pagar, jadi tidak diberi papan nama.
 - Tidak ada lampu gantung di bagian Utsmani.
 - Dinding dalam, riwaq dan pintu perluasan Saudi pertama masih memakai modul yang sama dengan perluasan Raja Fahd.
+
+## Langkah 3: gerbang dan menara (2026-12-24)
+
+Yang dibaca dari garis luar peta [P1]:
+
+- **Tonjolan gerbang.** Sisi utara tiga balok gerbang (tengahnya x 130,7; 3,6; −118), sisi barat dan timur masing-masing dua (z −117,9 dan −252,5), sisi selatan perluasan dua (x −120,3 dan 139,7). Tiap balok menonjol 8 sampai 10 m dan diapit dua menara pintu. Jumlahnya tujuh di utara, barat dan timur, dan dua di selatan: sama dengan sumber [N1] (tujuh gerbang utama berpintu lima, dua gerbang selatan berpintu tiga).
+- **Titik pintu** di ruas dinding yang lurus: utara x 66,2 dan −56,9; selatan perluasan x 69,8 dan −54,7; dinding barat bangunan lama z −26,6; −40,7; −60,7; dinding timurnya z −27,7 dan −59,7.
+- **Menara**: sepuluh titik dengan tingginya (enam 104 m, empat 70 m). Dua menara sisi kiblat berdiri di dalam bangunan, di (−34,6; −23,8) dan (45,3; −24,9), tepat di selatan garis Bab as-Salam dan Bab al-Baqi'.
+- **Bangunan eskalator**: empat, 15 × 10 m di barat dan timur (z sekitar −180) dan 22 × 8 m di barat daya dan tenggara, menempel sisi dalam dinding.
+
+Yang dibangun:
+
+- **Tujuh gerbang utama berpintu lima** (tiga di utara, dua di barat, dua di timur) dan **dua gerbang berpintu tiga** di selatan perluasan (Quba dan Makkah). Muka gerbang menonjol 6 m dari dinding, setinggi 14 m, diapit dua menara pintu setinggi 16,5 m. Pintunya satu tiap petak 6 m, jadi orang yang masuk berjalan di antara dua deret tiang.
+- **Daun pintu 3 × 6 m** [W2], digambar terbuka; pintu samping di tiap menara pintu digambar tertutup. Bidang kaligrafi di atas pintu tengah kosong.
+- **Gerbang Raja Fahd** di tengah sisi utara, diapit dua menara 104 m, dengan tujuh kubah: satu di atas tiap petak pintu dan tiap menara pintu, yang tengah lebih besar.
+- **Garis dinding lama** di balik tiap gerbang menjadi deret lengkung bertiang, sehingga serambi gerbang menyatu dengan ruang salat.
+- **Pintu lain di letak peta**: Gerbang Umar dipindah ke x −120,2; pintu samping selatan di x −54,2 (4 al-Hijrah) dan 65,8 (38 Bilal); Bab ar-Rahmah (3) dan Bab an-Nisa (39) ditambahkan berhadapan di z −60; Bab al-Baqi' (41) dipindah berhadapan dengan Bab as-Salam (1) di ujung lorong Muwajahah. Nomor gerbang dari [M1].
+- **Menara**: keempat menara lama 70 m (sebelumnya dua di antaranya 60 m). Dua menara sisi kiblat dipindah ke letak peta, dipaskan ke satu petak tiang tepat di selatan lorong Muwajahah (selisih dari peta 1,7 m dan 0,8 m), berkaki 4,7 m menurut tapaknya di peta.
+- **Empat bangunan eskalator** di letak dan ukuran peta, dengan papan nama tiga bahasa.
+
+Yang masih perkiraan atau disederhanakan:
+
+- Tonjolan gerbang 6 m (peta 8 sampai 10 m) dan lebar muka gerbang 30 m (peta 34 sampai 43 m); menara pintu 6 m (peta 10 sampai 19 m).
+- Tinggi muka gerbang dan menara pintu, hiasan, serta bentuk dan susunan tujuh kubah Gerbang Raja Fahd: dari uraian tertulis, belum dari foto atau gambar.
+- Pintu bagian Utsmani dipaskan ke tengah lorong: Bab as-Salam 3,9 m dan Bab al-Baqi' 2,8 m di utara titiknya di peta, yang lain paling banyak 0,7 m. Bab Jibril tidak punya titik di peta; letaknya perkiraan.
+- Bab al-Hijrah menurut [M1] berlengkung ganda; di permainan masih portal tunggal. Portal tunggal lainnya masih berbukaan 7,2 m.
+- Bangunan eskalator: bentuk muka dan eskalatornya perkiraan, tidak berjalan, dan atap belum bisa didatangi. Sumber [N1] menyebut enam bangunan; peta hanya memuat empat.
+- Tinggi menara lama: peta dan [N3] 70 m, [W2] dan [J2] 72 m; dipakai 70 m.
+- Jumlah kubah kecil bagian Utsmani menjadi 125 (dua petak ditempati kaki menara).
 
 ## Yang masih perlu dari pemilik proyek
 

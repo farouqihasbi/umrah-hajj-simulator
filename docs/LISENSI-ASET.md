@@ -39,4 +39,8 @@ Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkas: Yas
 
 Bagian Utsmani Masjid Nabawi (langkah 2, 2026-12-24): modul `nb_tiang_lama`, `nb_plafon_kubah`, `nb_mihrab` dan `nb_hujrah` dibuat skrip proyek sendiri. Ukuran pagar kamar makam dan Raudhah diambil sebagai fakta dari Wikipedia bahasa Arab (CC BY-SA) dan Saudipedia; tidak ada teks, gambar atau model dari kedua situs itu yang disalin. Bidang kaligrafi dibiarkan kosong.
 
+Gerbang, menara dan bangunan eskalator Masjid Nabawi (langkah 3, 2026-12-24): modul `nb_gerbang5`, `nb_gerbang3`, `nb_gerbang_fahd` dan `nb_eskalator` dibuat skrip proyek sendiri. Letak gerbang, menara dan bangunan eskalator dari OpenStreetMap (ODbL); jumlah pintu dan ukuran daun pintu sebagai fakta dari Saudipedia dan Wikipedia bahasa Arab.
+
+Enam model TurboSquid lain yang tautannya dikirim pemilik proyek 2026-12-24 (Masjid Nabawi 2285285, payung 2380022, menara 2352555, Raudhah 1516818, Ka'bah 1111981, Abraj Al-Bait 1080484): model berbayar, halamannya belum terbaca dari lingkungan kerja. Pemilik proyek memilih memakainya sebagai acuan bentuk saja; tidak ada mesh, tekstur atau gambar darinya di repositori ini.
+
 Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.

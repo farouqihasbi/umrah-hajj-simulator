@@ -936,3 +936,17 @@ Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `38d88c3`: depan dari selatan 91; dari atas 93; dari atas miring 92; Raudhah dari utara 70 (terendah 68); lorong Muwajahah 83; pagar kamar makam dari Raudhah 77; mihrab dan mimbar 78 (terendah 72); langit-langit berkubah 86; batas perluasan Saudi dan bagian Utsmani 76; halaman dalam 70; riwaq perluasan Saudi pertama 68; Raudhah dengan kamera permainan 71.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan langsung dengan tangan di lorong Raudhah (yang ada uji hitung rute dan uji main otomatis).
 - **Menyimpang dari rencana**: modul dibuat dengan skrip Blender, belum lewat Grasshopper. Dakkat al-Aghawat tidak dibuat karena tidak ada ukuran bersumber.
+
+## Masjid Nabawi langkah 3: gerbang dan menara (2026-12-24)
+
+Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md` bagian "Langkah 3"; ukuran dan sumbernya di `docs/UKURAN.md` Tahap 6, sumber [56].
+
+- **Yang berubah**: `config/madinah.ts` (`BIG_GATES`, `GATE`, `ESCALATORS`, `MINARETS` di letak peta, pintu baru, `solidRuns` dengan lebar celah per pintu), `render/madinah/nabawiModules.ts` (gerbang besar, serambi, tabrakan pintu, bangunan eskalator, menara), `Nabawi.tsx`, `data/madinahMission.ts` (keluar lewat Bab al-Baqi' lurus dari lorong Muwajahah), `data/nabawiRef.ts`, `tools/blender/build_tahap6_nabawi.py` dan `nabawi.glb` (1.211 KB).
+- **Modul baru**: `nb_gerbang5`, `nb_gerbang3`, `nb_gerbang_fahd`, `nb_eskalator`. `menara_nb60` dihapus.
+- **Angka**: 9 gerbang besar dengan 41 pintu, 17 portal tunggal, 50 tiang serambi, 1.995 tiang perluasan, 230 tiang perluasan Saudi pertama, 164 tiang bagian Utsmani, 125 kubah kecil, 10 menara, 4 bangunan eskalator.
+- **Uji**: `bun test` 796 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (inti 4,9 MB, 10 model 6,3 MB). Empat uji baru di `render/madinah/nabawiPlan.test.ts`.
+- **Uji main otomatis**: `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw` semuanya `screen=complete` tanpa galat.
+- **Segitiga per layar** (batas 300.000): 87.000 sampai 163.000 di dua belas pandangan gerbang, menara dan eskalator.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan melewati tiap pintu (yang ada uji hitung: tiap pintu bebas dari dinding, pilar, menara pintu dan tiang sejauh 4 m di luar sampai 14 m di dalam).
+- **Catatan uji**: uji jalur NPC Masjidil Haram (`data/haramUpper.test.ts`) diberi batas waktu 30 detik, karena di mesin kerja yang sedang lambat ia melewati batas bawaan 5 detik; isinya tidak diubah dan tetap lulus.
+- **Menyimpang dari rencana**: modul dibuat dengan skrip Blender, belum lewat Grasshopper.

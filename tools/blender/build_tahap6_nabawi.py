@@ -250,6 +250,89 @@ def nb_gerbang(lod):
     return m
 
 
+def geser(G, c):
+    """bingkai sisi G digeser sejauh c sepanjang u"""
+    return lambda u, v, d: G(u + c, v, d)
+
+
+def gerbang_besar(lod, doors, domes=False):
+    """balok gerbang yang menonjol 6 m dari garis dinding (z = 0, +z ke luar): muka gerbang setinggi 14 m berpintu `doors`, satu pintu tiap petak 6 m,
+    daun pintu 3 × 6 m (sumber: docs/UKURAN.md) terbuka ke dalam; diapit dua menara pintu 6 × 9,75 m setinggi 16,5 m yang masing-masing berpintu samping
+    (digambar tertutup). Sisi dalam terbuka ke ruang salat. domes: tujuh kubah Gerbang Raja Fahd. Tinggi, hiasan dan susunan kubah ESTIMASI."""
+    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (12, 6, 3)[lod]; Wf = doors * 3.0; Z0, Z1, top, tt = 5.4, 6.6, 14.0, 16.5
+    xs = [(i - (doors - 1) / 2) * 6.0 for i in range(doors)]
+
+    def daun(x, za, zb):                                       # daun pintu tegak lurus muka gerbang, terlihat dari dua sisi
+        Gp, Gn = side_frame(NX, x), side_frame(-NX, -x)
+        q4(m, [Gp(-zb, 0, .03), Gp(-za, 0, .03), Gp(-za, 6, .03), Gp(-zb, 6, .03)], 'pintu'); q4(m, [Gn(za, 0, .03), Gn(zb, 0, .03), Gn(zb, 6, .03), Gn(za, 6, .03)], 'pintu')
+
+    def kubah_kecil(c, r):
+        k = (12, 8, 4)[lod]; putar(m, [(r * 1.05, 0), (r * 1.05, .7), (r, .76)], k, 'gading', c); putar(m, [(a, .76 + b) for a, b in kubah(r, r * 1.02, (6, 4, 2)[lod])], k, 'putih', c)
+        if lod < 2: putar(m, [(.1, r * 1.02 + .7), (.16, r * 1.02 + 1.0), (.03, r * 1.02 + 1.25), (0, r * 1.02 + 1.9)], 5, 'emas', c)
+
+    for cx in xs:
+        Fc, Bc = geser(F, cx), geser(B, -cx)
+        if lod == 2:
+            q4(m, [Fc(-3, 0, Z1), Fc(3, 0, Z1), Fc(3, top, Z1), Fc(-3, top, Z1)], 'blok'); q4(m, [Fc(-1.5, 0, Z1 + .03), Fc(1.5, 0, Z1 + .03), Fc(1.5, 7.4, Z1 + .03), Fc(-1.5, 7.4, Z1 + .03)], 'gelap')
+            q4(m, [Bc(-3, 0, -Z0), Bc(3, 0, -Z0), Bc(3, top, -Z0), Bc(-3, top, -Z0)], 'marmer'); continue
+        muka(m, Fc, 3, top, 1.5, 6.0, 1.7, Z1, n, 'blok', .32 if lod == 0 else None); muka(m, Bc, 3, top, 1.5, 6.0, 1.7, -Z0, n, 'marmer')
+        rongga(m, Fc, 1.5, 6.0, 1.7, Z0, Z1, n, 'gading')
+        q4(m, [Fc(-1.5, 6, 6.0), Fc(1.5, 6, 6.0), Fc(1.5, 7.75, 6.0), Fc(-1.5, 7.75, 6.0)], 'kisi'); q4(m, [Bc(-1.5, 6, -6.0), Bc(1.5, 6, -6.0), Bc(1.5, 7.75, -6.0), Bc(-1.5, 7.75, -6.0)], 'kisi')
+        kotak(m, Fc, -1.5, 1.5, 5.92, 6.06, Z0 + .15, Z1 - .15, 'emas', True)
+        for sd in (-1, 1): daun(cx + sd * 1.44, Z0 - 1.5, Z0)
+        if lod == 0:
+            for q in (-3, 3): kotak(m, Fc, q - .34, q + .34, 0, 13.2, Z1, Z1 + .26, 'gading'); kotak(m, Fc, q - .44, q + .44, 0, 1.0, Z1, Z1 + .36, 'granit')
+            for i in range(4): x = -2.25 + i * 1.5; kotak(m, Fc, x - .45, x + .45, top, top + .7, Z0 + .3, Z1 - .3, 'putih', True)
+    if lod < 2:
+        kotak(m, F, -Wf, Wf, 13.2, 13.5, Z1, Z1 + .26, 'emas'); kotak(m, F, -Wf, Wf, 13.5, top, Z1, Z1 + .42, 'putih')
+        q4(m, [F(-2, 9.2, Z1 + .06), F(2, 9.2, Z1 + .06), F(2, 10.1, Z1 + .06), F(-2, 10.1, Z1 + .06)], 'plakat')
+        if lod == 0: kotak(m, F, -2.15, 2.15, 9.05, 9.2, Z1, Z1 + .16, 'emas'); kotak(m, F, -2.15, 2.15, 10.1, 10.25, Z1, Z1 + .16, 'emas')
+    flat(m, [F(-Wf, top, Z1), F(Wf, top, Z1), F(Wf, top, Z0), F(-Wf, top, Z0)], 'putih')
+    for sd in (-1, 1):                                         # menara pintu
+        c = sd * (Wf + 3); Fc, Bc = geser(F, c), geser(B, -c); Go, Gi = side_frame(V(sd, 0, 0), Wf + 6), side_frame(V(-sd, 0, 0), -Wf); sz = 3 if lod < 2 else 9
+        uo = (-9, .75) if sd > 0 else (-.75, 9); ui = (-.75, 9) if sd > 0 else (-9, .75)
+        ubin(m, Fc, -3, 3, 0, tt, 9, 'blok', sz); ubin(m, Go, *uo, 0, tt, 0, 'blok', sz); ubin(m, Gi, *ui, 0, tt, 0, 'marmer', sz); ubin(m, Bc, -3, 3, 0, tt, .75, 'marmer', sz)
+        flat(m, [Fc(-3, tt, 9), Fc(3, tt, 9), Fc(3, tt, -.75), Fc(-3, tt, -.75)], 'putih')
+        for h in (-1, 1): a, b = (-1.5, 0) if h < 0 else (0, 1.5); q4(m, [Fc(a, 0, 9.04), Fc(b, 0, 9.04), Fc(b, 6, 9.04), Fc(a, 6, 9.04)], 'pintu', ((0, 0), (1, 0), (1, 1), (0, 1)) if h < 0 else ((1, 0), (0, 0), (0, 1), (1, 1)))
+        if lod < 2:
+            q4(m, [Fc(-1.5, 6, 9.04), Fc(1.5, 6, 9.04), Fc(1.5, 7.6, 9.04), Fc(-1.5, 7.6, 9.04)], 'kisi'); q4(m, [Fc(-1.1, 9.6, 9.04), Fc(1.1, 9.6, 9.04), Fc(1.1, 13, 9.04), Fc(-1.1, 13, 9.04)], 'kisi')
+            kotak(m, Fc, -3.08, 3.08, tt - 1.0, tt - .7, 9, 9.26, 'emas'); kotak(m, Fc, -1.7, 1.7, 7.6, 7.78, 9, 9.2, 'emas')
+        if lod == 0:
+            for q in (-1.62, 1.62): kotak(m, Fc, q - .12, q + .12, 0, 7.6, 9, 9.2, 'emas')
+            for i in range(4): x = -2.25 + i * 1.5; kotak(m, Fc, x - .45, x + .45, tt, tt + .7, 8.4, 9, 'putih', True)
+        if domes: kubah_kecil(V(c, tt, 4.1), 2.3)
+    if domes:
+        for cx in xs: kubah_kecil(V(cx, 13.1, 2.9), 2.75 if cx == 0 else 2.2)
+    return m
+
+
+def nb_gerbang5(lod): return gerbang_besar(lod, 5)
+def nb_gerbang3(lod): return gerbang_besar(lod, 3)
+def nb_gerbang_fahd(lod): return gerbang_besar(lod, 5, True)
+
+
+def nb_eskalator(lod):
+    """bangunan eskalator ke atap, 15 × 9 m setinggi 12,5 m (diskala ke tapaknya di peta): berlapis marmer, tiga bukaan lengkung di muka (+z)
+    yang memperlihatkan dua eskalator; bentuknya ESTIMASI. Atap belum bisa didatangi di permainan"""
+    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (10, 6, 3)[lod]; hx, hz, H = 7.5, 4.5, 12.5; sz = 3 if lod < 2 else 9
+    ubin(m, B, -hx, hx, 0, H, hz, 'marmer', sz)
+    for sd in (-1, 1): ubin(m, side_frame(V(sd, 0, 0), hx), -hz, hz, 0, H, 0, 'marmer', sz)
+    for cx in (-5, 0, 5):
+        Fc = geser(F, cx)
+        if lod == 2: q4(m, [Fc(-2.5, 0, hz), Fc(2.5, 0, hz), Fc(2.5, H, hz), Fc(-2.5, H, hz)], 'marmer'); q4(m, [Fc(-1.8, 0, hz + .03), Fc(1.8, 0, hz + .03), Fc(1.8, 5.6, hz + .03), Fc(-1.8, 5.6, hz + .03)], 'gelap'); continue
+        muka(m, Fc, 2.5, H, 1.8, 4.4, 1.5, hz, n, 'marmer', .3 if lod == 0 else None); rongga(m, Fc, 1.8, 4.4, 1.5, hz - .6, hz, n, 'gading')
+    if lod == 2: return m
+    q4(m, [F(-hx, 0, hz - 2.9), F(hx, 0, hz - 2.9), F(hx, 6.4, hz - 2.9), F(-hx, 6.4, hz - 2.9)], 'gelap')
+    for z0 in (hz - 1.0, hz - 2.0):                              # dua eskalator berdampingan, naik dari kiri ke kanan
+        z1 = z0 - .8; flat(m, [V(-6, 0, z0), V(6, 6.2, z0), V(6, 6.2, z1), V(-6, 0, z1)], 'granit')
+        q4(m, [V(-6, 0, z0), V(6, 6.2, z0), V(6, 7.1, z0), V(-6, .9, z0)], 'logam'); flat(m, [V(-6, .9, z0 + .05), V(6, 7.1, z0 + .05), V(6, 7.1, z0 - .05), V(-6, .9, z0 - .05)], 'gelap')
+    kotak(m, F, -hx, hx, 7.3, 7.6, hz, hz + .14, 'emas')
+    if lod == 0:
+        kotak(m, F, -hx, hx, 0, .9, hz, hz + .12, 'granit')
+        for q in (-7.5, -2.5, 2.5, 7.5): kotak(m, F, q - .3, q + .3, 0, 7.3, hz, hz + .2, 'gading')
+    return m
+
+
 def nb_tiang(lod):
     """tiang marmer perluasan Raja Fahd: alas berkisi kuningan, mahkota kuningan bercahaya, awal lengkung di 5,6 m (sumber: docs/UKURAN.md);
     garis tengah badan 0,78 m dan alas 1,4 m adalah pendekatan dari foto, bukan ukuran bersumber"""
@@ -380,7 +463,6 @@ def menara(H, b, tiers, lod, puncak='emas'):
 
 def menara_nb104(lod): return menara(104, 7.2, [(8, 3.1, 3.0, .26, .47), (24, 2.7, 2.6, .47, .66), (24, 2.2, 2.1, .66, .83)], lod)
 def menara_nb70(lod): return menara(70, 6.6, [(8, 2.6, 2.5, .28, .55), (24, 2.1, 2.0, .55, .8)], lod)
-def menara_nb60(lod): return menara(60, 6.2, [(8, 2.7, 2.6, .3, .56), (24, 2.0, 1.9, .56, .8)], lod, 'hijau')
 
 
 def tiang_payung(m, lod, top=12.2):
@@ -648,7 +730,7 @@ def ba_kolam(lod):
     return m
 
 
-NAMA = [nb_dinding, nb_gerbang, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, menara_nb60, payung, payung_tutup, nb_pagar, nb_rak, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
+NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
         ba_lengkung, ba_kubah_panjang, ba_ujung, ba_dinding, ba_gerbang, menara_birali, menara_sudut, kubah_birali, ba_teduh, ba_wudhu, ba_kolam]
 objs = []
 for f in NAMA:

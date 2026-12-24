@@ -46,7 +46,7 @@ test('rute misi di Masjid Nabawi tidak menabrak tiang payung, tiang ruang shalat
   const hit = (x: number, z: number) => (poles.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'payung' : cols.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'tiang' : MINARETS.some((p) => Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)) < 3.5) ? 'menara' : x > CHAMBER.x0 - 0.5 && x < CHAMBER.x1 + 0.5 && z > CHAMBER.z0 - 0.5 && z < CHAMBER.z1 + 0.5 ? 'hujrah' : null)
   for (const steps of [NABAWI_STEPS, QUBA_STEPS]) { let from: Pt | null = null; for (const s of steps) { if (s.zone !== 'city') { from = null; continue } walk([...(from ? [from] : []), ...(s.route as Pt[])], hit, s.id); from = (s.route as Pt[]).at(-1)! } }
   walk(H1.toBus, hit, 'bus'); for (const c of N.COURTS) expect(cols.some(([x, z]) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)).toBe(false)
-  for (const a of N.nabawiColumns()) expect(a[0] > MQ.x0 && a[0] < MQ.x1).toBe(true)
+  for (const a of N.nabawiColumns()) expect(a[0] >= MQ.x0 && a[0] <= MQ.x1).toBe(true)
 })
 test('rute misi miqat dan lintasan rombongan tidak menabrak pilar, kolam, atau bangunan Bir Ali', () => {
   const piers = N.birAliPiers(), hit = (x: number, z: number) => (piers.some((p) => Math.abs(p[0] - x) < 1.4 && Math.abs(p[1] - z) < 1.3) ? 'pilar' : Math.hypot(x - N.BA_POOL[0], z - N.BA_POOL[1]) < 3.1 ? 'kolam' : N.BA_PALMS.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.8) ? 'pohon' : Math.abs(z - N.BA.z1) < 1 && Math.abs(x) > 3 && Math.abs(x) < 41 ? 'dinding' : null)

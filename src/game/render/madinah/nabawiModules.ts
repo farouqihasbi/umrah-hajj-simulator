@@ -1,17 +1,17 @@
 import { inPoly } from '../../config/haram'
-import { CHAMBER, DOME, FENCES, FENCE_HALF, MIMBAR, MINARETS, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA, RAWDAH, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCES, FENCE_HALF, GATE, MIMBAR, MINARETS, bigGateAt, gateDoors, gateFace, type GateKind, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA, RAWDAH, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
 import { MIHRABS } from '../../data/nabawiOld'
 import { along, type Mod, type ModSpec } from '../haram/modules'
 import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
 
 /** Penataan modul Masjid Nabawi dan Masjid Bir Ali (public/assets/buildings/nabawi.glb, tools/blender/build_tahap6_nabawi.py). Data murni, dipakai tampilan dan tabrakan. */
-export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
-  | 'menara_nb104' | 'menara_nb70' | 'menara_nb60' | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
+export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_eskalator' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
+  | 'menara_nb104' | 'menara_nb70' | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
 export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
-  nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_tiang: { lod: [14, 40], r: 3.2, cy: 2.8, far: 150 }, nb_lengkung: { lod: [14, 36], r: 4.9, cy: 9.05, far: 110 },
+  nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang5: { lod: [70, 200], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [70, 200], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [70, 200], r: 25.5, cy: 10 }, nb_eskalator: { lod: [30, 80], r: 10.8, cy: 6.3 }, nb_tiang: { lod: [14, 40], r: 3.2, cy: 2.8, far: 150 }, nb_lengkung: { lod: [14, 36], r: 4.9, cy: 9.05, far: 110 },
   nb_plafon: { lod: [16, 40], r: 4.4, cy: 12.5, far: 110 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
   nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 12.2, cy: 3.5 }, nb_tiang_lama: { lod: [12, 34], r: 3.1, cy: 2.8, far: 120 }, nb_plafon_kubah: { lod: [14, 36], r: 4.6, cy: 11.3, far: 90 }, nb_mihrab: { lod: [16, 45], r: 3.4, cy: 2.5 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
-  menara_nb104: { lod: [90, 260], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [80, 220], r: 35.3, cy: 34.8 }, menara_nb60: { lod: [80, 220], r: 30.4, cy: 29.8 }, payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
+  menara_nb104: { lod: [90, 260], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [80, 220], r: 35.3, cy: 34.8 }, payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
   ba_lengkung: { lod: [24, 65], r: 7.2, cy: 5.5 }, ba_kubah_panjang: { lod: [24, 65], r: 6.6, cy: 2.5 }, ba_ujung: { lod: [24, 65], r: 4.8, cy: 2.6 }, ba_dinding: { lod: [30, 95], r: 9.4, cy: 8.4 }, ba_gerbang: { lod: [45, 130], r: 11.3, cy: 10 },
   menara_birali: { lod: [80, 220], r: 32.6, cy: 31.9 }, menara_sudut: { lod: [60, 170], r: 13.5, cy: 13 }, kubah_birali: { lod: [14, 45], r: 2.1, cy: 1.2 }, ba_teduh: { lod: [35, 100], r: 9.3, cy: 3.5 }, ba_wudhu: { lod: [35, 100], r: 11.9, cy: 2.5 }, ba_kolam: { lod: [25, 80], r: 4, cy: 1.1 },
 }
@@ -27,21 +27,64 @@ export const OLD_POLY: Pt[] = [[MQ.oldX0, MQ.oldNorth], [MQ.oldX1, MQ.oldNorth],
 export const DOOR_HALF = 3.6, PORTAL_HALF = 5
 /** modul dinding dibuat setinggi 12 m; diregangkan ke puncak dinding 13 m */
 const WALL_SY = MQ.wallH / 12
+/** gerbang besar di pintu `g` pada dinding `s`, bila ada */
+const bigOn = (s: WallSeg, g: number) => (s.a[1] === s.b[1] ? bigGateAt(g, s.a[1]) : bigGateAt(s.a[0], g))
+/** dinding tidak dipasang selebar modul gerbangnya: portal tunggal 10 m, atau muka gerbang besar beserta dua menara pintunya */
+const wallGap = (s: WallSeg) => (g: number) => { const b = bigOn(s, g); return b ? gateFace(b.kind) + GATE.tower : PORTAL_HALF }
+/** celah tabrakan di garis dinding: bukaan pintu tunggal, atau seluruh muka gerbang besar (pintunya ada di muka gerbang, 6 m di luar) */
+const wallOpen = (s: WallSeg) => (g: number) => { const b = bigOn(s, g); return b ? gateFace(b.kind) : DOOR_HALF }
 export const nabawiWalls = (): Mod[] => [
-  ...along(pairs(MOSQUE_WALLS.flatMap((s) => solidRuns(s, PORTAL_HALF))), 6, 0, WALL_SY, MOSQUE_POLY),
+  ...along(pairs(MOSQUE_WALLS.flatMap((s) => solidRuns(s, wallGap(s)))), 6, 0, WALL_SY, MOSQUE_POLY),
   ...along(pairs(OLD_WALLS.flatMap((s) => solidRuns(s, PORTAL_HALF))), 6, 0, WALL_SY, OLD_POLY),
 ]
-const gatesOf = (walls: WallSeg[], poly: Pt[], sy = 1): Mod[] => walls.flatMap((s) => s.gates.map((g): Mod => {
+/** ruas dinding padat untuk tabrakan */
+export const wallSolids = (): { a: Pt; b: Pt }[] => [...MOSQUE_WALLS.flatMap((s) => solidRuns(s, wallOpen(s))), ...OLD_WALLS.flatMap((s) => solidRuns(s, DOOR_HALF))]
+const gatesOf = (walls: WallSeg[], poly: Pt[], sy = 1): Mod[] => walls.flatMap((s) => s.gates.filter((g) => !bigOn(s, g)).map((g): Mod => {
   const alongX = s.a[1] === s.b[1], x = alongX ? g : s.a[0], z = alongX ? s.a[1] : g, inP = inPoly(x + (alongX ? 0 : 2), z + (alongX ? 2 : 0), poly)
   return { p: [x, 0, z], ry: alongX ? (inP ? Math.PI : 0) : inP ? -Math.PI / 2 : Math.PI / 2, ...(sy === 1 ? {} : { s: [1, sy, 1] as [number, number, number] }) }
 }))
-/** gerbang luar setinggi 14 m; pintu bangunan lama berada di bawah langit-langit perluasan, jadi modulnya direndahkan menjadi 12,3 m */
+/** portal tunggal setinggi 14 m; pintu bangunan lama berada di bawah langit-langit perluasan, jadi modulnya direndahkan menjadi 12,3 m */
 export const nabawiGates = (): Mod[] => [...gatesOf(MOSQUE_WALLS, MOSQUE_POLY), ...gatesOf(OLD_WALLS, OLD_POLY, 0.88)]
 export const nabawiFences = (): Mod[] => along(pairs(FENCES.flatMap((s) => solidRuns(s, FENCE_HALF))), 4, 0)
-/** titik tengah tiap pintu (dinding luar dan dinding bangunan lama), dengan arah dindingnya */
-export const gateSpots = (): { x: number; z: number; alongX: boolean }[] => [...MOSQUE_WALLS, ...OLD_WALLS].flatMap((s) => s.gates.map((g) => { const alongX = s.a[1] === s.b[1]; return { x: alongX ? g : s.a[0], z: alongX ? s.a[1] : g, alongX } }))
-/** di depan atau di belakang pintu: selebar bukaan ditambah 1 m, sedalam 8 m ke dua arah */
-export const nearGate = (x: number, z: number) => gateSpots().some((g) => (g.alongX ? Math.abs(x - g.x) < DOOR_HALF + 1 && Math.abs(z - g.z) < 8 : Math.abs(z - g.z) < DOOR_HALF + 1 && Math.abs(x - g.x) < 8))
+/** titik tengah tiap pintu tunggal (dinding luar dan dinding bangunan lama), dengan arah dindingnya */
+export const gateSpots = (): { x: number; z: number; alongX: boolean }[] => [...MOSQUE_WALLS, ...OLD_WALLS].flatMap((s) => s.gates.filter((g) => !bigOn(s, g)).map((g) => { const alongX = s.a[1] === s.b[1]; return { x: alongX ? g : s.a[0], z: alongX ? s.a[1] : g, alongX } }))
+/** di depan atau di belakang pintu tunggal: selebar bukaan ditambah 1 m, sedalam `deep` m ke dua arah */
+export const nearGate = (x: number, z: number, deep = 8) => gateSpots().some((g) => (g.alongX ? Math.abs(x - g.x) < DOOR_HALF + 1 && Math.abs(z - g.z) < deep : Math.abs(z - g.z) < DOOR_HALF + 1 && Math.abs(x - g.x) < deep))
+
+// ---------- gerbang besar: muka gerbang 6 m di luar garis dinding, pintu 3 × 6 m tiap satu petak, dua menara pintu
+/** titik pada gerbang `g`: `u` sepanjang dinding dari sumbunya, `d` ke arah luar dari garis dinding */
+const gatePt = (g: (typeof BIG_GATES)[number], u: number, d: number): Pt => (g.alongX ? [g.x + u, g.z + g.out * d] : [g.x + g.out * d, g.z + u])
+const doorOffsets = (k: GateKind) => Array.from({ length: gateDoors(k) }, (_, i) => (i - (gateDoors(k) - 1) / 2) * GATE.pitch)
+export const bigGateMods = (kind: GateKind): Mod[] => BIG_GATES.filter((g) => g.kind === kind).map((g) => ({ p: [g.x, 0, g.z], ry: g.alongX ? (g.out > 0 ? 0 : Math.PI) : g.out > 0 ? Math.PI / 2 : -Math.PI / 2 }))
+/** titik tengah tiap pintu gerbang besar, di muka gerbangnya */
+export const bigDoors = (): { p: Pt; alongX: boolean }[] => BIG_GATES.flatMap((g) => doorOffsets(g.kind).map((u) => ({ p: gatePt(g, u, GATE.porch), alongX: g.alongX })))
+/** tabrakan gerbang besar: ruas padat muka gerbang di antara pintunya, dan dua menara pintu sebagai kotak */
+export function bigGateSolids(): { runs: { a: Pt; b: Pt }[]; towers: Rect[] } {
+  const runs: { a: Pt; b: Pt }[] = [], towers: Rect[] = []
+  for (const g of BIG_GATES) {
+    const W = gateFace(g.kind), axis = g.alongX ? g.x : g.z
+    runs.push(...solidRuns({ a: gatePt(g, -W, GATE.porch), b: gatePt(g, W, GATE.porch), gates: doorOffsets(g.kind).map((u) => axis + u) }, GATE.doorW / 2))
+    for (const sgn of [-1, 1]) {
+      const p = gatePt(g, sgn * W, -0.75), q = gatePt(g, sgn * (W + GATE.tower), GATE.towerOut)
+      towers.push({ x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), z0: Math.min(p[1], q[1]), z1: Math.max(p[1], q[1]) })
+    }
+  }
+  return { runs, towers }
+}
+/** tiang di garis dinding lama tiap gerbang besar: di antara petak pintunya dan menempel menara pintunya */
+export const porchColumns = (): Pt[] => BIG_GATES.flatMap((g) => Array.from({ length: gateDoors(g.kind) + 1 }, (_, i) => gatePt(g, -gateFace(g.kind) + i * GATE.pitch, 0)))
+/** lengkung di garis dinding lama, satu per petak pintu */
+export const porchArches = (): Mod[] => BIG_GATES.flatMap((g) => doorOffsets(g.kind).map((u): Mod => { const [x, z] = gatePt(g, u, 0); return { p: [x, 0, z], ...(g.alongX ? {} : { ry: Math.PI / 2 }) } }))
+/** tapak serambi tiap gerbang besar (untuk atap) dan titik tengah tiap petaknya (untuk langit-langit) */
+export const porchRects = (): Rect[] => BIG_GATES.map((g) => { const W = gateFace(g.kind), p = gatePt(g, -W, 0), q = gatePt(g, W, GATE.porch); return { x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), z0: Math.min(p[1], q[1]), z1: Math.max(p[1], q[1]) } })
+const porchBays = (): Pt[] => BIG_GATES.flatMap((g) => doorOffsets(g.kind).map((u) => gatePt(g, u, GATE.porch / 2)))
+/** tujuh kubah Gerbang Raja Fahd: satu di atas tiap petak pintu dan tiap menara pintu, yang tengah lebih besar; bentuk dan susunannya ESTIMASI (ada di dalam modulnya) */
+export const FAHD_DOMES = 7
+
+// ---------- bangunan eskalator
+export const inEscalator = (x: number, z: number, m = 0) => ESCALATORS.some((e) => Math.abs(x - e.c[0]) < e.hx + m && Math.abs(z - e.c[1]) < e.hz + m)
+/** modul 15 × 9 m menghadap utara (ke dalam ruang), diskala ke ukuran tiap bangunan */
+export const escalatorMods = (): Mod[] => ESCALATORS.map((e) => ({ p: [e.c[0], 0, e.c[1]], ry: Math.PI, s: [e.hx / 7.5, 1, e.hz / 4.5] }))
 
 // ---------- perluasan Raja Fahd: kisi tiang 6 m, 27 petak kubah 18 × 18 m yang bebas tiang di tengahnya
 export const BAY = NB_BAY
@@ -54,14 +97,16 @@ export const inOld = (x: number, z: number, m = 0) => x > MQ.oldX0 - m && x < MQ
 export const domeBay = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i >= a && i < a + DOME_SPAN && j >= b && j < b + DOME_SPAN)
 /** titik kisi [i, j] tepat di dalam petak kubah (bukan di tepinya) */
 const domeNode = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i > a && i < a + DOME_SPAN && j > b && j < b + DOME_SPAN)
-const nearMinaret = (x: number, z: number) => MINARETS.some((m) => Math.hypot(m[0] - x, m[1] - z) < 5.5)
+/** jarak bebas tiang dari sumbu menara: dua menara sisi kiblat mengisi tepat satu petak bagian Utsmani, tiang di sudut petaknya tetap ada */
+export const minaretClear = (i: number) => (i < 2 ? 2 : 5.5)
+const nearMinaret = (x: number, z: number) => MINARETS.some((m, i) => Math.hypot(m[0] - x, m[1] - z) < minaretClear(i))
 /** tiang perluasan Raja Fahd beserta nomor kisinya */
 export function wingCells(): { p: Pt; i: number; j: number }[] {
   const out: { p: Pt; i: number; j: number }[] = []
   for (let i = 1; i < NB_COLS; i++) for (let j = 1; j < NB_ROWS; j++) {
     const x = gx(i), z = gz(j)
     // tiang di garis kisi yang menempel dinding bangunan lama tetap ada (sebagai tiang tempel); hanya yang di dalamnya dibuang
-    if (inOld(x, z, 0.1) || domeNode(i, j) || nearMinaret(x, z) || nearGate(x, z)) continue
+    if (inOld(x, z, 0.1) || domeNode(i, j) || nearMinaret(x, z) || nearGate(x, z) || inEscalator(x, z, 0.8)) continue
     out.push({ p: [x, z], i, j })
   }
   return out
@@ -93,14 +138,15 @@ export function ottomanCells(): { p: Pt; i: number; j: number }[] {
   const out: { p: Pt; i: number; j: number }[] = []
   OT_XS.forEach((x, i) => OT_ZS.forEach((z, j) => {
     // tiang di garis pagar kamar makam tetap ada (kisi pagarnya terpasang di antara tiang); yang di dalamnya tidak digambar
-    if (inRect(x, z, CHAMBER, -0.1) || nearMinaret(x, z) || nearGate(x, z)) return
+    // di bagian Utsmani pintu jatuh di tengah lorong; hanya garis tiang pertama (2,1 m dari dinding) yang ditiadakan di depannya
+    if (inRect(x, z, CHAMBER, -0.1) || nearMinaret(x, z) || nearGate(x, z, 4)) return
     out.push({ p: [x, z], i, j })
   }))
   return out
 }
 export const ottomanColumns = (): Pt[] => ottomanCells().map((c) => c.p)
 /** tiang perluasan Raja Fahd dan perluasan Saudi pertama (modul `nb_tiang`) */
-export const saudiColumns = (): Pt[] => [...wingCells(), ...oldCells()].map((c) => c.p)
+export const saudiColumns = (): Pt[] => [...[...wingCells(), ...oldCells()].map((c) => c.p), ...porchColumns()]
 export const nabawiColumns = (): Pt[] => [...saudiColumns(), ...ottomanColumns()]
 /** lengkung di antara dua tiang yang bersebelahan di kisinya; modul berbentang 6 m, di bangunan lama diskala ke jarak tiangnya */
 export function nabawiArches(): Mod[] {
@@ -114,7 +160,7 @@ export function nabawiArches(): Mod[] {
       if (s) out.push({ p: [x, 0, (z + s[1]) / 2], ry: Math.PI / 2, ...sc(s[1] - z) })
     }
   }
-  link(wingCells()); link(oldCells()); link(ottomanCells())
+  link(wingCells()); link(oldCells()); link(ottomanCells()); out.push(...porchArches())
   return out
 }
 /** petak kisi perluasan [i, j] yang beratap: di luar bangunan lama dan bukan petak kubah */
@@ -131,7 +177,7 @@ export function ottomanBays(): { x: number; z: number; w: number; d: number; dom
   const out: { x: number; z: number; w: number; d: number; domed: boolean }[] = []
   for (let a = 0; a + 1 < OT_EX.length; a++) for (let b = 0; b + 1 < OT_EZ.length; b++) {
     const w = OT_EX[a + 1] - OT_EX[a], d = OT_EZ[b + 1] - OT_EZ[b], x = OT_EX[a] + w / 2, z = OT_EZ[b] + d / 2
-    out.push({ x, z, w, d, domed: w > 4.5 && d > 4.5 && !inRect(x, z, CHAMBER) })
+    out.push({ x, z, w, d, domed: w > 4.5 && d > 4.5 && !inRect(x, z, CHAMBER) && !MINARETS.slice(0, 2).some((m) => Math.abs(m[0] - x) < 1 && Math.abs(m[1] - z) < 1) })
   }
   return out
 }
@@ -141,6 +187,7 @@ export const ottomanDomeCeilings = (): Mod[] => ottomanBays().filter((b) => b.do
 export function nabawiCeiling(): Mod[] {
   const out: Mod[] = []
   for (let i = 0; i < NB_COLS; i++) for (let j = 0; j < NB_ROWS; j++) if (wingBay(i, j)) out.push(at(gx(i + 0.5), gz(j + 0.5)))
+  for (const [x, z] of porchBays()) out.push(at(x, z))
   for (let a = 0; a + 1 < OLD_XS.length; a++) for (let b = 0; b + 1 < OLD_ZS.length; b++) {
     const x = (OLD_XS[a] + OLD_XS[a + 1]) / 2, z = (OLD_ZS[b] + OLD_ZS[b + 1]) / 2
     if (!COURTS.some((c) => inRect(x, z, c))) out.push({ p: [x, 0, z], s: [(OLD_XS[a + 1] - OLD_XS[a]) / BAY, 1, (OLD_ZS[b + 1] - OLD_ZS[b]) / BAY] })
@@ -151,7 +198,7 @@ export function nabawiCeiling(): Mod[] {
 }
 /** bidang atap: tiap baris petak perluasan dipotong di petak kubah dan di bangunan lama, lalu atap bangunan lama di sekeliling dua halamannya */
 export function nabawiRoof(): Rect[] {
-  const out: Rect[] = []
+  const out: Rect[] = [...porchRects()]
   for (let j = 0; j < NB_ROWS; j++) for (let i = 0; i < NB_COLS; i++) {
     if (!wingBay(i, j)) continue
     let e = i; while (e + 1 < NB_COLS && wingBay(e + 1, j)) e++
@@ -179,7 +226,8 @@ export function silverDomes(): Mod[] {
   const big = (b: { x: number; z: number }) => BIG_DOMES.some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 1)
   return ottomanBays().filter((b) => b.domed).map((b): Mod => ({ p: [b.x, MQ.roof, b.z], s: big(b) ? [3.1, 3.1, 3.1] : [2, 2, 2] }))
 }
-export const minaretMods = (kind: 'menara_nb104' | 'menara_nb70' | 'menara_nb60'): Mod[] => MINARETS.filter((_, i) => (i < 2 ? 'menara_nb60' : i < 4 ? 'menara_nb70' : 'menara_nb104') === kind).map(([x, z]) => at(x, z))
+/** empat menara lama 70 m (dua yang di sisi kiblat berkaki 4,7 m menurut tapaknya di peta), enam menara perluasan Raja Fahd 104 m */
+export const minaretMods = (kind: 'menara_nb104' | 'menara_nb70'): Mod[] => MINARETS.flatMap(([x, z], i): Mod[] => ((i < 4 ? 'menara_nb70' : 'menara_nb104') !== kind ? [] : [i < 2 ? { p: [x, 0, z], s: [0.71, 1, 0.71] } : at(x, z)]))
 export const chamberMod = (): Mod[] => [at((CHAMBER.x0 + CHAMBER.x1) / 2, (CHAMBER.z0 + CHAMBER.z1) / 2)]
 export { MIMBAR }
 /** rak mushaf di sebagian tiang perluasan Raja Fahd dan perluasan Saudi pertama */

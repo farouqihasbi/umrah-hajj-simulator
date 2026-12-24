@@ -44,18 +44,22 @@ export const otAisleX = (k: number) => CHAMBER.x0 + (k + 0.5) * OT_BAY.x, otAisl
 
 export interface WallSeg { a: Pt; b: Pt; gates: number[] }
 /** dinding masjid; `gates` = posisi pintu sepanjang sumbu dinding */
+/** lorong antara deret muka bagian Utsmani dan baris tiang pertamanya: Bab ar-Rahmah di barat dan Bab an-Nisa di timur berhadapan di sini */
+export const RAHMAH_Z = (MQ.zOttoman + CHAMBER.z1 - 5 * OT_BAY.z) / 2
 /**
- * Sumbu gerbang jatuh di tengah petak, supaya orang yang masuk berjalan di antara dua deret tiang. Empat pintu bagian
- * Utsmani (1 as-Salam, 2 Abu Bakar, 41 al-Baqi', 40 Jibril) digeser paling banyak 1,5 m dari letaknya di peta ke tengah lorong.
+ * Sumbu gerbang jatuh di tengah petak, supaya orang yang masuk berjalan di antara dua deret tiang. Letaknya mengikuti
+ * tonjolan gerbang dan titik pintu di garis luar peta (OpenStreetMap). Pintu bagian Utsmani dipaskan ke tengah lorong:
+ * titik di peta z −26,6 (as-Salam), −40,7 (Abu Bakar), −60,7 (ar-Rahmah), −27,7 (al-Baqi'), −59,7 (an-Nisa); di permainan
+ * −30,5; −40,5; −60; −30,5; −60. Bab Jibril tidak punya titik di peta: letaknya PERKIRAAN.
  */
 export const MOSQUE_WALLS: WallSeg[] = [
-  { a: [MQ.x0, MQ.zWing], b: [MQ.oldX0, MQ.zWing], gates: [-120.2] },
-  { a: [MQ.oldX0, MQ.zWing], b: [MQ.oldX0, MQ.zQibla], gates: [MUWAJAHAH_Z, MUWAJAHAH_Z - 2 * OT_BAY.z] },
+  { a: [MQ.x0, MQ.zWing], b: [MQ.oldX0, MQ.zWing], gates: [-120.2, -54.2] },
+  { a: [MQ.oldX0, MQ.zWing], b: [MQ.oldX0, MQ.zQibla], gates: [MUWAJAHAH_Z, MUWAJAHAH_Z - 2 * OT_BAY.z, RAHMAH_Z] },
   { a: [MQ.oldX0, MQ.zQibla], b: [MQ.oldX1, MQ.zQibla], gates: [] },
-  { a: [MQ.oldX1, MQ.zQibla], b: [MQ.oldX1, MQ.zWing], gates: [MUWAJAHAH_Z + OT_BAY.z, MUWAJAHAH_Z - 4 * OT_BAY.z] },
-  { a: [MQ.oldX1, MQ.zWing], b: [MQ.x1, MQ.zWing], gates: [83.8, 137.8] },
+  { a: [MQ.oldX1, MQ.zQibla], b: [MQ.oldX1, MQ.zWing], gates: [MUWAJAHAH_Z, MUWAJAHAH_Z - 4 * OT_BAY.z, RAHMAH_Z] },
+  { a: [MQ.oldX1, MQ.zWing], b: [MQ.x1, MQ.zWing], gates: [65.8, 137.8] },
   { a: [MQ.x1, MQ.zWing], b: [MQ.x1, MQ.zNorth], gates: [-116.3, -188.3, -254.3] },
-  { a: [MQ.x1, MQ.zNorth], b: [MQ.x0, MQ.zNorth], gates: [131.8, 65.8, 5.8, -54.2, -108.2] },
+  { a: [MQ.x1, MQ.zNorth], b: [MQ.x0, MQ.zNorth], gates: [131.8, 65.8, 5.8, -54.2, -120.2] },
   { a: [MQ.x0, MQ.zNorth], b: [MQ.x0, MQ.zWing], gates: [-254.3, -188.3, -116.3] },
 ]
 /** sumbu tengah bangunan lama */
@@ -76,11 +80,14 @@ export interface GateSign { text: string; x: number; z: number; women?: boolean 
 export const GATE_SIGNS: GateSign[] = [
   { text: '1 · As-Salam', x: MQ.oldX0, z: MUWAJAHAH_Z },
   { text: '2 · Abu Bakar', x: MQ.oldX0, z: MUWAJAHAH_Z - 2 * OT_BAY.z },
-  { text: "41 · Al-Baqi'", x: MQ.oldX1, z: MUWAJAHAH_Z + OT_BAY.z },
+  { text: "41 · Al-Baqi'", x: MQ.oldX1, z: MUWAJAHAH_Z },
+  { text: '3 · Ar-Rahmah', x: MQ.oldX0, z: RAHMAH_Z },
+  { text: '39 · An-Nisa', x: MQ.oldX1, z: RAHMAH_Z, women: true },
+  { text: '4 · Al-Hijrah', x: -54.2, z: MQ.zWing },
   { text: '40 · Jibril', x: MQ.oldX1, z: MUWAJAHAH_Z - 4 * OT_BAY.z },
   { text: '5 · Quba', x: -120.2, z: MQ.zWing },
   { text: '37 · Makkah', x: 137.8, z: MQ.zWing },
-  { text: '38 · Bilal', x: 83.8, z: MQ.zWing },
+  { text: '38 · Bilal', x: 65.8, z: MQ.zWing },
   { text: '7–9 · Raja Saud', x: MQ.x0, z: -116.3 },
   { text: '10–11 · Al-Aqiq', x: MQ.x0, z: -188.3 },
   { text: '12–14 · pintu wanita', x: MQ.x0, z: -254.3, women: true },
@@ -90,11 +97,50 @@ export const GATE_SIGNS: GateSign[] = [
   { text: '20–22 · Raja Fahd', x: 5.8, z: MQ.zNorth },
   { text: '19 · Badr', x: -54.2, z: MQ.zNorth },
   { text: '23 · Uhud · pintu wanita', x: 65.8, z: MQ.zNorth, women: true },
-  { text: '16–18 · Umar', x: -108.2, z: MQ.zNorth },
+  { text: '16–18 · Umar', x: -120.2, z: MQ.zNorth },
   { text: '24–26 · pintu wanita', x: 131.8, z: MQ.zNorth, women: true },
 ]
 /** sepuluh menara (OpenStreetMap): dua di sisi kiblat, dua dari perluasan pertama (70 m), enam dari perluasan kedua (104 m). Dua yang pertama digeser beberapa meter ke luar supaya jalur Gerbang 41 tetap bebas */
-export const MINARETS: Pt[] = [[-41, -16.5], [53.5, -16.5], [-40, -190], [49, -190], [-187.5, -86.5], [199.5, -84.5], [-186.5, -280], [199.5, -281.5], [-26.5, -292.5], [38, -291.5]]
+/**
+ * Gerbang besar: balok gerbang yang menonjol dari dinding, diapit dua menara pintu. `utama` dan `fahd` berpintu lima
+ * berjajar ditambah satu pintu samping di tiap menara pintunya (tujuh gerbang utama di utara, timur dan barat);
+ * `tiga` berpintu tiga (dua gerbang di sisi selatan perluasan). `out` = arah luar pada sumbu tegak lurus dinding.
+ */
+export type GateKind = 'utama' | 'fahd' | 'tiga'
+export interface BigGate { x: number; z: number; alongX: boolean; out: 1 | -1; kind: GateKind; name: string }
+/** jarak antarpintu (satu petak), ukuran daun pintu dari sumber (3 × 6 m), dalam tonjolan, lebar dan tonjolan menara pintu */
+export const GATE = { pitch: NB_BAY, doorW: 3, doorH: 6, porch: 6, tower: 6, towerOut: 9, top: 14, towerTop: 16.5 } as const
+export const BIG_GATES: BigGate[] = [
+  { x: 5.8, z: MQ.zNorth, alongX: true, out: -1, kind: 'fahd', name: 'Raja Fahd' },
+  { x: 131.8, z: MQ.zNorth, alongX: true, out: -1, kind: 'utama', name: 'utara-timur' },
+  { x: -120.2, z: MQ.zNorth, alongX: true, out: -1, kind: 'utama', name: 'Umar' },
+  { x: MQ.x0, z: -116.3, alongX: false, out: -1, kind: 'utama', name: 'Raja Saud' },
+  { x: MQ.x0, z: -254.3, alongX: false, out: -1, kind: 'utama', name: 'barat-utara' },
+  { x: MQ.x1, z: -116.3, alongX: false, out: 1, kind: 'utama', name: 'Raja Abdul Aziz' },
+  { x: MQ.x1, z: -254.3, alongX: false, out: 1, kind: 'utama', name: 'timur-utara' },
+  { x: -120.2, z: MQ.zWing, alongX: true, out: 1, kind: 'tiga', name: 'Quba' },
+  { x: 137.8, z: MQ.zWing, alongX: true, out: 1, kind: 'tiga', name: 'Makkah' },
+]
+export const gateDoors = (k: GateKind) => (k === 'tiga' ? 3 : 5)
+/** setengah lebar muka gerbang (di antara dua menara pintunya) */
+export const gateFace = (k: GateKind) => (gateDoors(k) * GATE.pitch) / 2
+export const bigGateAt = (x: number, z: number) => BIG_GATES.find((g) => Math.abs(g.x - x) < 0.01 && Math.abs(g.z - z) < 0.01)
+
+/**
+ * Bangunan eskalator ke atap, di letak peta (OpenStreetMap), menempel sisi dalam dinding: pusat dan setengah ukurannya.
+ * Atap belum bisa didatangi di permainan. Yang barat daya tidak bernama di peta; ukurannya disamakan dengan yang tenggara.
+ */
+export const ESCALATORS: { c: Pt; hx: number; hz: number }[] = [
+  { c: [-189.4, -180.2], hx: 7.5, hz: 4.5 }, { c: [201.3, -177.9], hx: 7.5, hz: 4.5 },
+  { c: [-170.5, -77.7], hx: 11, hz: 4 }, { c: [178, -75.7], hx: 11, hz: 4 },
+]
+
+/**
+ * Sepuluh menara di letak peta. Dua yang pertama (Bab as-Salam di barat daya dan menara utama di tenggara) berdiri di dalam
+ * bagian Utsmani, tepat di selatan lorong Muwajahah; dipaskan ke petak tiangnya (selisih dari peta 1,7 m dan 0,8 m).
+ * Empat menara lama setinggi 70 m, enam menara perluasan Raja Fahd 104 m.
+ */
+export const MINARETS: Pt[] = [[CHAMBER.x0 - 11.5 * OT_BAY.x, CHAMBER.z1 + 1.5 * OT_BAY.z], [CHAMBER.x0 + 3.5 * OT_BAY.x, CHAMBER.z1 + 1.5 * OT_BAY.z], [-40, -190], [49, -190], [-187.5, -86.5], [199.5, -84.5], [-186.5, -280], [199.5, -281.5], [-26.5, -292.5], [38, -291.5]]
 
 /** pagar halaman; `gates` = posisi celah */
 export const FENCES: WallSeg[] = [
@@ -208,11 +254,12 @@ export const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m,
 export const hits = (a: Rect, b: Rect) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0
 
 /** pecah satu dinding menjadi ruas-ruas padat di antara celah pintu */
-export function solidRuns(seg: WallSeg, half: number): { a: Pt; b: Pt }[] {
+export function solidRuns(seg: WallSeg, half: number | ((g: number) => number)): { a: Pt; b: Pt }[] {
+  const hf = typeof half === 'number' ? () => half : half
   const alongX = seg.a[1] === seg.b[1]
   const s = alongX ? seg.a[0] : seg.a[1], e = alongX ? seg.b[0] : seg.b[1]
   const lo = Math.min(s, e), hi = Math.max(s, e), fixed = alongX ? seg.a[1] : seg.a[0]
-  const gaps = seg.gates.map((g) => [Math.max(lo, g - half), Math.min(hi, g + half)]).sort((p, q) => p[0] - q[0])
+  const gaps = seg.gates.map((g) => [Math.max(lo, g - hf(g)), Math.min(hi, g + hf(g))]).sort((p, q) => p[0] - q[0])
   const out: { a: Pt; b: Pt }[] = []
   let cur = lo
   for (const [g0, g1] of gaps) { if (g0 - cur > 0.5) out.push(mk(cur, g0)); cur = Math.max(cur, g1) }

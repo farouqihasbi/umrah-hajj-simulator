@@ -241,7 +241,7 @@ export const NABAWI_STEPS: Step[] = [
     card: { title: 'Raudhah', body: 'Area antara mimbar dan rumah Nabi ﷺ, ditandai karpet hijau. Shalat sunnah dan berdoalah di sini, lalu beri tempat untuk jamaah lain.', dua: 'raudhah' } },
   { id: 'muwajahah', zone: 'city', kind: 'interact', text: 'Menuju sisi depan makam (Muwajahah) untuk mengucap salam', route: [[otAisleX(-2), otAisleZ(-2)], [otAisleX(-2), MUWAJAHAH_Z], [MUWAJAHAH[0], MUWAJAHAH_Z]], prompt: 'Ucapkan salam',
     card: { title: 'Salam kepada Rasulullah ﷺ', body: 'Ucapkan salam dengan suara lirih dan penuh adab, lalu kepada Abu Bakar dan Umar radhiyallahu \'anhuma. Jangan berhenti lama agar tidak menghalangi jamaah lain.', dua: 'ziarahnabi' } },
-  { id: 'baqigate', zone: 'city', kind: 'reach', text: "Keluar lewat Gerbang 41 (Bab Al-Baqi')", route: [[otAisleX(3), MUWAJAHAH_Z], [otAisleX(3), otAisleZ(1)], [62, otAisleZ(1)]] },
+  { id: 'baqigate', zone: 'city', kind: 'reach', text: "Keluar lewat Gerbang 41 (Bab Al-Baqi')", route: [[otAisleX(3), MUWAJAHAH_Z], [62, MUWAJAHAH_Z]] },
   { id: 'kubah', zone: 'city', kind: 'reach', text: 'Lihat Kubah Hijau dari halaman selatan', route: [[80, 6]],
     card: { title: 'Kubah Hijau', body: 'Kubah di atas kamar tempat Rasulullah ﷺ dimakamkan bersama Abu Bakar dan Umar. Letaknya di sudut tenggara bangunan masjid.' } },
   { id: 'baqi', zone: 'city', kind: 'reach', text: "Menuju pintu Pemakaman Baqi' di timur halaman", route: [[320, 6], [364, 6]],

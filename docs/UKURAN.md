@@ -146,8 +146,15 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Masjid Nabawi: Raudhah | 21,3 × 15 (empat petak kali tiga petak) | terverifikasi dalam 0,7 m | [53] 22 m yang terlihat, lebar 15 m; [51] 26,5 m sampai kamar |
 | Masjid Nabawi: tiang bagian Utsmani | garis tengah 0,6; gelang kuningan di 2,5; awal lengkung 5,6 | estimasi, gelang terverifikasi | [53] pagar tembaga 2,5 m pada tiang Raudhah |
 | Masjid Nabawi: langit-langit bagian Utsmani | 10,4; kubah dangkal setinggi 1,9 di atasnya | estimasi | dari foto; belum ada angka bersumber |
-| Masjid Nabawi: kubah kecil atap bagian Utsmani | 127 buah, garis tengah 4 (dua buah 6,2) | estimasi | [49] dan [50] menyebut 170 kubah |
+| Masjid Nabawi: kubah kecil atap bagian Utsmani | 125 buah, garis tengah 4 (dua buah 6,2) | estimasi | [49] dan [50] menyebut 170 kubah |
 | Masjid Nabawi: mihrab dan mimbar | mihrab 3,4 × 5; mimbar 1,7 × 3 | estimasi | urutan letak dari [54] dan [55]; ukuran dari foto |
+| Masjid Nabawi: gerbang utama | tujuh buah berpintu lima; muka 30 × 14, menonjol 6; menara pintu 6 × 9,75 × 16,5 | jumlah dan letak terverifikasi, ukuran estimasi | [48] tujuh gerbang utama berpintu lima ditambah dua pintu samping; letak dari tonjolan di [23] (menonjol 8 sampai 10, muka 34 sampai 43) |
+| Masjid Nabawi: gerbang selatan perluasan | dua buah berpintu tiga; muka 18 × 14 | jumlah dan letak terverifikasi, ukuran estimasi | [48]; [23] |
+| Masjid Nabawi: daun pintu gerbang | 3 × 6 | terverifikasi | [49] |
+| Masjid Nabawi: Gerbang Raja Fahd | tengah sisi utara (x 5,8), diapit dua menara 104; tujuh kubah, jari-jari 2,2 (tengah 2,75; menara pintu 2,3) | letak dan jumlah kubah terverifikasi, ukuran kubah estimasi | [48]; [23] |
+| Masjid Nabawi: menara lama | empat buah, 70; dua di sisi kiblat berkaki 4,7 di (−34,2; −25,5) dan (45,8; −25,5) | terverifikasi | [23] tinggi 70 dan letak (−34,6; −23,8), (45,3; −24,9); [29]. [49] menyebut 72 |
+| Masjid Nabawi: bangunan eskalator | empat buah: 15 × 9 di (−189,4; −180,2) dan (201,3; −177,9); 22 × 8 di (−170,5; −77,7) dan (178; −75,7) | letak dan tapak terverifikasi, tinggi dan bentuk estimasi | [23]; [48] menyebut enam |
+| Masjid Nabawi: nomor gerbang 3, 4, 39, 40, 41 | ar-Rahmah, al-Hijrah, an-Nisa, Jibril, al-Baqi' | terverifikasi dari satu sumber | [56] |
 | Tinggi ruang, awal lengkung, permukaan atap | 12,55; 5,6; 13,1 | terverifikasi | [48] tinggi lantai dasar 12,55; [49] awal lengkung 5,6 dan puncak kubah 16,65 di atas lantai, 3,55 di atas atap (jadi atap 13,1). Puncak dinding luar 13 dari [23] |
 | Jarak tiang perluasan Raja Fahd | 6 | terverifikasi | [48] "6 m atau 18 m". 1.998 tiang di model; [48] 2.028, [49] 2.104 |
 | Tiang perluasan: garis tengah badan 0,78, alas 1,4 | | estimasi | dari foto; belum ada sumber tertulis |
@@ -284,3 +291,4 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 53. https://saudipedia.com/en/article/407/religion/the-prophet039s-mosque/the-prophets-mosque (Raudhah 26,5 m, 22 m yang terlihat, lebar 15 m; tiang berlapis marmer putih dengan pagar tembaga 2,5 m); halaman dibuka 2026-12-24
 54. https://saudipedia.com/en/article/1584/religion/the-prophet039s-mosque/pillars-of-the-prophets-mosque (nama dan urutan tiang di Raudhah); halaman dibuka 2026-12-24
 55. https://saudipedia.com/en/mihrab-of-the-prophet%E2%80%99s-mosque (letak Mihrab Nabawi, Sulaimani dan Utsmani); halaman dibuka 2026-12-24
+56. https://madainproject.com/gates_of_masjid_an_nabawi dan halaman tiap gerbangnya (nomor gerbang; Bab al-Hijrah di dinding selatan perluasan kedua); dibaca lewat ringkasan hasil pencarian 2026-12-24, belum dibuka langsung
