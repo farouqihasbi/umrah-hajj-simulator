@@ -11,6 +11,6 @@ export const KEMAKKAH_STEPS: Step[] = [
     card: { title: 'Berangkat dari Bir Ali', body: 'Rombongan melanjutkan perjalanan ke Makkah dalam keadaan berihram. Jaraknya beberapa ratus kilometer dan memakan beberapa jam; di permainan waktunya dipersingkat. Talbiyah dibaca selama perjalanan.', dua: 'talbiyah' } },
   { id: 'perjalanan', zone: 'bus', kind: 'wait', text: 'Perjalanan bus menuju Makkah', route: [BUS.seat], waitSec: 14,
     card: { title: 'Tiba di Makkah', body: 'Bus berhenti di dekat hotel. Anda masih berihram: status itu tidak berubah karena turun dari bus atau masuk hotel. Turun lewat pintu depan.' } },
-  { id: 'turunmk', zone: 'makkah', kind: 'reach', text: 'Turun dari bus di depan hotel', route: [[-140, 300]],
+  { id: 'turunmk', zone: 'makkah', kind: 'reach', text: 'Turun dari bus di depan hotel', route: [[-138, 292]],
     card: { title: 'Di depan hotel Tower Zamzam', body: 'Tour Leader mengumpulkan rombongan untuk check-in. Setelah itu rombongan menuju Masjidil Haram untuk umrah.' } },
 ]

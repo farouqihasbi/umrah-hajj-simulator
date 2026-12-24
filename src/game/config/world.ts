@@ -75,22 +75,6 @@ export const SPAWN: [number, number] = [14, 40]
 export const WORLD = { minX: -270, maxX: 200, minZ: -345, maxZ: 330 } as const
 
 /**
- * Kompleks Abraj Al-Bait di selatan Masjidil Haram. Letak tiap menara dari OpenStreetMap;
- * tinggi menara dari tag `height` OSM; ukuran podium dan lebar menara adalah perkiraan.
- */
-export const ABRAJ = { x0: -240, x1: 110, z0: 320, z1: 510, h: 55, mallDoor: -70, hotelDoor: -140 } as const
-export const ABRAJ_TOWERS: { name: string; x: number; z: number; w: number; h: number }[] = [
-  { name: 'Menara Safa', x: -135, z: 352, w: 46, h: 232 },
-  { name: 'Menara Marwah', x: -14, z: 356, w: 46, h: 232 },
-  { name: 'Menara Qibla', x: -207, z: 449, w: 46, h: 232 },
-  { name: 'Menara ZamZam', x: -137, z: 447, w: 50, h: 279 },
-  { name: 'Menara Hajar', x: 7, z: 461, w: 50, h: 279 },
-  { name: 'Menara Maqam', x: 77, z: 455, w: 46, h: 232 },
-]
-/** badan menara sampai dasar jam; dengan blok jam (70 m) dan puncak (131 m) totalnya ±601 m seperti tag OSM */
-export const CLOCK_TOWER = { x: -69, z: 478, w: 60, h: 400 } as const
-
-/**
  * Mas'a: lintasan sa'i di timur Ka'bah, Safa di selatan dan Marwah di utara.
  * KERANGKA LOKAL: x melintang (0 = sumbu Mas'a, + ke timur), z sepanjang lintasan (+ ke Safa). Kerangka ini diputar MASAA_ANGLE dan
  * digeser ke MASAA_AT; pakai `fromMasaa` / `toMasaa` untuk berpindah dari dan ke koordinat dunia.

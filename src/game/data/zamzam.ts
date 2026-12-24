@@ -1,9 +1,10 @@
 import type { Step } from '../logic/mission'
+import { ABRAJ_DOOR } from '../config/abraj'
 import { HOTELS } from './hotels'
 
 const H = HOTELS.zamzam
-/** titik mulai misi: pelataran di depan pintu hotel */
-export const ZAMZAM_START: [number, number] = [-140, 298]
+/** titik mulai misi: pelataran di sudut barat laut podium, di dekat tempat bus berhenti */
+export const ZAMZAM_START: [number, number] = [-138, 290]
 
 /**
  * Misi "Check-in, Istirahat dan Belanja di Tower Zamzam":
@@ -12,7 +13,7 @@ export const ZAMZAM_START: [number, number] = [-140, 298]
  * Interior hotel dan mal adalah rancangan interpretatif untuk latihan, bukan denah bangunan yang sebenarnya.
  */
 export const ZAMZAM_STEPS: Step[] = [
-  { id: 'depan', zone: 'makkah', kind: 'reach', text: 'Menuju pintu masuk hotel di kaki Tower Zamzam', route: [[-140, 311]],
+  { id: 'depan', zone: 'makkah', kind: 'reach', text: 'Menuju pintu masuk hotel di kaki Tower Zamzam', route: [ABRAJ_DOOR.hotel.out],
     card: { title: 'Tower Zamzam', body: 'Hotel jamaah di simulasi ini berada di kompleks Abraj Al-Bait, di selatan pelataran Masjidil Haram. Interior hotel adalah rancangan interpretatif untuk latihan, bukan denah hotel yang sebenarnya.' } },
   { id: 'lobi', zone: 'zlobby', kind: 'reach', text: 'Masuk ke lobi hotel', route: [[0, 2]],
     card: { title: 'Lobi hotel', body: 'Resepsionis ada di depan Anda. Lift kamar di sisi timur, pintu ke mal di sisi barat, restoran di sisi tenggara, penitipan koper di sudut barat laut.' } },

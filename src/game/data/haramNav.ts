@@ -1,8 +1,9 @@
 import { incline } from '../config/haramStairs'
 import { ESC, ESC_BLOCKS, INNER_ESC, escNav, innerNav } from '../config/haramEscalators'
 import { FAHD, FAHD_NAVE_END, GATES, MATAF_POLY, arcadeColumns, fromFahd, inPoly, toFahd } from '../config/haram'
-import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
+import { BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import { ANNEX, ANNEXES, ANNEX_LIFT, MASAA_UP, annex, annexMouth, annexNav } from '../config/masaaUpper'
+import { ABRAJ_DOOR } from '../config/abraj'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
@@ -151,7 +152,7 @@ export const HARAM_NAV: NavGraph = {
     // ruang shalat lantai 2 sisi barat (di atas lorong Gerbang Umrah), dicapai lewat lajur di sebelah ramp
     n('lt2_lajur', -91.5, 26.5, 1), n('lt2_barat', -130, 26.5, 1),
     // Gerbang Raja Abdulaziz (selatan) dan pelataran menuju hotel
-    n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', PLAZA_PATH[0][0], PLAZA_PATH[0][1]), n('plaza_w', PLAZA_PATH[1][0], PLAZA_PATH[1][1]), n('hotel', ABRAJ.hotelDoor, 311),
+    n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', PLAZA_PATH[0][0], PLAZA_PATH[0][1]), n('plaza_w', PLAZA_PATH[1][0], PLAZA_PATH[1][1]), n('hotel', ...ABRAJ_DOOR.hotel.out),
     // lorong timur ke Mas'a, Safa dan Marwah
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1]), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1]),

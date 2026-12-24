@@ -282,3 +282,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [ ] Manual: panggil lift dengan tombol, pilih lantai, keluar; ulangi dengan rute "Tanpa eskalator dan tangga".
 - [ ] Manual: tutup dan buka lagi permainan saat berada di dalam kabin.
 - [ ] HP Android sungguhan.
+
+## Masjidil Haram langkah 5: Abraj Al-Bait dan hotel sekitar (2026-12-24)
+
+- [x] `bun test` 834 lulus, 0 gagal; `tsc` bersih; build lulus.
+- [x] Uji jalan otomatis: kedua pintu tercapai; dinding podium, sayap barat dan Abraj as-Safwah tidak tembus; simpanan lama di pintu hotel yang dulu muncul di pelataran.
+- [x] Uji main otomatis `zamzam`, `ziarahmk`, `latihan`, `mw`, `interior`, `sai`, `jelajah`: `screen=complete`.
+- [x] Tangkapan layar: depan, atas, setinggi mata, dari Mataf siang dan malam.
+- [ ] Laptop: FPS.
+- [ ] Manual: masuk dan keluar mal dan lobi hotel; berjalan menyusuri dinding podium tanpa tersangkut.
+- [ ] HP Android sungguhan dan lebar layar 360 px.

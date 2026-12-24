@@ -2,6 +2,7 @@
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
 import { levelOf, type Ride } from '../config/mall'
+import { outOfBuildings } from '../config/abraj'
 import { FLOOR_Y, floorAt, saiAimUpper } from '../config/masaaUpper'
 import { MAKKAH_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
@@ -97,7 +98,7 @@ export function Player() {
   const { camera } = useThree()
   const camClip = useCamClip()
   const tmp = useMemo(() => ({ target: new THREE.Vector3(), look: new THREE.Vector3() }), [])
-  const start = useMemo<Pt>(() => useGame.getState().savedPos ?? SPAWN, [])
+  const start = useMemo<Pt>(() => outOfBuildings(useGame.getState().savedPos ?? SPAWN), [])
   const cam = useGame((s) => s.cam)
   const female = useGame((s) => s.gender === 'wanita')
   const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)

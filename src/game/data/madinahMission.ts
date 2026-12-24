@@ -11,6 +11,7 @@ import { MIQAT, MIQAT_STEPS } from './miqat'
 import { KEMAKKAH_STEPS } from './keMakkah'
 import { RAIL, RAIL_STEPS, stationExit, ticketLine, trainExit } from './rail'
 import { RAIL_PT, TRAIN } from '../config/rail'
+import { ABRAJ_DOOR } from '../config/abraj'
 import { HILL, MK_STOP } from '../config/makkahSites'
 import { KHA, QIB } from '../config/madinahSites'
 import { MD_HISTORY, ziarahMdSteps } from './ziarahMd'
@@ -99,12 +100,12 @@ export interface Hotspot { id: string; zone: ZoneId; pos: Pt; level?: number; la
 const door = (id: string, zone: ZoneId, pos: Pt, label: string, to: ZoneId, arrive: Pt, extra: Partial<Extract<HotAction, { type: 'travel' }>> = {}, level?: number): Hotspot =>
   ({ id, zone, pos, level, label, action: { type: 'travel', to, arrive, by: 'door', ...extra } })
 export const MAKKAH_DOORS: Record<string, Hotspot> = {
-  mkMall: door('mk-mall', 'makkah', [-70, 316], 'Masuk Abraj Al-Bait Mall', 'mall', [0, -14]),
-  mkHotel: door('mk-hotel', 'makkah', [-140, 316], 'Masuk lobi hotel Tower Zamzam', 'zlobby', [0, 5]),
-  mallOut: door('mall-out', 'mall', [0, -18.5], 'Keluar ke pelataran Masjidil Haram', 'makkah', [-70, 311], {}, 0),
+  mkMall: door('mk-mall', 'makkah', ABRAJ_DOOR.mall.use, 'Masuk Abraj Al-Bait Mall', 'mall', [0, -14]),
+  mkHotel: door('mk-hotel', 'makkah', ABRAJ_DOOR.hotel.use, 'Masuk lobi hotel Tower Zamzam', 'zlobby', [0, 5]),
+  mallOut: door('mall-out', 'mall', [0, -18.5], 'Keluar ke pelataran Masjidil Haram', 'makkah', ABRAJ_DOOR.mall.out, {}, 0),
   mallHotel: door('mall-hotel', 'mall', [28, 0], 'Ke lobi hotel Tower Zamzam', 'zlobby', [-10, 0], {}, 0),
   lobbyMall: door('lobby-mall', 'zlobby', [-13.5, 0], 'Ke Abraj Al-Bait Mall', 'mall', [23, 0]),
-  lobbyOut: door('lobby-out', 'zlobby', [0, 7.8], 'Keluar ke pelataran', 'makkah', [-140, 311]),
+  lobbyOut: door('lobby-out', 'zlobby', [0, 7.8], 'Keluar ke pelataran', 'makkah', ABRAJ_DOOR.hotel.out),
   lobbyLift: door('lobby-lift', 'zlobby', [11.5, -6], 'Lift ke lantai kamar (perlu kartu kamar)', 'zkor', HOTELS.zamzam.corridorArrive, { by: 'lift', need: 'keycard' }),
   korLift: door('zkor-lift', 'zkor', [12.3, 0], 'Lift: turun ke lobi', 'zlobby', HOTELS.zamzam.lobbyArrive, { by: 'lift' }),
   korDoor: door('zkor-door', 'zkor', [-6, -0.8], `Buka pintu kamar ${HOTELS.zamzam.roomNo} dengan kartu kamar`, 'zroom', [3.2, 2], { need: 'keycard' }),

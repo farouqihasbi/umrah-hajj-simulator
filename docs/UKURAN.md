@@ -88,6 +88,25 @@ Dibandingkan 2026-12-23 dengan peta gerbang UmrahCore [22] (data mereka bertangg
 
 Peta itu juga menunjukkan sisi timur Mas'a yang miring: sekitar 150 m di timur Ka'bah di dekat Safa, menyempit ke sekitar 120 m di dekat Marwah. Sejak Mas'a dimiringkan, sisi itu di permainan 155 m di Safa dan 113 m di Marwah.
 
+## Abraj Al-Bait dan hotel sekitar
+
+Sumber: OpenStreetMap lewat Overture Maps rilis 2026-12-16.0 (© kontributor OpenStreetMap, ODbL), kecuali yang bertanda perkiraan.
+
+| Bagian | Ukuran di permainan (m) | Status |
+|---|---|---|
+| Podium utama | tinggi 80, tapak dari peta | peta |
+| Blok muka utara, gapura tengah, tingkat di belakangnya, sayap barat | tinggi 50; 55; 67; 30 | peta |
+| Menara Safa dan Marwah | 80 sampai 232 | peta |
+| Menara Zamzam dan Hajar | 80 sampai 279 | peta |
+| Menara Qibla dan Maqam | 51 sampai 232,4 | peta |
+| Menara Jam | badan sampai 356; blok jam 426 sampai 469; puncak 601 | peta |
+| Muka jam | garis tengah 40 (utara, selatan) dan 36 (timur, barat) | perkiraan dari lebar bidangnya |
+| Lengkung di kaki podium | modul 7,4; bukaan 5; tinggi deret 18 | perkiraan |
+| Lengkung gapura tengah | bukaan 21; puncak ±40 | perkiraan |
+| Pintu mal dan pintu lobi hotel | (−63,4; 315,9) dan (−98; 319,6) | penempatan simulasi |
+| Abraj as-Safwah; Menara al-Jawar; Dar at-Tauhid; Istana Safa | tinggi 160; 115; 70; 50 | peta |
+| 131 bangunan sekitar lain | jumlah lantai × 3,6, atau 25, atau 15; menara Jabal Omar 100 seperti menara di sebelahnya | perkiraan |
+
 ## Tahap 3: Mas'a
 
 Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` di `src/game/config/world.ts`.

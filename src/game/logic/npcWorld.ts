@@ -21,7 +21,7 @@ export const SPOTS = {
   /** lobi hotel Madinah: titik Tour Leader di misi rombongan, rombongan di sisi baratnya */
   lobi: { zone: HOTELS.madinah.lobby, at: H1.tl, toGroup: [-1, 0] },
   /** pelataran di depan pintu hotel Tower Zamzam, di timur jalur pemain ke pintu */
-  zamzam: { zone: 'makkah', at: [-131, 303], toGroup: [1, 0] },
+  zamzam: { zone: 'makkah', at: [-128, 300], toGroup: [1, 0] },
   /** pelataran barat di luar Gerbang Umrah, di selatan titik mulai bab "Mengenal Masjidil Haram" */
   pelataran: { zone: 'makkah', at: [-184, -27], toGroup: [-1, 0] },
   /** lobi hotel Tower Zamzam: di tengah lobi, di barat jalur pemain dari pintu ke resepsionis (V12 fase H) */

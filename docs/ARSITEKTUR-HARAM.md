@@ -57,10 +57,10 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Tinggi ruang Mas'a | 11,75 [S2] | **sudah diubah (langkah 3)**: 11,75 dari lantai sampai plafon | selesai; tinggi balok, kepala tiang dan pita dinding perkiraan |
 | Lantai Mas'a | dua lantai bangunan awal (lantai pertama tinggi 8,5 [S2]), sekarang lebih [S2][P1] | satu lantai | belum; dicatat sebagai kekurangan |
 | Tinggi menara | 89 [S3]; 96 untuk dua menara Raja Fahd [S1] | 89 (sembilan) dan 137,5 (empat, tag peta) | dibiarkan; perbedaan sumber dicatat |
-| Podium Abraj Al-Bait | tapak 41.904 m², bagian podium 80 [P1]; sumber lain 115 [kutipan pencarian] | kotak 350 × 190, tinggi 55 | **diubah**: tapak dan tinggi dari peta |
-| Menara Abraj | tapak asli tidak persegi, contoh Zamzam 112 × 41, Hajar 86 × 55; tinggi 232, 232,4, 279; mulai dari 80 (Maqam dan Qibla 51) [P1]; tinggi cocok dengan [C1] | bujur sangkar 46 dan 50, tinggi sama | **diubah**: tapak asli |
-| Menara Jam | badan sampai 356, bertingkat sampai 469, puncak 601 [P1][C1] | badan 400, puncak ±601 | **diubah**: tingkatannya mengikuti bagian peta |
-| Hotel sekitar | Abraj as-Safwah 160 (95 × 52); Dar at-Tauhid 70, 20 lantai (86 × 45); Menara al-Jawar 115; Makkah Millennium 95; Jabal Omar 100, 20 lantai per menara; Istana Safa 50 [P1] | tidak digambar, atau bangunan generik | **dibangun** dari tapak dan tinggi peta; 56 dari 170 bangunan besar punya tag tinggi, sisanya "perkiraan" dari jumlah lantai atau lingkungannya |
+| Podium Abraj Al-Bait | tapak 41.904 m², bagian podium 80 [P1]; sumber lain 115 [kutipan pencarian] | **sudah diubah (langkah 5)**: tapak asli, badan utama 80, blok muka 50, 55 dan 67, sayap barat 30 | selesai; selisih 80 dan 115 belum terjawab; lengkung di kakinya perkiraan |
+| Menara Abraj | tapak asli tidak persegi, contoh Zamzam 112 × 41, Hajar 86 × 55; tinggi 232, 232,4, 279; mulai dari 80 (Maqam dan Qibla 51) [P1]; tinggi cocok dengan [C1] | **sudah diubah (langkah 5)**: enam menara dengan tapak dan tinggi itu | selesai; pola jendela dan warna batu perkiraan |
+| Menara Jam | badan sampai 356, bertingkat sampai 469, puncak 601 [P1][C1] | **sudah diubah (langkah 5)**: tingkat 356, 372, 389, 403, 416,5, 426, blok jam 426 sampai 469, menara sudut berkubah, puncak 601 | selesai; garis tengah muka jam 40 dan 36 perkiraan dari lebar bidangnya; bidang tulisan dikosongkan |
+| Hotel sekitar | Abraj as-Safwah 160 (95 × 52); Dar at-Tauhid 70, 20 lantai (86 × 45); Menara al-Jawar 115; Makkah Millennium 95; Jabal Omar 100, 20 lantai per menara; Istana Safa 50 [P1] | **sudah dibangun (langkah 5)**: 169 bangunan dalam 700 m dari tapak peta; 38 di antaranya tingginya tertulis di peta | selesai sebagai bentuk luar; tinggi 131 bangunan lain perkiraan; belum ada pintu, papan nama atau ruang dalam |
 
 ## Langkah 1a: yang dibangun dan dasarnya (2026-12-24)
 
@@ -254,6 +254,16 @@ Yang belum, dan alasannya:
 - **Sambungan ke lantai atas masjid (9,80)** belum ada: kedua lantai atas tidak sebidang dan sambungannya belum bersumber.
 - Sebelas pintu timur dan lima pintu barat [S2], dan tanjakan ke bukit, tetap belum dibuat.
 
+## Abraj Al-Bait dan hotel sekitar (langkah 5, 2026-12-24)
+
+Sumber bentuknya satu: OpenStreetMap lewat Overture Maps [P1], bagian bangunan (*building parts*) dengan tapak, tinggi dasar dan tinggi puncak masing-masing. Data dibuat `tools/data_abraj.py`.
+
+- **Dari peta**: 73 bagian kompleks Abraj (podium, enam menara, Menara Jam sampai tiang puncaknya) dan 169 bangunan sekitar. Titik (0, 0) di tengah Ka'bah, satuan meter.
+- **Perkiraan**: tinggi 131 bangunan sekitar yang tidak bertanda tinggi (jumlah lantai × 3,6 m; tanpa jumlah lantai 25 m, atau 15 m bila tapaknya di bawah 400 m²; menara tanpa tinggi di atas podium Jabal Omar disamakan dengan menara di sebelahnya yang bertanda 100 m); lengkung di kaki podium (modul 7,4 m, tinggi 18 m); gapura tengah; pola jendela; warna batu; muka jam; lengkung di atas muka jam utara dan selatan (di peta hanya timur dan barat).
+- **Penempatan simulasi**: pintu mal di tengah gapura dan pintu lobi hotel di sebelah baratnya. Letak pintu yang sebenarnya tidak tercatat di peta.
+- **Dibiarkan kosong**: bidang tulisan di atas muka jam ("perlu aset kaligrafi"). Jarum jam tetap di 10.10 dan tidak menunjukkan waktu shalat.
+- **Tidak digambar**: lima bangunan kecil tanpa keterangan di pelataran, bangunan toilet, dan delapan bagian peta yang bertumpuk dengan bangunan masjid.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
@@ -266,7 +276,7 @@ Yang belum, dan alasannya:
 4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.
    - **Bentuk mengikuti gambar acuan (2026-12-24)**: tirai pintu, syadzarwan tiga sisi dengan 41 gelang, bukaan kain di kedua sudut, tepi atap, tiga lentera Hijir; rinciannya di bagian "Ka'bah: bentuk mengikuti gambar acuan".
    - **Lantai satu Mas'a (2026-12-24)**: pelat 12,75 dengan bukaan bundar di atas Safa dan Marwah, eskalator Gerbang 16 Al-Arqam, tangga Marwah; rinciannya di bagian "Mas'a lantai satu".
-5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
+5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta. **(selesai 2026-12-24, menunggu persetujuan)**: rinciannya di bagian "Abraj Al-Bait dan hotel sekitar".
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.
 

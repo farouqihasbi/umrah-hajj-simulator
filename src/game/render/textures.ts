@@ -248,6 +248,32 @@ export function facadeLights() {
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = Math.random() < 0.62 ? '#ffdf9a' : '#15130d'; g.fillRect(c * 64 + 14, r * 64 + 12, 36, 40) }
   }, true)
 }
+/** fasad batu Abraj Al-Bait: pilaster tegak dan pasangan jendela sempit berambang lengkung; satu ubin = 4 petak x 4 lantai (16 m x 14 m) */
+export function abrajTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 12)
+    for (let c = 0; c < 4; c++) {
+      const x0 = c * 64
+      g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(x0 + 6, 0, 3, h); g.fillRect(x0 + 57, 0, 3, h)
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x0 + 60, 0, 10, h)
+      for (let r = 0; r < 4; r++) for (const dx of [15, 35]) {
+        const x = x0 + dx, y = r * 64 + 14, l = g.createLinearGradient(x, y, x, y + 40)
+        l.addColorStop(0, '#8fb0c6'); l.addColorStop(1, '#4d6b82')
+        g.fillStyle = l; g.beginPath(); g.moveTo(x, y + 40); g.lineTo(x, y + 8); g.arc(x + 7, y + 8, 7, Math.PI, 0); g.lineTo(x + 14, y + 40); g.closePath(); g.fill()
+        g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x - 1, y + 40, 16, 3)
+      }
+    }
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (let r = 0; r < 4; r++) g.fillRect(0, r * 64 + 62, w, 2)
+  }, true)
+}
+/** lampu jendela Abraj malam hari, sebagian menyala; letak jendelanya sama dengan `abrajTexture` */
+export function abrajLights() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h)
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (const dx of [15, 35]) { g.fillStyle = Math.random() < 0.6 ? '#ffdf9a' : '#15130d'; g.fillRect(c * 64 + dx, r * 64 + 16, 14, 38) }
+  }, true)
+}
 /** aspal dengan garis tengah putus-putus; satu ubin = 20 m searah jalan */
 export function roadTexture() {
   return canvasTexture(256, 128, (g, w, h) => {

@@ -43,7 +43,7 @@ const visit = (s: MkSite, tag: string): Step[] => [
   { id: `${tag}turun`, zone: s.zone, kind: 'reach', text: 'Turun kembali ke kaki bukit', route: down },
 ]
 /** tempat mutawwif berdiri di pelataran depan hotel, di awal misi */
-export const MK_GUIDE: Pt = [-144.5, 295]
+export const MK_GUIDE: Pt = [-146, 289]
 export const ZIARAH_MK_STEPS: Step[] = [
   introStep('makkah', [MK_GUIDE[0] + 1.6, MK_GUIDE[1] + 1.2]),
   { id: 'mkhalte', zone: 'makkah', kind: 'reach', text: 'Menuju halte bus ziarah di pelataran depan hotel', route: [[MK_STOP.at[0] + 3, MK_STOP.at[1]]],

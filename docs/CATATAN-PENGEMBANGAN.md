@@ -100,7 +100,7 @@ Menu "Belanja oleh-oleh sebelum pulang" memulai misi 9 langkah: bersiap di kamar
 - Uji otomatis: `/?autopilot=belanja` harus berakhir `screen=complete step=9 saldo=1313`.
 
 Batasan bagian ini:
-- Tata ruang mal, lobi dan kamar adalah **rekonstruksi interpretatif**, bukan denah resmi. Ukuran podium dan tinggi menara perkiraan; Menara Jam dipendekkan.
+- Tata ruang mal, lobi dan kamar adalah **rekonstruksi interpretatif**, bukan denah resmi. (Keterangan podium dan menara di sini sudah digantikan langkah 5: tapak dan tinggi dari peta.)
 - Hanya satu atrium, dua toko, satu food court dan satu restoran hotel. Toko tidak dimasuki; belanja dilakukan di konternya lewat layar toko. Toko di Madinah berupa etalase tepi jalan.
 - "Tampilan 3D produk" masih berupa kotak berwarna di rak dan di layar toko.
 - Makan belum beranimasi: pesanan muncul di meja, lalu tombol "Duduk dan makan" menyelesaikannya.
@@ -1087,3 +1087,18 @@ Cabang `claude/haram-masaa-lift`. Dasar: Makkawi 784 menyebut lift di tangga Al-
 - **Segitiga per layar** (batas 300.000): 43.000 sampai 270.000; terbanyak tetap di luar tangga Marwah (269.784, 580 panggilan gambar).
 - **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan; menutup permainan tepat saat kabin bergerak.
 - **Belum ada**: jamaah berkursi roda di lift baru. Lift terkunci selama tawaf dan sa'i berlangsung (aturan lama).
+
+## Masjidil Haram langkah 5: Abraj Al-Bait dan hotel sekitar (2026-12-24)
+
+Cabang `claude/haram-abraj-hotel`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Abraj Al-Bait dan hotel sekitar"; ukuran dan statusnya di `docs/UKURAN.md`.
+
+- **Yang dibangun**: 73 bagian kompleks Abraj Al-Bait dan 169 bangunan sekitar dari tapak dan tinggi OpenStreetMap, menggantikan balok perkiraan. Menara Jam bertingkat sampai 601 m dengan empat muka jam; deret lengkung dan gapura di kaki podium; jendela menyala pada malam hari.
+- **Berkas baru**: `tools/data_abraj.py` → `data/abrajOsm.ts` (data), `config/abraj.ts` (pintu, lengkung, tabrakan), `render/abrajGeo.ts` (bentuk), `config/abraj.test.ts`. `render/Abraj.tsx` ditulis ulang; `ABRAJ`, `ABRAJ_TOWERS`, `CLOCK_TOWER` di `config/world.ts` dihapus.
+- **Yang pindah**: pintu mal ke (−63,4; 315,9), pintu lobi hotel ke (−98; 319,6), dan titik mulai, pemandu serta rombongan di depan hotel, karena tapak asli podium menutupi letak yang lama. Urutan langkah misi tidak berubah.
+- **Simpanan lama**: pemain yang tersimpan di tempat yang sekarang menjadi bangunan dipindah ke pelataran di depan dinding terdekat (`outOfBuildings`, dengan uji).
+- **Beban**: sekitar 11.000 segitiga dan delapan geometri gabungan untuk seluruh kompleks dan bangunan sekitar.
+- **Uji**: 10 uji baru; `bun test` 834 lulus, 0 gagal; `tsc` bersih; build lulus.
+- **Uji jalan otomatis**: ke pintu hotel dan pintu mal; dinding podium, sayap barat dan Abraj as-Safwah menahan pemain; mulai dari simpanan lama di (−140, 311). Uji main `zamzam`, `ziarahmk`, `latihan`, `mw`, `interior`, `sai`, `jelajah`: `screen=complete`.
+- **FPS**: belum diukur.
+- **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan.
+- **Belum ada**: jalan, terowongan, bukit dan kontur tanah di sekitar hotel (semua bangunan berdiri di tanah datar); pintu dan papan nama hotel lain; ukiran dan bidang tulisan Menara Jam.
