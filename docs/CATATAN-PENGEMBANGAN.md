@@ -1026,7 +1026,8 @@ disesuaikan dengan keadaan di lapangan. Sumber, kutipan dan daftar temuan ada di
   `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,4 MB).
 - **Uji main otomatis**: `interior`, `mw` dan `latihan` (tawaf 7 putaran, sa'i 7 lintasan) selesai (`screen=complete`). Percobaan pertama `interior`
   tersangkut di ujung dinding tangga teras; rute turun lalu diluruskan di sumbu tangga.
-- **Segitiga per layar** (batas 300.000): 65.000 sampai 246.000 di sembilan pandangan; paling banyak 412 draw call (dari dalam gerbang).
+- **Segitiga per layar** (batas 300.000): 65.000 sampai 246.000 di sembilan pandangan pada Chrome tanpa layar; di laptop 68.000 sampai 275.000, paling banyak 457 draw call (dari dalam gerbang).
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `383fba2`: dari dalam gerbang (depan) 62; dari atas 71; kaki eskalator utara setinggi mata 67; lantai atas dengan dua bukaan 75; lorong tengah lantai atas setinggi mata 49 (terendah 42); titik pandang teras 71; tempat eskalator lama di teras barat 68; kamera permainan di dalam gerbang 47 (terendah 45). Semuanya di atas sasaran 30.
 - **Belum dibangun** (alasannya di `docs/ARSITEKTUR-HARAM.md`): Gerbang 3 Bab Ajyad sebagai pintu lantai satu lewat jembatan; Gerbang 16 Al-Arqam
   dan Gerbang 25 Marwah dengan eskalator dan liftnya (perlu lantai atas Mas'a); bangunan eskalator sampai atap (perlu tingkat atap).
 - **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya).

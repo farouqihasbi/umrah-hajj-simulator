@@ -252,6 +252,7 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] `bun test` 811 lulus, 0 gagal; `tsc` bersih; build lulus.
 - [x] Uji main otomatis `interior`, `mw`, `latihan`: `screen=complete`.
 - [x] Tangkapan layar: dari dalam gerbang (depan), dari atas, setinggi mata di kaki eskalator, bukaan lantai atas, lorong lantai atas, titik pandang teras.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS 47 sampai 75 pada 8 sudut, terendah sesaat 42 di lorong lantai atas; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] Manual: naik eskalator dalam sisi utara dan selatan, lalu turun; tidak tersangkut di pijakan, tidak terperosok di bukaan lantai atas.
 - [ ] Manual: jalankan misi "Eksplorasi interior" dari awal sampai mutawwif di HP.
 - [ ] HP Android sungguhan dan lebar layar 360 px.
