@@ -121,6 +121,7 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 - Bus dan mobil menghadap −x, pintu bus di sisi −z. Jendela hotel memakai bahan `jendela_hotel` supaya menyala pada malam hari.
 - Bagian Utsmani Masjid Nabawi: `nb_tiang_lama` (tiang ramping bergelang kuningan), `nb_plafon_kubah` (petak 6 × 6 m berkubah dangkal, diskala ke petak 5,33 × 5 m), `nb_mihrab` (bidang kaligrafi kosong), `nb_hujrah` (pagar 16 × 15 m, sisi luar saja).
 - Gerbang Masjid Nabawi: `gerbang_besar(lod, doors, domes)` membuat `nb_gerbang5`, `nb_gerbang3` dan `nb_gerbang_fahd` (muka gerbang 6 m di luar garis dinding, pintu 3 × 6 m tiap 6 m, dua menara pintu); `nb_eskalator` bangunan eskalator 15 × 9 m yang diskala ke tapaknya di peta.
+- Pelataran Masjid Nabawi: `nb_layanan` bangunan layanan 15 × 15 × 7 m yang diskala ke tapaknya di peta; `nb_pilar` pilar gerbang pagar.
 - Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang; `nabawiPlan.test.ts` memeriksa denah (luas, kisi 6 m, jumlah tiang, petak kubah, pintu, atap).
 - Modul perluasan Raja Fahd berbentang 6 m: `nb_tiang` (awal lengkung 5,6 m), `nb_lengkung`, `nb_plafon` (12,55 m), `kubah_geser` (y = 0 di permukaan atap 13,1 m). Di bangunan lama lengkung dan plafon diregangkan ke jarak tiangnya.
 

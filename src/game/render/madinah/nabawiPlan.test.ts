@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { BIG_GATES, CHAMBER, DOME, ESCALATORS, GATE, MIMBAR, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, PLAZA_RING, SERVICES, fenceRuns, MIMBAR, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
 import { MIHRABS, MUWAJAHAH, PILLARS } from '../../data/nabawiOld'
-import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
+import { DOME_BAYS, DOME_MAP, DOME_SPAN, SLIDING_DOMES } from './domes'
 import * as N from './nabawiModules'
 
 // Denah Masjid Nabawi langkah 1: ukuran dari peta dan sumber tertulis (docs/ARSITEKTUR-NABAWI.md, docs/UKURAN.md).
@@ -45,7 +45,7 @@ test('27 petak kubah geser 18 × 18 m: bebas tiang di tengahnya, di dalam perlua
     expect(c.x0 >= MQ.x0 + 12 && c.x1 <= MQ.x1 - 12 && c.z0 >= MQ.zNorth + 12 && c.z1 <= MQ.zWing - 12).toBe(true)
     expect(c.x1 < MQ.oldX0 - 5 || c.x0 > MQ.oldX1 + 5 || c.z1 < MQ.oldNorth - 5).toBe(true)
   }
-  for (const a of courts) for (const b of courts) if (a !== b) expect(a.x1 <= b.x0 - 12 || b.x1 <= a.x0 - 12 || a.z1 <= b.z0 - 12 || b.z1 <= a.z0 - 12).toBe(true)
+  for (const a of courts) for (const b of courts) if (a !== b) expect(a.x1 <= b.x0 - 5.99 || b.x1 <= a.x0 - 5.99 || a.z1 <= b.z0 - 5.99 || b.z1 <= a.z0 - 5.99).toBe(true)
   const gate = MOSQUE_WALLS.find((s) => s.a[1] === MQ.zNorth && s.b[1] === MQ.zNorth)!.gates.reduce((a, b) => (Math.abs(a - OLD_AXIS) < Math.abs(b - OLD_AXIS) ? a : b))
   for (const [x, z] of SLIDING_DOMES) expect(SLIDING_DOMES.some(([a, b]) => Math.abs(a - (2 * gate - x)) < 0.01 && b === z)).toBe(true)
 })
@@ -242,4 +242,61 @@ test('empat bangunan eskalator di letak peta: di dalam perluasan, tidak menimpa 
     expect(cols.some((c) => c[0] > r.x0 - 0.8 && c[0] < r.x1 + 0.8 && c[1] > r.z0 - 0.8 && c[1] < r.z1 + 0.8)).toBe(false)
     for (const g of N.gateSpots()) expect(g.alongX ? Math.abs(g.x - e.c[0]) < e.hx + 3.6 && Math.abs(g.z - e.c[1]) < e.hz + 3 : Math.abs(g.z - e.c[1]) < e.hz + 3.6 && Math.abs(g.x - e.c[0]) < e.hx + 3).toBe(false)
   }
+})
+
+// ---------- langkah 4: pelataran
+const segDist = (x: number, z: number, a: Pt, b: Pt) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) }
+test('27 kubah geser di letak peta: tiap petak di peta punya satu kubah paling jauh 5,5 m darinya', () => {
+  expect(DOME_MAP.length).toBe(27)
+  const used = new Set<number>()
+  for (const [x, z] of DOME_MAP) {
+    const k = SLIDING_DOMES.findIndex(([a, b]) => Math.hypot(a - x, b - z) < 5.5)
+    expect({ x, z, k: k >= 0 }).toEqual({ x, z, k: true }); expect(used.has(k)).toBe(false); used.add(k)
+  }
+  // petak tengah tiap kelompok berada di sumbu gerbang utamanya
+  for (const g of BIG_GATES.filter((b) => b.alongX && b.z === MQ.zNorth)) expect(SLIDING_DOMES.some(([x]) => Math.abs(x - g.x) < 0.01)).toBe(true)
+  for (const g of BIG_GATES.filter((b) => !b.alongX && b.z === -254.3)) expect(SLIDING_DOMES.some(([, z]) => Math.abs(z - g.z) < 0.01)).toBe(true)
+})
+test('pagar halaman mengikuti garis peta: 48 gerbang bernomor 301–369 terletak di garis pagar dan celahnya bebas', () => {
+  expect(PLAZA_RING.length).toBe(13); expect(FENCE_GATES.length).toBe(48)
+  // nomor 301 sampai 369 tanpa 306 (tidak ada di peta)
+  const nums = FENCE_GATES.flatMap((g) => { const [a, b = a] = g.n.split('–').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i) })
+  expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 69 }, (_, i) => 301 + i).filter((n) => n !== 306))
+  const edges = PLAZA_RING.map((a, i) => [a, PLAZA_RING[(i + 1) % PLAZA_RING.length]] as [Pt, Pt]), runs = fenceRuns()
+  for (const g of FENCE_GATES) {
+    expect(Math.min(...edges.map(([a, b]) => segDist(g.x, g.z, a, b)))).toBeLessThan(0.6)
+    // orang lewat di tengah celah dan sampai 1,5 m dari tepinya tanpa menyentuh pagar (tebal tabrakan 0,75 m, badan 0,4 m)
+    expect({ n: g.n, d: Math.min(...runs.map((r) => segDist(g.x, g.z, r.a, r.b))) >= g.half - 0.01 }).toEqual({ n: g.n, d: true }); expect(g.half).toBeGreaterThanOrEqual(4.5)
+  }
+  for (const r of runs) expect(Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1])).toBeGreaterThan(0.5)
+  // panjang pagar padat ditambah celah = keliling garis pagar
+  const per = edges.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0), solid = runs.reduce((s, r) => s + Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), 0)
+  expect(per).toBeGreaterThan(2300); expect(per).toBeLessThan(2500); expect(solid).toBeGreaterThan(per * 0.6); expect(solid).toBeLessThan(per - 48 * 8)
+  // bangunan masjid seluruhnya di dalam pagar; di peta pagar tenggara lewat 1,2 m dari sudut tenggara perluasan, sudut lainnya paling sedikit 50 m dari pagar
+  for (const [x, z] of N.MOSQUE_POLY) expect(N.inPlaza(x, z, x === MQ.x1 && z === MQ.zWing ? 1 : 50)).toBe(true)
+  expect(N.fencePiers().length).toBeGreaterThan(80); expect(N.plazaLabels().length).toBe(48 * 2 + 36 * 2)
+})
+test('36 bangunan layanan bernomor 201–236 di letak peta: di dalam pagar, di luar masjid, tidak saling menimpa', () => {
+  expect(SERVICES.map((v) => v.n)).toEqual(Array.from({ length: 36 }, (_, i) => 201 + i)); expect(N.serviceMods().length).toBe(36)
+  for (const v of SERVICES) {
+    expect(v.w).toBeGreaterThan(11); expect(v.w).toBeLessThan(18); expect(v.d).toBeGreaterThan(10.5); expect(v.d).toBeLessThan(17)
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = v.x + (sx * v.w) / 2, z = v.z + (sz * v.d) / 2; expect({ n: v.n, in: N.inPlaza(x, z, 1) }).toEqual({ n: v.n, in: true }); expect(N.mosqueDist(x, z)).toBeGreaterThan(20) }
+    for (const o of SERVICES) if (o !== v) expect(Math.abs(o.x - v.x) > (o.w + v.w) / 2 + 20 || Math.abs(o.z - v.z) > (o.d + v.d) / 2 + 20).toBe(true)
+  }
+})
+test('250 payung halaman di kisi 26 m: di dalam pagar, 14 m dari dinding masjid, di luar bangunan layanan dan celah gerbang', () => {
+  const u = N.plazaUmbrellas(); expect(u.length).toBe(250); expect(N.UMBRELLA_PITCH).toBe(26)
+  const ax = (MQ.x0 + MQ.x1) / 2
+  for (const { p: [x, , z], s } of u) {
+    expect(N.inPlaza(x, z, 9)).toBe(true); expect(N.mosqueDist(x, z)).toBeGreaterThanOrEqual(14); expect(N.inService(x, z, 1.5)).toBe(false)
+    expect(FENCE_GATES.some((g) => Math.hypot(g.x - x, g.z - z) < 14)).toBe(false)
+    // kisi simetris terhadap sumbu Gerbang Raja Fahd
+    const k = (x - ax - 13) / 26; expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-6)
+    expect(s![1] === 1 || Math.abs(s![1] - 15.03 / 14.04) < 1e-9).toBe(true)
+  }
+  for (let a = 0; a < u.length; a++) for (let b = a + 1; b < u.length; b++) expect(Math.hypot(u[a].p[0] - u[b].p[0], u[a].p[2] - u[b].p[2])).toBeGreaterThanOrEqual(25.99)
+  // dua ketinggian berselang: payung bertetangga tidak sama tinggi
+  for (const a of u) for (const b of u) if (Math.abs(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]) - 26) < 0.01) expect(a.s![1] !== b.s![1]).toBe(true)
+  // tajuk (setengah lebar 13 m) tidak mengenai menara pintu gerbang besar
+  for (const t of N.bigGateSolids().towers) for (const { p: [x, , z] } of u) expect(x < t.x0 - 13 || x > t.x1 + 13 || z < t.z0 - 13 || z > t.z1 + 13).toBe(true)
 })

@@ -1,5 +1,6 @@
 'use client'
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Billboard } from '@react-three/drei'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider } from '@react-three/rapier'
@@ -43,6 +44,19 @@ export function Plaque({ lines, position, ry = 0, width = 7 }: { lines: string[]
   const tex = useMemo(() => signTexture(lines), [key])
   const h = (width * (lines.length > 1 ? 224 : 128)) / 512
   return <mesh position={position} rotation={[0, ry, 0]}><planeGeometry args={[width, h]} /><meshBasicMaterial map={tex} /></mesh>
+}
+
+/** papan yang hanya dipasang selagi kamera lebih dekat dari `far` meter: ratusan papan nomor tanpa menambah beban gambar di kejauhan */
+export function NearPlaques({ list, far = 95 }: { list: { lines: string[]; p: [number, number, number]; ry: number; w: number }[]; far?: number }) {
+  const [on, setOn] = useState<number[]>([]), t = useRef(0), key = useRef('')
+  useFrame(({ camera }, dt) => {
+    t.current -= dt; if (t.current > 0) return
+    t.current = 0.4
+    const c = camera.position, near: number[] = []
+    list.forEach((l, i) => { if (Math.abs(l.p[0] - c.x) < far && Math.abs(l.p[2] - c.z) < far && c.y < 60) near.push(i) })
+    const k = near.join(','); if (k !== key.current) { key.current = k; setOn(near) }
+  })
+  return <>{on.map((i) => <Plaque key={i} lines={list[i].lines} position={list[i].p} ry={list[i].ry} width={list[i].w} />)}</>
 }
 
 export function Minaret({ at, h = 70, cap = '#D4A646', solid = true }: { at: Pt; h?: number; cap?: string; solid?: boolean }) {

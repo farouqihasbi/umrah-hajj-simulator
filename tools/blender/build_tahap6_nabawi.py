@@ -333,6 +333,46 @@ def nb_eskalator(lod):
     return m
 
 
+def nb_layanan(lod):
+    """bangunan layanan halaman (toilet dan tempat wudu, bernomor 201–236 di peta): tapak 15 × 15 m (diskala ke tapaknya di peta),
+    setinggi 7 m. Muka utara dan selatan berbukaan lengkung menuju eskalator turun, muka timur dan barat berjendela kisi;
+    tinggi dan bentuknya ESTIMASI, belum dari foto"""
+    m = Mesh(); n = (10, 6, 3)[lod]; h, H = 7.5, 7.0; sz = 3 if lod < 2 else 9
+    for nrm in (NZ, -NZ):
+        F = side_frame(nrm, 0)
+        for cx in (-5, 0, 5):
+            Fc = geser(F, cx)
+            if lod == 2: q4(m, [Fc(-2.5, 0, h), Fc(2.5, 0, h), Fc(2.5, H, h), Fc(-2.5, H, h)], 'marmer'); q4(m, [Fc(-1.7, 0, h + .03), Fc(1.7, 0, h + .03), Fc(1.7, 4.4, h + .03), Fc(-1.7, 4.4, h + .03)], 'gelap'); continue
+            muka(m, Fc, 2.5, H, 1.7, 3.4, 1.3, h, n, 'marmer', .3 if lod == 0 else None); rongga(m, Fc, 1.7, 3.4, 1.3, h - 1.2, h, n, 'gading')
+        if lod == 2: continue
+        q4(m, [F(-h, 0, h - 1.2), F(h, 0, h - 1.2), F(h, 5, h - 1.2), F(-h, 5, h - 1.2)], 'gelap')
+        kotak(m, F, -h, h, H - .5, H - .2, h, h + .14, 'emas')
+        if lod == 0:
+            kotak(m, F, -h, h, 0, .8, h, h + .12, 'granit')
+            for q in (-7.5, -2.5, 2.5, 7.5): kotak(m, F, q - .3, q + .3, 0, H - .5, h, h + .2, 'gading')
+    for sd in (-1, 1):
+        G = side_frame(V(sd, 0, 0), h); ubin(m, G, -h, h, 0, H, 0, 'marmer', sz)
+        if lod == 2: continue
+        for cx in (-5, 0, 5): q4(m, [G(cx - 1.4, 1.6, .05), G(cx + 1.4, 1.6, .05), G(cx + 1.4, 5.0, .05), G(cx - 1.4, 5.0, .05)], 'kisi')
+        kotak(m, G, -h, h, H - .5, H - .2, 0, .14, 'emas')
+    flat(m, [V(-h, H, h), V(h, H, h), V(h, H, -h), V(-h, H, -h)], 'putih')
+    if lod == 0:
+        for nrm in (NZ, -NZ, V(1, 0, 0), V(-1, 0, 0)):
+            F = side_frame(nrm, h)
+            for q in range(-7, 8, 2): kotak(m, F, q - .5, q + .5, H, H + .7, -.25, 0, 'gading', True)
+    return m
+
+
+def nb_pilar(lod):
+    """pilar gerbang pagar halaman: batu 1,2 × 1,2 m setinggi 5 m beralas granit dan bermahkota lentera; bentuk dan ukurannya ESTIMASI"""
+    m = Mesh(); W = world_frame()
+    kotak(m, W, -.6, .6, -.6, .6, 0, 5, 'gading')
+    if lod == 2: return m
+    kotak(m, W, -.75, .75, -.75, .75, 0, .6, 'granit'); kotak(m, W, -.75, .75, -.75, .75, 4.6, 5, 'putih')
+    if lod == 0: putar(m, [(.3, 5), (.42, 5.5), (.3, 6.0), (0, 6.5)], 8, 'emas')
+    return m
+
+
 def nb_tiang(lod):
     """tiang marmer perluasan Raja Fahd: alas berkisi kuningan, mahkota kuningan bercahaya, awal lengkung di 5,6 m (sumber: docs/UKURAN.md);
     garis tengah badan 0,78 m dan alas 1,4 m adalah pendekatan dari foto, bukan ukuran bersumber"""
@@ -730,7 +770,7 @@ def ba_kolam(lod):
     return m
 
 
-NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
+NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_layanan, nb_pilar, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
         ba_lengkung, ba_kubah_panjang, ba_ujung, ba_dinding, ba_gerbang, menara_birali, menara_sudut, kubah_birali, ba_teduh, ba_wudhu, ba_kolam]
 objs = []
 for f in NAMA:

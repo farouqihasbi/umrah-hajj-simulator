@@ -1,7 +1,7 @@
 'use client'
 import { TIME_INFO } from '../config/timeOfDay'
 import { useEffect, useRef, useState } from 'react'
-import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
+import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, PLAZA_RING, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
 import { LANDMARKS, type Lang } from '../data/landmarks'
 import { DUAS } from '../data/duas'
 import { HAJI_BOUNDS, isHajiZone } from '../data/haji'
@@ -54,7 +54,8 @@ function MiniMap() {
       ROADS.forEach((r) => rect(r.r, '#5a5d64'))
       g.strokeStyle = '#b98e6a'; g.lineWidth = Math.max(4, 16 * s); g.lineJoin = 'round'
       g.beginPath(); AVENUE.forEach(([x, z], k) => (k ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.stroke()
-      rect({ ...PLAZA, z1: 180 }, '#f1ebdc')
+      rect({ ...PLAZA, z0: 126, z1: 180 }, '#e6dfcd'); rect({ x0: 197, x1: PLAZA.x1, z0: -110, z1: 126 }, '#e6dfcd')
+      g.fillStyle = '#f1ebdc'; g.beginPath(); PLAZA_RING.forEach(([x, z], k) => (k ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath(); g.fill()
       rect(QUBA_PLAZA, '#f1ebdc')
       rect(BAQI, '#b39f78')
       rect({ x0: MQ.x0, x1: MQ.x1, z0: MQ.zNorth, z1: MQ.zWing }, '#c2a868')
@@ -363,7 +364,8 @@ export function MapScreen() {
             <rect x={W.x0 - pad} y={W.z0 - pad} width={W.x1 - W.x0 + pad * 2} height={W.z1 - W.z0 + pad * 2} fill="#cbbf9f" />
             {ROADS.map((r) => <rect key={r.name} x={r.r.x0} y={r.r.z0} width={r.r.x1 - r.r.x0} height={r.r.z1 - r.r.z0} fill="#5a5d64" />)}
             <polyline points={AVENUE.map((p) => p.join(',')).join(' ')} fill="none" stroke="#b98e6a" strokeWidth={26} strokeLinejoin="round" />
-            <rect x={PLAZA.x0} y={PLAZA.z0} width={PLAZA.x1 - PLAZA.x0} height={180 - PLAZA.z0} fill="#f1ebdc" />
+            <rect x={PLAZA.x0} y={126} width={PLAZA.x1 - PLAZA.x0} height={54} fill="#e6dfcd" /><rect x={197} y={-110} width={PLAZA.x1 - 197} height={236} fill="#e6dfcd" />
+            <polygon points={PLAZA_RING.map((p) => p.join(',')).join(' ')} fill="#f1ebdc" />
             <rect x={MQ.x0} y={MQ.zNorth} width={MQ.x1 - MQ.x0} height={MQ.zWing - MQ.zNorth} fill="#c2a868" />
             <rect x={BAQI.x0} y={BAQI.z0} width={BAQI.x1 - BAQI.x0} height={BAQI.z1 - BAQI.z0} fill="#b39f78" />
             <rect x={QUBA_PLAZA.x0} y={QUBA_PLAZA.z0} width={QUBA_PLAZA.x1 - QUBA_PLAZA.x0} height={QUBA_PLAZA.z1 - QUBA_PLAZA.z0} fill="#f1ebdc" />

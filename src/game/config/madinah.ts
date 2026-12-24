@@ -142,14 +142,57 @@ export const ESCALATORS: { c: Pt; hx: number; hz: number }[] = [
  */
 export const MINARETS: Pt[] = [[CHAMBER.x0 - 11.5 * OT_BAY.x, CHAMBER.z1 + 1.5 * OT_BAY.z], [CHAMBER.x0 + 3.5 * OT_BAY.x, CHAMBER.z1 + 1.5 * OT_BAY.z], [-40, -190], [49, -190], [-187.5, -86.5], [199.5, -84.5], [-186.5, -280], [199.5, -281.5], [-26.5, -292.5], [38, -291.5]]
 
-/** pagar halaman; `gates` = posisi celah */
-export const FENCES: WallSeg[] = [
-  { a: [PLAZA.x0, PLAZA.z1], b: [PLAZA.x1, PLAZA.z1], gates: [-240, -120, 0, 120, 240] },
-  { a: [PLAZA.x0, PLAZA.z0], b: [PLAZA.x1, PLAZA.z0], gates: [-150, 0, 150] },
-  { a: [PLAZA.x0, PLAZA.z0], b: [PLAZA.x0, PLAZA.z1], gates: [-300, -150, 6] },
-  { a: [PLAZA.x1, PLAZA.z0], b: [PLAZA.x1, PLAZA.z1], gates: [-300, -150, 6] },
+/**
+ * Garis pagar halaman dari OpenStreetMap, disederhanakan menjadi 13 titik (searah jarum jam dari sudut barat daya).
+ * Sisi utara menjorok 26,6 m ke dalam di depan Jl. Raja Fahd. Di tenggara pagar menjorok ke x = 197: di timurnya
+ * jalan pejalan kaki menuju Baqi', bukan halaman masjid.
+ */
+export const PLAZA_RING: Pt[] = [[-330, 126], [-330, -418], [-18, -418], [-18, -391.4], [34, -391.4], [34, -418], [328, -418], [328, -119.3], [311.7, -110.3], [240.1, -110.3], [211.1, -66.5], [197, -66.5], [197, 126]]
+/** gerbang pagar halaman: nomor dan letak dari OpenStreetMap (nomor 306 tidak ada di peta); `half` = setengah lebar celah, ESTIMASI */
+export interface FenceGate { n: string; x: number; z: number; half: number }
+const fg = (n: string, x: number, z: number, count = 1, half = 5 + 3 * (count - 1)): FenceGate => ({ n, x, z, half })
+export const FENCE_GATES: FenceGate[] = [
+  // selatan
+  fg('309', -307.4, 126), fg('308', -262.4, 126), fg('307', -212, 126), fg('305', -173.7, 126), fg('304', -133.1, 126), fg('301–303', -56.6, 126, 3), fg('369', -3.4, 126), fg('368', 28.5, 126), fg('367', 79.1, 126), fg('366', 106.6, 126), fg('365', 156.9, 126),
+  // barat
+  fg('310–311', -330, 84.6, 2), fg('312–313', -330, 37.7, 2), fg('314–316', -330, -20.8, 3), fg('317', -330, -73.5), fg('318', -330, -110.5), fg('319', -330, -141.7), fg('320', -330, -189.5), fg('321', -330, -223.9), fg('322', -330, -257.6), fg('323', -330, -301.3), fg('324', -330, -335.2), fg('325', -330, -362), fg('326–327', -330, -405.3, 2),
+  // utara; lima gerbang 332–336 di lekuk depan Jl. Raja Fahd (dua yang di ujung digeser 5 m dari sudut lekuk)
+  fg('328', -278.3, -418), fg('329', -192.1, -418), fg('330', -127.2, -418), fg('331', -73.3, -418),
+  fg('332', -13.5, -391.4, 1, 4.5), fg('333', -5.9, -391.4, 1, 4.5), fg('334', 6.6, -391.4, 1, 4.5), fg('335', 19.8, -391.4, 1, 4.5), fg('336', 29.5, -391.4, 1, 4.5),
+  fg('337', 68.1, -418), fg('338', 133.4, -418), fg('339', 202.2, -418), fg('340–341', 252.8, -418, 2), fg('342–343', 289.1, -418, 2),
+  // timur dan tenggara
+  fg('344–345', 328, -386, 2), fg('346–347', 328, -265.3, 2), fg('348–349', 328, -168.9, 2), fg('350–351', 328, -133.2, 2), fg('352–354', 292.3, -110.3, 3),
+  fg('355–356', 231.45, -97.24, 2), fg('357–358', 221.2, -81.75, 2), fg('359–360', 197, -6.4, 2), fg('361–362', 197, 36.5, 2), fg('363–364', 197, 83.9, 2),
 ]
-export const FENCE_HALF = 7
+/** ruas pagar padat di antara gerbang-gerbangnya; ruas boleh miring */
+export function fenceRuns(): { a: Pt; b: Pt }[] {
+  const out: { a: Pt; b: Pt }[] = []
+  PLAZA_RING.forEach((a, i) => {
+    const b = PLAZA_RING[(i + 1) % PLAZA_RING.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len
+    const gaps = FENCE_GATES.map((g) => ({ s: (g.x - a[0]) * ux + (g.z - a[1]) * uz, d: Math.abs((g.x - a[0]) * -uz + (g.z - a[1]) * ux), h: g.half }))
+      .filter((g) => g.d < 1 && g.s >= 0 && g.s <= len).map((g) => [Math.max(0, g.s - g.h), Math.min(len, g.s + g.h)]).sort((p, q) => p[0] - q[0])
+    const mk = (p: number, q: number) => out.push({ a: [a[0] + ux * p, a[1] + uz * p], b: [a[0] + ux * q, a[1] + uz * q] })
+    let cur = 0
+    for (const [g0, g1] of gaps) { if (g0 - cur > 0.5) mk(cur, g0); cur = Math.max(cur, g1) }
+    if (len - cur > 0.5) mk(cur, len)
+  })
+  return out
+}
+/**
+ * Bangunan layanan halaman (toilet dan tempat wudu) bernomor 201–236: nomor, pusat dan tapak dari OpenStreetMap.
+ * Tinggi dan bentuknya estimasi (lihat modul `nb_layanan`).
+ */
+export interface Service { n: number; x: number; z: number; w: number; d: number }
+export const SERVICES: Service[] = ([
+  [201, 153.4, 39.5, 14.6, 15.3], [202, 155, 109, 14.3, 12.6], [203, 54.5, 40.4, 13.5, 14.6], [204, 54.9, 108.1, 15.2, 13.3], [205, -47.2, 38.1, 14.5, 15.3], [206, -47.7, 107.4, 14.9, 13.4],
+  [207, -147.6, 38.1, 14.6, 15.3], [208, -145.5, 108.1, 16, 14.1], [209, -246.8, 38.6, 14.6, 15.3], [210, -246.4, 107.9, 14.8, 15.1], [211, -247.2, -2.3, 14.6, 15.4], [212, -315.9, -0.8, 15.1, 13.5],
+  [213, -245.9, -98.8, 13.2, 12.5], [214, -313.7, -100.4, 16.1, 14.5], [215, -244.5, -203.8, 14.7, 12.5], [216, -312.1, -201, 17.8, 16.5], [217, -247.1, -301.7, 14.1, 15.2], [218, -312.4, -300.5, 15.2, 14.1],
+  [219, -312.6, -347.6, 16.3, 13.1], [220, -313.2, -401.8, 14.4, 15.5], [221, -247.7, -346.8, 14.2, 14.5], [222, -247, -401.1, 14.5, 14.3], [223, -140, -346.7, 14.4, 13.7], [224, -141.1, -401.3, 14.2, 13.5],
+  [225, -30.8, -348.2, 14.4, 15.7], [226, -31, -400.1, 15.7, 15.6], [227, 45.6, -348.6, 15, 14.7], [228, 47.3, -400, 16, 15.2], [229, 159.5, -348.8, 16.4, 14.4], [230, 160.7, -398.3, 17.2, 16.8],
+  [231, 256.2, -348.4, 15.5, 15.3], [232, 311.5, -348.1, 14.4, 14.3], [233, 253.5, -226, 15.1, 13.6], [234, 314.2, -227.2, 12.8, 12.3], [235, 255.3, -149.4, 12.5, 11], [236, 314.5, -149, 13, 13.2],
+] as [number, number, number, number, number][]).map(([n, x, z, w, d]) => ({ n, x, z, w, d }))
+/** tinggi bangunan layanan (estimasi) */
+export const SERVICE_H = 7
 
 export interface Road { name: string; r: Rect; along: 'x' | 'z'; verified: boolean }
 export const ROADS: Road[] = [

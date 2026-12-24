@@ -228,3 +228,14 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 82 sampai 122 di dua belas pandangan; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] HP Android sungguhan dan lebar layar 360 px: belum diuji.
 - [ ] Berjalan dengan tangan melewati tiap pintu gerbang besar: belum diuji.
+
+## Masjid Nabawi langkah 4: pelataran (2026-12-24)
+
+- [x] `bun test` 800 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil.
+- [x] Aturan baru punya uji di `render/madinah/nabawiPlan.test.ts`: 27 kubah geser di letak peta; 48 gerbang pagar bernomor 301–369 di garis pagar dengan celah yang bebas; 36 bangunan layanan bernomor 201–236 di dalam pagar; tepat 250 payung di kisi 26 m, di luar bangunan layanan, celah gerbang dan menara pintu.
+- [x] Uji rute misi sekarang juga memeriksa pagar, pilar gerbang dan bangunan layanan.
+- [x] Uji main otomatis `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw`: semuanya `screen=complete`.
+- [x] Tangkapan layar depan, atas dan setinggi mata (dua belas pandangan); segitiga 75.000 sampai 192.000 per layar.
+- [ ] FPS di perangkat: dicatat di `docs/CATATAN-PENGEMBANGAN.md` sesudah diukur.
+- [ ] HP Android sungguhan dan lebar layar 360 px: belum diuji.
+- [ ] Berjalan dengan tangan melewati tiap gerbang pagar: belum diuji.

@@ -172,8 +172,37 @@ Yang masih perkiraan atau disederhanakan:
 - Tinggi menara lama: peta dan [N3] 70 m, [W2] dan [J2] 72 m; dipakai 70 m.
 - Jumlah kubah kecil bagian Utsmani menjadi 125 (dua petak ditempati kaki menara).
 
+## Langkah 4: pelataran (2026-12-24)
+
+Yang dibaca dari peta [P1]:
+
+- **Garis pagar halaman**: 71 titik. Sisi barat di x −330, utara di z −418, timur di x 328, selatan di z 126. Di utara pagar menjorok 26,6 m ke dalam selebar 52 m, tepat di depan Jl. Raja Fahd. Di tenggara pagar tidak lurus: dari z −119 ia berbelok ke barat daya, lewat 1,2 m dari sudut tenggara perluasan, lalu turun di x 197. Di timurnya jalan pejalan kaki menuju Baqi', bukan halaman masjid.
+- **Gerbang pagar**: 59 titik bernomor 301 sampai 369 (nomor 306 tidak ada), berurutan mengelilingi halaman searah jarum jam dari selatan.
+- **Bangunan layanan**: 36 bangunan bernomor 201 sampai 236 bertanda toilet, tapak 12,5 sampai 17,8 m: sepuluh di selatan (dua baris), sebelas di barat, sebelas di utara, empat di timur.
+- **Petak kubah geser**: 27 persegi sekitar 19 × 19 m di atap: tiga lajur kali empat baris di sayap barat dan timur, tiga di belakang Gerbang Raja Fahd. Lajur berjarak sekitar 25 m, jadi hanya satu petak 6 m di antara dua petak kubah.
+- Juga tercatat tetapi belum dibangun: 13 pintu parkir bawah tanah bernomor, enam loker bagasi, pos "petunjuk bagi yang tersesat" dan "pembagian buku panduan", serta dua kawasan wanita berpagar di barat laut dan timur laut.
+
+Yang dibangun:
+
+- **Pagar halaman** mengikuti garis peta (disederhanakan menjadi 13 titik), termasuk lekuk utara dan belokan tenggara. Kawasan di timur x 197 sekarang pelataran terbuka menuju Baqi', tanpa payung.
+- **48 gerbang pagar** di letak peta dengan pilar batu di kedua tepinya dan papan nomor tiga bahasa (gerbang kembar dan tiga serangkai dijadikan satu celah).
+- **36 bangunan layanan** di letak dan tapak peta, berpapan nomor dan tulisan toilet serta tempat wudu.
+- **250 payung** (jumlah dari sumber): kisi 26 m yang simetris terhadap sumbu Gerbang Raja Fahd, di dalam pagar, 14 m dari dinding masjid, di luar bangunan layanan dan depan gerbang.
+- **27 kubah geser dipindah ke letak peta**, dipaskan ke kisi tiang 6 m. Petak tengah tiap kelompok tepat di sumbu gerbang utamanya. Tiang, lengkung, langit-langit dan lampu di bawahnya ikut menyesuaikan.
+- **Rute misi** disesuaikan: masuk halaman lewat tengah Gerbang 369, menuju Bab as-Salam tanpa menembus bangunan 205, dan ke Baqi' lewat Gerbang 359–360.
+
+Yang masih perkiraan atau disederhanakan:
+
+- Letak tiap payung. Peta tidak memuat payung; jarak 26 m diambil dari ukuran payungnya. Jarak bangunan layanan di peta (sekitar 100 m) memberi kesan kisi 25 m, tetapi itu belum cukup untuk memastikan.
+- Lebar celah gerbang pagar (10 m; 16 m untuk gerbang kembar; 22 m untuk tiga serangkai), bentuk pilar dan pagar.
+- Tinggi (7 m) dan bentuk bangunan layanan. Bagian dalam dan eskalator turunnya tidak dibuat.
+- Kubah geser: selisih dari peta paling besar 5,4 m (kelompok timur), karena letaknya dijaga simetris dan dipaskan ke kisi 6 m.
+- Lima gerbang 332–336 di lekuk utara: dua yang di ujung digeser 5 m dari sudut lekuk.
+- Pemakaman Baqi' di permainan masih di timur jalan (x 372 ke timur). Di peta tepi baratnya di x 242, menempel jalan pejalan kaki. Ini belum dibetulkan.
+- Pintu parkir bawah tanah, loker bagasi, pos petunjuk dan pagar kawasan wanita belum dibangun.
+
 ## Yang masih perlu dari pemilik proyek
 
-- Denah atau foto udara yang memperlihatkan letak 27 kubah geser dan susunan gerbang bernomor.
+- Foto udara halaman yang memperlihatkan letak tiang payung, untuk membetulkan kisi 26 m yang sekarang perkiraan. (Letak 27 kubah geser dan gerbang bernomor sudah didapat dari peta.)
 - Tangkapan layar gambar pratinjau model TurboSquid [T1] (tampak atas dan tampak depan), karena halamannya tidak bisa dibuka dari lingkungan kerja. Wikimedia Commons juga sedang membatasi permintaan (kode 429), jadi foto udara dari sana belum terambil.
 - Keputusan tentang model TurboSquid [T1]: dipakai sebagai acuan bentuk saja (seperti model Sketchfab), atau dibeli. Bila dibeli, ketentuan lisensinya harus dibaca dulu, karena berkas model di permainan web bisa diunduh siapa pun.

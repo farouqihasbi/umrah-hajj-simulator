@@ -1,15 +1,15 @@
 import { inPoly } from '../../config/haram'
-import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCES, FENCE_HALF, GATE, MIMBAR, MINARETS, bigGateAt, gateDoors, gateFace, type GateKind, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA, RAWDAH, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, MIMBAR, MINARETS, bigGateAt, gateDoors, gateFace, type GateKind, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA_RING, RAWDAH, SERVICES, SERVICE_H, fenceRuns, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
 import { MIHRABS } from '../../data/nabawiOld'
 import { along, type Mod, type ModSpec } from '../haram/modules'
 import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
 
 /** Penataan modul Masjid Nabawi dan Masjid Bir Ali (public/assets/buildings/nabawi.glb, tools/blender/build_tahap6_nabawi.py). Data murni, dipakai tampilan dan tabrakan. */
-export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_eskalator' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
+export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_eskalator' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
   | 'menara_nb104' | 'menara_nb70' | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
 export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
   nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang5: { lod: [70, 200], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [70, 200], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [70, 200], r: 25.5, cy: 10 }, nb_eskalator: { lod: [30, 80], r: 10.8, cy: 6.3 }, nb_tiang: { lod: [14, 40], r: 3.2, cy: 2.8, far: 150 }, nb_lengkung: { lod: [14, 36], r: 4.9, cy: 9.05, far: 110 },
-  nb_plafon: { lod: [16, 40], r: 4.4, cy: 12.5, far: 110 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
+  nb_plafon: { lod: [16, 40], r: 4.4, cy: 12.5, far: 110 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.6, cy: 3.2 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
   nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 12.2, cy: 3.5 }, nb_tiang_lama: { lod: [12, 34], r: 3.1, cy: 2.8, far: 120 }, nb_plafon_kubah: { lod: [14, 36], r: 4.6, cy: 11.3, far: 90 }, nb_mihrab: { lod: [16, 45], r: 3.4, cy: 2.5 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
   menara_nb104: { lod: [90, 260], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [80, 220], r: 35.3, cy: 34.8 }, payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
   ba_lengkung: { lod: [24, 65], r: 7.2, cy: 5.5 }, ba_kubah_panjang: { lod: [24, 65], r: 6.6, cy: 2.5 }, ba_ujung: { lod: [24, 65], r: 4.8, cy: 2.6 }, ba_dinding: { lod: [30, 95], r: 9.4, cy: 8.4 }, ba_gerbang: { lod: [45, 130], r: 11.3, cy: 10 },
@@ -45,7 +45,27 @@ const gatesOf = (walls: WallSeg[], poly: Pt[], sy = 1): Mod[] => walls.flatMap((
 }))
 /** portal tunggal setinggi 14 m; pintu bangunan lama berada di bawah langit-langit perluasan, jadi modulnya direndahkan menjadi 12,3 m */
 export const nabawiGates = (): Mod[] => [...gatesOf(MOSQUE_WALLS, MOSQUE_POLY), ...gatesOf(OLD_WALLS, OLD_POLY, 0.88)]
-export const nabawiFences = (): Mod[] => along(pairs(FENCES.flatMap((s) => solidRuns(s, FENCE_HALF))), 4, 0)
+export const nabawiFences = (): Mod[] => along(pairs(fenceRuns()), 4, 0)
+/** pilar di kedua tepi tiap celah gerbang pagar (ujung ruas pagar yang bukan sudut halaman) */
+export function fencePiers(): Mod[] {
+  const corner = (p: Pt) => PLAZA_RING.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3), seen = new Set<string>(), out: Mod[] = []
+  for (const r of fenceRuns()) for (const p of [r.a, r.b]) { const k = `${p[0].toFixed(1)},${p[1].toFixed(1)}`; if (!corner(p) && !seen.has(k)) { seen.add(k); out.push(at(p[0], p[1])) } }
+  return out
+}
+/** bangunan layanan halaman, diskala dari modul 15 × 15 m ke tapaknya di peta */
+export const serviceMods = (): Mod[] => SERVICES.map((v) => ({ p: [v.x, 0, v.z], s: [v.w / 15, 1, v.d / 15] }))
+/** papan nomor: gerbang pagar (menghadap ke luar dan ke dalam) dan bangunan layanan (muka utara dan selatan) */
+export interface Label { lines: string[]; p: [number, number, number]; ry: number; w: number }
+export function plazaLabels(): Label[] {
+  const out: Label[] = []
+  for (const g of FENCE_GATES) {
+    const e = ringEdges.reduce((m, c) => (near(g.x, g.z, c) < near(g.x, g.z, m) ? c : m)), ang = Math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0]), nx = -Math.sin(ang), nz = Math.cos(ang)
+    const lines = [`Gerbang ${g.n} · Gate ${g.n}`, `بوابة ${g.n.replace('–', ' - ')}`], ux = Math.cos(ang) * (g.half + 0.1), uz = Math.sin(ang) * (g.half + 0.1)
+    for (const sd of [1, -1]) out.push({ lines, p: [g.x - ux * sd + nx * sd * 0.72, 3.5, g.z - uz * sd + nz * sd * 0.72], ry: Math.atan2(nx * sd, nz * sd), w: 3.2 })
+  }
+  for (const v of SERVICES) for (const sd of [1, -1]) out.push({ lines: [`${v.n} · Toilet · Wudu`, 'دورات المياه · وضوء'], p: [v.x, SERVICE_H - 1.35, v.z + sd * (v.d / 2 + 0.2)], ry: sd > 0 ? 0 : Math.PI, w: 5.4 })
+  return out
+}
 /** titik tengah tiap pintu tunggal (dinding luar dan dinding bangunan lama), dengan arah dindingnya */
 export const gateSpots = (): { x: number; z: number; alongX: boolean }[] => [...MOSQUE_WALLS, ...OLD_WALLS].flatMap((s) => s.gates.filter((g) => !bigOn(s, g)).map((g) => { const alongX = s.a[1] === s.b[1]; return { x: alongX ? g : s.a[0], z: alongX ? s.a[1] : g, alongX } }))
 /** di depan atau di belakang pintu tunggal: selebar bukaan ditambah 1 m, sedalam `deep` m ke dua arah */
@@ -237,18 +257,38 @@ export const mihrabMods = (): Mod[] => MIHRABS.map((m) => ({ p: [m.p[0], 0, m.p[
 /** dispenser zamzam: dua di tengah petak bagian Utsmani, satu di bangunan lama, lima di tengah petak perluasan */
 export const ZAMZAM: Pt[] = [[OT_XS[2] + OT_BAY.x / 2, -55.5], [OT_XS[3] + OT_BAY.x / 2, -55.5], [40, -70], ...([[3, 28], [65, 28], [32, 2], [16, 2], [50, 2]] as [number, number][]).map(([i, j]): Pt => [gx(i + 0.5), gz(j + 0.5)])]
 
-// ---------- payung halaman: 26 × 26 m, dua ketinggian berselang (14,04 m dan 15,03 m)
+// ---------- payung halaman: 250 buah (jumlah dari sumber), 26 × 26 m, dua ketinggian berselang (14,04 m dan 15,03 m)
+export const UMBRELLA_PITCH = 26, UMBRELLA_COUNT = 250
 /** poros jalan kaki di halaman yang tidak boleh tertutup tiang payung */
-const LANES: [Pt, Pt][] = [[[-90, 100], [-90, -30]], [[0, 118], [0, 20]], [[240, 150], [240, 6]], [[-300, 6], [364, 6]], [[-90, 36], [0, 36]]]
+const LANES: [Pt, Pt][] = [[[-90, 100], [-90, -30]], [[0, 118], [0, 20]], [[-300, 6], [80, 6]], [[62, -30.5], [80, -14]], [[80, -14], [197, -4.25]], [[-90, 20], [0, 20]]]
 const near = (x: number, z: number, [[ax, az], [bx, bz]]: [Pt, Pt]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) }
+const ringEdges: [Pt, Pt][] = PLAZA_RING.map((a, i) => [a, PLAZA_RING[(i + 1) % PLAZA_RING.length]])
+const mosqueEdges: [Pt, Pt][] = MOSQUE_POLY.map((a, i) => [a, MOSQUE_POLY[(i + 1) % MOSQUE_POLY.length]])
+/** di dalam pagar halaman, paling sedikit `m` meter dari pagar */
+export const inPlaza = (x: number, z: number, m = 0) => inPoly(x, z, PLAZA_RING) && ringEdges.every((e) => near(x, z, e) >= m)
+/** jarak dari titik di halaman ke dinding masjid (0 bila di dalam bangunan) */
+export const mosqueDist = (x: number, z: number) => (inPoly(x, z, MOSQUE_POLY) ? 0 : Math.min(...mosqueEdges.map((e) => near(x, z, e))))
+/** tapak bangunan layanan `v` ditambah `m` meter */
+export const inService = (x: number, z: number, m = 0) => SERVICES.some((v) => Math.abs(x - v.x) < v.w / 2 + m && Math.abs(z - v.z) < v.d / 2 + m)
+/** tajuk payung (setengah lebar 13 m) tidak boleh mengenai muka gerbang besar dan menara pintunya, dan tiangnya tidak boleh berdiri di poros gerbang */
+const nearBigGate = (x: number, z: number) => BIG_GATES.some((g) => {
+  const u = g.alongX ? x - g.x : z - g.z, d = (g.alongX ? z - g.z : x - g.x) * g.out
+  return d > 0 && ((Math.abs(u) < gateFace(g.kind) + GATE.tower + 13.5 && d < GATE.towerOut + 13.5) || (Math.abs(u) < 4 && d < 80))
+})
+/**
+ * Tiang payung di kisi 26 m: di dalam pagar (paling sedikit 9 m dari pagar), 14 m dari dinding masjid, di luar bangunan layanan,
+ * poros jalan dan depan gerbang. Dari titik kisi yang lolos diambil 250 yang terdekat ke masjid. Jumlah dari sumber; LETAKNYA perkiraan.
+ */
 export function plazaUmbrellas(): Mod[] {
-  const out: Mod[] = []
-  for (let i = -11; i < 11; i++) for (let j = 0; j < 20; j++) {
-    const x = 13 + i * 26, z = 97 - j * 26
-    if (z < PLAZA.z0 + 13 || (x > MQ.x0 - 14 && x < MQ.x1 + 8 && z > MQ.zNorth - 14 && z < 14) || LANES.some((l) => near(x, z, l) < 1.8)) continue
-    out.push({ p: [x, 0, z], s: [1, (i + j) % 2 ? 15.03 / 14.04 : 1, 1] })
+  // kisi simetris terhadap sumbu Gerbang Raja Fahd: tiang 13 m di kiri dan kanan sumbu
+  const ox = (MQ.x0 + MQ.x1) / 2 + UMBRELLA_PITCH / 2, oz = 1
+  const c: { x: number; z: number; i: number; j: number; d: number }[] = []
+  for (let i = -14; i <= 14; i++) for (let j = -22; j <= 6; j++) {
+    const x = ox + i * UMBRELLA_PITCH, z = oz + j * UMBRELLA_PITCH
+    if (!inPlaza(x, z, 9) || mosqueDist(x, z) < 14 || inService(x, z, 1.6) || nearBigGate(x, z) || LANES.some((l) => near(x, z, l) < 1.8) || FENCE_GATES.some((g) => Math.hypot(x - g.x, z - g.z) < 14)) continue
+    c.push({ x, z, i, j, d: mosqueDist(x, z) })
   }
-  return out
+  return c.sort((p, q) => p.d - q.d || p.z - q.z || p.x - q.x).slice(0, UMBRELLA_COUNT).map(({ x, z, i, j }) => ({ p: [x, 0, z], s: [1, (((i + j) % 2) + 2) % 2 ? 15.03 / 14.04 : 1, 1] }))
 }
 /** enam payung di tiap halaman dalam (12 seluruhnya, jumlah dari sumber), diperkecil supaya pas; ukurannya estimasi */
 export const courtUmbrellas = (): Mod[] => COURTS.flatMap((c) => [0, 1, 2].flatMap((i) => [0, 1].map((j): Mod => ({ p: [c.x0 + ((i + 0.5) * (c.x1 - c.x0)) / 3, 0, c.z0 + ((j + 0.5) * (c.z1 - c.z0)) / 2], s: [0.69, 0.8, 0.69] }))))

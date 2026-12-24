@@ -951,3 +951,17 @@ Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan melewati tiap pintu (yang ada uji hitung: tiap pintu bebas dari dinding, pilar, menara pintu dan tiang sejauh 4 m di luar sampai 14 m di dalam).
 - **Catatan uji**: uji jalur NPC Masjidil Haram (`data/haramUpper.test.ts`) diberi batas waktu 30 detik, karena di mesin kerja yang sedang lambat ia melewati batas bawaan 5 detik; isinya tidak diubah dan tetap lulus.
 - **Menyimpang dari rencana**: modul dibuat dengan skrip Blender, belum lewat Grasshopper.
+
+## Masjid Nabawi langkah 4: pelataran (2026-12-24)
+
+Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md` bagian "Langkah 4"; ukuran dan sumbernya di `docs/UKURAN.md` Tahap 6.
+
+- **Yang berubah**: `config/madinah.ts` (`PLAZA_RING`, `FENCE_GATES`, `fenceRuns`, `SERVICES`; `FENCES` dihapus), `render/madinah/domes.ts` (27 kubah geser di letak peta), `render/madinah/nabawiModules.ts` (pagar, pilar gerbang, bangunan layanan, papan nomor, 250 payung), `Nabawi.tsx`, `parts.tsx` (`NearPlaques`: papan hanya dipasang selagi kamera lebih dekat dari 95 m), `ui/MadinahUi.tsx` (peta mengikuti garis pagar), `data/madinahMission.ts` (tiga rute), `data/nabawiRef.ts`, `tools/blender/build_tahap6_nabawi.py` dan `nabawi.glb` (1.247 KB).
+- **Modul baru**: `nb_layanan` (1.014 / 314 / 34 segitiga), `nb_pilar` (70 / 30 / 10).
+- **Angka**: garis pagar 13 titik, 48 gerbang pagar bernomor, 92 pilar, 58 ruas pagar padat, 36 bangunan layanan, 168 papan nomor, 250 payung, 27 kubah geser.
+- **Rute misi yang disesuaikan**: `halaman` lewat tengah Gerbang 369 (x −3,4); `salam` lewat z 20 (sebelumnya z 36, menembus bangunan layanan 205); titik `kubah` pindah ke (80; −14) supaya garis lurus ke Baqi' lewat tengah Gerbang 359–360. Susunan langkah tidak berubah, jadi simpanan lama tetap terbaca.
+- **Uji**: `bun test` 800 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (inti 4,9 MB, 10 model 6,3 MB). Empat uji baru di `render/madinah/nabawiPlan.test.ts`; uji rute di `tahap6Model.test.ts` sekarang juga memeriksa pagar, pilar dan bangunan layanan.
+- **Uji main otomatis**: `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw` semuanya `screen=complete`. Pada putaran pertama `ziarahmd` tersangkut di pagar timur yang baru; rutenya dibetulkan lalu diulang.
+- **Segitiga per layar** (batas 300.000): 75.000 sampai 192.000 di dua belas pandangan pelataran; panggilan gambar paling banyak 277.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan melewati tiap gerbang pagar.
+- **Menyimpang dari rencana**: kubah geser (bagian langkah 1) ikut dibetulkan di sini karena letaknya baru terbaca dari peta. Modul dibuat dengan skrip Blender, belum lewat Grasshopper.

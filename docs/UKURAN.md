@@ -155,6 +155,9 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Masjid Nabawi: menara lama | empat buah, 70; dua di sisi kiblat berkaki 4,7 di (−34,2; −25,5) dan (45,8; −25,5) | terverifikasi | [23] tinggi 70 dan letak (−34,6; −23,8), (45,3; −24,9); [29]. [49] menyebut 72 |
 | Masjid Nabawi: bangunan eskalator | empat buah: 15 × 9 di (−189,4; −180,2) dan (201,3; −177,9); 22 × 8 di (−170,5; −77,7) dan (178; −75,7) | letak dan tapak terverifikasi, tinggi dan bentuk estimasi | [23]; [48] menyebut enam |
 | Masjid Nabawi: nomor gerbang 3, 4, 39, 40, 41 | ar-Rahmah, al-Hijrah, an-Nisa, Jibril, al-Baqi' | terverifikasi dari satu sumber | [56] |
+| Masjid Nabawi: pagar halaman | x −330 sampai 328, z −418 sampai 126; lekuk utara 52 × 26,6; di tenggara berbelok ke x 197 | terverifikasi | [23] garis pagar 71 titik, disederhanakan menjadi 13 |
+| Masjid Nabawi: gerbang pagar | 48 celah bernomor 301–369 (tanpa 306); lebar celah 10, 16 atau 22 | nomor dan letak terverifikasi, lebar estimasi | [23] |
+| Masjid Nabawi: bangunan layanan | 36 buah bernomor 201–236, tapak 12,5–17,8 × 11–16,8, tinggi 7 | nomor, letak dan tapak terverifikasi, tinggi estimasi | [23] |
 | Tinggi ruang, awal lengkung, permukaan atap | 12,55; 5,6; 13,1 | terverifikasi | [48] tinggi lantai dasar 12,55; [49] awal lengkung 5,6 dan puncak kubah 16,65 di atas lantai, 3,55 di atas atap (jadi atap 13,1). Puncak dinding luar 13 dari [23] |
 | Jarak tiang perluasan Raja Fahd | 6 | terverifikasi | [48] "6 m atau 18 m". 1.998 tiang di model; [48] 2.028, [49] 2.104 |
 | Tiang perluasan: garis tengah badan 0,78, alas 1,4 | | estimasi | dari foto; belum ada sumber tertulis |
@@ -162,8 +165,8 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Menara perluasan kedua (6) | tinggi 103,6 | terverifikasi | [29] menyebut 104; halaman lain di sumber yang sama 105 |
 | Menara perluasan pertama (2) | tinggi 69,6 | terverifikasi | [29] menyebut 70; sumber lain "33 m lebih rendah" dari yang baru |
 | Menara sisi kiblat (2) | tinggi 59,6 | estimasi | Sumber sejarah menyebut 120 hasta untuk menara tenggara. Letaknya digeser beberapa meter ke luar supaya jalur Gerbang 41 bebas |
-| Kubah geser | 27 buah, petak 18 × 18, jari-jari 7,35, puncak 3,55 di atas atap | terverifikasi | [30], [48], [49]. Letak tiap kubah PERKIRAAN (tiga lajur kali empat baris di tiap sayap, tiga di depan bangunan lama); hiasannya estimasi; tidak bergeser di permainan |
-| Payung halaman | 26 × 26, tepi 14,04 dan 15,03, tertutup 21,07 | terverifikasi | [31], [32]. Aslinya 250 buah; di model 244 di kisi 26 m yang letaknya estimasi |
+| Kubah geser | 27 buah, petak 18 × 18, jari-jari 7,35, puncak 3,55 di atas atap | terverifikasi | [30], [48], [49]. Letak dari 27 petak di [23], dipaskan ke kisi tiang 6 (selisih paling besar 5,4); hiasannya estimasi; tidak bergeser di permainan |
+| Payung halaman | 250 buah; 26 × 26, tepi 14,04 dan 15,03, tertutup 21,07 | jumlah dan ukuran terverifikasi, letak estimasi | [31], [32]. Kisi 26 yang simetris terhadap sumbu Gerbang Raja Fahd; [23] tidak memuat payung |
 | Dua halaman dalam | 54 × 36,6 masing-masing | terverifikasi | [23]: 53,8 × 37,1 dan 51,8 × 37,5; dipaskan ke garis tiang bangunan lama, selisih paling besar 2,4. Dua belas payung dari [49]; ukuran payungnya estimasi |
 | Tiang bangunan lama (perluasan Saudi pertama) | 16 garis berjarak 6, 21 baris berjarak 6,1; 246 tiang lepas | estimasi | [49] dan [50] menyebut 232 tiang lepas; jarak tiangnya belum bersumber |
 | Tiang bagian Utsmani | jarak 12 × 11,85 | sementara | hanya penumpu langit-langit sampai langkah bangunan lama dikerjakan |

@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CHAMBER, MINARETS, MQ, type Pt } from '../../config/madinah'
+import { CHAMBER, MINARETS, MQ, fenceRuns, type Pt } from '../../config/madinah'
+import { TO_BAQI, BAQI_TO_HALTE } from '../../data/ziarahMd'
 import { H1 } from '../../data/hari1'
 import { NABAWI_STEPS, QUBA_STEPS } from '../../data/madinahMission'
 import { MIQAT, MIQAT_PATHS, MIQAT_STEPS } from '../../data/miqat'
@@ -33,7 +34,7 @@ test('ukuran yang bersumber', () => {
   expect(NB.box('payung_lod0').max[1]).toBeCloseTo(14.04, 1); expect(NB.box('payung_tutup_lod0').max[1]).toBeCloseTo(21.07, 1); expect(NB.box('payung_lod0').max[0] * 2).toBeCloseTo(26, 0)
   const bus = LY.box('bus_lod1'); expect(bus.max[1]).toBeCloseTo(3.68, 1)
   expect(MINARETS.length).toBe(10); expect(N.birAliDomes().length).toBe(13); expect(N.birAliTowers().length + 1).toBe(5)
-  expect(N.plazaUmbrellas().length).toBeGreaterThan(235); expect(N.plazaUmbrellas().length).toBeLessThanOrEqual(255)
+  expect(N.plazaUmbrellas().length).toBe(250)
 })
 const walk = (path: Pt[], f: (x: number, z: number) => string | null, id: string) => {
   for (let k = 1; k < path.length; k++) {
@@ -41,11 +42,13 @@ const walk = (path: Pt[], f: (x: number, z: number) => string | null, id: string
     for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / (n || 1), z = a[1] + ((b[1] - a[1]) * i) / (n || 1); expect({ id, x: +x.toFixed(1), z: +z.toFixed(1), oleh: f(x, z) }).toEqual({ id, x: +x.toFixed(1), z: +z.toFixed(1), oleh: null }) }
   }
 }
-test('rute misi di Masjid Nabawi tidak menabrak tiang payung, tiang ruang shalat, menara atau kamar makam', () => {
-  const poles = [...N.plazaUmbrellas(), ...N.courtUmbrellas()].map((m) => [m.p[0], m.p[2]] as Pt), cols = N.nabawiColumns()
-  const hit = (x: number, z: number) => (poles.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'payung' : cols.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'tiang' : MINARETS.some((p) => Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)) < 3.5) ? 'menara' : x > CHAMBER.x0 - 0.5 && x < CHAMBER.x1 + 0.5 && z > CHAMBER.z0 - 0.5 && z < CHAMBER.z1 + 0.5 ? 'hujrah' : null)
+test('rute misi di Masjid Nabawi tidak menabrak pagar, pilar gerbang, bangunan layanan, tiang payung, tiang ruang shalat, menara atau kamar makam', () => {
+  const poles = [...N.plazaUmbrellas(), ...N.courtUmbrellas()].map((m) => [m.p[0], m.p[2]] as Pt), cols = N.nabawiColumns(), runs = fenceRuns(), piers = N.fencePiers()
+  const seg = (x: number, z: number, a: Pt, b: Pt) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) }
+  // tabrakan pagar setebal 1,5 m dan pilar 1,5 × 1,5 m, ditambah 0,4 m jari-jari badan pemain dan 0,3 m kelonggaran
+  const hit = (x: number, z: number) => (runs.some((r) => seg(x, z, r.a, r.b) < 1.45) ? 'pagar' : piers.some((p) => Math.max(Math.abs(p.p[0] - x), Math.abs(p.p[2] - z)) < 1.45) ? 'pilar' : N.inService(x, z, 0.7) ? 'layanan' : poles.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'payung' : cols.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.4) ? 'tiang' : MINARETS.some((p) => Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)) < 3.5) ? 'menara' : x > CHAMBER.x0 - 0.5 && x < CHAMBER.x1 + 0.5 && z > CHAMBER.z0 - 0.5 && z < CHAMBER.z1 + 0.5 ? 'hujrah' : null)
   for (const steps of [NABAWI_STEPS, QUBA_STEPS]) { let from: Pt | null = null; for (const s of steps) { if (s.zone !== 'city') { from = null; continue } walk([...(from ? [from] : []), ...(s.route as Pt[])], hit, s.id); from = (s.route as Pt[]).at(-1)! } }
-  walk(H1.toBus, hit, 'bus'); for (const c of N.COURTS) expect(cols.some(([x, z]) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)).toBe(false)
+  walk(H1.toBus, hit, 'bus'); walk(TO_BAQI, hit, 'kebaqi'); walk([TO_BAQI.at(-1)!, ...(NABAWI_STEPS.find((s) => s.id === 'baqi')!.route as Pt[])], hit, 'kebaqi-baqi'); walk(BAQI_TO_HALTE, hit, 'baqihalte'); for (const c of N.COURTS) expect(cols.some(([x, z]) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)).toBe(false)
   for (const a of N.nabawiColumns()) expect(a[0] >= MQ.x0 && a[0] <= MQ.x1).toBe(true)
 })
 test('rute misi miqat dan lintasan rombongan tidak menabrak pilar, kolam, atau bangunan Bir Ali', () => {
