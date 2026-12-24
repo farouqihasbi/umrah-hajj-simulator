@@ -97,6 +97,8 @@
 - [ ] Manual: ganti waktu (enam pilihan) di Jelajah Makkah; periksa tampilan malam.
 - [ ] Manual: pilih karakter Wanita lalu Pria di menu; periksa busana di umrah, hotel, bandara.
 - [ ] Manual, HP: catat FPS di Mataf dan di ruang shalat bertiang pada preset Rendah.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS interior Masjidil Haram 62 sampai 102 pada 11 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Interior Masjidil Haram".
+- [ ] Manual, HP: FPS dan waktu muat interior Masjidil Haram (ruang salat selatan, pintu Gerbang Raja Abdulaziz, lajur Mas'a) dengan `?stats=1`.
 
 ## Karakter GLB
 
