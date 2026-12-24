@@ -11,6 +11,8 @@ import { CHECKPOINTS, TOTAL_LAPS, relAngle, tawafProgress } from '../logic/tawaf
 import { input } from '../input/input'
 import { isGuided, useGame, type Phase } from '../state/store'
 import { MASAA, MATAF, toMasaa } from '../config/world'
+import { navFloor } from '../config/masaaUpper'
+import { FLOOR_NAME } from '../data/haramNav'
 import { DuaSource } from './Review'
 import { useHintTimer } from './Learn'
 import { LIFT, callLift } from '../logic/haramLift'
@@ -86,7 +88,7 @@ export function Hud() {
   const [liftPhase, liftFloor, liftInd] = useGame((s) => s.liftView).split('|')
   const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
   const fast = useGame((s) => s.fast), autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
-  const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
+  const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0)), navFloorNow = useGame((s) => navFloor(s.savedY))
   const card = useGame((s) => s.card)
   const shoes = useGame((s) => s.shoes)
   const set = useGame((s) => s.set)
@@ -97,7 +99,7 @@ export function Hud() {
   const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && (s.mode === 'umrah' || s.mode === 'sai'))
   const hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint), startHere = useGame((s) => s.startHere), finishHere = useGame((s) => s.finishHere)
   // tombol "mulai dari sini": di pelataran tawaf untuk tawaf, di Mas'a untuk sa'i (Mode Latihan, dan sukarela di jelajah bebas)
-  const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); return s.savedY > 3 ? '' : r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })
+  const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); const fl = navFloor(s.savedY); return fl === 1 ? '' : fl === 0 && r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })
   const atLine = useGame((s) => Math.abs(relAngle(s.mm[0], s.mm[1], START_ANGLE)) < 0.11), atSafa = useGame((s) => toMasaa(s.mm[0], s.mm[1])[1] > MASAA.safaZ - 12)
   const free = mode === 'free' && p === 'done'
   const canStart = (practice && p === 'toStart' && place === 'mataf') || (free && place === 'mataf' && atLine) ? 'tawaf' : (practice && (p === 'toSafa' || p === 'zamzam') && place === 'masaa') || (free && place === 'masaa' && atSafa) ? 'sai' : null
@@ -176,7 +178,7 @@ export function Hud() {
           <span className="label">Pembimbing</span>
           <b>{mission}</b>
           {hnav && p !== 'tawaf' && p !== 'sai' && (
-            <span className="goal floor">Navigasi ke {navHint || 'tujuan'} · {floorNow ? 'lantai atas' : 'lantai dasar'}<button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button></span>
+            <span className="goal floor">Navigasi ke {navHint || 'tujuan'} · {FLOOR_NAME[navFloorNow].toLowerCase()}<button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button></span>
           )}
           {(hasGoal || (hnav && goalDist >= 0 && p !== 'tawaf' && p !== 'sai')) && (
             <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>

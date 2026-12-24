@@ -146,7 +146,7 @@ sepasang eskalator dalam waktu itu masih di sisi barat cincin lama (dipindah di 
 | Lampu hijau dan papan lajur | lampu hijau 0,85 di bawah plafon (10,90); papan lajur tetap 7,4 dari lantai, sekarang bergantung pada dua batang | **penataan simulasi**, supaya papan tetap terbaca dari lantai |
 | Yang tidak diubah | panjang 393 (sumber 394), lebar 40, kemiringan 6,6°, lajur, jalur kursi roda, bukit Safa dan Marwah, gerbang, tabrakan | sudah mengikuti peta sejak tahap sebelumnya (`docs/UKURAN.md`, "Tahap 3: Mas'a") |
 
-Yang belum: lantai atas Mas'a (8,5 [S2]) dan lantai di atasnya; sebelas pintu timur dan lima pintu barat [S2] (di permainan baru dua gerbang timur dan satu celah barat);
+Yang belum (catatan saat langkah 3; lantai satu sudah dibangun kemudian, lihat "Mas'a lantai satu"): lantai atas Mas'a (8,5 [S2]) dan lantai di atasnya; sebelas pintu timur dan lima pintu barat [S2] (di permainan baru dua gerbang timur dan satu celah barat);
 tanjakan ke bukit Safa dan Marwah; balkon bundar dan persegi di ujung lantai atas [S2]. Tinggi lantai atas masjid (9,80) dan lantai atas Mas'a (di atas 11,75) memang berbeda,
 jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersumber.
 
@@ -202,8 +202,8 @@ diputus), archnet.org (429).
 | Hal | Di permainan | Menurut sumber | Kenapa belum |
 |---|---|---|---|
 | Gerbang 3 Bab Ajyad | pintu lantai dasar di (21; 159) | pintu **lantai satu**, ramah kursi roda, di (20,3; 160,9) [G1]; salah satu jembatan ke lantai satu adalah "Jembatan Ajyad" [M3] | perlu jembatan dari tanah yang lebih tinggi; medan permainan masih datar |
-| Gerbang 16 Al-Arqam | belum ada | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | menuju lantai atas Mas'a, yang belum dibuat |
-| Marwah, Gerbang 25 | belum ada | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | sama: perlu lantai atas Mas'a |
+| Gerbang 16 Al-Arqam | bangunan eskalator ke lantai satu Mas'a di titik gerbang | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | **dibangun 2026-12-24** (bentuk perkiraan); liftnya belum |
+| Marwah, Gerbang 25 | tangga ke lantai satu Mas'a, 6 m dari titik gerbang | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | **sebagian dibangun 2026-12-24**: tangga dan pintu lantai satu; pintu lantai dasar, lift dan jembatan belum |
 | Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (9,80) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | permainan belum punya tingkat atap |
 | Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
 | Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level dan mezanin di kiri-kanan Gerbang 79, kereta golf di atap [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
@@ -230,6 +230,30 @@ Pemilik proyek mengirim tangkapan layar dua model berbayar di TurboSquid sebagai
 
 Yang tidak diubah: ukuran dinding, pintu, tinggi, Mizab, Maqam Ibrahim, tabrakan dan aturan tawaf. Dari acuan kedua (masjid dengan perluasan) belum ada yang dibangun; gambarnya dipakai nanti untuk mencocokkan bentuk serambi Mataf, gedung perluasan utara dan menaranya, tetap sebagai acuan bentuk saja.
 
+## Mas'a lantai satu (2026-12-24)
+
+Sumber: [S2] (Wikipedia Arab "الصفا والمروة"), [M2], [M3], [M4], [G1]; angka dan statusnya di `docs/UKURAN.md` bagian "Tahap 3: Mas'a".
+
+| Yang dibangun | Dasar |
+|---|---|
+| Pelat lantai satu yang bisa dipijak di seluruh Mas'a, muka lantai 12,75, ruang setinggi 8,5 | tinggi ruang 8,5 dan lantai dasar 11,75 dari [S2]; tebal struktur 1,0 perkiraan |
+| Bukaan bundar berpagar di atas bukit Safa (garis tengah 15) dan di atas Marwah (10) | [S2]: balkon bundar besar di ujung Safa dan yang lebih kecil di ujung Marwah supaya jamaah lantai satu melihat kedua bukit; ukuran perkiraan |
+| Tiang, dinding, plafon, lampu hijau dan tanda batas lari kecil di lantai satu | modul lantai dasar yang dipendekkan; area lari kecil sama dengan lantai dasar |
+| Bangunan eskalator Gerbang 16 Al-Arqam di luar dinding timur, sepasang lajur dari lantai dasar ke lantai satu | titik gerbang "Al-Arqam Escalator Gate" (158,6; 2,4) dari [G1]; eskalator baru kawasan Safa dari [M4]; bentuk dan ukuran perkiraan |
+| Bangunan tangga Marwah di luar dinding timur dekat ujung utara, muka masuk menghadap utara | Gerbang 25 (122,0; −309,4) melayani lantai dasar dan lantai satu [G1]; tangga Marwah [M2]; bentuk dan ukuran perkiraan |
+| Pintu lantai satu di dinding timur ke tiap bangunan naik; dinding di atas gerbang timur diberi tabrakan | akibat bangunan |
+| Sa'i di lantai satu terhitung sama dengan lantai dasar; jalan otomatis berbalik 1,5 m di depan pagar bukaan Safa | aturan hitungan tidak diubah (hanya x dan z); penyesuaian langkah otomatis rancangan permainan |
+| Peta dan navigasi: lantai ketiga "Lantai satu Mas'a", tujuan ujung Safa dan Marwah, Gerbang 16, tangga Marwah, Gerbang An-Nabi | rancangan permainan |
+
+Yang belum, dan alasannya:
+- **Lift**: sumber menyebut lift di tangga Al-Arqam dan Marwah [M2] dan enam lift Mataf–Mas'a [M4]. Permainan baru punya satu lift dua lantai, jadi lantai satu Mas'a belum terjangkau kursi roda dan ditandai begitu di peta.
+- **Dari lantai dasar bukaan belum terlihat**: plafon lantai dasar masih utuh; bukaan hanya tampak dari lantai satu (plafon lantai dasar disembunyikan selama pemain di atas).
+- **Jamaah lain dan jalur kursi roda** belum ada di lantai satu.
+- **Eskalator Al-Arqam berhenti di lantai satu**; aslinya sampai atap [M4]. Lantai dua, mezanin dan atap Mas'a belum ada.
+- **Tangga Marwah** aslinya bersambung dengan jembatan dari tanah yang lebih tinggi di utara [M3]; di medan datar permainan ia tangga dari tanah. Gerbang 25 di lantai dasar belum dibuat sebagai pintu ke dalam Mas'a.
+- **Sambungan ke lantai atas masjid (9,80)** belum ada: kedua lantai atas tidak sebidang dan sambungannya belum bersumber.
+- Sebelas pintu timur dan lima pintu barat [S2], dan tanjakan ke bukit, tetap belum dibuat.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
@@ -241,6 +265,7 @@ Yang tidak diubah: ukuran dinding, pintu, tinggi, Mizab, Maqam Ibrahim, tabrakan
 3. Mas'a: tinggi 11,75. **(selesai 2026-12-24)**: ruang lantai dasar 11,75 dari lantai sampai plafon; tiang, dinding dalam, lampu hijau dan ambang ke ruang masjid mengikutinya.
 4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.
    - **Bentuk mengikuti gambar acuan (2026-12-24)**: tirai pintu, syadzarwan tiga sisi dengan 41 gelang, bukaan kain di kedua sudut, tepi atap, tiga lentera Hijir; rinciannya di bagian "Ka'bah: bentuk mengikuti gambar acuan".
+   - **Lantai satu Mas'a (2026-12-24)**: pelat 12,75 dengan bukaan bundar di atas Safa dan Marwah, eskalator Gerbang 16 Al-Arqam, tangga Marwah; rinciannya di bagian "Mas'a lantai satu".
 5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.

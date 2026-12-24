@@ -1,4 +1,5 @@
 import { FASAD_H, GATES, HH, type Pt } from '../../config/haram'
+import { ANNEX, ANNEXES, MASAA_UP, MASAA_UP_CEIL, UP_BOX } from '../../config/masaaUpper'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITIES } from '../../data/haramFacilities'
 import { FASAD_W, along, type Mod, type ModSpec } from './modules'
@@ -58,8 +59,52 @@ export function ceiling(): Mod[] {
 export const innerWalls = (): Mod[] => along(shellRuns(), BAY_Z, 0, 1, BOX).map((m) => ({ ...m, ry: (m.ry ?? 0) + Math.PI }))
 export function outerWalls(): Mod[] {
   const h = HH.masaa / 3, up = HH.masaa - HH.main
-  return [...[0, 1, 2].flatMap((t) => along(shellRuns(), FASAD_W, t * h, h / FASAD_H, BOX)), ...along(upperRuns(), FASAD_W, HH.main, up / FASAD_H, BOX)]
+  // petak fasad yang menutup pintu lantai satu ke bangunan eskalator dan tangga tidak dipasang
+  const atDoor = (m: Mod) => m.p[0] > MASAA.x1 && m.p[1] < MASAA_UP.y + ANNEX.doorH && m.p[1] + h > MASAA_UP.y && ANNEXES.some((k) => Math.abs(m.p[2] - k.door) < FASAD_W / 2 + ANNEX.door)
+  return [...[0, 1, 2].flatMap((t) => along(shellRuns(), FASAD_W, t * h, h / FASAD_H, BOX)).filter((m) => !atDoor(m)), ...along(upperRuns(), FASAD_W, HH.main, up / FASAD_H, BOX)]
 }
+/**
+ * Dinding penuh sebagai kotak (ruas, y0, y1): sama dengan `shellRuns` dari tanah sampai atap, kecuali di dinding timur, yang dibuka
+ * selebar pintu lantai satu ke tiap bangunan naik (config/masaaUpper.ts). Dipakai untuk tabrakan dan untuk gambar dindingnya.
+ */
+export function shellBoxes(): { run: [Pt, Pt]; y0: number; y1: number }[] {
+  const out: { run: [Pt, Pt]; y0: number; y1: number }[] = [], top = MASAA_UP.y + ANNEX.doorH
+  for (const run of shellRuns()) {
+    const [a, b] = run, lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1])
+    const doors = a[0] === X1 && b[0] === X1 ? ANNEXES.map((k) => k.door).filter((d) => d - ANNEX.door > lo && d + ANNEX.door < hi).sort((p, q) => p - q) : []
+    if (!doors.length) { out.push({ run, y0: 0, y1: HH.masaa }); continue }
+    out.push({ run, y0: 0, y1: MASAA_UP.y })
+    let z = lo
+    for (const d of doors) {
+      out.push({ run: [[X1, z], [X1, d - ANNEX.door]], y0: MASAA_UP.y, y1: HH.masaa }, { run: [[X1, d - ANNEX.door], [X1, d + ANNEX.door]], y0: top, y1: HH.masaa })
+      z = d + ANNEX.door
+    }
+    out.push({ run: [[X1, z], [X1, hi]], y0: MASAA_UP.y, y1: HH.masaa })
+  }
+  return out
+}
+
+// ---------- lantai satu ----------
+/** perbandingan tinggi modul lantai dasar ke lantai satu: tiang sampai bawah balok plafon, dinding sampai plafon */
+const UP_COL = (MASAA_UP.h - 0.6) / (CEIL_H - 0.6), UP_WALL = MASAA_UP.h / CEIL_H, UP_DY = MASAA_UP_CEIL - CEIL_H
+/** tiang tepi lantai satu: segaris dengan tiang lantai dasar, di kedua sisi sepanjang lintasan */
+export function upperEdgeColumns(): Mod[] {
+  const out: Mod[] = []
+  for (let z = Z_NORTH + 6; z < Z_SOUTH - 9; z += BAY_Z) for (const x of [MASAA.x0 + 0.9, MASAA.x1 - 0.9]) out.push({ p: [x, MASAA_UP.y, z], s: [1, UP_COL, 1] })
+  return out
+}
+export const upperCeiling = (): Mod[] => ceiling().map((m) => ({ ...m, p: [m.p[0], UP_DY, m.p[2]] }))
+/** dinding dalam lantai satu: keempat sisi, dengan celah di tiap pintu ke bangunan naik; sisi barat di selatan WEST_END menempel di muka dinding lantai atas masjid */
+export function upperWallRuns(): [Pt, Pt][] {
+  const out: [Pt, Pt][] = []
+  let z = UP_BOX.z0
+  for (const d of ANNEXES.map((k) => k.door).sort((p, q) => p - q)) { out.push([[X1, z], [X1, d - ANNEX.door - 0.2]]); z = d + ANNEX.door + 0.2 }
+  out.push([[X1, z], [X1, UP_BOX.z1]], [[X0, UP_BOX.z0], [X1, UP_BOX.z0]], [[X0, UP_BOX.z1], [X1, UP_BOX.z1]], [[X0, UP_BOX.z0], [X0, WEST_END]], [[MASAA.x0 + 0.42, WEST_END], [MASAA.x0 + 0.42, UP_BOX.z1]])
+  return out
+}
+export const upperInnerWalls = (): Mod[] => along(upperWallRuns(), BAY_Z, MASAA_UP.y, UP_WALL, BOX).map((m) => ({ ...m, ry: (m.ry ?? 0) + Math.PI }))
+export const upperGreenLamps = (): Mod[] => greenLamps().map((m) => ({ ...m, p: [m.p[0], UP_DY, m.p[2]] }))
+export const upperGreenMarks = (): Mod[] => greenMarks().map((m) => ({ ...m, p: [m.p[0], MASAA_UP.y, m.p[2]] }))
 /** pembatas rendah antara Mas'a dan ruang masjid, dengan celah masuk sejajar gerbang timur pelataran */
 export const lowWall = (): Mod[] => along([[[MASAA.x0 - 0.3, WEST_END], [MASAA.x0 - 0.3, -MASAA.gateZ]], [[MASAA.x0 - 0.3, MASAA.gateZ], [MASAA.x0 - 0.3, Z_SOUTH]]], 4, 0)
 

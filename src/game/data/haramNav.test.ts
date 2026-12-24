@@ -144,7 +144,8 @@ describe('graf navigasi Masjidil Haram', () => {
     const liftOff = { ...G, edges: G.edges.map((e) => (e.kind === 'lift' ? { ...e, closed: true } : e)) }
     expect(findPath(liftOff, 'umrah', 'lt2_barat', { accessible: true })).toContain('ramp_1')
     // setiap tujuan di peta tetap terjangkau dengan rute kursi roda, dan tidak ada yang memakai ramp selama lift tersedia
-    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: true }); const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
+    // kecuali lantai satu Mas'a, yang baru punya eskalator dan tangga: ditandai `noWheel` sampai liftnya dibuat
+    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: !p.noWheel }); if (!r) continue; const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
     // dari teras selatan turun ke Mataf: tangga lebih dekat daripada eskalator
     expect(findPath(G, 'teras_s', 'mataf_w')).toContain('tangga_0')
     const noMachines = { ...G, edges: G.edges.map((e) => (e.kind === 'escalator' || e.kind === 'lift' ? { ...e, closed: true } : e)) }

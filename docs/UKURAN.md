@@ -96,7 +96,7 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 |---|---|---|---|
 | Jarak titik Safa ke Marwah | 373 | terverifikasi | Titik OpenStreetMap. Saudipedia menyebut 375 [17] dan 394 [18]; bedanya cara mengukur, dan tujuh kali jalan 2.761,5 m memakai angka 394 |
 | Lebar Mas'a | 40 | terverifikasi | [18]. Garis luar bangunan di OpenStreetMap 44 sampai 45, termasuk dinding [23] |
-| Lantai Mas'a | satu lantai yang bisa dimasuki | berbeda dari aslinya | Aslinya empat lantai [18]; bangunan awalnya dua lantai [15] |
+| Lantai Mas'a | dua lantai yang bisa dimasuki: lantai dasar dan lantai satu | berbeda dari aslinya | Aslinya empat lantai dan atap [18]; bangunan awalnya dua lantai [15] |
 | Arah dan letak lintasan | miring 6,6° terhadap utara; sumbunya 126,5 di timur Ka'bah | terverifikasi | Garis luar "المسعى" (relasi OSM 12790673): sisi barat 6,2° sampai 6,6°, sisi timur 7,0°; sumbunya melewati pusat kubah Safa dan Marwah [23]. Garis antara titik Safa dan Marwah sendiri 4,9° |
 | Kubah Safa | garis tengah 29, puncak 40 | terverifikasi | way OSM 136524020 [23]; bentuk dan warnanya estimasi |
 | Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
@@ -106,7 +106,14 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 | Balok plafon, kepala tiang, pita emas dinding | balok turun 0,6 (sisi bawah 11,15); kepala tiang 9,75 sampai 11,15; pita emas 10,45 sampai 10,90 | estimasi | Sumber hanya memberi tinggi ruang; pembagian di dalamnya perkiraan |
 | Ambang di atas bukaan ke ruang masjid | dari plafon ruang masjid 9,20 sampai plafon Mas'a 11,75 | akibat ukuran | Lantai dasar masjid 9,80 [41] lebih rendah daripada ruang Mas'a 11,75 [15] |
 | Jarak tiang Mas'a | 8,0 | estimasi | |
-| Lantai atas Mas'a | belum dibangun | berbeda dari aslinya | Saudipedia: lantai pertama tinggi 8,5 [15] |
+| Lantai satu Mas'a: tinggi ruang | 8,5 dari lantai sampai plafon | terverifikasi | Saudipedia [15] dan Wikipedia Arab [60]: lantai di atas lantai dasar 8,5 |
+| Lantai satu Mas'a: muka lantai | 12,75 di atas lantai dasar | estimasi | Plafon lantai dasar 11,75 [15] ditambah 1,0 struktur (perkiraan; tebal sebenarnya tidak bersumber). Lantai atas masjid 9,80 [41], jadi kedua lantai atas tidak sebidang |
+| Bukaan bundar di atas Safa | garis tengah 15,0; pusat 2,5 di belakang titik Safa; pagar kaca 1,1 | terverifikasi (ada, bundar, besar), estimasi (ukuran dan letak) | [60]: balkon bundar besar di ujung Safa supaya jamaah lantai satu melihat bukit |
+| Bukaan di atas Marwah | bundar, garis tengah 10,0; pusat 4,0 di belakang titik Marwah | terverifikasi (ada, lebih kecil), estimasi (bentuk, ukuran, letak) | [60]: "yang lain, lebih kecil" di ujung Marwah; bentuknya tidak disebut |
+| Tiang, dinding, plafon, lampu hijau lantai satu | modul lantai dasar dipendekkan ke tinggi ruang 8,5; tiang segaris tiang lantai dasar tiap 8,0 | estimasi | Lapis marmer dan plafon berhias lantai satu disebut di [60]; rupa persisnya belum bersumber |
+| Eskalator Gerbang 16 Al-Arqam | bangunan 13,0 × 36,1 di luar dinding timur; sepasang lajur 1,5; miring 30°, panjang datar 22,1; bordes 9,0; pintu ke lantai satu 4,0 × 4,2 | terverifikasi (letak gerbang, ada eskalator), estimasi (bentuk dan semua ukuran) | Titik gerbang (158,6; 2,4) dari [22], berada di dalam tapak bangunan. Eskalator baru di kawasan Safa yang menghubungkan pelataran, lantai satu dan atap [61]. Di permainan berhenti di lantai satu |
+| Tangga Marwah | bangunan 13,0 × 36,1 di luar dinding timur dekat ujung Marwah; tangga 30° selebar 4,3; muka masuk menghadap utara | terverifikasi (ada tangga dan pintu lantai satu di Marwah), estimasi (letak persis, bentuk, ukuran) | Gerbang 25 di (122,0; −309,4) melayani lantai dasar dan lantai satu [22], 6 m dari muka masuk tangga; tangga dan lift Marwah [62]. Aslinya pintu lantai satu dicapai lewat jembatan dari tanah yang lebih tinggi [62]; medan permainan datar |
+| Lift ke lantai satu Mas'a | belum ada | berbeda dari aslinya | Lift di tangga Al-Arqam dan Marwah [62]; enam lift Mataf–Mas'a [61]. Lantai satu belum terjangkau kursi roda di permainan |
 | Batu Safa dan Marwah | 37 × 6, tinggi 3,3 dan 2,3 | estimasi | Bentuk batu acak dari skrip, bukan pindaian; aslinya ada tanjakan menuju bukit, di permainan lantainya datar |
 | Meja Zamzam | 3,4 × 0,9 × 1,1 | estimasi | Titik minum marmer di Mas'a terverifikasi [20]; bentuk dan letaknya penempatan simulasi |
 | Wadah Zamzam | tinggi 0,77, garis tengah 0,5 | estimasi | Berita menyebut wadah 40 liter [21]; ukuran luarnya perkiraan |
@@ -316,3 +323,6 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 57. https://ar.wikipedia.org/wiki/الكعبة (CC BY-SA; syadzarwan dari marmer di tiga sisi dengan 41 gelang pengikat kain, tidak ada di bawah dinding pintu); halaman dibuka 2026-12-24
 58. https://ar.wikipedia.org/wiki/كسوة_الكعبة (CC BY-SA; hizam 95 cm dalam 16 lembar, lingkaran di dalam persegi di sudut, qanadil, tirai pintu 7,5 × 4); halaman dibuka 2026-12-24
 59. https://ar.wikipedia.org/wiki/حجر_إسماعيل (CC BY-SA; tiga lentera di atas dinding Hijr); halaman dibuka 2026-12-24
+60. https://ar.wikipedia.org/wiki/الصفا_والمروة (CC BY-SA; tinggi lantai dasar Mas'a 11,75 dan lantai di atasnya 8,5; balkon bundar besar di ujung Safa dan yang lebih kecil di ujung Marwah; tiga pintu lantai satu di Marwah); halaman dibuka 2026-12-24
+61. https://makkawi.azurewebsites.net/Article/741 (eskalator baru di kawasan Safa yang menghubungkan pelataran, lantai satu dan atap; enam lift Mataf–Mas'a; jembatan di Marwah pada lantai satu dan dua); halaman dibuka 2026-12-24
+62. https://makkawi.azurewebsites.net/Article/784 dan https://makkawi.azurewebsites.net/Article/1846 (lift di tangga Al-Arqam dan Marwah; jembatan ke lantai satu); halaman dibuka 2026-12-24

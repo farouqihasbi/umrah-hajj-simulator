@@ -1,6 +1,7 @@
 import { FAHD, FAHD_ESC, HH, MAIN_OUTER, distSeg, fromFahd, toFahd, type Pt } from './haram'
 import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
 import type { Ride } from './mall'
+import { MASAA_RIDES } from './masaaUpper'
 
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd.
@@ -159,8 +160,8 @@ export function innerNav(g: InnerEsc) {
     up1: fromFahd(up, INNER_TOP + 1.6), dn1: fromFahd(dn, INNER_TOP + 0.5), land: fromFahd(c, land), nave1: fromFahd(0, land),
   }
 }
-/** semua eskalator kawasan Makkah yang bisa dinaiki pemain: dua kelompok eskalator dalam dan dua bangunan eskalator */
-export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ESC_RIDES]
+/** semua eskalator kawasan Makkah yang bisa dinaiki pemain: dua kelompok eskalator dalam, dua bangunan eskalator, dan eskalator Al-Arqam ke lantai satu Mas'a */
+export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ESC_RIDES, ...MASAA_RIDES]
 
 /** bagian dinding ujung sayap di garis pintu jembatan yang tetap tertutup: di bawah lantai atas, dan ambang di atas pintu */
 export const ESC_DOOR_FILL: [number, number][] = [[0, UPPER_H], [UPPER_H + ESC.doorH, HH.main]]

@@ -15,7 +15,8 @@ import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
-import { BAND, CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
+import { MasaaUpper, ShowIf, groundCeilShown } from './haram/MasaaUpper'
+import { BAND, CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellBoxes, upperRuns } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture, triTexture } from './textures'
 
@@ -100,9 +101,10 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
   useMasaaLight(night)
   const floor = useMemo(() => partsOf(nodes, 'lantai_masaa'), [nodes])
   const g = useMemo(() => {
-    const shell = shellRuns()
+    // dinding penuh dikelompokkan menurut rentang tingginya (di pintu lantai satu dindingnya terbuka)
+    const shell = shellBoxes(), spans = [...new Set(shell.map((b) => `${b.y0}|${b.y1}`))].map((s) => s.split('|').map(Number))
     return {
-      shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), bandGeo: runsGeo(fasciaRuns(0.52), BAND[0], BAND[1], 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
+      shell, shellGeo: spans.map(([y0, y1]) => runsGeo(shell.filter((b) => b.y0 === y0 && b.y1 === y1).map((b) => b.run), y0, y1, 4.5)), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), bandGeo: runsGeo(fasciaRuns(0.52), BAND[0], BAND[1], 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
       tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), outer: placed(outerWalls()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
       posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
@@ -116,7 +118,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
         <RigidBody type="fixed" colliders={false}>
           <LowWall z0={Z_NORTH} z1={-MASAA.gateZ} />
           <LowWall z0={MASAA.gateZ} z1={Z_SOUTH} />
-          {g.shell.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.masaa / 2, 0.5]} position={[b.x, HH.masaa / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
+          {g.shell.map((r, i) => { const b = runBox(r.run), h = (r.y1 - r.y0) / 2; return <CuboidCollider key={i} args={[b.half, h, 0.5]} position={[b.x, r.y0 + h, b.z]} rotation={[0, b.ry, 0]} /> })}
           <group position={[MASAA_MID_X, 0, 0]}>
             <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_SOUTH + 0.3]} />
             <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_NORTH - 0.3]} />
@@ -133,7 +135,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
         <Sign lines={['SAFA', 'الصفا']} position={[MASAA_MID_X, 6.2, MASAA.safaZ + HILL_OFF]} />
         <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
 
-        <mesh geometry={g.shellGeo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
+        {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>)}
         {/* ambang putih berpita emas di atas bukaan ke ruang masjid, menutup tepi pelat lantai atas */}
         <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" roughness={0.5} side={THREE.DoubleSide} /></mesh>
         <mesh geometry={g.bandGeo}><meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.35} side={THREE.DoubleSide} /></mesh>
@@ -161,12 +163,12 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       <InstLod name="bukit_safa" items={g.safa} />
       <InstLod name="bukit_marwah" items={g.marwah} />
       <InstLod name="tiang_masaa" items={g.tiang} />
-      <InstLod name="plafon" items={g.ceil} />
+      <ShowIf when={groundCeilShown}><InstLod name="plafon" items={g.ceil} /><InstLod name="lampu_hijau" items={g.lamps} /></ShowIf>
       <InstLod name="dinding" items={g.inner} />
       <InstLod name="pembatas" items={g.low} />
       <InstLod name="fasad" items={g.outer} />
-      <InstLod name="lampu_hijau" items={g.lamps} />
       <InstLod name="tanda_hijau" items={g.marks} />
+      <MasaaUpper />
       <SaiCrowd count={crowd} />
     </>
   )

@@ -3,7 +3,7 @@ import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { floorH, levelOf } from '../config/mall'
+import { FLOOR_Y, navFloor } from '../config/masaaUpper'
 import { HARAM_NAV } from '../data/haramNav'
 import { playerPos } from '../input/input'
 import { guide } from '../logic/navgraph'
@@ -29,9 +29,9 @@ export function NavTrail() {
     const g = useGame.getState()
     let n = 0
     if (g.hnav && g.screen === 'playing' && g.phase !== 'tawaf' && g.phase !== 'sai') {
-      const level = levelOf(playerPos.y), r = guide(HARAM_NAV_OPEN, playerPos.x, playerPos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const level = navFloor(playerPos.y), r = guide(HARAM_NAV_OPEN, playerPos.x, playerPos.z, level, g.hnav.to, { accessible: g.navAccess })
       if (r && !r.arrived) {
-        const y = level * floorH('makkah') + 0.09
+        const y = FLOOR_Y[level] + 0.09
         let ax = playerPos.x, az = playerPos.z, carry = STEP
         for (const id of r.guidance.path) {
           const nd = byId.get(id)

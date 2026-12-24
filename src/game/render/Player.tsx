@@ -1,7 +1,8 @@
 'use client'
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
-import { floorH, levelOf, type Ride } from '../config/mall'
+import { levelOf, type Ride } from '../config/mall'
+import { FLOOR_Y, navFloor, saiAimUpper } from '../config/masaaUpper'
 import { MAKKAH_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
@@ -125,7 +126,7 @@ export function Player() {
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
     const manual = g.mode === 'free' || (g.run.learn === 'latihan' && (g.mode === 'umrah' || g.mode === 'sai'))
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
-    const level = levelOf(pos.y), ritual = g.phase === 'tawaf' || g.phase === 'sai'
+    const level = levelOf(pos.y), floor = navFloor(pos.y), ritual = g.phase === 'tawaf' || g.phase === 'sai'
 
     // ---------- tujuan saat ini ----------
     const n = nav.current
@@ -160,13 +161,13 @@ export function Player() {
 
     // navigasi dari peta Masjidil Haram: selama aktif, tiang cahaya menunjuk simpul rute berikutnya (tidak selama tawaf dan sa'i)
     if (g.hnav && !ritual) {
-      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, floor, g.hnav.to, { accessible: g.navAccess })
       const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
       if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
       else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
       else if (!AUTOPILOT) {
         goal = r.guidance.next.pos; gd = r.guidance.remaining
-        const hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${r.guidance.next.floor > level ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
+        const hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${FLOOR_Y[r.guidance.next.floor] > FLOOR_Y[floor] ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
         if (g.navHint !== hint) useGame.setState({ navHint: hint })
       }
     }
@@ -204,7 +205,7 @@ export function Player() {
     } else if (playing) {
       // sa'i: langkah otomatis mengikuti lajur yang searah (timur ke Marwah, barat ke Safa) dan menyeberang hanya di ujung lintasan
       let aim = goal, ad = gd
-      if (g.phase === 'sai' && goal) { aim = fromMasaa(...saiSteer(live.current.sai.heading, ...toMasaa(pos.x, pos.z))); ad = Math.hypot(aim[0] - pos.x, aim[1] - pos.z) || 1 }
+      if (g.phase === 'sai' && goal) { const s = saiSteer(live.current.sai.heading, ...toMasaa(pos.x, pos.z)); aim = fromMasaa(s[0], floor === 2 ? saiAimUpper(s[1]) : s[1]); ad = Math.hypot(aim[0] - pos.x, aim[1] - pos.z) || 1 }
       else if (goal) {
         // di luar sa'i: jalan yang memotong deret tonggak jalur kursi roda dibelokkan lewat celahnya
         const l = toMasaa(pos.x, pos.z), lg = toMasaa(goal[0], goal[1]), b = bollardAim(l[0], l[1], lg[0], lg[1])
@@ -338,7 +339,7 @@ export function Player() {
       const patch: Record<string, unknown> = { goalDist: gd, goalDir: dir, mm: [pos.x, pos.z, camRig.yaw] }
       if (cur.near !== near) patch.near = near
       // lantai tempat pemain berdiri langsung dicatat supaya label lift dan peta tidak tertinggal
-      if (cur.savedY !== level * floorH('makkah')) patch.savedY = level * floorH('makkah')
+      if (cur.savedY !== FLOOR_Y[floor]) patch.savedY = FLOOR_Y[floor]
       // titik informasi edukatif; tidak ditawarkan selama tawaf dan sa'i supaya tidak mengganggu
       const fac = ritual || near || atLift || inLift ? null : facilityNear(pos.x, pos.z, level)
       const spot = ritual || near ? null : inLift ? 'liftIn' : atLift ? 'lift' : fac ? `f:${fac.id}` : spotNear(pos.x, pos.z)?.id ?? null
@@ -352,7 +353,7 @@ export function Player() {
     }
     if (t.save > 2) {
       t.save = 0
-      useGame.setState({ savedPos: [pos.x, pos.z], savedY: level * floorH('makkah') })
+      useGame.setState({ savedPos: [pos.x, pos.z], savedY: FLOOR_Y[floor] })
     }
   })
 

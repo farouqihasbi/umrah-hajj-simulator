@@ -2,6 +2,7 @@ import { incline } from '../config/haramStairs'
 import { ESC, ESC_BLOCKS, INNER_ESC, escNav, innerNav } from '../config/haramEscalators'
 import { FAHD, FAHD_NAVE_END, GATES, MATAF_POLY, arcadeColumns, fromFahd, inPoly, toFahd } from '../config/haram'
 import { ABRAJ, BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
+import { ANNEX, ANNEXES, MASAA_UP, annex, annexMouth, annexNav } from '../config/masaaUpper'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
@@ -14,7 +15,7 @@ import { INTERIOR } from './interior'
  * tiap ruas tidak menabrak tiang, Ka'bah, atau Hijir Ismail. Letak fasilitas mengikuti model permainan, bukan denah resmi.
  */
 export type NavCat = 'Ibadah' | 'Gerbang' | 'Fasilitas' | 'Akses lantai' | 'Akomodasi' | 'Pandangan'
-export interface NavPlace { id: string; name: string; cat: NavCat; note?: string; /** bisa dicapai dan dipakai pengguna kursi roda (ditandai di peta) */ access?: boolean }
+export interface NavPlace { id: string; name: string; cat: NavCat; note?: string; /** bisa dicapai dan dipakai pengguna kursi roda (ditandai di peta) */ access?: boolean; /** belum ada jalur kursi roda ke tempat ini (belum ada lift) */ noWheel?: boolean }
 
 const TANGGA = incline('tangga'), RAMP = incline('ramp')
 /**
@@ -29,9 +30,25 @@ const hajar: Pt = [BLACK_STONE[0] * 3.1, BLACK_STONE[1] * 3.1]
 /** gerbang lain yang punya lorong bebas tiang lurus ke arah Mataf: simpul di gerbang dan di ujung dalam lorong (30% jarak ke pusat) */
 const EXTRA_GATES: [string, string][] = [['fahd', 'mataf_w'], ['hudaybiyah', 'mataf_nw'], ['quds', 'mataf_n'], ['fath', 'mataf_n'], ['ajyad3', 'mataf_s'], ['ajyad5', 'mataf_s']]
 const gate = (id: string) => GATES.find((g) => g.id === id)!
-const SALAM = gate('salam'), SALAM_Z = toMasaa(...SALAM.pos)[1]
+const SALAM = gate('salam'), SALAM_Z = toMasaa(...SALAM.pos)[1], NABI_Z = toMasaa(...gate('nabi').pos)[1]
+/**
+ * Simpul tiap bangunan naik ke lantai satu Mas'a (config/masaaUpper.ts): eskalator Al-Arqam searah di tiap lajur, tangga Marwah dua arah.
+ * Simpul lantai dasarnya memakai id bangunannya (`arqam`, `tangga_marwah`); simpul `m1_*` adalah lintasan lantai satu sejajar pintunya.
+ */
+const UP_ID: Record<string, string> = { arqam: 'arqam', marwah: 'tangga_marwah' }
+const upNodes: NavNode[] = ANNEXES.flatMap((k) => {
+  const p = annexNav(k), id = UP_ID[k.id]
+  return [n(id, ...p.front), n(`${id}_naik0`, ...p.up0), n(`${id}_turun0`, ...p.dn0), n(`${id}_naik1`, ...p.up1, 2), n(`${id}_turun1`, ...p.dn1, 2), n(`${id}_bordes`, ...p.land, 2), n(`${id}_pintu`, ...p.door, 2), n(`m1_${k.id}`, ...p.lane, 2)]
+})
+const upEdges: NavEdge[] = ANNEXES.flatMap((k): NavEdge[] => {
+  const id = UP_ID[k.id], kind = k.kind === 'eskalator' ? 'escalator' : 'stairs', oneWay = k.kind === 'eskalator'
+  return [
+    { a: id, b: `${id}_naik0`, kind: 'walk' }, { a: `${id}_turun0`, b: id, kind: 'walk' }, { a: `${id}_naik0`, b: `${id}_naik1`, kind, oneWay }, { a: `${id}_turun1`, b: `${id}_turun0`, kind, oneWay },
+    { a: `${id}_naik1`, b: `${id}_bordes`, kind: 'walk' }, { a: `${id}_bordes`, b: `${id}_turun1`, kind: 'walk' }, { a: `${id}_bordes`, b: `${id}_pintu`, kind: 'walk' }, { a: `${id}_pintu`, b: `m1_${k.id}`, kind: 'walk' },
+  ]
+})
 /** simpul di dalam Mas'a, dari koordinat lokalnya */
-const m = (id: string, x: number, z: number) => n(id, ...fromMasaa(x, z))
+const m = (id: string, x: number, z: number, floor = 0) => n(id, ...fromMasaa(x, z), floor)
 /**
  * Bila ujung lorong masih di bawah serambi (belum di pelataran), rute menyeberang ke Mataf lewat celah di antara
  * dua tiang serambi terdekat: satu simpul 4 m sebelum celah dan satu simpul 8 m sesudahnya (melewati serambi berkubah), tegak lurus deret tiang.
@@ -138,6 +155,11 @@ export const HARAM_NAV: NavGraph = {
     n('masaa_w', 100, 0), n('masaa', 113, 0), m('safa', MASAA_MID_X, MASAA.safaZ - 4), m('masaa_mid', MASAA_MID_X, 0), m('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
     // Bab As-Salam di dinding timur Mas'a: simpul di lintasan sejajar gerbang, lalu simpul di ambang gerbang
     m('masaa_salam', MASAA_MID_X, SALAM_Z), m('g_salam', MASAA.x1 + 0.5, SALAM_Z),
+    // Gerbang An-Nabi dan pelataran di luar dinding timur, menuju eskalator Al-Arqam dan tangga Marwah
+    m('masaa_nabi', MASAA_MID_X, NABI_Z), m('g_nabi', MASAA.x1 + 0.5, NABI_Z), m('nabi_luar', ANNEX.x1 + 6, NABI_Z), m('salam_luar', ANNEX.x1 + 6, SALAM_Z), m('marwah_luar', ANNEX.x1 + 6, annexMouth(annex('marwah')) - 4),
+    // lantai satu Mas'a (lantai navigasi 2): ujung Safa dan Marwah di depan bukaan bundar, dan lintasan sejajar tiap pintu bangunan naik
+    m('safa_1', MASAA_MID_X + 14, MASAA_UP.safa.z - MASAA_UP.safa.r - 3, 2), m('marwah_1', MASAA_MID_X + 12, MASAA_UP.marwah.z + MASAA_UP.marwah.r + 5, 2),
+    ...upNodes,
   ],
   edges: [
     ...([['mataf_w', 'mataf_nw'], ['mataf_nw', 'mataf_n'], ['mataf_n', 'mataf_e'], ['mataf_e', 'mataf_s'], ['mataf_s', 'mataf_w'], ['hajar', 'mataf_e'], ['hajar', 'mataf_s'],
@@ -147,8 +169,10 @@ export const HARAM_NAV: NavGraph = {
       ['arcade_w', 'tangga_0'], ['tangga_1', 'teras_s'], ['teras_s', 'lift_1'], ['teras_s', 'pintu_s'], ['pintu_s', 'ramp_1'],
       ['umrah', 'ramp_lane_n'], ['ramp_lane_n', 'umrah_a'], ['ramp_lane_n', 'ramp_lane_m'], ['ramp_lane_m', 'ramp_lane_s'], ['ramp_lane_s', 'ramp_0'], ['ramp_1', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
       ['mataf_s', 'abdulaziz_a'], ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
-      ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
-    ...gateEdges, ...facEdges, ...escEdges, ...inEdges,
+      ['mataf_e', 'masaa_w'], ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam'],
+      ['masaa_mid', 'masaa_nabi'], ['masaa_nabi', 'safa'], ['masaa_nabi', 'g_nabi'], ['g_nabi', 'nabi_luar'], ['nabi_luar', 'arqam'], ['g_salam', 'salam_luar'], ['salam_luar', 'marwah_luar'], ['marwah_luar', 'tangga_marwah'],
+      ['m1_arqam', 'safa_1'], ['m1_arqam', 'm1_marwah'], ['m1_marwah', 'marwah_1']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
+    ...gateEdges, ...facEdges, ...escEdges, ...inEdges, ...upEdges,
     { a: 'zamzam', b: 'mataf_e', kind: 'walk' }, { a: 'zamzam', b: 'hajar', kind: 'walk' }, { a: 'maqam', b: 'hajar', kind: 'walk' },
     { a: 'lift_0', b: 'lift_1', kind: 'lift' },
     { a: 'tangga_0', b: 'tangga_1', kind: 'stairs' },
@@ -162,6 +186,8 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'mataf_w', name: 'Mataf (pelataran tawaf)', cat: 'Ibadah' },
   { id: 'safa', name: 'Safa', cat: 'Ibadah' },
   { id: 'marwah', name: 'Marwah', cat: 'Ibadah' },
+  { id: 'safa_1', name: "Mas'a lantai satu · ujung Safa", cat: 'Ibadah', note: 'garis tengah bukaan bundar perkiraan; belum ada lift, kursi roda belum bisa', noWheel: true },
+  { id: 'marwah_1', name: "Mas'a lantai satu · ujung Marwah", cat: 'Ibadah', note: 'garis tengah bukaan bundar perkiraan; belum ada lift, kursi roda belum bisa', noWheel: true },
   { id: 'balkon', name: "Balkon lantai atas (pandangan ke Ka'bah)", cat: 'Pandangan' },
   { id: 'maqam', name: 'Maqam Ibrahim (tempat shalat di belakangnya)', cat: 'Ibadah' },
   ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: f.kind === 'pray' ? 'Ibadah' : 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
@@ -175,12 +201,14 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'ramp_0', name: 'Ramp ruang shalat barat (kemiringan 1:7)', cat: 'Akses lantai', note: 'penempatan simulasi; lebih curam daripada ramp kursi roda yang lazim, untuk kursi roda pakai lift' },
   { id: 'lt2_barat', name: 'Ruang shalat lantai 2 (barat)', cat: 'Ibadah', note: 'tata ruang interpretatif' },
   ...INNER_ESC.map((g): NavPlace => ({ id: `esd_${g.id}_depan`, name: g.name, cat: 'Akses lantai', note: 'letak dari sumber tertulis; ukuran perkiraan' })),
+  { id: 'arqam', name: "Gerbang 16 Al-Arqam (eskalator ke lantai satu Mas'a)", cat: 'Akses lantai', note: 'letak dari sumber; bentuk dan ukuran perkiraan' },
+  { id: 'tangga_marwah', name: "Tangga Marwah (ke lantai satu Mas'a)", cat: 'Akses lantai', note: 'di dekat Gerbang 25; bentuk dan ukuran perkiraan' },
   { id: 'pandang', name: 'Teras di ujung lorong Gerbang Raja Fahd (pandangan ke Ka\'bah)', cat: 'Pandangan' },
   ...ESC_BLOCKS.map((k): NavPlace => ({ id: `esk_${k.id}_depan`, name: `${k.name} (Perluasan Raja Fahd)`, cat: 'Akses lantai', note: 'tapak dari peta; susunan di dalamnya perkiraan' })),
   { id: 'lt2_kubah', name: 'Ruang salat lantai atas sayap Raja Fahd (bawah kubah tengah)', cat: 'Ibadah' },
   { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
 ]
 export const HOTEL_NODE = 'hotel'
-export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas']
+export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas', "Lantai satu Mas'a"]
 /** teks petunjuk untuk sambungan berikutnya */
 export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)', stairs: 'lewat tangga', ramp: 'lewat ramp' }
