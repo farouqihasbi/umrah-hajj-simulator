@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ARAHAN } from '../../src/game/data/arahan'
 import { CATEGORIES, DUAS, DUA_LIST } from '../../src/game/data/duas'
+import { FACILITIES } from '../../src/game/data/haramFacilities'
 import { HARAM_SPOTS } from '../../src/game/data/haramInfo'
 import { TALKS } from '../../src/game/data/hari1'
 import { JELAJAH_STEPS } from '../../src/game/data/jelajah'
@@ -111,7 +112,9 @@ export function bagian(): Bagian[] {
       ]
     }) },
     { judul: 'Langkah umrah dan pengenalan Masjidil Haram', ket: 'Teks langkah, kartu, titik informasi, dan jawaban mutawwif.', items: [
-      ...ibadah, ...HARAM_SPOTS.map((s) => ({ kode: `I-${s.id}`, isi: [`**${s.title}**: ${s.body}`, ...dua(s.dua)], sumber: '-', status: BELUM })), ...talks('J-miqat', MIQAT_TALKS), ...talks('J-mutawwif', MW_TALKS)] },
+      ...ibadah, ...HARAM_SPOTS.map((s) => ({ kode: `I-${s.id}`, isi: [`**${s.title}**: ${s.body}`, ...dua(s.dua)], sumber: '-', status: BELUM })),
+      // titik informasi zona interior (data/haramFacilities.ts): nama tempat, fungsi dan adabnya
+      ...FACILITIES.filter((f) => f.info).map((f) => ({ kode: `F-${f.id}`, isi: [`**${f.name}**: ${f.info!.fungsi}`, `Adab: ${f.info!.adab}`, ...dua(f.info!.dua)], sumber: '-', status: BELUM })), ...talks('J-miqat', MIQAT_TALKS), ...talks('J-mutawwif', MW_TALKS)] },
     { judul: 'Haji', ket: 'Alur haji baru dilengkapi di Tahap 4, jadi bagian ini boleh ditinjau belakangan.', items: hajiS },
     { judul: 'Madinah, ziarah, dan sejarah', ket: 'Kisah hanya ditampilkan sebagai narasi. Terjemahan Arab dan Inggris teks sejarah perlu diperiksa bersama teks Indonesianya.', items: [
       ...ziarah,

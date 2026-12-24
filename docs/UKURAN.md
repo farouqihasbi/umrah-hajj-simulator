@@ -5,7 +5,7 @@ Satuan meter. Tanda:
 - **terverifikasi**: angkanya disebut oleh sumber bernama. Sampai 2026-12-23 sumber dibaca lewat **kutipan hasil pencarian**; halaman aslinya belum dibuka karena jaringan sesi pembuatan tidak mengizinkan situsnya. Cocokkan sekali lagi sebelum dipakai untuk materi resmi.
 - **estimasi**: tidak ada sumber, sumbernya saling berbeda, atau angka di model tidak sama dengan sumber.
 
-Folder `referensi/` (denah atau data BIM) belum ada. Bila nanti diisi, angkanya didahulukan dari tabel ini.
+Folder `referensi/` belum berisi denah atau data BIM; baru ada foto rujukan interior (`referensi/interior/`), yang tidak memberi ukuran. Bila nanti denah diisi, angkanya didahulukan dari tabel ini.
 
 ## Tahap 1: Ka'bah, Hijr Ismail, Maqam Ibrahim, lampu awal tawaf
 
@@ -167,6 +167,34 @@ Rujukan bentuk dari pemilik proyek: [37]. Hanya dilihat (gambar pratinjau), tida
 | Perluasan utara: dua lantai atas krem berjendela hijau, bangunan atap berkaca 26 × 14 × 7,6 | | estimasi | Jumlah dan letaknya pendekatan |
 | Atap: tiang lampu 7,5, bak ventilasi 9 × 4, cincin mercon | | estimasi | |
 
+## Interior Masjidil Haram
+
+Skrip: `tools/rhino/interior.py` (bentuk, lewat Grasshopper di Rhino 9; ukurannya di `tools/rhino/interior.json`), `tools/blender/build_interior_haram.py`
+(tekstur, bake cahaya, GLB), penataan di `src/game/data/haramInterior.ts`. Foto rujukan dan lisensinya: `referensi/interior/SUMBER.md`.
+Foto tidak memberi ukuran, jadi hampir semua angka di bawah ini **perkiraan** (sama artinya dengan "estimasi" di bagian lain): diambil dari
+perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan kisi tiang 9 m yang sudah ada.
+
+| Bagian | Di model | Tanda | Sumber dan catatan |
+|---|---|---|---|
+| Lengkungan riwaq di antara tiang ruang salat | bentang 9,0; awal lengkung 4,9; puncak 7,2; tebal dinding 1,04; batu lengkung 0,42; pelipit mulai 7,98; plafon 9,0 | perkiraan | Bentuk lancip tumpul berbingkai emas dari foto [38]; 1.311 lengkungan pada 768 tiang |
+| Kapital di awal lengkung | tinggi 0,95; papan atas jari-jari 0,86; tiga tingkat, tiga ceruk per seperempat lingkaran | perkiraan | Kapital bertingkat (muqarnas) terlihat di foto [38] |
+| Plafon berpanel | bukaan 6,96 × 6,96 di antara balok selebar 2,0; dalam 0,5; dua tingkat bingkai; roset garis tengah 1,9 | perkiraan | Panel plafon yang menyala terlihat di foto [38]; di model panelnya memancarkan cahaya (lebih terang malam hari) |
+| Lengkung besar lorong gerbang | bentang antar-as pilar 12,4; pilar 1,2 × 1,1; awal 4,6; puncak 7,1; tiap ±18 m, mulai 14 m dari gerbang | perkiraan | 39 lengkung di lorong bebas tiang; dilewati bila pilarnya terlalu dekat tiang, fasilitas, tangga, atau tepi Mataf |
+| Lampu gantung besar | cincin garis tengah 2,2; panjang 2,5; dua belas bola lampu | perkiraan | Lampu gantung cincin berlentera kaca di foto [38]; jumlah lentera dua belas terhitung di satu foto |
+| Tiang ruang salat | 768 tiang pada kisi 9 m | berbeda dari aslinya | Perluasan Saudi kedua disebut punya 1.453 tiang berlapis marmer [41]; tata tiang asli belum direkonstruksi |
+| Eskalator | sepasang (naik dan turun) di sisi barat | berbeda dari aslinya | Aslinya dua kompleks berisi 56 eskalator [41] |
+| Lantai ruang salat | ubin 1,5 × 1,5 selang-seling krem kekuningan (228, 208, 150) dan putih berurat (238, 237, 231); pita abu-abu kehijauan (104, 120, 112) selebar 0,64 di sepanjang deret tiang dengan garis emas; bintang segi delapan ±2,1 di tengah petak | perkiraan | Warna dari foto [38]; susunan dan ukuran ubin perkiraan |
+| Karpet | hijau: dasar (30, 106, 76), motif (66, 150, 112), garis saf krem; satu petak 1,5 × 1,4 untuk dua tempat salat, relung lancip polos tanpa tulisan | warna terverifikasi, pola perkiraan | Karpet akrilik 100%, tinggi bulu 14 mm, tebal 16 mm; semula merah, kemudian hijau menjadi warna baku [39][40]. Motif aslinya tidak ditiru |
+| Jarak saf dan lebar tempat salat | 1,4 dan 0,75 | perkiraan | Sudah dipakai sejak penataan area salat |
+| Sekat area salat pria dan wanita | kisi kayu 2,4 × 1,65 × 0,1, celah 0,12; di saf kosong antara saf pria terakhir (ke-8) dan saf wanita pertama (ke-11) | penataan simulasi | Pembatas rendah dan kisi terlihat di foto [38]. Di lokasi area pria dan wanita diatur petugas dan bisa berubah; letak di permainan bukan denah resmi |
+| Papan arah gantung | 3,6 × 1,0; tengahnya 4,3 dari lantai (Mas'a 4,9); tiga baris: Arab, Inggris, Indonesia; hijau tua bertulisan putih dan emas | perkiraan | Papan hijau bernomor pintu dan papan arah dua bahasa terlihat di foto [38]; isi papan ditulis ulang, bukan disalin |
+| Nomor pintu | 1 (Raja Abdulaziz), 40 (Umrah), 79 (Raja Fahd) dan gerbang lain | lihat bagian Gerbang | Nomor dari pencocokan peta di bagian "Gerbang" di atas |
+| Titik informasi | tiang papan 0,7 × 0,3 × 1,6; lima belas titik | penataan simulasi | Isinya (nama, fungsi, adab) belum ditinjau pembimbing; daftar ada di `docs/TINJAUAN.md` kode `F-info_…` |
+| Pagar kaca Safa dan Marwah | panel 2,07 × 1,25; 1,6 di belakang titik Safa dan Marwah | perkiraan | Pagar kaca bertiang baja di depan batu Safa terlihat di foto [38] |
+| Jalur kursi roda | tonggak tinggi 0,95, garis tengah ±0,24, tiap 6 m, 2,05 dari garis tengah; 18 m terakhir di tiap ujung dan tiap tempat menyeberang tanpa tonggak | berbeda dari aslinya | Di lokasi jalur kursi roda berpagar menerus [38]; tonggak dipakai supaya jamaah bisa menyeberang ke tempat minum dan gerbang |
+| Lajur pejalan kaki | timur menuju Marwah, barat kembali ke Safa; lajur jalan otomatis pemain 5 dari garis tengah | penataan simulasi | Papan "Ke Marwah" dan arah satu jalur terlihat di foto [38]; pembagian sisi di permainan adalah rancangan |
+| Zona muat interior | dipasang pada jarak 70, dilepas pada 90; berkas baru diunduh bila pemain kurang dari 45 dari bangunan | rancangan permainan | Lima zona: selatan, barat, utara, timur, Mas'a (`src/game/config/haramZones.ts`) |
+
 ### Sumber
 
 1. https://en.wikipedia.org/wiki/Kaaba (arsip 2016: https://webarchive.library.unt.edu/web/20161119121319/https://en.wikipedia.org/wiki/Kaaba)
@@ -206,3 +234,7 @@ Rujukan bentuk dari pemilik proyek: [37]. Hanya dilihat (gambar pratinjau), tida
 35. https://www.tensinet.com/index.php/projects-database/projects/3859, https://www.som.com
 36. https://www.daimlertruck.com (Mercedes-Benz Tourismo 15 RHD: 12.295 × 2.550 × 3.680 mm)
 37. https://sketchfab.com/3d-models/masjid-al-haram-makkah-7d84e450db6240bd9add035640ba2005 (nuralam018; tidak bisa diunduh, tanpa lisensi terbuka, dijual di TurboSquid)
+38. `referensi/interior/SUMBER.md`: foto Wikimedia Commons (CC BY dan CC BY-SA), dibuka 2026-12-23; dipakai sebagai rujukan bentuk dan warna saja
+39. https://www.arabnews.pk/node/2062116 (karpet Dua Masjid Suci: akrilik 100%, tinggi bulu 14 mm, tebal 16 mm, merah lalu hijau); dibaca lewat kutipan hasil pencarian 2026-12-24
+40. https://saudigazette.com.sa/article/525462 (30.000 karpet hijau Masjidil Haram); dibaca lewat kutipan hasil pencarian 2026-12-24
+41. https://saudipedia.com/en/the-second-saudi-expansion-of-the-grand-mosque (1.453 tiang berlapis marmer, 56 eskalator); dibaca lewat kutipan hasil pencarian 2026-12-24
