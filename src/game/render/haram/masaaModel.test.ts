@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { GATES } from '../../config/haram'
+import { GATES, HH } from '../../config/haram'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITY_SIZE } from '../../data/haramFacilities'
 import { LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, inGreen } from '../../data/saiCrowd'
-import { BAY_Z, CEIL_H, HILL_OFF, MASAA_MODULES, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, outerWalls, type MasaaModName } from './masaaModules'
+import { BAND, BAY_Z, CEIL_H, HILL_OFF, MASAA_MODULES, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, outerWalls, type MasaaModName } from './masaaModules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masaa.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -74,4 +74,24 @@ test("Mas'a miring 6,6 derajat, selebar 40 m, dan melewati titik Safa dan Marwah
   expect(Math.abs(s[1] - MASAA.safaZ)).toBeLessThan(3); expect(Math.abs(m[1] - MASAA.marwahZ)).toBeLessThan(3)
   for (const p of [s, m]) expect(Math.abs(p[0])).toBeLessThan(20)
   for (const [x, z] of [[-20, 77], [20, -296], [3, 0]]) { const q = toMasaa(...fromMasaa(x, z)); expect(q[0]).toBeCloseTo(x, 9); expect(q[1]).toBeCloseTo(z, 9) }
+})
+
+test("ruang Mas'a setinggi 11,75 m: dinding, plafon, lampu hijau dan ambang ke ruang masjid mengikutinya", () => {
+  // docs/UKURAN.md: tinggi lantai Mas'a 11,75 m; panjang bangunan 394 m (di sini 393: 373 antara titik Safa dan Marwah ditambah 10 m di tiap ujung)
+  expect(CEIL_H).toBe(11.75); expect(Z_SOUTH - Z_NORTH).toBe(393)
+  const wall = box('dinding_lod0'), panel = box('plafon_lod0', 'plafon'), lamp = box('lampu_hijau_lod0', 'lampu_hijau')
+  expect(wall.min[1]).toBeCloseTo(0, 3); expect(wall.max[1]).toBeCloseTo(CEIL_H, 3)
+  for (const l of [1, 2]) expect(box(`dinding_lod${l}`).max[1]).toBeCloseTo(CEIL_H, 3)
+  expect(panel.min[1]).toBeCloseTo(CEIL_H, 3); expect(panel.max[1]).toBeLessThanOrEqual(CEIL_H + 0.36)
+  // lampu hijau tergantung di bawah balok, jauh di atas kepala
+  expect(lamp.max[1]).toBeLessThan(CEIL_H - 0.6); expect(lamp.min[1]).toBeGreaterThan(CEIL_H - 1.2)
+  // lebih tinggi dari lantai dasar masjid (9,80) dan tetap di bawah atap bangunan utama dan atap Mas'a
+  expect(CEIL_H).toBeGreaterThan(HH.ring); expect(CEIL_H).toBeLessThan(HH.main); expect(HH.masaa).toBeGreaterThan(CEIL_H)
+  // ambang menutup dari plafon ruang masjid sampai plafon Mas'a, sepanjang sisi yang terbuka ke ruang masjid
+  const [[a, b]] = fasciaRuns()
+  expect(a[1]).toBe(WEST_END); expect(b[1]).toBeCloseTo(Z_SOUTH + 0.5, 6); expect(a[0]).toBeGreaterThan(MASAA.x0 + 0.45); expect(a[0]).toBeLessThan(MASAA.x0 + 0.9)
+  expect(BAND[0]).toBeGreaterThan(HH.ceil); expect(BAND[1]).toBeLessThan(CEIL_H - 0.6)
+  // pita emas modul dinding setinggi pita ambang
+  const gold = box('dinding_lod0', 'ornamen')
+  expect(gold.max[1]).toBeCloseTo(CEIL_H, 3); expect(BAND[1]).toBeCloseTo(8.75 + (CEIL_H - 9.6), 6)
 })

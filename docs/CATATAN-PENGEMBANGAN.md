@@ -966,3 +966,17 @@ Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `aa6314d`: dari atas 105 (terendah 98); dari atas miring sisi selatan 104; Gerbang 369 setinggi mata 100; bangunan layanan 205 setinggi mata 100; bangunan layanan 203 dari depan 101; di bawah payung setinggi mata 97; pelataran tenggara dari atas 96 (terendah 92); Gerbang 359–360 setinggi mata 98 (terendah 95); lekuk utara Gerbang 332–336 90; atap dan 27 kubah geser 88; pelataran barat bangunan 216 113; pagar di sudut tenggara masjid 103.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan melewati tiap gerbang pagar.
 - **Menyimpang dari rencana**: kubah geser (bagian langkah 1) ikut dibetulkan di sini karena letaknya baru terbaca dari peta. Modul dibuat dengan skrip Blender, belum lewat Grasshopper.
+
+## Masjidil Haram langkah 3: tinggi ruang Mas'a 11,75 m (2026-12-24)
+
+Cabang `claude/haram-langkah-3-masaa`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Langkah 3". Sebelum langkah ini, `main` dimajukan ke commit `f40dae2` (interior Masjidil Haram, langkah 1a sampai 2, dan Masjid Nabawi langkah 1 sampai 4) dan sudah tayang di manasik.kloterin.id pada 2026-12-24.
+
+- **Tinggi ruang**: `CEIL_H` di `render/haram/masaaModules.ts` dan `H` di `tools/blender/build_tahap3.py` menjadi 11,75 (sebelumnya 9,6). Sumber: Saudipedia, "The height of the Masa'a is 11.75 m"; halaman dibuka lagi hari ini.
+- **Model** (`public/assets/buildings/masaa.glb`, 412 KB): tiang tepi 11,15 (kepala tiang ikut naik), dinding dalam 8 × 11,75 (panel lama sampai 9,6, di atasnya jalur polos; pita emas 10,45 sampai 10,90), plafon di 11,75 dengan balok turun 0,6, lampu hijau 10,90. Jumlah segitiga per modul tidak naik kecuali dinding (+2).
+- **Ambang sisi barat**: karena plafon ruang masjid tetap 9,20 (lantai atas 9,80), di atas bukaan ke ruang masjid sekarang ada ambang batu berpita emas dari 9,20 sampai 11,75 (`fasciaRuns`, digambar di `render/Masaa.tsx`).
+- **Papan lajur** "Ke Marwah" dan "Ke Safa" tetap 7,4 dari lantai dan sekarang bergantung pada dua batang sampai plafon.
+- **Tidak diubah**: tabrakan, lajur, jalur kursi roda, kerumunan sa'i, gerbang, rute, hitungan sa'i. Lantai atas Mas'a belum dibangun.
+- **Uji**: `render/haram/masaaModel.test.ts` bertambah satu uji (tinggi ruang, dinding, plafon, lampu, ambang); `bun test` 801 lulus, 0 gagal; `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,3 MB).
+- **Uji main otomatis**: `sai` dan `latihan` selesai (`screen=complete`, 7 lintasan).
+- **Segitiga per layar** (batas 300.000): 50.000 sampai 281.000 di sembilan pandangan Mas'a; yang terbanyak pandangan dari bawah plafon ke sepanjang lintasan (281.000, 426 panggilan gambar).
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan sepanjang tujuh lintasan.

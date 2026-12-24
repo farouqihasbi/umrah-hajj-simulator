@@ -54,8 +54,8 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
 | Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | persegi panjang 11,7 × 10,2 | **diubah** menjadi segi empat dengan empat sisi itu (tabrakan dan hitungan tawaf ikut) |
 | Pintu Ka'bah | 3,18 × 1,71; ambang 2,22 [S2] | 3,1 × 1,9; 2,25 | **diubah** |
-| Tinggi ruang Mas'a | 11,75 [S2] | 9,6 | **diubah** |
-| Lantai Mas'a | dua lantai bangunan awal, sekarang lebih [S2][P1] | satu lantai | belum; dicatat sebagai kekurangan |
+| Tinggi ruang Mas'a | 11,75 [S2] | **sudah diubah (langkah 3)**: 11,75 dari lantai sampai plafon | selesai; tinggi balok, kepala tiang dan pita dinding perkiraan |
+| Lantai Mas'a | dua lantai bangunan awal (lantai pertama tinggi 8,5 [S2]), sekarang lebih [S2][P1] | satu lantai | belum; dicatat sebagai kekurangan |
 | Tinggi menara | 89 [S3]; 96 untuk dua menara Raja Fahd [S1] | 89 (sembilan) dan 137,5 (empat, tag peta) | dibiarkan; perbedaan sumber dicatat |
 | Podium Abraj Al-Bait | tapak 41.904 m², bagian podium 80 [P1]; sumber lain 115 [kutipan pencarian] | kotak 350 × 190, tinggi 55 | **diubah**: tapak dan tinggi dari peta |
 | Menara Abraj | tapak asli tidak persegi, contoh Zamzam 112 × 41, Hajar 86 × 55; tinggi 232, 232,4, 279; mulai dari 80 (Maqam dan Qibla 51) [P1]; tinggi cocok dengan [C1] | bujur sangkar 46 dan 50, tinggi sama | **diubah**: tapak asli |
@@ -134,6 +134,22 @@ Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah 
 Temuan yang belum dibangun: dua kelompok eskalator dalam ternyata disebut berada **di kedua sisi pintu utama Gerbang Raja Fahd** [W1]; di permainan
 sepasang eskalator dalam masih di sisi barat cincin lama. Ukuran tiang sayap Raja Fahd dari [J1] (bulat 0,81; persegi 0,93) juga belum diterapkan.
 
+## Langkah 3: yang dibangun dan dasarnya (2026-12-24)
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Tinggi ruang Mas'a lantai dasar | 11,75 dari lantai sampai bidang plafon (sebelumnya 9,6) | [S2], halaman dibuka lagi 2026-12-24: "The height of the Masa'a is 11.75 m". [M1] menulis 12 untuk lantai dasar dan 9 untuk lantai atas; [S2] menulis lantai pertama 8,5. Angka [S2] dipakai karena paling rinci |
+| Balok plafon | turun 0,6 dari bidang plafon, sisi bawah 11,15; satu balok tiap 8 m | **perkiraan**; sumber hanya memberi tinggi ruang |
+| Tiang tepi | badan sampai 9,75, kepala tiang 9,75 sampai 11,15; jarak 8 m, penampang tidak diubah | tinggi mengikuti ruang; bentuk dan jarak tetap **perkiraan** |
+| Dinding dalam | panel marmer seperti sebelumnya sampai 9,6; di atasnya jalur polos sampai plafon; pita emas 10,45 sampai 10,90, setinggi kepala tiang | **perkiraan** dari foto |
+| Ambang di sisi barat | bidang putih berpita emas dari plafon ruang masjid (9,20) sampai plafon Mas'a (11,75), sepanjang sisi yang terbuka ke ruang masjid | akibat dua angka sumber: lantai dasar masjid 9,80 [S1], ruang Mas'a 11,75 [S2]. Bentuk ambangnya **perkiraan** |
+| Lampu hijau dan papan lajur | lampu hijau 0,85 di bawah plafon (10,90); papan lajur tetap 7,4 dari lantai, sekarang bergantung pada dua batang | **penataan simulasi**, supaya papan tetap terbaca dari lantai |
+| Yang tidak diubah | panjang 393 (sumber 394), lebar 40, kemiringan 6,6°, lajur, jalur kursi roda, bukit Safa dan Marwah, gerbang, tabrakan | sudah mengikuti peta sejak tahap sebelumnya (`docs/UKURAN.md`, "Tahap 3: Mas'a") |
+
+Yang belum: lantai atas Mas'a (8,5 [S2]) dan lantai di atasnya; sebelas pintu timur dan lima pintu barat [S2] (di permainan baru dua gerbang timur dan satu celah barat);
+tanjakan ke bukit Safa dan Marwah; balkon bundar dan persegi di ujung lantai atas [S2]. Tinggi lantai atas masjid (9,80) dan lantai atas Mas'a (di atas 11,75) memang berbeda,
+jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersumber.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
@@ -141,7 +157,7 @@ sepasang eskalator dalam masih di sisi barat cincin lama. Ukuran tiang sayap Raj
    - **1b (selesai 2026-12-24)**: tinggi lantai dasar 9,80, lantai atas sayap dengan kisi 5 m dan lengkungannya, tiga kubah dilihat dari dalam (tambur 32 jendela).
    - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa. Letak dua eskalator dalam belum bersumber.
 2. Cincin perluasan Saudi pertama. **(selesai 2026-12-24)**: deret tiang sejajar tiap sisi cincin dengan modul fasad 15,1 m dari peta, tiang sudut di garis bagi, lengkung besar lantai atas satu per modul, tiang lantai atas di garis modul.
-3. Mas'a: tinggi 11,75.
+3. Mas'a: tinggi 11,75. **(selesai 2026-12-24)**: ruang lantai dasar 11,75 dari lantai sampai plafon; tiang, dinding dalam, lampu hijau dan ambang ke ruang masjid mengikutinya.
 4. Ka'bah: empat sisi terukur dan pintunya.
 5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
 

@@ -15,7 +15,7 @@ import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
-import { HILL_OFF, Z_NORTH, Z_SOUTH, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
+import { BAND, CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellRuns, upperRuns } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture, triTexture } from './textures'
 
@@ -34,7 +34,14 @@ function Sign({ lines, position, width = 7 }: { lines: string[]; position: [numb
 /** papan lajur tiga bahasa (Arab, Inggris, Indonesia) menempel di plafon, menghadap arah `ry` */
 function LanePlaque({ ar, en, id, position, ry = 0 }: { ar: string; en: string; id: string; position: [number, number, number]; ry?: number }) {
   const tex = useMemo(() => triTexture({ ar, en, id, arrow: 'lurus' }), [ar, en, id])
-  return <mesh position={position} rotation={[0, ry, 0]}><planeGeometry args={[5.4, 1.4]} /><meshBasicMaterial map={tex} /></mesh>
+  // dua batang gantung dari tepi atas papan sampai plafon
+  const rod = CEIL_H - position[1] - 0.7
+  return (
+    <group position={position} rotation={[0, ry, 0]}>
+      <mesh><planeGeometry args={[5.4, 1.4]} /><meshBasicMaterial map={tex} /></mesh>
+      {[-2.2, 2.2].map((x) => <mesh key={x} position={[x, 0.7 + rod / 2, -0.03]}><boxGeometry args={[0.06, rod, 0.06]} /><meshStandardMaterial color="#8a8d92" roughness={0.5} metalness={0.6} /></mesh>)}
+    </group>
+  )
 }
 
 /** tabrakan pembatas rendah sepanjang sumbu z; gambarnya modul `pembatas` */
@@ -95,7 +102,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
   const g = useMemo(() => {
     const shell = shellRuns()
     return {
-      shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
+      shell, shellGeo: runsGeo(shell, 0, HH.masaa, 4.5), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), bandGeo: runsGeo(fasciaRuns(0.52), BAND[0], BAND[1], 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
       tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), outer: placed(outerWalls()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
       posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
@@ -127,6 +134,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
         <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
 
         <mesh geometry={g.shellGeo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
+        {/* ambang putih berpita emas di atas bukaan ke ruang masjid, menutup tepi pelat lantai atas */}
+        <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" roughness={0.5} side={THREE.DoubleSide} /></mesh>
+        <mesh geometry={g.bandGeo}><meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.35} side={THREE.DoubleSide} /></mesh>
         <HideWhenInside inside={inMasaa}>
           <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
           <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>

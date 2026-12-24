@@ -84,13 +84,17 @@ Skrip: `tools/blender/build_tahap3.py`. Letak dan panjang lintasan dari `MASAA` 
 |---|---|---|---|
 | Jarak titik Safa ke Marwah | 373 | terverifikasi | Titik OpenStreetMap. Saudipedia menyebut 375 [17] dan 394 [18]; bedanya cara mengukur, dan tujuh kali jalan 2.761,5 m memakai angka 394 |
 | Lebar Mas'a | 40 | terverifikasi | [18]. Garis luar bangunan di OpenStreetMap 44 sampai 45, termasuk dinding [23] |
-| Lantai Mas'a | satu lantai yang bisa dimasuki | berbeda dari aslinya | Aslinya empat lantai [18] |
+| Lantai Mas'a | satu lantai yang bisa dimasuki | berbeda dari aslinya | Aslinya empat lantai [18]; bangunan awalnya dua lantai [15] |
 | Arah dan letak lintasan | miring 6,6° terhadap utara; sumbunya 126,5 di timur Ka'bah | terverifikasi | Garis luar "المسعى" (relasi OSM 12790673): sisi barat 6,2° sampai 6,6°, sisi timur 7,0°; sumbunya melewati pusat kubah Safa dan Marwah [23]. Garis antara titik Safa dan Marwah sendiri 4,9° |
 | Kubah Safa | garis tengah 29, puncak 40 | terverifikasi | way OSM 136524020 [23]; bentuk dan warnanya estimasi |
 | Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
 | Lampu hijau di plafon dan tiang hijau di batasnya | bentuk | estimasi | Lampu hijau sebagai penanda lari kecil disebut sumber umum; bentuknya perkiraan |
 | Jalur kursi roda | 4,2 di tengah, rata dengan lantai | estimasi | Jalur kursi roda memang ada [19]; letak dan lebarnya rancangan permainan |
-| Tinggi plafon, jarak tiang | 9,6; 8,0 | estimasi | |
+| Tinggi ruang Mas'a (lantai dasar) | 11,75 dari lantai sampai plafon | terverifikasi | Saudipedia: "The height of the Masa'a is 11.75 m" [15]; sumber lain membulatkan menjadi 12 (lihat `docs/ARSITEKTUR-HARAM.md`, langkah 3). Sebelumnya 9,6 |
+| Balok plafon, kepala tiang, pita emas dinding | balok turun 0,6 (sisi bawah 11,15); kepala tiang 9,75 sampai 11,15; pita emas 10,45 sampai 10,90 | estimasi | Sumber hanya memberi tinggi ruang; pembagian di dalamnya perkiraan |
+| Ambang di atas bukaan ke ruang masjid | dari plafon ruang masjid 9,20 sampai plafon Mas'a 11,75 | akibat ukuran | Lantai dasar masjid 9,80 [41] lebih rendah daripada ruang Mas'a 11,75 [15] |
+| Jarak tiang Mas'a | 8,0 | estimasi | |
+| Lantai atas Mas'a | belum dibangun | berbeda dari aslinya | Saudipedia: lantai pertama tinggi 8,5 [15] |
 | Batu Safa dan Marwah | 37 × 6, tinggi 3,3 dan 2,3 | estimasi | Bentuk batu acak dari skrip, bukan pindaian; aslinya ada tanjakan menuju bukit, di permainan lantainya datar |
 | Meja Zamzam | 3,4 × 0,9 × 1,1 | estimasi | Titik minum marmer di Mas'a terverifikasi [20]; bentuk dan letaknya penempatan simulasi |
 | Wadah Zamzam | tinggi 0,77, garis tengah 0,5 | estimasi | Berita menyebut wadah 40 liter [21]; ukuran luarnya perkiraan |

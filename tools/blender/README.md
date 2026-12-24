@@ -37,6 +37,7 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/`, jalankan `bun tools/a
 
 - Modul `_lod0..2`: `bukit_safa`, `bukit_marwah`, `tiang_masaa`, `plafon`, `dinding`, `pembatas`, `lampu_hijau`, `tanda_hijau`, `zamzam`. Ditambah `lantai_masaa` (koordinat dunia, dari `MASAA` di `src/game/config/world.ts`; jalankan ulang bila angka itu berubah).
 - Penataan: `src/game/render/haram/masaaModules.ts`; tabrakan: `src/game/render/Masaa.tsx`.
+- Tinggi ruang `H = 11,75` di skrip harus sama dengan `CEIL_H` di `masaaModules.ts` (diuji). Tekstur dinding digambar untuk 9,6 m (`H0`); di atasnya jalur polos.
 
 ## Adegan video: `render_video.py`
 

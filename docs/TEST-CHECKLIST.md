@@ -99,6 +99,9 @@
 - [ ] Manual, HP: catat FPS di Mataf dan di ruang shalat bertiang pada preset Rendah.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS interior Masjidil Haram 62 sampai 102 pada 11 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Interior Masjidil Haram".
 - [ ] Manual, HP: FPS dan waktu muat interior Masjidil Haram (ruang salat selatan, pintu Gerbang Raja Abdulaziz, lajur Mas'a) dengan `?stats=1`.
+- [x] Otomatis (2026-12-24): ruang Mas'a setinggi 11,75 m; dinding, plafon, lampu hijau dan ambang ke ruang masjid mengikutinya (`render/haram/masaaModel.test.ts`); uji main `sai` dan `latihan` selesai.
+- [ ] Manual: di Mas'a, lihat ke barat; ambang di atas bukaan ke ruang masjid rapat, tidak ada celah ke langit atau ke lantai atas.
+- [ ] Manual, HP: FPS di lajur Mas'a setelah plafon dinaikkan, dengan `?stats=1`.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS sayap Raja Fahd dengan kisi tiang 5 m, 58 sampai 88 pada 5 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Sayap Raja Fahd menurut arsitektur aslinya, langkah 1a".
 - [ ] Manual, HP: FPS sayap Raja Fahd (lorong tengah dari Gerbang Raja Fahd, ruang salat) dengan `?stats=1`.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS lantai atas sayap Raja Fahd dan kubah dari dalam, 67 sampai 95 pada 4 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "langkah 1b".

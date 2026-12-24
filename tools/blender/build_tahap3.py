@@ -23,7 +23,8 @@ CFG = CFG[CFG.index('export const MASAA = {'):]
 num = lambda k: float(re.search(rf'\b{k}: (-?[\d.]+)', CFG).group(1))
 X0, X1, SAFA, MARWAH = num('x0'), num('x1'), num('safaZ'), num('marwahZ')
 W, MID, END = X1 - X0, (X0 + X1) / 2, 10.0       # END = dinding ujung di belakang titik Safa/Marwah
-BAY, H = 8.0, 9.6                                # jarak tiang; tinggi plafon Mas'a
+BAY, H = 8.0, 11.75                              # jarak tiang; tinggi ruang Mas'a 11,75 m (docs/UKURAN.md)
+H0 = 9.6; DH = H - H0                            # tekstur dinding digambar untuk 9,6 m; di atasnya jalur polos sampai plafon
 LANE = 2.1                                       # garis pemisah lajur kursi roda dari sumbu (saiCrowd.ts: kursi roda 1,6; pejalan mulai 2,6)
 
 GD, GM, GL, LG = (142, 102, 34), (222, 174, 74), (250, 222, 140), 150
@@ -161,15 +162,16 @@ def bukit(seed, top, lod):
 def tiang(lod):
     """tiang tepi persegi tumpul: alas abu, pelipit emas, kepala tiang melebar menyangga balok"""
     m = Mesh(); n = 8; q = math.pi / 8
-    if lod == 2: m.lathe('marmer', [(.72, 0), (.72, 7.7)], 4, O, ONE, turn=math.pi / 4); m.lathe('ornamen', [(.72, 7.7), (1.1, 9.0)], 4, O, EMAS, turn=math.pi / 4); return m
+    t = lambda p: [(r, y + DH) for r, y in p]               # kepala tiang ikut naik bersama plafon
+    if lod == 2: m.lathe('marmer', [(.72, 0), (.72, 7.7 + DH)], 4, O, ONE, turn=math.pi / 4); m.lathe('ornamen', t([(.72, 7.7), (1.1, 9.0)]), 4, O, EMAS, turn=math.pi / 4); return m
     m.lathe('ornamen', [(.74, 0), (.74, 1.0), (.66, 1.06)] if lod == 0 else [(.74, 0), (.66, 1.06)], n, O, AB, turn=q)
-    m.lathe('marmer', [(.62, 1.0), (.60, 7.7)], n, O, ONE, turn=q)
+    m.lathe('marmer', [(.62, 1.0), (.60, 7.7 + DH)], n, O, ONE, turn=q)
     if lod == 0:
         m.lathe('ornamen', [(.66, 1.05), (.70, 1.10), (.70, 1.18), (.62, 1.24)], n, O, EMAS, turn=q)
-        m.lathe('ornamen', [(.60, 7.6), (.70, 7.68), (.70, 7.80), (.63, 7.88), (.66, 8.2), (.88, 8.62), (.98, 8.74), (.98, 9.0)], n, O, EMAS, turn=q)
+        m.lathe('ornamen', t([(.60, 7.6), (.70, 7.68), (.70, 7.80), (.63, 7.88), (.66, 8.2), (.88, 8.62), (.98, 8.74), (.98, 9.0)]), n, O, EMAS, turn=q)
         for i in range(4):                                  # lampu dinding kecil menghadap empat arah
             a = i * math.pi / 2; F = side_frame(V(math.sin(a), 0, math.cos(a)), .55); m.box('ornamen', F, -.10, .10, 5.2, 5.9, 0, .2, PTH); m.box('ornamen', F, -.12, .12, 5.9, 5.96, 0, .23, EMAS)
-    else: m.lathe('ornamen', [(.62, 7.6), (.70, 8.3), (.98, 8.74), (.98, 9.0)], n, O, EMAS, turn=q)
+    else: m.lathe('ornamen', t([(.62, 7.6), (.70, 8.3), (.98, 8.74), (.98, 9.0)]), n, O, EMAS, turn=q)
     return m
 
 
@@ -197,12 +199,13 @@ def plafon(lod):
 
 
 def dinding(lod):
-    """satu petak dinding dalam 8 × 9,6 m"""
-    m = Mesh(); F = side_frame(NZ, 0); k = uv('dinding'); w = BAY; T = lambda x, y: (k[0] + (x / w + .5) * (k[2] - k[0]), k[1] + y / H * (k[3] - k[1])); d = .06
-    m.quad('ornamen', [F(-w / 2, 0, d), F(w / 2, 0, d), F(w / 2, H, d), F(-w / 2, H, d)], [T(-w / 2, 0), T(w / 2, 0), T(w / 2, H), T(-w / 2, H)])
-    if lod < 2: m.box('ornamen', F, -w / 2, w / 2, 8.3, 8.75, d, d + .2, uv('pita'), EMAS); m.box('ornamen', F, -w / 2, w / 2, 0, .35, d, d + .1, AB)
+    """satu petak dinding dalam 8 × 11,75 m: panel marmer sampai 9,6 m, di atasnya jalur polos dan pita emas setinggi kepala tiang"""
+    m = Mesh(); F = side_frame(NZ, 0); k = uv('dinding'); w = BAY; T = lambda x, y: (k[0] + (x / w + .5) * (k[2] - k[0]), k[1] + y / H0 * (k[3] - k[1])); d = .06
+    m.quad('ornamen', [F(-w / 2, 0, d), F(w / 2, 0, d), F(w / 2, H0, d), F(-w / 2, H0, d)], [T(-w / 2, 0), T(w / 2, 0), T(w / 2, H0), T(-w / 2, H0)])
+    m.quad('ornamen', [F(-w / 2, H0, d), F(w / 2, H0, d), F(w / 2, H, d), F(-w / 2, H, d)], [mid(PTH)] * 4)
+    if lod < 2: m.box('ornamen', F, -w / 2, w / 2, 8.3 + DH, 8.75 + DH, d, d + .2, uv('pita'), EMAS); m.box('ornamen', F, -w / 2, w / 2, 0, .35, d, d + .1, AB)
     if lod == 0:
-        for x in (-w / 2 + .2, 0, w / 2 - .2): m.box('marmer', F, x - .2, x + .2, .35, 8.3, d, d + .12, ONE)
+        for x in (-w / 2 + .2, 0, w / 2 - .2): m.box('marmer', F, x - .2, x + .2, .35, 8.3 + DH, d, d + .12, ONE)
     return m
 
 

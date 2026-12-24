@@ -7,14 +7,15 @@ import { FASAD_W, along, type Mod, type ModSpec } from './modules'
 export type MasaaModName = 'bukit_safa' | 'bukit_marwah' | 'tiang_masaa' | 'plafon' | 'dinding' | 'pembatas' | 'lampu_hijau' | 'tanda_hijau' | 'zamzam'
 export const MASAA_MODULES: Record<MasaaModName, ModSpec> = {
   bukit_safa: { lod: [32, 90], r: 19.8, cy: 1.5 }, bukit_marwah: { lod: [32, 90], r: 19.8, cy: 1.2 },
-  tiang_masaa: { lod: [16, 45], r: 4.8, cy: 4.5 }, plafon: { lod: [26, 90], r: 20.6, cy: 9.6 }, dinding: { lod: [22, 60], r: 6.3, cy: 4.8 },
-  pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 18.5, cy: 9.1 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
+  tiang_masaa: { lod: [16, 45], r: 5.8, cy: 5.6 }, plafon: { lod: [26, 90], r: 20.6, cy: 11.75 }, dinding: { lod: [22, 60], r: 7.2, cy: 5.9 },
+  pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 18.5, cy: 11.25 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
 }
 /** modul dari kerangka lokal Mas'a ke dunia; `InstLod` menghitung jarak dan pandangan dalam koordinat dunia */
 export const placed = (mods: Mod[]): Mod[] => mods.map((m) => { const [x, z] = fromMasaa(m.p[0], m.p[2]); return { ...m, p: [x, m.p[1], z], ry: (m.ry ?? 0) + MASAA_ANGLE } })
 /** dinding ujung 10 m di belakang titik Safa dan Marwah */
 export const Z_SOUTH = MASAA.safaZ + 10, Z_NORTH = MASAA.marwahZ - 10
-export const CEIL_H = 9.6, BAY_Z = 8
+/** tinggi ruang Mas'a 11,75 m (docs/UKURAN.md); balok plafon turun 0,6 m sampai kepala tiang */
+export const CEIL_H = 11.75, BAY_Z = 8
 /** batas utara bangunan utama: di utaranya sisi barat Mas'a adalah dinding luar */
 export const WEST_END = -153
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5
@@ -28,6 +29,10 @@ export function shellRuns(): [Pt, Pt][] {
   out.push([[X1, z], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5]], [[X0, Z_SOUTH + 0.5], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X0, WEST_END]])
   return out
 }
+/** pita emas dinding dalam, setinggi kepala tiang (sama dengan modul `dinding`) */
+export const BAND: [number, number] = [CEIL_H - 1.3, CEIL_H - 0.85]
+/** ambang di atas bukaan ke ruang masjid: dari plafon ruang masjid (HH.ceil) sampai plafon Mas'a, di muka dalam dinding lantai atas */
+export const fasciaRuns = (d = 0.5): [Pt, Pt][] => [[[MASAA.x0 + d, WEST_END], [MASAA.x0 + d, Z_SOUTH + 0.5]]]
 /** dinding barat di atas atap bangunan utama */
 export const upperRuns = (): [Pt, Pt][] => [[[X0, WEST_END], [X0, Z_SOUTH + 0.5]]]
 const BOX: Pt[] = [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5], [X1, Z_SOUTH + 0.5], [X0, Z_SOUTH + 0.5]]
