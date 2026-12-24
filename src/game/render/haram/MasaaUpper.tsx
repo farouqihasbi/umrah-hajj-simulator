@@ -34,7 +34,7 @@ export function upperShown(wx: number, y: number, wz: number): boolean {
   if (y > 4 && inBox(x, z)) return true
   return x > ANNEX.x0 - 0.5 && x < ANNEX.x1 + NEAR && ANNEXES.some((k) => { const [a, b] = annexZ(k); return z > a - NEAR && z < b + NEAR })
 }
-/** plafon dan lampu hijau lantai dasar disembunyikan selama pemain di lantai satu, supaya bukit terlihat lewat bukaan bundar */
+/** plafon, lampu hijau dan papan nama bukit lantai dasar disembunyikan selama pemain di lantai satu, supaya bukit terlihat lewat bukaan bundar */
 export const groundCeilShown = (wx: number, y: number, wz: number) => !(navFloor(y) === 2 && inBox(...toMasaa(wx, wz)))
 
 function build() {

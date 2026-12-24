@@ -1055,3 +1055,17 @@ Cabang `claude/kabah-bentuk-referensi`. Pemilik proyek meminta bentuk Ka'bah men
 - **Segitiga per layar** (batas 300.000): 62.000 sampai 206.000 di delapan pandangan Ka'bah; paling banyak 311 panggilan gambar.
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `baf1e37`: dinding pintu dari depan 71 (terendah 63); dari atas 124; Hajar Aswad setinggi mata 81 (terendah 70); pintu dan Multazam 69 (terendah 68); Rukun Yamani 82; sisi Hijir Ismail 83; sudut barat dari atas 78; kamera permainan di Mataf 80. Dibanding langkah 4, dua pandangan ke dinding pintu turun (85 menjadi 71, 76 menjadi 69); yang lain tetap.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; melihat tirai dan bukaan sudut dari dekat dengan tangan.
+
+## Masjidil Haram: Mas'a lantai satu (2026-12-24)
+
+Cabang `claude/haram-masaa-lantai-atas`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Mas'a lantai satu"; ukuran dan statusnya di `docs/UKURAN.md`.
+
+- **Yang dibangun**: pelat lantai satu 12,75 m di seluruh Mas'a (ruang 8,5 m) dengan bukaan bundar berpagar di atas bukit Safa dan Marwah; bangunan eskalator Gerbang 16 Al-Arqam; bangunan tangga Marwah; pintu lantai satu di dinding timur.
+- **Berkas baru**: `config/masaaUpper.ts` (data), `render/haram/MasaaUpper.tsx` (gambar dan tabrakan), `config/masaaUpper.test.ts`. Model `masaa.glb` tidak berubah: tiang, dinding, plafon dan lampu memakai modul lantai dasar yang dipendekkan.
+- **Tinggi lantai**: kawasan Haram sekarang punya tiga lantai navigasi (0; 9,80; 12,75). Tinggi yang disimpan, jejak navigasi dan peta memakai `FLOOR_Y` dan `navFloor`, bukan lagi satu angka 9,80.
+- **Sa'i**: aturan hitungan tidak berubah. Jalan otomatis di lantai satu berbalik 1,5 m di depan pagar bukaan Safa.
+- **Uji**: 8 uji baru; dua uji lama disesuaikan (jumlah eskalator bertambah 2; dua tujuan lantai satu ditandai `noWheel` karena belum ada lift). `bun test` 820 lulus, 0 gagal; `tsc` bersih; build lulus.
+- **Uji jalan otomatis**: naik dan turun eskalator Al-Arqam, naik dan turun tangga Marwah, dan sa'i 7 lintasan seluruhnya di lantai satu sampai tahallul. Uji main lama `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `d9496f2`: depan bangunan Al-Arqam 70; kaki eskalator 71; bordes dan pintu 53 (terendah 52); lantai satu ke arah Safa 78; bukaan Safa dari atas 95; area lampu hijau 70; ujung Marwah 95; tangga Marwah dari luar 62; kamera permainan 70; pembanding lantai dasar di depan Safa 90.
+- **Segitiga per layar** (batas 300.000): 59.000 sampai 269.000; paling banyak di luar tangga Marwah (269.414, 545 panggilan gambar), sudah dekat batas.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan; naik ke lantai satu di tengah umrah Mode Belajar. Selama sa'i berjalan eskalator tidak membawa pemain (kunci lama yang berlaku di semua eskalator), jadi pindah lantai di tengah sa'i belum dirancang.

@@ -261,3 +261,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [ ] Manual: jalankan misi "Eksplorasi interior" dari awal sampai mutawwif di HP.
 - [ ] HP Android sungguhan dan lebar layar 360 px.
 
+## Masjidil Haram: Mas'a lantai satu (2026-12-24)
+
+- [x] `bun test` 820 lulus, 0 gagal; `tsc` bersih; build lulus.
+- [x] Uji jalan otomatis: naik dan turun eskalator Al-Arqam dan tangga Marwah; sa'i 7 lintasan di lantai satu sampai tahallul.
+- [x] Uji main otomatis `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
+- [x] Tangkapan layar: depan, atas, setinggi mata; bukit Safa dan Marwah terlihat dari tepi pagar bukaan.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS 53 sampai 95 pada 10 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
+- [ ] Manual: naik lewat Gerbang 16, sa'i di lantai satu, turun lewat tangga Marwah; tidak tersangkut di pintu dan tidak menembus pagar bukaan.
+- [ ] Manual: simpan dan buka lagi permainan saat berada di lantai satu; pemain tetap di lantai satu.
+- [ ] HP Android sungguhan dan lebar layar 360 px.

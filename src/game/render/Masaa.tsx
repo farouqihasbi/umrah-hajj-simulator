@@ -132,8 +132,11 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
 
         {/* lantai: dua lajur berpanah (timur ke Marwah, barat ke Safa) dan jalur kursi roda di tengah; semuanya rata, tanpa pagar */}
         {floor.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={m.material} receiveShadow />)}
-        <Sign lines={['SAFA', 'الصفا']} position={[MASAA_MID_X, 6.2, MASAA.safaZ + HILL_OFF]} />
-        <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
+        {/* papan nama lantai dasar disembunyikan dari lantai satu: letaknya tepat di antara pagar bukaan dan bukit */}
+        <ShowIf when={groundCeilShown}>
+          <Sign lines={['SAFA', 'الصفا']} position={[MASAA_MID_X, 6.2, MASAA.safaZ + HILL_OFF]} />
+          <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
+        </ShowIf>
 
         {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>)}
         {/* ambang putih berpita emas di atas bukaan ke ruang masjid, menutup tepi pelat lantai atas */}
