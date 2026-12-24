@@ -1099,6 +1099,7 @@ Cabang `claude/haram-abraj-hotel`. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM
 - **Beban**: sekitar 11.000 segitiga dan delapan geometri gabungan untuk seluruh kompleks dan bangunan sekitar.
 - **Uji**: 10 uji baru; `bun test` 834 lulus, 0 gagal; `tsc` bersih; build lulus.
 - **Uji jalan otomatis**: ke pintu hotel dan pintu mal; dinding podium, sayap barat dan Abraj as-Safwah menahan pemain; mulai dari simpanan lama di (−140, 311). Uji main `zamzam`, `ziarahmk`, `latihan`, `mw`, `interior`, `sai`, `jelajah`: `screen=complete`.
-- **FPS**: belum diukur.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `9f44ef3`: depan dari pelataran 123; pintu lobi hotel 84 (terendah 74); kamera permainan di depan hotel 60 (terendah 55); dari Mataf siang 86, malam 95; dari atas 79 (terendah 73); pelataran tenggara 181; tangga Marwah dari luar 59 (terendah 58).
+- **Segitiga per layar** (batas 300.000): 42.000 sampai 280.000; terbanyak tetap di luar tangga Marwah (280.309, 586 panggilan gambar), naik sekitar 10.500 dari tahap lift karena bangunan sekitar ikut terlihat.
 - **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan.
 - **Belum ada**: jalan, terowongan, bukit dan kontur tanah di sekitar hotel (semua bangunan berdiri di tanah datar); pintu dan papan nama hotel lain; ukiran dan bidang tulisan Menara Jam.

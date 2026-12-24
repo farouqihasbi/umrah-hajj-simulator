@@ -289,6 +289,6 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Uji jalan otomatis: kedua pintu tercapai; dinding podium, sayap barat dan Abraj as-Safwah tidak tembus; simpanan lama di pintu hotel yang dulu muncul di pelataran.
 - [x] Uji main otomatis `zamzam`, `ziarahmk`, `latihan`, `mw`, `interior`, `sai`, `jelajah`: `screen=complete`.
 - [x] Tangkapan layar: depan, atas, setinggi mata, dari Mataf siang dan malam.
-- [ ] Laptop: FPS.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS 59 sampai 181 pada 8 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] Manual: masuk dan keluar mal dan lobi hotel; berjalan menyusuri dinding podium tanpa tersangkut.
 - [ ] HP Android sungguhan dan lebar layar 360 px.
