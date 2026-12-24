@@ -1,4 +1,5 @@
-import { AVENUE, AVENUE_LENGTH, BUS_STOP, QUBA_BUS, QUBA_ENTRY, QUBA_PRAY } from '../config/madinah'
+import { AVENUE, AVENUE_LENGTH, BUS_STOP, MUWAJAHAH_Z, QUBA_BUS, QUBA_ENTRY, QUBA_PRAY, otAisleX, otAisleZ } from '../config/madinah'
+import { MUWAJAHAH } from './nabawiOld'
 import { AP_CLAIM, AP_SPAWN, BUS } from '../config/airport'
 import type { Pt, Step } from '../logic/mission'
 import { ARRIVAL_STEPS, airportExit, busExit } from './arrival'
@@ -161,7 +162,7 @@ export const HOTSPOTS: Hotspot[] = [
   { id: 'miqat-niat', zone: 'birali', pos: MIQAT.niat, label: 'Buka panduan miqat: niat dan talbiyah', action: { type: 'miqat' } },
   { id: 'miqat-wudhu', zone: 'birali', pos: [44, 28], label: 'Tempat wudhu dan toilet', action: { type: 'info', title: 'Tempat wudhu dan toilet', body: 'Jamaah bersuci dan berganti pakaian di fasilitas ini sebelum berihram. Di simulasi ini bangunannya hanya penanda fasilitas.' } },
   // papan informasi Raudhah: memakai teks kartu misi ziarah yang sudah ada (tidak ada teks keagamaan baru)
-  { id: 'info-raudhah', zone: 'city', pos: [-8, -52], label: 'Baca: adab dan izin kunjungan Raudhah', action: { type: 'info', title: 'Raudhah: adab dan izin kunjungan', body: RAUDHAH_INFO } },
+  { id: 'info-raudhah', zone: 'city', pos: [otAisleX(-7), otAisleZ(-4)], label: 'Baca: adab dan izin kunjungan Raudhah', action: { type: 'info', title: 'Raudhah: adab dan izin kunjungan', body: RAUDHAH_INFO } },
   // toko dan rumah makan di Madinah (etalase di tepi jalan)
   shop('md-kurma', 'city', [-81, 207], 'Belanja di Toko Kurma'),
   shop('md-mini', 'city', [-128, 207], 'Belanja di Minimarket'),
@@ -231,16 +232,16 @@ export const NABAWI_STEPS: Step[] = [
     card: { title: 'Halaman Masjid Nabawi', body: 'Halaman marmer ini mengelilingi masjid. Gerbang halaman bernomor 301–369.', dua: 'nabawi' } },
   { id: 'payung', zone: 'city', kind: 'reach', text: 'Berjalan di bawah payung-payung raksasa', route: [[0, 66]],
     card: { title: 'Payung halaman', body: 'Sekitar 250 payung raksasa membuka di siang hari untuk meneduhi jamaah dan menutup pada malam hari. Ganti waktu dengan tombol matahari untuk melihatnya.' } },
-  { id: 'salam', zone: 'city', kind: 'reach', text: 'Menuju Gerbang 1 (Bab As-Salam) di sisi barat bagian lama masjid', route: [[0, 36], [-90, 36], [-90, -30], [-50, -30], [-37, -30]],
+  { id: 'salam', zone: 'city', kind: 'reach', text: 'Menuju Gerbang 1 (Bab As-Salam) di sisi barat bagian lama masjid', route: [[0, 36], [-90, 36], [-90, MUWAJAHAH_Z], [-50, MUWAJAHAH_Z], [-37, MUWAJAHAH_Z]],
     card: { title: 'Bab As-Salam', body: 'Jamaah laki-laki yang hendak mengucap salam kepada Rasulullah ﷺ masuk dari gerbang ini dan keluar lewat Bab Al-Baqi\'. Jamaah perempuan masuk dari pintu khusus wanita di sisi utara, timur dan barat.', dua: 'masuk' } },
-  { id: 'izin', zone: 'city', kind: 'interact', text: 'Menuju petugas di jalur Raudhah', route: [[-22, -33]], prompt: 'Tunjukkan izin Raudhah (simulasi)',
+  { id: 'izin', zone: 'city', kind: 'interact', text: 'Menuju petugas di jalur Raudhah', route: [[otAisleX(-7), MUWAJAHAH_Z], [otAisleX(-7), otAisleZ(-2)]], prompt: 'Tunjukkan izin Raudhah (simulasi)',
     card: { title: 'Izin Raudhah', body: 'Di dunia nyata, masuk Raudhah memerlukan izin dengan jadwal tertentu yang dipesan lewat aplikasi resmi, dan waktu untuk laki-laki dan perempuan dipisah. Ketentuannya bisa berubah; ikuti informasi resmi yang berlaku.' } },
-  { id: 'antre', zone: 'city', kind: 'wait', text: 'Menunggu giliran dengan tertib', route: [[-22, -33]], waitSec: 4 },
-  { id: 'raudhah', zone: 'city', kind: 'reach', text: 'Masuk ke Raudhah (karpet hijau)', route: [[10, -37]],
+  { id: 'antre', zone: 'city', kind: 'wait', text: 'Menunggu giliran dengan tertib', route: [[otAisleX(-7), otAisleZ(-2)]], waitSec: 4 },
+  { id: 'raudhah', zone: 'city', kind: 'reach', text: 'Masuk ke Raudhah (karpet hijau)', route: [[otAisleX(-3), otAisleZ(-2)]],
     card: { title: 'Raudhah', body: 'Area antara mimbar dan rumah Nabi ﷺ, ditandai karpet hijau. Shalat sunnah dan berdoalah di sini, lalu beri tempat untuk jamaah lain.', dua: 'raudhah' } },
-  { id: 'muwajahah', zone: 'city', kind: 'interact', text: 'Menuju sisi depan makam (Muwajahah) untuk mengucap salam', route: [[10, -24], [36, -24]], prompt: 'Ucapkan salam',
+  { id: 'muwajahah', zone: 'city', kind: 'interact', text: 'Menuju sisi depan makam (Muwajahah) untuk mengucap salam', route: [[otAisleX(-2), otAisleZ(-2)], [otAisleX(-2), MUWAJAHAH_Z], [MUWAJAHAH[0], MUWAJAHAH_Z]], prompt: 'Ucapkan salam',
     card: { title: 'Salam kepada Rasulullah ﷺ', body: 'Ucapkan salam dengan suara lirih dan penuh adab, lalu kepada Abu Bakar dan Umar radhiyallahu \'anhuma. Jangan berhenti lama agar tidak menghalangi jamaah lain.', dua: 'ziarahnabi' } },
-  { id: 'baqigate', zone: 'city', kind: 'reach', text: "Keluar lewat Gerbang 41 (Bab Al-Baqi')", route: [[46, -24], [62, -24]] },
+  { id: 'baqigate', zone: 'city', kind: 'reach', text: "Keluar lewat Gerbang 41 (Bab Al-Baqi')", route: [[otAisleX(3), MUWAJAHAH_Z], [otAisleX(3), otAisleZ(1)], [62, otAisleZ(1)]] },
   { id: 'kubah', zone: 'city', kind: 'reach', text: 'Lihat Kubah Hijau dari halaman selatan', route: [[80, 6]],
     card: { title: 'Kubah Hijau', body: 'Kubah di atas kamar tempat Rasulullah ﷺ dimakamkan bersama Abu Bakar dan Umar. Letaknya di sudut tenggara bangunan masjid.' } },
   { id: 'baqi', zone: 'city', kind: 'reach', text: "Menuju pintu Pemakaman Baqi' di timur halaman", route: [[320, 6], [364, 6]],

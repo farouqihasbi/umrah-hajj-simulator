@@ -37,4 +37,6 @@ Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkas: Yas
 
 `masjid.glb` dibangun ulang 2026-12-24 dengan `tools/blender/build_tahap2.py`: modul `lengkung2` sekarang berbentang 15,1 m. Semua bentuknya buatan sendiri, tanpa aset pihak lain.
 
+Bagian Utsmani Masjid Nabawi (langkah 2, 2026-12-24): modul `nb_tiang_lama`, `nb_plafon_kubah`, `nb_mihrab` dan `nb_hujrah` dibuat skrip proyek sendiri. Ukuran pagar kamar makam dan Raudhah diambil sebagai fakta dari Wikipedia bahasa Arab (CC BY-SA) dan Saudipedia; tidak ada teks, gambar atau model dari kedua situs itu yang disalin. Bidang kaligrafi dibiarkan kosong.
+
 Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.

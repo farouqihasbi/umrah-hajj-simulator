@@ -141,6 +141,13 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 |---|---|---|---|
 | Masjid Nabawi: perluasan Raja Fahd | 414 × 222 (69 × 37 petak 6 m) mengelilingi bangunan lama; luas 80.643 m² | terverifikasi | [23] garis luar peta (81.489 m²), [48] 82.000 m². Tonjolan gerbang dan lekuk dinding diluruskan; selisih luas 1,7% |
 | Masjid Nabawi: bangunan lama | 94,9 × 175,4; batas perluasan Saudi pertama 128 m dari dinding utaranya | terverifikasi | [23]; panjang 128 dari [49]. Lebar di [49] 91, di peta 94,9: dipakai peta |
+| Masjid Nabawi: pagar kamar makam | 16 (barat-timur) × 15 (utara-selatan), tinggi 7; berpusat di Kubah Hijau (35,1; −40,5) | ukuran terverifikasi, tinggi estimasi | [52] 16 m dan 15 m; pusat dari [23] |
+| Masjid Nabawi: petak tiang bagian Utsmani | 5,33 × 5,00 | diturunkan | pagar [52] dibagi tiga petak; cocok dengan Raudhah 26,5 m [51] dan 22 × 15 m [53] |
+| Masjid Nabawi: Raudhah | 21,3 × 15 (empat petak kali tiga petak) | terverifikasi dalam 0,7 m | [53] 22 m yang terlihat, lebar 15 m; [51] 26,5 m sampai kamar |
+| Masjid Nabawi: tiang bagian Utsmani | garis tengah 0,6; gelang kuningan di 2,5; awal lengkung 5,6 | estimasi, gelang terverifikasi | [53] pagar tembaga 2,5 m pada tiang Raudhah |
+| Masjid Nabawi: langit-langit bagian Utsmani | 10,4; kubah dangkal setinggi 1,9 di atasnya | estimasi | dari foto; belum ada angka bersumber |
+| Masjid Nabawi: kubah kecil atap bagian Utsmani | 127 buah, garis tengah 4 (dua buah 6,2) | estimasi | [49] dan [50] menyebut 170 kubah |
+| Masjid Nabawi: mihrab dan mimbar | mihrab 3,4 × 5; mimbar 1,7 × 3 | estimasi | urutan letak dari [54] dan [55]; ukuran dari foto |
 | Tinggi ruang, awal lengkung, permukaan atap | 12,55; 5,6; 13,1 | terverifikasi | [48] tinggi lantai dasar 12,55; [49] awal lengkung 5,6 dan puncak kubah 16,65 di atas lantai, 3,55 di atas atap (jadi atap 13,1). Puncak dinding luar 13 dari [23] |
 | Jarak tiang perluasan Raja Fahd | 6 | terverifikasi | [48] "6 m atau 18 m". 1.998 tiang di model; [48] 2.028, [49] 2.104 |
 | Tiang perluasan: garis tengah badan 0,78, alas 1,4 | | estimasi | dari foto; belum ada sumber tertulis |
@@ -272,3 +279,8 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 48. https://saudipedia.com/en/the-second-saudi-expansion-of-the-prophet%22s-mosque (perluasan Saudi kedua: 82.000 m², tinggi lantai dasar 12,55, 2.028 tiang berjarak 6 atau 18 m, 27 kubah geser bergaris tengah 18 m); halaman dibuka langsung 2026-12-24
 49. https://ar.wikipedia.org/wiki/المسجد_النبوي (CC BY-SA; perluasan Saudi pertama 128 × 91 dengan 232 tiang; perluasan kedua: 2.104 tiang, awal lengkung 5,6, 27 petak 324 m², jari-jari kubah 7,35, puncak 3,55 di atas atap dan 16,65 di atas lantai, 12 payung halaman dalam); halaman dibuka langsung 2026-12-24
 50. https://saudipedia.com/en/article/416/religion/the-prophet039s-mosque/the-first-saudi-expansion-of-the-prophets-mosque (perluasan Saudi pertama: 706 tiang, 232 di antaranya bermahkota kuningan, dua halaman); halaman dibuka langsung 2026-12-24
+51. https://ar.wikipedia.org/wiki/الروضة_الشريفة (CC BY-SA; dari mimbar sampai kamar 53 hasta, sekitar 26,5 m); halaman dibuka 2026-12-24
+52. https://ar.wikipedia.org/wiki/الحجرة_النبوية (CC BY-SA; pagar kuningan 16 m di utara dan selatan, 15 m di timur dan barat); halaman dibuka 2026-12-24
+53. https://saudipedia.com/en/article/407/religion/the-prophet039s-mosque/the-prophets-mosque (Raudhah 26,5 m, 22 m yang terlihat, lebar 15 m; tiang berlapis marmer putih dengan pagar tembaga 2,5 m); halaman dibuka 2026-12-24
+54. https://saudipedia.com/en/article/1584/religion/the-prophet039s-mosque/pillars-of-the-prophets-mosque (nama dan urutan tiang di Raudhah); halaman dibuka 2026-12-24
+55. https://saudipedia.com/en/mihrab-of-the-prophet%E2%80%99s-mosque (letak Mihrab Nabawi, Sulaimani dan Utsmani); halaman dibuka 2026-12-24

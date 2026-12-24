@@ -206,3 +206,14 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Tangkapan layar depan (selatan dan Gerbang Raja Fahd), atas, dan setinggi mata (lorong sayap barat, bawah kubah geser, pintu bangunan lama, halaman dalam, bagian Utsmani).
 - [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 52 sampai 84 di dua belas sudut pandang.
 - [ ] Belum diuji: HP Android sungguhan; lebar layar 360 px; berjalan langsung menembus tiap pintu bangunan lama.
+
+## Masjid Nabawi langkah 2: bangunan lama (2026-12-24)
+
+- [x] `bun test` 792 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil.
+- [x] Aturan baru punya uji di `render/madinah/nabawiPlan.test.ts`: pagar kamar makam 16 × 15 m di titik Kubah Hijau; petak 5,33 × 5 m dan ukuran Raudhah terhadap sumber; tiang bagian Utsmani di kisi dan tidak ada di dalam pagar; empat pintu di tengah lorong dan Bab as-Salam segaris lorong Muwajahah; mimbar dan tiga mihrab tidak menimpa tiang; enam tiang bernama adalah tiang sungguhan; satu kubah per petak penuh.
+- [x] Uji lama tetap lulus: rute misi Nabawi yang baru bebas dari tiang, menara dan pagar kamar makam (`tahap6Model.test.ts`).
+- [x] Uji main otomatis `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw`: semuanya `screen=complete`.
+- [x] Tangkapan layar depan, atas dan setinggi mata (dua belas pandangan); segitiga 106.000 sampai 190.000 per layar.
+- [ ] FPS di perangkat: dicatat di `docs/CATATAN-PENGEMBANGAN.md` sesudah diukur.
+- [ ] HP Android sungguhan dan lebar layar 360 px: belum diuji.
+- [ ] Berjalan dengan tangan dari Bab as-Salam sampai Bab al-Baqi': belum diuji.

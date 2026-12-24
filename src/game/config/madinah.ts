@@ -23,19 +23,36 @@ export const BAQI: Rect = { x0: 372, x1: 700, z0: -110, z1: 195 }
 export const MQ = { x0: -201.2, x1: 212.8, zNorth: -293.3, zWing: -71.3, oldX0: -44.3, oldX1: 50.6, zQibla: -14.6, oldNorth: -190, zOttoman: -62, wallH: 13, roof: 13.1, ceil: 12.55, spring: 5.6 } as const
 /** jarak tiang perluasan Raja Fahd */
 export const NB_BAY = 6
-export const DOME: Pt = [35, -41]
-export const RAWDAH: Rect = { x0: -2, x1: 22, z0: -48, z1: -26 }
-/** kamar makam (hujrah) */
-export const CHAMBER: Rect = { x0: 25, x1: 47, z0: -54, z1: -28 }
+/** pusat Kubah Hijau di peta (OpenStreetMap) */
+export const DOME: Pt = [35.1, -40.5]
+/**
+ * Petak tiang bagian Utsmani, diturunkan dari sumber: pagar kamar makam 16 × 15 m (tiga petak ke tiap arah) dan Raudhah
+ * 26,5 m dari mimbar sampai kamar (lima petak 5,33 m; 22 m yang terlihat = empat petak) selebar 15 m (tiga petak 5 m).
+ * `ceil`: tinggi langit-langit datar di bawah kubah-kubah kecilnya; ESTIMASI.
+ */
+export const OT_BAY = { x: 16 / 3, z: 5, ceil: 10.4 } as const
+/** pagar kamar makam (maqsurah) 16 × 15 m, berpusat di Kubah Hijau; hanya dilihat dari luar */
+export const CHAMBER: Rect = { x0: DOME[0] - 8, x1: DOME[0] + 8, z0: DOME[1] - 7.5, z1: DOME[1] + 7.5 }
+/** Raudhah yang terlihat: empat petak di barat pagar kamar makam, selebar pagar itu */
+export const RAWDAH: Rect = { x0: CHAMBER.x0 - 4 * OT_BAY.x, x1: CHAMBER.x0, z0: CHAMBER.z0, z1: CHAMBER.z1 }
+/** mimbar di ujung barat Raudhah, di sisi kiblatnya */
+export const MIMBAR: Pt = [RAWDAH.x0 + OT_BAY.x / 2, RAWDAH.z1 - 2.2]
+/** lorong di depan sisi selatan pagar kamar makam (Muwajahah), tempat jamaah lewat dari Bab as-Salam */
+export const MUWAJAHAH_Z = CHAMBER.z1 + OT_BAY.z / 2
+/** tengah lorong bagian Utsmani: lajur ke-k di timur (k negatif: di barat) sisi barat pagar kamar makam, dan baris ke-k di selatan sisi selatannya */
+export const otAisleX = (k: number) => CHAMBER.x0 + (k + 0.5) * OT_BAY.x, otAisleZ = (k: number) => CHAMBER.z1 + (k + 0.5) * OT_BAY.z
 
 export interface WallSeg { a: Pt; b: Pt; gates: number[] }
 /** dinding masjid; `gates` = posisi pintu sepanjang sumbu dinding */
-/** sumbu gerbang jatuh di tengah petak 6 m, supaya orang yang masuk berjalan di antara dua deret tiang */
+/**
+ * Sumbu gerbang jatuh di tengah petak, supaya orang yang masuk berjalan di antara dua deret tiang. Empat pintu bagian
+ * Utsmani (1 as-Salam, 2 Abu Bakar, 41 al-Baqi', 40 Jibril) digeser paling banyak 1,5 m dari letaknya di peta ke tengah lorong.
+ */
 export const MOSQUE_WALLS: WallSeg[] = [
   { a: [MQ.x0, MQ.zWing], b: [MQ.oldX0, MQ.zWing], gates: [-120.2] },
-  { a: [MQ.oldX0, MQ.zWing], b: [MQ.oldX0, MQ.zQibla], gates: [-30, -42] },
+  { a: [MQ.oldX0, MQ.zWing], b: [MQ.oldX0, MQ.zQibla], gates: [MUWAJAHAH_Z, MUWAJAHAH_Z - 2 * OT_BAY.z] },
   { a: [MQ.oldX0, MQ.zQibla], b: [MQ.oldX1, MQ.zQibla], gates: [] },
-  { a: [MQ.oldX1, MQ.zQibla], b: [MQ.oldX1, MQ.zWing], gates: [-24, -50] },
+  { a: [MQ.oldX1, MQ.zQibla], b: [MQ.oldX1, MQ.zWing], gates: [MUWAJAHAH_Z + OT_BAY.z, MUWAJAHAH_Z - 4 * OT_BAY.z] },
   { a: [MQ.oldX1, MQ.zWing], b: [MQ.x1, MQ.zWing], gates: [83.8, 137.8] },
   { a: [MQ.x1, MQ.zWing], b: [MQ.x1, MQ.zNorth], gates: [-116.3, -188.3, -254.3] },
   { a: [MQ.x1, MQ.zNorth], b: [MQ.x0, MQ.zNorth], gates: [131.8, 65.8, 5.8, -54.2, -108.2] },
@@ -57,10 +74,10 @@ export const GATE_HALF = 4
 
 export interface GateSign { text: string; x: number; z: number; women?: boolean }
 export const GATE_SIGNS: GateSign[] = [
-  { text: '1 · As-Salam', x: MQ.oldX0, z: -30 },
-  { text: '2 · Abu Bakar', x: MQ.oldX0, z: -42 },
-  { text: "41 · Al-Baqi'", x: MQ.oldX1, z: -24 },
-  { text: '40 · Jibril', x: MQ.oldX1, z: -50 },
+  { text: '1 · As-Salam', x: MQ.oldX0, z: MUWAJAHAH_Z },
+  { text: '2 · Abu Bakar', x: MQ.oldX0, z: MUWAJAHAH_Z - 2 * OT_BAY.z },
+  { text: "41 · Al-Baqi'", x: MQ.oldX1, z: MUWAJAHAH_Z + OT_BAY.z },
+  { text: '40 · Jibril', x: MQ.oldX1, z: MUWAJAHAH_Z - 4 * OT_BAY.z },
   { text: '5 · Quba', x: -120.2, z: MQ.zWing },
   { text: '37 · Makkah', x: 137.8, z: MQ.zWing },
   { text: '38 · Bilal', x: 83.8, z: MQ.zWing },

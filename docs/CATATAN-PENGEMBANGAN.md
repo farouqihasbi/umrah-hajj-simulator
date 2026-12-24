@@ -922,3 +922,16 @@ Cabang `claude/nabawi-arsitektur-asli`, commit `619999f`. Rinciannya di `docs/AR
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan langsung menembus tiap pintu (yang ada uji hitung: bukaan pintu bebas dari dinding padat dan tiang).
 - **Menyimpang dari rencana**: lengkung dan plafon dibuat dengan skrip Blender, belum lewat Grasshopper.
 - **Sisa untuk langkah berikutnya**: tata ruang bangunan lama yang sebenarnya (langkah 2), gerbang dan menara di letak peta (langkah 3), pelataran (langkah 4); letak 27 kubah dibetulkan begitu ada foto udara atau denah.
+
+## Masjid Nabawi langkah 2: bangunan lama (2026-12-24)
+
+Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md` bagian "Langkah 2"; ukuran dan sumbernya di `docs/UKURAN.md` Tahap 6, sumber [51]–[55].
+
+- **Yang berubah**: `config/madinah.ts` (`DOME` di titik peta, `OT_BAY`, `CHAMBER` 16 × 15, `RAWDAH`, `MIMBAR`, `MUWAJAHAH_Z`, empat pintu bagian Utsmani di tengah lorong), `data/nabawiOld.ts` (baru: mihrab, tiang bernama), `render/madinah/nabawiModules.ts` (kisi Utsmani, petak berkubah, kubah atap), `Nabawi.tsx`, `data/madinahMission.ts` (rute Nabawi), `data/nabawiRef.ts`, `tools/blender/build_tahap6_nabawi.py` dan `nabawi.glb` (1.077 KB).
+- **Modul baru**: `nb_tiang_lama`, `nb_plafon_kubah`, `nb_mihrab`; `nb_hujrah` dikecilkan dari 22 × 26 ke 16 × 15 m.
+- **Angka**: 157 tiang bagian Utsmani, 230 tiang perluasan Saudi pertama, 1.998 tiang perluasan Raja Fahd, 4.390 lengkung, 127 petak langit-langit berkubah, 127 kubah atap.
+- **Uji**: `bun test` 792 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (inti 4,9 MB, 10 model 6,2 MB). Enam uji baru di `render/madinah/nabawiPlan.test.ts`.
+- **Uji main otomatis**: `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw` semuanya `screen=complete` tanpa galat.
+- **Segitiga per layar** (batas 300.000): 106.000 sampai 190.000 di dua belas pandangan bangunan lama.
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan langsung dengan tangan di lorong Raudhah (yang ada uji hitung rute dan uji main otomatis).
+- **Menyimpang dari rencana**: modul dibuat dengan skrip Blender, belum lewat Grasshopper. Dakkat al-Aghawat tidak dibuat karena tidak ada ukuran bersumber.

@@ -7,7 +7,8 @@ import { InstLod, useNabawiLight } from '../haram/InstLod'
 import { carpetTexture, courtyardTexture } from '../textures'
 import { NabawiGroup, NabawiRoof, Sitters, Umbrellas } from './NabawiParts'
 import * as N from './nabawiModules'
-import { Sign } from './parts'
+import { MIHRABS, PILLARS } from '../../data/nabawiOld'
+import { Plaque, Sign } from './parts'
 
 /** tabrakan satu ruas dinding atau pagar */
 function Run({ a, b, h }: { a: Pt; b: Pt; h: number }) {
@@ -25,8 +26,9 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)'); t.repeat.set(6, 5); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), columns: N.nabawiColumns(), arches: N.nabawiArches(), ceiling: N.nabawiCeiling(), lamps: N.nabawiLamps(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
-    m104: N.minaretMods('menara_nb104'), m70: N.minaretMods('menara_nb70'), m60: N.minaretMods('menara_nb60'), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], chamber: N.chamberMod(), mimbar: [{ p: [N.MIMBAR[0], 0, N.MIMBAR[1]] }] as { p: [number, number, number] }[], shelves: N.shelves(),
-    zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })), tiang: N.nabawiColumns().map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
+    m104: N.minaretMods('menara_nb104'), m70: N.minaretMods('menara_nb70'), m60: N.minaretMods('menara_nb60'), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], chamber: N.chamberMod(), mimbar: [{ p: [N.MIMBAR[0], 0, N.MIMBAR[1]] }] as { p: [number, number, number] }[], shelves: N.shelves(), mihrabs: N.mihrabMods(), domeCeil: N.ottomanDomeCeilings(),
+    saudi: N.saudiColumns(), ottoman: N.ottomanColumns(), tiangLama: N.ottomanColumns().map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
+    zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })), tiang: N.saudiColumns().map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
   }), [])
   return (
     <>
@@ -37,7 +39,9 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <CuboidCollider args={[(CHAMBER.x1 - CHAMBER.x0) / 2, 3.5, (CHAMBER.z1 - CHAMBER.z0) / 2]} position={[(CHAMBER.x0 + CHAMBER.x1) / 2, 3.5, (CHAMBER.z0 + CHAMBER.z1) / 2]} />
         <CuboidCollider args={[1, 1.7, 1.8]} position={[N.MIMBAR[0], 1.7, N.MIMBAR[1]]} />
         {m.umbrellas.map(({ p }, i) => <CylinderCollider key={`u${i}`} args={[3, 0.9]} position={[p[0], 3, p[2]]} />)}
-        {m.columns.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.7]} position={[x, 3, z]} />)}
+        {m.saudi.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.7]} position={[x, 3, z]} />)}
+        {m.ottoman.map(([x, z], i) => <CylinderCollider key={`o${i}`} args={[3, 0.5]} position={[x, 3, z]} />)}
+        {MIHRABS.map((h) => <CuboidCollider key={h.id} args={[1.8, 2.5, 0.6]} position={[h.p[0], 2.5, h.p[1]]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
       <InstLod name="nb_gerbang" items={m.gates} shadow />
@@ -54,6 +58,9 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       </NabawiGroup>
       <NabawiGroup kind="room">
         <InstLod name="nb_tiang" items={m.tiang} />
+        <InstLod name="nb_tiang_lama" items={m.tiangLama} />
+        <InstLod name="nb_plafon_kubah" items={m.domeCeil} />
+        <InstLod name="nb_mihrab" items={m.mihrabs} />
         <InstLod name="nb_lengkung" items={m.arches} />
         <InstLod name="nb_plafon" items={m.ceiling} />
         <InstLod name="nb_lampu" items={m.lamps} />
@@ -84,8 +91,11 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       </mesh>
 
       {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, 17.4, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
-      <Sign lines={['RAUDHAH', 'الروضة']} position={[10, 6, -37]} width={5} />
-      <Sign lines={['Zamzam']} position={[-30, 3.2, -54]} width={3} />
+      <Sign lines={['RAUDHAH', 'الروضة']} position={[(RAWDAH.x0 + RAWDAH.x1) / 2, 6.6, RAWDAH.z0]} width={5} />
+      <Sign lines={['Zamzam']} position={[N.ZAMZAM[0][0] + 2.7, 3.2, N.ZAMZAM[0][1]]} width={3} />
+      {/* nama mihrab dan tiang bernama: hanya nama tempat, Arab dan latin; papan menghadap utara, ke arah jamaah */}
+      {MIHRABS.map((h) => <Plaque key={h.id} lines={[h.name, h.arab]} position={[h.p[0], 5.6, h.p[1] - 0.62]} ry={Math.PI} width={3} />)}
+      {PILLARS.map((h) => <Plaque key={h.id} lines={[h.name, h.arab]} position={[h.p[0], 3.4, h.p[1] - 0.42]} ry={Math.PI} width={1.7} />)}
       {[[-240, 126], [-120, 126], [0, 126], [120, 126], [240, 126]].map(([x, z], i) => <Sign key={x} lines={[`Gerbang halaman ${['304', '302', '369', '367', '365'][i]}`]} position={[x, 5, z]} width={8} />)}
     </>
   )

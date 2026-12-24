@@ -17,6 +17,11 @@ Ditulis 2026-12-24 di cabang `claude/nabawi-arsitektur-asli`.
 | N4 | Saudipedia, "Courtyards of the Prophet's Mosque" https://saudipedia.com/en/article/1641/religion/the-prophet039s-mosque/courtyards-of-the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
 | N5 | Saudipedia, "The Prophet's Mosque" https://saudipedia.com/en/article/407/religion/the-prophet039s-mosque/the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
 | W2 | Wikipedia bahasa Arab, "المسجد النبوي" https://ar.wikipedia.org/wiki/المسجد_النبوي (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| N6 | Saudipedia, "Pillars of the Prophet's Mosque" https://saudipedia.com/en/article/1584/religion/the-prophet039s-mosque/pillars-of-the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
+| N7 | Saudipedia, "Mihrab of the Prophet's Mosque" https://saudipedia.com/en/mihrab-of-the-prophet%E2%80%99s-mosque | halaman dibuka langsung 2026-12-24 |
+| N8 | Saudipedia, "The Pulpit of Prophet Muhammad (PBUH)" https://saudipedia.com/en/the-pulpit-of-prophet-muhammed-pbuh | dibaca lewat ringkasan hasil pencarian 2026-12-24; tidak ada ukuran yang diambil darinya |
+| W3 | Wikipedia bahasa Arab, "الروضة الشريفة" https://ar.wikipedia.org/wiki/الروضة_الشريفة (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| W4 | Wikipedia bahasa Arab, "الحجرة النبوية" https://ar.wikipedia.org/wiki/الحجرة_النبوية (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
 | J2 | Harian Al-Jazirah, 25-09-2008 https://www.al-jazirah.com/2008/20080925/ym1.htm | halaman dibuka langsung 2026-12-24 |
 | T1 | Model 3D berbayar "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek https://www.turbosquid.com/3d-models/masjid-nabawi-717820 | **belum terbaca**: situsnya sudah diizinkan pemilik proyek 2026-12-24, tetapi halamannya menolak pembukaan otomatis (pemeriksaan "bukan robot"), jadi isinya belum terlihat. Statusnya sama dengan model Sketchfab di `docs/LISENSI-ASET.md`: acuan bentuk saja; mesh, tekstur dan gambarnya tidak disalin |
 
@@ -97,6 +102,44 @@ Yang masih perkiraan atau disederhanakan:
 - Letak pintu bangunan lama di sepanjang dindingnya; garis tengah tiang (0,78 m) dan tinggi puncak lengkung (8,5 m).
 - Menara belum dipindah ke letak peta (langkah 3); dua menara sisi kiblat masih di letak lama.
 - Lengkung dan plafon dibuat dengan skrip Blender seperti modul Nabawi lainnya, belum lewat Grasshopper.
+
+## Langkah 2: bangunan lama (2026-12-24)
+
+Angka dari sumber yang dipakai:
+
+- Pagar kamar makam (maqsurah) dari kuningan: 16 m di sisi utara dan selatan, 15 m di sisi timur dan barat [W4].
+- Raudhah: 26,5 m dari mimbar sampai kamar makam [W3], 22 m yang terlihat sesudah bagian yang tertutup pagar, lebar sekitar 15 m [N5].
+- Mihrab: Mihrab Nabawi di Raudhah di sebelah kiri mimbar; Mihrab Sulaimani (Hanafi) di barat mimbar; Mihrab Utsmani di dinding kiblat, dipakai imam sekarang [N7].
+- Tiang bernama: Mukhallaqah di samping Mihrab Nabawi; Aisyah tiang ketiga dari mimbar, dari kamar dan dari kiblat; Taubah keempat dari mimbar, kedua dari kamar, ketiga dari kiblat; Sarir di timur Taubah menempel jendela ke Raudhah; Mahras di depan pintu kecil; Wufud di utara Mahras [N6].
+- Tiang Raudhah berlapis marmer putih dengan pagar tembaga setinggi 2,5 m [N5].
+- Letak pusat Kubah Hijau dari peta: (35,1; −40,5) [OpenStreetMap].
+
+Cara menurunkan jarak tiang bagian Utsmani (tidak ada sumber yang menyebutnya langsung):
+
+- Pagar 16 × 15 m berdiri di antara tiang, tiga petak ke tiap arah: petak barat-timur 16 / 3 = 5,33 m, petak utara-selatan 15 / 3 = 5,00 m.
+- Pemeriksaan silang: lima petak 5,33 = 26,7 m (sumber 26,5 m dari mimbar sampai kamar); empat petak = 21,3 m (sumber 22 m yang terlihat); tiga petak 5 m = 15 m (lebar Raudhah). Ketiganya cocok dalam 0,7 m.
+- Urutan tiang bernama di [N6] cocok dengan kisi ini: Taubah satu petak di barat Sarir, Aisyah satu petak di barat Taubah.
+
+Yang dibangun:
+
+- **Kisi tiang Utsmani** 5,33 × 5 m: 18 garis utara-selatan dan 10 baris (satu deret muka di batas perluasan Saudi pertama, sembilan baris sampai 3,4 m dari dinding kiblat), 157 tiang. Tiang lebih ramping (garis tengah 0,6 m), berumpak persegi, bergelang kuningan di 2,5 m.
+- **Langit-langit berkubah**: 127 petak penuh masing-masing berkubah dangkal; di atap ada 127 kubah kecil berlapis timah, dua di antaranya lebih besar (di depan Mihrab Utsmani dan di balik Bab as-Salam).
+- **Pagar kamar makam** 16 × 15 m setinggi 7 m, berpusat di titik Kubah Hijau pada peta. Hanya sisi luarnya; bagian dalam tidak digambarkan. Bidang kaligrafinya kosong ("perlu aset kaligrafi").
+- **Raudhah** 21,3 × 15 m berkarpet hijau di barat pagar; **mimbar** di ujung baratnya; tiga **mihrab** dengan bidang kaligrafi kosong; papan nama Arab dan latin untuk tiga mihrab dan enam tiang bernama.
+- **Lorong Muwajahah**: Bab as-Salam (Gerbang 1) segaris dengan lorong di depan sisi selatan pagar, lurus sampai Bab al-Baqi' (Gerbang 41) di sisi timur. Empat pintu bagian Utsmani digeser paling banyak 1,5 m dari letak peta ke tengah lorong.
+- **Perluasan Saudi pertama**: 16 garis kali 20 baris tiang, 230 tiang (sumber 232 tiang lepas), dua halaman dalam dengan 12 payung (dari langkah 1).
+- **Rute misi** Nabawi dipindah ke tengah lorong: antre di barat Raudhah, masuk Raudhah, keluar ke lorong Muwajahah, salam di tengah sisi selatan pagar, keluar lewat Bab al-Baqi'.
+
+Yang masih perkiraan atau belum dibuat:
+
+- Tinggi langit-langit bagian Utsmani (10,4 m), garis tengah tiangnya, bentuk mahkota tiang dan ukuran kubah kecil: dari foto, tanpa angka bersumber.
+- Jumlah kubah: 127 di permainan, sumber menyebut 170 [N2, W2]. Selisihnya belum bisa dijelaskan tanpa denah.
+- Letak tepat tiang bernama, mimbar dan mihrab di kisi: mengikuti uraian [N6] dan [N7], belum dari denah berukuran.
+- Bentuk mimbar dan mihrab disederhanakan; hiasan dan kaligrafi aslinya tidak digambar.
+- Dakkat al-Aghawat (pelataran tinggi di utara kamar makam) dan Mihrab Tahajjud belum dibuat: tidak ada ukuran bersumber.
+- Dua tiang bernama lain (Marba'at al-Qabr dan Tahajjud) berada di balik pagar, jadi tidak diberi papan nama.
+- Tidak ada lampu gantung di bagian Utsmani.
+- Dinding dalam, riwaq dan pintu perluasan Saudi pertama masih memakai modul yang sama dengan perluasan Raja Fahd.
 
 ## Yang masih perlu dari pemilik proyek
 
