@@ -278,6 +278,7 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Uji jalan otomatis: naik dan turun di Lift Al-Arqam dan Lift Marwah; lift barat tetap berfungsi.
 - [x] Uji main otomatis `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
 - [x] Tangkapan layar: depan, atas, setinggi mata; panel lift di lebar layar 360 px.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS 49 sampai 110 pada 7 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] Manual: panggil lift dengan tombol, pilih lantai, keluar; ulangi dengan rute "Tanpa eskalator dan tangga".
 - [ ] Manual: tutup dan buka lagi permainan saat berada di dalam kabin.
 - [ ] HP Android sungguhan.

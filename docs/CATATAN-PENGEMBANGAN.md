@@ -1083,5 +1083,7 @@ Cabang `claude/haram-masaa-lift`. Dasar: Makkawi 784 menyebut lift di tangga Al-
 - **Uji jalan otomatis**: dari muka masuk sampai depan pintu lift, naik lalu ke lantai satu, dan turun lalu keluar, di Al-Arqam dan Marwah; lift barat turun seperti semula. Uji main lama `latihan`, `mw`, `interior`, `sai`: `screen=complete`.
 - **Perangkat lambat**: pemain yang sudah terbawa kabin tetap terbawa sampai tiba, juga bila bingkainya jarang (di peramban uji 2 sampai 3 FPS sebelumnya sempat tertinggal).
 - **Uji tombol** (peramban otomatis, layar 360 × 740): "Panggil lift" membuka pintu; membuka permainan di dalam kabin lantai satu lalu menekan "Lantai dasar" membawa pemain turun.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `fbddd02`: muka masuk Al-Arqam 68; Lift Al-Arqam di lantai dasar 99; bordes Al-Arqam ke arah pintu 49 (terendah 48); bordes dari atas 87; muka masuk Marwah 61; Lift Marwah di lantai satu 110; tangga Marwah dari luar 58 (terendah 54).
+- **Segitiga per layar** (batas 300.000): 43.000 sampai 270.000; terbanyak tetap di luar tangga Marwah (269.784, 580 panggilan gambar).
 - **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan; menutup permainan tepat saat kabin bergerak.
 - **Belum ada**: jamaah berkursi roda di lift baru. Lift terkunci selama tawaf dan sa'i berlangsung (aturan lama).
