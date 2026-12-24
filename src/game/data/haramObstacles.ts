@@ -1,4 +1,5 @@
 import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { escBlockAt } from '../config/haramEscalators'
 import { INCLINES, inHole, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
 import { LIFT } from '../logic/haramLift'
@@ -89,6 +90,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inKaabaOrHijr(x, z, 0.5)) return "Ka'bah atau Hijir Ismail"
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
     if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
+    if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
     if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'

@@ -3,15 +3,17 @@ import { useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
+import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, onEscUpper } from '../../config/haramEscalators'
 import { MASAA, fromMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { hallTileTexture } from '../textures'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, extCrest, extFacade, extSkylights, extUpper, groundColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, groundColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -31,33 +33,41 @@ const SAFA_AT = fromMasaa(0, MASAA.safaZ - 4)
 DOMES.push({ p: [SAFA_AT[0], HH.masaa, SAFA_AT[1]], s: [14.5, 10, 14.5] })
 const WHITE_DOME: Mod[] = [{ p: [KA_DOME[0], HH.ka, KA_DOME[1]], s: [26, 26, 26] }]
 
+/** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */
+const upperIndoors = (x: number, z: number) => inMainHall(x, z) || onEscUpper(x, z)
+
 /** dinding luar bangunan utama (dua lantai, 21 m) dengan bukaan di tiap gerbang, plafon lantai dasar, atap, dan fasad atas yang menghadap Mataf */
 export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }) {
   // sisi timur berbatasan dengan Mas'a dan tidak berdinding
-  const runs = useMemo(() => wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), [])
+  // di kedua dinding ujung sayap Raja Fahd ada pintu lantai atas ke jembatan bangunan eskalator (config/haramEscalators.ts)
+  const runs = useMemo(() => cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), ESC_DOORS, ESC.door), [])
   const wall = useMemo(() => runsGeo(runs, 0, HH.main, ARCH, 2), [runs])
+  // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
+  const fill = useMemo(() => ({ runs: doorRuns(), geo: mergeGeometries(ESC_DOOR_FILL.map(([y0, y1]) => runsGeo(doorRuns(), y0, y1, ARCH, 1)))! }), [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2')], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.03, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
-  const bays = useMemo(() => mainFacade(runs), [runs])
-  const top = useMemo(() => ({ crest: [...mainCrest(), ...roofCrest()], lamps: roofLamps(), vents: roofVents() }), [])
+  const bays = useMemo(() => [...mainFacade(runs), ...escFacade()], [runs])
+  const top = useMemo(() => ({ crest: [...mainCrest(), ...roofCrest(), ...escCrest()], lamps: roofLamps(), vents: roofVents() }), [])
   const ceilMat = useCeilingMaterial(night)
   const tile = useMemo(hallTileTexture, [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
         {runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.main / 2, 0.6]} position={[b.x, HH.main / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
+        {fill.runs.flatMap((r, i) => { const b = runBox(r); return ESC_DOOR_FILL.map(([y0, y1], j) => <CuboidCollider key={`d${i}${j}`} args={[b.half, (y1 - y0) / 2, 0.6]} position={[b.x, (y0 + y1) / 2, b.z]} rotation={[0, b.ry, 0]} />) })}
       </RigidBody>
       <mesh geometry={wall} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={fill.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
       <InstLod name="fasad" items={bays} />
       {/* plafon berpanel dengan panel lampu (render/haram/Decor.tsx) */}
       <mesh geometry={ceil} material={ceilMat} />
       <mesh geometry={ceilWing} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
-      <HideWhenInside inside={underRoof} insideUpper={inMainHall}>
+      <HideWhenInside inside={underRoof} insideUpper={upperIndoors}>
         <mesh geometry={roof} receiveShadow><meshStandardMaterial color="#d6d5cc" roughness={0.45} userData={{ studs: true }} /></mesh>
         {/* teras ini lantai atas yang bisa dipijak: pola ubin yang sama dengan ruang shalat, tanpa stud */}
         <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial map={tile} roughness={0.35} /></mesh>

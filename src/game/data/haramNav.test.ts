@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
+import { onEscUpper } from '../config/haramEscalators'
 import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { HIJR, KAABA } from '../config/world'
 import { findPath, guide, nearestNode } from '../logic/navgraph'
@@ -34,9 +35,9 @@ describe('graf navigasi Masjidil Haram', () => {
     }
     expect([...new Set(bad)]).toEqual([])
   })
-  test('simpul lantai atas berada di teras atau ruang shalat lantai 2; simpul Mataf berada di pelataran', () => {
-    // lantai atas = teras di atas serambi atau ruang shalat lantai 2, dan tidak di dalam lubang tangga/ramp
-    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1])) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
+  test('simpul lantai atas berada di teras, ruang shalat lantai 2, atau lantai atas bangunan eskalator; simpul Mataf berada di pelataran', () => {
+    // lantai atas = teras di atas serambi, ruang shalat lantai 2, atau bordes/galeri/jembatan bangunan eskalator, dan tidak di dalam lubang tangga/ramp
+    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1]) || onEscUpper(nd.pos[0], nd.pos[1])) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
     for (const id of ['mataf_w', 'mataf_nw', 'mataf_n', 'mataf_e', 'mataf_s', 'hajar']) { const nd = byId.get(id)!; expect({ id, on: inPoly(nd.pos[0], nd.pos[1], MATAF_POLY) }).toEqual({ id, on: true }) }
     expect(inPoly(byId.get('umrah_a')!.pos[0], byId.get('umrah_a')!.pos[1], MAIN_OUTER)).toBe(true)
   })
@@ -80,7 +81,7 @@ describe('graf navigasi Masjidil Haram', () => {
       for (let k = 0; k <= 40; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 40, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 40
         if (inHole(x, z)) bad.push(`${e.a}-${e.b} (lubang)`)
-        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) bad.push(`${e.a}-${e.b} (di luar lantai)`)
+        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z) && !onEscUpper(x, z)) bad.push(`${e.a}-${e.b} (di luar lantai)`)
       }
     }
     expect([...new Set(bad)]).toEqual([])

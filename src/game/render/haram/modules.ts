@@ -1,4 +1,5 @@
-import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { ESC, ESC_BLOCKS, escFootprint } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 
@@ -69,6 +70,22 @@ export const mainFacade = (runs: [Pt, Pt][]) => facade(runs, MAIN_OUTER, HH.main
 /** perluasan utara: lantai bawah bermarmer abu-abu, dua lantai di atasnya krem berjendela hijau */
 export const extFacade = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] === 0)
 export const extUpper = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] > 0)
+/**
+ * Dua bangunan eskalator Perluasan Raja Fahd (config/haramEscalators.ts): fasadnya memakai modul yang sama dengan bangunan utama
+ * ("serasi sepenuhnya dengan perluasan pertama", SPA), dua tingkat sampai 21 m; di atasnya dinding polos rumah tangga atap sampai 25 m.
+ * Petak lantai dasar di bukaan pintu masuk dan petak atas di tempat leher jembatan menempel dibiarkan kosong.
+ */
+export function escFacade(): Mod[] {
+  return ESC_BLOCKS.flatMap((k) => {
+    const fp = escFootprint(k), neckAt = fromFahd(k.a0, ESC.axis)
+    return facade(loop(fp), fp, HH.main, 2).filter(({ p: [x, y, z] }) => {
+      const [a, b] = toFahd(x, z), d = (a - k.a0) * k.side
+      if (y === 0 && Math.abs(b - k.b0) < 0.5 && d > ESC.gallery) return false
+      return !(y > 0 && Math.hypot(x - neckAt[0], z - neckAt[1]) < FASAD_W / 2 + ESC.door)
+    })
+  })
+}
+export const escCrest = (): Mod[] => ESC_BLOCKS.flatMap((k) => { const fp = escFootprint(k); return along(loop(fp), FASAD_W, ESC.h + 0.5, 1, fp) })
 /** mercon di puncak dinding luar bangunan utama (tanpa sisi Mas'a) dan perluasan utara */
 export const mainCrest = () => along(loop(MAIN_OUTER).filter((r) => !isMasaaSide(r) && Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) > 1.5), FASAD_W, HH.main, 1, MAIN_OUTER)
 export const extCrest = () => along(loop(KA_EXT), FASAD_W, HH.ka, 1, KA_EXT)

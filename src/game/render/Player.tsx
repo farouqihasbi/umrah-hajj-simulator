@@ -1,7 +1,8 @@
 'use client'
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
-import { RIDES, floorH, levelOf, type Ride } from '../config/mall'
+import { floorH, levelOf, type Ride } from '../config/mall'
+import { MAKKAH_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
 import { callLift, floorY, inCabin, inDoorway, liftIndicator, liftRig, liftStart, liftStep, liftY } from '../logic/haramLift'
@@ -172,7 +173,7 @@ export function Player() {
 
     // ---------- eskalator dan lift (lantai dasar ⇄ teras lantai atas) ----------
     if (playing && !ride.current && !ritual) {
-      const r = RIDES.find((q) => q.zone === 'makkah' && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      const r = MAKKAH_RIDES.find((q) => q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) ride.current = { r, t: 0 }
     }
     // lift: tombol interaksi di depan pintu memanggil kabin; di dalam kabin memilih lantai lain. Selama kabin bergerak pemain ikut terbawa.

@@ -16,6 +16,7 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | A1 | Archnet, "Masjid al-Haram" https://www.archnet.org/sites/3792 | **kutipan hasil pencarian** 2026-12-24; situsnya menolak unduhan otomatis (429), jadi kalimat aslinya belum dicocokkan |
 | P1 | OpenStreetMap (© kontributor OpenStreetMap, ODbL) lewat Overture Maps rilis 2026-12-16.0 | diunduh 2026-12-24: 2.327 bangunan dan 916 bagian bangunan dalam ±1 km dari Ka'bah |
 | C1 | CTBUH (skyscrapercenter.com), menara Abraj Al-Bait | kutipan hasil pencarian 2026-12-24 |
+| S4 | Kantor Berita Saudi (SPA), "توسعة وعمارة الحرم المكي الشريف معلما إسلاميا شامخا" https://www.spa.gov.sa/819824 | halaman dibuka langsung 2026-12-24 (situs diizinkan pemilik proyek hari itu) |
 
 ## Yang diketahui tentang bangunannya
 
@@ -37,7 +38,7 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Tinggi lantai dasar | 9,80 [S1] | **sudah diubah (langkah 1b)**: lantai atas dan teras di 9,80; plafon lantai dasar 9,20 (pelat 0,6) | selesai; tebal pelat perkiraan |
 | Basemen sayap Raja Fahd | ada, tinggi 4,30 [S1] | tidak ada | belum; dicatat sebagai kekurangan |
 | Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela, di atas squinch muqarnas [A1] | letak dan garis tengah mengikuti peta (langkah 1a); **sisi dalam sudah dibangun (langkah 1b)**: petak 15 × 15 bebas tiang, tambur 32 jendela lengkung, puncak 10 m di atas plafon | squinch muqarnas belum (peralihan persegi ke lingkaran masih ceruk polos); tinggi tambur dan bentuk cangkang perkiraan |
-| Eskalator | 56 buah dalam dua kompleks [S1]; satu blok "tangga listrik" 307 m², tiga lantai, di (−85, 179) [P1] | sepasang di sisi barat (penempatan simulasi) | **belum**: dua kompleks di letak peta menjadi langkah 1c; letak kompleks kedua belum ada di peta |
+| Eskalator | Perluasan Raja Fahd: "satu bangunan eskalator di utara dan satu lagi di sisi selatan, serta dua eskalator di dalam", sehingga seluruh masjid waktu itu punya sembilan eskalator [S4]; sekarang 56 unit [S1]. Blok selatan "tangga listrik" 307 m², 25 m, tiga lantai, pusat (−85, 182); blok utara tampak sebagai tonjolan garis luar sayap [P1] | dua bangunan eskalator di letak peta, masing-masing empat lajur ke lantai atas; sepasang eskalator dalam di sisi barat (penempatan simulasi) | **sesuai letak dan tapak** sejak langkah 1c; susunan di dalam blok perkiraan, letak dua eskalator dalam belum bersumber |
 | Tata tiang cincin perluasan Saudi pertama | belum ada sumber terukur | kisi 9 m searah mata angin | **diubah** menjadi searah tiap sisi cincin; jarak tiang tetap "perkiraan" sampai ada denah |
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
 | Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | persegi panjang 11,7 × 10,2 | **diubah** menjadi segi empat dengan empat sisi itu (tabrakan dan hitungan tawaf ikut) |
@@ -83,12 +84,33 @@ sejajar fasad, bukan berderet ke arah Ka'bah, dan garis tengah tiap kubah ±15 m
 Yang belum mengikuti sumber: squinch muqarnas di sudut petak kubah [A1] masih berupa ceruk polos; lampu gantung di bawah kubah belum ada;
 karpet lantai atas sayap masih berpola searah mata angin.
 
+## Langkah 1c: yang dibangun dan dasarnya (2026-12-24)
+
+Kalimat sumbernya [S4]: "وتم في هذه التوسعة إنشاء مبنى للسلالم الكهربائية في الشمال وأخر في الجهة الجنوبية وسلمان داخليان، وبذلك أصبح مجموع
+السلالم الكهربائية في المسجد الحرام تسعة سلالم هذا عدا السلالم الثابتة" (dalam perluasan ini dibangun satu bangunan eskalator di utara dan satu lagi
+di sisi selatan, serta dua eskalator di dalam; dengan itu seluruh eskalator Masjidil Haram menjadi sembilan, di luar tangga tetap).
+Sumber yang sama menyebut bangunan perluasan ini "serasi sepenuhnya dalam bentuk umumnya dengan bangunan perluasan pertama".
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Jumlah dan letak | dua bangunan, di luar dinding ujung selatan dan ujung utara sayap | [S4]; tapaknya [P1] |
+| Tapak blok selatan | 13,3 × 24,6 (327 m²), pusat (−84,7; 182,7) | [P1]: bagian bangunan "سلالم كهربائية" 307 m² dengan sudut terpotong, pusat (−85,4; 181,6); di permainan kotak pembungkusnya |
+| Tapak blok utara | 12,25 × 24,3, pusat (−205,5; 0,0) | [P1]: tonjolan garis luar sayap di ujung utara; dua sudutnya cocok dalam 0,2 m, dua sudut lain di peta terpotong (selisih sampai 2,6 m) |
+| Tinggi | 25 (empat meter di atas atap 21) | [P1]: blok selatan tinggi 25, tiga lantai; blok utara disamakan (**perkiraan**). Di permainan hanya dua lantai yang bisa didatangi; lantai atap belum |
+| Jarak dari dinding sayap dan jembatan | selatan 7,3; utara 5,8; jembatan lantai atas selebar 4,0 (bersih) | [P1]: leher selebar ±6,5 di antara dinding sayap dan blok |
+| Sumbu jembatan dan pintu | sumbu deret tiga kubah (`b` = 86,2), tepat di tengah antara dua deret tiang lantai atas | leher di [P1] berada 2,3 m dari sumbu itu; dibulatkan ke sumbu supaya pintu jatuh di tengah petak. **Pembulatan** |
+| Fasad | modul fasad bangunan utama, dua tingkat sampai 21, lalu dinding polos sampai 25 | "serasi sepenuhnya" [S4]; rincian fasad blok **perkiraan** |
+| Isi blok | empat lajur eskalator lurus (dua naik, dua turun), miring 30°, panjang datar 16,97; bordes 4,6; galeri 4,3 ke jembatan; inti tertutup di sisi dalam | **perkiraan**: sumber tidak menyebut jumlah lajur per bangunan atau susunannya. 30° adalah kemiringan baku eskalator |
+| Dua eskalator dalam | belum dibangun di sayap; sepasang eskalator lama di sisi barat tetap (penempatan simulasi) | [S4] menyebut keberadaannya, letaknya belum bersumber |
+
+Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah sekarang berada pada satu sumbu melintang di lantai atas sayap.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
    - **1a (selesai 2026-12-24)**: lantai dasar memakai kisi 5 m searah sayap, modul lengkung dan plafon bentang 5 m (Grasshopper), lorong tengah di sumbu gerbang, tiga kubah atap di letak peta, jalur, fasilitas dan tabrakan disusun ulang.
    - **1b (selesai 2026-12-24)**: tinggi lantai dasar 9,80, lantai atas sayap dengan kisi 5 m dan lengkungannya, tiga kubah dilihat dari dalam (tambur 32 jendela).
-   - **1c (belum)**: dua kompleks eskalator di letak peta. Dipisahkan dari 1b karena menyangkut jalur, tabrakan dan bangunan baru di luar dinding sayap, dan letak kompleks kedua belum bersumber.
+   - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa. Letak dua eskalator dalam belum bersumber.
 2. Cincin perluasan Saudi pertama: deret tiang searah tiap sisi cincin.
 3. Mas'a: tinggi 11,75.
 4. Ka'bah: empat sisi terukur dan pintunya.
