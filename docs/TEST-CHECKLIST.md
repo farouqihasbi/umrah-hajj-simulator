@@ -236,6 +236,6 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Uji rute misi sekarang juga memeriksa pagar, pilar gerbang dan bangunan layanan.
 - [x] Uji main otomatis `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw`: semuanya `screen=complete`.
 - [x] Tangkapan layar depan, atas dan setinggi mata (dua belas pandangan); segitiga 75.000 sampai 192.000 per layar.
-- [ ] FPS di perangkat: dicatat di `docs/CATATAN-PENGEMBANGAN.md` sesudah diukur.
+- [x] FPS di laptop pemilik proyek (Chrome 159, Intel UHD, 1280 × 720, kualitas sedang): 88 sampai 113 di dua belas pandangan; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] HP Android sungguhan dan lebar layar 360 px: belum diuji.
 - [ ] Berjalan dengan tangan melewati tiap gerbang pagar: belum diuji.
