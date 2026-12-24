@@ -1,4 +1,4 @@
-import { FAHD, FAHD_HALL, HH, MAIN_EAST, MAIN_OUTER, MATAF_POLY, OLD_GRID, RING_OUTER, distPoly, distSeg, fromFahd, inFahd, inMainHall, inPoly, underRoof, type Pt } from '../config/haram'
+import { FAHD, FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2Columns, fromFahd, hallCells, inFahd, inMainHall, inPoly, ringSide, type HallCol, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
 import { RIDES } from '../config/mall'
 import { MASAA, toMasaa } from '../config/world'
@@ -10,10 +10,10 @@ import { INTERIOR } from './interior'
  * Berkas ini hanya berisi letak dan ukuran (data murni), supaya bisa diuji: lampu tidak menembus tiang, tangga, eskalator atau lift.
  */
 export const DECOR = {
-  /** kisi tiang bangunan lama (config/haram.ts `OLD_GRID`): tiang berdiri di x = x0 + k·grid, z = z0 + k·grid */
-  grid: OLD_GRID.step, x0: OLD_GRID.x0, z0: OLD_GRID.z0,
-  /** jarak antarlampu gantung di kedua lantai (dua petak tiang) */
-  lampStep: 18,
+  /** bentang asal modul `ih_riwaq` dan `ih_plafon` (tools/rhino/interior.json); di bangunan lama modul itu diskalakan ke jarak tiang yang sebenarnya */
+  grid: 9,
+  /** jarak antarlampu gantung bangunan lama: satu modul fasad (dua petak tiang) */
+  lampStep: RING.module,
   /** jarak antarlentera di sayap Raja Fahd (tiga petak kisi 5 m) */
   wingStep: 15,
   /** lampu lantai dasar: tergantung dari plafon (9,2 m), badan lentera di sekitar `lampY` */
@@ -29,20 +29,27 @@ export const nearRide = (x: number, z: number, r: number) => ESC.some((e) => dis
 export const nearIncline = (x: number, z: number, pad: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, pad)))
 export const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.lift[0], z - INTERIOR.lift[1]) < r
 
-function bays(off: number, ok: (x: number, z: number) => boolean): Pt[] {
-  const out: Pt[] = []
-  for (let x = DECOR.x0 + off; x <= MAIN_EAST[0][0]; x += DECOR.lampStep) for (let z = DECOR.z0 + off; z <= 194; z += DECOR.lampStep) if (ok(x, z)) out.push([x, z])
-  return out
+/** tengah petak tiang bangunan lama yang berawal di tiang `c` (ke tiang berikutnya di deret dan ke deret berikutnya), bila petaknya utuh dan siku */
+function bayCentre(c: HallCol): Pt | null {
+  const e = c.nx?.[0], s2 = c.nx?.[1], d = e?.nx?.[1]
+  if (!e || !s2 || !d || s2.nx?.[0] !== d || [c, e, s2, d].some((q) => q.m || q.k !== c.k)) return null
+  return [(c.p[0] + e.p[0] + s2.p[0] + d.p[0]) / 4, (c.p[1] + e.p[1] + s2.p[1] + d.p[1]) / 4]
 }
+const even = (n: number) => ((n % 2) + 2) % 2 === 0
 
 /**
- * lentera gantung lantai dasar, selalu di tengah petak tiang. Bangunan lama: tiap dua petak (18 m). Sayap Raja Fahd: tiap tiga petak (15 m),
- * tidak di lorong tengah.
+ * lentera gantung lantai dasar, selalu di tengah petak tiang. Bangunan lama: satu per modul fasad ke kedua arah (tiap dua petak, ±15 m),
+ * mengikuti deret sisi cincinnya. Sayap Raja Fahd: tiap tiga petak (15 m), tidak di lorong tengah.
  */
 export function hallLamps(): Pt[] {
   const free = (x: number, z: number) => distPoly(x, z, MATAF_POLY) > DECOR.clear && distPoly(x, z, MAIN_OUTER) > DECOR.clear
     && !nearIncline(x, z, 1.5) && !nearRide(x, z, DECOR.clear) && !nearLift(x, z, 4)
-  const out = bays(DECOR.grid / 2, (x, z) => underRoof(x, z) && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > DECOR.clear && free(x, z))
+  const out: Pt[] = []
+  for (const c of hallCells()) {
+    if (c.g || c.m || !even(c.i) || !even(c.j)) continue
+    const p = bayCentre(c)
+    if (p && distPoly(p[0], p[1], FAHD_HALL) > DECOR.clear && free(p[0], p[1])) out.push(p)
+  }
   const W = DECOR.wingStep
   for (let k = -9; k <= 9; k++) for (let m = -7; m <= 3; m++) {
     const a = k * W, [x, z] = fromFahd(a, FAHD.row0 + 1.5 * FAHD.step + m * W)
@@ -51,10 +58,19 @@ export function hallLamps(): Pt[] {
   return out
 }
 
-/** lampu gantung besar lantai 2 bangunan lama: di tengah petak tiang (kisi 18 m), menjauh dari deret lengkung, dinding, lubang ramp dan sayap Raja Fahd */
+/**
+ * lampu gantung besar lantai 2 bangunan lama: di tengah petak 15 m (di atas tiang lantai dasar yang tidak diteruskan ke lantai atas),
+ * menjauh dari deret lengkung, dinding, tiang lantai atas, lubang ramp dan sayap Raja Fahd
+ */
 export function hallChandeliers(): Pt[] {
-  return bays(DECOR.grid, (x, z) =>
-    inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 4 && distPoly(x, z, MAIN_OUTER) > 4 && toMasaa(x, z)[0] < MASAA.x0 - 3
-    && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 3
-    && !INCLINES.some((i) => i.slab === 'lantai2' && inPoly(x, z, rect(i, -0.05, 1.05, 2))))
+  const cols = floor2Columns(), out: Pt[] = []
+  for (const c of hallCells()) {
+    if (c.g || c.m || c.j < 2 || !even(c.i) || !even(c.j)) continue
+    const s = RING_SIDES[c.k!], x = c.p[0] + s.u[0] * s.step + s.n[0] * RING.row, z = c.p[1] + s.u[1] * s.step + s.n[1] * RING.row
+    if (ringSide(x, z) !== c.k || !inMainHall(x, z) || distPoly(x, z, RING_OUTER) <= 4 || distPoly(x, z, MAIN_OUTER) <= 4 || toMasaa(x, z)[0] >= MASAA.x0 - 3) continue
+    if (inFahd(x, z) || distPoly(x, z, FAHD_HALL) <= 3 || INCLINES.some((i) => i.slab === 'lantai2' && inPoly(x, z, rect(i, -0.05, 1.05, 2)))) continue
+    if (cols.some((q) => Math.hypot(q[0] - x, q[1] - z) < 8.2)) continue
+    out.push([x, z])
+  }
+  return out
 }

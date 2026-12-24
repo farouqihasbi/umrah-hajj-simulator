@@ -32,3 +32,7 @@ Kaligrafi kiswah: hizam, panel di bawah hizam, sitarah, dan plat pintu. Bidangny
 ## Rujukan yang hanya dilihat
 
 Model "Masjid Al-Haram Makkah" oleh nuralam018 di Sketchfab adalah karya berbayar tanpa lisensi terbuka. Dipakai sebagai acuan bentuk saja; mesh, tekstur dan gambarnya tidak ada di repositori ini.
+
+Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkas: Yasser Bakhsh) dipakai untuk menghitung jumlah lengkung fasad cincin bangunan lama (langkah 2). Gambarnya tidak ada di repositori ini dan tidak tampil di permainan; lisensinya belum dicocokkan di halaman berkasnya.
+
+`masjid.glb` dibangun ulang 2026-12-24 dengan `tools/blender/build_tahap2.py`: modul `lengkung2` sekarang berbentang 15,1 m. Semua bentuknya buatan sendiri, tanpa aset pihak lain.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, DOME_BAY, FAHD, GATES, HH, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, fromFahd, hallColumns, inDomeBay, inFahd, toFahd, underRoof, upperWingCells } from '../config/haram'
+import { AISLES, DOME_BAY, FAHD, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, floor2OldColumns, fromFahd, hallCells, hallColumns, inDomeBay, inFahd, ringPiers, toFahd, underRoof, upperWingCells } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, safPoint, sectorSlots } from '../config/haramPrayer'
 import { HARAM_ZONES } from '../config/haramZones'
 import { MASAA, MASAA_MID_X, ROUTE_TO_SAFA, toMasaa } from '../config/world'
@@ -22,14 +22,23 @@ describe('lengkungan, kapital dan plafon ruang salat', () => {
   test('tiap lengkungan bertumpu tepat pada dua tiang yang bersebelahan di kisinya, tidak ada yang dobel', () => {
     expect(arches.filter((k) => k.g === 0).length).toBeGreaterThan(500); expect(arches.filter((k) => k.g === 1).length).toBeGreaterThan(1000)
     const seen = new Set<string>()
-    for (const { p, ry, g, ends: [a, b], dir } of arches) {
-      // kedua tiang berasal dari kisi yang sama, bersebelahan di satu arah, berjarak tepat satu bentang
-      expect(a.g).toBe(g); expect(b.g).toBe(g); expect([b.i - a.i, b.j - a.j]).toEqual(dir ? [0, 1] : [1, 0])
-      expect(Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1])).toBeCloseTo(SPAN[g], 6)
+    for (const { p, ry, g, s, ends: [a, b], dir } of arches) {
+      const len = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1])
+      expect(a.g).toBe(g); expect(b.g).toBe(g)
+      if (g) {
+        // sayap: kedua tiang bersebelahan di satu arah kisi, berjarak tepat satu bentang, dan modulnya tidak diskalakan
+        expect([b.i - a.i, b.j - a.j]).toEqual(dir ? [0, 1] : [1, 0]); expect(len).toBeCloseTo(SPAN[1], 6); expect(s).toBeUndefined()
+      } else {
+        // bangunan lama: tiang kedua adalah tetangga tiang pertama (di deretnya, atau di deret berikutnya); bentangnya di sekitar setengah modul
+        // fasad, dan modul 9 m diskalakan tepat ke bentang itu
+        expect(a.nx![dir]).toBe(b); expect(len).toBeGreaterThan(0.45 * SPAN[0]); expect(len).toBeLessThan(1.55 * SPAN[0])
+        expect(s![0] * DECOR.grid).toBeCloseTo(len, 6); expect(s![1]).toBe(1); expect(s![2]).toBe(1)
+        if (!a.m && !b.m && a.k === b.k) expect(len).toBeCloseTo(dir ? RING.row : RING_SIDES[a.k!].step, 6)
+      }
       // modul berdiri di tengah kedua tiang dan sumbu panjangnya (x lokal, diputar `ry`) melewati keduanya
       expect(p[0]).toBeCloseTo((a.p[0] + b.p[0]) / 2, 6); expect(p[2]).toBeCloseTo((a.p[1] + b.p[1]) / 2, 6); expect(p[1]).toBe(0)
       const ux = Math.cos(ry!), uz = -Math.sin(ry!)
-      expect(Math.abs(ux * (b.p[0] - a.p[0]) + uz * (b.p[1] - a.p[1]))).toBeCloseTo(SPAN[g], 6)
+      expect(Math.abs(ux * (b.p[0] - a.p[0]) + uz * (b.p[1] - a.p[1]))).toBeCloseTo(len, 6)
       expect(underRoof(p[0], p[2])).toBe(true)
       const k = `${p[0].toFixed(3)},${p[2].toFixed(3)}`; expect(seen.has(k)).toBe(false); seen.add(k)
     }
@@ -39,14 +48,20 @@ describe('lengkungan, kapital dan plafon ruang salat', () => {
     expect(caps.length).toBeGreaterThan(1000); expect(caps.length).toBeLessThanOrEqual(COLS.length)
     for (const { p } of caps) expect(col.has(at(p[0], p[2]))).toBe(true)
     expect(coffers.filter((k) => !k.g).length).toBeGreaterThan(200); expect(coffers.filter((k) => k.g).length).toBeGreaterThan(450)
-    for (const { p, ry, g } of coffers) {
-      const h = SPAN[g!] / 2, ux = Math.cos(ry!), uz = -Math.sin(ry!)
-      for (const [dx, dz] of [[ux * h, uz * h], [-ux * h, -uz * h], [-uz * h, ux * h], [uz * h, -ux * h]]) expect(arch.has(at(p[0] + dx, p[2] + dz))).toBe(true)
+    for (const { p, ry, g, s } of coffers) {
+      // setengah panjang dan setengah lebar petak: di bangunan lama mengikuti skala modulnya
+      const hx = ((g ? SPAN[1] : s![0] * DECOR.grid)) / 2, hz = ((g ? SPAN[1] : s![2] * DECOR.grid)) / 2, ux = Math.cos(ry!), uz = -Math.sin(ry!)
+      for (const [dx, dz] of [[ux * hx, uz * hx], [-ux * hx, -uz * hx], [-uz * hz, ux * hz], [uz * hz, -ux * hz]]) expect(arch.has(at(p[0] + dx, p[2] + dz))).toBe(true)
     }
   })
-  test('di sayap Raja Fahd lengkungan mengikuti kisi 5 m yang searah sayap, di bangunan lama kisi 9 m', () => {
+  test('di sayap Raja Fahd lengkungan mengikuti kisi 5 m yang searah sayap, di bangunan lama arah sisi cincinnya', () => {
     for (const { p, g } of [...arches, ...coffers, ...caps]) expect(inFahd(p[0], p[2])).toBe(g === 1)
-    for (const { ry, g, dir } of arches) expect(ry).toBeCloseTo(g ? (dir ? Math.PI / 2 - FAHD.ang : -FAHD.ang) : dir ? Math.PI / 2 : 0, 9)
+    const turn = (v: number) => Math.abs(((v % Math.PI) + Math.PI * 1.5) % Math.PI - Math.PI / 2)
+    for (const { ry, g, dir, ends: [a, b] } of arches) {
+      if (g) expect(ry).toBeCloseTo(dir ? Math.PI / 2 - FAHD.ang : -FAHD.ang, 9)
+      // lengkung antara dua tiang biasa di satu sisi cincin: sejajar sisi itu (arah deret) atau tegak lurus padanya (ke deret berikutnya)
+      else if (!a.m && !b.m && a.k === b.k) expect(turn(ry! + RING_SIDES[a.k!].ang - (dir ? Math.PI / 2 : 0))).toBeLessThan(1e-6)
+    }
   })
   test('lentera ruang salat tergantung di tengah petak, jadi tidak menembus lengkungan atau balok plafon', () => {
     for (const [x, z] of hallLamps()) for (const { p, ends: [a, b] } of arches) {
@@ -270,3 +285,12 @@ describe('lantai atas sayap Raja Fahd: lengkungan kisi 5 m dan tiga kubah diliha
   })
 })
 
+
+describe('tiang bangunan lama padat: orang tidak bisa menembusnya', () => {
+  test('tiap tiang lantai dasar, tiang lantai atas dan kaki lengkung besar tercatat sebagai benda padat di titiknya', () => {
+    for (const c of hallCells().filter((k) => k.g === 0)) expect(blockedAt(c.p[0], 0, c.p[1])).toBe('tiang')
+    for (const [x, z] of floor2OldColumns()) expect(blockedAt(x, UPPER_Y, z)).toBe('tiang lantai 2')
+    // kaki lengkung di tepi teras: padat sebagai kaki lengkung, atau tertutup pagar / tepi lubang di tempat itu
+    for (const [x, z] of ringPiers()) expect(blockedAt(x, UPPER_Y, z)).not.toBe(null)
+  })
+})

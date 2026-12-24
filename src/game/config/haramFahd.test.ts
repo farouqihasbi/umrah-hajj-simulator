@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, FAHD_WING, GATES, MAIN_OUTER, MINARETS, OLD_GRID, distPoly, distSeg, fromFahd, hallCells, hallColumns, inFahd, inPoly, toFahd, underRoof } from './haram'
+import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, FAHD_WING, GATES, MAIN_OUTER, MINARETS, distPoly, distSeg, fromFahd, hallCells, hallColumns, inFahd, inPoly, toFahd, underRoof } from './haram'
 import { INCLINES, along } from './haramStairs'
 
 /** luas poligon (rumus tali sepatu) */
@@ -42,7 +42,7 @@ describe('sayap Perluasan Raja Fahd: garis luar dan kerangka dari peta', () => {
   })
 })
 
-describe('tata tiang ruang salat: kisi 5 m di sayap Raja Fahd, kisi 9 m di bangunan lama', () => {
+describe('tata tiang ruang salat: kisi 5 m di sayap Raja Fahd, deret sejajar sisi cincin di bangunan lama', () => {
   const cells = hallCells(), wing = cells.filter((c) => c.g === 1), old = cells.filter((c) => c.g === 0)
   test('jumlah tiang sayap per lantai mendekati separuh 1.453 tiang yang disebut Saudipedia untuk dua lantai', () => {
     expect(wing.length).toBeGreaterThan(680); expect(wing.length).toBeLessThan(760)
@@ -57,10 +57,9 @@ describe('tata tiang ruang salat: kisi 5 m di sayap Raja Fahd, kisi 9 m di bangu
       const k = `${c.i},${c.j}`; expect(seen.has(k)).toBe(false); seen.add(k)
     }
   })
-  test('tiang bangunan lama tetap di kisi 9 m searah mata angin dan berhenti 3 m sebelum batas sayap', () => {
+  test('tiang bangunan lama (tata letaknya diuji di haramRing.test.ts) berhenti 3 m sebelum batas sayap', () => {
     expect(old.length).toBeGreaterThan(450)
     for (const c of old) {
-      expect(c.p[0]).toBe(OLD_GRID.x0 + c.i * OLD_GRID.step); expect(c.p[1]).toBe(OLD_GRID.z0 + c.j * OLD_GRID.step)
       expect(inFahd(c.p[0], c.p[1])).toBe(false); expect(distPoly(c.p[0], c.p[1], FAHD_HALL)).toBeGreaterThanOrEqual(3)
     }
     // tiang kedua kisi tidak saling berimpit di batas sayap

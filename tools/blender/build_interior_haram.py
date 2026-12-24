@@ -285,7 +285,7 @@ def simpan_warna(o, c, lo=.5):
     return f
 
 
-# susunan ruang salat: tiang di kisi 9 m, lengkungan ke dua arah, kapital, plafon berpanel, lantai, lampu di tengah petak
+# susunan ruang salat (gambar pratinjau modul bentang 9 m; di permainan modulnya diregangkan ke jarak tiang): tiang di kisi 9 m, lengkungan ke dua arah, kapital, plafon berpanel, lantai, lampu di tengah petak
 GRID = range(-2, 4)
 for i in GRID:
     for j in GRID:

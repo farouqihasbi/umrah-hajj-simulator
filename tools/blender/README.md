@@ -28,6 +28,7 @@ Sesudahnya salin kedua GLB ke `public/assets/characters/`, jalankan `bun tools/a
 `python build_tahap2.py <OUT>` menulis `masjid.glb`; salin dan kompres seperti di atas (`buildings/masjid.glb`), lalu `bun test src/game/render/haram/masjidModel.test.ts`.
 
 - Modul, masing-masing `_lod0..2`: `tiang`, `tiang2`, `lengkung`, `lengkung2`, `pagar`, `bola`, `lentera`, `fasad`, `menara89`, `menara137`, `kubah`, `kubah_putih`. Ditambah `lantai_mataf`, yang dipotong pada `MATAF_POLY` di `src/game/config/haram.ts`; jalankan ulang skrip bila poligon itu berubah.
+- `lengkung2` (lengkung besar lantai atas yang menghadap Mataf) berbentang 15,1 m = `RING.module` di `src/game/config/haram.ts` (`BAY2` di skrip); ubah keduanya bersama.
 - Penataan: `src/game/render/haram/modules.ts`. Pemilihan tingkat detail per benda: `InstLod.tsx`.
 
 ## Mas'a: `build_tahap3.py`

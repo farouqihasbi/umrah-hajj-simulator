@@ -176,27 +176,112 @@ export function porticoColumns(): Pt[] {
   for (const [a, b] of porticoRuns()) { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / BAY)); for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]) }
   return out
 }
-/** satu tiang ruang salat: letak, kisi asalnya (0 = kisi 9 m bangunan lama, 1 = kisi 5 m sayap Raja Fahd) dan nomor baris-kolomnya di kisi itu */
-export interface HallCol { p: Pt; g: 0 | 1; i: number; j: number }
-/** kisi tiang bangunan lama: PERKIRAAN (9 m, searah mata angin); tata tiang riwaq Saudi pertama belum bersumber */
-export const OLD_GRID = { step: 9, x0: -243, z0: -180 } as const
+/**
+ * satu tiang ruang salat: letak, kisi asalnya (0 = bangunan lama, deret sejajar sisi cincin; 1 = kisi 5 m sayap Raja Fahd) dan nomor
+ * baris-kolomnya di kisi itu. Tiang bangunan lama juga membawa sisi cincinnya (`k`), tanda tiang sudut (`m`, di garis bagi antara dua
+ * sisi) dan tiang tetangganya ke arah deret dan ke arah luar (`nx`).
+ */
+export interface HallCol { p: Pt; g: 0 | 1; i: number; j: number; k?: number; m?: boolean; nx?: [HallCol | undefined, HallCol | undefined] }
+/**
+ * Bangunan dua lantai yang mengelilingi Mataf (perluasan Saudi pertama, bagian dalamnya dibangun ulang pada perluasan Mataf).
+ * Dari peta (bagian bangunan OSM lewat Overture, tepi dalam bangunan setinggi 21 m = RING_OUTER): sisi-sisinya berarah dua sistem siku yang
+ * saling berputar 45° (56,7°/146,7° dan 11,7°/101,5°), sisi timurnya sejajar Mas'a (83,4°), dan panjangnya kelipatan ±15 m:
+ * 15,4; 29,6; 44,8 sampai 45,9; 74,7 dan 74,9; 90,7 → 1, 2, 3, 5 dan 6 modul. Foto dari menara jam (Wikimedia Commons,
+ * "Great Mosque of Mecca1.jpg") memperlihatkan satu lengkung besar per modul di fasad yang menghadap Mataf.
+ *  - module: lebar modul fasad itu (dari peta dan foto)
+ *  - row: jarak antarderet dan antartiang di dalam bangunan, setengah modul. PERKIRAAN: belum ada denah yang menyebut jarak tiang dalamnya
+ */
+export const RING = { module: 15.1, row: 7.55 } as const
+/** satu sisi cincin: ujungnya, arah deret `u`, arah keluar `n`, jumlah modul fasad dan jarak tiang sepanjang sisi (setengah modul) */
+export interface RingSide { k: number; a: Pt; b: Pt; len: number; u: Pt; n: Pt; bays: number; step: number; ang: number }
+export const RING_SIDES: RingSide[] = RING_OUTER.map((a, k, all): RingSide => {
+  const b = all[(k + 1) % all.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Pt = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]
+  const cx = all.reduce((t, q) => t + q[0], 0) / all.length, cz = all.reduce((t, q) => t + q[1], 0) / all.length
+  const out = -u[1] * ((a[0] + b[0]) / 2 - cx) + u[0] * ((a[1] + b[1]) / 2 - cz) > 0, n: Pt = out ? [-u[1], u[0]] : [u[1], -u[0]]
+  const bays = Math.max(1, Math.round(len / RING.module))
+  return { k, a, b, len, u, n, bays, step: len / (2 * bays), ang: Math.atan2(u[1], u[0]) }
+})
+/** jarak bertanda titik dari garis sisi `k` (positif = di luar cincin, ke arah dinding luar) */
+export const ringDepth = (k: number, x: number, z: number) => { const s = RING_SIDES[k]; return (x - s.a[0]) * s.n[0] + (z - s.a[1]) * s.n[1] }
+/** sisi cincin yang menguasai titik ini: batas antarsisi adalah garis bagi sudut di tiap titik sudut cincin */
+export function ringSide(x: number, z: number): number {
+  let best = 0, d = -Infinity
+  for (const s of RING_SIDES) { const v = ringDepth(s.k, x, z); if (v > d) { d = v; best = s.k } }
+  return best
+}
+/** titik di garis bagi antara sisi `k` dan sisi berikutnya, pada deret ke-`j` (tempat dua deret bertemu) */
+export function ringMitre(k: number, j: number): Pt {
+  const s = RING_SIDES[k], t = RING_SIDES[(k + 1) % RING_SIDES.length], d = j * RING.row, c = 1 + s.n[0] * t.n[0] + s.n[1] * t.n[1]
+  return [s.b[0] + (d * (s.n[0] + t.n[0])) / c, s.b[1] + (d * (s.n[1] + t.n[1])) / c]
+}
 /** benda tinggi di lantai dasar yang tidak boleh ditembus tiang sayap: tangga, ramp, eskalator */
+/**
+ * Tempat yang harus bebas tiang karena ditempati sarana PENEMPATAN SIMULASI (letak aslinya belum bersumber): [x, z, jari-jari].
+ * Lift lantai atas dan ruang di antara lift dan kaki eskalator dalam (data/interior.ts, data/haramNav.ts).
+ */
+export const KEEP_CLEAR: [number, number, number][] = [[-90, 22.5, 3.4], [-86.6, 17.6, 2.4]]
+/** lajur jalan penempatan simulasi yang juga harus bebas tiang: lajur ke ramp di sisi barat (lantai dasar) dan lajur barat lantai atas */
+export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
+  { floor: 0, run: [[-166.5, -36.4], [-166.46, -6.47]], half: 1.7 },
+  { floor: 1, run: [[-91.5, 26.5], [-130, 26.5]], half: 2.4 },
+]
+const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.floor === floor && distSeg(x, z, l.run[0], l.run[1]) < l.half)
+/** kaki tangga dan ramp di lantai dasar: tempat orang naik, bebas tiang */
+const nearFoot = (x: number, z: number) => INCLINES.some((i) => Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
 const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || RIDES.some((r) => r.zone === 'makkah' && distSeg(x, z, [r.from[0], r.from[2]], [r.to[0], r.to[2]]) < 3)
+/** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */
+const ROWS: [number, number] = [-3, 13]
+/**
+ * Tiang bangunan lama sebelum disaring: di tiap sisi cincin, deret ke-j sejajar sisi itu pada jarak j·row, tiang tiap setengah modul
+ * dihitung dari titik sudut sisi (jadi tiang deret dalam segaris dengan kaki lengkung fasad). Di garis bagi antara dua sisi berdiri
+ * satu tiang sudut per deret; tiang biasa yang terlalu dekat dengannya ditiadakan.
+ */
+function ringLattice(ok: (x: number, z: number) => boolean): HallCol[] {
+  const N = RING_SIDES.length, near = 0.5, reg = new Map<string, HallCol>(), mit = new Map<string, HallCol>()
+  const key = (k: number, i: number, j: number) => `${k}:${i}:${j}`
+  const at = (s: RingSide, i: number, j: number): Pt => [s.a[0] + s.u[0] * i * s.step + s.n[0] * j * RING.row, s.a[1] + s.u[1] * i * s.step + s.n[1] * j * RING.row]
+  const close = (p: Pt, q: Pt, r: number) => Math.hypot(p[0] - q[0], p[1] - q[1]) < r
+  for (const s of RING_SIDES) for (let j = ROWS[0]; j <= ROWS[1]; j++) {
+    if (j === 0) { for (let i = 0; i < 2 * s.bays; i++) { const p = at(s, i, 0); if (ok(p[0], p[1])) reg.set(key(s.k, i, 0), { p, g: 0, i, j: 0, k: s.k }) } continue }
+    const m0 = ringMitre((s.k + N - 1) % N, j), m1 = ringMitre(s.k, j)
+    if (ok(m1[0], m1[1])) mit.set(`${s.k}:${j}`, { p: m1, g: 0, i: 0, j, k: s.k, m: true })
+    for (let i = -12; i <= 2 * s.bays + 12; i++) {
+      const p = at(s, i, j)
+      if (ringSide(p[0], p[1]) !== s.k || close(p, m0, near * s.step) || close(p, m1, near * s.step) || !ok(p[0], p[1])) continue
+      reg.set(key(s.k, i, j), { p, g: 0, i, j, k: s.k })
+    }
+  }
+  /** tiang di deret `j` sisi `k` yang berdiri di titik q (tiang biasa atau tiang sudut di salah satu ujung sisi) */
+  const snap = (k: number, q: Pt, j: number): HallCol | undefined => {
+    const s = RING_SIDES[k], i = Math.round(((q[0] - s.a[0]) * s.u[0] + (q[1] - s.a[1]) * s.u[1]) / s.step), c = reg.get(key(k, i, j))
+    if (c && close(c.p, q, 0.5)) return c
+    if (j === 0) { const v = reg.get(key((k + 1) % N, 0, 0)); return v && close(v.p, q, near * s.step) ? v : undefined }
+    return [mit.get(`${k}:${j}`), mit.get(`${(k + N - 1) % N}:${j}`)].find((v) => v && close(v.p, q, near * s.step + 0.5))
+  }
+  for (const c of reg.values()) {
+    const s = RING_SIDES[c.k!], [x, z] = c.p
+    c.nx = [snap(s.k, [x + s.u[0] * s.step, z + s.u[1] * s.step], c.j), snap(s.k, [x + s.n[0] * RING.row, z + s.n[1] * RING.row], c.j + 1)]
+  }
+  for (const c of mit.values()) {
+    // dari tiang sudut: ke tiang biasa pertama sisi berikutnya di deret yang sama, dan ke tiang sudut deret berikutnya
+    const t = RING_SIDES[(c.k! + 1) % N], al = (c.p[0] - t.a[0]) * t.u[0] + (c.p[1] - t.a[1]) * t.u[1]
+    let first: HallCol | undefined
+    for (let i = Math.ceil(al / t.step); i <= Math.ceil(al / t.step) + 1 && !first; i++) { const v = reg.get(key(t.k, i, c.j)); if (v && !close(v.p, c.p, 0.1)) first = v }
+    c.nx = [first && close(first.p, c.p, 1.5 * t.step) ? first : undefined, mit.get(`${c.k}:${c.j + 1}`)]
+  }
+  return [...reg.values(), ...mit.values()]
+}
 let CELLS: HallCol[] | null = null
 /**
  * Tiang ruang salat lantai dasar.
  *  - Sayap Raja Fahd: kisi 5 m searah sayap (lihat FAHD), tanpa tiang di lorong tengah, di tangga dan eskalator, dan 2,2 m dari dindingnya.
- *  - Bangunan lama: kisi 9 m searah mata angin (PERKIRAAN), berhenti 3 m sebelum batas sayap.
- * Di kedua kisi tidak ada tiang di lorong gerbang (AISLES) dan di tepi Mataf.
+ *  - Bangunan lama: deret sejajar tiap sisi cincin (lihat RING), berhenti 3 m sebelum batas sayap.
+ * Di keduanya tidak ada tiang di lorong gerbang (AISLES), di tepi Mataf, di tangga, ramp dan eskalator.
  */
 export function hallCells(): HallCol[] {
   if (CELLS) return CELLS
-  const out: HallCol[] = [], G = OLD_GRID
-  for (let i = 0, x = G.x0; x <= MAIN_EAST[0][0]; x = G.x0 + ++i * G.step) for (let j = 0, z = G.z0; z <= 194; z = G.z0 + ++j * G.step) {
-    if (!underRoof(x, z) || nearAisle(x, z, 5) || distPoly(x, z, MATAF_POLY) < 4.5 || distPoly(x, z, MAIN_OUTER) < 3.5) continue
-    if (inFahd(x, z) || distPoly(x, z, FAHD_HALL) < 3) continue
-    out.push({ p: [x, z], g: 0, i, j })
-  }
+  const out = ringLattice((x, z) => underRoof(x, z) && !nearAisle(x, z, 5) && distPoly(x, z, MATAF_POLY) >= 4.5 && distPoly(x, z, MAIN_OUTER) >= 3.5
+    && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) >= 3 && !nearClimb(x, z) && !nearFoot(x, z) && !nearLane(x, z, 0) && !KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r))
   const S = FAHD.step
   for (let i = -26; i <= 26; i++) for (let j = -18; j <= 9; j++) {
     const p = fromFahd((i + 0.5) * S, FAHD.row0 + j * S), [x, z] = p
@@ -205,16 +290,8 @@ export function hallCells(): HallCol[] {
   }
   return (CELLS = out)
 }
-/** letak semua tiang ruang salat lantai dasar; dengan `step` diberikan: kisi polos searah mata angin (dipakai lantai 2) */
-export function hallColumns(step?: number): Pt[] {
-  if (step === undefined) return hallCells().map((c) => c.p)
-  const out: Pt[] = []
-  for (let x = -243; x <= MAIN_EAST[0][0]; x += step) for (let z = -180; z <= 194; z += step) {
-    if (!underRoof(x, z) || nearAisle(x, z, 5) || distPoly(x, z, MATAF_POLY) < 4.5 || distPoly(x, z, MAIN_OUTER) < 3.5) continue
-    out.push([x, z])
-  }
-  return out
-}
+/** letak semua tiang ruang salat lantai dasar */
+export const hallColumns = (): Pt[] => hallCells().map((c) => c.p)
 
 // ---------- lantai 2 bangunan utama ----------
 /** pemain berada di ruang shalat bangunan utama di luar cincin teras (di bawah atap utama) */
@@ -226,15 +303,9 @@ export function ringRuns(): { doors: [Pt, Pt][]; balcony: [Pt, Pt][] } {
   RING_OUTER.forEach((a, i) => { const b = RING_OUTER[(i + 1) % RING_OUTER.length]; (onTerrace(a) && onTerrace(b) ? doors : balcony).push([a, b]) })
   return { doors, balcony }
 }
-/** bentang lengkung lantai 2 (meter) dan titik kaki lengkung di sepanjang RING_OUTER */
-export const F2_BAY = 9
+/** kaki lengkung besar lantai atas yang menghadap Mataf: satu per modul fasad, mulai dari tiap titik sudut cincin */
 export function ringPiers(): Pt[] {
-  const out: Pt[] = []
-  RING_OUTER.forEach((a, i) => {
-    const b = RING_OUTER[(i + 1) % RING_OUTER.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / F2_BAY))
-    for (let k = 0; k < n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n])
-  })
-  return out
+  return RING_SIDES.flatMap((s) => Array.from({ length: s.bays }, (_, m): Pt => [s.a[0] + (s.u[0] * m * s.len) / s.bays, s.a[1] + (s.u[1] * m * s.len) / s.bays]))
 }
 /** setengah sisi petak kubah sayap Raja Fahd: tiga modul kali tiga modul (15 m), pusatnya di FAHD.domes */
 export const DOME_BAY = 1.5 * FAHD.step
@@ -250,11 +321,20 @@ let UPPER_WING: HallCol[] | null = null
 export function upperWingCells(): HallCol[] {
   return (UPPER_WING ??= hallCells().filter((c) => { if (!c.g) return false; const [a, b] = toFahd(c.p[0], c.p[1]); return !inDomeBay(a, b, -0.1) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 }))
 }
-/** tiang lantai 2 bangunan lama: kisi 18 m, menjauh dari dinding luar, deret lengkung dan sayap Raja Fahd. PERKIRAAN, bukan tata tiang asli */
-export function floor2OldColumns(): Pt[] {
-  return hallColumns(18).filter(([x, z]) => inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 5 && distPoly(x, z, MAIN_OUTER) > 5 && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) > 3)
+let UPPER_OLD: HallCol[] | null = null
+/**
+ * Tiang lantai atas bangunan lama: menerus dari tiang lantai dasar, tetapi hanya di garis modul fasad (tiap 15 m, deret genap), sesuai
+ * lengkung besar selebar satu modul yang terlihat di lantai atas pada foto. Menjauh dari deret lengkung, dinding luar dan sayap Raja Fahd.
+ * Tiang sudut ikut bila deretnya genap. PERKIRAAN: jarak tiang dalam lantai atas belum bersumber.
+ */
+export function upperOldCells(): HallCol[] {
+  if (UPPER_OLD) return UPPER_OLD
+  const base = hallCells().filter((c) => !c.g && c.j >= 2 && c.j % 2 === 0 && inMainHall(c.p[0], c.p[1]) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 && distPoly(c.p[0], c.p[1], MAIN_OUTER) > 5 && !nearLane(c.p[0], c.p[1], 1))
+  const mit = base.filter((c) => c.m)
+  return (UPPER_OLD = base.filter((c) => c.m || (c.i % 2 === 0 && !mit.some((q) => q.j === c.j && Math.hypot(q.p[0] - c.p[0], q.p[1] - c.p[1]) < 0.46 * RING.module))))
 }
-/** semua tiang lantai 2: kisi 18 m di bangunan lama, kisi 5 m di sayap Raja Fahd */
+export const floor2OldColumns = (): Pt[] => upperOldCells().map((c) => c.p)
+/** semua tiang lantai 2: garis modul 15 m di bangunan lama, kisi 5 m di sayap Raja Fahd */
 export function floor2Columns(): Pt[] {
   return [...floor2OldColumns(), ...upperWingCells().map((c) => c.p)]
 }

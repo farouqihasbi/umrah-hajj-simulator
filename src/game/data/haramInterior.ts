@@ -1,4 +1,4 @@
-import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, OLD_GRID, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
+import { AISLES, FAHD, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
@@ -14,12 +14,15 @@ import { SAI_END_OPEN, WHEEL_HALF } from './saiCrowd'
  * dikelompokkan per zona (config/haramZones.ts).
  * LETAK, JUMLAH DAN UKURANNYA PENATAAN SIMULASI menurut foto rujukan (referensi/interior/SUMBER.md, docs/UKURAN.md), bukan denah resmi.
  */
-/** `g`: kisi asal benda (0 = bangunan lama, bentang 9 m; 1 = sayap Raja Fahd, bentang 5 m), menentukan modul yang dipakai */
+/** `g`: kisi asal benda (0 = bangunan lama, deret sejajar sisi cincin; 1 = sayap Raja Fahd, bentang 5 m), menentukan modul yang dipakai */
 export interface Placed { p: [number, number, number]; ry?: number; s?: [number, number, number]; g?: 0 | 1 }
-/** bentang lengkungan dan petak plafon tiap kisi */
-export const SPAN = [OLD_GRID.step, FAHD.step] as const
-/** putaran modul yang membentang ke arah baris (i) dan ke arah kolom (j) di tiap kisi */
-const RY = [[0, Math.PI / 2], [-FAHD.ang, Math.PI / 2 - FAHD.ang]] as const
+/** bentang lengkungan dan petak plafon tiap kisi (bangunan lama: jarak antarderet; sepanjang sisi cincin sedikit berbeda, lihat RING_SIDES) */
+export const SPAN = [RING.row, FAHD.step] as const
+/** putaran modul sayap Raja Fahd yang membentang ke arah baris (i) dan ke arah kolom (j) */
+const RY1 = [-FAHD.ang, Math.PI / 2 - FAHD.ang] as const
+/** putaran modul di sebuah tiang: di bangunan lama mengikuti sisi cincinnya */
+const ryOf = (c: HallCol, dir: 0 | 1) => (c.g ? RY1[dir] : -RING_SIDES[c.k!].ang + (dir ? Math.PI / 2 : 0))
+const span = (a: HallCol, b: HallCol) => Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1])
 const CELLS = hallCells(), COLS = CELLS.map((c) => c.p)
 const ck = (g: number, i: number, j: number) => `${g}:${i}:${j}`
 const mid = (...c: HallCol[]): Pt => [c.reduce((t, k) => t + k.p[0], 0) / c.length, c.reduce((t, k) => t + k.p[1], 0) / c.length]
@@ -29,12 +32,15 @@ const tall = (x: number, z: number) => nearIncline(x, z, 2) || nearRide(x, z, DE
 export interface HallArch extends Placed { g: 0 | 1; /** kedua tiang penumpunya */ ends: [HallCol, HallCol]; /** 0 = ke arah baris, 1 = ke arah kolom */ dir: 0 | 1 }
 /** lengkungan di antara dua tiang yang bersebelahan di kisinya, pada ketinggian `y` */
 function archesOf(cells: HallCol[], y: number): HallArch[] {
-  const at = new Map(cells.map((c) => [ck(c.g, c.i, c.j), c])), out: HallArch[] = []
+  const at = new Map(cells.filter((c) => c.g).map((c) => [ck(c.g, c.i, c.j), c])), here = new Set(cells), out: HallArch[] = []
   for (const c of cells) for (const dir of [0, 1] as const) {
-    const n = at.get(ck(c.g, c.i + 1 - dir, c.j + dir))
-    if (!n) continue
+    // sayap: tetangga di kisinya; bangunan lama: tetangga di deretnya atau di deret berikutnya (bentangnya tidak selalu sama, jadi modulnya diskalakan)
+    const n = c.g ? at.get(ck(c.g, c.i + 1 - dir, c.j + dir)) : c.nx?.[dir]
+    if (!n || !here.has(n)) continue
     const [x, z] = mid(c, n)
-    if (!tall(x, z)) out.push({ p: [x, y, z], ry: RY[c.g][dir], g: c.g, ends: [c, n], dir })
+    if (tall(x, z)) continue
+    out.push(c.g ? { p: [x, y, z], ry: RY1[dir], g: 1, ends: [c, n], dir }
+      : { p: [x, y, z], ry: -Math.atan2(n.p[1] - c.p[1], n.p[0] - c.p[0]), s: [span(c, n) / DECOR.grid, 1, 1], g: 0, ends: [c, n], dir })
   }
   return out
 }
@@ -42,23 +48,25 @@ function archesOf(cells: HallCol[], y: number): HallArch[] {
 function capitalsOf(cells: HallCol[], arches: HallArch[], y: number): Placed[] {
   const used = new Set<HallCol>()
   for (const { ends } of arches) for (const c of ends) used.add(c)
-  return cells.filter((c) => used.has(c)).map((c) => ({ p: [c.p[0], y, c.p[1]], ry: RY[c.g][0], g: c.g }))
+  return cells.filter((c) => used.has(c)).map((c) => ({ p: [c.p[0], y, c.p[1]], ry: ryOf(c, 0), g: c.g }))
 }
 /** plafon berpanel di tengah petak yang keempat sisinya berlengkung */
 function coffersOf(cells: HallCol[], arches: HallArch[], y: number): Placed[] {
   const at = new Map(cells.map((c) => [ck(c.g, c.i, c.j), c]))
-  const arch = new Set(arches.map(({ ends: [c], dir }) => `${ck(c.g, c.i, c.j)}:${dir}`)), has = (c: HallCol | undefined, dir: number) => !!c && arch.has(`${ck(c.g, c.i, c.j)}:${dir}`)
+  const id = new Map(cells.map((c, n) => [c, n])), arch = new Set(arches.map(({ ends: [c], dir }) => `${id.get(c)}:${dir}`)), has = (c: HallCol | undefined, dir: number) => !!c && arch.has(`${id.get(c)}:${dir}`)
   const out: Placed[] = []
   for (const c of cells) {
-    const e = at.get(ck(c.g, c.i + 1, c.j)), s2 = at.get(ck(c.g, c.i, c.j + 1)), d = at.get(ck(c.g, c.i + 1, c.j + 1))
+    // bangunan lama: hanya petak siku (keempat tiangnya tiang biasa di sisi cincin yang sama); petak miring di garis bagi dibiarkan polos
+    const e = c.g ? at.get(ck(c.g, c.i + 1, c.j)) : c.nx?.[0], s2 = c.g ? at.get(ck(c.g, c.i, c.j + 1)) : c.nx?.[1], d = c.g ? at.get(ck(c.g, c.i + 1, c.j + 1)) : e?.nx?.[1]
     if (!e || !s2 || !d || !has(c, 0) || !has(c, 1) || !has(s2, 0) || !has(e, 1)) continue
+    if (!c.g && (s2.nx?.[0] !== d || [c, e, s2, d].some((q) => q.m || q.k !== c.k))) continue
     const [x, z] = mid(c, e, s2, d)
-    if (!tall(x, z)) out.push({ p: [x, y, z], ry: RY[c.g][0], g: c.g })
+    if (!tall(x, z)) out.push(c.g ? { p: [x, y, z], ry: RY1[0], g: 1 } : { p: [x, y, z], ry: ryOf(c, 0), s: [span(c, e) / DECOR.grid, 1, span(c, s2) / DECOR.grid], g: 0 })
   }
   return out
 }
 let ARCHES: HallArch[] | null = null
-/** lengkungan riwaq di antara dua tiang ruang salat yang bersebelahan di kisinya (bentang 9 m di bangunan lama, 5 m di sayap Raja Fahd) */
+/** lengkungan riwaq di antara dua tiang ruang salat yang bersebelahan (bangunan lama: ±7,5 m, modul 9 m yang diskalakan; sayap Raja Fahd: 5 m) */
 export const hallArches = (): HallArch[] => (ARCHES ??= archesOf(CELLS, 0))
 export const hallCapitals = (): Placed[] => capitalsOf(CELLS, hallArches(), 0)
 export const hallCoffers = (): Placed[] => coffersOf(CELLS, hallArches(), 0)
@@ -151,13 +159,14 @@ export const screenRadius = (s: PrayerSector) => s.r0 + ((MEN_ROWS - 1 + WOMEN_F
 export function prayerScreens(): Placed[] {
   const out: Placed[] = []
   for (const s of PRAYER_SECTORS) {
-    const r = screenRadius(s), a0 = sectorAngle(s), span = 2 * sectorHalf(s) * r * 0.78, n = Math.floor(span / (SEKAT.w + SEKAT.gap))
-    for (let k = 0; k < n; k++) {
-      const t = a0 + ((k - (n - 1) / 2) * (SEKAT.w + SEKAT.gap)) / r, x = Math.cos(t) * r, z = -Math.sin(t) * r
+    const r = screenRadius(s), a0 = sectorAngle(s), span = 2 * sectorHalf(s) * r * 0.78, pitch = SEKAT.w + SEKAT.gap
+    // sekat disusun dari satu ujung busur; di tempat yang terhalang tiang sekatnya digeser sedikit demi sedikit sampai muat
+    for (let d = -span / 2 + SEKAT.w / 2; d <= span / 2 - SEKAT.w / 2; ) {
+      const t = a0 + d / r, x = Math.cos(t) * r, z = -Math.sin(t) * r
       // sekat (panjang SEKAT.w) tidak boleh menyentuh alas tiang (lebar 1,5 m)
       const ux = Math.cos(t + Math.PI / 2) * SEKAT.w / 2, uz = -Math.sin(t + Math.PI / 2) * SEKAT.w / 2
-      if (COLS.some(([cx, cz]) => distSeg(cx, cz, [x - ux, z - uz], [x + ux, z + uz]) < SEKAT.col) || facGap(x, z) < 1.5) continue
-      out.push({ p: [x, 0, z], ry: t + Math.PI / 2 })
+      if (COLS.some(([cx, cz]) => distSeg(cx, cz, [x - ux, z - uz], [x + ux, z + uz]) < SEKAT.col) || facGap(x, z) < 1.5) { d += 0.3; continue }
+      out.push({ p: [x, 0, z], ry: t + Math.PI / 2 }); d += pitch
     }
   }
   return out

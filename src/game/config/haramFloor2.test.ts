@@ -7,7 +7,7 @@ describe('lantai 2 Masjidil Haram', () => {
     const cols = floor2OldColumns()
     expect(cols.length).toBeGreaterThan(40)
     for (const [x, z] of cols) { expect(inMainHall(x, z)).toBe(true); expect(distPoly(x, z, RING_OUTER)).toBeGreaterThan(5); expect(distPoly(x, z, MAIN_OUTER)).toBeGreaterThan(5) }
-    // kisi 18 m bangunan lama berhenti sebelum sayap Raja Fahd, yang memakai kisinya sendiri
+    // tiang bangunan lama berhenti sebelum sayap Raja Fahd, yang memakai kisinya sendiri
     for (const [x, z] of cols) { expect(inFahd(x, z)).toBe(false); expect(distPoly(x, z, FAHD_HALL)).toBeGreaterThan(3) }
     expect(floor2Columns().length).toBe(cols.length + upperWingCells().length)
   })
@@ -50,7 +50,8 @@ describe('lantai 2 Masjidil Haram', () => {
     for (const [a, b] of doors) for (const p of [a, b]) expect(RING_ROOF.some((q) => q[0] === p[0] && q[1] === p[1])).toBe(true)
   })
   test('kaki lengkung berada di garis cincin, dan teras serta Mataf bukan bagian ruang lantai 2', () => {
-    expect(ringPiers().length).toBeGreaterThan(40)
+    // satu kaki lengkung per modul fasad ±15 m: 38 modul di sekeliling cincin (haramRing.test.ts)
+    expect(ringPiers().length).toBe(38)
     for (const [x, z] of ringPiers()) expect(distPoly(x, z, RING_OUTER)).toBeLessThan(0.01)
     expect(inMainHall(0, 30)).toBe(false)      // pelataran Mataf
     expect(inMainHall(-90, 0)).toBe(false)     // teras di atas serambi

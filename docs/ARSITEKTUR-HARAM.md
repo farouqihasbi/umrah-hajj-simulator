@@ -17,6 +17,12 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | P1 | OpenStreetMap (© kontributor OpenStreetMap, ODbL) lewat Overture Maps rilis 2026-12-16.0 | diunduh 2026-12-24: 2.327 bangunan dan 916 bagian bangunan dalam ±1 km dari Ka'bah |
 | C1 | CTBUH (skyscrapercenter.com), menara Abraj Al-Bait | kutipan hasil pencarian 2026-12-24 |
 | S4 | Kantor Berita Saudi (SPA), "توسعة وعمارة الحرم المكي الشريف معلما إسلاميا شامخا" https://www.spa.gov.sa/819824 | halaman dibuka langsung 2026-12-24 (situs diizinkan pemilik proyek hari itu) |
+| S5 | Kantor Berita Saudi (SPA), dua halaman lanjutan https://www.spa.gov.sa/819823 dan https://www.spa.gov.sa/819825 | halaman dibuka langsung 2026-12-24. Ketentuan situsnya melarang menyalin isinya selain untuk pemakaian pribadi; yang diambil hanya fakta dan angka |
+| J1 | Harian Al-Jazirah, 23-09-2001 https://www.al-jazirah.com/2001/20010923/ym60.htm dan 25-09-2008 https://www.al-jazirah.com/2008/20080925/ym1.htm (perluasan Raja Fahd) | halaman dibuka langsung 2026-12-24 |
+| W1 | Wikipedia bahasa Arab, "توسعة المسجد الحرام" https://ar.wikipedia.org/wiki/توسعة_المسجد_الحرام (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| M1 | Makkawi, tahap-tahap perluasan Saudi pertama https://makkawi.azurewebsites.net | halaman dibuka langsung 2026-12-24 |
+| K1 | kingsaud.org (luas setelah perluasan Raja Saud) https://kingsaud.org | halaman dibuka langsung 2026-12-24 |
+| F1 | Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkasnya: Yasser Bakhsh; pandangan dari Menara Jam, sekitar 2019) https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Mecca1.jpg | gambar 3.840 px dibuka 2026-12-24 untuk **menghitung lengkung saja**; tidak disalin ke permainan. Lisensinya belum dicocokkan di halaman berkasnya (Commons membatasi permintaan, kode 429) |
 
 ## Yang diketahui tentang bangunannya
 
@@ -29,6 +35,11 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 - **Mas'a**: bangunan dua lantai sepanjang **394**, lebar 20, tinggi **11,75**, enam belas pintu (sebelas di timur, lima di barat setelah Bab as-Salam) [S2]. Angka lebar 20 adalah bangunan tahap pertama; setelah diperlebar sumber lain menyebut 40 (lihat `docs/UKURAN.md` [18]). Di peta tapaknya 22.560 m², tiga lantai, tinggi 30 [P1].
 - **Menara**: tiga belas sekarang, sembilan belas bila enam yang sedang dibangun selesai; tinggi 89 [S3]. Halaman S1 menulis dua menara sayap Raja Fahd masing-masing 96. Dua halaman dari sumber yang sama ini saling berbeda.
 - **Tinggi bangunan utama** 21 dan dua lantai [P1]: cocok dengan lantai dasar 9,80 ditambah satu lantai atas dan pagar atap.
+- **Cincin perluasan Saudi pertama di peta** [P1]: bagian bangunan dua lantai setinggi 21 seluas 68.445 m² (termasuk sayap Raja Fahd 21.359 m²), berlubang 24.954 m² di tengah (Mataf dan riwaq lama; bagian riwaq lama 7.384 m², tinggi 9,5). Tepi dalamnya bersisi empat belas. Sisi-sisinya mengikuti **dua sistem siku yang saling berputar 45°** (56,7° dan 146,7°; 11,7° dan 101,5° dari timur), disambung pemotong sudut 22,5°; sisi timur sejajar Mas'a (83,2°). Panjang tiap sisi **kelipatan ±15,1 m**: 1, 2, 3, 5 dan 6 modul (15,2 sampai 90,7 m), seluruhnya 38 modul. Dinding luar sejajar sisi-sisi itu; tebal cincin dari fasad dalam ke dinding luar ±81,5 (barat laut), 72 (utara), 71,5 (selatan), 71,3 (barat), 61,6 (tenggara).
+- **Fasad cincin yang menghadap Mataf** [F1]: di lantai atas **satu lengkung besar per modul ±15 m** (terhitung lima di sisi barat laut, satu di tiap pemotong sudut, tiga di utara, dua di timur laut; cocok dengan jumlah modul dari peta). Riwaq lama di depannya berkelompok tiga lengkung kecil per modul (petak ±5 m) dengan kubah-kubah kecil.
+- **Tahap perluasan Saudi pertama** [M1][S5]: 1375 sampai 1381 H Mas'a dua lantai (panjang dalam 394,5, lebar 20, tinggi lantai 12 dan 9); 1381 sampai 1389 H bangunan dan Mataf; 1389 sampai 1392 H; 1393 sampai 1396 H pemugaran bangunan lama dan tiga gerbang utama. Tiga tingkat: basemen, lantai dasar, lantai atas; luas atapnya 61.000 m² [S5]; 64 pintu, tujuh menara 89 m [S2]; luas seluruhnya 193.000 m² setelah perluasan Raja Saud [K1].
+- **Rincian perluasan Raja Fahd** [J1][W1]: 492 tiang per lantai; tiang bulat garis tengah 0,81, tiang persegi sisi 0,93; tinggi tiang 4,70 (lantai atas) dan 4,30 (lantai dasar); alas persegi 1,02 × 1,02 × 0,54, alas tiang bulat segi enam lebar 0,97 tinggi 0,54; tinggi dalam basemen 4, lantai dasar dan lantai atas masing-masing 10; tiga kubah 15 × 15, tinggi ±13; fasad luar 20,96; dua bangunan eskalator masing-masing 375 m² berisi dua kelompok eskalator (15.000 orang per jam per kelompok), **ditambah dua kelompok eskalator di dalam bangunan, di kedua sisi pintu utama (Gerbang Raja Fahd)**; pondasi dirancang untuk lantai ketiga.
+- **Perbedaan antarsumber** yang dicatat apa adanya: jumlah tiang sayap Raja Fahd 1.453 [S1] dan 492 per lantai [J1][W1] (permainan: 714 dan 706 pada kisi 5 m [A1]); tinggi lantai dasar 9,80 [S1] dan 10 [J1]; tinggi lantai Mas'a 11,75 [S2] dan 12 serta 9 [M1]. Jarak antartiang di dalam cincin perluasan pertama **tidak disebut sumber tertulis mana pun yang terbaca**.
 
 ## Perbandingan dengan permainan sekarang
 
@@ -39,7 +50,7 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Basemen sayap Raja Fahd | ada, tinggi 4,30 [S1] | tidak ada | belum; dicatat sebagai kekurangan |
 | Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela, di atas squinch muqarnas [A1] | letak dan garis tengah mengikuti peta (langkah 1a); **sisi dalam sudah dibangun (langkah 1b)**: petak 15 × 15 bebas tiang, tambur 32 jendela lengkung, puncak 10 m di atas plafon | squinch muqarnas belum (peralihan persegi ke lingkaran masih ceruk polos); tinggi tambur dan bentuk cangkang perkiraan |
 | Eskalator | Perluasan Raja Fahd: "satu bangunan eskalator di utara dan satu lagi di sisi selatan, serta dua eskalator di dalam", sehingga seluruh masjid waktu itu punya sembilan eskalator [S4]; sekarang 56 unit [S1]. Blok selatan "tangga listrik" 307 m², 25 m, tiga lantai, pusat (−85, 182); blok utara tampak sebagai tonjolan garis luar sayap [P1] | dua bangunan eskalator di letak peta, masing-masing empat lajur ke lantai atas; sepasang eskalator dalam di sisi barat (penempatan simulasi) | **sesuai letak dan tapak** sejak langkah 1c; susunan di dalam blok perkiraan, letak dua eskalator dalam belum bersumber |
-| Tata tiang cincin perluasan Saudi pertama | belum ada sumber terukur | kisi 9 m searah mata angin | **diubah** menjadi searah tiap sisi cincin; jarak tiang tetap "perkiraan" sampai ada denah |
+| Tata tiang cincin perluasan Saudi pertama | sisi cincin berarah dua sistem siku berputar 45°, modul fasad ±15,1 m [P1][F1]; jarak tiang di dalam belum bersumber | **sudah diubah (langkah 2)**: 775 tiang dalam deret sejajar tiap sisi cincin, tiap setengah modul (±7,5 m), bertemu di tiang sudut pada garis bagi; lantai atas 164 tiang di garis modul dan 38 lengkung besar selebar satu modul | arah dan modul fasad dari sumber; jarak tiang di dalam tetap "perkiraan" sampai ada denah |
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
 | Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | persegi panjang 11,7 × 10,2 | **diubah** menjadi segi empat dengan empat sisi itu (tabrakan dan hitungan tawaf ikut) |
 | Pintu Ka'bah | 3,18 × 1,71; ambang 2,22 [S2] | 3,1 × 1,9; 2,25 | **diubah** |
@@ -105,13 +116,31 @@ Sumber yang sama menyebut bangunan perluasan ini "serasi sepenuhnya dalam bentuk
 
 Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah sekarang berada pada satu sumbu melintang di lantai atas sayap.
 
+## Langkah 2: yang dibangun dan dasarnya (2026-12-24)
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Arah deret tiang | sejajar sisi cincin tempat tiang itu berada; wilayah tiap sisi dibatasi garis bagi sudut dengan sisi tetangganya | arah empat belas sisi dari [P1]. Garis cincin di permainan (`RING_OUTER`) sudah mengikuti peta: arah sisinya 101,5; 123,9; 146,6; 169,4; 11,7; 57,4; 83,2; 105,5; 147,1; 167,1; 12,0; 33,4; 56,7; 78,1 derajat |
+| Modul fasad | 15,1 m; tiap sisi dibagi rata menjadi 3, 1, 5, 1, 3, 2, 6, 3, 3, 1, 3, 1, 5, 1 modul (38 seluruhnya), lebar modul per sisi 14,8 sampai 15,8 | panjang sisi di [P1] kelipatan ±15,1; satu lengkung besar per modul terhitung di [F1] |
+| Jarak tiang sepanjang deret | setengah modul: 7,39 sampai 7,88 | **perkiraan**. Tidak ada sumber tertulis; setengah modul dipilih supaya tiap kaki lengkung besar fasad bertumpu pada tiang dan bentangnya wajar untuk beton bertulang masa itu |
+| Jarak antarderet | 7,55 (setengah modul), dari tiga deret di sisi Mataf sampai dinding luar | **perkiraan**, alasan sama |
+| Tiang sudut | satu per deret, tepat di garis bagi dua sisi, sama jauh dari kedua garis sisi (113 tiang) | akibat geometri: deret dua sisi yang bertetangga bertemu di garis bagi |
+| Jumlah tiang lantai dasar bangunan lama | 775 (sebelumnya 538 pada kisi 9 m) | hasil aturan di atas. Kutipan pencarian yang belum dibuka menyebut "530 tiang per lantai" untuk perluasan Raja Saud dan "±1.500 tiang" riwaq Saudi; belum bisa dipakai menguji |
+| Lengkungan dan plafon | modul bentang 9 m yang ada (`ih_riwaq`, `ih_plafon`) **diregangkan** ke jarak tiang: 1.306 lengkungan berbentang 3,8 sampai 11,0; 363 plafon berpanel hanya di petak persegi | bentuk lengkung tetap perkiraan dari foto; modul khusus bentang 7,5 belum dibuat |
+| Lengkung besar lantai atas | 38 buah, satu per modul; bentang antar-as 15,1; kaki 1,05; awal lengkung 3,6 dan puncak 9,6 di atas lantai atas; hampir setengah lingkaran | jumlah dan letak dari [P1][F1]; tinggi awal dan puncak **perkiraan** dari foto |
+| Tiang lantai atas bangunan lama | 164, menerus dari tiang lantai dasar, hanya di garis modul (tiap ±15 m ke dua arah) | **perkiraan**: lantai atas diasumsikan berbentang dua kali lantai dasar |
+| Yang dikosongkan dari tiang | lorong gerbang (5 m dari sumbu), tepi Mataf 4,5 m, 3,5 m dari dinding luar, kaki tangga dan eskalator, dua lajur jalan simulasi (lajur ke ramp di barat laut, lajur lantai atas di barat) | **penataan simulasi** supaya jalur orang dan kursi roda tetap lewat |
+
+Temuan yang belum dibangun: dua kelompok eskalator dalam ternyata disebut berada **di kedua sisi pintu utama Gerbang Raja Fahd** [W1]; di permainan
+sepasang eskalator dalam masih di sisi barat cincin lama. Ukuran tiang sayap Raja Fahd dari [J1] (bulat 0,81; persegi 0,93) juga belum diterapkan.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
    - **1a (selesai 2026-12-24)**: lantai dasar memakai kisi 5 m searah sayap, modul lengkung dan plafon bentang 5 m (Grasshopper), lorong tengah di sumbu gerbang, tiga kubah atap di letak peta, jalur, fasilitas dan tabrakan disusun ulang.
    - **1b (selesai 2026-12-24)**: tinggi lantai dasar 9,80, lantai atas sayap dengan kisi 5 m dan lengkungannya, tiga kubah dilihat dari dalam (tambur 32 jendela).
    - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa. Letak dua eskalator dalam belum bersumber.
-2. Cincin perluasan Saudi pertama: deret tiang searah tiap sisi cincin.
+2. Cincin perluasan Saudi pertama. **(selesai 2026-12-24)**: deret tiang sejajar tiap sisi cincin dengan modul fasad 15,1 m dari peta, tiang sudut di garis bagi, lengkung besar lantai atas satu per modul, tiang lantai atas di garis modul.
 3. Mas'a: tinggi 11,75.
 4. Ka'bah: empat sisi terukur dan pintunya.
 5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
@@ -120,5 +149,5 @@ Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), 
 
 ## Yang masih perlu dari pemilik proyek
 
-Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang riwaq Saudi pertama, ukuran lengkung dan
+Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang di dalam riwaq Saudi pertama (sekarang setengah modul, perkiraan), ukuran lengkung dan
 tiang, serta letak tiap pintu sayap Raja Fahd. Tanpa itu bagian-bagian tersebut tetap berstatus perkiraan.

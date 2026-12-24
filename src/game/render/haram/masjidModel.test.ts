@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
+import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
@@ -87,4 +87,8 @@ test('lengkungan dari Rhino: ukuran model mengikuti tools/rhino/lengkungan.json,
   }
   const b = box('lengkung_lod0'); expect(b.max[0] - b.min[0]).toBeCloseTo(cfg.lengkungan.bentang, 2); expect(cfg.lengkungan.bentang).toBe(BAY)
   expect(tris('lengkung_lod0')).toBeGreaterThan(2000); expect(cornerColumns().length).toBeGreaterThan(3)
+})
+test('lengkung besar lantai atas selebar satu modul fasad cincin (15,1 m), dan deretnya menaruh satu modul per bentang', () => {
+  for (const l of [0, 1, 2]) { const b = box(`lengkung2_lod${l}`); expect(b.max[0] - b.min[0]).toBeCloseTo(RING.module, 2); expect(b.max[0] + b.min[0]).toBeCloseTo(0, 2) }
+  expect(RING.module).toBe(15.1)
 })

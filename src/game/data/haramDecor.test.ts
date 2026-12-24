@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { FAHD, HH, MAIN_OUTER, arcadeColumns, distPoly, floor2Columns, hallCells, hallColumns, inFahd, inMainHall, ringPiers, toFahd, underRoof } from '../config/haram'
+import { FAHD, HH, MAIN_OUTER, RING, arcadeColumns, distPoly, floor2Columns, hallCells, hallColumns, inFahd, inMainHall, ringPiers, toFahd, underRoof } from '../config/haram'
 import { UPPER_H, inHole } from '../config/haramStairs'
 import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
 import { blockedAt, inEscalatorWell, inShaft } from './haramObstacles'
@@ -10,19 +10,18 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
   const lamps = hallLamps(), chand = hallChandeliers()
   const cols = [...hallColumns(), ...arcadeColumns()]
 
-  test('pola ubin dan plafon sejajar dengan kisi tiang: di bangunan lama tiap 9 m searah mata angin, di sayap Raja Fahd tiap 5 m searah sayap', () => {
+  test('tiang sayap Raja Fahd tiap 5 m searah sayap; tiang bangunan lama di luar sayap; modul lengkung dan plafon lama berbentang asal 9 m', () => {
     for (const c of hallCells()) {
       const [x, z] = c.p
-      if (c.g === 0) { expect((x - DECOR.x0) % DECOR.grid).toBe(0); expect((z - DECOR.z0) % DECOR.grid).toBe(0); expect(inFahd(x, z)).toBe(false) }
+      if (c.g === 0) expect(inFahd(x, z)).toBe(false)
       else {
         // di kerangka sayap, tiang berdiri di a = (i + ½)·5 dan b = row0 + j·5
         const [a, b] = toFahd(x, z)
         expect(a / FAHD.step - 0.5).toBeCloseTo(c.i, 6); expect((b - FAHD.row0) / FAHD.step).toBeCloseTo(c.j, 6); expect(inFahd(x, z)).toBe(true)
       }
     }
-    // tekstur bangunan lama memakai koordinat dunia tanpa geseran, jadi kisinya harus juga kelipatan 9 dari titik asal
-    expect(Math.abs(DECOR.x0 % DECOR.grid)).toBe(0)
-    expect(Math.abs(DECOR.z0 % DECOR.grid)).toBe(0)
+    // modul `ih_riwaq` dan `ih_plafon` dibuat berbentang 9 m (tools/rhino/interior.json) dan diskalakan ke jarak tiang bangunan lama
+    expect(DECOR.grid).toBe(9); expect(DECOR.lampStep).toBe(RING.module)
   })
 
   test('lentera lantai dasar: cukup banyak, di bawah atap, jauh dari tiang, dinding, tangga, eskalator dan lift', () => {

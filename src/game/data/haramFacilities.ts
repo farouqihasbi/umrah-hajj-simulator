@@ -130,7 +130,7 @@ export const FACILITIES: Facility[] = [
   GATE_INFO('abdulaziz', 8, 1), GATE_INFO('umrah', 8, -1), GATE_INFO('fahd', 8, -1),
   ...PRAYER_SECTORS.map((s) => MUSALA_INFO(s, s.signD + 6)),
   RIWAQ_INFO('abdulaziz', -1), RIWAQ_INFO('umrah', -1), RIWAQ_INFO('fath', 1),
-  { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: [INTERIOR.up.bottom[0] - 12, INTERIOR.up.bottom[1] + 5.8], ry: yaw([1, 0]), stand: [INTERIOR.up.bottom[0] - 10, INTERIOR.up.bottom[1] + 5.8], node: '', link: [], info: {
+  { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: [INTERIOR.up.bottom[0] - 11, INTERIOR.up.bottom[1] + 7.5], ry: yaw([1, 0]), stand: [INTERIOR.up.bottom[0] - 9, INTERIOR.up.bottom[1] + 7.5], node: '', link: [], info: {
     fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Pengguna kursi roda memakai lift atau ramp.',
     adab: 'Berdiri tenang dan berpegangan, rapikan kain ihram atau gamis supaya tidak terjepit, dan dahulukan lansia. Jangan berhenti tepat di ujung eskalator.' } },
   { id: 'info_ke_masaa', kind: 'info', name: "Jalan ke Mas'a", pos: [92, -4.3], ry: 0, stand: [92, -2.3], node: '', link: [], info: {

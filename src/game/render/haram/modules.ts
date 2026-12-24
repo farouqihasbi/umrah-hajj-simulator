@@ -1,4 +1,4 @@
-import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, F2_BAY, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { ESC, ESC_BLOCKS, escFootprint } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
@@ -13,7 +13,7 @@ export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lew
 export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'tiang_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
 export const MODULES: Record<ModName, ModSpec> = {
   tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
-  lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 7.6, cy: 5.75 },
+  lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 9.6, cy: 5.75 },
   pagar: { lod: [22, 60], r: 3.2, cy: 0.8 }, bola: { lod: [18, 50], r: 0.7, cy: 0.5 }, lentera: { lod: [13, 32], r: 1.6, cy: 0.5 },
   fasad: { lod: [30, 100], r: 6, cy: 5.25 }, menara89: { lod: [70, 190], r: 47, cy: 45 }, menara137: { lod: [90, 240], r: 72, cy: 69 },
   fasad_krem: { lod: [30, 100], r: 6, cy: 5.25 }, mercon: { lod: [24, 70], r: 2.6, cy: 0.7 }, serambi: { lod: [30, 80], r: 5.4, cy: 7.2 }, tiang_serambi: { lod: [14, 40], r: 2.6, cy: 2.35 },
@@ -49,7 +49,8 @@ export const terraceEnds = () => along(loop(RING_ROOF).filter((r) => notMataf(r)
 export const balconyRail = () => along(ringRuns().balcony.filter(notMataf), BAY, UPPER_Y)
 /** lampu bola di atas tiang pagar, tiap dua petak; tiang pagar berada di ujung kiri modul */
 export const railLamps = (rail: Mod[]): Mod[] => rail.filter((_, i) => i % 2 === 0).map(({ p, ry = 0, s }) => { const h = (BAY / 2) * (s?.[0] ?? 1); return { p: [p[0] - Math.cos(ry) * h, p[1] + 1.6, p[2] + Math.sin(ry) * h] } })
-export const arcade2 = () => along(loop(RING_OUTER), F2_BAY, UPPER_Y)
+/** deret lengkung besar lantai atas yang menghadap Mataf: satu lengkung per modul fasad (±15 m) */
+export const arcade2 = () => along(loop(RING_OUTER), RING.module, UPPER_Y)
 
 const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, z] }))
 /** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
