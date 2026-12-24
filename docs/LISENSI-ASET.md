@@ -36,3 +36,5 @@ Model "Masjid Al-Haram Makkah" oleh nuralam018 di Sketchfab adalah karya berbaya
 Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkas: Yasser Bakhsh) dipakai untuk menghitung jumlah lengkung fasad cincin bangunan lama (langkah 2). Gambarnya tidak ada di repositori ini dan tidak tampil di permainan; lisensinya belum dicocokkan di halaman berkasnya.
 
 `masjid.glb` dibangun ulang 2026-12-24 dengan `tools/blender/build_tahap2.py`: modul `lengkung2` sekarang berbentang 15,1 m. Semua bentuknya buatan sendiri, tanpa aset pihak lain.
+
+Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.

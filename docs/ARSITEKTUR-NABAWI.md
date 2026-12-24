@@ -1,0 +1,84 @@
+# Arsitektur Masjid Nabawi: telaah sumber dan rencana pembangunan ulang
+
+Dokumen ini mencatat apa yang diketahui tentang bangunan Masjid Nabawi dari sumber yang bisa dibuka, perbandingannya dengan model di
+permainan, dan urutan pembangunan ulangnya. Satuan meter; +X timur, +Z selatan; titik acuan peta 24,4672 LU, 39,6111 BT (sama dengan
+`src/game/config/madinah.ts`). Angka tanpa sumber ditandai **perkiraan**. Kawasan makam hanya dilihat dari luar (aturan pemilik proyek).
+
+Ditulis 2026-12-24 di cabang `claude/nabawi-arsitektur-asli`.
+
+## Sumber
+
+| Kode | Sumber | Cara dibaca |
+|---|---|---|
+| P1 | OpenStreetMap (© kontributor OpenStreetMap, ODbL) lewat Overture Maps rilis 2026-12-16.0 | diunduh 2026-12-23: 843 benda di sekitar masjid; garis luar bangunan 118 titik, dua halaman dalam, Raudhah, kamar makam, Kubah Hijau, sepuluh menara, empat bangunan eskalator, gerbang halaman, tiga belas bangunan layanan bernomor |
+| N1 | Saudipedia, "The Second Saudi Expansion of the Prophet's Mosque" https://saudipedia.com/en/the-second-saudi-expansion-of-the-prophet%22s-mosque | halaman dibuka langsung 2026-12-24 |
+| N2 | Saudipedia, "The First Saudi Expansion of the Prophet's Mosque" https://saudipedia.com/en/article/416/religion/the-prophet039s-mosque/the-first-saudi-expansion-of-the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
+| N3 | Saudipedia, "The Minarets of the Prophet's Mosque" https://saudipedia.com/en/article/2568/religion/the-prophet039s-mosque/the-minarets-of-the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
+| N4 | Saudipedia, "Courtyards of the Prophet's Mosque" https://saudipedia.com/en/article/1641/religion/the-prophet039s-mosque/courtyards-of-the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
+| N5 | Saudipedia, "The Prophet's Mosque" https://saudipedia.com/en/article/407/religion/the-prophet039s-mosque/the-prophets-mosque | halaman dibuka langsung 2026-12-24 |
+| W2 | Wikipedia bahasa Arab, "المسجد النبوي" https://ar.wikipedia.org/wiki/المسجد_النبوي (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| J2 | Harian Al-Jazirah, 25-09-2008 https://www.al-jazirah.com/2008/20080925/ym1.htm | halaman dibuka langsung 2026-12-24 |
+| T1 | Model 3D berbayar "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek https://www.turbosquid.com/3d-models/masjid-nabawi-717820 | **belum terbaca**: situsnya sudah diizinkan pemilik proyek 2026-12-24, tetapi halamannya menolak pembukaan otomatis (pemeriksaan "bukan robot"), jadi isinya belum terlihat. Statusnya sama dengan model Sketchfab di `docs/LISENSI-ASET.md`: acuan bentuk saja; mesh, tekstur dan gambarnya tidak disalin |
+
+Sumber lama `docs/UKURAN.md` [29] sampai [32] (menara, kubah geser, payung) tetap berlaku; yang berbeda dicatat di bawah.
+
+## Yang diketahui tentang bangunannya
+
+- **Tiga lapis bangunan.** Di selatan, bangunan Utsmani (pemugaran Sultan Abdul Majid, 1849 sampai 1860): yang tersisa bagian kiblat, beratap kubah-kubah berlapis timah; yang tertinggi Kubah Hijau, lalu kubah mihrab Utsmani, lalu kubah Bab as-Salam [W2]. Di utaranya **perluasan Saudi pertama** (1951 sampai 1955): bangunan persegi panjang **128 × 91**, plafon berpetak setinggi **12,55**, lengkung lancip, warna putih dengan sedikit merah dan hitam; 706 tiang bulat, 232 di antaranya berkapital kuningan; 44 jendela; empat belas riwaq dan **dua halaman terbuka**; dua menara di sudut timur laut dan barat laut [W2][N2]. Di sekelilingnya, di timur, barat dan utara, **perluasan Saudi kedua** (Raja Fahd, 1985 sampai 1994) [N1][W2].
+- **Luas.** Bangunan lama 16.326 atau 16.327 m²; perluasan kedua 82.000 m²; seluruhnya 98.326 m² [N1][N2]. **Di peta**: garis luar 98.094 m²; bagian tengah-selatan selebar 94,9 (x −44,3 sampai 50,6) dan sepanjang 175,4 (z −190 sampai −14,6) seluas 16.605 m²; sisanya 81.489 m² [P1]. Ketiganya cocok dengan sumber dalam 2%.
+- **Perluasan kedua, lantai dasar**: tinggi **12,55**; basemen layanan setinggi 4 seluas lantai dasar; tiang berlapis marmer putih, tinggi sampai awal lengkung **5,6**, berkapital tembaga berisi pengeras suara, beralas marmer dengan kisi pendingin udara; **jarak tiang 6 m atau 18 m** [N1][W2]. Jumlah tiang **2.028** [N1] atau **2.104** [W2]. Dinding ganda, masing-masing 0,30, dengan rongga di antaranya; dinding luar berlapis granit [W2].
+- **Kubah geser**: 27 halaman terbuka, masing-masing **18 × 18** (324 m²), ditutup kubah yang bergeser di rel atap; jari-jari dalam **7,35**; puncak **3,55** di atas atap dan **16,65** di atas lantai dasar; 80 ton [W2][N1].
+- **Uji silang kisi**: titik kisi 6 m di dalam garis luar sayap (1 m dari dinding) berjumlah 2.220 sampai 2.234. Dikurangi empat titik di tengah tiap petak kubah (27 × 4) menjadi ±2.120; sumber menyebut 2.104 dan 2.028. Kisi 6 m dan petak kubah 18 m jadi saling menguatkan.
+- **Pintu perluasan kedua**: tujuh gerbang utama di utara, timur dan barat, masing-masing lima pintu berjajar ditambah dua pintu samping; dua gerbang utama di sisi selatan perluasan, masing-masing tiga pintu; sepuluh pintu samping; dua belas pintu eskalator ke atap; 18 tangga; enam bangunan eskalator berisi 24 eskalator [N1]. Seluruhnya 41 jalan masuk dan 85 daun pintu; daun pintu kayu berlapis perunggu selebar 3 dan setinggi 6 [W2]. **Gerbang Raja Fahd** di tengah sisi utara, di bawah tujuh kubah, diapit dua menara [N1].
+- **Menara**: sepuluh. Enam dari perluasan kedua setinggi 104 (103,89 dengan bulan sabit [W2]; "±105" [N1]): empat di sudut perluasan, dua mengapit Gerbang Raja Fahd; lima tingkat (alas persegi 5 m, segi delapan, silinder garis tengah 5 setinggi 18, leher garis tengah 4,5 setinggi 15, tingkat atas 15, bulan sabit 6) [N3]. Empat menara lama setinggi 70 [N3] atau 72 [W2][J2]; N5 menyebut menara tenggara 60. Peta menandai keempatnya 70 [P1].
+- **Halaman dalam dan payungnya**: di halaman persegi panjang di utara bangunan Utsmani terpasang **12 payung** [W2]. Di peta dua halaman itu 53,8 × 37,1 dan 51,8 × 37,5 [P1].
+- **Pelataran luar**: 235.000 m² di utara, barat dan selatan; pagar sepanjang 2.270; 151 tiang lampu berlapis granit; pelataran timur 37.000 m² ditambahkan kemudian [W2][N4]. 250 payung (182 ditambah 68 di timur); tinggi 14,40 dan 15,30, tertutup 21,70 [W2]. Lima belas bangunan layanan empat lantai menghubungkan parkir bawah tanah dengan pelataran lewat eskalator [W2]; di peta terlihat tiga belas bangunan layanan bernomor 211 sampai 235 [P1].
+- **Kubah Hijau**: tinggi 8,88 [W2]; tapak 16,7 × 16,4 di peta, berpusat di (35,1; −40,5) [P1]. Persegi di bawah, segi delapan di atas [N5].
+- **Bangunan eskalator di peta**: empat, menempel di sisi dalam dinding barat dan timur: (−170,5; −77,7), (−189,4; −180,0), (178,0; −75,6), (201,3; −177,7) [P1]. Sumber menyebut enam [N1].
+
+### Perbedaan antarsumber (dicatat apa adanya)
+
+| Hal | Sumber A | Sumber B |
+|---|---|---|
+| Jumlah tiang perluasan kedua | 2.028 [N1] | 2.104 [W2] |
+| "170 kubah" | kubah datar perluasan Saudi pertama [N2] | kubah berlapis timah di seluruh atap bangunan Abdul Majid [W2] |
+| Tinggi menara perluasan pertama | 70 [N3][P1] | 72 [W2][J2] |
+| Tinggi menara perluasan kedua | 104 [N3][P1] | 103,89 dengan bulan sabit [W2]; ±105 [N1] |
+| Tinggi payung pelataran | 14,40; 15,30; tertutup 21,70 [W2] | 14,04; 15,03; 21,07 (`docs/UKURAN.md` [31][32], data perancang) |
+| Luas pelataran | 235.000 m² [W2][N4] | "23.000" dan "135.000" di halaman [N1] yang sama |
+
+## Perbandingan dengan permainan sekarang
+
+| Bagian | Aslinya | Di permainan | Tindakan |
+|---|---|---|---|
+| Garis luar bangunan | 98.094 m², 118 titik, kotak pembungkus 417,5 × 290,9; sisi-sisinya bergerigi oleh tonjolan gerbang [P1] | persegi panjang 400 × 235 ditambah bagian lama 94 × 40 | **diubah**: garis luar mengikuti peta (tonjolan gerbang disederhanakan) |
+| Bangunan lama | 94,9 × 175,4, dari dinding kiblat (z −14,6) sampai z −190, memuat kedua halaman dalam [P1]; 128 × 91 di antaranya perluasan Saudi pertama [W2] | hanya 94 × 40 di selatan; sisanya dianggap bagian dari sayap | **diubah**: bangunan lama menjadi badan tersendiri sepanjang 175 dengan dua halamannya; sayap Raja Fahd mengelilinginya |
+| Tepi selatan sayap | z −61 sampai −73 [P1] | z −60 | disesuaikan |
+| Kisi tiang perluasan kedua | 6 m, dan 18 m di petak kubah; 2.028 atau 2.104 tiang [N1][W2] | kisi 18 m, ±290 tiang | **diubah**: kisi 6 m dengan 27 petak 18 × 18 bebas tiang |
+| Tinggi ruang | 12,55 [N1][W2] | dinding 12, plafon ±12 | **diubah** menjadi 12,55 |
+| Awal lengkung | 5,6 di atas lantai [W2] | tiang 6,2 | **diubah** |
+| Kubah geser | 27; petak 18 × 18; jari-jari dalam 7,35; puncak 3,55 di atas atap [W2] | 27; alas 18 × 18; garis tengah 15; letak tiga baris sembilan lajur (estimasi) | ukuran disesuaikan; **letak tetap perkiraan** sampai ada foto udara atau denah |
+| Tiang dan riwaq perluasan pertama | 706 tiang bulat, empat belas riwaq, dua halaman, lengkung lancip [N2][W2] | tidak dibedakan dari sayap | **dibangun**: kisi lebih rapat; jarak tiang perkiraan dari 128 × 91 dan jumlah tiang |
+| Bagian Utsmani | ruang salat berkubah-kubah kecil, tiang bernama di Raudhah [W2][N5] | lima × dua petak plafon, kubah kecil keperakan (estimasi) | diperinci; kawasan makam tetap hanya dari luar |
+| Menara | 6 × 104 dan 4 × 70 (atau 72) [N3][W2][P1] | 6 × 103,6; 2 × 69,6; 2 × 59,6; dua menara kiblat digeser | tinggi dua menara kiblat **diubah** ke 70; letak dikembalikan ke peta bila jalur Gerbang 41 tetap bebas |
+| Gerbang | 41 jalan masuk; tujuh gerbang utama lima pintu, dua gerbang selatan tiga pintu; daun pintu 3 × 6 [N1][W2] | 18 bukaan bernomor | **disusun ulang** menurut tonjolan gerbang di garis luar peta; nomor pintu yang belum bersumber ditandai |
+| Gerbang Raja Fahd | tengah sisi utara, tujuh kubah, diapit dua menara [N1] | bukaan biasa | **dibangun** |
+| Bangunan eskalator | empat di peta [P1]; enam menurut [N1] | tidak ada | **dibangun** empat di letak peta; atap belum bisa didatangi |
+| Halaman dalam | dua, 53,8 × 37,1 dan 51,8 × 37,5 [P1]; 12 payung [W2] | dua, 54 × 36, dipaskan ke kisi 18 m; 12 payung | letak dan ukuran mengikuti peta |
+| Payung pelataran | 250 [W2][N4] | 244 di kisi 26 m (letak estimasi) | belum; dicatat |
+| Basemen, atap untuk salat | ada [N1] | tidak ada | belum; dicatat sebagai kekurangan |
+
+## Urutan pengerjaan
+
+1. **Denah dan sayap Raja Fahd.** Garis luar dari peta; bangunan lama sebagai badan tersendiri; kisi 6 m dengan 27 petak kubah 18 × 18; tinggi 12,55 dan awal lengkung 5,6; modul lengkung dan plafon bentang 6 m (Grasshopper lalu Blender); jalur, tabrakan dan titik informasi disusun ulang.
+2. **Bangunan lama**: perluasan Saudi pertama (riwaq, dua halaman dengan payungnya) dan ruang salat Utsmani dengan kubah-kubahnya; Raudhah, mihrab dan mimbar; kawasan makam dari luar.
+3. **Gerbang dan menara**: Gerbang Raja Fahd dengan tujuh kubahnya, gerbang lima pintu dan tiga pintu, daun pintu 3 × 6, empat bangunan eskalator, tinggi dan letak menara.
+4. **Pelataran**: 250 payung, bangunan layanan bernomor, pagar dan gerbang halaman dari peta.
+
+Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.
+
+## Yang masih perlu dari pemilik proyek
+
+- Denah atau foto udara yang memperlihatkan letak 27 kubah geser dan susunan gerbang bernomor.
+- Tangkapan layar gambar pratinjau model TurboSquid [T1] (tampak atas dan tampak depan), karena halamannya tidak bisa dibuka dari lingkungan kerja. Wikimedia Commons juga sedang membatasi permintaan (kode 429), jadi foto udara dari sana belum terambil.
+- Keputusan tentang model TurboSquid [T1]: dipakai sebagai acuan bentuk saja (seperti model Sketchfab), atau dibeli. Bila dibeli, ketentuan lisensinya harus dibaca dulu, karena berkas model di permainan web bisa diunduh siapa pun.

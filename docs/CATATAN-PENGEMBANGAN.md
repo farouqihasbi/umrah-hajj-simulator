@@ -897,3 +897,14 @@ Cabang `claude/haram-arsitektur-asli`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **FPS terukur** (2026-12-24, laptop pemilik proyek: Chrome 159, Windows, grafis bawaan Intel UHD (0xA788), jendela 1280 × 720, pratinjau Vercel commit `5d95d1b`, kualitas "sedang"): Mataf 81; Mataf menghadap lengkung besar 85; dari atas 69; ruang salat barat laut setinggi mata 66; garis sudut utara 60; sisi utara dengan kamera permainan 52 (terendah 50); lantai atas barat laut 72; lengkung besar dari dalam 64; sisi timur 68; gerbang Raja Fahd dari pelataran 66. Semua di atas target 30.
 - **Belum diuji**: HP Android sungguhan; tiruan HP di laptop tidak diukur kali ini.
 - **Belum sesuai sumber atau masih perkiraan**: jarak tiang di dalam cincin (setengah modul) dan tiang lantai atas tiap satu modul; lengkungan memakai modul 9 m yang diregangkan, jadi lengkung di bentang pendek (dekat tiang sudut, sampai 3,8 m) tampak lebih runcing dan yang panjang lebih landai; petak di sekitar garis sudut tidak berplafon panel; riwaq lama di tepi Mataf masih berpetak 5,6 m (di foto ±5 m, tiga lengkung per modul); tinggi awal dan puncak lengkung besar; dua eskalator dalam belum dipindah ke kedua sisi Gerbang Raja Fahd; ukuran tiang sayap dari Al-Jazirah belum diterapkan; lisensi foto acuan belum dicocokkan (fotonya tidak dipakai di permainan).
+
+## Masjid Nabawi menurut arsitektur aslinya: telaah sumber (2026-12-24)
+
+Cabang `claude/nabawi-arsitektur-asli` (berangkat dari `claude/haram-arsitektur-asli`). Belum ada kode yang diubah; hasilnya `docs/ARSITEKTUR-NABAWI.md`.
+
+- **Sumber yang dibuka langsung**: lima halaman Saudipedia tentang Masjid Nabawi, Wikipedia bahasa Arab, Al-Jazirah 2008, dan garis bangunan OpenStreetMap lewat Overture Maps.
+- **Temuan utama**: denah di permainan terlalu disederhanakan. Bangunan lama aslinya badan tersendiri 94,9 × 175,4 m yang memuat kedua halaman dalam (di permainan hanya 94 × 40); sayap Raja Fahd mengelilinginya dengan kisi tiang 6 m dan 27 petak kubah 18 × 18 (di permainan kisi 18 m); tinggi ruang 12,55 dan awal lengkung 5,6.
+- **Uji silang**: luas di peta (98.094; 16.605; 81.489 m²) cocok dengan sumber (98.326; 16.326; 82.000) dalam 2%; titik kisi 6 m di dalam sayap ±2.120 setelah dikurangi petak kubah, sumber menyebut 2.104 dan 2.028 tiang.
+- **Belum terbaca**: halaman model TurboSquid dari pemilik proyek (menolak pembukaan otomatis) dan foto udara Wikimedia Commons (dibatasi, kode 429). Letak 27 kubah geser karena itu masih perkiraan.
+- **Rencana**: empat langkah di `docs/ARSITEKTUR-NABAWI.md` bagian "Urutan pengerjaan"; menunggu persetujuan pemilik proyek sebelum langkah 1.
+
