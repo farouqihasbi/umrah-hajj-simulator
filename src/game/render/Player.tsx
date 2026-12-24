@@ -19,6 +19,7 @@ import { photoCam } from './photoCam'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { MAQAM_PRAY, MASAA, MASAA_ANGLE, MATAF, PLAYER, ROUTE_TO_SAFA, SPAWN, START_ANGLE, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
 import { saiGoal, saiSteer } from '../data/saiCrowd'
+import { bollardAim } from '../data/haramInterior'
 import { camRig, input, moveVector, playerPos } from '../input/input'
 import type { SaiState } from '../logic/sai'
 import { ritualTick, type RitualLive } from '../state/ritual'
@@ -203,6 +204,11 @@ export function Player() {
       // sa'i: langkah otomatis mengikuti lajur yang searah (timur ke Marwah, barat ke Safa) dan menyeberang hanya di ujung lintasan
       let aim = goal, ad = gd
       if (g.phase === 'sai' && goal) { aim = fromMasaa(...saiSteer(live.current.sai.heading, ...toMasaa(pos.x, pos.z))); ad = Math.hypot(aim[0] - pos.x, aim[1] - pos.z) || 1 }
+      else if (goal) {
+        // di luar sa'i: jalan yang memotong deret tonggak jalur kursi roda dibelokkan lewat celahnya
+        const l = toMasaa(pos.x, pos.z), lg = toMasaa(goal[0], goal[1]), b = bollardAim(l[0], l[1], lg[0], lg[1])
+        if (b[0] !== lg[0] || b[1] !== lg[1]) { aim = fromMasaa(b[0], b[1]); ad = Math.hypot(aim[0] - pos.x, aim[1] - pos.z) || 1 }
+      }
       // uji `?autopilot=auto`: tawaf dan sa'i dijalankan oleh fitur jalan otomatis milik pemain, bukan oleh pengemudi uji
       if (AUTOPILOT && WALK_TO) {
         const w = WALK_TO[Math.min(walkIdx.current, WALK_TO.length - 1)], d = Math.hypot(w[0] - pos.x, w[1] - pos.z)

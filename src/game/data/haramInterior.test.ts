@@ -5,7 +5,7 @@ import { HARAM_ZONES } from '../config/haramZones'
 import { MASAA, MASAA_MID_X, ROUTE_TO_SAFA, toMasaa } from '../config/world'
 import { DECOR, hallLamps } from './haramDecor'
 import { FACILITIES } from './haramFacilities'
-import { KACA, LORONG, SEKAT, SIGN, TONGGAK, aisleArches, aisleLamps, hallArches, hallCapitals, hallCoffers, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
+import { KACA, LORONG, SEKAT, SIGN, TONGGAK, aisleArches, bollardAim, aisleLamps, hallArches, hallCapitals, hallCoffers, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
 import { HARAM_NAV } from './haramNav'
 import { blockedAt } from './haramObstacles'
 import { LANE_MIN, SAI_LANE, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, WHEEL_LANES } from './saiCrowd'
@@ -166,4 +166,46 @@ test('pengelompokan per zona tidak menghilangkan atau menggandakan satu modul pu
   expect(sum('aisle')).toBe(aisleArches().length); expect(sum('lamps')).toBe(aisleLamps().length); expect(sum('screens')).toBe(prayerScreens().length); expect(sum('signs')).toBe(hangSigns().length)
   // anggaran gambar: modul terbanyak di satu zona tetap wajar untuk instancing
   for (const z of HARAM_ZONES) expect(zoneSet(z.id).arches.length).toBeLessThan(700)
+})
+
+describe("jalan melewati deret tonggak jalur kursi roda", () => {
+  const posts = wheelPosts().map(({ p }) => [p[0], p[2]] as const)
+  /** berjalan 0,25 m per langkah menuju arah dari bollardAim; mengembalikan jarak terdekat ke tonggak dan apakah sampai */
+  const walk = (from: [number, number], to: [number, number]) => {
+    let [x, z] = from, near = Infinity, n = 0
+    while (Math.hypot(to[0] - x, to[1] - z) > 0.3 && n++ < 4000) {
+      const [ax, az] = bollardAim(x, z, to[0], to[1]), d = Math.hypot(ax - x, az - z) || 1
+      x += ((ax - x) / d) * Math.min(0.25, d); z += ((az - z) / d) * Math.min(0.25, d)
+      near = Math.min(near, ...posts.map(([a, b]) => Math.hypot(a - x, b - z)))
+    }
+    return { near, arrived: Math.hypot(to[0] - x, to[1] - z) <= 0.3 }
+  }
+  // ruang bebas yang diminta: jari-jari tonggak + jari-jari pemain (0,3) + kelonggaran
+  const CLEAR = TONGGAK.r + 0.3 + 0.25
+
+  test('tanpa aturan ini, jalan lurus dari lajur sa\'i ke garis tengah memang menabrak tonggak', () => {
+    const a = [MASAA_MID_X + SAI_LANE, MASAA.marwahZ + 2], b = [MASAA_MID_X, -59]
+    expect(Math.min(...posts.map(([x, z]) => distSeg(x, z, a as [number, number], b as [number, number])))).toBeLessThan(TONGGAK.r + 0.3)
+  })
+  test('dari Marwah (lajur pemain) pulang ke garis tengah: sampai, tidak menyentuh tonggak', () => {
+    const r = walk([MASAA_MID_X + SAI_LANE, MASAA.marwahZ + 2], [MASAA_MID_X, -59])
+    expect(r.arrived).toBe(true); expect(r.near).toBeGreaterThan(CLEAR)
+  })
+  test('menyeberangi kedua deret, dari lajur barat ke tempat minum di timur dan sebaliknya', () => {
+    for (const [a, b] of [[[MASAA_MID_X - SAI_LANE, 40], [MASAA_MID_X + 17, -120]], [[MASAA_MID_X + 17, -200], [MASAA_MID_X - 17, -168]], [[MASAA_MID_X - 6, -250], [MASAA_MID_X + 6, 30]]] as [[number, number], [number, number]][]) {
+      const r = walk(a, b); expect(r.arrived).toBe(true); expect(r.near).toBeGreaterThan(CLEAR)
+    }
+  })
+  test('mulai tepat di samping tonggak: menjauh dulu, lalu sampai', () => {
+    const [px, pz] = posts.find(([x]) => x > MASAA_MID_X)!
+    const r = walk([px - 0.5, pz + 1.2], [MASAA_MID_X, MASAA.safaZ - 30]); expect(r.arrived).toBe(true)
+    expect(walk([px + 0.5, pz + 1.2], [MASAA_MID_X + SAI_LANE, MASAA.marwahZ + 30]).arrived).toBe(true)
+  })
+  test('tidak mengubah arah bila tidak memotong deret, di ujung lintasan, atau di luar Mas\'a', () => {
+    expect(bollardAim(MASAA_MID_X + SAI_LANE, 0, MASAA_MID_X + SAI_LANE, -200)).toEqual([MASAA_MID_X + SAI_LANE, -200])
+    expect(bollardAim(MASAA_MID_X, 0, MASAA_MID_X, -200)).toEqual([MASAA_MID_X, -200])
+    expect(bollardAim(MASAA_MID_X + 5, MASAA.safaZ - 4, MASAA_MID_X - 5, MASAA.safaZ - 4)).toEqual([MASAA_MID_X - 5, MASAA.safaZ - 4])
+    expect(bollardAim(MASAA_MID_X + 5, MASAA.marwahZ + 4, MASAA_MID_X - 5, MASAA.marwahZ + 4)).toEqual([MASAA_MID_X - 5, MASAA.marwahZ + 4])
+    expect(bollardAim(-140, 30, -160, 80)).toEqual([-160, 80])
+  })
 })

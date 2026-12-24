@@ -175,7 +175,7 @@ export function hillGlass(): Placed[] {
   return out
 }
 /** jarak tonggak dari garis tengah Mas'a, jarak antartonggak, dan jari-jari tabrakannya */
-export const TONGGAK = { x: WHEEL_HALF + 0.45, step: 6, r: 0.12, h: 0.95, end: SAI_END_OPEN, clear: 1 } as const
+export const TONGGAK = { x: WHEEL_HALF + 0.45, step: 6, r: 0.12, h: 0.95, end: SAI_END_OPEN, clear: 1, pass: 0.9 } as const
 /** bagian lintasan yang dibiarkan tanpa tonggak supaya orang bisa menyeberang: celah masuk dari masjid, kedua gerbang timur, dan tiap tempat minum */
 const CROSS = [0, ...GATES.filter((g) => g.on === 'masaa').map((g) => toMasaa(...g.pos)[1])]
 /** ruas jalan yang memotong jalur kursi roda secara serong (rute ke Safa dan ruas graf navigasi), dalam kerangka lokal Mas'a */
@@ -195,6 +195,26 @@ export function wheelPosts(): Placed[] {
     for (const x of pair) out.push({ p: [x, 0, z] })
   }
   return out
+}
+
+/**
+ * Arah jalan yang aman melewati deret tonggak jalur kursi roda (kerangka Mas'a). Bila garis lurus ke tujuan memotong
+ * deret tonggak, atau pejalan masih lebih dekat dari `TONGGAK.pass` ke deret itu, ia menyejajarkan diri dengan tengah celah
+ * terdekat, menyeberang tegak lurus di sana, baru meneruskan ke tujuan. Tanpa ini jalan yang hampir sejajar deret tersangkut di tonggak.
+ * Mengembalikan tujuan itu sendiri bila tidak perlu berbelok.
+ */
+export function bollardAim(x: number, z: number, gx: number, gz: number): [number, number] {
+  const z0 = MASAA.safaZ - TONGGAK.end, z1 = MASAA.marwahZ + TONGGAK.end, m = TONGGAK.pass, half = TONGGAK.step / 2
+  if (z > z0 + half || z < z1 - half) return [gx, gz]
+  for (const k of x >= MASAA_MID_X ? [1, -1] : [-1, 1]) {
+    const line = MASAA_MID_X + k * TONGGAK.x, a = x - line, b = gx - line
+    if (Math.abs(b) < m || (a * b > 0 && Math.abs(a) >= m)) continue
+    // tengah celah terdekat; selama belum sejajar celah itu, bergeser dulu di sisi sendiri sejauh `pass` dari deret
+    const side = Math.sign(b), gap = z0 - half - Math.round((z0 - half - z) / TONGGAK.step) * TONGGAK.step
+    const align = a * b < 0 && Math.abs(z - gap) > 0.6
+    return [line + (align ? -side : side) * (m + 0.2), gap]
+  }
+  return [gx, gz]
 }
 
 // ---------- pengelompokan per zona ----------
