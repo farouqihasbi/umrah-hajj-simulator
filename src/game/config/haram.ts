@@ -2,8 +2,7 @@
 // Titik asal = Ka'bah (21.4225 LU, 39.8262 BT). Satuan meter, +X timur, +Z selatan, 1 unit = 1 m.
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
-import { INCLINES, rect } from './haramStairs'
-import { RIDES } from './mall'
+import { INCLINES, UPPER_H, rect } from './haramStairs'
 
 export type Pt = [number, number]
 
@@ -89,6 +88,21 @@ export const toFahd = (x: number, z: number): Pt => { const dx = x - FAHD.at[0],
 export const inFahd = (x: number, z: number) => inPoly(x, z, FAHD_HALL)
 /** ujung lorong tengah sayap, sedikit di luar batas dalamnya */
 export const FAHD_NAVE_END: Pt = fromFahd(0, FAHD.depth + 1.4)
+/**
+ * Dua kelompok eskalator dalam Perluasan Raja Fahd, di kedua sisi pintu utamanya (Gerbang Raja Fahd).
+ *  - Wikipedia Arab "المسجد الحرام": dua kelompok eskalator dalam "على جانبي المدخل الرئيسي للتوسعة" (di kedua sisi pintu utama perluasan).
+ *  - Kantor Berita Saudi (SPA 819824): dua bangunan eskalator "وسلمان داخليان" (dan dua eskalator dalam).
+ * Sumber hanya menyebut letaknya terhadap pintu utama. UKURAN DI SINI PERKIRAAN, dalam kerangka sayap: tiap kelompok sepasang lajur (naik dan
+ * turun) di petak antara deret tiang a = 7,5 dan a = 12,5, kakinya 12 m dari garis asal (sekitar 17 m dari pintu), naik menjauhi pintu
+ * dengan kemiringan 30° (kemiringan baku eskalator) sampai lantai atas.
+ *  - a: jarak sumbu kelompok dari sumbu gerbang; half: setengah jarak antara dua lajur; lane: lebar lajur; foot: letak kaki sepanjang `b`
+ */
+export const FAHD_ESC = { a: 10, half: 0.9, lane: 1.5, foot: 12, run: UPPER_H / Math.tan(Math.PI / 6), seconds: 9 } as const
+/** jarak titik (x, z) ke sumbu lajur eskalator dalam yang terdekat kurang dari `r` */
+export function nearFahdEsc(x: number, z: number, r: number): boolean {
+  const [a, b] = toFahd(x, z), da = Math.max(0, Math.abs(Math.abs(a) - FAHD_ESC.a) - FAHD_ESC.half), db = Math.max(0, FAHD_ESC.foot - b, b - FAHD_ESC.foot - FAHD_ESC.run)
+  return Math.hypot(da, db) < r
+}
 
 // ---------- geometri bantu ----------
 export function inPoly(x: number, z: number, poly: Pt[]): boolean {
@@ -217,7 +231,7 @@ export function ringMitre(k: number, j: number): Pt {
 /** benda tinggi di lantai dasar yang tidak boleh ditembus tiang sayap: tangga, ramp, eskalator */
 /**
  * Tempat yang harus bebas tiang karena ditempati sarana PENEMPATAN SIMULASI (letak aslinya belum bersumber): [x, z, jari-jari].
- * Lift lantai atas dan ruang di antara lift dan kaki eskalator dalam (data/interior.ts, data/haramNav.ts).
+ * Lift lantai atas dan lajur di depan pintunya (data/interior.ts, data/haramNav.ts).
  */
 export const KEEP_CLEAR: [number, number, number][] = [[-90, 22.5, 3.4], [-86.6, 17.6, 2.4]]
 /** lajur jalan penempatan simulasi yang juga harus bebas tiang: lajur ke ramp di sisi barat (lantai dasar) dan lajur barat lantai atas */
@@ -228,7 +242,7 @@ export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
 const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.floor === floor && distSeg(x, z, l.run[0], l.run[1]) < l.half)
 /** kaki tangga dan ramp di lantai dasar: tempat orang naik, bebas tiang */
 const nearFoot = (x: number, z: number) => INCLINES.some((i) => Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
-const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || RIDES.some((r) => r.zone === 'makkah' && distSeg(x, z, [r.from[0], r.from[2]], [r.to[0], r.to[2]]) < 3)
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdEsc(x, z, 3)
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */
 const ROWS: [number, number] = [-3, 13]
 /**

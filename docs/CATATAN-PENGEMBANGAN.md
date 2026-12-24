@@ -997,3 +997,38 @@ Cabang `claude/haram-langkah-4-kabah`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **Segitiga per layar** (batas 300.000): 59.000 sampai 206.000 di delapan pandangan Ka'bah.
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `a44a8ec`: dinding pintu dari depan 85; dari atas 123 (terendah 98); Hajar Aswad setinggi mata 80; pintu dan Multazam 76; Rukun Yamani 85; sisi Hijir Ismail 84; sudut barat dari atas 78; kamera permainan di Mataf 80. Semua di atas target 30.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan mengelilingi Ka'bah menempel syadzarwan.
+
+## Masjidil Haram: lift dan eskalator menurut sumber, bagian 1 (2026-12-24)
+
+Cabang `claude/haram-lift-eskalator` (di atas cabang langkah 4, yang belum tayang). Permintaan pemilik proyek: letak lift dan eskalator
+disesuaikan dengan keadaan di lapangan. Sumber, kutipan dan daftar temuan ada di `docs/ARSITEKTUR-HARAM.md` bagian "Lift dan eskalator".
+
+- **Hasil pencarian sumber**: tidak ada sumber yang memberi koordinat lift; peta hanya memuat satu bangunan bernama eskalator. Yang
+  bersumber dan dibangun di bagian ini: dua kelompok eskalator dalam "di kedua sisi pintu utama perluasan" (Wikipedia Arab, dua halaman;
+  Kantor Berita Saudi 819824).
+- **Eskalator dalam dipindah** dari sisi barat cincin lama (penempatan simulasi) ke kedua sisi Gerbang Raja Fahd: `FAHD_ESC` di
+  `config/haram.ts`, lajur, bukaan, pagar dan simpulnya di `config/haramEscalators.ts` (`INNER_ESC`, `INNER_RIDES`, `innerWell`,
+  `innerRails`, `innerNav`). Tiap kelompok sepasang lajur 1,5 m, miring 30°, naik 9,80 m dalam 9 detik. Jarak dari gerbang, jumlah lajur
+  dan bentuknya **perkiraan**.
+- **Lantai atas**: lubang sungguhan 3,9 × 6,04 m di pelat lantai 2 per kelompok (`render/haram/Floor2.tsx`, plafon lantai dasar di
+  `Building.tsx`), pagar di tiga sisi. Gambar dan tabrakannya di `render/haram/InnerEscalators.tsx`.
+- **Tiang**: 16 tiang lantai dasar dan 16 tiang lantai atas di samping badan eskalator ditiadakan; di tempat eskalator lama tiang kembali teratur.
+- **Daftar `RIDES` di `config/mall.ts`** tidak lagi memuat eskalator Makkah; `MAKKAH_RIDES` = 4 lajur eskalator dalam + 8 lajur dua bangunan eskalator.
+- **Misi `interior`** (7 langkah, jumlah dan urutannya tetap): masuk lewat Gerbang Raja Fahd (79) → papan arah → eskalator dalam sisi utara →
+  lorong tengah lantai atas sampai pagar teras (`INTERIOR.view`) → turun lewat tangga teras → Mataf → mutawwif. Titik mulai `INTERIOR.start`
+  sekarang di pelataran barat. Jalan kakinya menjadi sekitar 280 m (sebelumnya sekitar 140 m) karena mengikuti ukuran asli sayap.
+- **Graf navigasi**: simpul `esd_selatan_*`, `esd_utara_*`, `fahd_out`, `lt2_lorong`, `lt2_ujung`, `pandang`; simpul `esc_up_0/1` dan `esc_dn_0/1` dihapus
+  (`lane_e` dan `teras_b` menggantikan titik lewatnya). Papan arah mendapat baris "Eskalator".
+- **NPC**: perjalanan naik-turun eskalator memakai kedua kelompok baru (genap selatan, ganjil utara); kursi roda tetap lewat lift.
+- **Teks**: langkah misi `interior` dan titik info eskalator diubah; `docs/TINJAUAN.md` dibuat ulang, statusnya tetap "belum ditinjau pembimbing manasik".
+- **Uji**: `config/haramEscalators.test.ts` bertambah enam uji (letak, pasangan lajur, tiang dan fasilitas, bukaan dan pagar, tinggi permukaan,
+  graf), `data/interior.test.ts` bertambah tiga (gerbang dan eskalator misi, titik pandang, rute bebas benda padat); `bun test` 811 lulus, 0 gagal;
+  `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,4 MB).
+- **Uji main otomatis**: `interior`, `mw` dan `latihan` (tawaf 7 putaran, sa'i 7 lintasan) selesai (`screen=complete`). Percobaan pertama `interior`
+  tersangkut di ujung dinding tangga teras; rute turun lalu diluruskan di sumbu tangga.
+- **Segitiga per layar** (batas 300.000): 65.000 sampai 246.000 di sembilan pandangan; paling banyak 412 draw call (dari dalam gerbang).
+- **Belum dibangun** (alasannya di `docs/ARSITEKTUR-HARAM.md`): Gerbang 3 Bab Ajyad sebagai pintu lantai satu lewat jembatan; Gerbang 16 Al-Arqam
+  dan Gerbang 25 Marwah dengan eskalator dan liftnya (perlu lantai atas Mas'a); bangunan eskalator sampai atap (perlu tingkat atap).
+- **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya).
+- **Belum diuji**: HP Android sungguhan; lebar layar 360 px; naik-turun eskalator baru dengan tangan (baru lewat uji main otomatis).
+

@@ -1,6 +1,6 @@
-import { FAHD, HH, MAIN_OUTER, distSeg, fromFahd, toFahd, type Pt } from './haram'
-import { UPPER_H } from './haramStairs'
-import { RIDES, type Ride } from './mall'
+import { FAHD, FAHD_ESC, HH, MAIN_OUTER, distSeg, fromFahd, toFahd, type Pt } from './haram'
+import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
+import type { Ride } from './mall'
 
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd.
@@ -94,8 +94,73 @@ export const ESC_RIDES: (Ride & { block: EscBlock['id']; lane: number })[] = ESC
     ? { zone: 'makkah', level: 0, on: pad(fromFahd(a, foot - 0.5)), from: [lo[0], Y0, lo[1]] as [number, number, number], to: [hi[0], Y1, hi[1]] as [number, number, number], seconds: ESC.seconds, block: k.id, lane }
     : { zone: 'makkah', level: 1, on: pad(fromFahd(a, top + 0.5)), from: [hi[0], Y1, hi[1]] as [number, number, number], to: [lo[0], Y0, lo[1]] as [number, number, number], seconds: ESC.seconds, block: k.id, lane }
 }))
-/** semua eskalator kawasan Makkah yang bisa dinaiki pemain: sepasang eskalator dalam (penempatan simulasi) dan dua bangunan eskalator */
-export const MAKKAH_RIDES: Ride[] = [...RIDES.filter((r) => r.zone === 'makkah'), ...ESC_RIDES]
+
+// ---------- eskalator dalam di kedua sisi Gerbang Raja Fahd ----------
+/**
+ * Dua kelompok eskalator dalam Perluasan Raja Fahd (sumber dan ukurannya di config/haram.ts `FAHD_ESC`): satu di sisi selatan dan satu di
+ * sisi utara lorong tengah, tepat di dalam Gerbang Raja Fahd. Tiap kelompok sepasang lajur: orang berjalan di kanan, jadi lajur naik
+ * selalu lajur yang `a`-nya lebih besar. Eskalator muncul di lantai atas lewat lubang di pelat lantai 2 (bukaan berpagar di tiga sisi).
+ */
+export interface InnerEsc { id: 'selatan' | 'utara'; name: string; side: 1 | -1 }
+export const INNER_ESC: InnerEsc[] = [
+  { id: 'selatan', name: 'Eskalator dalam Gerbang Raja Fahd (sisi selatan)', side: 1 },
+  { id: 'utara', name: 'Eskalator dalam Gerbang Raja Fahd (sisi utara)', side: -1 },
+]
+export const innerEsc = (id: InnerEsc['id']) => INNER_ESC.find((g) => g.id === id)!
+/** kaki dan puncak eskalator dalam sepanjang `b` */
+export const INNER_FOOT = FAHD_ESC.foot, INNER_TOP = FAHD_ESC.foot + FAHD_ESC.run
+/** koordinat `a` sumbu lajur naik atau lajur turun sebuah kelompok */
+export const innerLane = (g: InnerEsc, up: boolean) => g.side * FAHD_ESC.a + (up ? FAHD_ESC.half : -FAHD_ESC.half)
+export const INNER_RIDES: (Ride & { group: InnerEsc['id']; up: boolean })[] = INNER_ESC.flatMap((g) => [true, false].map((up) => {
+  const a = innerLane(g, up), lo = fromFahd(a, INNER_FOOT), hi = fromFahd(a, INNER_TOP)
+  return up
+    ? { zone: 'makkah', level: 0, on: pad(fromFahd(a, INNER_FOOT - 0.5)), from: [lo[0], Y0, lo[1]] as [number, number, number], to: [hi[0], Y1, hi[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
+    : { zone: 'makkah', level: 1, on: pad(fromFahd(a, INNER_TOP + 0.5)), from: [hi[0], Y1, hi[1]] as [number, number, number], to: [lo[0], Y0, lo[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
+}))
+/**
+ * Bukaan di pelat lantai atas tempat tiap kelompok muncul: selebar kedua lajur ditambah 0,3 m di tiap sisi, mulai dari titik tempat
+ * tinggi bebas di bawah pelat kurang dari HEADROOM sampai puncak eskalator. `half`: setengah lebarnya; `b0`, `b1`: ujung bawah dan puncak.
+ */
+export const INNER_WELL = { half: FAHD_ESC.half + FAHD_ESC.lane / 2 + 0.3, b0: INNER_FOOT + (FAHD_ESC.run * (UPPER_H - SLAB_T - HEADROOM)) / UPPER_H - 0.5, b1: INNER_TOP } as const
+const wellRect = (g: InnerEsc, padA: number, b0: number, b1: number): Pt[] => {
+  const c = g.side * FAHD_ESC.a, h = INNER_WELL.half + padA
+  return [fromFahd(c - h, b0), fromFahd(c + h, b0), fromFahd(c + h, b1), fromFahd(c - h, b1)]
+}
+/** empat sudut bukaan sebuah kelompok di dunia */
+export const innerWell = (g: InnerEsc): Pt[] => wellRect(g, 0, INNER_WELL.b0, INNER_WELL.b1)
+export const innerWells = (): Pt[][] => INNER_ESC.map(innerWell)
+/** titik di lantai atas berada di dalam bukaan salah satu kelompok (dengan kelonggaran `pad`) */
+export function inInnerWell(x: number, z: number, pad = 0): boolean {
+  const [a, b] = toFahd(x, z)
+  return Math.abs(Math.abs(a) - FAHD_ESC.a) < INNER_WELL.half + pad && b > INNER_WELL.b0 - pad && b < INNER_WELL.b1 + pad
+}
+/** pagar bukaan di lantai atas: dua sisi panjang dan sisi ujung bawah; sisi puncak terbuka (tempat orang melangkah keluar dan masuk) */
+export function innerRails(g: InnerEsc): [Pt, Pt][] {
+  const [p, q, r, s] = wellRect(g, 0.15, INNER_WELL.b0 - 0.15, INNER_WELL.b1)
+  return [[p, s], [q, r], [p, q]]
+}
+/** tinggi permukaan eskalator dalam di titik (x, z), atau null bila titik itu di luar lajurnya (`half`: setengah lebar yang masih dihitung lajur) */
+export function innerEscHeight(x: number, z: number, half = 0.7): number | null {
+  const [a, b] = toFahd(x, z), k = (b - INNER_FOOT) / FAHD_ESC.run
+  if (k < -0.02 || k > 1.02) return null
+  return INNER_ESC.some((g) => Math.abs(a - innerLane(g, true)) < half || Math.abs(a - innerLane(g, false)) < half) ? Y0 + (Y1 - Y0) * Math.max(0, Math.min(1, k)) : null
+}
+/**
+ * Simpul navigasi tiap kelompok. Lantai dasar: `nave` di lorong tengah, `front` di depan kaki eskalator, pijakan naik dan kaki turun.
+ * Lantai atas: puncak naik, pijakan turun, bordes di depan bukaan, dan `nave1` di lorong tengah lantai atas.
+ * Kelompok selatan didekati lewat lajur b = 11,6 dan kelompok utara lewat lajur b = 6,2, supaya tidak menabrak rak sandal (selatan) dan
+ * papan arah (utara) yang berdiri di tepi lorong tengah.
+ */
+export function innerNav(g: InnerEsc) {
+  const c = g.side * FAHD_ESC.a, up = innerLane(g, true), dn = innerLane(g, false), land = INNER_TOP + 2.6
+  return {
+    nave: g.side > 0 ? fromFahd(0, 11.6) : fromFahd(0, 6.2), side: g.side > 0 ? null : fromFahd(c, 6.2), front: fromFahd(c, 10.2),
+    up0: fromFahd(up, INNER_FOOT - 0.5), dn0: fromFahd(dn, INNER_FOOT - 1.2),
+    up1: fromFahd(up, INNER_TOP + 1.6), dn1: fromFahd(dn, INNER_TOP + 0.5), land: fromFahd(c, land), nave1: fromFahd(0, land),
+  }
+}
+/** semua eskalator kawasan Makkah yang bisa dinaiki pemain: dua kelompok eskalator dalam dan dua bangunan eskalator */
+export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ESC_RIDES]
 
 /** bagian dinding ujung sayap di garis pintu jembatan yang tetap tertutup: di bawah lantai atas, dan ambang di atas pintu */
 export const ESC_DOOR_FILL: [number, number][] = [[0, UPPER_H], [UPPER_H + ESC.doorH, HH.main]]

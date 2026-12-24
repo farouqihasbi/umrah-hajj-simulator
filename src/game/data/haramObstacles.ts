@@ -1,7 +1,6 @@
-import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
-import { escBlockAt } from '../config/haramEscalators'
+import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
+import { INNER_FOOT, escBlockAt, inInnerWell, innerEscHeight } from '../config/haramEscalators'
 import { INCLINES, inHole, rect } from '../config/haramStairs'
-import { RIDES } from '../config/mall'
 import { LIFT } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
@@ -62,19 +61,12 @@ function boxGrid(list: Box[], cell = 10) {
   }
 }
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS)
-const ESC = RIDES.filter((r) => r.zone === 'makkah')
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
 export const inShaft = (x: number, z: number) => Math.abs(x - INTERIOR.lift[0]) < LIFT.half + 0.2 && Math.abs(z - INTERIOR.lift[1]) < LIFT.half + 0.2
-/** bukaan eskalator di pelat teras (render/haram/Upper.tsx) */
-export const inEscalatorWell = (x: number, z: number) => Math.abs(x - (INTERIOR.up.top[0] + INTERIOR.down.top[0]) / 2) < 2.3 && Math.abs(z + 4) < 5.5
-/** tinggi anak tangga eskalator di titik (x, z), atau null bila bukan di atas eskalator */
-export function escalatorHeight(x: number, z: number): number | null {
-  for (const r of ESC) {
-    const k = (z - r.from[2]) / (r.to[2] - r.from[2])
-    if (Math.abs(x - r.from[0]) < CLEAR.ride && k >= -0.02 && k <= 1.02) return r.from[1] + (r.to[1] - r.from[1]) * Math.max(0, Math.min(1, k))
-  }
-  return null
-}
+/** bukaan eskalator dalam di pelat lantai atas, di kedua sisi Gerbang Raja Fahd (render/haram/InnerEscalators.tsx), termasuk pagarnya */
+export const inEscalatorWell = (x: number, z: number) => inInnerWell(x, z, 0.3)
+/** tinggi anak tangga eskalator dalam di titik (x, z), atau null bila bukan di atas eskalator */
+export const escalatorHeight = (x: number, z: number): number | null => innerEscHeight(x, z, CLEAR.ride)
 
 /**
  * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: 0 lantai dasar, 9,5 lantai atas,
@@ -97,7 +89,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inScreen(x, z, CLEAR.screen)) return 'sekat area salat'
     if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
-    for (const r of ESC) { const lo = r.from[1] < 1 ? r.from[2] : r.to[2], hi = r.from[1] < 1 ? r.to[2] : r.from[2], k = (z - lo) / (hi - lo); if (Math.abs(x - r.from[0]) < 1.1 && k > 0.06 && k < 1.02) return 'badan eskalator' }
+    if (innerEscHeight(x, z, 1.1) !== null && toFahd(x, z)[1] > INNER_FOOT + 1) return 'badan eskalator'
     return null
   }
   if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return 'tidak ada lantai'

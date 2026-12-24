@@ -15,6 +15,7 @@ import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
 import { HaramInclines } from './haram/Inclines'
 import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
+import { HaramInnerEscalators } from './haram/InnerEscalators'
 import { marbleTexture } from './textures'
 
 /** pelataran Mataf: ubin marmer melingkar dari masjid.glb (dipotong pada poligon OSM), lampu awal tawaf, Maqam Ibrahim */
@@ -62,6 +63,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramHallLamps />
       <HaramInclines />
       <HaramEscalatorBlocks />
+      <HaramInnerEscalators />
       <HaramColumns />
       <HaramGates />
       <HaramFacilities />

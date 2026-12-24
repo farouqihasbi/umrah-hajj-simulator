@@ -1,11 +1,11 @@
-import type { Pt } from '../config/haram'
-import { RIDES } from '../config/mall'
+import { fromFahd, type Pt } from '../config/haram'
+import { INNER_ESC, INNER_RIDES, INNER_TOP } from '../config/haramEscalators'
 import { HARAM_NAV } from './haramNav'
 import { INTERIOR, UPPER_Y } from './interior'
 
 /**
- * Perjalanan NPC antarlantai di Masjidil Haram (master prompt V3 bagian 10): naik eskalator ke teras, berhenti di balkon,
- * turun lagi; berjalan-jalan di lantai atas; dan jamaah berkursi roda yang naik-turun lewat lift.
+ * Perjalanan NPC antarlantai di Masjidil Haram (master prompt V3 bagian 10): naik eskalator dalam di samping Gerbang Raja Fahd, berhenti
+ * di lorong tengah lantai atas, turun lagi; berjalan-jalan di lantai atas; dan jamaah berkursi roda yang naik-turun lewat lift.
  * Semua posisi adalah FUNGSI MURNI DARI WAKTU (`tripPose`), jadi seluruh jalur bisa diuji terhadap dinding, tiang, pagar dan lubang lantai.
  * Titik-titik jalur memakai simpul graf navigasi (data/haramNav.ts) yang ruasnya sudah diuji bebas tiang.
  * LIFT UNTUK NPC ADALAH SIMULASI SEDERHANA: orangnya menunggu di depan pintu, tidak digambar selama "di dalam lift", lalu muncul di depan
@@ -65,7 +65,6 @@ export function tripPose(trip: Trip, t: number, out: TripPose): TripPose {
 }
 
 const node = (id: string): Pt => HARAM_NAV.nodes.find((n) => n.id === id)!.pos as Pt
-const UP = RIDES.find((r) => r.zone === 'makkah' && r.level === 0)!, DOWN = RIDES.find((r) => r.zone === 'makkah' && r.level === 1)!
 /** arah hadap ke Ka'bah */
 const qibla = (p: Pt) => Math.atan2(-p[0], -p[1])
 /**
@@ -75,20 +74,31 @@ const qibla = (p: Pt) => Math.atan2(-p[0], -p[1])
 const RAIL_U: Pt = [-8.2 / Math.hypot(8.2, 43.8), 43.8 / Math.hypot(8.2, 43.8)]
 export const balconySpot = (d: number, east = 0): Pt => [INTERIOR.balcony[0] + RAIL_U[0] * d + RAIL_U[1] * east, INTERIOR.balcony[1] + RAIL_U[1] * d - RAIL_U[0] * east]
 
-/** perjalanan naik-turun eskalator: lajur lantai dasar → eskalator naik → balkon (berhenti memandang Ka'bah) → eskalator turun → kembali */
+/**
+ * Perjalanan naik-turun eskalator dalam: lorong tengah di dalam Gerbang Raja Fahd → eskalator naik → lorong tengah lantai atas (berhenti
+ * menghadap kiblat) → eskalator turun → kembali. Orang bernomor genap memakai kelompok selatan, yang ganjil kelompok utara.
+ */
 export function escalatorTrip(k: number, off: number, v: number): Trip {
-  const spot = balconySpot([0, -1.3, 1.3][k % 3])
+  const g = INNER_ESC[k % 2], id = `esd_${g.id}`, up = INNER_RIDES.find((r) => r.group === g.id && r.up)!, down = INNER_RIDES.find((r) => r.group === g.id && !r.up)!
+  const rest = fromFahd(g.side * (1.5 + (k % 3)), INNER_TOP + 6 + (k % 4) * 2.5), side = HARAM_NAV.nodes.find((n) => n.id === `${id}_sisi`)
   return buildTrip([
-    { p: node('lane_s'), y: 0, pause: 3 + (k % 4) * 2 },
-    { p: node('esc_up_0'), y: 0 },
-    { p: [UP.from[0], UP.from[2]], y: 0 },
-    { p: [UP.to[0], UP.to[2]], y: UPPER_Y, ride: UP.seconds },
-    { p: node('esc_up_1'), y: UPPER_Y },
-    { p: spot, y: UPPER_Y, pause: 7 + (k % 3) * 4, face: qibla(spot) },
-    { p: [DOWN.from[0], DOWN.from[2]], y: UPPER_Y },
-    { p: [DOWN.to[0], DOWN.to[2]], y: 0, ride: DOWN.seconds },
-    { p: node('esc_dn_0'), y: 0 },
-    { p: node('esc_up_0'), y: 0 },
+    { p: node(`${id}_lorong`), y: 0, pause: 3 + (k % 4) * 2 },
+    ...(side ? [{ p: side.pos as Pt, y: 0 }] : []),
+    { p: node(`${id}_depan`), y: 0 },
+    { p: [up.from[0], up.from[2]], y: 0 },
+    { p: [up.to[0], up.to[2]], y: UPPER_Y, ride: up.seconds },
+    { p: node(`${id}_naik_1`), y: UPPER_Y },
+    { p: node(`${id}_bordes`), y: UPPER_Y },
+    { p: node('lt2_lorong'), y: UPPER_Y },
+    { p: rest, y: UPPER_Y, pause: 7 + (k % 3) * 4, face: qibla(rest) },
+    { p: node('lt2_lorong'), y: UPPER_Y },
+    { p: node(`${id}_bordes`), y: UPPER_Y },
+    { p: node(`${id}_turun_1`), y: UPPER_Y },
+    { p: [down.from[0], down.from[2]], y: UPPER_Y },
+    { p: [down.to[0], down.to[2]], y: 0, ride: down.seconds },
+    { p: node(`${id}_turun_0`), y: 0 },
+    { p: node(`${id}_depan`), y: 0 },
+    ...(side ? [{ p: side.pos as Pt, y: 0 }] : []),
   ], v, off, 0.45)
 }
 /** jalur jalan-jalan di lantai atas (bolak-balik): teras barat, dan ruang shalat lantai 2 lewat pintu selatan teras */
@@ -109,19 +119,19 @@ const WHEEL_SPOT = balconySpot(-3.4)
 export const WHEEL_TRIP: Trip = buildTrip([
   { p: node('lane_n'), y: 0, pause: 6 },
   { p: node('lane_s'), y: 0 },
-  { p: node('esc_up_0'), y: 0 },
+  { p: node('lane_e'), y: 0 },
   { p: node('lift_0'), y: 0, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 0 },
   { p: node('lift_1'), y: UPPER_Y, pause: 1.5, face: Math.PI / 2 },
   { p: node('teras'), y: UPPER_Y },
   { p: node('teras_n'), y: UPPER_Y },
-  { p: node('esc_up_1'), y: UPPER_Y },
+  { p: node('teras_b'), y: UPPER_Y },
   { p: WHEEL_SPOT, y: UPPER_Y, pause: 14, face: qibla(WHEEL_SPOT) },
-  { p: node('esc_up_1'), y: UPPER_Y },
+  { p: node('teras_b'), y: UPPER_Y },
   { p: node('teras_n'), y: UPPER_Y },
   { p: node('teras'), y: UPPER_Y },
   { p: node('lift_1'), y: UPPER_Y, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 1 },
   { p: node('lift_0'), y: 0, pause: 1.5, face: Math.PI / 2 },
-  { p: node('esc_up_0'), y: 0 },
+  { p: node('lane_e'), y: 0 },
   { p: node('lane_s'), y: 0 },
 ], 0.8)
 /** kursi roda hadir bila kerumunan cukup ramai (dua orang ini di luar hitungan kerumunan, seperti kursi roda di Mas'a) */

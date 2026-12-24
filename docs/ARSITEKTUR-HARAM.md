@@ -112,7 +112,7 @@ Sumber yang sama menyebut bangunan perluasan ini "serasi sepenuhnya dalam bentuk
 | Sumbu jembatan dan pintu | sumbu deret tiga kubah (`b` = 86,2), tepat di tengah antara dua deret tiang lantai atas | leher di [P1] berada 2,3 m dari sumbu itu; dibulatkan ke sumbu supaya pintu jatuh di tengah petak. **Pembulatan** |
 | Fasad | modul fasad bangunan utama, dua tingkat sampai 21, lalu dinding polos sampai 25 | "serasi sepenuhnya" [S4]; rincian fasad blok **perkiraan** |
 | Isi blok | empat lajur eskalator lurus (dua naik, dua turun), miring 30°, panjang datar 16,97; bordes 4,6; galeri 4,3 ke jembatan; inti tertutup di sisi dalam | **perkiraan**: sumber tidak menyebut jumlah lajur per bangunan atau susunannya. 30° adalah kemiringan baku eskalator |
-| Dua eskalator dalam | belum dibangun di sayap; sepasang eskalator lama di sisi barat tetap (penempatan simulasi) | [S4] menyebut keberadaannya, letaknya belum bersumber |
+| Dua eskalator dalam | waktu langkah 1c belum dibangun di sayap; sejak tahap "Lift dan eskalator" berdiri di kedua sisi Gerbang Raja Fahd (lihat bagian itu) | [S4] menyebut keberadaannya; [W1] menyebut letaknya |
 
 Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah sekarang berada pada satu sumbu melintang di lantai atas sayap.
 
@@ -132,7 +132,7 @@ Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah 
 | Yang dikosongkan dari tiang | lorong gerbang (5 m dari sumbu), tepi Mataf 4,5 m, 3,5 m dari dinding luar, kaki tangga dan eskalator, dua lajur jalan simulasi (lajur ke ramp di barat laut, lajur lantai atas di barat) | **penataan simulasi** supaya jalur orang dan kursi roda tetap lewat |
 
 Temuan yang belum dibangun: dua kelompok eskalator dalam ternyata disebut berada **di kedua sisi pintu utama Gerbang Raja Fahd** [W1]; di permainan
-sepasang eskalator dalam masih di sisi barat cincin lama. Ukuran tiang sayap Raja Fahd dari [J1] (bulat 0,81; persegi 0,93) juga belum diterapkan.
+sepasang eskalator dalam waktu itu masih di sisi barat cincin lama (dipindah di tahap "Lift dan eskalator", lihat bagiannya). Ukuran tiang sayap Raja Fahd dari [J1] (bulat 0,81; persegi 0,93) juga belum diterapkan.
 
 ## Langkah 3: yang dibangun dan dasarnya (2026-12-24)
 
@@ -165,12 +165,56 @@ jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersu
 
 Yang belum: tebal pintu 0,5 [S2]; tinggi Ka'bah tetap 13,1 dari sumber lama; arah Ka'bah terhadap utara belum diukur; tangga pintu dan bagian dalam Ka'bah tidak dibuat.
 
+## Lift dan eskalator: letak menurut sumber (2026-12-24)
+
+Permintaan pemilik proyek: letak lift dan eskalator disesuaikan dengan keadaan di lapangan. Yang dicari: peta berkoordinat, lalu teks yang
+menyebut gerbang atau sisi bangunan. Hasil pencarian lengkap ada di bawah; **tidak satu pun sumber memberi koordinat lift**, dan peta
+[P1] hanya memuat satu bangunan bernama eskalator (blok selatan).
+
+Sumber tambahan untuk bagian ini:
+
+| Kode | Sumber | Cara dibaca |
+|---|---|---|
+| W2 | Wikipedia bahasa Arab, "المسجد الحرام" https://ar.wikipedia.org/wiki/المسجد_الحرام (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| G1 | UmrahCore, peta gerbang https://www.umrahcore.com/haram-gates (hak cipta dilindungi; hanya dipakai untuk mencocokkan letak, nomor dan tingkat gerbang) | halaman dibuka langsung 2026-12-24; koordinat dihitung dari gambar petanya |
+| M2 | Makkawi, artikel 784 (pintu dan lift untuk jamaah berkebutuhan khusus, 2012) https://makkawi.azurewebsites.net/Article/784 | halaman dibuka langsung 2026-12-24 |
+| M3 | Makkawi, artikel 1846 (jembatan ke lantai satu, menyalin berita SPA Agustus 2025) https://makkawi.azurewebsites.net/Article/1846 | halaman dibuka langsung 2026-12-24 |
+| M4 | Makkawi, artikel 741 (eskalator Safa, enam lift Mataf–Mas'a, jalur kereta) https://makkawi.azurewebsites.net/Article/741 | halaman dibuka langsung 2026-12-24 |
+
+Tidak terbuka dari lingkungan kerja: denah per lantai di hajjmaps.seerab.com (perlu otorisasi, tidak diakali), gph.gov.sa (sambungan
+diputus), archnet.org (429).
+
+### Yang dibangun di tahap ini
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Letak dua kelompok eskalator dalam | di kedua sisi Gerbang Raja Fahd, tepat di dalam pintu utama: satu di selatan dan satu di utara lorong tengah | [W1] dan [W2] (kalimatnya dicocokkan lagi 2026-12-24): "مجموعتين من السلالم المتحركة داخل حدود المبنى على جانبي المدخل الرئيسي للتوسعة" (dua kelompok eskalator di dalam bangunan, di kedua sisi pintu utama perluasan); [S4]: "وسلمان داخليان" (dan dua eskalator dalam) |
+| Jarak dari sumbu gerbang dan dari pintu | sumbu kelompok 10,0 dari sumbu gerbang (di petak antara deret tiang 7,5 dan 12,5); kaki eskalator 17,4 m di dalam pintu | **perkiraan**: sumber hanya menyebut "di kedua sisi pintu utama" |
+| Isi tiap kelompok | sepasang lajur (naik dan turun) selebar 1,5; miring 30°; panjang datar 16,97; naik 9,80; lajur naik di kanan orang yang berjalan masuk | **perkiraan**; 30° kemiringan baku eskalator, sama dengan bangunan eskalator langkah 1c |
+| Bukaan di lantai atas | lubang sungguhan 3,9 × 6,04 di pelat lantai 2 per kelompok, berpagar di tiga sisi, terbuka di sisi puncak | akibat bentuk; tinggi bebas 2,6 di bawah pelat |
+| Tiang | 16 tiang lantai dasar dan 16 tiang lantai atas (dalam 3 m dari lajur) ditiadakan; deret tiang di depan kaki eskalator tetap | akibat rancangan |
+| Eskalator lama di sisi barat cincin lama | dihapus; tiang-tiang di tempat itu kembali teratur | penempatan simulasi yang ternyata tidak sesuai sumber |
+| Misi pengenalan interior | masuk lewat Gerbang Raja Fahd (79), baca papan arah, naik eskalator dalam sisi utara, jalan lurus di lorong tengah lantai atas sampai pagar teras, turun lewat tangga teras, ke Mataf | mengikuti letak eskalator yang baru; jumlah dan urutan langkah misi tidak berubah |
+| Papan | papan gantung tiga bahasa di depan tiap kelompok, penunjuk "naik" dan "turun" di tiap lajur, baris "Eskalator" di semua papan arah | SPESIFIKASI: Arab, Inggris, Indonesia |
+
+### Temuan yang belum dibangun
+
+| Hal | Di permainan | Menurut sumber | Kenapa belum |
+|---|---|---|---|
+| Gerbang 3 Bab Ajyad | pintu lantai dasar di (21; 159) | pintu **lantai satu**, ramah kursi roda, di (20,3; 160,9) [G1]; salah satu jembatan ke lantai satu adalah "Jembatan Ajyad" [M3] | perlu jembatan dari tanah yang lebih tinggi; medan permainan masih datar |
+| Gerbang 16 Al-Arqam | belum ada | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | menuju lantai atas Mas'a, yang belum dibuat |
+| Marwah, Gerbang 25 | belum ada | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | sama: perlu lantai atas Mas'a |
+| Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (9,80) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | permainan belum punya tingkat atap |
+| Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
+| Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level dan mezanin di kiri-kanan Gerbang 79, kereta golf di atap [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
    - **1a (selesai 2026-12-24)**: lantai dasar memakai kisi 5 m searah sayap, modul lengkung dan plafon bentang 5 m (Grasshopper), lorong tengah di sumbu gerbang, tiga kubah atap di letak peta, jalur, fasilitas dan tabrakan disusun ulang.
    - **1b (selesai 2026-12-24)**: tinggi lantai dasar 9,80, lantai atas sayap dengan kisi 5 m dan lengkungannya, tiga kubah dilihat dari dalam (tambur 32 jendela).
-   - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa. Letak dua eskalator dalam belum bersumber.
+   - **1c (selesai 2026-12-24)**: dua bangunan eskalator di letak peta, di luar kedua dinding ujung sayap, dengan jembatan lantai atas di sumbu tiga kubah; jalur, tabrakan dan papan arah tiga bahasa.
+   - **Lift dan eskalator (2026-12-24)**: dua kelompok eskalator dalam dipindah ke kedua sisi Gerbang Raja Fahd sesuai sumber tertulis; temuan lain dicatat di bagian "Lift dan eskalator".
 2. Cincin perluasan Saudi pertama. **(selesai 2026-12-24)**: deret tiang sejajar tiap sisi cincin dengan modul fasad 15,1 m dari peta, tiang sudut di garis bagi, lengkung besar lantai atas satu per modul, tiang lantai atas di garis modul.
 3. Mas'a: tinggi 11,75. **(selesai 2026-12-24)**: ruang lantai dasar 11,75 dari lantai sampai plafon; tiang, dinding dalam, lampu hijau dan ambang ke ruang masjid mengikutinya.
 4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.

@@ -4,7 +4,7 @@ import type { Pt } from './haram'
  * Tangga dan ramp Masjidil Haram (lantai dasar ⇄ lantai atas 9,8 m). Keduanya bidang miring yang benar-benar dipijak:
  * pemain berjalan sendiri naik dan turun, tidak dipindahkan seperti di eskalator.
  * LETAKNYA PENEMPATAN SIMULASI di lajur bebas tiang, bukan lokasi tangga dan ramp yang sebenarnya.
- *  - tangga: di teras barat, di selatan eskalator; muncul lewat lubang di pelat teras.
+ *  - tangga: di teras barat, di sebelah timur lift; muncul lewat lubang di pelat teras.
  *  - ramp: di ruang shalat barat, dari arah Gerbang Umrah ke dekat teras; muncul lewat lubang di pelat lantai 2.
  *    Kemiringannya 1:7 (8,1°): lebih landai daripada tangga, tetapi lebih curam daripada ramp kursi roda yang lazim (1:12).
  */

@@ -72,7 +72,8 @@ describe('tata tiang ruang salat: kisi 5 m di sayap Raja Fahd, deret sejajar sis
     for (const c of cells) for (const [a, b] of segs) expect(distSeg(c.p[0], c.p[1], a, b)).toBeGreaterThanOrEqual(5)
     // deret tiang pertama di kiri dan kanan lorong berdiri di a = ±7,5 (setengah lebar lorong = FAHD.nave)
     const edge = wing.filter((c) => Math.abs(Math.abs(toFahd(c.p[0], c.p[1])[0]) - FAHD.nave) < 1e-6)
-    expect(edge.length).toBeGreaterThan(40)
+    // (empat tiang per sisi di samping eskalator dalam ditiadakan, lihat haramEscalators.test.ts)
+    expect(edge.length).toBeGreaterThan(36)
     expect(wing.some((c) => Math.abs(toFahd(c.p[0], c.p[1])[0]) < FAHD.nave - 1e-6)).toBe(false)
   })
   test('tidak ada tiang sayap yang berdiri di tapak ramp', () => {

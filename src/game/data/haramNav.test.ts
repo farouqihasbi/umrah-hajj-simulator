@@ -47,17 +47,23 @@ describe('graf navigasi Masjidil Haram', () => {
       expect({ to: p.id, ok: !!findPath(G, HOTEL_NODE, p.id) }).toEqual({ to: p.id, ok: true })
     }
   })
-  test('dari lantai atas ke Ka\'bah: turun lewat eskalator; mode aksesibilitas memakai lift', () => {
-    const normal = findPath(G, 'balkon', 'hajar')!, access = findPath(G, 'balkon', 'hajar', { accessible: true })!
-    expect(normal).toContain('esc_dn_0'); expect(normal).not.toContain('lift_0')
-    expect(access).toContain('lift_1'); expect(access).toContain('lift_0'); expect(access).not.toContain('esc_dn_1')
+  test('di dalam Gerbang Raja Fahd: turun dan naik lewat eskalator dalam yang searah; mode aksesibilitas memakai lift', () => {
+    const esd = (p: string[]) => p.filter((id) => id.startsWith('esd_'))
+    const down = findPath(G, 'lt2_lorong', 'g_fahd')!, access = findPath(G, 'lt2_lorong', 'g_fahd', { accessible: true })!
+    expect(esd(down).some((id) => id.endsWith('_turun_1'))).toBe(true); expect(esd(down).some((id) => id.includes('_naik_'))).toBe(false); expect(down).not.toContain('lift_0')
+    expect(access).toContain('lift_1'); expect(access).toContain('lift_0'); expect(access.some((id) => id.endsWith('_turun_1') || id.endsWith('_turun_0') || id === 'tangga_0')).toBe(false)
     // eskalator searah: naik tidak bisa lewat eskalator turun
-    const up = findPath(G, 'mataf_w', 'balkon')!
-    expect(up).toContain('esc_up_1'); expect(up.indexOf('esc_up_0')).toBeLessThan(up.indexOf('esc_up_1'))
+    const up = findPath(G, 'g_fahd', 'lt2_lorong')!, i0 = up.findIndex((id) => id.endsWith('_naik_0')), i1 = up.findIndex((id) => id.endsWith('_naik_1'))
+    expect(i0).toBeGreaterThan(-1); expect(i1).toBe(i0 + 1); expect(up.some((id) => id.includes('_turun_'))).toBe(false)
+    // dari balkon teras barat ke Ka'bah: sarana turun terdekat adalah lift atau tangga teras, bukan eskalator; pengguna kursi roda lewat lift
+    const west = findPath(G, 'balkon', 'hajar')!
+    expect(west.includes('lift_0') || west.includes('tangga_0')).toBe(true); expect(west.some((id) => id.startsWith('esd_') || id.startsWith('esk_'))).toBe(false)
+    expect(findPath(G, 'balkon', 'hajar', { accessible: true })).toContain('lift_0')
   })
-  test('pengalihan rute: eskalator turun ditutup, rute beralih ke lift; semua akses ditutup, tidak ada rute', () => {
-    const closeDown = { ...G, edges: G.edges.map((e) => (e.a === 'esc_dn_1' && e.kind === 'escalator' ? { ...e, closed: true } : e)) }
-    expect(findPath(closeDown, 'balkon', 'hajar')).toContain('lift_0')
+  test('pengalihan rute: eskalator dalam turun ditutup, rute beralih ke sarana lain; semua akses ditutup, tidak ada rute', () => {
+    const closeDown = { ...G, edges: G.edges.map((e) => (e.a.startsWith('esd_') && e.a.endsWith('_turun_1') && e.kind === 'escalator' ? { ...e, closed: true } : e)) }
+    const alt = findPath(closeDown, 'lt2_lorong', 'g_fahd')!
+    expect(alt).toBeTruthy(); expect(alt.some((id) => id.startsWith('esd_') && id.endsWith('_turun_0'))).toBe(false)
     const closeAll = { ...G, edges: G.edges.map((e) => (e.kind !== 'walk' ? { ...e, closed: true } : e)) }
     expect(findPath(closeAll, 'balkon', 'hajar')).toBeNull()
   })

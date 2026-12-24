@@ -1,3 +1,4 @@
+import { ESC_BLOCKS, INNER_ESC } from '../config/haramEscalators'
 import { findPath, nearestNode, type NavGraph } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { HARAM_NAV_OPEN } from './haramAccess'
@@ -11,8 +12,10 @@ export type Turn = 'lurus' | 'kiri' | 'kanan' | 'balik arah'
 export interface BoardRow { label: string; to: string; turn: Turn; dist: number }
 const ZAMZAM_NODES = FACILITIES.filter((f) => f.kind === 'zamzam').map((f) => f.node)
 const SHOE_NODES = FACILITIES.filter((f) => f.kind === 'shoes').map((f) => f.node)
+/** kaki eskalator: dua kelompok eskalator dalam Gerbang Raja Fahd dan pintu masuk dua bangunan eskalator */
+const ESC_NODES = [...INNER_ESC.map((g) => `esd_${g.id}_depan`), ...ESC_BLOCKS.map((k) => `esk_${k.id}_depan`)]
 /** tujuan di papan: nama, lalu satu simpul atau beberapa simpul sejenis (dipilih yang rutenya terpendek) */
-const TARGETS: [string, string[]][] = [['Mataf', ['mataf_w', 'mataf_s', 'mataf_nw']], ["Mas'a (Safa)", ['safa']], ['Air Zamzam', ZAMZAM_NODES], ['Rak sandal', SHOE_NODES], ['Lift', ['lift_0']]]
+const TARGETS: [string, string[]][] = [['Mataf', ['mataf_w', 'mataf_s', 'mataf_nw']], ["Mas'a (Safa)", ['safa']], ['Air Zamzam', ZAMZAM_NODES], ['Rak sandal', SHOE_NODES], ['Lift', ['lift_0']], ['Eskalator', ESC_NODES]]
 
 /** panjang rute dan titik 25 m di depan sepanjang rute (atau ujung rute bila lebih pendek), dari `from` lewat simpul-simpul `ids` */
 function along(g: NavGraph, from: Pt, ids: string[]): { dist: number; ahead: Pt } {

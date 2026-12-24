@@ -1,4 +1,4 @@
-import { AISLES, GATES, MATAF_POLY, distPoly, distSeg, hallColumns, type Pt } from '../config/haram'
+import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -25,6 +25,8 @@ export interface Facility {
 }
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
+/** arah `b` kerangka sayap Raja Fahd (dari gerbang menuju Ka'bah) */
+const FAHD_V: Pt = [Math.sin(FAHD_WING_FRAME.ang), -Math.cos(FAHD_WING_FRAME.ang)]
 /**
  * kerangka lorong gerbang: `u` searah ruas pertama lorongnya (config/haram.ts AISLES; menuju pusat Mataf, kecuali Gerbang Raja Fahd yang
  * mengikuti sumbu sayapnya), `p` tegak lurus ke kanan orang yang berjalan masuk, `end` ujung ruas itu
@@ -115,10 +117,11 @@ export const FACILITIES: Facility[] = [
   { id: 'mushaf_umrah', kind: 'quran', name: 'Rak mushaf (ruang shalat barat)', ...shelf('umrah', 34, 1), node: 'f_mushaf_umrah', link: UMRAH },
   { id: 'mushaf_abdulaziz', kind: 'quran', name: 'Rak mushaf (ruang shalat selatan)', ...shelf('abdulaziz', 28, -1), node: 'f_mushaf_abdulaziz', link: AZIZ },
   { id: 'mushaf_fahd', kind: 'quran', name: 'Rak mushaf (perluasan Raja Fahd)', ...shelf('fahd', 30, -1), node: 'f_mushaf_fahd', link: FAHD },
-  // papan di lorong Gerbang Umrah (langkah "papan" misi interior) menghadap selatan; pembacanya berjalan ke timur menuju Mataf
-  { id: 'papan_umrah', kind: 'board', name: 'Papan arah lorong Gerbang Umrah', pos: INTERIOR.board, ry: 0, stand: [INTERIOR.board[0] + 1.5, INTERIOR.board[1] + 2.5], heading: BOARD_U, node: '', link: [] },
+  // papan di lorong Gerbang Umrah menghadap selatan; pembacanya berjalan ke timur menuju Mataf
+  { id: 'papan_umrah', kind: 'board', name: 'Papan arah lorong Gerbang Umrah', pos: INTERIOR.boardUmrah, ry: 0, stand: [INTERIOR.boardUmrah[0] + 1.5, INTERIOR.boardUmrah[1] + 2.5], heading: BOARD_U, node: '', link: [] },
   { id: 'papan_abdulaziz', kind: 'board', name: 'Papan arah Gerbang Raja Abdulaziz', ...board('abdulaziz', 16, 1), node: '', link: [] },
-  { id: 'papan_fahd', kind: 'board', name: 'Papan arah Gerbang Raja Fahd', ...board('fahd', 16, -1), node: '', link: [] },
+  // papan di dalam Gerbang Raja Fahd: langkah "papan" misi interior (letak dan tempat berdirinya di data/interior.ts)
+  { id: 'papan_fahd', kind: 'board', name: 'Papan arah Gerbang Raja Fahd', ...board('fahd', 16, -1), pos: INTERIOR.board, stand: INTERIOR.boardStand, node: '', link: [] },
   // master prompt V3 bagian 8: tempat istirahat di dalam, tempat wudhu dan toilet di pelataran selatan (di luar ruang shalat)
   { id: 'istirahat_umrah', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Umrah)', ...bench('umrah', 30, 1), node: 'f_istirahat_umrah', link: UMRAH },
   { id: 'istirahat_abdulaziz', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Raja Abdulaziz)', ...bench('abdulaziz', 48, -1), node: 'f_istirahat_abdulaziz', link: AZIZ },
@@ -130,8 +133,9 @@ export const FACILITIES: Facility[] = [
   GATE_INFO('abdulaziz', 8, 1), GATE_INFO('umrah', 8, -1), GATE_INFO('fahd', 8, -1),
   ...PRAYER_SECTORS.map((s) => MUSALA_INFO(s, s.signD + 6)),
   RIWAQ_INFO('abdulaziz', -1), RIWAQ_INFO('umrah', -1), RIWAQ_INFO('fath', 1),
-  { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: [INTERIOR.up.bottom[0] - 11, INTERIOR.up.bottom[1] + 7.5], ry: yaw([1, 0]), stand: [INTERIOR.up.bottom[0] - 9, INTERIOR.up.bottom[1] + 7.5], node: '', link: [], info: {
-    fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Pengguna kursi roda memakai lift atau ramp.',
+  // di depan kelompok eskalator dalam sisi selatan Gerbang Raja Fahd, menghadap orang yang datang dari gerbang
+  { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: fromFahd(5.6, 13.6), ry: yaw([-FAHD_V[0], -FAHD_V[1]]), stand: fromFahd(5.6, 11.6), node: '', link: [], info: {
+    fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Dua kelompok eskalator ini berdiri di kiri dan kanan Gerbang Raja Fahd; dua bangunan eskalator lain ada di ujung utara dan selatan perluasan. Pengguna kursi roda memakai lift.',
     adab: 'Berdiri tenang dan berpegangan, rapikan kain ihram atau gamis supaya tidak terjepit, dan dahulukan lansia. Jangan berhenti tepat di ujung eskalator.' } },
   { id: 'info_ke_masaa', kind: 'info', name: "Jalan ke Mas'a", pos: [92, -4.3], ry: 0, stand: [92, -2.3], node: '', link: [], info: {
     fungsi: "Lorong timur ini menghubungkan Mataf dengan Mas'a, tempat sa'i. Sa'i dimulai dari Safa, di ujung selatan Mas'a.",

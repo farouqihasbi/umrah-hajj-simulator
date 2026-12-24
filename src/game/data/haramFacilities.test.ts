@@ -98,8 +98,8 @@ describe('letak fasilitas Masjidil Haram', () => {
     }
     expect(findPath(HARAM_NAV_OPEN, 'f_rak_abdulaziz', 'f_zamzam_abdulaziz')).not.toContain('abdulaziz_a')
   })
-  test('langkah "papan" misi interior masih berdiri di depan papan arah lorong Gerbang Umrah', () => {
-    const step = INTERIOR_STEPS.find((s) => s.id === 'papan')!, f = facilityById('papan_umrah')!
+  test('langkah "papan" misi interior berdiri di depan papan arah Gerbang Raja Fahd', () => {
+    const step = INTERIOR_STEPS.find((s) => s.id === 'papan')!, f = facilityById('papan_fahd')!
     expect(step.route![0]).toEqual(f.stand)
   })
 })
@@ -151,7 +151,7 @@ describe('papan arah', () => {
   test('tiap papan menunjuk Mataf lurus ke depan, dan tiap tujuannya adalah simpul yang bisa dicapai', () => {
     for (const f of FACILITIES.filter((x) => x.kind === 'board')) {
       const rows = boardRows(f)
-      expect(rows.map((r) => r.label)).toEqual(['Mataf', "Mas'a (Safa)", 'Air Zamzam', 'Rak sandal', 'Lift'])
+      expect(rows.map((r) => r.label)).toEqual(['Mataf', "Mas'a (Safa)", 'Air Zamzam', 'Rak sandal', 'Lift', 'Eskalator'])
       expect({ id: f.id, mataf: rows[0].turn }).toEqual({ id: f.id, mataf: 'lurus' })
       for (const r of rows) expect(HARAM_NAV.nodes.some((n) => n.id === r.to)).toBe(true)
       expect(boardLines(f)[0].startsWith('LURUS: MATAF')).toBe(true)
@@ -167,6 +167,9 @@ describe('papan arah', () => {
     const umrah = boardRows(facilityById('papan_umrah')!)
     expect(umrah.find((r) => r.label === 'Air Zamzam')!.turn).toBe('balik arah')
     expect(umrah.find((r) => r.label === 'Lift')!.turn).toBe('kanan')
+    // papan di dalam Gerbang Raja Fahd: eskalator dalam terdekat ada di samping papan, beberapa langkah saja
+    const fahd = boardRows(facilityById('papan_fahd')!).find((r) => r.label === 'Eskalator')!
+    expect(fahd.to.startsWith('esd_')).toBe(true); expect(fahd.dist).toBeLessThan(25)
   })
 })
 

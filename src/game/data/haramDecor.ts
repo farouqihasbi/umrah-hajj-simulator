@@ -1,6 +1,5 @@
-import { FAHD, FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2Columns, fromFahd, hallCells, inFahd, inMainHall, inPoly, ringSide, type HallCol, type Pt } from '../config/haram'
+import { FAHD, FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2Columns, fromFahd, hallCells, inFahd, inMainHall, inPoly, nearFahdEsc, ringSide, type HallCol, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
-import { RIDES } from '../config/mall'
 import { MASAA, toMasaa } from '../config/world'
 import { INTERIOR } from './interior'
 
@@ -24,8 +23,8 @@ export const DECOR = {
   clear: 3,
 } as const
 
-const ESC = RIDES.filter((r) => r.zone === 'makkah')
-export const nearRide = (x: number, z: number, r: number) => ESC.some((e) => distSeg(x, z, [e.from[0], e.from[2]], [e.to[0], e.to[2]]) < r)
+/** dekat lajur eskalator dalam (di kedua sisi Gerbang Raja Fahd) */
+export const nearRide = (x: number, z: number, r: number) => nearFahdEsc(x, z, r)
 export const nearIncline = (x: number, z: number, pad: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, pad)))
 export const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.lift[0], z - INTERIOR.lift[1]) < r
 
