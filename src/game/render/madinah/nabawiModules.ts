@@ -1,15 +1,15 @@
 import { inPoly } from '../../config/haram'
-import { CHAMBER, DOME, FENCES, FENCE_HALF, MINARETS, MOSQUE_WALLS, MQ, PLAZA, solidRuns, type Pt, type Rect } from '../../config/madinah'
+import { CHAMBER, DOME, FENCES, FENCE_HALF, MINARETS, MOSQUE_WALLS, MQ, NB_BAY, OLD_AXIS, OLD_WALLS, PLAZA, RAWDAH, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
 import { along, type Mod, type ModSpec } from '../haram/modules'
-import { SLIDING_DOMES } from './domes'
+import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
 
 /** Penataan modul Masjid Nabawi dan Masjid Bir Ali (public/assets/buildings/nabawi.glb, tools/blender/build_tahap6_nabawi.py). Data murni, dipakai tampilan dan tabrakan. */
 export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
   | 'menara_nb104' | 'menara_nb70' | 'menara_nb60' | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
 export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
-  nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_tiang: { lod: [16, 45], r: 3.4, cy: 3.1 }, nb_lengkung: { lod: [22, 58], r: 9.6, cy: 9.1 },
-  nb_plafon: { lod: [20, 50], r: 12.8, cy: 12.1 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
-  nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 17.9, cy: 3.5 }, kubah_geser: { lod: [55, 170], r: 14.5, cy: 6.3 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
+  nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_tiang: { lod: [14, 40], r: 3.2, cy: 2.8, far: 150 }, nb_lengkung: { lod: [14, 36], r: 4.9, cy: 9.05, far: 110 },
+  nb_plafon: { lod: [16, 40], r: 4.4, cy: 12.5, far: 110 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
+  nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 17.9, cy: 3.5 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
   menara_nb104: { lod: [90, 260], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [80, 220], r: 35.3, cy: 34.8 }, menara_nb60: { lod: [80, 220], r: 30.4, cy: 29.8 }, payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
   ba_lengkung: { lod: [24, 65], r: 7.2, cy: 5.5 }, ba_kubah_panjang: { lod: [24, 65], r: 6.6, cy: 2.5 }, ba_ujung: { lod: [24, 65], r: 4.8, cy: 2.6 }, ba_dinding: { lod: [30, 95], r: 9.4, cy: 8.4 }, ba_gerbang: { lod: [45, 130], r: 11.3, cy: 10 },
   menara_birali: { lod: [80, 220], r: 32.6, cy: 31.9 }, menara_sudut: { lod: [60, 170], r: 13.5, cy: 13 }, kubah_birali: { lod: [14, 45], r: 2.1, cy: 1.2 }, ba_teduh: { lod: [35, 100], r: 9.3, cy: 3.5 }, ba_wudhu: { lod: [35, 100], r: 11.9, cy: 2.5 }, ba_kolam: { lod: [25, 80], r: 4, cy: 1.1 },
@@ -20,54 +20,142 @@ const pairs = (runs: { a: Pt; b: Pt }[]): [Pt, Pt][] => runs.map((r) => [r.a, r.
 
 // ---------- dinding dan gerbang
 export const MOSQUE_POLY: Pt[] = MOSQUE_WALLS.map((s) => s.a)
+/** bangunan lama (perluasan Saudi pertama dan bagian Utsmani) sebagai badan tersendiri */
+export const OLD_POLY: Pt[] = [[MQ.oldX0, MQ.oldNorth], [MQ.oldX1, MQ.oldNorth], [MQ.oldX1, MQ.zQibla], [MQ.oldX0, MQ.zQibla]]
 /** setengah lebar bukaan pintu (bersih) dan setengah lebar modul gerbang */
 export const DOOR_HALF = 3.6, PORTAL_HALF = 5
-export const nabawiWalls = (): Mod[] => along(pairs(MOSQUE_WALLS.flatMap((s) => solidRuns(s, PORTAL_HALF))), 6, 0, 1, MOSQUE_POLY)
-export const nabawiGates = (): Mod[] => MOSQUE_WALLS.flatMap((s) => s.gates.map((g): Mod => {
-  const alongX = s.a[1] === s.b[1], x = alongX ? g : s.a[0], z = alongX ? s.a[1] : g, inP = inPoly(x + (alongX ? 0 : 2), z + (alongX ? 2 : 0), MOSQUE_POLY)
-  return { p: [x, 0, z], ry: alongX ? (inP ? Math.PI : 0) : inP ? -Math.PI / 2 : Math.PI / 2 }
+/** modul dinding dibuat setinggi 12 m; diregangkan ke puncak dinding 13 m */
+const WALL_SY = MQ.wallH / 12
+export const nabawiWalls = (): Mod[] => [
+  ...along(pairs(MOSQUE_WALLS.flatMap((s) => solidRuns(s, PORTAL_HALF))), 6, 0, WALL_SY, MOSQUE_POLY),
+  ...along(pairs(OLD_WALLS.flatMap((s) => solidRuns(s, PORTAL_HALF))), 6, 0, WALL_SY, OLD_POLY),
+]
+const gatesOf = (walls: WallSeg[], poly: Pt[], sy = 1): Mod[] => walls.flatMap((s) => s.gates.map((g): Mod => {
+  const alongX = s.a[1] === s.b[1], x = alongX ? g : s.a[0], z = alongX ? s.a[1] : g, inP = inPoly(x + (alongX ? 0 : 2), z + (alongX ? 2 : 0), poly)
+  return { p: [x, 0, z], ry: alongX ? (inP ? Math.PI : 0) : inP ? -Math.PI / 2 : Math.PI / 2, ...(sy === 1 ? {} : { s: [1, sy, 1] as [number, number, number] }) }
 }))
+/** gerbang luar setinggi 14 m; pintu bangunan lama berada di bawah langit-langit perluasan, jadi modulnya direndahkan menjadi 12,3 m */
+export const nabawiGates = (): Mod[] => [...gatesOf(MOSQUE_WALLS, MOSQUE_POLY), ...gatesOf(OLD_WALLS, OLD_POLY, 0.88)]
 export const nabawiFences = (): Mod[] => along(pairs(FENCES.flatMap((s) => solidRuns(s, FENCE_HALF))), 4, 0)
+/** titik tengah tiap pintu (dinding luar dan dinding bangunan lama), dengan arah dindingnya */
+export const gateSpots = (): { x: number; z: number; alongX: boolean }[] => [...MOSQUE_WALLS, ...OLD_WALLS].flatMap((s) => s.gates.map((g) => { const alongX = s.a[1] === s.b[1]; return { x: alongX ? g : s.a[0], z: alongX ? s.a[1] : g, alongX } }))
+/** di depan atau di belakang pintu: selebar bukaan ditambah 1 m, sedalam 8 m ke dua arah */
+export const nearGate = (x: number, z: number) => gateSpots().some((g) => (g.alongX ? Math.abs(x - g.x) < DOOR_HALF + 1 && Math.abs(z - g.z) < 8 : Math.abs(z - g.z) < DOOR_HALF + 1 && Math.abs(x - g.x) < 8))
 
-// ---------- ruang shalat: kisi tiang 18 m, dua halaman dalam yang terbuka ke langit, petak langit-langit
-export const GRID = 18
-/** dua halaman dalam (OpenStreetMap: x −22…31, z −167…−130 dan −113…−75), dipaskan ke kisi 18 m */
-export const COURTS: Rect[] = [{ x0: -24, x1: 30, z0: -160, z1: -124 }, { x0: -24, x1: 30, z0: -106, z1: -70 }]
-const axis = (a: number, b: number) => { const o: number[] = []; for (let v = a; v < b; v += GRID) o.push(v); return o }
-const CX = axis(MQ.x0 + 9, MQ.x1), CZ = axis(MQ.zNorth + 9, MQ.zWing - 8)
-export const nabawiColumns = (): Pt[] => CX.flatMap((x) => CZ.map((z): Pt => [x, z])).filter(([x, z]) => !COURTS.some((c) => inRect(x, z, c)) && !MINARETS.some((m) => Math.hypot(m[0] - x, m[1] - z) < 5.5))
+// ---------- perluasan Raja Fahd: kisi tiang 6 m, 27 petak kubah 18 × 18 m yang bebas tiang di tengahnya
+export const BAY = NB_BAY
+/** jumlah petak kisi dari barat ke timur dan dari utara ke selatan */
+export const NB_COLS = Math.round((MQ.x1 - MQ.x0) / BAY), NB_ROWS = Math.round((MQ.zWing - MQ.zNorth) / BAY)
+export const gx = (i: number) => MQ.x0 + i * BAY, gz = (j: number) => MQ.zNorth + j * BAY
+/** titik berada di badan bangunan lama (dengan kelonggaran `m` ke luar dindingnya) */
+export const inOld = (x: number, z: number, m = 0) => x > MQ.oldX0 - m && x < MQ.oldX1 + m && z > MQ.oldNorth - m && z < MQ.zQibla + m
+/** petak kisi [i, j] termasuk petak kubah geser */
+export const domeBay = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i >= a && i < a + DOME_SPAN && j >= b && j < b + DOME_SPAN)
+/** titik kisi [i, j] tepat di dalam petak kubah (bukan di tepinya) */
+const domeNode = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i > a && i < a + DOME_SPAN && j > b && j < b + DOME_SPAN)
+const nearMinaret = (x: number, z: number) => MINARETS.some((m) => Math.hypot(m[0] - x, m[1] - z) < 5.5)
+/** tiang perluasan Raja Fahd beserta nomor kisinya */
+export function wingCells(): { p: Pt; i: number; j: number }[] {
+  const out: { p: Pt; i: number; j: number }[] = []
+  for (let i = 1; i < NB_COLS; i++) for (let j = 1; j < NB_ROWS; j++) {
+    const x = gx(i), z = gz(j)
+    // tiang di garis kisi yang menempel dinding bangunan lama tetap ada (sebagai tiang tempel); hanya yang di dalamnya dibuang
+    if (inOld(x, z, 0.1) || domeNode(i, j) || nearMinaret(x, z) || nearGate(x, z)) continue
+    out.push({ p: [x, z], i, j })
+  }
+  return out
+}
+
+// ---------- bangunan lama, bagian perluasan Saudi pertama (128 × 91 m): kisi ±6 m pada sumbunya sendiri, dua halaman terbuka.
+// Jarak tiangnya PERKIRAAN (dari 232 tiang lepas yang disebut sumber); riwaq dan bagian Utsmani diperinci di langkah berikutnya.
+/** garis tiang bangunan lama: 16 garis utara-selatan simetris terhadap sumbunya, 21 garis barat-timur dari dinding utara sampai batas bagian Utsmani */
+export const OLD_ROWS = 21, OLD_STEP_Z = (MQ.zOttoman - MQ.oldNorth) / OLD_ROWS
+export const oldX = (k: number) => OLD_AXIS - 45 + k * BAY, oldZ = (k: number) => MQ.oldNorth + k * OLD_STEP_Z
+/** dua halaman dalam (OpenStreetMap: x −22,5…31,3, z −167,2…−130,1 dan x −21,5…30,3, z −112,9…−75,4), dipaskan ke garis tiang; selisih paling besar 2,4 m */
+export const COURTS: Rect[] = [{ x0: oldX(3), x1: oldX(12), z0: oldZ(4), z1: oldZ(10) }, { x0: oldX(3), x1: oldX(12), z0: oldZ(13), z1: oldZ(19) }]
+export function oldCells(): { p: Pt; i: number; j: number }[] {
+  const out: { p: Pt; i: number; j: number }[] = []
+  for (let i = 0; i < 16; i++) for (let j = 1; j <= OLD_ROWS; j++) {
+    const x = oldX(i), z = oldZ(j)
+    if (COURTS.some((c) => inRect(x, z, c, -0.1)) || nearMinaret(x, z) || nearGate(x, z)) continue
+    out.push({ p: [x, z], i, j })
+  }
+  return out
+}
+/**
+ * Bagian Utsmani (selatan `zOttoman`): tiang SEMENTARA berjarak 12 m, supaya langit-langitnya bertumpu, sampai tata ruang
+ * aslinya (deret tiang rapat sejajar dinding kiblat, Raudhah, mihrab) dikerjakan di langkah bangunan lama.
+ */
+export const OTT_STEP_Z = (MQ.zQibla - MQ.zOttoman) / 4
+export function ottomanCells(): { p: Pt; i: number; j: number }[] {
+  const out: { p: Pt; i: number; j: number }[] = []
+  for (let i = 0; i < 8; i++) for (let j = 1; j <= 3; j++) {
+    const x = OLD_AXIS - 42 + i * 12, z = MQ.zOttoman + j * OTT_STEP_Z
+    if (inRect(x, z, RAWDAH, 1.5) || inRect(x, z, CHAMBER, 2) || Math.hypot(x - MIMBAR[0], z - MIMBAR[1]) < 3 || nearMinaret(x, z) || nearGate(x, z)) continue
+    out.push({ p: [x, z], i, j })
+  }
+  return out
+}
+export const nabawiColumns = (): Pt[] => [...wingCells(), ...oldCells(), ...ottomanCells()].map((c) => c.p)
+/** lengkung di antara dua tiang yang bersebelahan di kisinya; modul berbentang 6 m, di bangunan lama diregangkan ke jarak tiangnya */
 export function nabawiArches(): Mod[] {
-  const cols = nabawiColumns(), key = new Set(cols.map(String)), out: Mod[] = []
-  for (const [x, z] of cols) {
-    if (key.has(String([x + GRID, z]))) out.push(at(x + 9, z))
-    if (key.has(String([x, z + GRID]))) out.push({ ...at(x, z + 9), ry: Math.PI / 2 })
+  const out: Mod[] = []
+  const sc = (k: number) => (Math.abs(k - 1) < 1e-9 ? {} : { s: [k, 1, 1] as [number, number, number] })
+  const link = (cells: { p: Pt; i: number; j: number }[], sx: number, sz: number) => {
+    const at2 = new Map(cells.map((c) => [`${c.i},${c.j}`, c.p]))
+    for (const { p: [x, z], i, j } of cells) {
+      const e = at2.get(`${i + 1},${j}`), s = at2.get(`${i},${j + 1}`)
+      if (e) out.push({ p: [(x + e[0]) / 2, 0, z], ...sc(sx) })
+      if (s) out.push({ p: [x, 0, (z + s[1]) / 2], ry: Math.PI / 2, ...sc(sz) })
+    }
   }
+  link(wingCells(), 1, 1); link(oldCells(), 1, OLD_STEP_Z / BAY); link(ottomanCells(), 2, OTT_STEP_Z / BAY)
   return out
 }
-/** petak langit-langit; petak tepi (selebar 9 m) memakai modul yang dipersempit, bagian lama lima × dua petak */
+/** petak kisi perluasan [i, j] yang beratap: di luar bangunan lama dan bukan petak kubah */
+const wingBay = (i: number, j: number) => !domeBay(i, j) && !(gx(i + 0.5) > MQ.oldX0 && gx(i + 0.5) < MQ.oldX1 && gz(j + 0.5) > MQ.oldNorth)
+/** tepi bangunan lama dibulatkan ke luar ke garis kisi perluasan, supaya atap dan langit-langit keduanya bertemu tanpa celah */
+const OLD_RX0 = gx(Math.floor((MQ.oldX0 - MQ.x0) / BAY)), OLD_RX1 = gx(Math.ceil((MQ.oldX1 - MQ.x0) / BAY)), OLD_RZ0 = gz(Math.floor((MQ.oldNorth - MQ.zNorth) / BAY))
+/** batas petak bangunan lama dari barat ke timur (dua petak tepi lebih sempit) dan dari utara ke selatan (bagian Utsmani dibagi delapan) */
+const OLD_XS = [OLD_RX0, ...Array.from({ length: 16 }, (_, k) => oldX(k)), OLD_RX1]
+const OLD_ZS = [OLD_RZ0, ...Array.from({ length: OLD_ROWS }, (_, k) => oldZ(k + 1)), ...Array.from({ length: 8 }, (_, k) => MQ.zOttoman + ((k + 1) * (MQ.zQibla - MQ.zOttoman)) / 8)]
+/** petak langit-langit 6 × 6 m, satu per petak kisi; di bangunan lama diregangkan ke petaknya */
 export function nabawiCeiling(): Mod[] {
-  const out: Mod[] = [], cells = (lo: number, hi: number, ax: number[]) => [[lo, ax[0]], ...ax.slice(1).map((v, i) => [ax[i], v]), [ax[ax.length - 1], hi]]
-  for (const [x0, x1] of cells(MQ.x0, MQ.x1, CX)) for (const [z0, z1] of cells(MQ.zNorth, MQ.zWing, CZ)) {
-    const x = (x0 + x1) / 2, z = (z0 + z1) / 2
-    if (COURTS.some((c) => inRect(x, z, c)) || SLIDING_DOMES.some(([a, b]) => Math.abs(a - x) < 9 && Math.abs(b - z) < 9)) continue
-    out.push({ p: [x, 0, z], s: [(x1 - x0) / GRID, 1, (z1 - z0) / GRID] })
+  const out: Mod[] = []
+  for (let i = 0; i < NB_COLS; i++) for (let j = 0; j < NB_ROWS; j++) if (wingBay(i, j)) out.push(at(gx(i + 0.5), gz(j + 0.5)))
+  for (let a = 0; a + 1 < OLD_XS.length; a++) for (let b = 0; b + 1 < OLD_ZS.length; b++) {
+    const x = (OLD_XS[a] + OLD_XS[a + 1]) / 2, z = (OLD_ZS[b] + OLD_ZS[b + 1]) / 2
+    if (!COURTS.some((c) => inRect(x, z, c))) out.push({ p: [x, 0, z], s: [(OLD_XS[a + 1] - OLD_XS[a]) / BAY, 1, (OLD_ZS[b + 1] - OLD_ZS[b]) / BAY] })
   }
-  const w = (MQ.oldX1 - MQ.oldX0) / 5, d = (MQ.zQibla - MQ.zWing) / 2
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) out.push({ p: [MQ.oldX0 + (i + 0.5) * w, 0, MQ.zWing + (j + 0.5) * d], s: [w / GRID, 1, d / GRID] })
   return out
 }
-/** bidang atap: persegi panjang di sekeliling dua halaman dalam, lalu atap bagian lama */
+/** bidang atap: tiap baris petak perluasan dipotong di petak kubah dan di bangunan lama, lalu atap bangunan lama di sekeliling dua halamannya */
 export function nabawiRoof(): Rect[] {
-  const [n, s] = COURTS, x0 = MQ.x0, x1 = MQ.x1
-  return [{ x0, x1, z0: MQ.zNorth, z1: n.z0 }, { x0, x1, z0: n.z1, z1: s.z0 }, { x0, x1, z0: s.z1, z1: MQ.zWing }, ...[n, s].flatMap((c) => [{ x0, x1: c.x0, z0: c.z0, z1: c.z1 }, { x0: c.x1, x1, z0: c.z0, z1: c.z1 }]), { x0: MQ.oldX0, x1: MQ.oldX1, z0: MQ.zWing, z1: MQ.zQibla }]
+  const out: Rect[] = []
+  for (let j = 0; j < NB_ROWS; j++) for (let i = 0; i < NB_COLS; i++) {
+    if (!wingBay(i, j)) continue
+    let e = i; while (e + 1 < NB_COLS && wingBay(e + 1, j)) e++
+    out.push({ x0: gx(i), x1: gx(e + 1), z0: gz(j), z1: gz(j + 1) }); i = e
+  }
+  const x0 = OLD_RX0, x1 = OLD_RX1, z0 = OLD_RZ0, [n, s] = COURTS
+  out.push({ x0, x1, z0, z1: n.z0 }, { x0, x1, z0: n.z1, z1: s.z0 }, { x0, x1, z0: s.z1, z1: MQ.zQibla }, ...[n, s].flatMap((c) => [{ x0, x1: c.x0, z0: c.z0, z1: c.z1 }, { x0: c.x1, x1, z0: c.z0, z1: c.z1 }]))
+  return out
 }
-export const nabawiLamps = (): Mod[] => nabawiArches().filter((m, i) => !m.ry && i % 2 === 0)
-export const slidingDomes = (): Mod[] => SLIDING_DOMES.map(([x, z]) => at(x, z, MQ.wallH))
+/** lampu gantung di tengah petak, tiap tiga petak ke dua arah; modulnya dibuat untuk plafon 11,95 m, dinaikkan ke plafon 12,55 m */
+export function nabawiLamps(): Mod[] {
+  const out: Mod[] = [], y = MQ.ceil - 11.95
+  for (let i = 1; i < NB_COLS; i += 3) for (let j = 1; j < NB_ROWS; j += 3) if (wingBay(i, j) && !DOME_BAYS.some(([a, b]) => Math.abs(i - a - 1) < 3 && Math.abs(j - b - 1) < 3)) out.push(at(gx(i + 0.5), gz(j + 0.5), y))
+  for (let a = 2; a + 1 < OLD_XS.length; a += 3) for (let b = 1; b + 1 < OLD_ZS.length; b += 3) { const x = (OLD_XS[a] + OLD_XS[a + 1]) / 2, z = (OLD_ZS[b] + OLD_ZS[b + 1]) / 2; if (!COURTS.some((c) => inRect(x, z, c, 3))) out.push(at(x, z, y)) }
+  return out
+}
+export const slidingDomes = (): Mod[] => SLIDING_DOMES.map(([x, z]) => at(x, z, MQ.roof))
+/** batas tiap petak kubah */
+export const domeCourts = (): Rect[] => DOME_BAYS.map(([i, j]) => ({ x0: gx(i), x1: gx(i + DOME_SPAN), z0: gz(j), z1: gz(j + DOME_SPAN) }))
 export const greenDome = (): Mod[] => [at(DOME[0], DOME[1], MQ.wallH)]
-/** kubah kecil keperakan di atap bagian lama dan satu kubah lebih besar di atas mihrab lama; jumlah dan letaknya estimasi */
+/** kubah kecil keperakan di atap bagian Utsmani dan satu kubah lebih besar di atas mihrab lama; jumlah dan letaknya estimasi */
 export function silverDomes(): Mod[] {
   const out: Mod[] = [{ p: [17, MQ.wallH, -34], s: [5, 5, 5] }]
-  for (let x = MQ.oldX0 + 6; x <= MQ.oldX1 - 5; x += 7.2) for (let z = MQ.zWing + 4.5; z <= MQ.zQibla - 4; z += 7.2) {
+  for (let x = MQ.oldX0 + 6; x <= MQ.oldX1 - 5; x += 7.2) for (let z = MQ.zOttoman + 4.5; z <= MQ.zQibla - 4; z += 7.2) {
     if (Math.hypot(x - DOME[0], z - DOME[1]) < 12.8 || Math.hypot(x - 17, z + 34) < 8) continue
     out.push({ p: [x, MQ.wallH, z], s: [2.5, 2.5, 2.5] })
   }
@@ -76,8 +164,9 @@ export function silverDomes(): Mod[] {
 export const minaretMods = (kind: 'menara_nb104' | 'menara_nb70' | 'menara_nb60'): Mod[] => MINARETS.filter((_, i) => (i < 2 ? 'menara_nb60' : i < 4 ? 'menara_nb70' : 'menara_nb104') === kind).map(([x, z]) => at(x, z))
 export const chamberMod = (): Mod[] => [at((CHAMBER.x0 + CHAMBER.x1) / 2, (CHAMBER.z0 + CHAMBER.z1) / 2)]
 export const MIMBAR: Pt = [-5, -45]
-export const shelves = (): Mod[] => nabawiColumns().filter((_, i) => i % 3 === 0).map(([x, z]) => at(x + 1.7, z))
-export const ZAMZAM: Pt[] = [[-30, -52], [-30, -56], [40, -70], [-180, -120], [190, -120], [0, -280], [-100, -280], [100, -280]]
+export const shelves = (): Mod[] => nabawiColumns().filter((_, i) => i % 9 === 0).map(([x, z]) => at(x + 1.4, z))
+/** dispenser zamzam: dua di bagian Utsmani, satu di bangunan lama, lima di tengah petak perluasan */
+export const ZAMZAM: Pt[] = [[-30, -52], [-30, -56], [40, -70], ...([[3, 28], [65, 28], [32, 2], [16, 2], [50, 2]] as [number, number][]).map(([i, j]): Pt => [gx(i + 0.5), gz(j + 0.5)])]
 
 // ---------- payung halaman: 26 × 26 m, dua ketinggian berselang (14,04 m dan 15,03 m)
 /** poros jalan kaki di halaman yang tidak boleh tertutup tiang payung */
@@ -87,13 +176,13 @@ export function plazaUmbrellas(): Mod[] {
   const out: Mod[] = []
   for (let i = -11; i < 11; i++) for (let j = 0; j < 20; j++) {
     const x = 13 + i * 26, z = 97 - j * 26
-    if (z < PLAZA.z0 + 13 || (x > MQ.x0 - 14 && x < MQ.x1 + 14 && z > MQ.zNorth - 14 && z < 14) || LANES.some((l) => near(x, z, l) < 1.8)) continue
+    if (z < PLAZA.z0 + 13 || (x > MQ.x0 - 14 && x < MQ.x1 + 8 && z > MQ.zNorth - 14 && z < 14) || LANES.some((l) => near(x, z, l) < 1.8)) continue
     out.push({ p: [x, 0, z], s: [1, (i + j) % 2 ? 15.03 / 14.04 : 1, 1] })
   }
   return out
 }
-/** enam payung di tiap halaman dalam, diperkecil supaya pas dengan petak 18 m; ukurannya estimasi */
-export const courtUmbrellas = (): Mod[] => COURTS.flatMap((c) => [0, 1, 2].flatMap((i) => [0, 1].map((j): Mod => ({ p: [c.x0 + 9 + i * GRID, 0, c.z0 + 9 + j * GRID], s: [0.69, 0.8, 0.69] }))))
+/** enam payung di tiap halaman dalam (12 seluruhnya, jumlah dari sumber), diperkecil supaya pas; ukurannya estimasi */
+export const courtUmbrellas = (): Mod[] => COURTS.flatMap((c) => [0, 1, 2].flatMap((i) => [0, 1].map((j): Mod => ({ p: [c.x0 + ((i + 0.5) * (c.x1 - c.x0)) / 3, 0, c.z0 + ((j + 0.5) * (c.z1 - c.z0)) / 2], s: [0.69, 0.8, 0.69] }))))
 
 // ---------- Masjid Bir Ali: 80 × 80 m, sembilan petak lengkung, kubah barel, halaman dalam
 export const BA = { hx: 40, z0: -90, z1: -10, bay: 80 / 9, row: 8, vaultY: 11, court: { x0: -200 / 9, x1: 200 / 9, z0: -50, z1: -26 } as Rect } as const

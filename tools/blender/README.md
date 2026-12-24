@@ -119,7 +119,8 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 - Penataan: `src/game/render/madinah/nabawiModules.ts` dan `src/game/render/transit/layananModules.ts`; pemasangan: `Nabawi.tsx`, `BirAli.tsx`, `City.tsx`, `Airport.tsx`, `transit/Props.tsx`.
 - Modul bertingkat detail (`_lod0..2`) digambar `InstLod`; benda dalam ruangan (satu tingkat) digambar `Prop` atau `PropInst`. Warna sofa dan koper dikalikan dari bahan `polos`.
 - Bus dan mobil menghadap −x, pintu bus di sisi −z. Jendela hotel memakai bahan `jendela_hotel` supaya menyala pada malam hari.
-- Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang.
+- Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang; `nabawiPlan.test.ts` memeriksa denah (luas, kisi 6 m, jumlah tiang, petak kubah, pintu, atap).
+- Modul perluasan Raja Fahd berbentang 6 m: `nb_tiang` (awal lengkung 5,6 m), `nb_lengkung`, `nb_plafon` (12,55 m), `kubah_geser` (y = 0 di permukaan atap 13,1 m). Di bangunan lama lengkung dan plafon diregangkan ke jarak tiangnya.
 
 ## Ornamen dari Rhino: `tools/rhino/ornamen.py`
 

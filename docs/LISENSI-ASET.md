@@ -14,7 +14,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `referensi/interior/haram/*.jpg` | foto Wikimedia Commons, diperkecil; daftar pembuat dan lisensi di `referensi/interior/SUMBER.md` | CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0 (per berkas); hanya rujukan, tidak dimuat permainan |
 | `public/assets/buildings/masaa.glb` beserta teksturnya | dibuat `tools/blender/build_tahap3.py`; tekstur digambar oleh skrip | milik proyek |
 | `public/assets/buildings/masyair.glb` beserta teksturnya | dibuat `tools/blender/build_tahap5.py`; tekstur digambar oleh skrip | milik proyek; garis kaki Jabal Rahmah dari OpenStreetMap (ODbL) |
-| `public/assets/buildings/nabawi.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_nabawi.py`; tekstur digambar oleh skrip | milik proyek; letak menara dan halaman dalam dari OpenStreetMap (ODbL) |
+| `public/assets/buildings/nabawi.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_nabawi.py`; tekstur digambar oleh skrip | milik proyek; letak menara, halaman dalam dan ukuran denah dari OpenStreetMap (ODbL); ukuran tinggi ruang, jarak tiang dan kubah geser dari sumber tertulis di `docs/UKURAN.md` [48]–[50] (hanya angka, tanpa teks atau gambar yang disalin) |
 | `public/assets/buildings/layanan.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_layanan.py`; tekstur digambar oleh skrip, tanpa merek atau logo | milik proyek |
 | `src/game/data/masyairOsm.ts` (tenda Mina, jembatan Jamarat, Jabal Rahmah) dan lebar serta kemiringan Mas'a | OpenStreetMap lewat Overture Maps, rilis 2026-12-16.0 | ODbL, © kontributor OpenStreetMap |
 | Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |

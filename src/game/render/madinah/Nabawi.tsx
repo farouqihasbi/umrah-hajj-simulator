@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { CHAMBER, FENCES, FENCE_HALF, GATE_SIGNS, MINARETS, MOSQUE_WALLS, MQ, PLAZA, RAWDAH, STRIP, solidRuns, type Pt } from '../../config/madinah'
+import { CHAMBER, FENCES, FENCE_HALF, GATE_SIGNS, MINARETS, MOSQUE_WALLS, MQ, OLD_WALLS, PLAZA, RAWDAH, STRIP, solidRuns, type Pt } from '../../config/madinah'
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight } from '../haram/InstLod'
 import { carpetTexture, courtyardTexture } from '../textures'
@@ -20,8 +20,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   useNabawiLight(night)
   const quality = useGame((s) => s.quality)
   const marble = useMemo(() => { const t = courtyardTexture(); t.repeat.set((PLAZA.x1 - PLAZA.x0) / 12, (STRIP.z1 - PLAZA.z0) / 12); return t }, [])
-  const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(100, 60); return t }, [])
-  const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(24, 10); return t }, [])
+  const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(104, 56); return t }, [])
+  const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(24, 14); return t }, [])
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)'); t.repeat.set(6, 5); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), columns: N.nabawiColumns(), arches: N.nabawiArches(), ceiling: N.nabawiCeiling(), lamps: N.nabawiLamps(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
@@ -31,13 +31,13 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {MOSQUE_WALLS.flatMap((s) => solidRuns(s, N.DOOR_HALF)).map((w, i) => <Run key={`w${i}`} a={w.a} b={w.b} h={MQ.wallH} />)}
+        {[...MOSQUE_WALLS, ...OLD_WALLS].flatMap((s) => solidRuns(s, N.DOOR_HALF)).map((w, i) => <Run key={`w${i}`} a={w.a} b={w.b} h={MQ.wallH} />)}
         {FENCES.flatMap((s) => solidRuns(s, FENCE_HALF)).map((w, i) => <Run key={`f${i}`} a={w.a} b={w.b} h={3.2} />)}
         {MINARETS.map(([x, z], i) => <CuboidCollider key={`m${i}`} args={[i < 4 ? 3 : 3.6, 6, i < 4 ? 3 : 3.6]} position={[x, 6, z]} />)}
         <CuboidCollider args={[(CHAMBER.x1 - CHAMBER.x0) / 2, 3.5, (CHAMBER.z1 - CHAMBER.z0) / 2]} position={[(CHAMBER.x0 + CHAMBER.x1) / 2, 3.5, (CHAMBER.z0 + CHAMBER.z1) / 2]} />
         <CuboidCollider args={[1, 1.7, 1.8]} position={[N.MIMBAR[0], 1.7, N.MIMBAR[1]]} />
         {m.umbrellas.map(({ p }, i) => <CylinderCollider key={`u${i}`} args={[3, 0.9]} position={[p[0], 3, p[2]]} />)}
-        {m.columns.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.9]} position={[x, 3, z]} />)}
+        {m.columns.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.7]} position={[x, 3, z]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
       <InstLod name="nb_gerbang" items={m.gates} shadow />

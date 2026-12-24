@@ -13,7 +13,7 @@ import { COURTS, nabawiColumns, nabawiRoof } from './nabawiModules'
 
 // Bagian Masjid Nabawi yang bergerak atau bergantung pada letak pemain. Penataan modul: nabawiModules.ts; tingkat keyakinan: data/nabawiRef.ts.
 
-/** pemain berada di dalam bangunan masjid (ruang shalat utara atau bagian lama) */
+/** pemain berada di dalam bangunan masjid (perluasan Raja Fahd beserta bangunan lama di tengahnya, atau ujung selatan bangunan lama) */
 export const inNabawi = (x: number, z: number) => (x > MQ.x0 && x < MQ.x1 && z > MQ.zNorth && z < MQ.zWing) || (x > MQ.oldX0 && x < MQ.oldX1 && z >= MQ.zWing && z < MQ.zQibla)
 
 /** `roof`: disembunyikan hanya bila pemain di dalam dan kamera naik di atas atap. `room`: isi ruang shalat, digambar bila pemain di dalam atau dekat bangunan, atau kamera di atas atap */
@@ -27,14 +27,14 @@ export function NabawiGroup({ kind, children }: { kind: 'roof' | 'room'; childre
   return <group ref={ref}>{children}</group>
 }
 
-/** bidang atap datar (hanya terlihat dari atas); langit-langitnya modul nb_plafon */
+/** bidang atap datar; langit-langitnya modul nb_plafon, dan dari jauh (modul itu tidak digambar lagi) sisi bawah bidang inilah yang terlihat */
 export function NabawiRoof() {
   const geo = useMemo(() => {
     const p: number[] = [], i: number[] = []
     for (const r of nabawiRoof()) { const b = p.length / 3; p.push(r.x0, 0, r.z1, r.x1, 0, r.z1, r.x1, 0, r.z0, r.x0, 0, r.z0); i.push(b, b + 1, b + 2, b, b + 2, b + 3) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(i); g.computeVertexNormals(); return g
   }, [])
-  return <mesh geometry={geo} position={[0, MQ.wallH + 0.4, 0]} receiveShadow><meshStandardMaterial color="#ece6d8" roughness={0.6} userData={{ noBrick: true }} /></mesh>
+  return <mesh geometry={geo} position={[0, MQ.roof, 0]} receiveShadow><meshStandardMaterial color="#ece6d8" roughness={0.6} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
 }
 
 /**
@@ -66,8 +66,8 @@ export function Sitters({ count }: { count: number }) {
     let s = 77
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), cols = nabawiColumns(), out: [number, number][] = []
     while (out.length < count) {
-      const x = -60 + r() * 130, z = -118 + r() * 54
-      if (cols.some(([a, b]) => Math.hypot(a - x, b - z) < 2.4) || COURTS.some((c) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
+      const x = -60 + r() * 130, z = -118 + r() * 42
+      if (Math.abs(x - MQ.oldX0) < 1.6 || Math.abs(x - MQ.oldX1) < 1.6 || cols.some(([a, b]) => Math.hypot(a - x, b - z) < 2.4) || COURTS.some((c) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
       out.push([x, z])
     }
     return out

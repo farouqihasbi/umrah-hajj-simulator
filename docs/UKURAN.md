@@ -139,15 +139,21 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 
 | Bagian | Ukuran di model (m) | Status | Catatan |
 |---|---|---|---|
-| Masjid Nabawi: denah luar, tinggi 13 (model 12 + gerigi) | persegi panjang 400 × 235 dan bagian lama 94 × 40 | terverifikasi | [23], disederhanakan menjadi persegi panjang |
+| Masjid Nabawi: perluasan Raja Fahd | 414 × 222 (69 × 37 petak 6 m) mengelilingi bangunan lama; luas 80.643 m² | terverifikasi | [23] garis luar peta (81.489 m²), [48] 82.000 m². Tonjolan gerbang dan lekuk dinding diluruskan; selisih luas 1,7% |
+| Masjid Nabawi: bangunan lama | 94,9 × 175,4; batas perluasan Saudi pertama 128 m dari dinding utaranya | terverifikasi | [23]; panjang 128 dari [49]. Lebar di [49] 91, di peta 94,9: dipakai peta |
+| Tinggi ruang, awal lengkung, permukaan atap | 12,55; 5,6; 13,1 | terverifikasi | [48] tinggi lantai dasar 12,55; [49] awal lengkung 5,6 dan puncak kubah 16,65 di atas lantai, 3,55 di atas atap (jadi atap 13,1). Puncak dinding luar 13 dari [23] |
+| Jarak tiang perluasan Raja Fahd | 6 | terverifikasi | [48] "6 m atau 18 m". 1.998 tiang di model; [48] 2.028, [49] 2.104 |
+| Tiang perluasan: garis tengah badan 0,78, alas 1,4 | | estimasi | dari foto; belum ada sumber tertulis |
+| Lengkung perluasan: bukaan 4,8, puncak 8,5, dinding di atasnya sampai 12,5 | | estimasi | awal lengkung 5,6 bersumber; tinggi puncak dari foto |
 | Menara perluasan kedua (6) | tinggi 103,6 | terverifikasi | [29] menyebut 104; halaman lain di sumber yang sama 105 |
 | Menara perluasan pertama (2) | tinggi 69,6 | terverifikasi | [29] menyebut 70; sumber lain "33 m lebih rendah" dari yang baru |
 | Menara sisi kiblat (2) | tinggi 59,6 | estimasi | Sumber sejarah menyebut 120 hasta untuk menara tenggara. Letaknya digeser beberapa meter ke luar supaya jalur Gerbang 41 bebas |
-| Kubah geser | 27 buah, alas 18 × 18 | terverifikasi | [30]. Letak tiap kubah, garis tengah 15 dan hiasannya estimasi; tidak bergeser di permainan |
+| Kubah geser | 27 buah, petak 18 × 18, jari-jari 7,35, puncak 3,55 di atas atap | terverifikasi | [30], [48], [49]. Letak tiap kubah PERKIRAAN (tiga lajur kali empat baris di tiap sayap, tiga di depan bangunan lama); hiasannya estimasi; tidak bergeser di permainan |
 | Payung halaman | 26 × 26, tepi 14,04 dan 15,03, tertutup 21,07 | terverifikasi | [31], [32]. Aslinya 250 buah; di model 244 di kisi 26 m yang letaknya estimasi |
-| Dua halaman dalam | 54 × 36 masing-masing | estimasi | Peta: 53 × 37 dan 51 × 38; dipaskan ke kisi tiang 18 m. Enam payung kecil di tiap halaman estimasi |
+| Dua halaman dalam | 54 × 36,6 masing-masing | terverifikasi | [23]: 53,8 × 37,1 dan 51,8 × 37,5; dipaskan ke garis tiang bangunan lama, selisih paling besar 2,4. Dua belas payung dari [49]; ukuran payungnya estimasi |
+| Tiang bangunan lama (perluasan Saudi pertama) | 16 garis berjarak 6, 21 baris berjarak 6,1; 246 tiang lepas | estimasi | [49] dan [50] menyebut 232 tiang lepas; jarak tiangnya belum bersumber |
+| Tiang bagian Utsmani | jarak 12 × 11,85 | sementara | hanya penumpu langit-langit sampai langkah bangunan lama dikerjakan |
 | Kubah Hijau | alas 18, garis tengah 16,4, tinggi 19 di atas atap | estimasi | Peta mencatat tapak 16 × 17; tinggi mengikuti foto |
-| Tiang 6,2, lengkung sampai 12, kisi 18 | | estimasi | |
 | Kamar makam 22 × 26 × 7, mimbar, rak, dispenser zamzam | | estimasi | |
 | Bir Ali: denah luar | 80 × 80 | terverifikasi | [23]: 79 × 80 (6.281 m²), sesuai luas ± 6.400 m² di [33] |
 | Bir Ali: menara utama 64, lima menara, 13 kubah | | terverifikasi | [33] untuk tinggi dan jumlah. Tinggi empat menara sudut (26), letak dan ukuran kubah estimasi |
@@ -263,3 +269,6 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 45. Foto Wikimedia Commons "Great Mosque of Mecca1.jpg" (pembuat di data berkas: Yasser Bakhsh; dari Menara Jam, sekitar 2019), https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Mecca1.jpg; dibuka 2026-12-24 hanya untuk menghitung lengkung fasad; lisensi belum dicocokkan di halaman berkasnya
 46. https://www.al-jazirah.com/2001/20010923/ym60.htm dan https://www.al-jazirah.com/2008/20080925/ym1.htm (perluasan Raja Fahd: 492 tiang per lantai, tiang bulat 0,81 dan persegi 0,93, tinggi lantai 10, tiga kubah 15 × 15, fasad 20,96); halaman dibuka 2026-12-24
 47. https://ar.wikipedia.org/wiki/توسعة_المسجد_الحرام (dua bangunan eskalator 375 m², dua kelompok eskalator dalam di kedua sisi pintu utama); halaman dibuka 2026-12-24
+48. https://saudipedia.com/en/the-second-saudi-expansion-of-the-prophet%22s-mosque (perluasan Saudi kedua: 82.000 m², tinggi lantai dasar 12,55, 2.028 tiang berjarak 6 atau 18 m, 27 kubah geser bergaris tengah 18 m); halaman dibuka langsung 2026-12-24
+49. https://ar.wikipedia.org/wiki/المسجد_النبوي (CC BY-SA; perluasan Saudi pertama 128 × 91 dengan 232 tiang; perluasan kedua: 2.104 tiang, awal lengkung 5,6, 27 petak 324 m², jari-jari kubah 7,35, puncak 3,55 di atas atap dan 16,65 di atas lantai, 12 payung halaman dalam); halaman dibuka langsung 2026-12-24
+50. https://saudipedia.com/en/article/416/religion/the-prophet039s-mosque/the-first-saudi-expansion-of-the-prophets-mosque (perluasan Saudi pertama: 706 tiang, 232 di antaranya bermahkota kuningan, dua halaman); halaman dibuka langsung 2026-12-24

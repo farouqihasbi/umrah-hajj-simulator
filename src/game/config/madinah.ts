@@ -1,7 +1,8 @@
 // Tata letak kawasan Masjid Nabawi, Madinah. Satuan meter; +X = timur, +Z = selatan.
 // Posisi Kubah Hijau, Raudhah, gerbang bernomor, menara, batas halaman, Baqi', jalan dan hotel
-// diambil dari OpenStreetMap (titik acuan 24.4672 LU, 39.6111 BT). Bentuk bangunan disederhanakan
-// menjadi persegi; ini BUKAN rekonstruksi 1:1 yang sudah divalidasi.
+// diambil dari OpenStreetMap (titik acuan 24.4672 LU, 39.6111 BT). Denah bangunan masjid mengikuti garis luar
+// peta dan sumber tertulis di docs/ARSITEKTUR-NABAWI.md; tonjolan gerbang masih disederhanakan. Ini BUKAN
+// rekonstruksi 1:1 yang sudah divalidasi.
 export type Pt = [number, number]
 export interface Rect { x0: number; x1: number; z0: number; z1: number }
 
@@ -13,8 +14,15 @@ export const PLAZA: Rect = { x0: -330, x1: 328, z0: -418, z1: 126 }
 export const STRIP: Rect = { x0: -330, x1: 328, z0: 126, z1: 180 }
 export const BAQI: Rect = { x0: 372, x1: 700, z0: -110, z1: 195 }
 
-/** denah bangunan masjid: sayap perluasan (lebar) + bagian lama di selatan (dinding kiblat) */
-export const MQ = { x0: -195, x1: 205, zNorth: -295, zWing: -60, oldX0: -44, oldX1: 50, zQibla: -20, wallH: 12 } as const
+/**
+ * Denah bangunan masjid (docs/ARSITEKTUR-NABAWI.md). Perluasan Raja Fahd: x0…x1 (69 petak 6 m) dan zNorth…zWing (37 petak),
+ * mengelilingi bangunan lama di barat, utara dan timur. Bangunan lama: oldX0…oldX1 (94,9 m) dari dinding utaranya `oldNorth`
+ * sampai dinding kiblat `zQibla` (175,4 m); `zOttoman` batas antara perluasan Saudi pertama (128 m) dan bagian Utsmani.
+ * `wallH` puncak dinding luar, `roof` permukaan atap (puncak kubah geser 16,65 m dikurangi 3,55 m), `ceil` tinggi ruang, `spring` awal lengkung di atas lantai.
+ */
+export const MQ = { x0: -201.2, x1: 212.8, zNorth: -293.3, zWing: -71.3, oldX0: -44.3, oldX1: 50.6, zQibla: -14.6, oldNorth: -190, zOttoman: -62, wallH: 13, roof: 13.1, ceil: 12.55, spring: 5.6 } as const
+/** jarak tiang perluasan Raja Fahd */
+export const NB_BAY = 6
 export const DOME: Pt = [35, -41]
 export const RAWDAH: Rect = { x0: -2, x1: 22, z0: -48, z1: -26 }
 /** kamar makam (hujrah) */
@@ -22,38 +30,51 @@ export const CHAMBER: Rect = { x0: 25, x1: 47, z0: -54, z1: -28 }
 
 export interface WallSeg { a: Pt; b: Pt; gates: number[] }
 /** dinding masjid; `gates` = posisi pintu sepanjang sumbu dinding */
+/** sumbu gerbang jatuh di tengah petak 6 m, supaya orang yang masuk berjalan di antara dua deret tiang */
 export const MOSQUE_WALLS: WallSeg[] = [
-  { a: [MQ.x0, MQ.zWing], b: [MQ.oldX0, MQ.zWing], gates: [-120] },
+  { a: [MQ.x0, MQ.zWing], b: [MQ.oldX0, MQ.zWing], gates: [-120.2] },
   { a: [MQ.oldX0, MQ.zWing], b: [MQ.oldX0, MQ.zQibla], gates: [-30, -42] },
   { a: [MQ.oldX0, MQ.zQibla], b: [MQ.oldX1, MQ.zQibla], gates: [] },
   { a: [MQ.oldX1, MQ.zQibla], b: [MQ.oldX1, MQ.zWing], gates: [-24, -50] },
-  { a: [MQ.oldX1, MQ.zWing], b: [MQ.x1, MQ.zWing], gates: [85, 139] },
-  { a: [MQ.x1, MQ.zWing], b: [MQ.x1, MQ.zNorth], gates: [-119, -185, -249] },
-  { a: [MQ.x1, MQ.zNorth], b: [MQ.x0, MQ.zNorth], gates: [129, 66, 6, -57, -110] },
-  { a: [MQ.x0, MQ.zNorth], b: [MQ.x0, MQ.zWing], gates: [-252, -188, -118] },
+  { a: [MQ.oldX1, MQ.zWing], b: [MQ.x1, MQ.zWing], gates: [83.8, 137.8] },
+  { a: [MQ.x1, MQ.zWing], b: [MQ.x1, MQ.zNorth], gates: [-116.3, -188.3, -254.3] },
+  { a: [MQ.x1, MQ.zNorth], b: [MQ.x0, MQ.zNorth], gates: [131.8, 65.8, 5.8, -54.2, -108.2] },
+  { a: [MQ.x0, MQ.zNorth], b: [MQ.x0, MQ.zWing], gates: [-254.3, -188.3, -116.3] },
+]
+/** sumbu tengah bangunan lama */
+export const OLD_AXIS = (MQ.oldX0 + MQ.oldX1) / 2
+/**
+ * Dinding bangunan lama yang sekarang berada di dalam perluasan Raja Fahd, dengan pintunya: Bab al-Malik Saud (barat) dan
+ * Bab al-Malik Abdulaziz (timur), serta tiga pintu utara (Umar, Abdul Majid, Utsman). Nama pintunya dari sumber; letak
+ * tepatnya di sepanjang dinding PERKIRAAN (di antara dua halaman dalam, dan di sumbu serta 30 m dari sumbu).
+ */
+export const OLD_WALLS: WallSeg[] = [
+  { a: [MQ.oldX0, MQ.oldNorth], b: [MQ.oldX0, MQ.zWing], gates: [-119.9] },
+  { a: [MQ.oldX0, MQ.oldNorth], b: [MQ.oldX1, MQ.oldNorth], gates: [OLD_AXIS - 30, OLD_AXIS, OLD_AXIS + 30] },
+  { a: [MQ.oldX1, MQ.oldNorth], b: [MQ.oldX1, MQ.zWing], gates: [-119.9] },
 ]
 export const GATE_HALF = 4
 
 export interface GateSign { text: string; x: number; z: number; women?: boolean }
 export const GATE_SIGNS: GateSign[] = [
-  { text: '1 · As-Salam', x: -44, z: -30 },
-  { text: '2 · Abu Bakar', x: -44, z: -42 },
-  { text: "41 · Al-Baqi'", x: 50, z: -24 },
-  { text: '40 · Jibril', x: 50, z: -50 },
-  { text: '5 · Quba', x: -120, z: -60 },
-  { text: '37 · Makkah', x: 139, z: -60 },
-  { text: '38 · Bilal', x: 85, z: -60 },
-  { text: '7–9 · Raja Saud', x: -195, z: -118 },
-  { text: '10–11 · Al-Aqiq', x: -195, z: -188 },
-  { text: '12–14 · pintu wanita', x: -195, z: -252, women: true },
-  { text: '33–35 · Raja Abdul Aziz', x: 205, z: -119 },
-  { text: '31–32 · Abu Dzar', x: 205, z: -185 },
-  { text: '28–30 · pintu wanita', x: 205, z: -249, women: true },
-  { text: '20–22 · Raja Fahd', x: 6, z: -295 },
-  { text: '19 · Badr', x: -57, z: -295 },
-  { text: '23 · Uhud · pintu wanita', x: 66, z: -295, women: true },
-  { text: '16–18 · Umar', x: -110, z: -295 },
-  { text: '24–26 · pintu wanita', x: 129, z: -295, women: true },
+  { text: '1 · As-Salam', x: MQ.oldX0, z: -30 },
+  { text: '2 · Abu Bakar', x: MQ.oldX0, z: -42 },
+  { text: "41 · Al-Baqi'", x: MQ.oldX1, z: -24 },
+  { text: '40 · Jibril', x: MQ.oldX1, z: -50 },
+  { text: '5 · Quba', x: -120.2, z: MQ.zWing },
+  { text: '37 · Makkah', x: 137.8, z: MQ.zWing },
+  { text: '38 · Bilal', x: 83.8, z: MQ.zWing },
+  { text: '7–9 · Raja Saud', x: MQ.x0, z: -116.3 },
+  { text: '10–11 · Al-Aqiq', x: MQ.x0, z: -188.3 },
+  { text: '12–14 · pintu wanita', x: MQ.x0, z: -254.3, women: true },
+  { text: '33–35 · Raja Abdul Aziz', x: MQ.x1, z: -116.3 },
+  { text: '31–32 · Abu Dzar', x: MQ.x1, z: -188.3 },
+  { text: '28–30 · pintu wanita', x: MQ.x1, z: -254.3, women: true },
+  { text: '20–22 · Raja Fahd', x: 5.8, z: MQ.zNorth },
+  { text: '19 · Badr', x: -54.2, z: MQ.zNorth },
+  { text: '23 · Uhud · pintu wanita', x: 65.8, z: MQ.zNorth, women: true },
+  { text: '16–18 · Umar', x: -108.2, z: MQ.zNorth },
+  { text: '24–26 · pintu wanita', x: 131.8, z: MQ.zNorth, women: true },
 ]
 /** sepuluh menara (OpenStreetMap): dua di sisi kiblat, dua dari perluasan pertama (70 m), enam dari perluasan kedua (104 m). Dua yang pertama digeser beberapa meter ke luar supaya jalur Gerbang 41 tetap bebas */
 export const MINARETS: Pt[] = [[-41, -16.5], [53.5, -16.5], [-40, -190], [49, -190], [-187.5, -86.5], [199.5, -84.5], [-186.5, -280], [199.5, -281.5], [-26.5, -292.5], [38, -291.5]]

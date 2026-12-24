@@ -49,6 +49,8 @@ Sumber lama `docs/UKURAN.md` [29] sampai [32] (menara, kubah geser, payung) teta
 
 ## Perbandingan dengan permainan sekarang
 
+Tabel ini memotret keadaan sebelum langkah 1; yang sudah dikerjakan ada di bagian "Langkah 1" di bawah.
+
 | Bagian | Aslinya | Di permainan | Tindakan |
 |---|---|---|---|
 | Garis luar bangunan | 98.094 m², 118 titik, kotak pembungkus 417,5 × 290,9; sisi-sisinya bergerigi oleh tonjolan gerbang [P1] | persegi panjang 400 × 235 ditambah bagian lama 94 × 40 | **diubah**: garis luar mengikuti peta (tonjolan gerbang disederhanakan) |
@@ -76,6 +78,25 @@ Sumber lama `docs/UKURAN.md` [29] sampai [32] (menara, kubah geser, payung) teta
 4. **Pelataran**: 250 payung, bangunan layanan bernomor, pagar dan gerbang halaman dari peta.
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.
+
+## Langkah 1: denah dan perluasan Raja Fahd (2026-12-24)
+
+Yang dibangun:
+
+- **Denah.** Perluasan Raja Fahd 414 × 222 m (69 × 37 petak 6 m) mengelilingi bangunan lama di barat, utara dan timur. Bangunan lama menjadi badan tersendiri 94,9 × 175,4 m dengan dindingnya sendiri di dalam perluasan dan lima pintu (tiga di utara, satu di barat, satu di timur). Luas perluasan 80.643 m² (sumber 82.000, peta 81.489), seluruh bangunan 97.289 m² (sumber 98.326, peta 98.094).
+- **Kisi tiang 6 m** dengan 1.998 tiang (sumber 2.028 dan 2.104). Tiang di depan tiap pintu dan di kaki menara ditiadakan.
+- **27 petak kubah geser 18 × 18 m** yang bebas tiang di tengahnya; kubahnya dibuat ulang menurut sumber: jari-jari 7,35 m, puncak 3,55 m di atas atap dan 16,65 m di atas lantai.
+- **Tinggi.** Ruang 12,55 m, awal lengkung 5,6 m, atap 13,1 m, puncak dinding luar 13 m.
+- **Modul baru di `nabawi.glb`**: tiang (awal lengkung 5,6 m), lengkung lancip bentang 6 m, petak langit-langit 6 × 6 m, kubah geser. Semuanya tiga tingkat detail.
+- **Bangunan lama, sementara.** Bagian perluasan Saudi pertama memakai garis tiang ±6 m pada sumbunya sendiri (246 tiang; sumber 232 tiang lepas) dan kedua halaman dalam di letak peta (selisih paling besar 2,4 m) dengan 12 payung. Bagian Utsmani hanya diberi tiang penumpu berjarak 12 m. Keduanya dikerjakan sungguh-sungguh di langkah 2.
+
+Yang masih perkiraan atau disederhanakan:
+
+- Letak 27 kubah geser: tiga lajur kali empat baris di tiap sayap dengan jarak antarpusat 54 m, simetris terhadap sumbu Gerbang Raja Fahd, dan tiga di antara gerbang itu dan bangunan lama. Belum ada foto udara atau denah yang terbaca.
+- Garis luar diluruskan: tonjolan gerbang dan lekuk dinding selatan sayap (di peta z −61 sampai −73) dijadikan satu garis di −71,3.
+- Letak pintu bangunan lama di sepanjang dindingnya; garis tengah tiang (0,78 m) dan tinggi puncak lengkung (8,5 m).
+- Menara belum dipindah ke letak peta (langkah 3); dua menara sisi kiblat masih di letak lama.
+- Lengkung dan plafon dibuat dengan skrip Blender seperti modul Nabawi lainnya, belum lewat Grasshopper.
 
 ## Yang masih perlu dari pemilik proyek
 
