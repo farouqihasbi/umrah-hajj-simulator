@@ -104,6 +104,7 @@
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS Mas'a setinggi 11,75 m, 64 sampai 103 pada 9 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Masjidil Haram langkah 3".
 - [ ] Manual, HP: FPS di lajur Mas'a setelah plafon dinaikkan, dengan `?stats=1`.
 - [x] Otomatis (2026-12-24): empat dinding Ka'bah 11,68; 9,90; 12,04; 10,18 dan pintu 1,71 × 3,18 berambang 2,22 (`render/kaabaModel.test.ts`); uji main `latihan`, `mw`, `tl` selesai.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS di sekitar Ka'bah 76 sampai 123 pada 8 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Masjidil Haram langkah 4".
 - [ ] Manual: berjalan mengelilingi Ka'bah menempel syadzarwan; tidak tembus di keempat sudut dan tidak tersangkut.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS sayap Raja Fahd dengan kisi tiang 5 m, 58 sampai 88 pada 5 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Sayap Raja Fahd menurut arsitektur aslinya, langkah 1a".
 - [ ] Manual, HP: FPS sayap Raja Fahd (lorong tengah dari Gerbang Raja Fahd, ruang salat) dengan `?stats=1`.

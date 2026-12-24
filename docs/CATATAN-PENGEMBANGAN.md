@@ -995,4 +995,5 @@ Cabang `claude/haram-langkah-4-kabah`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **Uji**: `render/kaabaModel.test.ts` bertambah satu uji (panjang sisi, sudut, pusat, garis luar tabrakan, ukuran pintu); `bun test` 802 lulus, 0 gagal; `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,4 MB).
 - **Uji main otomatis**: `latihan` (tawaf 7 putaran dan sa'i 7 lintasan), `mw` dan `tl` selesai (`screen=complete`).
 - **Segitiga per layar** (batas 300.000): 59.000 sampai 206.000 di delapan pandangan Ka'bah.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `a44a8ec`: dinding pintu dari depan 85; dari atas 123 (terendah 98); Hajar Aswad setinggi mata 80; pintu dan Multazam 76; Rukun Yamani 85; sisi Hijir Ismail 84; sudut barat dari atas 78; kamera permainan di Mataf 80. Semua di atas target 30.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan mengelilingi Ka'bah menempel syadzarwan.
