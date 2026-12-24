@@ -933,5 +933,6 @@ Cabang `claude/nabawi-arsitektur-asli`. Rinciannya di `docs/ARSITEKTUR-NABAWI.md
 - **Uji**: `bun test` 792 lulus, 0 gagal; `bunx tsc --noEmit` bersih; `bun run build` berhasil (inti 4,9 MB, 10 model 6,2 MB). Enam uji baru di `render/madinah/nabawiPlan.test.ts`.
 - **Uji main otomatis**: `nabawi`, `madinah`, `hari1`, `quba`, `ziarahmd`, `tl`, `mw` semuanya `screen=complete` tanpa galat.
 - **Segitiga per layar** (batas 300.000): 106.000 sampai 190.000 di dua belas pandangan bangunan lama.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `38d88c3`: depan dari selatan 91; dari atas 93; dari atas miring 92; Raudhah dari utara 70 (terendah 68); lorong Muwajahah 83; pagar kamar makam dari Raudhah 77; mihrab dan mimbar 78 (terendah 72); langit-langit berkubah 86; batas perluasan Saudi dan bagian Utsmani 76; halaman dalam 70; riwaq perluasan Saudi pertama 68; Raudhah dengan kamera permainan 71.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan langsung dengan tangan di lorong Raudhah (yang ada uji hitung rute dan uji main otomatis).
 - **Menyimpang dari rencana**: modul dibuat dengan skrip Blender, belum lewat Grasshopper. Dakkat al-Aghawat tidak dibuat karena tidak ada ukuran bersumber.
