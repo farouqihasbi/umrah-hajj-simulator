@@ -103,6 +103,8 @@
 - [ ] Manual, HP: FPS sayap Raja Fahd (lorong tengah dari Gerbang Raja Fahd, ruang salat) dengan `?stats=1`.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS lantai atas sayap Raja Fahd dan kubah dari dalam, 67 sampai 95 pada 4 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "langkah 1b".
 - [ ] Manual, HP: naik ramp atau eskalator ke lantai atas, berjalan ke bawah kubah (`?spawn=-138,84&y=10.2&mode=free&stats=1`), catat FPS.
+- [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS dua bangunan eskalator Perluasan Raja Fahd, 54 sampai 102 pada 9 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "langkah 1c".
+- [ ] Manual, HP: dari pelataran selatan masuk bangunan eskalator (`?spawn=-97,193&mode=free&stats=1`), naik, lewat jembatan ke bawah kubah, lalu turun lagi; catat FPS dan apakah ada yang tersangkut.
 
 ## Karakter GLB
 
