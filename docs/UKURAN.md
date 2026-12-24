@@ -24,20 +24,29 @@ Skrip: `tools/blender/build_tahap1.py`. Ukuran induk ada di `src/game/config/wor
 | Lebar hizam | 0,95 | terverifikasi | Wikipedia "Kiswa" [5] |
 | Hizam: 4 lembar per sisi, 16 seluruhnya | 16 | terverifikasi | TRC Leiden / Wikipedia (kutipan pencarian) [5] |
 | Letak hizam | alas 8,73 | terverifikasi | "sekitar dua pertiga tinggi dinding", Al Jazeera [3] |
-| Panel persegi di tiap sudut bawah hizam | 0,90 × 0,90 | estimasi | Keberadaannya disebut [5]; ukuran tidak |
-| Panel panjang di bawah hizam | 1,90 × 0,65, dua per sisi | estimasi | Jumlah berubah menurut masa |
-| Sitarah (tirai pintu) | 3,5 × 6,45 | terverifikasi | "sekitar 6,5 × 3,5" (kutipan pencarian) [5]; contoh lain 5,75 × 3,5 |
+| Panel persegi di tiap sudut bawah hizam | 0,90 × 0,90, berisi lingkaran | estimasi | Keberadaannya disebut [5]; [58] menyebut lingkaran di dalam persegi; ukuran tidak disebut. Di dinding pintu hanya ada di sudut utara, karena sisi satunya ditempati tirai |
+| Panel panjang di bawah hizam | 1,90 × 0,65; dua per sisi, satu di dinding pintu | estimasi | Jumlah berubah menurut masa |
+| Medali berbentuk lampu di bawah hizam | 0,55 × 0,80; tiga per sisi berselang dengan panel panjang, dua ditambah satu di kiri tirai pada dinding pintu | estimasi | Keberadaannya ("qanadil") disebut [58]; jumlah dan ukuran mengikuti gambar acuan bentuk dari pemilik proyek, belum dicocokkan dengan foto |
+| Deret medali tegak dekat sudut Hajar Aswad | empat medali di dinding tenggara, 0,75 dari sudut | estimasi | Mengikuti gambar acuan bentuk; belum dicocokkan dengan foto |
+| Sitarah (tirai pintu) | 3,5 × 6,37; tergantung dari 8,71 sampai 2,34, menonjol 0,40 di depan pintu | terverifikasi (lebar), estimasi (lainnya) | "sekitar 6,5 × 3,5" (kutipan pencarian) [5]; contoh lain 5,75 × 3,5. **Sumber berbeda**: [58] menulis tinggi 7,5 dan lebar 4. Dipakai 3,5 karena tinggi 6,5 cocok dengan jarak alas hizam ke ambang pintu di model |
+| Belahan tirai pintu | setengah lebar 0,55 di tepi bawah, puncak setinggi atas pintu (5,40) | estimasi | Mengikuti gambar acuan bentuk; pintu emas terlihat di celahnya |
 | Tinggi Hajar Aswad dari lantai | 1,5 | terverifikasi | Arab News [6], Saudipedia [7]. Wikipedia menulis 1,12 |
 | Bingkai perak Hajar Aswad | tinggi ±1,0, bukaan ±0,4 | estimasi | |
-| Bukaan Rukun Yamani | tinggi 1,6 | estimasi | |
+| Bukaan kain di sudut Hajar Aswad | separuh lengkung lancip di tiap dinding: lebar 0,55, tegak sampai 1,55, puncak 2,45 di sudut | estimasi | Mengikuti gambar acuan bentuk; batu dinding terlihat di dalamnya |
+| Bukaan kain di Rukun Yamani | separuh lengkung lancip di tiap dinding: lebar 0,38, dari 0,42 sampai puncak 2,05 | estimasi | Sebelumnya persegi setinggi 1,6 |
 | Mizab | panjang 2,53, lebar 0,26, bibir 0,23 | terverifikasi | Saudipedia [8] |
 | Mizab yang keluar dari dinding | 1,95 | estimasi | Sumber [8] menyebut 0,58, tetapi bagian mana yang dimaksud tidak jelas |
-| Syadzarwan | lebar 0,55, tinggi 0,42 | estimasi | Sisi Hijr dibuat ambang rendah 0,16 |
+| Syadzarwan | lebar 0,55, tinggi 0,42 | estimasi | Sisi Hijr dibuat ambang rendah 0,16; [57] menyebut syadzarwan ada di tiga sisi saja |
+| Syadzarwan di bawah pintu | tidak ada, celah 2,5 | terverifikasi (tidak ada), estimasi (lebar celah) | [57]: di bawah dinding pintu tidak ada syadzarwan. Di model celahnya hanya di bawah pintu, dan batu dindingnya terlihat |
+| Gelang pengikat kain di syadzarwan | 41: dinding pintu 11, tenggara 14, barat daya 16 | terverifikasi (jumlah), estimasi (pembagian) | [57] |
+| Tepi atap | lapisan putih berlekuk selebar 0,38; pagar dalam setinggi 0,36 | estimasi | Mengikuti gambar acuan bentuk |
+| Bilik tangga atap | 1,5 × 2,2, tinggi 0,85 dari lantai atap, di sudut utara | estimasi | Mengikuti gambar acuan bentuk; letak di sudut utara mengikuti letak tangga dalam |
 | Tinggi dinding Hijr Ismail | 1,3 | terverifikasi | WikiShia 1,31 [9], Wikipedia 1,33 [10] |
 | Tebal dinding Hijr Ismail | 1,5 | terverifikasi | 1,52 di atas dan 1,44 di bawah, Rifaat Pasha 1901 [9]. Wikipedia menulis 0,90 |
 | Celah masuk Hijr Ismail | 2,3 di kedua ujung | terverifikasi | 2,30 (timur) dan 2,23 (barat) [9]; di model keduanya sama |
 | Jarak dinding Ka'bah ke dinding Hijr | 8,44 | terverifikasi | WikiShia [9]; diukur ke bagian tengah lengkungan |
 | Setengah lebar Hijr Ismail | 5,0 | estimasi | |
+| Lentera di dinding Hijr Ismail | 3: di kedua ujung dan di puncak lengkung | terverifikasi (jumlah), estimasi (letak) | [59] |
 | Lampu di ujung dinding Hijr | 2 buah, 1,66 | estimasi | |
 | Kap kristal Maqam Ibrahim | tinggi 1,30, garis tengah 0,80 | terverifikasi | Saudipedia [11] |
 | Batu maqam | sisi ±0,5 | terverifikasi | Saudipedia [11] |
@@ -304,3 +313,6 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 54. https://saudipedia.com/en/article/1584/religion/the-prophet039s-mosque/pillars-of-the-prophets-mosque (nama dan urutan tiang di Raudhah); halaman dibuka 2026-12-24
 55. https://saudipedia.com/en/mihrab-of-the-prophet%E2%80%99s-mosque (letak Mihrab Nabawi, Sulaimani dan Utsmani); halaman dibuka 2026-12-24
 56. https://madainproject.com/gates_of_masjid_an_nabawi dan halaman tiap gerbangnya (nomor gerbang; Bab al-Hijrah di dinding selatan perluasan kedua); dibaca lewat ringkasan hasil pencarian 2026-12-24, belum dibuka langsung
+57. https://ar.wikipedia.org/wiki/الكعبة (CC BY-SA; syadzarwan dari marmer di tiga sisi dengan 41 gelang pengikat kain, tidak ada di bawah dinding pintu); halaman dibuka 2026-12-24
+58. https://ar.wikipedia.org/wiki/كسوة_الكعبة (CC BY-SA; hizam 95 cm dalam 16 lembar, lingkaran di dalam persegi di sudut, qanadil, tirai pintu 7,5 × 4); halaman dibuka 2026-12-24
+59. https://ar.wikipedia.org/wiki/حجر_إسماعيل (CC BY-SA; tiga lentera di atas dinding Hijr); halaman dibuka 2026-12-24

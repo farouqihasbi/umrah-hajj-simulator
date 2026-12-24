@@ -208,6 +208,28 @@ diputus), archnet.org (429).
 | Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
 | Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level dan mezanin di kiri-kanan Gerbang 79, kereta golf di atap [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
 
+## Ka'bah: bentuk mengikuti gambar acuan (2026-12-24)
+
+Pemilik proyek mengirim tangkapan layar dua model berbayar di TurboSquid sebagai acuan bentuk: "Kaaba" (1111981) dan "Masjid Al-Haram Makkah With Expansion" (2465189, berlabel "Editorial Uses Only"). Yang dipakai hanya **bentuknya**, dibangun ulang oleh `tools/blender/build_tahap1.py`. Tidak ada mesh, tekstur atau gambar dari keduanya di repositori; tekstur kaligrafi di gambar acuan tidak dipakai, dan semua bidang kaligrafi tetap kosong bertanda "perlu aset kaligrafi".
+
+| Kode | Sumber | Cara dibaca |
+|---|---|---|
+| W3 | Wikipedia bahasa Arab, "الكعبة" https://ar.wikipedia.org/wiki/الكعبة (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| W4 | Wikipedia bahasa Arab, "كسوة الكعبة" https://ar.wikipedia.org/wiki/كسوة_الكعبة (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+| W5 | Wikipedia bahasa Arab, "حجر إسماعيل" https://ar.wikipedia.org/wiki/حجر_إسماعيل (CC BY-SA) | halaman dibuka langsung 2026-12-24 |
+
+| Hal | Di permainan | Dasar |
+|---|---|---|
+| Syadzarwan | di tiga sisi; terputus 2,5 m di bawah pintu, batu dindingnya terlihat | [W3]: tiga sisi, tidak ada di bawah dinding pintu. Lebar celah **perkiraan** |
+| Gelang pengikat kain | 41 gelang (11, 14, 16) dengan tali pendek dari tepi bawah kain | jumlah dari [W3]; pembagian per sisi **perkiraan** |
+| Tirai pintu | 3,5 × 6,37 m, tergantung di depan pintu dari bawah hizam sampai ambang, terbelah di tengah bawah sehingga pintu emas terlihat di celahnya | lebar 3,5 dari sumber lama (UKURAN [5]); [W4] menulis 7,5 × 4 (**sumber berbeda**); bentuk belahan mengikuti gambar acuan |
+| Hizam dan bidang di bawahnya | sabuk emas kosong; persegi berisi lingkaran di sudut; medali berbentuk lampu berselang panel panjang; deret empat medali tegak dekat sudut Hajar Aswad | [W4] menyebut lingkaran di dalam persegi dan qanadil; jumlah, ukuran dan deret tegak mengikuti gambar acuan, **belum dicocokkan dengan foto** |
+| Sudut Hajar Aswad dan Rukun Yamani | kain terbuka berbentuk lengkung lancip di kedua dinding, berpelipit emas | mengikuti gambar acuan; ukuran **perkiraan** |
+| Atap | tepi putih berlekuk, pagar dalam, bilik tangga di sudut utara | mengikuti gambar acuan; ukuran **perkiraan** |
+| Dinding Hijir Ismail | tiga lentera: kedua ujung dan puncak lengkung | jumlah dari [W5]; letak **perkiraan** |
+
+Yang tidak diubah: ukuran dinding, pintu, tinggi, Mizab, Maqam Ibrahim, tabrakan dan aturan tawaf. Dari acuan kedua (masjid dengan perluasan) belum ada yang dibangun; gambarnya dipakai nanti untuk mencocokkan bentuk serambi Mataf, gedung perluasan utara dan menaranya, tetap sebagai acuan bentuk saja.
+
 ## Urutan pengerjaan
 
 1. Sayap Raja Fahd.
@@ -218,6 +240,7 @@ diputus), archnet.org (429).
 2. Cincin perluasan Saudi pertama. **(selesai 2026-12-24)**: deret tiang sejajar tiap sisi cincin dengan modul fasad 15,1 m dari peta, tiang sudut di garis bagi, lengkung besar lantai atas satu per modul, tiang lantai atas di garis modul.
 3. Mas'a: tinggi 11,75. **(selesai 2026-12-24)**: ruang lantai dasar 11,75 dari lantai sampai plafon; tiang, dinding dalam, lampu hijau dan ambang ke ruang masjid mengikutinya.
 4. Ka'bah: empat sisi terukur dan pintunya. **(selesai 2026-12-24)**: segi empat 11,68; 9,90; 12,04; 10,18 dengan pintu 1,71 × 3,18 dan ambang 2,22.
+   - **Bentuk mengikuti gambar acuan (2026-12-24)**: tirai pintu, syadzarwan tiga sisi dengan 41 gelang, bukaan kain di kedua sudut, tepi atap, tiga lentera Hijir; rinciannya di bagian "Ka'bah: bentuk mengikuti gambar acuan".
 5. Abraj Al-Bait dan hotel sekitar dari tapak dan tinggi peta.
 
 Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), dan angka FPS beserta perangkatnya.

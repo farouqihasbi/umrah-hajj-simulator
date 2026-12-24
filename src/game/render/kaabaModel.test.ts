@@ -81,3 +81,23 @@ test("empat dinding Ka'bah sepanjang ukuran sumber, hampir siku, berpusat di tit
   // pintu di model: daun 1,71 × 3,18, ambang 2,22 di atas lantai, tepinya 2,0 m dari sudut Hajar Aswad
   expect(script).toContain("DOOR = dict(gap=2.0, w=1.71, y=2.22, h=3.18)")
 })
+
+test("bentuk mengikuti sumber: 41 gelang di syadzarwan tiga sisi, tidak ada syadzarwan di bawah pintu, tirai pintu selebar 3,5 m, tiga lentera di dinding Hijir", () => {
+  // docs/UKURAN.md: 41 gelang pengikat kain, hanya di tiga sisi yang bersyadzarwan (sisi Hijir tidak)
+  const r = script.match(/RINGS = \{'pintu': (\d+), 'tenggara': (\d+), 'barat_daya': (\d+)\}/)!
+  expect(Number(r[1]) + Number(r[2]) + Number(r[3])).toBe(41)
+  // celah syadzarwan di bawah pintu lebih lebar dari pintunya sendiri
+  const gap = Number(script.match(/^GAP = ([\d.]+)/m)![1])
+  expect(gap * 2).toBeGreaterThan(1.71); expect(gap * 2).toBeLessThan(4)
+  // tirai pintu: lebar 3,5 m menurut sumber (docs/UKURAN.md mencatat sumber lain yang menyebut 4 m), tergantung di depan pintu (menonjol 0,2 sampai 0,45 m dari dinding pintu, sisi +x)
+  expect(script).toMatch(/CURT = dict\(w=3\.5, /)
+  const cx = Math.max(...KAABA_CORNERS.map((c) => c[0]))
+  for (const lod of [0, 1, 2]) {
+    const out = box(`kaaba_lod${lod}`, 'kaligrafi').max[0] - cx
+    expect(out).toBeGreaterThan(0.2); expect(out).toBeLessThan(0.45)
+  }
+  // tiga lentera di dinding Hijir: kedua ujung dan puncak lengkung
+  expect(script).toContain('for s in (-1, 0, 1):')
+  // bidang tirai, hizam, panel, dan medali tetap bidang kaligrafi kosong
+  for (const n of ['hizam', 'panjang', 'persegi', 'qindil', 'sitarah']) expect(script).toContain(`uv('${n}')`)
+})

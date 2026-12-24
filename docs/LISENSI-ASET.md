@@ -45,4 +45,6 @@ Pelataran Masjid Nabawi (langkah 4, 2026-12-24): modul `nb_layanan` dan `nb_pila
 
 Enam model TurboSquid lain yang tautannya dikirim pemilik proyek 2026-12-24 (Masjid Nabawi 2285285, payung 2380022, menara 2352555, Raudhah 1516818, Ka'bah 1111981, Abraj Al-Bait 1080484): model berbayar, halamannya belum terbaca dari lingkungan kerja. Pemilik proyek memilih memakainya sebagai acuan bentuk saja; tidak ada mesh, tekstur atau gambar darinya di repositori ini.
 
+Ka'bah mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim tangkapan layar model TurboSquid "Kaaba" (1111981) dan halaman beserta gambar model "Masjid Al-Haram Makkah With Expansion" (2465189; berbayar, berlabel "Editorial Uses Only"). Keduanya dipakai sebagai acuan bentuk saja. `kaaba.glb` tetap dibuat seluruhnya oleh `tools/blender/build_tahap1.py`; tidak ada mesh, tekstur atau gambar dari kedua model itu di repositori, dan tangkapan layarnya tidak disimpan di sini. Gambar acuan memuat tekstur kaligrafi kiswah; tekstur itu tidak dipakai.
+
 Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.

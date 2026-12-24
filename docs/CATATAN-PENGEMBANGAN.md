@@ -1033,3 +1033,22 @@ disesuaikan dengan keadaan di lapangan. Sumber, kutipan dan daftar temuan ada di
 - **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya).
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; naik-turun eskalator baru dengan tangan (baru lewat uji main otomatis).
 
+
+## Masjidil Haram: Ka'bah mengikuti gambar acuan (2026-12-24)
+
+Cabang `claude/kabah-bentuk-referensi`. Pemilik proyek meminta bentuk Ka'bah mengikuti dua model TurboSquid (1111981 dan 2465189) dan mengirim tangkapan layarnya. Dasar dan sumbernya di `docs/ARSITEKTUR-HARAM.md` bagian "Ka'bah: bentuk mengikuti gambar acuan"; hanya bentuk yang diikuti, tidak ada berkas yang disalin (`docs/LISENSI-ASET.md`).
+
+- **Yang berubah** (semuanya di `tools/blender/build_tahap1.py`, lalu `public/assets/buildings/kaaba.glb`):
+  - syadzarwan terputus 2,5 m di bawah pintu dan batu dindingnya terlihat; 41 gelang (11, 14, 16) dengan tali pendek;
+  - tirai pintu 3,5 × 6,37 m tergantung di depan pintu, terbelah di tengah bawah; pintu emas terlihat di celahnya;
+  - hizam dan bidang di bawahnya menjadi bidang emas kosong: persegi berisi lingkaran, medali berbentuk lampu, panel panjang, dan deret empat medali tegak dekat sudut Hajar Aswad;
+  - bukaan kain berbentuk lengkung lancip di sudut Hajar Aswad dan Rukun Yamani;
+  - atap: tepi putih berlekuk, pagar dalam, bilik tangga di sudut utara;
+  - lentera ketiga di puncak lengkung dinding Hijir Ismail.
+- **Yang tidak berubah**: ukuran dinding, pintu, tinggi, Mizab, Maqam Ibrahim, tabrakan, hitungan tawaf, dan langkah misi.
+- **Kaligrafi**: tidak ada huruf yang digambar. Hizam, panel, medali, tirai dan plat pintu memakai bahan `kaligrafi` bertanda "perlu aset kaligrafi"; isinya kisi geometris.
+- **Model**: 17.789 / 2.125 / 371 segitiga (batas 30.000); berkas 763 KB (sebelumnya 531 KB) karena teksturnya lebih rinci; muatan model 6,6 MB (sebelumnya 6,4 MB), inti tetap 4,9 MB.
+- **Uji**: `render/kaabaModel.test.ts` bertambah satu uji (41 gelang, celah di bawah pintu, lebar dan tonjolan tirai, tiga lentera, bidang kaligrafi); `bun test` 812 lulus, 0 gagal; `tsc` bersih; build lulus.
+- **Perbedaan sumber yang dicatat**: tirai pintu 6,5 × 3,5 (sumber lama) atau 7,5 × 4 (Wikipedia bahasa Arab). Dipakai 3,5 × 6,37.
+- **Mengikuti gambar acuan, belum dicocokkan dengan foto**: jumlah dan ukuran medali, deret medali tegak, bentuk belahan tirai, ukuran bukaan sudut, tepi atap, pagar dan bilik tangga.
+- **Uji main otomatis**: `latihan` (tawaf 7 putaran dan sa'i 7 lintasan) dan `mw` selesai (`screen=complete`).

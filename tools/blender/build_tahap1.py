@@ -1,4 +1,4 @@
-# Tahap 1: Ka'bah lengkap (kiswah, pintu, Hajar Aswad, Rukun Yamani, Mizab, syadzarwan), Hijr Ismail, Maqam Ibrahim, lampu awal tawaf.
+# Tahap 1: Ka'bah lengkap (kiswah, tirai pintu, pintu, Hajar Aswad, Rukun Yamani, Mizab, syadzarwan, atap), Hijr Ismail, Maqam Ibrahim, lampu awal tawaf.
 #
 #   python tools/blender/build_tahap1.py <folder keluaran>          (modul bpy, Pillow, numpy)
 #   blender --background --factory-startup --python tools/blender/build_tahap1.py -- <folder keluaran>
@@ -37,16 +37,25 @@ PARAPET = .40
 BELT = (8.73, 9.68)                                         # hizam: lebar 0,95 m, sekitar dua pertiga tinggi
 DOOR = dict(gap=2.0, w=1.71, y=2.22, h=3.18)                # gap = jarak tepi pintu ke sudut Hajar Aswad (Multazam); Hajar Aswad di kiri pintu
 LABEL = 'perlu aset kaligrafi'
+RINGS = {'pintu': 11, 'tenggara': 14, 'barat_daya': 16}     # 41 gelang pengikat kain di syadzarwan (docs/UKURAN.md)
+GAP = 1.25                                                  # setengah lebar bagian tanpa syadzarwan di bawah pintu
+CURT = dict(w=3.5, lift=.12, out=.40, gap=.55, apex=1.0)     # tirai pintu: lebar, jarak tepi bawah dari ambang, tonjolan di depan pintu, belahan bawah
+# belahan tirai pada teksturnya: tinggi puncak (dari atas, 0..1) dan setengah lebar di tepi bawah (0..1)
+SLIT_V = (BELT[0] - .02 - (DOOR['y'] + DOOR['h'] * CURT['apex'])) / (BELT[0] - .02 - DOOR['y'] - CURT['lift'])
+SLIT_W = CURT['gap'] / CURT['w']
+# medali berbentuk lampu gantung di bawah hizam: separuh kanan garis luarnya, dari bawah ke atas (lebar dan tinggi 1)
+LAMP = [(0, 0), (.09, .03), (.11, .09), (.36, .17), (.50, .34), (.46, .52), (.30, .70), (.13, .84), (.08, .93), (0, 1)]
 
 # ---------------------------------------------------------------- tekstur
 GD, GM, GL = (142, 102, 34), (222, 174, 74), (250, 222, 140)  # emas gelap, badan, kilau
 LG = 150                                                     # kadar logam (0..255): sebagian saja, supaya emas tetap terbaca di sisi teduh
 K = (13, 12, 12)
 A = Atlas(1024)
-A.region('pintu', 0, 0, 330, 540); A.region('sitarah', 340, 0, 292, 542); A.region('hizam', 0, 560, 512, 170)
+A.region('pintu', 0, 0, 330, 540); A.region('sitarah', 340, 0, 312, 497); A.region('hizam', 0, 560, 512, 170)
 A.region('panjang', 0, 740, 380, 130); A.region('persegi', 390, 740, 170, 170); A.region('plat', 0, 880, 380, 90)
 for i, n in enumerate(('emas', 'perak', 'emas_tua', 'hijau', 'granit')): A.region(n, 660 + (i % 5) * 72, 0, 64, 64)
 A.region('batu_hitam', 660, 80, 160, 160); A.region('batu_yamani', 840, 80, 160, 330); A.region('lantai', 660, 260, 160, 120)
+A.region('qindil', 580, 740, 120, 170); A.region('batu_dinding', 840, 420, 160, 160); A.region('hitam', 584, 560, 60, 60)
 
 
 def fill(n, col, hgt, r, m): A.poly(A.pen(n)([(-.01, -.01), (1.01, -.01), (1.01, 1.01), (-.01, 1.01)]), col, hgt, r, m)
@@ -65,25 +74,78 @@ def star(n, cx, cy, r, w, k=.54, pts=8):
     A.line(p, w, GD, 150, 100, LG); A.line(p, w * .62, GL, 215, 75, LG)
 
 
-def mark(n, px, cy=.5):
-    x, y, w, h = A.at[n]; A.text((x + w / 2, y + h * cy), LABEL, px, (118, 104, 74))
+def mark(n, px, cy=.5, col=(74, 50, 14)):
+    x, y, w, h = A.at[n]; A.text((x + w / 2, y + h * cy), LABEL, px, col)
+
+
+GF = (176, 132, 50)                                          # bidang sulaman emas yang masih kosong
+
+
+def trellis(n, s, box=(0, 0, 1, 1)):
+    """kisi belah ketupat bertitik (hiasan geometris, bukan huruf) memenuhi kotak `box` pada bidang n; s = ukuran petak dalam piksel"""
+    _, _, W, HH = A.at[n]; bx, by, bw, bh = box[0], box[1], box[2] - box[0], box[3] - box[1]
+    nx, ny = max(1, round(W * bw / s)), max(1, round(HH * bh / s))
+    for j in range(ny):
+        for i in range(nx):
+            cx, cy = bx + bw * (i + .5) / nx, by + bh * (j + .5) / ny; a, b = bw * .5 / nx, bh * .5 / ny
+            A.line(A.pen(n)([(cx - a, cy), (cx, cy - b), (cx + a, cy), (cx, cy + b), (cx - a, cy)]), 1.1, (104, 72, 22), 105, 125, LG)
+            A.poly(A.pen(n)([(cx - a * .2, cy), (cx, cy - b * .2), (cx + a * .2, cy), (cx, cy + b * .2)]), GL, 215, 70, LG)
+
+
+def field(n, pts, s=13):
+    """bidang emas kosong berbentuk poligon `pts`, berisi kisi dan bergaris tepi"""
+    A.poly(A.pen(n)(pts), GF, 150, 95, LG)
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    if max(xs) - min(xs) > .12 and max(ys) - min(ys) > .05:
+        mx, my = (max(xs) - min(xs)) * .16, (max(ys) - min(ys)) * .2
+        trellis(n, s, (min(xs) + mx, min(ys) + my, max(xs) - mx, max(ys) - my))
+    q = A.pen(n)(list(pts) + [pts[0], pts[1]]); A.line(q, 3, GD, 150, 100, LG); A.line(q, 1.2, GL, 225, 65, LG)
+
+
+def oval(cx, cy, rx, ry, k=20): return [(cx + math.cos(i * 2 * math.pi / k) * rx, cy + math.sin(i * 2 * math.pi / k) * ry) for i in range(k)]
+def lamp_pts(cx, cy, w, h, k=1.0): return [(cx + a * w * k, cy + (.5 - b) * h * k) for a, b in LAMP + [(-a, b) for a, b in reversed(LAMP[1:-1])]]
 
 
 fill('emas', GM, 128, 75, LG); fill('perak', (222, 225, 229), 128, 60, 190); fill('emas_tua', (150, 108, 34), 128, 95, LG)
 fill('hijau', (28, 120, 66), 128, 60, 0); fill('granit', (38, 56, 48), 128, 60, 0); fill('lantai', (196, 193, 186), 128, 70, 0)
 
-# bidang kaligrafi: kain hitam kosong berbingkai emas dan bertanda
-fill('hizam', K, 90, 185, 0)
+fill('hitam', K, 90, 185, 0)
+# bidang kaligrafi: sulaman emas yang masih kosong (kisi geometris tanpa huruf), berbingkai dan bertanda
+fill('hizam', GF, 150, 95, LG); trellis('hizam', 17, (.0, .12, 1, .88))
 for y in (.055, .945):
     p = A.pen('hizam')([(-.01, y), (1.01, y)]); A.line(p, 14, GD, 160, 100, LG); A.line(p, 10, GM, 205, 80, LG)
     for i in range(32): A.poly(A.pen('hizam')([((i + .5) / 32 + dx, y + dy) for dx, dy in ((-.008, 0), (0, -.018), (.008, 0), (0, .018))]), GD, 140, 110, LG)
 rect('hizam', 24, 4); mark('hizam', 22)
-for n, t in (('panjang', 18), ('persegi', 14)):
-    fill(n, K, 90, 185, 0); rect(n, 7, 9); rect(n, 19, 3); mark(n, t)
-fill('sitarah', K, 90, 185, 0); rect('sitarah', 8, 12); rect('sitarah', 24, 4); mark('sitarah', 19, .17)
-for i in range(9):                                          # pinggiran bintang di kedua sisi dan bawah sitarah
-    for x in (.135, .865): star('sitarah', x, .10 + i * .1, 9, 2.4)
-p = A.pen('sitarah')([(.09, .30), (.91, .30)]); A.line(p, 6, GM, 200, 80, LG)
+fill('panjang', GF, 150, 95, LG); trellis('panjang', 16, (.06, .14, .94, .86)); rect('panjang', 7, 9); rect('panjang', 19, 3); mark('panjang', 18)
+# persegi di sudut: lingkaran di dalam persegi berhias (isi lingkarannya kosong)
+fill('persegi', GF, 150, 95, LG); trellis('persegi', 15, (.08, .08, .92, .92)); rect('persegi', 7, 9)
+q = oval(.5, .5, .36, .36, 28); A.poly(A.pen('persegi')(q), (158, 116, 40), 140, 100, LG)
+q = A.pen('persegi')(q + q[:2]); A.line(q, 5, GD, 150, 100, LG); A.line(q, 2, GL, 225, 65, LG); mark('persegi', 12)
+# medali lampu: bidangnya mengikuti bentuk poligon di model
+fill('qindil', GF, 150, 95, LG); trellis('qindil', 12, (.0, .0, 1, 1))
+q = lamp_pts(.5, .5, 1, 1, .84); q = A.pen('qindil')(q + q[:2]); A.line(q, 5, GD, 150, 100, LG); A.line(q, 2, GL, 225, 65, LG)
+q = oval(.5, .5, .22, .17); A.poly(A.pen('qindil')(q), (158, 116, 40), 140, 100, LG); q = A.pen('qindil')(q + q[:2]); A.line(q, 2.5, GD, 150, 100, LG)
+# tirai pintu: susunan bidang-bidang sulaman (pita atas, deret medali, bidang besar, dua lingkaran, lengkung di atas belahan), semuanya kosong
+fill('sitarah', K, 90, 185, 0); rect('sitarah', 6, 9); rect('sitarah', 19, 3)
+field('sitarah', [(.10, .050), (.90, .050), (.90, .115), (.10, .115)]); mark('sitarah', 13, .083)
+for cx in (.20, .40, .60, .80): field('sitarah', lamp_pts(cx, .185, .13, .10))
+field('sitarah', [(.10, .315), (.16, .26), (.84, .26), (.90, .315), (.84, .37), (.16, .37)])
+for cx in (.29, .71): field('sitarah', oval(cx, .475, .16, .16 * 312 / 497))
+field('sitarah', [(.455, .43), (.545, .43), (.545, .505), (.455, .505)])
+inn = lambda v: SLIT_W * max(0, v - SLIT_V) / (1 - SLIT_V) + .03          # jarak tepi dalam bidang dari sumbu tirai pada tinggi v
+for v0, v1 in ((.565, .625), (.65, .835), (.86, .945)):
+    for sd in (-1, 1): field('sitarah', [(.5 + sd * .40, v0), (.5 + sd * inn(v0), v0), (.5 + sd * inn(v1), v1), (.5 + sd * .40, v1)])
+for sd in (-1, 1):                                          # pelipit emas di sepanjang tepi belahan
+    q = A.pen('sitarah')([(.5, SLIT_V - .012), (.5 + sd * (SLIT_W + .012), 1)]); A.line(q, 4, GD, 150, 100, LG); A.line(q, 1.6, GL, 225, 65, LG)
+# batu dinding yang terlihat di bukaan kain: lapis-lapis batu abu-abu dengan nat
+rs = np.random.default_rng(11); fill('batu_dinding', (66, 68, 72), 120, 165, 0)
+for j in range(8):
+    x = -rs.uniform(0, .2)
+    while x < 1:
+        wd = rs.uniform(.2, .36); g = int(rs.uniform(58, 84)); x0, x1 = max(0, x), min(1, x + wd)
+        A.poly(A.pen('batu_dinding')([(x0, j / 8), (x1, j / 8), (x1, (j + 1) / 8), (x0, (j + 1) / 8)]), (g, g + 2, g + 6), g + 60, 165, 0)
+        A.line(A.pen('batu_dinding')([(x1, j / 8), (x1, (j + 1) / 8)]), 1.6, (132, 122, 100), 70, 190, 0); x += wd
+    A.line(A.pen('batu_dinding')([(0, j / 8), (1, j / 8)]), 1.6, (132, 122, 100), 70, 190, 0)
 
 # daun pintu: panel berbintang (hiasan geometris), plat kaligrafi kosong ditempel terpisah
 fill('pintu', (214, 166, 68), 120, 82, LG); rect('pintu', 5, 9)
@@ -150,6 +212,41 @@ def cloth(x, y, w, seed):
     return (wave * (.010 + .034 * fall) * min(1, .25 + h / 1.4) + .045 + .05 * max(0, 1 - h / 1.1) ** 2) * edge
 
 
+UC = -(FRAME['pintu'][2] / 2 - DOOR['gap'] - DOOR['w'] / 2)   # sumbu pintu pada dinding pintu
+MID = lambda r: ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+
+
+def qindil(m, F, u, y, lod, w=.55, h=.80, d=.115):
+    """medali berbentuk lampu gantung berpusat di (u, y); isinya bidang kaligrafi kosong"""
+    x0, v0, x1, v1 = uv('qindil'); P = lambda a, b: F(u + a * w, y + (b - .5) * h, d); T = lambda a, b: (x0 + (x1 - x0) * (a + .5), v0 + (v1 - v0) * b)
+    pts = [(0, 0), (.5, .5), (0, 1), (-.5, .5)] if lod else LAMP + [(-a, b) for a, b in reversed(LAMP[1:-1])]
+    for (a0, b0), (a1, b1) in zip(pts, pts[1:] + pts[:1]): m.quad('kaligrafi', [P(0, .5), P(a0, b0), P(a1, b1)], [T(0, .5), T(a0, b0), T(a1, b1)])
+
+
+def row(m, F, lod, items, lo, hi, y):
+    """deret medali ('q') dan panel panjang ('p') berjarak sama di antara lo dan hi, di bawah hizam"""
+    W = {'q': .55, 'p': 1.9}; g = (hi - lo - sum(W[i] for i in items)) / (len(items) + 1); u = lo + g
+    for i in items:
+        c = u + W[i] / 2
+        if i == 'q': qindil(m, F, c, y - .45, lod)
+        else: m.box('kaligrafi', F, c - .95, c + .95, y - .78, y - .13, .02, .11, uv('panjang'), EMAS)
+        u += W[i] + g
+
+
+def opening(m, F, c, s, hw, y0, ys, yt, d, tex, n):
+    """bukaan kain di sudut dinding: separuh lengkung lancip di tiap sisi, berpelipit emas, memperlihatkan batu.
+    c = letak sudut pada sisi itu, s = arah dari sudut ke tengah dinding (+1 atau -1)"""
+    ang = np.linspace(0, math.pi / 2, n + 1)[:-1]; t = .06; g = MID(EMAS)
+    inn = [(-d, y0), (hw, y0)] + [(hw * math.cos(q), ys + (yt - ys) * math.sin(q)) for q in ang] + [(-d, yt)]
+    out = [(hw + t, y0)] + [((hw + t) * math.cos(q), ys + (yt - ys + t) * math.sin(q)) for q in ang] + [(-d, yt + t)]
+    P = lambda a, b, e=0.0: F(c + s * a, b, d + e); o = (lambda q: q) if s > 0 else (lambda q: q[::-1])
+    m.quad('ornamen', o([P(a, b) for a, b in inn]), o([tex(a, b) for a, b in inn]))
+    for (a0, b0), (a1, b1), (o0, p0), (o1, p1) in zip(inn[1:], inn[2:], out, out[1:]):
+        m.quad('ornamen', o([P(a0, b0, .012), P(o0, p0, .012), P(o1, p1, .012), P(a1, b1, .012)]), [g] * 4)
+        m.quad('ornamen', o([P(o0, p0, .012), F(c + s * o0, p0, 0), F(c + s * o1, p1, 0), P(o1, p1, .012)]), [g] * 4)
+
+
 def ring(m, mat, at, axis, r, t, n, k, reg):
     """gelang kecil tegak lurus `axis`"""
     ref = UP if abs(axis.y) < .5 else NX; o = axis.cross(ref); x, y = (reg[0] + reg[2]) / 2, (reg[1] + reg[3]) / 2
@@ -170,32 +267,82 @@ def kaaba(lod):
         # hizam: empat lembar per sisi
         for k in range(4):
             m.box('kaligrafi', F, -w / 2 - .10 + (w + .2) * k / 4, -w / 2 - .10 + (w + .2) * (k + 1) / 4, *BELT, .02, .125, uv('hizam'), EMAS)
-        if lod < 2:
-            y = BELT[0] - .28
-            for s in (-1, 1): m.box('kaligrafi', F, s * (w / 2 - .75) - .45, s * (w / 2 - .75) + .45, y - .90, y, .02, .11, uv('persegi'), EMAS)
-            for u in ((.0, 2.6) if name == 'pintu' else (-1.35, 1.35)):
-                m.box('kaligrafi', F, u - .95 + (.55 if name == 'pintu' else 0), u + .95 + (.55 if name == 'pintu' else 0), y - .78, y - .13, .02, .11, uv('panjang'), EMAS)
+        if lod < 2:                                         # di bawah hizam: persegi di sudut, lalu medali lampu dan panel panjang berselang-seling
+            y = BELT[0] - .28; sq = lambda s: m.box('kaligrafi', F, s * (w / 2 - .75) - .45, s * (w / 2 - .75) + .45, y - .90, y, .02, .11, uv('persegi'), EMAS)
+            if name == 'pintu':                             # di kiri tirai hanya muat satu medali
+                sq(1); qindil(m, F, (-w / 2 + UC - CURT['w'] / 2) / 2, y - .45, lod); row(m, F, lod, 'qpq', UC + CURT['w'] / 2, w / 2 - 1.2, y)
+            else:
+                sq(-1); sq(1); row(m, F, lod, 'qpqpq', -w / 2 + 1.2, w / 2 - 1.2, y)
+            if name == 'tenggara':                          # deret medali tegak di dekat sudut Hajar Aswad
+                for k in range(4): qindil(m, F, w / 2 - .75, y - 2.2 - k * 1.05, lod)
         # tepi atap berlapis kain
         P = PARAPET; a = w / 2
         m.quad('kain', [F(-a, top, 0), F(a, top, 0), F(a - .45, top, -.45), F(-a + .45, top, -.45)], [(-a, 0), (a, 0), (a - .45, .45), (-a + .45, .45)])
         m.quad('marmer', [F(a - .45, top - P, -.45), F(-a + .45, top - P, -.45), F(-a + .45, top, -.45), F(a - .45, top, -.45)])
+        if lod < 2:                                         # lapisan putih di tepi atap: pita menerus, di tingkat terhalus berlekuk-lekuk
+            e = .38 if lod == 0 else .20
+            m.quad('marmer', [F(-a + e, top + .012, -e), F(a - e, top + .012, -e), F(a - .45, top + .012, -.45), F(-a + .45, top + .012, -.45)])
+        if lod == 0:
+            nsc = int((w - 1.0) / .42); pitch = (w - 1.0) / nsc
+            for k in range(nsc):
+                us = -a + .5 + (k + .5) * pitch
+                m.quad('marmer', [F(us + pitch * .47 * math.cos(q), top + .014, -.40 + pitch * .66 * math.sin(q)) for q in np.linspace(math.pi, 0, 6)])
+            npost = max(2, round((w - .94) / 1.9))           # pagar di tepi dalam
+            for k in range(npost + 1):
+                us = -a + .47 + (w - .94) * k / npost; m.box('marmer', F, us - .02, us + .02, top, top + .36, -.50, -.46, (0, 0, 1, 1), back=True)
+            m.box('marmer', F, -a + .45, a - .45, top + .33, top + .37, -.50, -.46, (0, 0, 1, 1), back=True)
         # syadzarwan: miring di tiga sisi, ambang rendah di sisi Hijr
         out, up = (.55, .42) if name != 'hijr' else (.40, .16)
         prof = [(out, 0), (out, up * .30), (.10, up)] if lod else [(out, 0), (out, .07), (out - .03, .10), (.12, up - .02), (.08, up)]
-        for (d0, h0), (d1, h1) in zip(prof, prof[1:]):
-            m.quad('marmer', [F(-a - d0, h0, d0), F(a + d0, h0, d0), F(a + d1, h1, d1), F(-a - d1, h1, d1)])
-        m.quad('marmer', [F(-a - .10, up, .10), F(a + .10, up, .10), F(a, up, -.02), F(-a, up, -.02)])
+        spans = [(-a, UC - GAP), (UC + GAP, a)] if name == 'pintu' else [(-a, a)]       # di bawah pintu tidak ada syadzarwan
+        for ua, ub in spans:
+            ca, cb = ua == -a, ub == a                      # ujung di sudut dinding melebar mengikuti profil, supaya bertemu sisi sebelahnya
+            for (d0, h0), (d1, h1) in zip(prof, prof[1:]):
+                m.quad('marmer', [F(ua - d0 * ca, h0, d0), F(ub + d0 * cb, h0, d0), F(ub + d1 * cb, h1, d1), F(ua - d1 * ca, h1, d1)])
+            m.quad('marmer', [F(ua - .10 * ca, up, .10), F(ub + .10 * cb, up, .10), F(ub, up, -.02), F(ua, up, -.02)])
+            for ue, corner, left in ((ua, ca, True), (ub, cb, False)):
+                if not corner:                              # ujung di celah pintu ditutup
+                    cap = [F(ue, h_, d_) for d_, h_ in prof] + [F(ue, up, -.02), F(ue, 0, -.02)]
+                    m.quad('marmer', cap if left else cap[::-1])
         if name == 'hijr': m.quad('kain', [F(-a, up, .01), F(a, up, .01), F(a, Y0, .0), F(-a, Y0, .0)], [(-a, 0), (a, 0), (a, .2), (-a, .2)])
-        if lod == 0 and name != 'hijr':                     # gelang pengikat kain di syadzarwan
-            c = int(w / 1.05)
-            for k in range(c): ring(m, 'ornamen', F((k + .5 - c / 2) * w / c, .36, .27), nrm, .055, .013, 10, 5, EMAS)
+        if lod == 0 and name != 'hijr':                     # gelang pengikat kain di syadzarwan dan tali dari tepi bawah kain
+            c = RINGS[name]; step = sum(ub - ua for ua, ub in spans) / c
+            for k in range(c):
+                at = (k + .5) * step
+                for ua, ub in spans:
+                    if at <= ub - ua: break
+                    at -= ub - ua
+                ur = ua + at
+                ring(m, 'ornamen', F(ur, .36, .27), nrm, .055, .013, 8, 4, EMAS)
+                for q in (-1, 1): m.quad('marmer', [F(ur - .008, .37, .275), F(ur + .008, .37, .275), F(ur + q * .14 + .008, .62, .125), F(ur + q * .14 - .008, .62, .125)])
     # lantai atap: sudut dalam tiap sisi (ujung kiri sisi itu, 0,45 m ke dalam), berurutan Yamani, Hajar Aswad, utara, barat
     m.quad('marmer', [FRAME[s][0](-FRAME[s][2] / 2 + .45, top - PARAPET, -.45) for s in ('tenggara', 'pintu', 'hijr', 'barat_daya')])
-    if lod == 0: m.box('marmer', world_frame(V(2.6, 0, -3.6)), -.7, .7, -.7, .7, top - PARAPET, top - .1, (0, 0, 1, 1))     # penutup tangga atap
+    if lod < 2:                                             # bilik tangga atap di sudut utara, pintu kecilnya menghadap ke tengah atap
+        hx, hz_ = _N[0] - 1.40, _N[1] + 1.75
+        m.box('marmer', world_frame(V(hx, 0, hz_)), -.75, .75, -1.10, 1.10, top - PARAPET, top + .45, (0, 0, 1, 1))
+        if lod == 0: m.box('ornamen', side_frame(V(-1, 0, 0), -(hx - .75)), hz_ - .25, hz_ + .25, top - PARAPET + .02, top - PARAPET + .62, 0, .02, EMAS)
 
     # pintu dan sitarah
-    F, NP, wp = FRAME['pintu']; w, y, h = DOOR['w'], DOOR['y'], DOOR['h']; u = -(wp / 2 - DOOR['gap'] - w / 2)
-    m.box('kaligrafi', F, u - 1.75, u + 1.75, y - .03, BELT[0] - .02, .02, .12, uv('sitarah'), EMAS)
+    F, NP, wp = FRAME['pintu']; w, y, h = DOOR['w'], DOOR['y'], DOOR['h']; u = UC
+    # tirai pintu: tergantung dari bawah hizam, menonjol di depan pintu, dan terbelah di tengah bagian bawahnya sehingga pintu terlihat di celahnya
+    cw, cy0, cy1, ya, S_ = CURT['w'], y + CURT['lift'], BELT[0] - .02, y + h * CURT['apex'], uv('sitarah')
+    if lod == 2: m.box('kaligrafi', F, u - cw / 2, u + cw / 2, cy0, cy1, .02, CURT['out'], S_, EMAS)
+    else:
+        nu_, nv_ = ((8, 20), (3, 7))[lod]
+        for sd in (-1, 1):
+            def cur(a_, b_, sd=sd, e=0.0):
+                yy = cy0 + (cy1 - cy0) * b_; g = CURT['gap'] * min(1, max(0, (ya - yy) / (ya - cy0))); ur = sd * (g + (cw / 2 - g) * a_)
+                d = .13 + (CURT['out'] - .13) * (1 - sm(1.25, 1.85, abs(ur))) * (1 - sm(y + h + .35, y + h + 1.0, yy))
+                return F(u + ur, yy, d + e)
+            def tu(a_, b_, sd=sd):                          # tekstur mengikuti letak sebenarnya, jadi hiasan terpotong di belahan, tidak terhimpit
+                g = CURT['gap'] * min(1, max(0, (ya - cy0 - (cy1 - cy0) * b_) / (ya - cy0)))
+                return (S_[0] + (S_[2] - S_[0]) * (.5 + sd * (g + (cw / 2 - g) * a_) / cw), S_[1] + (S_[3] - S_[1]) * b_)
+            fl = (lambda a_: a_) if sd > 0 else (lambda a_: 1 - a_)          # u harus ke kanan supaya muka depan menghadap keluar
+            m.grid('kaligrafi', nu_, nv_, lambda a_, b_: cur(fl(a_), b_), lambda a_, b_: tu(fl(a_), b_))
+            if lod == 0:                                    # sisi dalam bagian bawah tirai, terlihat dari bawah dan lewat belahan
+                bm = (y + h + .5 - cy0) / (cy1 - cy0); hm = MID(uv('hitam'))
+                m.grid('ornamen', 4, 8, lambda a_, b_: cur(1 - fl(a_), b_ * bm, e=-.012), lambda a_, b_: hm)
+        m.box('ornamen', F, u - GAP, u + GAP, 0, y - .34, 0, .14, (lambda r: (r[0], r[1], r[2], r[1] + (r[3] - r[1]) * (y - .34) / 2.5))(uv('batu_dinding')))   # dinding batu di bawah pintu
     m.box('ornamen', F, u - w / 2 - .22, u + w / 2 + .22, y - .16, y + h + .22, .02, .22, TUA)
     m.box('ornamen', F, u - w / 2, u + w / 2, y, y + h, .10, .27, uv('pintu'), TUA)
     if lod < 2:
@@ -209,7 +356,12 @@ def kaaba(lod):
         m.box('ornamen', F, u - .16, u + .16, y + h * .525, y + h * .56, .27, .34, EMAS)                                     # palang kunci
 
     # Hajar Aswad: bingkai perak yang melandai membungkus sudut, cekung ke dalam menuju batunya
-    dg = (FRAME['pintu'][1] + FRAME['tenggara'][1]).normalized(); at = V(_B[0], 1.5, _B[1]) + dg * .06; seg = (32, 14, 8)[lod]
+    dg = (FRAME['pintu'][1] + FRAME['tenggara'][1]).normalized(); seg = (32, 14, 8)[lod]
+    at = V(_B[0], 1.5, _B[1]) + dg * (.06 if lod == 2 else .13)      # bingkai duduk di depan batu sudut yang terlihat di bukaan kain
+    if lod < 2:
+        sx0, sv0, sx1, sv1 = uv('batu_dinding'); st = lambda a_, b_: (sx0 + (sx1 - sx0) * (a_ + .10) / 2.5, sv0 + (sv1 - sv0) * b_ / 2.5)
+        opening(m, FRAME['pintu'][0], -FRAME['pintu'][2] / 2, 1, .55, .40, 1.55, 2.45, .10, st, (5, 2)[lod])
+        opening(m, FRAME['tenggara'][0], FRAME['tenggara'][2] / 2, -1, .55, .40, 1.55, 2.45, .10, st, (5, 2)[lod])
     lip = [(.50, -.52), (.485, -.30), (.445, -.13), (.385, -.02), (.315, .035), (.25, .035), (.205, -.01)] if lod == 0 else [(.50, -.52), (.45, -.14), (.32, .03), (.20, -.01)]
     m.lathe('ornamen', lip, seg, at, PERAK, axis=dg, ref=UP, sy=.86)
     c = uv('batu_hitam'); mx, my = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; hx, hy = (c[2] - c[0]) / 2, (c[3] - c[1]) / 2; rt = UP.cross(dg)
@@ -222,11 +374,10 @@ def kaaba(lod):
 
     # Rukun Yamani: bukaan kiswah yang memperlihatkan batu sudut
     if lod < 2:
-        y0, y1, wd = .42, 2.0, .34; x0, v0, x1, v1 = uv('batu_yamani'); xm = (x0 + x1) / 2
-        (Fz, _, wz), (Fx, _, wx) = FRAME['tenggara'], FRAME['barat_daya']; SXt, SZb = wz, wx       # ujung kiri sisi tenggara dan ujung kanan sisi barat daya bertemu di Rukun Yamani
-        m.box('ornamen', Fz, -SXt / 2 - .07, -SXt / 2 + wd, y0, y1, 0, .07, (xm, v0, x1, v1)); m.box('ornamen', Fx, SZb / 2 - wd, SZb / 2 + .07, y0, y1, 0, .07, (x0, v0, xm, v1))
-        m.box('ornamen', Fz, -SXt / 2 - .09, -SXt / 2 + wd + .05, y1, y1 + .06, 0, .10, EMAS); m.box('ornamen', Fx, SZb / 2 - wd - .05, SZb / 2 + .09, y1, y1 + .06, 0, .10, EMAS)
-        m.box('ornamen', Fz, -SXt / 2 + wd, -SXt / 2 + wd + .05, y0, y1, 0, .10, EMAS); m.box('ornamen', Fx, SZb / 2 - wd - .05, SZb / 2 - wd, y0, y1, 0, .10, EMAS)
+        y0, ys, y1, wd, dd = .42, 1.45, 2.05, .38, .07; x0, v0, x1, v1 = uv('batu_yamani'); xm = (x0 + x1) / 2
+        (Fz, _, wz), (Fx, _, wx) = FRAME['tenggara'], FRAME['barat_daya']       # ujung kiri sisi tenggara dan ujung kanan sisi barat daya bertemu di Rukun Yamani
+        ty = lambda sgn: (lambda a_, b_: (xm + sgn * (x1 - xm) * (a_ + dd) / (wd + dd), v0 + (v1 - v0) * (b_ - y0) / (y1 - y0)))
+        opening(m, Fz, -wz / 2, 1, wd, y0, ys, y1, dd, ty(1), (4, 2)[lod]); opening(m, Fx, wx / 2, -1, wd, y0, ys, y1, dd, ty(-1), (4, 2)[lod])
 
     # Mizab: talang emas, 2,53 m panjang; bagian yang keluar dinding 1,95 m, lebar 0,26 m, bibir 0,23 m
     F = FRAME['hijr'][0]; yb = top - PARAPET + .02
@@ -255,8 +406,8 @@ def kaaba(lod):
         m.grid('ornamen', ns, 1, lambda u_, v_: V(math.cos(math.pi * u_) * (a - k - .28 * v_), .05, hz - math.sin(math.pi * u_) * (b - k - .28 * v_)), lambda u_, v_: g)
     if lod < 2:
         lamp = [(.20, 0), (.21, .05), (.13, .10), (.07, .20), (.05, .40), (.09, .46), (.05, .52), (.05, .95), (.16, 1.05), (.18, 1.10)] if lod == 0 else [(.20, 0), (.06, .12), (.06, .95), (.18, 1.10)]
-        for s in (-1, 1):
-            p = V(s * a, hh, hz - .35); sg = 12 if lod == 0 else 6
+        for s in (-1, 0, 1):                                # tiga lentera: di kedua ujung dan di puncak lengkung
+            p = V(s * a, hh, hz - .35) if s else V(0, hh, hz - b); sg = 12 if lod == 0 else 6
             m.lathe('ornamen', lamp, sg, p, EMAS)
             m.lathe('ornamen', [(.13, 1.10), (.19, 1.24), (.17, 1.38), (.10, 1.46)], sg, p, uv('hijau'))
             m.lathe('ornamen', [(.12, 1.46), (.03, 1.56), (.0, 1.66)], sg, p, EMAS)

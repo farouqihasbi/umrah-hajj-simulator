@@ -106,6 +106,9 @@
 - [x] Otomatis (2026-12-24): empat dinding Ka'bah 11,68; 9,90; 12,04; 10,18 dan pintu 1,71 × 3,18 berambang 2,22 (`render/kaabaModel.test.ts`); uji main `latihan`, `mw`, `tl` selesai.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS di sekitar Ka'bah 76 sampai 123 pada 8 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Masjidil Haram langkah 4".
 - [ ] Manual: berjalan mengelilingi Ka'bah menempel syadzarwan; tidak tembus di keempat sudut dan tidak tersangkut.
+- [x] Otomatis (2026-12-24): bentuk Ka'bah mengikuti gambar acuan: 41 gelang, celah syadzarwan di bawah pintu, tirai pintu 3,5 m, tiga lentera Hijir, bidang kaligrafi tetap kosong (`render/kaabaModel.test.ts`).
+- [ ] Manual: lihat Ka'bah dari dekat di keempat sisi; tirai pintu, medali, bukaan sudut Hajar Aswad dan Rukun Yamani tidak berkedip atau saling tembus.
+- [ ] Manual, HP: FPS di depan dinding pintu Ka'bah setelah model lebih rinci, dengan `?stats=1`.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS sayap Raja Fahd dengan kisi tiang 5 m, 58 sampai 88 pada 5 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "Sayap Raja Fahd menurut arsitektur aslinya, langkah 1a".
 - [ ] Manual, HP: FPS sayap Raja Fahd (lorong tengah dari Gerbang Raja Fahd, ruang salat) dengan `?stats=1`.
 - [x] Laptop (Chrome, Intel UHD, 2026-12-24): FPS lantai atas sayap Raja Fahd dan kubah dari dalam, 67 sampai 95 pada 4 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md` bagian "langkah 1b".
