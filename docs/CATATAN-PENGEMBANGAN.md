@@ -979,4 +979,5 @@ Cabang `claude/haram-langkah-3-masaa`. Dasar dan sumbernya di `docs/ARSITEKTUR-H
 - **Uji**: `render/haram/masaaModel.test.ts` bertambah satu uji (tinggi ruang, dinding, plafon, lampu, ambang); `bun test` 801 lulus, 0 gagal; `tsc` bersih; build lulus (inti 4,9 MB, 10 model 6,3 MB).
 - **Uji main otomatis**: `sai` dan `latihan` selesai (`screen=complete`, 7 lintasan).
 - **Segitiga per layar** (batas 300.000): 50.000 sampai 281.000 di sembilan pandangan Mas'a; yang terbanyak pandangan dari bawah plafon ke sepanjang lintasan (281.000, 426 panggilan gambar).
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `e5aeb56`: dari Safa ke arah Marwah setinggi mata 87; dari bawah plafon sepanjang lintasan 88; ke barat (ruang masjid dan Ka'bah) 64; ke Bab As-Salam 92; lampu hijau 82; Marwah 103; dari ruang masjid ke Mas'a 66; kamera permainan di tengah lintasan 91; dari atas 85. Semua di atas target 30.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; berjalan dengan tangan sepanjang tujuh lintasan.
