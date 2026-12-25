@@ -47,8 +47,14 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
   // lengkung lorong berdiri dari lantai sampai plafon; pilarnya selebar LORONG.pier
   expect(l.min[1]).toBeCloseTo(0, 2); expect(l.max[1]).toBeCloseTo(param.lorong.tinggi, 2); expect(param.lorong.kaki * 2).toBe(LORONG.pier); expect(param.lorong.tebal).toBe(LORONG.depth)
   expect(l.max[0]).toBeGreaterThan(LORONG.span / 2); expect(l.max[0]).toBeLessThan(LORONG.span / 2 + 0.3)
-  // kapital berakhir di awal lengkung riwaq; lampu gantung tergantung dari titik asal ke bawah
-  expect(k.max[1]).toBeCloseTo(param.riwaq.awal, 2); expect(c.max[1]).toBeCloseTo(0, 2); expect(c.min[1]).toBeCloseTo(-param.lampu.gantung, 2)
+  // kepala tiang: papan atasnya persegi, balok dudukan dan pilasternya naik di sambungan lengkungan dan berhenti di bawah pelipit
+  const cap = param.kapital
+  for (const l of [0, 1, 2]) { const b = box(`ih_kapital_lod${l}`); for (const i of [0, 2]) { expect(b.max[i]).toBeCloseTo(cap.sayap, 1); expect(b.min[i]).toBeCloseTo(-cap.sayap, 1) } }
+  expect(k.max[1]).toBeCloseTo(cap.pelipit, 2); expect(cap.pelipit).toBeLessThan(param.riwaq.pelipit); expect(cap.pelipit).toBeLessThan(param.riwaq5.pelipit); expect(cap.pelipit + ATAS.spring - ATAS.spring0).toBeLessThan(param.riwaq5a.pelipit)
+  // pilaster lebih menonjol daripada dinding lengkungan sayap dan lebih sempit daripada dudukan; dudukan muat di atas papan
+  expect(cap.gantung).toBeGreaterThan(param.riwaq5.tebal / 2); expect(cap.tebal / 2).toBeGreaterThan(cap.gantung); expect(cap.tebal / 2).toBeLessThan(cap.sayap)
+  // lampu gantung tergantung dari titik asal ke bawah
+  expect(c.max[1]).toBeCloseTo(0, 2); expect(c.min[1]).toBeCloseTo(-param.lampu.gantung, 2)
 })
 
 test('lantai atas sayap Raja Fahd: lengkung setinggi ruangnya, dan sisi dalam kubah muat di petak tiga modul dengan tambur 32 jendela', () => {
@@ -64,6 +70,14 @@ test('lantai atas sayap Raja Fahd: lengkung setinggi ruangnya, dan sisi dalam ku
   // jendela tambur: 32 buah, dihitung dari keluaran Rhino (delapan per seperempat lingkaran)
   const out = JSON.parse(readFileSync(join(root, 'tools/rhino/out/interior_kubah.json'), 'utf8'))
   expect(out.lod[0].filter((q: { n: string; b: string }) => q.n === 'kaca' && q.b === 'cahaya').length * 4).toBe(ATAS.domeWindows)
+})
+
+test('kepala tiang: ceruknya lubang sungguhan di tingkat terdekat, bertekstur di tingkat jauh, dan emasnya hanya garis tipis', () => {
+  const out = JSON.parse(readFileSync(join(root, 'tools/rhino/out/interior_kapital.json'), 'utf8')) as { lod: { n: string; b: string; uv: string; p: number[] }[][] }
+  // tiap ceruk tiga permukaan (muka, tebal, dinding belakang) di dua sisi seperempat modul
+  expect(out.lod[0].filter((q) => q.n === 'ceruk').length).toBe((param.kapital.sel / 2) * 2 * 3)
+  for (const l of [1, 2]) expect(out.lod[l].some((q) => q.uv === 'ceruk')).toBe(true)
+  for (const l of out.lod) for (const q of l.filter((k) => k.uv === 'emas')) { const y = q.p.filter((_, i) => i % 3 === 1); expect(Math.max(...y) - Math.min(...y)).toBeLessThan(600) }
 })
 
 test('benda kecil cocok dengan ukuran tabrakan dan penataannya', () => {

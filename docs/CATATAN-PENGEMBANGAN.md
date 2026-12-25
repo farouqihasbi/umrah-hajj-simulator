@@ -1185,3 +1185,15 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Batasan**: kaki masih tegak pada ujung sandal, jari kaki belum menekuk; ujung kain ihram di lengan kiri masih meruncing; jari orang di kerumunan tidak diluruskan. Sikap pria dan wanita masih sama.
 - **Status fikih**: sikap sujud ini belum ditinjau pembimbing.
 - **Belum diuji**: HP sungguhan. FPS belum diukur ulang.
+
+## Kepala tiang ruang salat (2026-12-25, menunggu Rhino)
+
+Cabang `claude/interior-kepala-tiang`, dari `claude/hijab-abaya`. Pemilik proyek meminta bentuknya dibuat dengan NURBS di Rhino dan Grasshopper, lalu Blender.
+
+- **Bentuk** (`tools/rhino/interior.py`, `kapital`): mangkuk emas diganti kepala persegi dari batu putih menurut foto `haram-05` dan `haram-01`: gelang leher, peralihan bulat ke persegi, pita zigzag, empat ceruk lancip per sisi, garis emas tipis, papan atas, balok dudukan, dan pilaster yang menutup pertemuan dua lengkungan. Pilar lengkung lorong memakai susunan yang sama. Ukiran digambar di `tools/blender/build_interior_haram.py`, tanpa tulisan.
+- **Tiang** (`tools/blender/build_tahap2.py`): badan tiang di atas awal lengkung mengecil dan tersembunyi di dalam dinding. Sebelumnya badan dan kepala emas keduanya menembus dinding lengkungan (serpihan putih runcing di tepi lorong). Alasnya bergelang batu dan berlubang hawa segitiga; tiang yang berdiri sendiri di lantai atas berkepala persegi putih. Tiang lantai atas sayap memakai modul `tiang` yang ditinggikan.
+- **Sudah masuk**: `masjid.glb` (1.012 KB). **Belum masuk**: `interior_haram.glb` dan `tools/rhino/out/`, karena Rhino hanya ada di laptop pemilik proyek dan laptopnya sedang tidak tersambung. Sampai itu dijalankan, permainan masih menampilkan kapital emas lama dan tiga uji di `interiorModel.test.ts` gagal.
+- **Yang sudah dicoba dengan draf** (titik permukaan dihitung pengganti kecil di luar Rhino, tidak disimpan di repo): `bun test` 862 lulus, build lulus, `interior_haram.glb` 672 KB, segitiga kapital 1.360, 224 dan 80, uji main `interior` `screen=complete`. Hasil Rhino masih harus diuji lagi.
+- **Langkah berikutnya**: jalankan `tools/rhino/jalankan_interior.py`, lalu `build_interior_haram.py`, kompres, uji, dan potret ulang.
+- **Batasan**: ukuran ditaksir dari foto; pilar serambi di tepi Mataf masih berkepala emas; ukiran di foto lebih rapat.
+- **Belum diuji**: FPS dan HP sungguhan.

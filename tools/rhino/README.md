@@ -40,6 +40,8 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
 `bentang` modul `riwaq` dan `plafon` harus sama dengan kisi tiang bangunan lama (9 m), `bentang` modul `riwaq5` dan `plafon5` sama dengan
 kisi tiang sayap Raja Fahd (5 m, `FAHD.step` di `src/game/config/haram.ts`), dan `tinggi` semuanya sama dengan tinggi plafon lantai dasar (9,2 m, `HH.ceil`).
 `awal` modul `riwaq5` harus sama dengan `awal` modul `kapital`, karena kapitalnya dipakai bersama.
+Kapital (jenis 4) persegi: `sayap` setengah sisi papan atas, `sel` jumlah ceruk per sisi (genap), `dalam` kedalaman ceruk, `tebal` dan `puncak` balok dudukan di atas
+papan, `batu` setengah lebar pilaster, `gantung` jarak muka pilaster dari sumbu tiang, `pelipit` tinggi atas pilaster. Susunan pelipitnya (`SUSUN`) dipakai juga oleh pilar `lorong`.
 
 Lantai atas sayap Raja Fahd: `riwaq5a` adalah lengkungan bentang 5 m setinggi ruang lantai atas (`tinggi` = 11,15 = plafon lantai atas dikurangi tinggi
 lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapital dan plafon lantai atas memakai modul lantai dasar yang digeser ke atas.

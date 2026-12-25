@@ -67,7 +67,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="tiang2" items={g.columns} />
         {/* tiang lantai atas sayap tertutup dinding dan atap dari luar, jadi hanya digambar selama pemain berada di lantai atas atau teras */}
-        <ShowWhen when={(y) => y >= 8.6}><InstLod name="tiang2" items={g.wingColumns} far={130} /></ShowWhen>
+        <ShowWhen when={(y) => y >= 8.6}><InstLod name="tiang" items={g.wingColumns} far={130} /></ShowWhen>
         <mesh position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]}><boxGeometry args={[east.half * 2, HH.main - UPPER_Y, 0.8]} /><meshStandardMaterial color={STONE} roughness={0.5} /></mesh>
         <mesh geometry={g.ceil} material={ceilMat} />
         <Plaque lines={['LANTAI 2 · RUANG SHALAT']} position={[-103.5, UPPER_Y + 4.2, 7]} ry={-Math.PI / 2 - 0.2} width={8} />

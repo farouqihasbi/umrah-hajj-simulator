@@ -3,7 +3,7 @@
 #   python tools/blender/build_interior_haram.py <folder keluaran> [--rhino <folder json>] [--cepat]      (modul bpy, Pillow, numpy)
 # lalu salin interior_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/interior_haram.glb
 #
-# Bentuk parametrik (lengkungan riwaq bentang 9 m dan 5 m, lengkungan lantai atas sayap, lengkung lorong, kapital, plafon 9 m dan 5 m, sisi dalam
+# Bentuk parametrik (NURBS: lengkungan riwaq bentang 9 m dan 5 m, lengkungan lantai atas sayap, lengkung lorong, kapital, plafon 9 m dan 5 m, sisi dalam
 # kubah, lampu gantung) berasal dari Grasshopper:
 # tools/rhino/interior.py menulis tools/rhino/out/interior_<modul>.json, dan berkas ini merapikannya menjadi mesh tiga tingkat detail.
 # Benda sederhana (karpet saf, sekat, pagar kaca, tonggak jalur, rangka papan gantung) dibuat di sini. Nama simpul di GLB berawalan ih_.
@@ -39,6 +39,7 @@ HIJAU_K, HIJAU_T, HIJAU_M = (30, 106, 76), (22, 84, 60), (66, 150, 112)       # 
 A = Atlas(1024)
 A.region('muka', 0, 0, 512, 176); A.region('batu', 0, 184, 512, 48); A.region('pita', 0, 240, 512, 48)
 A.region('panel', 0, 296, 256, 256); A.region('kisi', 264, 296, 248, 248); A.region('kayu', 784, 128, 120, 120)
+A.region('zigzag', 520, 0, 256, 44); A.region('ceruk', 520, 52, 256, 56); A.region('dudukan', 520, 116, 256, 100); A.region('pilaster', 520, 260, 104, 400)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap', 'bingkai', 'merah', 'logam')): A.region(n, 950, i * 60, 52, 52)
 
 
@@ -88,6 +89,31 @@ for i in range(22):
     x = i * 24
     A.line(px('pita', [(x + t, 24 + math.sin(t / 24 * math.pi) * (11 if i % 2 else -11)) for t in range(0, 25, 2)]), 3, GL, 210, 75, LG)
     A.line(px('pita', [(x + t, 24 - math.sin(t / 24 * math.pi) * (11 if i % 2 else -11)) for t in range(0, 25, 2)]), 3, GD, 60, 110, LG)
+
+# kepala tiang: ukiran batu putih tanpa emas (foto haram-05): pita zigzag, deret ceruk untuk jarak menengah, panel dudukan, dan panel pilaster bersulur
+BT, BG, BD = (240, 236, 226), (206, 200, 186), (170, 164, 150)
+fill('zigzag', BT, 170, 90, 0)
+for y in (3, 41): A.line(px('zigzag', [(-2, y), (258, y)]), 4, BT, 215, 85, 0)
+for i in range(16):
+    x = i * 16
+    A.poly(px('zigzag', [(x + 1.5, 36), (x + 8, 10), (x + 14.5, 36)]), BG, 70, 120, 0); A.line(px('zigzag', [(x + 4.5, 34), (x + 8, 19), (x + 11.5, 34)]), 1.6, BT, 190, 90, 0)
+fill('ceruk', BT, 200, 90, 0)
+for i in range(4):
+    x = 32 + i * 64; q = [(x - 20, 56), (x - 20, 28), (x - 13, 16), (x, 7), (x + 13, 16), (x + 20, 28), (x + 20, 56)]
+    A.poly(px('ceruk', q), BG, 60, 130, 0); A.line(px('ceruk', q), 2, BD, 110, 110, 0)
+fill('dudukan', BT, 190, 90, 0)
+A.line(px('dudukan', [(6, 6), (250, 6), (250, 94), (6, 94), (6, 6)]), 3, BD, 90, 120, 0)
+for x in (66, 190):                                           # dua ceruk lancip berlapis di tiap sisi, sulur di antaranya
+    for w, y1, c, h in ((44, 14, BG, 120), (33, 25, BT, 190), (24, 36, BG, 60)): A.poly(px('dudukan', [(x + a, 92 - b) for a, b in [(-w, 0)] + [(-w * math.cos(t) ** .92, 36 + (56 - y1 + 0) * math.sin(t)) for t in np.linspace(0, math.pi / 2, 9)] + [(w * math.cos(t) ** .92, 36 + (56 - y1) * math.sin(t)) for t in np.linspace(math.pi / 2, 0, 9)] + [(w, 0)]]), c, h, 110, 0)
+for x, r in ((128, 13), (11, 9), (245, 9)): star('dudukan', x, 50, r, 2, BD, 90, 0, .5, 4)
+fill('pilaster', BT, 190, 90, 0)
+A.line(px('pilaster', [(7, 7), (97, 7), (97, 393), (7, 393), (7, 7)]), 4, BD, 80, 120, 0); A.line(px('pilaster', [(15, 15), (89, 15), (89, 385), (15, 385), (15, 15)]), 2, BD, 110, 120, 0)
+for k in range(9):                                            # sulur berpilin simetris di sepanjang panel
+    y = 38 + k * 41
+    for sx in (-1, 1):
+        A.line(px('pilaster', [(52 + sx * (4 + 24 * math.sin(t)), y + 20 - 40 * t / math.pi) for t in np.linspace(0, math.pi, 13)]), 3, BG, 90, 120, 0)
+        A.line(px('pilaster', [(52 + sx * (17 + math.cos(t) * (1.5 + t * .9)), y + math.sin(t) * (1.5 + t * .9)) for t in np.linspace(0, 4.4 * math.pi / 2, 17)]), 2, BD, 80, 120, 0)
+    star('pilaster', 52, y + 20.5, 6, 1, BG, 90, 0, .5, 4, solid=True)
 
 # panel plafon: kaca susu berpendar dalam kisi kayu, dengan tepi merah bata
 fill('panel', (255, 246, 214), 128, 140, 0)
@@ -164,6 +190,7 @@ def dari_rhino(modul, lod):
                 if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
                 elif mode == 'xz': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
                 elif mode == 'xv': a, b = (c.x - K[0]) / (K[1] - K[0]), q['vs'][j]
+                elif mode == 'uk': a, b = K[0] + (K[1] - K[0]) * q['us'][i], q['vs'][j]
                 elif mode == 'us': a, b = .5 + sx * (1 - q['us'][i]) / 2, q['vs'][j]
                 else: return mid(R)
                 return R[0] + min(1, max(0, a)) * (R[2] - R[0]), R[1] + min(1, max(0, b)) * (R[3] - R[1])

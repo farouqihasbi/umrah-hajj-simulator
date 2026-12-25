@@ -5,7 +5,7 @@
     "riwaq5": { "jenis": 1, "bentang": 5.0, "tinggi": 9.2, "tebal": 0.84, "kaki": 0.55, "awal": 4.9, "puncak": 7.1, "batu": 0.36, "pelipit": 7.98, "sayap": 0.7, "dalam": 0.5, "pilar": 0 },
     "riwaq5a": { "jenis": 1, "bentang": 5.0, "tinggi": 11.15, "tebal": 0.84, "kaki": 0.55, "awal": 6.2, "puncak": 8.6, "batu": 0.36, "pelipit": 9.6, "sayap": 0.7, "dalam": 0.5, "pilar": 0 },
     "lorong": { "jenis": 1, "bentang": 12.4, "tinggi": 9.2, "tebal": 1.1, "kaki": 0.6, "awal": 4.6, "puncak": 7.1, "batu": 0.5, "pelipit": 7.98, "sayap": 0.95, "dalam": 0.5, "pilar": 1 },
-    "kapital": { "jenis": 4, "kaki": 0.55, "awal": 4.9, "sayap": 0.86, "sel": 3, "tingkat": 3 },
+    "kapital": { "jenis": 4, "kaki": 0.55, "awal": 4.9, "sayap": 0.8, "sel": 4, "dalam": 0.05, "tebal": 1.32, "puncak": 5.5, "batu": 0.34, "gantung": 0.54, "pelipit": 7.9 },
     "plafon": { "jenis": 2, "bentang": 9.0, "tinggi": 9.2, "sayap": 1.0, "dalam": 0.5, "tingkat": 2 },
     "plafon5": { "jenis": 2, "bentang": 5.0, "tinggi": 9.2, "sayap": 0.7, "dalam": 0.5, "tingkat": 2 },
     "kubah": { "jenis": 5, "bentang": 15.0, "sayap": 0.4, "dalam": 0.6, "awal": 3.0, "puncak": 10.0, "lengan": 32 },

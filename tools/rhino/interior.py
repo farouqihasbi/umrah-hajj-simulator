@@ -11,9 +11,11 @@
 #                                                                   kapital: jari-jari tiang di tempat kapital
 #   awal     tinggi awal lengkung                          puncak   tinggi puncak lengkung (sisi dalam)
 #   batu     lebar batu lengkung                           pelipit  tinggi awal pelipit di atas lengkung
-#   sayap    setengah lebar balok plafon (kapital: jari-jari papan atas)       dalam   kedalaman panel plafon
+#   sayap    setengah lebar balok plafon (kapital: setengah sisi papan atas)   dalam   kedalaman panel plafon (kapital: kedalaman ceruk)
 #   pilar    1 = lengkungan berdiri sendiri dengan dua pilar; 0 = bertumpu pada tiang yang sudah ada
-#   sel      jumlah ceruk kapital per seperempat lingkaran  tingkat  jumlah tingkat kapital atau tingkat bingkai plafon
+#   sel      jumlah ceruk kapital per sisi (genap)          tingkat  jumlah tingkat bingkai plafon
+#   khusus kapital: tebal = lebar balok dudukan di atas papan, puncak = tinggi atas dudukan, batu = setengah lebar pilaster,
+#   gantung = jarak muka pilaster dari sumbu tiang, pelipit = tinggi atas pilaster
 #   garis    garis tengah cincin lampu                     gantung  panjang lampu dari plafon          lengan  jumlah bola lampu
 # Keluaran: `permukaan` (NURBS untuk dilihat) dan `data` (titik kisi tiga tingkat detail, dibaca tools/blender/build_interior_haram.py).
 #
@@ -33,7 +35,8 @@ def bangun(p):
 
     def tambah(nama, bahan, uv, titik, nu, nv, kisi, arah, peta='p', kotak=None, halus=False):
         """titik(i, j) untuk i 0..nu dan j 0..nv menjadi permukaan NURBS; kisi[l] = (u, v) yang diambil di tingkat detail l, None = tidak ada.
-        peta: cara memberi UV di Blender ('p' satu titik warna, 'xy' atau 'xz' proyeksi pada `kotak`, 'us' mengikuti arah u permukaan)"""
+        peta: cara memberi UV di Blender ('p' satu titik warna, 'xy' atau 'xz' proyeksi pada `kotak`, 'us' mengikuti arah u permukaan,
+        'uk' arah u dari kotak[0] sampai kotak[1] pada gambar)"""
         P = [titik(i, j) for i in range(nu + 1) for j in range(nv + 1)]
         L = System.Collections.Generic.List[rg.Point3d]()
         for x, y, z in P: L.Add(rg.Point3d(x, -z, y))
@@ -55,6 +58,17 @@ def bangun(p):
         def titik(i, j):
             a = a0 + (a1 - a0) * i / n; r, y = prof[j]; return (cx + r * math.cos(a), y, cz + r * math.sin(a))
         tambah(nama, bahan, uv, titik, n, len(prof) - 1, kisi, arah or ('r', cx, cz), halus=halus and len(prof) > 2)
+
+    # ---- kepala tiang persegi, bersusun dari bawah: pelipit, pita zigzag yang melebar, pelipit, deret ceruk, pelipit atas, garis emas, papan atas.
+    # tiap baris: (nama, bahan, uv, [(tonjolan dari badan, tinggi di bawah awal lengkung)], kisi tegak di tiga tingkat detail)
+    SUSUN = [('pelipit', 'marmer', '', [(0, -.72), (.045, -.70), (.045, -.65), (.03, -.635)], (3, None, None)),
+             ('zigzag', 'ornamen', 'zigzag', [(.03, -.635), (.13, -.43)], (1, None, None)), ('zigzag', 'ornamen', 'zigzag', [(0, -.72), (.13, -.43)], (None, 1, None)),
+             ('pelipit', 'marmer', '', [(.13, -.43), (.145, -.42), (.145, -.39), (.125, -.38)], (3, None, None)),
+             ('ceruk', 'ornamen', 'ceruk', [(.125, -.38), (.125, -.10)], (1, None, None)), ('ceruk', 'ornamen', 'ceruk', [(.13, -.43), (.13, -.10)], (None, 1, None)),
+             ('papan', 'marmer', '', [(.125, -.10), (.18, -.07)], (1, 1, None)),
+             ('garis', 'ornamen', 'emas', [(.18, -.07), (.19, -.065), (.19, -.038), (.18, -.033)], (3, None, None)), ('garis', 'ornamen', 'emas', [(.18, -.07), (.18, -.033)], (None, 1, None)),
+             ('papan', 'marmer', '', [(.18, -.033), (.18, 0), (-.1, 0)], (2, 2, None)),
+             ('zigzag', 'ornamen', 'zigzag', [(0, -.72), (.13, -.43)], (None, None, 1)), ('ceruk', 'ornamen', 'ceruk', [(.13, -.43), (.18, 0)], (None, None, 1))]
 
     def lengkungan():
         w, h, d, y0 = p['bentang'] / 2, p['tinggi'], p['tebal'] / 2, p['awal']
@@ -106,40 +120,66 @@ def bangun(p):
         pz = d + .06
         def keliling(nama, bahan, uv, prof, kisi):
             n = len(prof) - 1
-            tambah(nama, bahan, uv, lambda i, j: (r - prof[j][0], prof[j][1], (pz + prof[j][0]) * i), 1, n, kisi, (-1, .1, 0))
-            tambah(nama, bahan, uv, lambda i, j: (r - prof[j][0] + (w - r + 2 * prof[j][0]) * i, prof[j][1], pz + prof[j][0]), 1, n, kisi, (0, .1, 1))
-            tambah(nama, bahan, uv, lambda i, j: (w + prof[j][0], prof[j][1], (pz + prof[j][0]) * i), 1, n, kisi, (1, .1, 0))
-        yk = y0 - .62
+            tambah(nama, bahan, uv, lambda i, j: (r - prof[j][0], prof[j][1], (pz + prof[j][0]) * i), 1, n, kisi, (-1, .1, 0), 'uk', (.5, 1))
+            tambah(nama, bahan, uv, lambda i, j: (r - prof[j][0] + (w - r + 2 * prof[j][0]) * i, prof[j][1], pz + prof[j][0]), 1, n, kisi, (0, .1, 1), 'uk', (0, 1))
+            tambah(nama, bahan, uv, lambda i, j: (w + prof[j][0], prof[j][1], (pz + prof[j][0]) * i), 1, n, kisi, (1, .1, 0), 'uk', (.5, 1))
+        yk = y0 - .72
         keliling('alas', 'marmer', '', [(.14, 0), (.14, .45), (.10, .50), (.10, .58), (.06, .63), (.08, .70), (.06, .78), (.02, .88), (0, .98)], [(1, 8), None, None])
         keliling('alas', 'marmer', '', [(.14, 0), (.14, .45), (0, .9)], [None, (1, 2), None])
         keliling('badan', 'marmer', '', [(0, .98), (0, yk)], [(1, 1), None, None])
         keliling('badan', 'marmer', '', [(0, .9), (0, yk)], [None, (1, 1), None])
         keliling('badan', 'marmer', '', [(0, 0), (0, y0)], [None, None, (1, 1)])
-        keliling('kapital', 'ornamen', 'emas', [(0, yk), (.05, yk + .04), (.05, yk + .10), (.02, yk + .13), (.09, yk + .30), (.19, yk + .42), (.22, yk + .50), (.22, y0 - .02), (-.06, y0)], [(1, 8), None, None])
-        keliling('kapital', 'ornamen', 'emas', [(0, yk), (.09, yk + .30), (.22, yk + .46), (.22, y0), (-.06, y0)], [None, (1, 4), None])
+        for nama, bahan, uv, prof, nv in SUSUN: keliling(nama, bahan, uv, [(o, y0 + y) for o, y in prof], [(1, n) if n else None for n in nv])
         tambah('ujung', 'marmer', '', lambda i, j: (w, y0 + (yp - y0) * j, d * i), 1, 1, [(1, 1), (1, 1), (1, 1)], (1, 0, 0))
         tambah('ujung', 'marmer', '', lambda i, j: (w, yp + (h - yp) * j, d * i), 1, 1, [(1, 1), (1, 1), (1, 1)], (1, 0, 0))
         tambah('ujung', 'marmer', '', lambda i, j: (w, (yp, yb, h)[j], d + (0, S, S)[j] * i), 1, 2, [(1, 2), (1, 2), (1, 2)], (1, 0, 0))
 
     def kapital():
-        jari, y0, A, sel, tk = p['kaki'], p['awal'], p['sayap'], int(round(p['sel'])), int(round(p['tingkat']))
-        if A <= jari + .1: raise ValueError('papan atas kapital harus lebih lebar daripada tiang')
-        yk = y0 - .95; ym, yt = yk + .14, y0 - .16; om = A - jari - .04
-        putar('leher', 'ornamen', 'emas', [(jari, yk - .02), (jari + .05, yk + .02), (jari + .05, yk + .09), (jari + .01, yk + .14)], [(6, 3), None, None], n=6)
-        lebar = [om * (i / tk) ** 1.15 for i in range(tk + 1)]; Q = math.pi / 2
-        for i in range(tk):
-            o0, o1, a0, a1 = lebar[i], lebar[i + 1], ym + (yt - ym) * i / tk, ym + (yt - ym) * (i + 1) / tk
-            # tingkat ganjil digeser setengah ceruk; e = letak dari tengah ceruk (0) ke ujung gantungnya (1)
-            cel = [(j / sel, (j + 1) / sel, -1, 1) for j in range(sel)] if i % 2 == 0 else [(0, .5 / sel, 0, 1)] + [((j + .5) / sel, (j + 1.5) / sel, -1, 1) for j in range(sel - 1)] + [(1 - .5 / sel, 1, -1, 0)]
-            for s0, s1, e0, e1 in cel:
-                def titik(a, c, s0=s0, s1=s1, e0=e0, e1=e1, o0=o0, o1=o1, a0=a0, a1=a1):
-                    f = a / 4; v = c / 4; g = abs(e0 + (e1 - e0) * f); q = (s0 + (s1 - s0) * f) * Q; R = jari + o0 + (o1 - o0) * v ** (3 - 2.55 * g ** 1.5)
-                    return (R * math.cos(q), a0 + (a1 - a0) * v, R * math.sin(q))
-                tambah('muqarnas', 'ornamen', 'emas', titik, 4, 4, [(4 if e0 * e1 else 2, 3), None, None], ('r', 0, 0), halus=True)
-        putar('badan', 'ornamen', 'emas', [(jari, yk), (jari + .05, yk + .08), (jari + om * .45, yk + .5), (jari + om, yt)], [None, (4, 3), None], n=6)
-        putar('badan', 'ornamen', 'emas', [(jari, yk), (jari + om, yt)], [None, None, (1, 1)], n=2, halus=False)
-        putar('papan', 'marmer', '', [(jari + om, yt), (A, yt + .03), (A, y0 - .03), (A - .03, y0), (jari, y0)], [(6, 4), None, None], n=6, halus=False)
-        putar('papan', 'marmer', '', [(jari + om, yt), (A, yt), (A, y0), (jari, y0)], [None, (4, 3), (1, 3)], n=4, halus=False)
+        jari, y0, A, sel = p['kaki'], p['awal'], p['sayap'], int(round(p['sel'])); D, yd = p['tebal'] / 2, p['puncak']; lp, dp, yp = p['batu'], p['gantung'], p['pelipit']; dlm = p['dalam']
+        e0 = A - .19                                              # setengah sisi badan persegi, tepat di atas peralihan
+        if e0 < jari: raise ValueError('kepala tiang lebih sempit daripada tiangnya')
+        if sel < 2 or sel % 2: raise ValueError('jumlah ceruk per sisi harus genap')
+        if D >= A or dp >= D: raise ValueError('dudukan harus lebih sempit daripada papan atas, dan pilaster lebih dangkal daripada dudukan')
+        yb = y0 - .72
+        def sisi(nama, bahan, uv, prof, kisi, K=(.5, 1)):
+            """dua sisi tegak seperempat kepala tiang: prof = [(setengah sisi, tinggi)]; u = 0 di tengah sisi, 1 di sudut"""
+            tambah(nama, bahan, uv, lambda i, j: (prof[j][0] * i, prof[j][1], prof[j][0]), 1, len(prof) - 1, kisi, (0, .1, 1), 'uk', K)
+            tambah(nama, bahan, uv, lambda i, j: (prof[j][0], prof[j][1], prof[j][0] * i), 1, len(prof) - 1, kisi, (1, .1, 0), 'uk', K)
+        # gelang di leher tiang, lalu peralihan dari lingkaran ke persegi; di sudut mulainya lebih rendah, seperti ujung gantung di foto
+        putar('leher', 'marmer', '', [(jari - .02, yb - .40), (jari + .045, yb - .37), (jari + .045, yb - .31), (jari - .02, yb - .28)], [(6, 3), None, None], n=6)
+        def alih(i, j, n=8, m=4):
+            q = i / n * math.pi / 2; t = j / m; c = max(math.cos(q), math.sin(q)); f = t ** 1.9; turun = .10 + .14 * math.sin(2 * q) ** 2
+            R = (jari - .01) * (1 - f) + e0 / c * f; return (R * math.cos(q), yb - turun * (1 - t), R * math.sin(q))
+        tambah('alih', 'marmer', '', alih, 8, 4, [(8, 4), (2, 2), (2, 1)], ('r', 0, 0))
+        for nama, bahan, uv, prof, nv in SUSUN:
+            if nama == 'ceruk' and nv[0]: continue                # tingkat 0: ceruknya dibentuk sungguhan di bawah
+            sisi(nama, bahan, uv, [(e0 + o, y0 + y) for o, y in prof], [(1, n) if n else None for n in nv])
+        # deret ceruk berpuncak lancip: bidang muka di sekeliling ceruk, tebal ceruk, dan dinding belakangnya
+        E, ya, H = e0 + .125, y0 - .38, .28; W = E / sel; a, tg, nk = W * .64, H * .50, H * .36
+        tepi = [(-a, 0), (-a, tg), (-a * .66, tg + nk * .62), (0, tg + nk), (a * .66, tg + nk * .62), (a, tg), (a, 0)]
+        luar = [(-W, 0), (-W, H), (-a * .66, H), (0, H), (a * .66, H), (W, H), (W, 0)]; dasar = [(-a, 0), (-a * .8, 0), (-a * .5, 0), (0, 0), (a * .5, 0), (a * .8, 0), (a, 0)]
+        for k in range(sel // 2):
+            c = W * (2 * k + 1)
+            for letak, hadap in ((lambda u, y, z: (c + u, ya + y, z), (0, 0, 1)), (lambda u, y, z: (z, ya + y, c + u), (1, 0, 0))):
+                L = lambda A_, za, B_, zb: (lambda i, j: letak(*((A_[i][0], A_[i][1], za) if j == 0 else (B_[i][0], B_[i][1], zb))))
+                tambah('ceruk', 'ornamen', 'putih', L(tepi, E, luar, E), 6, 1, [(6, 1), None, None], hadap)
+                tambah('ceruk', 'marmer', '', L(tepi, E, tepi, E - dlm), 6, 1, [(6, 1), None, None], (0, -1, 0))
+                tambah('ceruk', 'ornamen', 'bingkai', L(dasar, E - dlm, tepi, E - dlm), 6, 1, [(6, 1), None, None], hadap)
+        # balok dudukan lengkungan di atas papan, berukir; tingkat jauh polos
+        ym = yd - .14
+        sisi('dudukan', 'ornamen', 'dudukan', [(D, y0), (D, ym)], [(1, 1), (1, 1), None])
+        sisi('dudukan', 'marmer', '', [(D, ym), (D + .03, ym + .03), (D + .03, ym + .06), (D - .06, yd), (.3, yd)], [(1, 4), None, None])
+        sisi('dudukan', 'marmer', '', [(D, ym), (D, ym + .06), (D - .06, yd), (.3, yd)], [None, (1, 3), None])
+        sisi('dudukan', 'marmer', '', [(D, y0), (D, yd)], [None, None, (1, 1)])
+        # pilaster di tiap sisi: di dalam ruang tertutup dinding lengkungan, di tepi lorong terlihat dan menutup pertemuan dua lengkungan
+        for tukar in (lambda x, y, z: (x, y, z), lambda x, y, z: (z, y, x)):
+            T = lambda f, tukar=tukar: (lambda i, j: tukar(*f(i, j))); muka = tukar(0, 0, 1); samping = tukar(1, 0, 0)
+            tambah('pilaster', 'ornamen', 'pilaster', T(lambda i, j: (lp * i, yd - .06 + (yp - .16 - yd + .06) * j, dp)), 1, 1, [(1, 1), (1, 1), None], muka, 'uk', (.5, 1))
+            tambah('pilaster', 'marmer', '', T(lambda i, j: (lp, yd - .06 + (yp - .16 - yd + .06) * j, .36 + (dp - .36) * i)), 1, 1, [(1, 1), (1, 1), None], samping)
+            kp = [(0, yp - .16), (.04, yp - .12), (.04, yp - .03), (0, yp)]
+            tambah('pilaster', 'marmer', '', T(lambda i, j: ((lp + kp[j][0]) * i, kp[j][1], dp + kp[j][0])), 1, 3, [(1, 3), None, None], muka)
+            tambah('pilaster', 'marmer', '', T(lambda i, j: (lp + kp[j][0], kp[j][1], .36 + (dp + kp[j][0] - .36) * i)), 1, 3, [(1, 3), None, None], samping)
+            tambah('pilaster', 'marmer', '', T(lambda i, j: (lp * i, yd - .06 + (yp - yd + .06) * j, dp)), 1, 1, [None, None, (1, 1)], muka)
 
     def plafon():
         w, h, sy, yb, tk = p['bentang'] / 2, p['tinggi'], p['sayap'], p['tinggi'] - p['dalam'], int(round(p['tingkat']))

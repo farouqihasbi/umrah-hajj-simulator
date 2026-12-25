@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, upperWingColumns, type ModName } from './modules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -26,6 +26,9 @@ test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pe
 test('tinggi modul cocok dengan lantai bangunan: tiang menyentuh plafon, lengkung setinggi lantainya', () => {
   for (const l of [0, 1]) {
     expect(box(`tiang_lod${l}`).max[1]).toBeCloseTo(HH.ceil, 2); expect(box(`tiang2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(DECOR.ceil2, 1)
+    // tiang lantai atas sayap: modul `tiang` yang ditinggikan sampai plafon lantai atas; badannya baru mengecil di dalam balok dudukan kepala tiang
+    const [{ p, s }] = upperWingColumns(); expect(p[1] + box(`tiang_lod${l}`).max[1] * s![1]).toBeCloseTo(DECOR.ceil2, 2)
+    expect(5 * s![1]).toBeGreaterThan(5.9); expect(5 * s![1]).toBeLessThan(6.2 + 0.6)
     expect(box(`lengkung_lod${l}`).max[1]).toBeCloseTo(HH.ring, 2); expect(box(`lengkung2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(HH.main, 2)
   }
 })

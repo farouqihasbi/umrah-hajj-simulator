@@ -57,9 +57,9 @@ const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, 
 export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
 export const groundColumns = () => stand([...cornerColumns(), ...hallColumns()], 0)
 export const upperColumns = () => stand(floor2OldColumns(), UPPER_Y)
-/** tiang lantai atas sayap Raja Fahd (kisi 5 m): modul `tiang2` yang dirampingkan menjadi garis tengah tiang lantai dasar */
+/** tiang lantai atas sayap Raja Fahd (kisi 5 m): modul `tiang` lantai dasar yang ditinggikan sampai plafon lantai atas; badannya mengecil di dalam kepala tiang, sama seperti di lantai dasar */
 export const WING_COL2 = 0.48
-export const upperWingColumns = (): Mod[] => upperWingCells().map(({ p: [x, z] }) => ({ p: [x, UPPER_Y, z], s: [WING_COL2 / 0.56, 1, WING_COL2 / 0.56] }))
+export const upperWingColumns = (): Mod[] => upperWingCells().map(({ p: [x, z] }) => ({ p: [x, UPPER_Y, z], s: [WING_COL2 / 0.5, (DECOR.ceil2 - UPPER_Y) / HH.ceil, WING_COL2 / 0.5] }))
 export const hallLanterns = () => stand(hallLamps(), DECOR.lampY)
 
 /** dinding luar: satu modul per petak per lantai; ruas yang lebih pendek dari 1,5 m dibiarkan polos */

@@ -199,23 +199,31 @@ O = V(0, 0, 0); NZ = V(0, 0, 1); ONE = (0, 0, 1, 1)
 def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 
-def tiang(h, r, lod):
-    """tiang marmer bundar: alas segi delapan bertingkat, kapital emas bertingkat, papan atas. Kaki di y = 0, puncak di y = h"""
-    m = Mesh(); q = math.pi / 8; f = r / .5
+def tiang(h, r, lod, leher=None):
+    """tiang marmer bundar: alas segi delapan berpanel, gelang, badan. Kaki di y = 0, puncak di y = h.
+    leher = tinggi awal lengkung: kepala tiang (ih_kapital, interior_haram.glb) dipasang permainan di bawahnya, dan di atasnya badan tiang mengecil
+    supaya tersembunyi di dalam pertemuan dinding lengkungan. Tanpa leher, tiang berdiri sendiri dan berkepala persegi di bawah plafon."""
+    m = Mesh(); q = math.pi / 8; f = r / .5; a = .80 * f; n = (16, 8, 4)[lod]; p4 = math.pi / 4; R2 = math.sqrt(2)
+    y1 = leher if leher else h                                                                     # puncak badan tiang yang terlihat
     if lod == 2:
-        m.lathe('marmer', [(.78 * f, 0), (.70 * f, .8), (.52 * f, .9), (.50 * f, h - 1.1)], 4, O, ONE, turn=math.pi / 4)
-        m.lathe('ornamen', [(.52 * f, h - 1.1), (1.05 * f, h - .1)], 4, O, EMAS, turn=math.pi / 4); return m
-    n = 16 if lod == 0 else 8
-    if lod == 0:
-        m.lathe('marmer', [(.92 * f, 0), (.92 * f, .30), (.86 * f, .36), (.80 * f, .74), (.84 * f, .80), (.84 * f, .88), (.60 * f, .90)], 8, O, ONE, turn=q)
-        m.lathe('ornamen', [(.60 * f, .90), (.66 * f, .95), (.66 * f, 1.02), (.58 * f, 1.08)], n, O, EMAS)
-        m.lathe('marmer', [(.57 * f, 1.06), (.55 * f, h * .5), (.50 * f, h - 1.25)], n, O, ONE)
-        m.lathe('ornamen', [(.51 * f, h - 1.28), (.58 * f, h - 1.22), (.58 * f, h - 1.14), (.52 * f, h - 1.10), (.60 * f, h - .80), (.70 * f, h - .72), (.72 * f, h - .52), (.92 * f, h - .40), (.96 * f, h - .24)], 8, O, EMAS, turn=q)
+        m.lathe('marmer', [(.80 * f, 0), (.54 * f, .9), (.52 * f, y1 - .9)] + ([(.56 * f, leher), (.36 * f, leher + .3), (.36 * f, h)] if leher else []), 4, O, ONE, turn=p4)
+        if leher: return m
+    elif lod == 1: m.lathe('marmer', [(.90 * f, 0), (.82 * f, .80), (.60 * f, .90), (.54 * f, y1 - .85)], n, O, ONE, turn=q)
     else:
-        m.lathe('marmer', [(.90 * f, 0), (.82 * f, .80), (.60 * f, .90), (.50 * f, h - 1.2)], n, O, ONE, turn=q)
-        m.lathe('ornamen', [(.52 * f, h - 1.2), (.62 * f, h - .75), (.95 * f, h - .28)], 8, O, EMAS, turn=q)
-    a = .85 * f; m.box('marmer', world_frame(), -a, a, -a, a, h - .25, h, ONE)
-    m.quad('marmer', [V(-a, h - .25, -a), V(a, h - .25, -a), V(a, h - .25, a), V(-a, h - .25, a)])
+        m.lathe('marmer', [(.92 * f, 0), (.92 * f, .30), (.86 * f, .36), (.80 * f, .74), (.84 * f, .80), (.84 * f, .88), (.66 * f, .90)], 8, O, ONE, turn=q)
+        m.lathe('marmer', [(.60 * f, .88), (.67 * f, .93), (.68 * f, .98), (.66 * f, 1.03), (.60 * f, 1.06), (.58 * f, 1.12), (.56 * f, 2.4), (.54 * f, y1 - .85)], n, O, ONE)
+        for i in range(8):                                                                         # lubang hawa segitiga di alas (foto haram-05)
+            t = q + p4 * (i + .5); nn = V(math.cos(t), 0, math.sin(t)); F = side_frame(nn, .855 * f * math.cos(q)); g = mid(uv('gelap')); w = .26 * f
+            for k in range(3):
+                x = (k - 1) * w * .72; s_ = 1 if k % 2 == 0 else -1; y0, y9 = (.42, .68) if s_ > 0 else (.68, .42); T_ = [F(x - w * .32, y0, .012 - (y0 - .36) * .15 * f), F(x + w * .32, y0, .012 - (y0 - .36) * .15 * f), F(x, y9, .012 - (y9 - .36) * .15 * f)]
+                m.quad('ornamen', T_ if s_ > 0 else T_[::-1], [g] * 3)
+    e = .60 * f; o = .54 * f
+    if leher:                                                                                      # badan tiang menerus di dalam kepala tiang NURBS (yang diputar mengikuti kisinya), lalu mengecil sampai plafon
+        m.lathe('marmer', [(o, leher - .85), (.56 * f, leher - .55), (.56 * f, leher + .1), (.36 * f, leher + .4), (.36 * f, h)], 8, O, ONE, turn=q)
+    else:
+        prof = [(o, h - .95), (e * R2, h - .72), (.63 * f * R2, h - .63), (.73 * f * R2, h - .43), (.735 * f * R2, h - .10), (a * R2, h - .07), (a * R2, h)]
+        m.lathe('marmer', prof if lod == 0 else [prof[0], prof[1], prof[3], prof[-1]] if lod == 1 else [prof[0], prof[3], prof[-1]], 4, O, ONE, turn=p4)
+        if lod < 2: m.lathe('ornamen', [(.80 * f * R2 + .004, h - .065), (.80 * f * R2 + .012, h - .035)], 4, O, EMAS, turn=p4)
     return m
 
 
@@ -537,7 +545,7 @@ def lantai_mataf():
 
 
 MOD = {
-    'tiang': lambda l: tiang(9.2, .5, l), 'tiang2': lambda l: tiang(H2 - .05, .56, l),
+    'tiang': lambda l: tiang(9.2, .5, l, 4.9), 'tiang2': lambda l: tiang(H2 - .05, .56, l),
     'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, 1.05, 1.4, 3.6, 9.6, l),
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
     'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
