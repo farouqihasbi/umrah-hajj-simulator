@@ -5,7 +5,7 @@ import { GATES, HH } from '../../config/haram'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITY_SIZE } from '../../data/haramFacilities'
 import { LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, inGreen } from '../../data/saiCrowd'
-import { BAND, BAY_Z, CEIL_H, HILL_OFF, MASAA_MODULES, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, outerWalls, type MasaaModName } from './masaaModules'
+import { BAY_Z, CEIL_H, GREEN_SEG, HILL_OFF, MASAA_MODULES, RING_SAFA, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahWall, outerWalls, pendants, shellRuns, westBeams, type MasaaModName } from './masaaModules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masaa.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -28,6 +28,8 @@ test("lantai menutup seluruh Mas'a, dan jalur kursi roda tidak menyentuh lajur p
 })
 
 test('bukit Safa dan Marwah berada di belakang titik balik jamaah dan di dalam kotak tabrakannya', () => {
+  // tiang gelang Safa berdiri di dalam kotak itu juga, jadi tidak perlu tabrakan sendiri
+  const g = JSON.parse(readFileSync(join(import.meta.dir, '../../../../tools/rhino/interior.json'), 'utf8')).modul.masaa_cincin; expect(g.sayap + g.kaki).toBeLessThanOrEqual(3.1); expect(g.pelipit).toBe(RING_SAFA.z); expect(g.garis / 2).toBe(RING_SAFA.r)
   for (const n of ['bukit_safa', 'bukit_marwah']) {
     const b = box(`${n}_lod0`)
     expect(b.max[0] - b.min[0]).toBeLessThanOrEqual(38.1); expect(b.max[2]).toBeLessThanOrEqual(3.6); expect(b.min[2]).toBeGreaterThanOrEqual(-3.6)
@@ -36,9 +38,11 @@ test('bukit Safa dan Marwah berada di belakang titik balik jamaah dan di dalam k
 })
 
 test('lampu hijau membentang tepat dari batas ke batas lari kecil, dan tiang hijau berdiri di kedua batasnya', () => {
-  const z = greenLamps().map((m) => m.p[2])
-  expect(Math.max(...z)).toBeCloseTo(MASAA.greenZ0, 6); expect(Math.min(...z)).toBeCloseTo(MASAA.greenZ1, 6)
-  for (const v of z) expect(inGreen(Math.round(v * 1e6) / 1e6)).toBe(true)
+  const s = greenLamps().map((m) => [m.p[2] - (GREEN_SEG / 2) * m.s![2], m.p[2] + (GREEN_SEG / 2) * m.s![2]]).sort((a, b) => a[0] - b[0])
+  expect(s[0][0]).toBeCloseTo(MASAA.greenZ1, 6); expect(s[s.length - 1][1]).toBeCloseTo(MASAA.greenZ0, 6)
+  for (let i = 1; i < s.length; i++) expect(s[i][0]).toBeCloseTo(s[i - 1][1], 6)
+  for (const m of greenLamps()) expect(inGreen(m.p[2])).toBe(true)
+  const b = box('lampu_hijau_lod0'); expect(b.max[2] - b.min[2]).toBeCloseTo(GREEN_SEG, 2)
   expect(new Set(greenMarks().map((m) => m.p[2]))).toEqual(new Set([MASAA.greenZ0, MASAA.greenZ1]))
 })
 
@@ -59,6 +63,29 @@ test('dinding dalam menghadap lintasan, dinding luar menghadap keluar, dan pemba
   for (const { p, ry = 0 } of innerWalls()) expect(inside(p[0] + Math.sin(ry), p[2] + Math.cos(ry))).toBe(true)
   for (const { p, ry = 0 } of outerWalls()) expect(inside(p[0] + Math.sin(ry), p[2] + Math.cos(ry))).toBe(false)
   for (const { p } of lowWall()) expect(Math.abs(p[2])).toBeGreaterThan(MASAA.gateZ)
+})
+
+test('jendela berdiri di antara tiang, dan dinding serta balok barat menyambung tanpa celah', () => {
+  const span = (m: { p: number[]; s?: number[] }) => [m.p[2] - (BAY_Z / 2) * m.s![0], m.p[2] + (BAY_Z / 2) * m.s![0]] as const
+  const side = innerWalls().filter((m) => Math.abs(Math.sin(m.ry!)) > 0.9)
+  // batas petak dinding jatuh di as tiang atau di ujung ruas dinding (sisa di bawah 2,1 m digabung), jadi tidak ada tiang di depan bagian tengah jendela
+  const ends = shellRuns().flatMap(([a, b]) => [a[1], b[1]])
+  for (const m of side) for (const { p } of edgeColumns().filter((c) => Math.sign(c.p[0]) === Math.sign(m.p[0]))) { const [a, b] = span(m); expect(p[2] > a + 2.1 && p[2] < b - 2.1, `tiang ${p[2]} di depan petak ${a}..${b}`).toBe(false) }
+  for (const m of side) for (const v of span(m)) expect(ends.some((e) => Math.abs(e - v) < 1e-6) || side.some((q) => q !== m && span(q).some((e) => Math.abs(e - v) < 1e-6))).toBe(true)
+  const w = westBeams().map(span).sort((a, b) => a[0] - b[0])
+  expect(w[0][0]).toBeCloseTo(WEST_END, 6); expect(w[w.length - 1][1]).toBeCloseTo(Z_SOUTH, 6)
+  for (let i = 1; i < w.length; i++) expect(w[i][0]).toBeCloseTo(w[i - 1][1], 6)
+})
+
+test('dinding berpintu di belakang Marwah mengisi tepat petak yang dilepas; lampu gantung di luar gelang Safa dan rangka lampu hijau', () => {
+  const [d] = marwahWall(), half = 12 * d.s![0], end = innerWalls().filter((m) => m.p[2] < Z_NORTH)
+  expect(end.length).toBeGreaterThan(0); for (const m of end) expect(Math.abs(m.p[0] - MASAA_MID_X) - (BAY_Z / 2) * m.s![0]).toBeGreaterThanOrEqual(half - 1e-6)
+  const c = MASAA.safaZ + HILL_OFF - RING_SAFA.z
+  expect(pendants().length).toBeGreaterThan(80)
+  for (const { p } of pendants()) {
+    expect(Math.hypot(p[0] - MASAA_MID_X, p[2] - c)).toBeGreaterThan(RING_SAFA.r)
+    if (inGreen(p[2])) expect(Math.abs(p[0] - MASAA_MID_X)).toBeGreaterThan(8)
+  }
 })
 
 test('meja Zamzam cocok dengan tapak tabrakannya; berkas terkompresi di bawah 1 MB', () => {
@@ -90,8 +117,5 @@ test("ruang Mas'a setinggi 11,75 m: dinding, plafon, lampu hijau dan ambang ke r
   // ambang menutup dari plafon ruang masjid sampai plafon Mas'a, sepanjang sisi yang terbuka ke ruang masjid
   const [[a, b]] = fasciaRuns()
   expect(a[1]).toBe(WEST_END); expect(b[1]).toBeCloseTo(Z_SOUTH + 0.5, 6); expect(a[0]).toBeGreaterThan(MASAA.x0 + 0.45); expect(a[0]).toBeLessThan(MASAA.x0 + 0.9)
-  expect(BAND[0]).toBeGreaterThan(HH.ceil); expect(BAND[1]).toBeLessThan(CEIL_H - 0.6)
-  // pita emas modul dinding setinggi pita ambang
-  const gold = box('dinding_lod0', 'ornamen')
-  expect(gold.max[1]).toBeCloseTo(CEIL_H, 3); expect(BAND[1]).toBeCloseTo(8.75 + (CEIL_H - 9.6), 6)
+  const beam = box('ambang_lod0'); expect(beam.min[1]).toBeLessThanOrEqual(HH.ceil); expect(beam.max[1]).toBeCloseTo(CEIL_H, 2)
 })

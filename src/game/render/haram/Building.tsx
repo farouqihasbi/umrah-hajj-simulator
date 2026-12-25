@@ -13,7 +13,7 @@ import { hallTileTexture } from '../textures'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, groundColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -119,13 +119,14 @@ export function HaramPortico() {
 
 /** tiang serambi Mataf dan ruang shalat lantai dasar; satu tabrakan silinder per tiang */
 export function HaramColumns() {
-  const cols = useMemo(groundColumns, [])
+  const g = useMemo(() => ({ round: roundColumns(), square: squareColumns() }), [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {cols.map(({ p }, i) => <CylinderCollider key={i} args={[4.5, 0.75]} position={[p[0], 4.5, p[2]]} />)}
+        {[...g.round, ...g.square].map(({ p }, i) => <CylinderCollider key={i} args={[4.5, 0.75]} position={[p[0], 4.5, p[2]]} />)}
       </RigidBody>
-      <InstLod name="tiang" items={cols} />
+      <InstLod name="tiang" items={g.round} />
+      <InstLod name="tiang_kotak" items={g.square} />
     </>
   )
 }

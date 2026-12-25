@@ -70,14 +70,24 @@ let ARCHES: HallArch[] | null = null
 /** lengkungan riwaq di antara dua tiang ruang salat yang bersebelahan (bangunan lama: ±7,5 m, modul 9 m yang diskalakan; sayap Raja Fahd: 5 m) */
 export const hallArches = (): HallArch[] => (ARCHES ??= archesOf(CELLS, 0))
 export const hallCapitals = (): Placed[] => capitalsOf(CELLS, hallArches(), 0)
+/**
+ * Batang tiang ruang salat, berputar searah kisinya. `kotak`: tiang persegi marmer kelabu. Foto rujukan menunjukkan tiang bulat dan persegi berdampingan, dan
+ * sumber menyebut keduanya (bulat 0,81 m, persegi 0,93 m) tanpa denah; di sini tiang di tepi susunan (kurang dari empat lengkungan) persegi: PENATAAN SIMULASI.
+ */
+export function hallShafts(): (Placed & { kotak: boolean })[] {
+  const n = new Map<HallCol, number>()
+  for (const { ends } of hallArches()) for (const c of ends) n.set(c, (n.get(c) ?? 0) + 1)
+  return CELLS.map((c) => ({ p: [c.p[0], 0, c.p[1]], ry: ryOf(c, 0), kotak: (n.get(c) ?? 0) < 4 }))
+}
 export const hallCoffers = (): Placed[] => coffersOf(CELLS, hallArches(), 0)
 
 // ---------- lantai atas sayap Raja Fahd: lengkungan kisi 5 m setinggi ruangnya, dan sisi dalam tiga kubah ----------
 /**
  * Ukuran lantai atas sayap (tools/rhino/interior.json): tinggi ruang dari lantai atas ke plafon, tinggi awal lengkung `riwaq5a`,
- * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; sisanya PERKIRAAN.
+ * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
+ * (koran Al-Jazirah, docs/UKURAN.md) ditambah kapital 0,6; sisanya PERKIRAAN.
  */
-export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 4.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
+export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 5.3, spring0: 4.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
 let UP_ARCHES: HallArch[] | null = null
 /** lengkungan lantai atas sayap: di antara tiang kisi 5 m yang bersebelahan; di petak kubah hanya tepi petaknya yang berlengkung */
 export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))

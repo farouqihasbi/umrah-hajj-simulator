@@ -5,7 +5,7 @@ import { HARAM_ZONES } from '../config/haramZones'
 import { MASAA, MASAA_MID_X, ROUTE_TO_SAFA, toMasaa } from '../config/world'
 import { DECOR, hallLamps } from './haramDecor'
 import { FACILITIES } from './haramFacilities'
-import { ATAS, KACA, LORONG, SEKAT, SIGN, SPAN, TONGGAK, domeShells, upperArches, upperCapitals, upperCoffers, aisleArches, bollardAim, aisleLamps, hallArches, hallCapitals, hallCoffers, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
+import { ATAS, KACA, LORONG, SEKAT, SIGN, SPAN, TONGGAK, domeShells, upperArches, upperCapitals, upperCoffers, aisleArches, bollardAim, aisleLamps, hallArches, hallCapitals, hallCoffers, hallShafts, hangSigns, hillGlass, prayerScreens, screenRadius, wheelPosts, zoneSet } from './haramInterior'
 import { HARAM_NAV } from './haramNav'
 import { UPPER_Y } from './interior'
 import { blockedAt } from './haramObstacles'
@@ -285,6 +285,16 @@ describe('lantai atas sayap Raja Fahd: lengkungan kisi 5 m dan tiga kubah diliha
   })
 })
 
+
+test('batang tiang: satu di tiap titik kisi, searah kisinya; yang persegi hanya di tepi susunan lengkungan', () => {
+  const s = hallShafts(), n = new Map<string, number>(), k = (x: number, z: number) => `${x},${z}`
+  for (const { ends } of hallArches()) for (const c of ends) n.set(k(...c.p), (n.get(k(...c.p)) ?? 0) + 1)
+  expect(s.length).toBe(hallCells().length)
+  for (const c of s) { const m = n.get(k(c.p[0], c.p[2])) ?? 0; expect(m).toBeLessThanOrEqual(4); expect(c.kotak).toBe(m < 4) }
+  // kapital persegi harus searah tiangnya
+  const at = new Map(s.map((c) => [k(c.p[0], c.p[2]), c.ry]))
+  for (const c of hallCapitals()) expect(at.get(k(c.p[0], c.p[2]))).toBeCloseTo(c.ry!, 9)
+})
 
 describe('tiang bangunan lama padat: orang tidak bisa menembusnya', () => {
   test('tiap tiang lantai dasar, tiang lantai atas dan kaki lengkung besar tercatat sebagai benda padat di titiknya', () => {

@@ -12,7 +12,7 @@ import os
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True); lap = []
-BATAS = {'jenis': (1, 28, 0), 'bentang': (0, 30, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 4, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 26, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
+BATAS = {'jenis': (1, 38, 0), 'bentang': (0, 40, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 4, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 26, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
          'sayap': (0, 3, 2), 'dalam': (0, 8, 2), 'pilar': (0, 1, 0), 'sel': (0, 6, 0), 'tingkat': (0, 5, 0), 'garis': (0, 16, 2), 'gantung': (0, 16, 2), 'lengan': (0, 40, 0)}
 
 

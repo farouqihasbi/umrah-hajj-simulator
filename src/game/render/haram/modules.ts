@@ -1,6 +1,7 @@
-import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, hallColumns, arcadeColumns, floor2OldColumns, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, porticoColumns, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { ESC, ESC_BLOCKS, escFootprint } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
+import { hallShafts, ryOf } from '../../data/haramInterior'
 import { UPPER_Y } from '../../data/interior'
 
 /**
@@ -10,9 +11,9 @@ import { UPPER_Y } from '../../data/interior'
 export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number] }
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
 export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lewat jarak ini tidak digambar */ far?: number }
-export type ModName = 'tiang' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'tiang_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
+export type ModName = 'tiang' | 'tiang_kotak' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'tiang_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
 export const MODULES: Record<ModName, ModSpec> = {
-  tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
+  tiang: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang_kotak: { lod: [13, 34], r: 4.8, cy: 4.5 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
   lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 9.6, cy: 5.75 },
   pagar: { lod: [22, 60], r: 3.2, cy: 0.8 }, bola: { lod: [18, 50], r: 0.7, cy: 0.5 }, lentera: { lod: [13, 32], r: 1.6, cy: 0.5 },
   fasad: { lod: [30, 100], r: 6, cy: 5.25 }, menara89: { lod: [70, 190], r: 47, cy: 45 }, menara137: { lod: [90, 240], r: 72, cy: 69 },
@@ -55,11 +56,13 @@ export const arcade2 = () => along(loop(RING_OUTER), RING.module, UPPER_Y)
 const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, z] }))
 /** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
 export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
-export const groundColumns = () => stand([...cornerColumns(), ...hallColumns()], 0)
-export const upperColumns = () => stand(floor2OldColumns(), UPPER_Y)
-/** tiang lantai atas sayap Raja Fahd (kisi 5 m): modul `tiang2` yang dirampingkan menjadi garis tengah tiang lantai dasar */
+export const roundColumns = (): Mod[] => [...stand(cornerColumns(), 0).map((m): Mod => ({ ...m, s: [1.25, 1, 1.25] })), ...hallShafts().filter((c) => !c.kotak)]
+export const squareColumns = (): Mod[] => hallShafts().filter((c) => c.kotak)
+export const groundColumns = (): Mod[] => [...roundColumns(), ...squareColumns()]
+export const upperColumns = (): Mod[] => upperOldCells().map((c) => ({ p: [c.p[0], UPPER_Y, c.p[1]], ry: ryOf(c, 0) }))
+/** setengah lebar umpak tiang lantai atas (tools/rhino/interior.json `tiang_atas`), dipakai tabrakannya */
 export const WING_COL2 = 0.48
-export const upperWingColumns = (): Mod[] => upperWingCells().map(({ p: [x, z] }) => ({ p: [x, UPPER_Y, z], s: [WING_COL2 / 0.56, 1, WING_COL2 / 0.56] }))
+export const upperWingColumns = (): Mod[] => upperWingCells().map((c) => ({ p: [c.p[0], UPPER_Y, c.p[1]], ry: ryOf(c, 0) }))
 export const hallLanterns = () => stand(hallLamps(), DECOR.lampY)
 
 /** dinding luar: satu modul per petak per lantai; ruas yang lebih pendek dari 1,5 m dibiarkan polos */

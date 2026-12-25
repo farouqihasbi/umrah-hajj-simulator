@@ -16,7 +16,7 @@ import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
 import { MasaaUpper, ShowIf, groundCeilShown } from './haram/MasaaUpper'
-import { BAND, CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, outerWalls, placed, safaHill, shellBoxes, upperRuns } from './haram/masaaModules'
+import { CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, outerWalls, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture, triTexture } from './textures'
 
@@ -86,13 +86,16 @@ function SaiCrowd({ count }: { count: number }) {
 
 const inMasaa = (wx: number, wz: number) => { const [x, z] = toMasaa(wx, wz); return x > MASAA.x0 - 1 && x < MASAA.x1 + 1 && z > Z_NORTH - 1 && z < Z_SOUTH + 1 }
 
-/** bahan lampu dan plafon mengikuti waktu; lampu hijau menyala siang dan malam */
+/** bahan lampu, plafon dan kaca jendela mengikuti waktu (kaca terang oleh langit siang, gelap malam); lampu hijau menyala siang dan malam */
 function useMasaaLight(night: boolean) {
   const { materials } = useGLTF(MASAA_URL)
   useEffect(() => {
     const c = materials.plafon as THREE.MeshStandardMaterial, g = materials.lampu_hijau as THREE.MeshStandardMaterial
     c.emissiveMap = c.map; c.emissive.set('#fff3d6'); c.emissiveIntensity = night ? 0.75 : 0.42; c.needsUpdate = true
     g.emissiveIntensity = night ? 1.5 : 1.15
+    const w = materials.jendela as THREE.MeshStandardMaterial
+    w.emissiveMap = w.map; w.emissive.set('#eaf3ff'); w.emissiveIntensity = night ? 0.04 : 0.85; w.color.set(night ? '#46505f' : '#ffffff'); w.needsUpdate = true
+    ;(materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.3 : 0.9
   }, [materials, night])
 }
 
@@ -104,8 +107,8 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
     // dinding penuh dikelompokkan menurut rentang tingginya (di pintu lantai satu dindingnya terbuka)
     const shell = shellBoxes(), spans = [...new Set(shell.map((b) => `${b.y0}|${b.y1}`))].map((s) => s.split('|').map(Number))
     return {
-      shell, shellGeo: spans.map(([y0, y1]) => runsGeo(shell.filter((b) => b.y0 === y0 && b.y1 === y1).map((b) => b.run), y0, y1, 4.5)), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), bandGeo: runsGeo(fasciaRuns(0.52), BAND[0], BAND[1], 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
-      tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), outer: placed(outerWalls()), low: placed(lowWall()),
+      shell, shellGeo: spans.map(([y0, y1]) => runsGeo(shell.filter((b) => b.y0 === y0 && b.y1 === y1).map((b) => b.run), y0, y1, 4.5)), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
+      tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), mwall: placed(marwahWall()), beams: placed(westBeams()), pend: placed(pendants()), outer: placed(outerWalls()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
       posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
     }
@@ -139,9 +142,8 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
         </ShowIf>
 
         {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>)}
-        {/* ambang putih berpita emas di atas bukaan ke ruang masjid, menutup tepi pelat lantai atas */}
+        {/* bidang penutup tepi pelat lantai atas, di belakang modul `ambang` */}
         <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" roughness={0.5} side={THREE.DoubleSide} /></mesh>
-        <mesh geometry={g.bandGeo}><meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.35} side={THREE.DoubleSide} /></mesh>
         <HideWhenInside inside={inMasaa}>
           <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
           <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
@@ -166,8 +168,10 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       <InstLod name="bukit_safa" items={g.safa} />
       <InstLod name="bukit_marwah" items={g.marwah} />
       <InstLod name="tiang_masaa" items={g.tiang} />
-      <ShowIf when={groundCeilShown}><InstLod name="plafon" items={g.ceil} /><InstLod name="lampu_hijau" items={g.lamps} /></ShowIf>
+      <ShowIf when={groundCeilShown}><InstLod name="plafon" items={g.ceil} /><InstLod name="lampu_hijau" items={g.lamps} /><InstLod name="lampu_masaa" items={g.pend} /><InstLod name="cincin_safa" items={g.safa} /></ShowIf>
       <InstLod name="dinding" items={g.inner} />
+      <InstLod name="dinding_marwah" items={g.mwall} />
+      <InstLod name="ambang" items={g.beams} />
       <InstLod name="pembatas" items={g.low} />
       <InstLod name="fasad" items={g.outer} />
       <InstLod name="tanda_hijau" items={g.marks} />

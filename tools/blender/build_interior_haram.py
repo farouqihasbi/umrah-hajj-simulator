@@ -4,7 +4,7 @@
 # lalu salin interior_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/interior_haram.glb
 #
 # Bentuk parametrik (lengkungan riwaq bentang 9 m dan 5 m, lengkungan lantai atas sayap, lengkung lorong, kapital, plafon 9 m dan 5 m, sisi dalam
-# kubah, lampu gantung) berasal dari Grasshopper:
+# kubah) berasal dari Grasshopper:
 # tools/rhino/interior.py menulis tools/rhino/out/interior_<modul>.json, dan berkas ini merapikannya menjadi mesh tiga tingkat detail.
 # Benda sederhana (karpet saf, sekat, pagar kaca, tonggak jalur, rangka papan gantung) dibuat di sini. Nama simpul di GLB berawalan ih_.
 # Cahaya: lampu dan panel plafon dihitung Cycles dalam susunan 3 x 3 petak, lalu disimpan sebagai warna titik (COLOR_0) tiap modul dan
@@ -38,7 +38,7 @@ PUTIH, KREM, SAGE, ABU = (243, 240, 232), (236, 229, 212), (205, 214, 196), (176
 HIJAU_K, HIJAU_T, HIJAU_M = (30, 106, 76), (22, 84, 60), (66, 150, 112)       # karpet: dasar, gelap, motif
 A = Atlas(1024)
 A.region('muka', 0, 0, 512, 176); A.region('batu', 0, 184, 512, 48); A.region('pita', 0, 240, 512, 48)
-A.region('panel', 0, 296, 256, 256); A.region('kisi', 264, 296, 248, 248); A.region('kayu', 784, 128, 120, 120)
+A.region('panel', 0, 296, 256, 256); A.region('kisi', 560, 640, 248, 248); A.region('kayu', 784, 128, 120, 120); A.region('zigzag', 520, 0, 256, 24); A.region('relung', 520, 32, 256, 48); A.region('langit_kubah', 0, 600, 416, 416)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap', 'bingkai', 'merah', 'logam')): A.region(n, 950, i * 60, 52, 52)
 
 
@@ -63,39 +63,62 @@ def lancip(r, y0, y1, n):
 for n, c, h, r, m in (('emas', GM, 128, 75, LG), ('putih', PUTIH, 128, 80, 0), ('hijau', (16, 74, 62), 128, 110, 0), ('abu', ABU, 128, 100, 0), ('gelap', (70, 74, 84), 128, 100, 0),
                       ('bingkai', (232, 222, 196), 128, 120, 0), ('merah', (126, 58, 44), 128, 120, 0), ('logam', (196, 198, 202), 128, 60, 210)): fill(n, c, h, r, m)
 
-# muka di atas lengkungan: ukiran sulur dangkal berwarna hijau pucat di atas batu krem, bingkai persegi, dan dua medali emas polos
-# (medali aslinya berisi tulisan; di sini bintang segi delapan, tanpa tulisan)
-fill('muka', KREM, 150, 110, 0)
+# muka di atas lengkungan: ukiran sulur putih menonjol di atas dasar kelabu kehijauan, dan dua medali emas. Medali aslinya bertulisan; di sini KOSONG
+DASAR = (214, 215, 202)
+fill('muka', DASAR, 70, 120, 0)
+def ikal(n, x, y, r, a0, arah, w=4.2):
+    """satu ikal sulur dengan dua daun"""
+    p = [(x + r * (1 - t / 9) * math.cos(a0 + arah * t * .62), y + r * (1 - t / 9) * math.sin(a0 + arah * t * .62)) for t in np.linspace(0, 8.2, 26)]; A.line(px(n, p), w, PUTIH, 205, 95, 0)
+    for t in (0, 9, 16): (ax, ay), g = p[t], a0 + arah * t * .2; A.poly(px(n, [(ax, ay), (ax + 8 * math.cos(g - .5), ay + 8 * math.sin(g - .5)), (ax + 14 * math.cos(g), ay + 14 * math.sin(g)), (ax + 8 * math.cos(g + .5), ay + 8 * math.sin(g + .5))]), PUTIH, 195, 95, 0)
 for j in range(4):
-    for i in range(10):
-        x, y = 26 + i * 51.2, 22 + j * 44
-        star('muka', x, y, 19, 2.4, SAGE, 95, 0, rough=120); star('muka', x + 25.6, y + 22, 10, 2.0, (214, 220, 204), 105, 0, .5, 4, rough=120)
-for a, b in (((6, 6), (506, 6)), ((6, 6), (6, 176)), ((506, 6), (506, 176))): A.line(px('muka', [a, b]), 5, PUTIH, 215, 90, 0); A.line(px('muka', [a, b]), 1.6, GM, 200, 80, LG)
+    for i in range(11): ikal('muka', 14 + i * 48.4 + (24 if j % 2 else 0), 24 + j * 43, 21, (i + j) * 1.57, 1 if (i + j) % 2 else -1)
+for j in range(3):
+    for i in range(21): A.poly(px('muka', [(12 + i * 24.4 + a, 46 + j * 43 + b) for a, b in ((-5, 0), (0, -4), (5, 0), (0, 4))]), PUTIH, 185, 100, 0)
+for a, b in (((6, 6), (506, 6)), ((6, 6), (6, 176)), ((506, 6), (506, 176))): A.line(px('muka', [a, b]), 11, PUTIH, 215, 90, 0); A.line(px('muka', [a, b]), 3, (168, 172, 160), 90, 110, 0)
 for x in (92, 420):
-    p = px('muka', [(x + math.cos(t) * 30, 52 + math.sin(t) * 30) for t in np.linspace(0, 2 * math.pi, 41)])
-    A.poly(p, (228, 218, 194), 190, 100, 0); A.line(p, 6, GD, 170, 100, LG); A.line(p, 3, GL, 225, 75, LG)
-    star('muka', x, 52, 22, 3); star('muka', x, 52, 9, 1, GM, 220, LG, solid=True)
+    q = [(x + math.cos(t) * 23, 46 + math.sin(t) * 23) for t in np.linspace(0, 2 * math.pi, 41)]; A.poly(px('muka', [(x + (a - x) * 1.25, 46 + (b - 46) * 1.25) for a, b in q]), PUTIH, 200, 95, 0); A.poly(px('muka', q), GM, 225, 80, LG); A.line(px('muka', [(x + (a - x) * .8, 46 + (b - 46) * .8) for a, b in q]), 2, GD, 150, 100, LG)
 
-fill('batu', PUTIH, 150, 100, 0)
-for i in range(16):
-    x = i * 32; A.poly(px('batu', [(x, 0), (x + 32, 0), (x + 32, 48), (x, 48)]), (214, 207, 192) if i % 2 else (246, 242, 233), 150, 100, 0)
-    A.line(px('batu', [(x, 0), (x, 48)]), 2, (150, 142, 126), 40, 160, 0)
-A.line(px('batu', [(0, 3), (512, 3)]), 5, GM, 215, 80, LG)
+# pita lengkung: batu putih berukir daun berulang di antara dua lis
+fill('batu', (222, 220, 208), 90, 110, 0)
+for i in range(32):
+    x = i * 16; A.poly(px('batu', [(x + 2, 40), (x + 2, 22), (x + 8, 9), (x + 14, 22), (x + 14, 40)]), PUTIH, 200, 90, 0); A.line(px('batu', [(x + 8, 14), (x + 8, 38)]), 1.6, (188, 186, 172), 90, 110, 0)
+for y in (3, 45): A.line(px('batu', [(0, y), (512, y)]), 5, (250, 248, 240), 215, 85, 0)
 
-fill('pita', GM, 120, 95, LG)
-for y in (3, 45): A.line(px('pita', [(-2, y), (514, y)]), 4, GL, 215, 70, LG)
+# pita di bawah balok dan di pelipit plafon: jalinan putih, garis emas tipis di kedua tepinya
+fill('pita', DASAR, 80, 115, 0)
+for y in (4, 44): A.line(px('pita', [(-2, y), (514, y)]), 5, PUTIH, 215, 85, 0)
+for y in (9, 39): A.line(px('pita', [(-2, y), (514, y)]), 1.6, GM, 190, 80, LG)
 for i in range(22):
     x = i * 24
-    A.line(px('pita', [(x + t, 24 + math.sin(t / 24 * math.pi) * (11 if i % 2 else -11)) for t in range(0, 25, 2)]), 3, GL, 210, 75, LG)
-    A.line(px('pita', [(x + t, 24 - math.sin(t / 24 * math.pi) * (11 if i % 2 else -11)) for t in range(0, 25, 2)]), 3, GD, 60, 110, LG)
+    for s in (1, -1): A.line(px('pita', [(x + t, 24 + s * math.sin(t / 24 * math.pi) * (10 if i % 2 else -10)) for t in range(0, 25, 2)]), 3.6, PUTIH, 205, 90, 0)
+    A.poly(px('pita', [(x + 6, 24), (x + 12, 19), (x + 18, 24), (x + 12, 29)]), PUTIH, 195, 95, 0)
 
-# panel plafon: kaca susu berpendar dalam kisi kayu, dengan tepi merah bata
-fill('panel', (255, 246, 214), 128, 140, 0)
-A.line(px('panel', [(0, 0), (256, 0), (256, 256), (0, 256), (0, 0)]), 26, (126, 58, 44), 200, 130, 0); A.line(px('panel', [(15, 15), (241, 15), (241, 241), (15, 241), (15, 15)]), 5, GM, 215, 80, LG)
-for i in range(1, 6):
-    t = 15 + i * 37.7
-    for q in ([(t, 15), (t, 241)], [(15, t), (241, t)]): A.line(px('panel', q), 3.4, (176, 140, 84), 190, 110, 0)
-star('panel', 128, 128, 44, 3.2, (198, 160, 96), 190, 0)
+# cangkang kubah dilihat dari bawah: bintang bersinar 16 sudut dari garis emas di atas plester gading. Motifnya karangan sendiri menurut gaya foto; aslinya belum berfoto
+fill('langit_kubah', (240, 234, 216), 128, 130, 0)
+def kutub(r, t): return (208 + r * 200 * math.cos(t), 208 + r * 200 * math.sin(t))
+K16 = math.pi / 8
+for r0, r1, r2, c in ((.98, .74, .60, (196, 214, 200)), (.60, .44, .30, (226, 200, 150))):
+    for i in range(16):
+        t = i * K16; A.poly(px('langit_kubah', [kutub(r0, t), kutub(r1, t + K16 / 2), kutub(r2, t), kutub(r1, t - K16 / 2)]), c, 110, 130, 0); A.line(px('langit_kubah', [kutub(r0, t), kutub(r1, t + K16 / 2), kutub(r2, t), kutub(r1, t - K16 / 2), kutub(r0, t)]), 2.6, GM, 200, 90, LG)
+        A.line(px('langit_kubah', [kutub(r1, t + K16 / 2), kutub(r0, t + K16 / 2)]), 2.2, GM, 195, 90, LG)
+for r, w in ((.985, 5), (.60, 4), (.27, 4)): A.line(px('langit_kubah', [kutub(r, k / 64 * 2 * math.pi) for k in range(66)]), w, GM, 205, 85, LG)
+for i in range(16): t = i * K16; A.poly(px('langit_kubah', [kutub(.25, t), kutub(.12, t + K16 / 2), kutub(.05, t), kutub(.12, t - K16 / 2)]), GM, 200, 85, LG)
+
+# pita zigzag dan pita relung kecil kapital
+fill('zigzag', (246, 243, 235), 150, 85, 0)
+for j in range(2): A.line(px('zigzag', [(i * 8, 8 + j * 9 + (4 if i % 2 else -4)) for i in range(33)]), 2.6, (176, 176, 164), 60, 120, 0)
+fill('relung', (244, 241, 233), 160, 85, 0)
+for i in range(8): x = i * 32; A.poly(px('relung', [(x + 8, 42), (x + 8, 20), (x + 11, 12), (x + 16, 7), (x + 21, 12), (x + 24, 20), (x + 24, 42)]), (172, 172, 158), 40, 130, 0); A.line(px('relung', [(x, 4), (x, 46)]), 1.4, (214, 212, 200), 100, 110, 0)
+A.line(px('relung', [(0, 2), (256, 2)]), 2, GM, 190, 80, LG)
+
+# panel plafon: sembilan bidang di antara rusuk; bidang tengah bersulur, tepi kuning gading, sudut merah bata pudar
+fill('panel', (246, 238, 212), 128, 140, 0); G3 = 256 / 3
+for i in range(3):
+    for j in range(3):
+        c = (238, 216, 158) if (i + j) % 2 else (214, 176, 148) if i != 1 else (246, 240, 224); x0, y0 = i * G3 + 9, j * G3 + 9; d = G3 - 18; A.poly(px('panel', [(x0, y0), (x0 + d, y0), (x0 + d, y0 + d), (x0, y0 + d)]), c, 118, 140, 0)
+        A.line(px('panel', [(x0, y0), (x0 + d, y0), (x0 + d, y0 + d), (x0, y0 + d), (x0, y0), (x0 + 4, y0)]), 2.4, (252, 247, 232), 190, 120, 0)
+        if (i + j) % 2 == 0: star('panel', x0 + d / 2, y0 + d / 2, d * .40, 2.4, (250, 244, 226), 190, 0, rough=120); star('panel', x0 + d / 2, y0 + d / 2, d * .22, 1.8, (250, 244, 226), 180, 0, rough=120)
+        else: A.line(px('panel', [(x0 + d / 2, y0), (x0 + d / 2, y0 + d)] if j == 1 else [(x0, y0 + d / 2), (x0 + d, y0 + d / 2)]), 2, (252, 247, 232), 180, 120, 0)
 
 # kisi sekat area salat wanita: anyaman girih kayu
 fill('kisi', (96, 70, 44), 40, 170, 0)
@@ -122,23 +145,19 @@ for k in range(2):
 karpet_tex = K.bake(OUT, 'karpet_interior', 1.2)
 atlas = A.bake(OUT, 'atlas_interior', 2.0)
 
-# lantai satu petak 9 x 9 m: ubin 1,5 m selang-seling krem kekuningan dan putih berurat, pita hijau kelabu di sepanjang deret tiang,
-# bintang segi delapan di tengah. Warna mengikuti foto rujukan (referensi/interior/SUMBER.md); susunannya perkiraan.
+# lantai satu petak 9 x 9 m seperti pada foto (referensi/interior/SUMBER.md, haram-00): papan catur 2,25 m, yaitu bidang batu kuning gading berisi 3 x 3 ubin
+# selang-seling dengan bidang marmer putih berurat berbingkai kelabu kehijauan dan bujur sangkar kecil di tengahnya. Ukuran petaknya perkiraan.
 N = 512; yy, xx = np.mgrid[0:N, 0:N] / N
-u, v = xx * 6, yy * 6; cek = (np.floor(u).astype(int) + np.floor(v).astype(int)) % 2
+u, v = xx * 4, yy * 4; cek = (np.floor(u).astype(int) + np.floor(v).astype(int)) % 2; fu, fv = u % 1, v % 1; r = np.maximum(np.abs(fu - .5), np.abs(fv - .5))
 cl = noise(N, 6, 1) * .5 + noise(N, 13, 2) * .3 + noise(N, 29, 3) * .2
 vein = np.exp(-(np.abs(noise(N, 5, 4) + .35 * noise(N, 17, 5) - .68) / .014) ** 2) * noise(N, 4, 6)
-krem = np.array([228, 208, 150.]); putih = np.array([238, 237, 231.]); pita = np.array([104, 120, 112.])
-col = np.where(cek[..., None] == 1, krem + (cl[..., None] - .5) * 20, putih + (cl[..., None] - .5) * 12 - vein[..., None] * np.array([46, 40, 34.]))
-seam = np.clip(1 - np.minimum(np.minimum(u % 1, 1 - u % 1), np.minimum(v % 1, 1 - v % 1)) * (N / 6) / 1.4, 0, 1)
-tepi = np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) * BAY            # jarak ke garis tiang (m)
-band = (tepi < .32); garis = (tepi >= .32) & (tepi < .40)
-col[band] = pita + (cl[band][..., None] - .5) * 26 - vein[band][..., None] * 30; col[garis] = (196, 170, 96)
-dx, dz = np.abs(xx - .5) * BAY, np.abs(yy - .5) * BAY; kotak = np.maximum(dx, dz); intan = (dx + dz) / math.sqrt(2)
-bintang = np.minimum(kotak, intan) < 1.05; dalam = np.maximum(kotak, intan) < .80; pusat = np.hypot(dx, dz) < .34
-col[bintang] = pita + (cl[bintang][..., None] - .5) * 20; col[dalam] = krem + (cl[dalam][..., None] - .5) * 18; col[pusat] = (150, 96, 70)
-tep = (np.abs(np.minimum(kotak, intan) - 1.05) < .035); col[tep] = (196, 170, 96)
-col -= seam[..., None] * 58
+gading = np.array([222, 200, 150.]); putih = np.array([232, 233, 228.]); hijau = np.array([110, 120, 112.])
+ubin = np.random.default_rng(8).uniform(-9, 9, (12, 12))[np.floor(yy * 12).astype(int), np.floor(xx * 12).astype(int)]
+col = np.where(cek[..., None] == 1, gading + (cl[..., None] - .5) * 22 + ubin[..., None], putih + (cl[..., None] - .5) * 16 - vein[..., None] * np.array([70, 66, 58.]))
+bingkai = (cek == 0) & ((r > .36) | (r < .09)); col[bingkai] = hijau + (cl[bingkai][..., None] - .5) * 44 + vein[bingkai][..., None] * 34
+def nat(k): return np.clip(1 - np.minimum(np.minimum(k * u % 1, 1 - k * u % 1), np.minimum(k * v % 1, 1 - k * v % 1)) * (N / 4 / k) / 1.3, 0, 1)
+seam = np.maximum(nat(1), np.where(cek == 1, nat(3), 0) * .8); seam = np.maximum(seam, np.where((cek == 0) & (np.abs(r - .36) < .006), .7, 0))
+col -= seam[..., None] * 50
 rough_l = 46 + cl * 26 + seam * 110
 LANTAI = dict(col=col, h=-seam * .5, rough=rough_l)
 
@@ -211,7 +230,7 @@ def lantai_petak():
     return m
 
 
-RHINO = ('riwaq', 'riwaq5', 'riwaq5a', 'lorong', 'kapital', 'plafon', 'plafon5', 'kubah', 'lampu')
+RHINO = ('riwaq', 'riwaq5', 'riwaq5a', 'lorong', 'kapital', 'plafon', 'plafon5', 'kubah')
 POLOS = {'karpet': karpet, 'lantai': lantai_petak}
 # benda kecil tanpa tingkat detail: bentuk yang sama dipakai di tiga tingkat, supaya bisa ditata dan disaring jaraknya seperti modul lain
 KECIL = {'sekat': sekat, 'kaca': kaca, 'tonggak': tonggak, 'papan': papan_gantung}
@@ -249,6 +268,11 @@ def lampu_titik(x, y, z, watt, r=.25):
     L = bpy.data.lights.new('l', 'POINT'); L.energy = watt; L.shadow_soft_size = r; L.color = (1, .86, .62); o = bpy.data.objects.new('l', L); sc.collection.objects.link(o); o.location = (x, -z, y); temp.append(o)
 
 
+def tiang_susun(x, z, h):
+    """tiang ruang salat (tools/rhino/interior.json `tiang`) untuk susunan bake; modul aslinya ada di masjid.glb"""
+    t = PARAM['tiang']; m = Mesh(); m.lathe('marmer', [(t['batu'] * 1.1, 0), (t['batu'] * 1.1, t['garis']), (t['kaki'], t['garis'] + .2), (t['kaki'], h)], 12, V(x, 0, z), ONE); temp.append(to_object('t_tiang', m, M))
+
+
 def bake_titik(o):
     for q in bpy.data.objects: q.select_set(False)
     o.hide_render = False; o.select_set(True); bpy.context.view_layer.objects.active = o
@@ -268,8 +292,7 @@ GRID = range(-2, 4)
 for i in GRID:
     for j in GRID:
         x, z = i * BAY, j * BAY
-        c = bpy.data.objects.new('t_col', None)
-        m = Mesh(); m.lathe('marmer', [(.9, 0), (.84, .85), (.57, 1.0), (.5, H)], 12, V(x, 0, z), ONE); temp.append(to_object('t_tiang', m, M))
+        tiang_susun(x, z, H)
         if (i, j) != (0, 0): salin('kapital_lod0', x, z)
         if i < 3 and (i, j) != (0, 0): salin('riwaq_lod0', x + BAY / 2, z)
         if j < 3: salin('riwaq_lod0', x, z + BAY / 2, math.pi / 2)
@@ -305,7 +328,7 @@ BAY5 = 5.0
 for i in range(-3, 5):
     for j in range(-3, 5):
         x, z = i * BAY5, j * BAY5
-        m = Mesh(); m.lathe('marmer', [(.9, 0), (.84, .85), (.57, 1.0), (.5, H)], 12, V(x, 0, z), ONE); temp.append(to_object('t_tiang', m, M))
+        tiang_susun(x, z, H)
         salin('kapital_lod0', x, z)
         if i < 4 and (i, j) != (0, 0): salin('riwaq5_lod0', x + BAY5 / 2, z)
         if j < 4: salin('riwaq5_lod0', x, z + BAY5 / 2, math.pi / 2)
@@ -327,7 +350,7 @@ HA = PARAM['riwaq5a']['tinggi']; NAIK = PARAM['riwaq5a']['awal'] - PARAM['kapita
 for i in range(-3, 5):
     for j in range(-3, 5):
         x, z = i * BAY5, j * BAY5
-        m = Mesh(); m.lathe('marmer', [(.86, 0), (.8, .85), (.52, 1.0), (.48, HA)], 12, V(x, 0, z), ONE); temp.append(to_object('t_tiang', m, M))
+        tiang_susun(x, z, HA)
         salin('kapital_lod0', x, z, y=NAIK)
         if i < 4 and (i, j) != (0, 0): salin('riwaq5a_lod0', x + BAY5 / 2, z)
         if j < 4: salin('riwaq5a_lod0', x, z + BAY5 / 2, math.pi / 2)

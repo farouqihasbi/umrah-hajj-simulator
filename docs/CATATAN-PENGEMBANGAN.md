@@ -1295,3 +1295,22 @@ Cabang `claude/suasana-setempat`, atas permintaan pemilik proyek (siang atau mal
 - **Pengecualian**: latihan haji mengikuti waktu manasik (Arafah siang, Muzdalifah malam), dan bab "Hari pertama" tetap pagi karena pembimbingnya berkata "pagi ini".
 - **Uji**: `suasana.test.ts`; dimainkan lewat menu dengan zona waktu Jakarta (05.30, Subuh), Jayapura (07.31, Pagi), Riyadh (01.31, Larut malam) dan New York (17.32, Magrib), layar 360 px.
 - **Batasan**: batas jamnya tetap dan cocok untuk siang sekitar 12 jam seperti di Indonesia; di negara dengan siang sangat panjang atau pendek bisa meleset. Ini perkiraan suasana, **bukan jadwal shalat**. Cuaca tidak ikut.
+
+- **Disetujui dan digabung** ke `main` 2026-12-26 lewat pull request #1. Pemilik proyek melaporkan permainan lancar di HP sungguhan (tipe HP dan FPS-nya belum dicatat).
+
+## Interior Masjidil Haram diperbarui (2026-12-26)
+
+Cabang `claude/interior-haram-nurbs`, atas permintaan pemilik proyek (lanjutan interior Quba dan Nabawi dengan cara yang sama).
+
+- **Sumber**: ukuran tiang (bulat 0,81 m, persegi 0,93 m, umpak, tinggi 4,30 dan 4,70 m) dari koran Al-Jazirah 2008; kisi hawa dingin dan peralihan kubah bermuqarnas dari Archnet; bentuk, bahan dan warna dari foto berlisensi bebas di `referensi/interior/`. Angka yang masih perkiraan ditandai di `docs/UKURAN.md`.
+- **Bentuk**: 21 modul, 531 permukaan NURBS (`tools/rhino/interior.py`; jenis 29 sampai 38 baru, kapital, plafon, lengkungan dan kubah ditulis ulang), lewat Grasshopper 1 di Rhino 9. Blender merakit dan menghitung cahaya ke warna titik; untuk Mas'a ini baru pertama kali.
+- **Ruang salat**: 947 tiang bulat krem berkisi hawa dingin dan 531 tiang persegi marmer kelabu, kapital persegi putih, spandrel sulur putih dengan medali emas kosong, plafon bercelah lampu, lantai papan catur, dan kubah bermuqarnas dengan 32 jendela.
+- **Mas'a**: 75 petak dinding dengan jendela lancip berkisi (terang siang, gelap malam), 91 pilar bertatah, plafon berkaset, 136 lampu gantung tiap lantai, rangka lampu hijau memanjang, batu Safa dan Marwah, gelang di atas Safa, dan dinding berpintu di belakang Marwah.
+- **Kaligrafi**: medali dan pita di gelang Safa kosong; pita itu bertanda "perlu aset kaligrafi".
+- **Ukuran berkas**: `interior_haram.glb` 0,63 MB, `masaa.glb` 1,0 MB (sebelumnya 0,41), `masjid.glb` 1,0 MB; semuanya dimuat per zona. Muka batu yang terkubur dibuang dengan uji sinar, dan `compress_minifig.mjs --ringkas` menyimpan normal 10 bit dan warna titik 8 bit.
+- **Rute dan tabrakan** tidak berubah: tiang, bukit dan dinding berada di kotak tabrakan yang lama.
+- **Cacat yang ditemukan saat memeriksa gambar**: pintu samping Marwah polos di sisi cermin, tulisan penanda terbalik di separuh gelang Safa, dan gambar kisi meluber ke pita di atlas. Ketiganya dibetulkan di skrip Blender.
+- **Uji**: `haramInterior.test.ts`, `interiorModel.test.ts`, `masjidModel.test.ts`, `masaaModel.test.ts`; misi `?autopilot=interior`, `sai` (7 lintasan) dan `umrah` (7 putaran dan 7 lintasan) berakhir `screen=complete`. Layar 360 px tidak bergeser ke samping.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, siang), build produksi baru dibanding situs yang tayang, dua putaran: ruang salat selatan 61 dan 54 (lama 63 dan 52), sayap Raja Fahd 50 dan 37 (lama 55 dan 43), lantai atasnya 45 dan 39 (lama 57 dan 45), Safa 89 dan 90 (lama 86 dan 96), lampu hijau 76 dan 74 (lama 70 dan 80), Marwah 50 dan 56 (lama 59 dan 57). Lantai atas sayap Raja Fahd paling dekat ke batas 30. Segitiga per layar paling banyak 275 ribu.
+- **Batasan**: denah tiang bulat dan persegi, motif cangkang kubah, serta ukuran jendela, gelang Safa dan dinding Marwah adalah perkiraan atau penataan simulasi. Lengkungan serambi Mataf masih model lama bergaris merah putih. Bukit masih datar di depan, tanpa tanjakan.
+- **Belum diuji**: HP sungguhan untuk versi ini; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.

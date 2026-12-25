@@ -35,7 +35,7 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
    `out/interior_<modul>.3dm` (permukaan NURBS untuk dilihat), dan `interior.gh`.
 4. Blender: `python tools/blender/build_interior_haram.py <folder kerja>` (tambahkan `--cepat` untuk mencoba; tanpa itu bake cahaya memakai sampel penuh),
    lalu salin `interior_haram.glb` ke `public/assets/buildings/`.
-5. `bun tools/assets/compress_minifig.mjs buildings/interior_haram.glb`, kemudian `bun test`. Test `interiorModel.test.ts` gagal bila `out/` belum
+5. `bun tools/assets/compress_minifig.mjs buildings/interior_haram.glb --ringkas`, kemudian `bun test`. Test `interiorModel.test.ts` gagal bila `out/` belum
    dibuat ulang setelah angka diubah, atau bila ukuran modul tidak lagi cocok dengan kisi tiang (9 m dan 5 m) dan `LORONG` di `src/game/data/haramInterior.ts`.
 
 `bentang` modul `riwaq` dan `plafon` harus sama dengan kisi tiang bangunan lama (9 m), `bentang` modul `riwaq5` dan `plafon5` sama dengan
@@ -50,6 +50,10 @@ lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapita
 `sekat` (jenis 6) dirakit ke `nabawi.glb` oleh `tools/blender/build_tahap6_nabawi.py` (`nb_sekat`), dipakai di Masjid Quba dan Masjid Nabawi; `bentang`, `tinggi` dan
 `puncak` harus sama dengan `SEKAT_NB` di `src/game/config/madinah.ts`. Titik profil tiang bubut dibuat berjarak sama, karena permukaan NURBS yang melewati titik berjarak tidak rata melonjak di antaranya.
 
+Modul `tiang`, `tiang_kotak` dan `tiang_atas` (jenis 29) dirakit ke `masjid.glb` oleh `tools/blender/build_tahap2.py`. Modul `masaa_*` (jenis 30 sampai 38: dinding berjendela, pilar, plafon,
+lampu gantung, rangka lampu hijau, batu bukit, gelang Safa, dinding Marwah, balok barat) dirakit ke `masaa.glb` oleh `tools/blender/build_tahap3.py`; `bentang` dan `tinggi`-nya harus cocok dengan
+`BAY_Z` dan `CEIL_H` di `src/game/render/haram/masaaModules.ts`. `lengan` pada `masaa_safa` dan `masaa_marwah` adalah benih acak bentuk batunya.
+
 Modul `qb_*` (jenis 7 sampai 15) adalah Masjid Quba, dirakit `tools/blender/build_quba.py`. `bentang`, `kaki` dan `awal`-nya harus cocok dengan `src/game/config/quba.ts`
 (kisi 5,84 m, setengah tiang 0,48 m); `qubaModel.test.ts` gagal bila tidak. `jalankan_interior.py` menolak angka di luar rentang slider Grasshopper (`BATAS`),
 karena slider memotong angka seperti itu tanpa memberi tahu, dan melewati modul yang angkanya tidak berubah.
@@ -57,7 +61,7 @@ karena slider memotong angka seperti itu tanpa memberi tahu, dan melewati modul 
 Modul `nd_*` adalah bagian dalam Masjid Nabawi (jenis 16 sampai 28, ditambah jenis 8 dan 9), dirakit `tools/blender/build_nabawi_dalam.py`. `bentang`, `awal` dan `tinggi`-nya harus cocok
 dengan `NB_BAY`, `OT_BAY` dan `MQ` di `src/game/config/madinah.ts`; `nabawiDalam.test.ts` gagal bila tidak. Modul bagian Utsmani dibuat 5 m dan diregangkan ke 5,33 m di arah barat-timur.
 
-Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: dua puluh modul Masjid Nabawi, 505 permukaan; sepuluh modul Masjidil Haram dan sekat, 229 permukaan; tujuh belas modul Masjid Quba, 184 permukaan (keluaran detail penuh). Grasshopper 2 belum dicoba.
+Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: dua puluh modul Masjid Nabawi, 505 permukaan; 21 modul Masjidil Haram, 531 permukaan; tujuh belas modul Masjid Quba, 184 permukaan (keluaran detail penuh). Grasshopper 2 belum dicoba.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

@@ -21,7 +21,7 @@ test('tiap modul interior punya tiga tingkat detail, hemat segitiga, dan muat di
   for (const n of NAMES) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = INTERIOR_MODULES[n]
     // sisi dalam kubah benda besar yang hanya ada tiga buah; modul lain berulang ratusan kali
-    expect(t[0], n).toBeLessThanOrEqual(n === 'ih_kubah' ? 4000 : 3000)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'ih_kubah' ? 8000 : 3000)
     if (INTERIOR_LOD.includes(n)) { expect(t[1], n).toBeLessThan(t[0] * 0.45); expect(t[2], n).toBeLessThan(t[1] * 0.45) }
     else { expect(t[0], n).toBeLessThanOrEqual(100); expect(t[1]).toBe(t[0]); expect(t[2]).toBe(t[0]) }
     for (const l of [0, 1, 2]) {
@@ -33,7 +33,7 @@ test('tiap modul interior punya tiga tingkat detail, hemat segitiga, dan muat di
 })
 
 test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di tools/rhino/interior.json', () => {
-  const r = box('ih_riwaq_lod0'), p = box('ih_plafon_lod0'), l = box('ih_lorong_lod0'), k = box('ih_kapital_lod0'), c = box('ih_lampu_lod0')
+  const r = box('ih_riwaq_lod0'), p = box('ih_plafon_lod0'), l = box('ih_lorong_lod0'), k = box('ih_kapital_lod0')
   expect(param.riwaq.bentang).toBe(DECOR.grid); expect(param.plafon.bentang).toBe(DECOR.grid); expect(param.lorong.bentang).toBe(LORONG.span)
   // lengkungan riwaq: selebar satu petak, mulai di awal lengkung, sampai plafon
   expect(r.max[0] - r.min[0]).toBeCloseTo(DECOR.grid, 2); expect(r.min[1]).toBeCloseTo(param.riwaq.awal, 2); expect(r.max[1]).toBeCloseTo(param.riwaq.tinggi, 2); expect(r.max[2]).toBeCloseTo(param.riwaq.sayap, 2)
@@ -47,8 +47,8 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
   // lengkung lorong berdiri dari lantai sampai plafon; pilarnya selebar LORONG.pier
   expect(l.min[1]).toBeCloseTo(0, 2); expect(l.max[1]).toBeCloseTo(param.lorong.tinggi, 2); expect(param.lorong.kaki * 2).toBe(LORONG.pier); expect(param.lorong.tebal).toBe(LORONG.depth)
   expect(l.max[0]).toBeGreaterThan(LORONG.span / 2); expect(l.max[0]).toBeLessThan(LORONG.span / 2 + 0.3)
-  // kapital berakhir di awal lengkung riwaq; lampu gantung tergantung dari titik asal ke bawah
-  expect(k.max[1]).toBeCloseTo(param.riwaq.awal, 2); expect(c.max[1]).toBeCloseTo(0, 2); expect(c.min[1]).toBeCloseTo(-param.lampu.gantung, 2)
+  // kapital: ceruk dan tiang kecilnya naik di atas awal lengkung sampai `tinggi`
+  expect(k.max[1]).toBeCloseTo(param.kapital.tinggi, 2);
 })
 
 test('lantai atas sayap Raja Fahd: lengkung setinggi ruangnya, dan sisi dalam kubah muat di petak tiga modul dengan tambur 32 jendela', () => {

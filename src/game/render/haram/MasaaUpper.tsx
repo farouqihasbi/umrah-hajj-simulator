@@ -14,7 +14,7 @@ import { ESC_STEPS, EscSign, stepTexture } from './EscalatorBlocks'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { HaramLift } from './Lift'
-import { placed, upperCeiling, upperEdgeColumns, upperGreenLamps, upperGreenMarks, upperInnerWalls } from './masaaModules'
+import { placed, upperCeiling, upperEdgeColumns, upperGreenLamps, upperGreenMarks, upperInnerWalls, upperPendants } from './masaaModules'
 
 const WHITE = '#fbf9f3', CREAM = '#f1ede2', DARK = '#3a3d44', GOLD = '#c9a24a', STEEL = '#8d9299', MARBLE = '#e8e2d2'
 const WIDTH = MASAA.x1 - MASAA.x0, TH = Math.PI / 6, T = 0.4
@@ -57,7 +57,7 @@ function build() {
     slab: [v, idx] as [Float32Array, Uint32Array], slabGeo, top: capGeo(RECT, holes, MASAA_UP.y + 0.012),
     glass: mergeGeometries(glass)!, rail: mergeGeometries(rail)!, rails: holeRails().map(runBox), cols: upperEdgeColumns(),
     gateZ: GATES.filter((q) => q.on === 'masaa').map((q) => toMasaa(...q.pos)[1]),
-    tiang: placed(upperEdgeColumns()), ceil: placed(upperCeiling()), walls: placed(upperInnerWalls()), lamps: placed(upperGreenLamps()), marks: placed(upperGreenMarks()),
+    tiang: placed(upperEdgeColumns()), ceil: placed(upperCeiling()), walls: placed(upperInnerWalls()), lamps: placed(upperGreenLamps()), marks: placed(upperGreenMarks()), pend: placed(upperPendants()),
     greenLen, greenMid: (MASAA.greenZ0 + MASAA.greenZ1) / 2,
   }
 }
@@ -180,6 +180,7 @@ export function MasaaUpper() {
         <InstLod name="plafon" items={g.ceil} />
         <InstLod name="dinding" items={g.walls} />
         <InstLod name="lampu_hijau" items={g.lamps} />
+        <InstLod name="lampu_masaa" items={g.pend} />
         <InstLod name="tanda_hijau" items={g.marks} />
       </ShowIf>
     </>

@@ -79,7 +79,7 @@ def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True):
             T = [V(c.x * sx, c.y, c.z * sz) for c in P]
             def st(i, j):
                 c = T[j * nu + i]; mode = q.get('m', 'p')
-                if mode == 'lipat': c = P[j * nu + i]              # proyeksi xz yang ikut dicerminkan bersama modulnya
+                if mode == 'lipat' or mode == 'xy' and K[0] > 0: c = P[j * nu + i]      # proyeksi ikut dicerminkan bersama modulnya; juga untuk bidang yang seluruhnya di satu sisi (pintu samping)
                 if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
                 elif mode in ('xz', 'lipat'): a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
                 elif mode == 'zy': a, b = (c.z - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
@@ -200,7 +200,7 @@ def pbr(name, tex=None, color=(1, 1, 1), rough=.5, metal=0.0, alpha=1.0, emit=No
 def tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
 
-def export(path, objs):
+def export(path, objs, **lain):
     for o in bpy.data.objects: o.select_set(o in objs)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_image_format='WEBP',
-                              export_image_quality=88, export_extras=True, export_animations=False, export_cameras=False, export_lights=False)
+                              export_extras=True, export_animations=False, export_cameras=False, export_lights=False, **{'export_image_quality': 88, **lain})

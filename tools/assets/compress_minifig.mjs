@@ -57,6 +57,8 @@ const before = size(), io = newIO()
 const doc = await io.read(FILE)
 // karakter: normal, bobot tulang dan bayangan lipatan dibulatkan (letak titik tetap 32-bit karena dipakai shader kain); hanya sekali
 if ((process.argv[2] ?? 'characters/minifig').startsWith('characters/minifig') && !doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_mesh_quantization')) await doc.transform(quantize({ pattern: /^(NORMAL|WEIGHTS|JOINTS|COLOR)/, quantizeNormal: 8, quantizeWeight: 8, quantizeColor: 8 }))
+// bangunan yang banyak titiknya (--ringkas): warna titik 8 bit dan normal 10 bit; letak titik dan UV tetap 32-bit
+if (process.argv.includes('--ringkas')) await doc.transform(quantize({ pattern: /^(NORMAL|COLOR)/, quantizeNormal: 10, quantizeColor: 8 }))
 const want = fingerprint(doc)
 // dedup hanya untuk data: bahan yang isinya sama tetap terpisah, karena permainan mewarnai menurut nama bahan
 await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR] }), reorder({ encoder: MeshoptEncoder, target: 'size' }))

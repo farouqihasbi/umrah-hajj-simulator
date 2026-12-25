@@ -34,15 +34,15 @@ Keempat sudut Ka'bah (`KAABA_CORNERS`), lebar rata-rata dan tingginya dibaca skr
 
 `python build_tahap2.py <OUT>` menulis `masjid.glb`; salin dan kompres seperti di atas (`buildings/masjid.glb`), lalu `bun test src/game/render/haram/masjidModel.test.ts`.
 
-- Modul, masing-masing `_lod0..2`: `tiang`, `tiang2`, `lengkung`, `lengkung2`, `pagar`, `bola`, `lentera`, `fasad`, `menara89`, `menara137`, `kubah`, `kubah_putih`. Ditambah `lantai_mataf`, yang dipotong pada `MATAF_POLY` di `src/game/config/haram.ts`; jalankan ulang skrip bila poligon itu berubah.
+- Modul, masing-masing `_lod0..2`: `tiang`, `tiang_kotak`, `tiang2` (ketiganya dari Rhino), `lengkung`, `lengkung2`, `pagar`, `bola`, `lentera`, `fasad`, `menara89`, `menara137`, `kubah`, `kubah_putih`. Ditambah `lantai_mataf`, yang dipotong pada `MATAF_POLY` di `src/game/config/haram.ts`; jalankan ulang skrip bila poligon itu berubah.
 - `lengkung2` (lengkung besar lantai atas yang menghadap Mataf) berbentang 15,1 m = `RING.module` di `src/game/config/haram.ts` (`BAY2` di skrip); ubah keduanya bersama.
 - Penataan: `src/game/render/haram/modules.ts`. Pemilihan tingkat detail per benda: `InstLod.tsx`.
 
 ## Mas'a: `build_tahap3.py`
 
-`python build_tahap3.py <OUT>` menulis `masaa.glb`; salin dan kompres (`buildings/masaa.glb`), lalu `bun test src/game/render/haram/masaaModel.test.ts`.
+`python build_tahap3.py <OUT> [--cepat]` menulis `masaa.glb` (bentuk utamanya dari `tools/rhino/out/interior_masaa_*.json`, cahayanya dihitung Cycles ke warna titik); salin dan kompres (`buildings/masaa.glb --ringkas`), lalu `bun test src/game/render/haram/masaaModel.test.ts`.
 
-- Modul `_lod0..2`: `bukit_safa`, `bukit_marwah`, `tiang_masaa`, `plafon`, `dinding`, `pembatas`, `lampu_hijau`, `tanda_hijau`, `zamzam`. Ditambah `lantai_masaa` (koordinat dunia, dari `MASAA` di `src/game/config/world.ts`; jalankan ulang bila angka itu berubah).
+- Modul `_lod0..2`: `bukit_safa`, `bukit_marwah`, `cincin_safa`, `tiang_masaa`, `plafon`, `dinding`, `dinding_marwah`, `ambang`, `lampu_masaa`, `pembatas`, `lampu_hijau`, `tanda_hijau`, `zamzam`. Ditambah `lantai_masaa` (koordinat dunia, dari `MASAA` di `src/game/config/world.ts`; jalankan ulang bila angka itu berubah).
 - Penataan: `src/game/render/haram/masaaModules.ts`; tabrakan: `src/game/render/Masaa.tsx`.
 - Tinggi ruang `H = 11,75` di skrip harus sama dengan `CEIL_H` di `masaaModules.ts` (diuji). Tekstur dinding digambar untuk 9,6 m (`H0`); di atasnya jalur polos.
 
