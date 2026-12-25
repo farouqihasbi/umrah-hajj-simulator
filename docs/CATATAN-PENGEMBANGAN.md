@@ -1113,3 +1113,7 @@ Cabang `claude/haram-abraj-hotel`, lanjutan langkah 5. Pemilik proyek meminta be
 - **Pintu lobi hotel** bergeser 0,55 m ke (−97,45; 319,6) supaya tepat di tengah satu petak.
 - **Muatan**: 1,5 MB, dimuat bersama kawasan Haram dan tidak menahan layar pembuka.
 - **Segitiga per layar** (diukur di Chrome tanpa kartu grafis): 58.000 sampai 268.000; terbanyak di luar tangga Marwah.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, 2026-12-25), pratinjau commit `03039d3`: depan dari pelataran 117; pintu lobi hotel 83; kamera permainan di depan hotel 65; dari Mataf siang 84, malam 87; dari atas 70; pelataran tenggara 185; tangga Marwah dari luar 56 (terendah 55).
+- **Segitiga di laptop itu**: 46.000 sampai 292.616; terbanyak di luar tangga Marwah (609 panggilan gambar), hampir menyentuh batas 300.000. Sudut itu perlu diringankan sebelum menambah jalan dan bukit.
+- **Belum ada dibanding gambar acuan**: teras bertenda bertingkat di antara menara Safa dan Marwah, menara tangga bundar dan jalur kisi tegak di sisi barat podium, jalan landai di depan gapura, medali dan batu kunci di atas lengkung gapura, sulur muka jam yang lebih rapat.
+- **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan.
