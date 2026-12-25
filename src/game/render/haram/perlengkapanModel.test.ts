@@ -17,7 +17,7 @@ test('modul perlengkapan: tiga tingkat detail yang makin ringan, muat di bola pe
     expect(t[0], n).toBeLessThanOrEqual(n === 'pl_lampu' ? 3500 : 1500); expect(t[1], n).toBeLessThan(t[0]); expect(t[2], n).toBeLessThan(t[1])
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 0.6)
   }
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(280 * 1024)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(400 * 1024)
 })
 
 test('ukuran model cocok dengan penataan dan tabrakannya; bilah kipas bahan tersendiri supaya hanya bilahnya yang berputar', () => {

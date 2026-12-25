@@ -67,18 +67,16 @@ function UpperZone({ id }: { id: ZoneId }) {
   )
 }
 
-/** interior yang sudah terunduh: lantai dan karpet memakai bahan ber-bake, lalu tiap zona di sekitar pemain dipasang */
+/** interior yang sudah terunduh: lantai memakai bahan ber-bake, lalu tiap zona di sekitar pemain dipasang */
 function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   const { nodes, materials } = useGLTF(INTERIOR_URL)
   const mats = useMemo(() => {
-    const floor = partsOf(nodes, 'ih_lantai')[0].material as THREE.MeshStandardMaterial, carpet = partsOf(nodes, 'ih_karpet')[0].material as THREE.MeshStandardMaterial
+    const floor = partsOf(nodes, 'ih_lantai')[0].material as THREE.MeshStandardMaterial
     // tekstur lantai diulang tiap petak tiang (9 m): UV lantai ruang salat adalah koordinat dunia
     for (const t of [floor.map, floor.normalMap, floor.roughnessMap, floor.metalnessMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / DECOR.grid, 1 / DECOR.grid); t.needsUpdate = true }
-    for (const t of [carpet.map, carpet.normalMap, carpet.roughnessMap, carpet.metalnessMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true }
-    // lantai dan karpet permainan tidak membawa warna titik (cahaya lantai sudah ada di teksturnya)
-    floor.vertexColors = false; carpet.vertexColors = false; floor.needsUpdate = true; carpet.needsUpdate = true
-    carpet.side = THREE.DoubleSide; carpet.polygonOffset = true; carpet.polygonOffsetFactor = -2; carpet.polygonOffsetUnits = -2
-    return { floor, carpet }
+    // lantai permainan tidak membawa warna titik (cahaya lantai sudah ada di teksturnya)
+    floor.vertexColors = false; floor.needsUpdate = true
+    return { floor }
   }, [nodes])
   // panel plafon dan bola lampu berpendar; lebih terang pada malam hari
   useEffect(() => {
@@ -91,7 +89,7 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   return (
     <>
       <HaramHallFloor baked={mats.floor} />
-      <HaramPrayerZones woven={mats.carpet} />
+      <HaramPrayerZones woven />
       <group ref={ground}>{zones.map((id) => <Zone key={id} id={id} />)}</group>
       <group ref={upper} visible={false}>{zones.map((id) => <UpperZone key={id} id={id} />)}</group>
     </>

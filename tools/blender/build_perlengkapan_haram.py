@@ -1,4 +1,4 @@
-# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, pagar kuningan, dan lampu gantung.
+# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, pagar kuningan, lampu gantung, dan karpet.
 #
 #   python tools/blender/build_perlengkapan_haram.py <folder keluaran>      (modul bpy, Pillow, numpy)
 # lalu salin perlengkapan_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/perlengkapan_haram.glb
@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy
-from asetlib import Atlas, Mesh, V, pbr, export, to_object, tris, world_frame, side_frame
+from asetlib import Atlas, Mesh, V, noise, pbr, export, to_object, tris, world_frame, side_frame
 
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = os.path.abspath(ARG[0]); os.makedirs(OUT, exist_ok=True)
@@ -217,8 +217,65 @@ def lampu(l):
     return m
 
 
+# ---------------------------------------------------------------- karpet: satu lembar 4 x 1,2 m bergaya permadani (foto haram-05), motif buatan sendiri tanpa tulisan
+WARNA_KARPET = 'merah'          # 'merah' atau 'hijau'; samakan dengan src/game/data/haramKarpet.ts
+# dasar, bidang tepi, garis terang, daun, bunga
+PALET = {'merah': ((108, 20, 30), (34, 32, 66), (214, 188, 146), (58, 62, 98), (176, 74, 62)), 'hijau': ((26, 92, 64), (16, 56, 42), (218, 204, 156), (74, 150, 112), (196, 168, 92))}
+
+
+def karpet_tex(nama):
+    from PIL import Image, ImageDraw, ImageFilter
+    import numpy as np
+    dasar, tepi, terang, daun, bunga = PALET[nama]; Q = 2; W, H = 1024 * Q, 256 * Q; U = W / 4.0; Vv = H / 1.2          # piksel per meter
+    im = Image.new('RGB', (W, H), dasar); d = ImageDraw.Draw(im)
+    P = lambda x, y: (x * U, y * Vv)
+    def kotak2(m, c): d.rectangle([*P(m, m), *P(4 - m, 1.2 - m)], fill=c)
+    def bulat(x, y, r, c): d.ellipse([*P(x - r, y - r), *P(x + r, y + r)], fill=c)
+    def mawar(x, y, r, a, b, c):
+        for k in range(8): t = k * math.tau / 8; bulat(x + math.cos(t) * r * .62, y + math.sin(t) * r * .62, r * .36, a)
+        bulat(x, y, r * .52, b); bulat(x, y, r * .22, c)
+    def ketupat(x, y, rx, ry, c): d.polygon([P(x - rx, y), P(x, y - ry), P(x + rx, y), P(x, y + ry)], fill=c)
+    kotak2(0, tepi); kotak2(.018, terang); kotak2(.026, tepi); kotak2(.150, terang); kotak2(.158, dasar)
+    for s in (0, 1):                                                                        # bidang tepi: mawar dan daun berselang-seling
+        for i in range(32):
+            x = (i + .5) * .125; y = .088 if s == 0 else 1.112
+            mawar(x, y, .042, bunga if i % 2 else daun, terang, dasar)
+            d.line([P(x + .045, y - .02), P(x + .0625, y), P(x + .045, y + .02)], fill=terang, width=3 * Q // 2)
+        for i in range(8): mawar(.088 if s == 0 else 3.912, .16 + (i + .5) * .11, .042, bunga if i % 2 else daun, terang, dasar)
+    for i in range(8):                                                                  # bidang tengah: medali ketupat tiap 0,5 m, bunga kecil dan sulur di sela
+        x = i * .5
+        for dx in ((0, .25) if i else (.25,)):
+            y = .6; a = x + dx
+            if dx == 0:
+                ketupat(a, y, .19, .33, terang); ketupat(a, y, .178, .31, tepi); ketupat(a, y, .13, .23, terang); ketupat(a, y, .12, .212, dasar); mawar(a, y, .075, daun, terang, bunga)
+                for s in (-1, 1): mawar(a, y + s * .262, .024, bunga, terang, dasar)
+            else:
+                mawar(a, y, .055, bunga, terang, tepi)
+                for s in (-1, 1):
+                    mawar(a, y + s * .28, .078, daun, terang, tepi)
+                    d.line([P(a + math.sin(t / 10 * math.pi) * .035 * s, y + s * (.06 + .15 * t / 10)) for t in range(11)], fill=terang, width=2 * Q)
+                    for q in (-1, 1): bulat(a + q * .105, y + s * .16, .016, bunga); bulat(a + q * .10, y + s * .35, .014, terang)
+    im = im.resize((1024, 256), Image.LANCZOS)
+    a = np.asarray(im, float); g = np.random.default_rng(11); a = a * (1 + g.normal(0, .075, a.shape[:2])[..., None]) * (.94 + .10 * noise(1024, 24, 5)[:256, :, None])
+    p = os.path.join(OUT, f'karpet_{nama}.png'); Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(p); return p
+
+
+for k in PALET: karpet_tex(k)
+KM = pbr('karpet', rough=.96); kn = KM.node_tree; kt = kn.nodes.new('ShaderNodeTexImage'); kt.image = bpy.data.images.load(os.path.join(OUT, f'karpet_{WARNA_KARPET}.png')); kn.links.new(kt.outputs['Color'], kn.nodes['Principled BSDF'].inputs['Base Color'])
+M['karpet'] = KM; KM['warna'] = WARNA_KARPET
+
+
+def karpet(len_):
+    """lembar karpet: x = panjang, tebal 1,6 cm. Lembar 3 m memakai gambar yang sama tanpa satu meter di tengahnya (motif berulang tiap 0,5 m)"""
+    m = Mesh(); h, w = .016, .6; X = [(-len_ / 2, 0), (0, len_ / 8), (0, 1 - len_ / 8), (len_ / 2, 1)]
+    for (a, s), (b, t) in ((X[0], X[1]), (X[2], X[3])): m.quad('karpet', [V(a, h, w), V(b, h, w), V(b, h, -w), V(a, h, -w)], [(s, 0), (t, 0), (t, 1), (s, 1)])
+    c = [V(-len_ / 2, 0, w), V(len_ / 2, 0, w), V(len_ / 2, 0, -w), V(-len_ / 2, 0, -w)]
+    for i in range(4): p, q = c[i], c[(i + 1) % 4]; m.quad('karpet', [p, q, q + V(0, h, 0), p + V(0, h, 0)], [(.5, .004)] * 4)
+    return m
+
+
 MOD = {'pl_lampu': lampu, 'pl_kipas': kipas, 'pl_rak': rak, 'pl_kereta': kereta, 'pl_pagar': pagar}
-objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)]
+objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)] + [to_object(f'pl_karpet{n}', karpet(n), M) for n in (4, 3)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'perlengkapan_haram.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'perlengkapan_haram.blend'))

@@ -8,6 +8,7 @@ import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, domeBays, floor2OldColumns, ring
 import { UPPER_Y } from '../../data/interior'
 import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
+import { KARPET } from '../../data/haramKarpet'
 import { carpetTexture } from '../textures'
 import { HideWhenInside } from './Building'
 import { ShowWhen, useCeilingMaterial } from './Decor'
@@ -46,7 +47,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
     }
   }, [])
   const ceilMat = useCeilingMaterial(night)
-  const carpet = useMemo(() => { const t = carpetTexture('#1f6a4a', 'rgba(255,236,170,.55)'); t.repeat.set(1 / 3, 1 / 3); return t }, [])
+  const carpet = useMemo(() => { const t = carpetTexture(KARPET.polos, 'rgba(255,236,170,.45)'); t.repeat.set(1 / 3, 1 / 3); return t }, [])
   const east = runBox(MAIN_EAST)
   return (
     <>

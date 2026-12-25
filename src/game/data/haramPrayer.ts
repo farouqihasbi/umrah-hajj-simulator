@@ -2,6 +2,7 @@ import { AISLES, MAIN_OUTER, RING_OUTER, distPoly, distSeg, hallColumns, inMainH
 import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
 import { INCLINES, rect } from '../config/haramStairs'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
+import { onCarpet } from './haramKarpet'
 import { HARAM_NAV } from './haramNav'
 import { INTERIOR } from './interior'
 
@@ -39,13 +40,13 @@ export function prayOk(x: number, z: number): boolean {
 
 /**
  * Tempat yang dipakai NPC di satu zona, berurutan: saf terdepan dulu, dari tengah saf ke tepi. Orang shalat sendiri-sendiri
- * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `prayOk` dilewati.
+ * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `prayOk` atau tidak berkarpet dilewati.
  */
 export function zoneSlots(s: PrayerSector, female: boolean): PraySlot[] {
   const out: PraySlot[] = [], m = sectorSlots(s), rows = female ? [WOMEN_FROM, s.rows] : [0, MEN_ROWS]
   for (let row = rows[0]; row < rows[1]; row++) for (let k = 0; k <= m; k += 2) for (const j of k ? [k, -k] : [0]) {
     const pos = safPoint(s, row, j)
-    if (prayOk(pos[0], pos[1])) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
+    if (prayOk(pos[0], pos[1]) && onCarpet(pos[0], pos[1])) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
   }
   return out
 }

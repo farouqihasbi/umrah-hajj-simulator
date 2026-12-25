@@ -1203,3 +1203,12 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Cahaya**: hanya kacanya yang berpendar (lebih terang malam hari). Lampu tidak menerangi benda di sekitarnya secara langsung; cahaya ruangan tetap dari hasil bake.
 - **Letak dan jumlahnya penataan simulasi**. Pola kaca patri buatan sendiri, tanpa tulisan.
 - **Belum**: FPS di laptop dan HP belum diuji; lentera kecil di antara tiang masih bentuk lama.
+
+## Karpet per saf (2026-12-25)
+
+- **Isi**: 206 lembar karpet lepas 4 × 1,2 m dan 3 × 1,2 m, satu deret per saf di tiga area salat, dengan lantai marmer terlihat di antaranya seperti foto haram-05. Di dekat tiang lembarnya digeser, dipendekkan, atau dilewati.
+- **Warna merah atas permintaan pemilik proyek (2026-12-25), mengikuti foto 2010 dan 2011.** Sumber menyebut karpet Masjidil Haram merah pada 1402–1434 H dan **hijau sejak 1434 H** (`docs/UKURAN.md` [39][40][64]), jadi merah adalah keadaan lama. Mengganti ke hijau: `WARNA_KARPET` di `data/haramKarpet.ts` dan di `tools/blender/build_perlengkapan_haram.py`, lalu jalankan skripnya dan kompres; kedua motif sudah digambar.
+- **Cara dibuat**: gambar permadani dan lembarannya di `build_perlengkapan_haram.py` (motif buatan sendiri, tanpa tulisan); berkas `perlengkapan_haram.glb` menjadi 352 KB. `render/haram/PrayerZones.tsx` menggambarnya dengan dua draw call.
+- **Jamaah** hanya memakai tempat salat yang berkarpet. Teks keterangan area salat tidak lagi menyebut warna atau garis saf; statusnya tetap belum ditinjau.
+- **Lantai atas** masih karpet menyeluruh, warnanya ikut merah.
+- **Belum**: FPS di laptop dan HP belum diuji; bahan `karpet` lama di `interior_haram.glb` tidak dipakai lagi dan dibuang saat interior dibuat ulang.
