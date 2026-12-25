@@ -18,7 +18,7 @@ import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 export const MASJID_URL = assetUrl('/assets/buildings/masjid.glb'), MASAA_URL = assetUrl('/assets/buildings/masaa.glb'), MASYAIR_URL = assetUrl('/assets/buildings/masyair.glb'), NABAWI_URL = assetUrl('/assets/buildings/nabawi.glb'), LAYANAN_URL = assetUrl('/assets/buildings/layanan.glb')
 /** interior Masjidil Haram: TIDAK dimuat di awal; baru diunduh saat pemain mendekati bangunan (render/haram/Interior.tsx) */
 export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
-/** kipas, rak mushaf dan kereta wadah Zamzam: diunduh bersama interior, tetapi interior tidak menunggunya */
+/** lampu gantung, kipas, rak mushaf, kereta wadah Zamzam dan pagar: diunduh bersama interior, tetapi interior tidak menunggunya */
 export const PERLENGKAPAN_URL = assetUrl('/assets/buildings/perlengkapan_haram.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')

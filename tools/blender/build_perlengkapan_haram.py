@@ -1,11 +1,12 @@
-# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, dan pagar kuningan.
+# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, pagar kuningan, dan lampu gantung.
 #
 #   python tools/blender/build_perlengkapan_haram.py <folder keluaran>      (modul bpy, Pillow, numpy)
 # lalu salin perlengkapan_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/perlengkapan_haram.glb
 #
-# Bentuk dan warna mengikuti foto rujukan haram-01, haram-03 dan haram-05 (referensi/interior/SUMBER.md, foto 2010 dan 2011); ukurannya ditaksir.
+# Bentuk dan warna mengikuti foto rujukan haram-01, haram-03, haram-05 dan haram-11 (referensi/interior/SUMBER.md, foto 2010, 2011 dan 2023); ukurannya ditaksir.
 # Punggung mushaf hanya warna dan garis, tanpa tulisan. Berkas ini terpisah dari interior_haram.glb supaya bisa dibuat ulang tanpa Rhino.
-# Sumbu modul: +z = muka benda, y ke atas. Bahan `bilah` diputar permainan (render/haram/Perlengkapan.tsx) mengelilingi sumbu y modulnya.
+# Sumbu modul: +z = muka benda, y ke atas. Bahan `bilah` diputar permainan (render/haram/Perlengkapan.tsx) mengelilingi sumbu y modulnya;
+# bahan `nyala` (kaca lampu) memakai atlas yang sama sebagai gambar pancaran cahaya, terangnya diatur permainan menurut siang dan malam.
 import math
 import os
 import sys
@@ -23,6 +24,7 @@ WARNA = {'kayu': ((184, 140, 92), 120, 0), 'kayu_gelap': ((104, 68, 38), 130, 0)
          'gelap': ((44, 42, 42), 150, 0), 'putih': ((240, 238, 232), 90, 0), 'cokelat': ((92, 70, 54), 110, 0), 'emas': ((206, 160, 72), 75, 150)}
 for i, n in enumerate(WARNA): A.region(n, (i % 4) * 32, 160 + (i // 4) * 32, 28, 28)
 A.region('buku', 0, 0, 256, 64); A.region('serat', 0, 72, 256, 80)
+A.region('es', 132, 158, 122, 32); A.region('rusuk', 132, 194, 60, 58); A.region('mozaik', 198, 196, 56, 56)
 
 
 def isi(n, col, h, r, m): A.poly(A.pen(n)([(-.01, -.01), (1.01, -.01), (1.01, 1.01), (-.01, 1.01)]), col, h, r, m)
@@ -40,8 +42,22 @@ while x < 250:
     x += w + 1; i += 1
 isi('serat', (184, 140, 92), 128, 120, 0)
 for i in range(11): A.line(px('serat', [(-2, 4 + i * 7.4), (90, 7 + i * 7.1), (258, 3 + i * 7.5)]), 1.3, (156, 114, 70), 100, 140, 0)
+# kaca es lampu: jala belah ketupat tipis; kaca berusuk; dan kaca patri bunga hijau di dasar lentera (pola buatan sendiri)
+isi('es', (244, 246, 240), 128, 70, 0)
+for i in range(-3, 14):
+    for s in (0, 1): A.line(px('es', [(i * 11 + s * 32, 0), (i * 11 + (1 - s) * 32, 32)]), .8, (214, 220, 214), 118, 80, 0)
+isi('krem_gelap', WARNA['krem_gelap'][0], 128, 120, 0)          # jala kaca es sedikit keluar dari bidangnya
+isi('rusuk', (250, 250, 246), 140, 60, 0)
+for i in range(10): A.line(px('rusuk', [(i * 6 + 1, 0), (i * 6 + 1, 58)]), 1.4, (196, 204, 206), 70, 90, 0)
+isi('mozaik', (70, 58, 40), 60, 110, 60); C = lambda r, n=20, x=28, y=28: px('mozaik', [(x + math.cos(k * math.tau / n) * r, y + math.sin(k * math.tau / n) * r) for k in range(n)])
+A.poly(C(26), (92, 140, 210), 130, 60, 0)
+for k in range(8): a = k * math.tau / 8; A.poly(C(7.5, 14, 28 + math.cos(a) * 19, 28 + math.sin(a) * 19), (52, 44, 34), 70, 110, 60); A.poly(C(6.2, 14, 28 + math.cos(a) * 19, 28 + math.sin(a) * 19), (142, 214, 62) if k % 2 else (120, 200, 70), 140, 60, 0)
+A.poly(C(12), (52, 44, 34), 70, 110, 60)
+for k in range(6): a = k * math.tau / 6; A.poly(C(4.2, 12, 28 + math.cos(a) * 6.6, 28 + math.sin(a) * 6.6), (156, 224, 74), 140, 60, 0)
+A.poly(C(3), (216, 120, 160), 140, 60, 0)
 tex = A.bake(OUT, 'atlas_perlengkapan', 1.2)
-M = {'perlengkapan': pbr('perlengkapan', tex), 'bilah': pbr('bilah', color=(.18, .13, .10), rough=.55)}
+M = {'perlengkapan': pbr('perlengkapan', tex), 'bilah': pbr('bilah', color=(.18, .13, .10), rough=.55), 'nyala': pbr('nyala', tex, emit=(1, 1, 1))}
+NT = M['nyala'].node_tree; b = NT.nodes['Principled BSDF']; NT.links.new(b.inputs['Base Color'].links[0].from_socket, b.inputs['Emission Color'])
 uv = A.uv; O = V(0, 0, 0); W = world_frame(); B = 'perlengkapan'
 
 
@@ -135,7 +151,73 @@ def kereta(l):
     return m
 
 
-MOD = {'pl_kipas': kipas, 'pl_rak': rak, 'pl_kereta': kereta, 'pl_pagar': pagar}
+def sabuk(m, mat, r1, y1, r2, y2, a0, a1, seg, g):
+    """pita keliling dari (r1, y1) ke (r2, y2) di antara sudut a0 dan a1; arah muka sama dengan benda putar: naik = keluar, melebar = ke bawah"""
+    P = lambda a, r, y: V(math.cos(a) * r, y, math.sin(a) * r); x0, u0, x1, u1 = g
+    for i in range(seg):
+        a, b = a0 + (a1 - a0) * i / seg, a0 + (a1 - a0) * (i + 1) / seg; s, t = x0 + (x1 - x0) * i / seg, x0 + (x1 - x0) * (i + 1) / seg
+        m.quad(mat, [P(b, r1, y1), P(a, r1, y1), P(a, r2, y2), P(b, r2, y2)], [(t, u0), (s, u0), (s, u1), (t, u1)])
+
+
+def patri(m, at, r, n):
+    """kaca patri bundar menghadap ke bawah"""
+    x0, u0, x1, u1 = uv('mozaik'); cx, cy, h = (x0 + x1) / 2, (u0 + u1) / 2, (x1 - x0) / 2
+    m.quad('nyala', [at + V(math.cos(k * math.tau / n) * r, 0, math.sin(k * math.tau / n) * r) for k in range(n)], [(cx + math.cos(k * math.tau / n) * h, cy + math.sin(k * math.tau / n) * h) for k in range(n)])
+
+
+def kawat(m, pts, w):
+    """batang tipis bersisi tiga melalui titik-titik di satu bidang tegak"""
+    d = (pts[-1] - pts[0]); d.y = 0; d.normalize(); s = d.cross(V(0, 1, 0)); g = [uv('emas')[:2]] * 4; R = []
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); u = s.cross(t); R.append([p + s * w, p - s * w, p + u * w * 1.4])
+    for a, b in zip(R, R[1:]):
+        for k in range(3): q = (k + 1) % 3; m.quad(B, [a[k], a[q], b[q], b[k]][::-1], g)
+
+
+def lentera(m, at, l, r=.092, h=.25):
+    """lentera tabung kaca berusuk: `at` = titik gantungnya"""
+    n = (7, 5, 4)[l]; y = -h - .07
+    m.lathe('nyala', [(r, y), (r, -.07)], n, at, uv('rusuk')); patri(m, at + V(0, y - (.012 if l == 0 else 0), 0), r * (.9 if l == 0 else 1), n)
+    if l == 0: m.lathe(B, [(r * .9, y - .012), (r * 1.14, y - .012), (r * 1.14, y + .035)], n, at, uv('emas')); m.lathe(B, [(r * 1.14, -.095), (r * 1.08, -.05), (.012, 0)], n, at, uv('emas'))
+    if l == 1: m.lathe(B, [(r * 1.1, -.08), (.012, 0)], n, at, uv('emas'))
+
+
+def lampu(l):
+    """lampu gantung cincin (haram-03, haram-11): titik asal di plafon, tinggi 2,9 m. Cincin kaca es berjari-jari 1,5 m dengan delapan sambungan perunggu,
+    delapan jari-jari ke drum tengah, enam belas lentera berpasangan di luar cincin, dan mahkota lentera di batangnya"""
+    m = Mesh(); yr, R0, R1, T = -2.38, 1.20, 1.50, math.tau; seg = (3, 2, 2)[l]; E, S8, Z = uv('emas'), uv('es'), uv('rusuk'); e, t = .035, .025; G = uv('cokelat')
+    m.lathe(B, [(.03, yr + .3), (.03, -.1), (.16, -.06), (.18, 0)] if l == 0 else [(.03, yr + .3), (.03, 0)], (8, 4, 3)[l], O, E)
+    for k in range(8):
+        a, b = k * T / 8, (k + 1) * T / 8; s = lambda mat, r1, y1, r2, y2, g: sabuk(m, mat, r1, yr + y1, r2, yr + y2, a, b, seg, g)
+        if l < 2:
+            s('nyala', R0 + e, -.08, R1 - e, -.08, S8); s('nyala', R1, -.08 + t, R1, .08 - t, S8); s('nyala', R0, .08 - t, R0, -.08 + t, S8); s(B, R1, .08, R0, .08, E)
+            s(B, R1 - e, -.08, R1, -.08, E); s(B, R0, -.08, R0 + e, -.08, E)
+            if l == 0: s(B, R1, -.08, R1, -.08 + t, E); s(B, R1, .08 - t, R1, .08, E); s(B, R0, .08, R0, .08 - t, E); s(B, R0, -.08 + t, R0, -.08, E)
+        else: s('nyala', R0, -.08, R1, -.08, S8); s('nyala', R1, -.08, R1, .08, S8); s('nyala', R0, .08, R0, -.08, S8); s(B, R1, .08, R0, .08, E)
+        n = V(math.cos(a), 0, math.sin(a)); F = side_frame(n, 0); q = V(-n.z, 0, n.x)
+        if l < 2: m.box(B, F, -.10, .10, yr - .10, yr + .10, R0 - .03, R1 + .03, G, back=True)
+        w = (.013, .016, .02)[l]; m.box(B, F, -w, w, yr - w, yr + w, .48, R0, E)
+        for z in (-1, 1):
+            c = n * 1.72 + q * .19 * z
+            if l == 0: c0 = n * 1.5 + q * .08 * z; kawat(m, [c0 + V(0, yr + .02, 0), c0.lerp(c, .3) + V(0, yr + .24, 0), c0.lerp(c, .75) + V(0, yr + .30, 0), c + V(0, yr + .12, 0)], .008)
+            lentera(m, c + V(0, yr + .12, 0), l)
+        # drum tengah: dinding kaca berusuk
+        sabuk(m, 'nyala', .50, yr - .10, .50, yr + .12, a, b, seg, Z); sabuk(m, 'nyala', .18, yr - .16, .37, yr - .16, a, b, seg, S8)
+    d = (20, 16, 8)[l]
+    m.lathe(B, [(.37, yr - .16), (.53, yr - .16), (.53, yr - .10), (.50, yr - .10)], d, O, G)
+    m.lathe(B, [(.50, yr + .12), (.53, yr + .12), (.53, yr + .17), (.10, yr + .36), (.03, yr + .50)] if l < 2 else [(.50, yr + .12), (.03, yr + .4)], d, O, E)
+    m.lathe(B, [(.17, yr - .34), (.19, yr - .34), (.19, yr - .16)], (14, 8, 6)[l], O, E); patri(m, V(0, yr - .34, 0), .17, (14, 8, 6)[l])
+    # mahkota: tabung kaca besar dan empat lentera
+    n = (12, 8, 5)[l]; m.lathe('nyala', [(.17, -1.45), (.20, -1.05)], n, O, Z)
+    m.lathe(B, [(.03, -1.62), (.12, -1.55), (.19, -1.45), (.17, -1.45)], n, O, E); m.lathe(B, [(.20, -1.05), (.23, -1.04), (.20, -.97), (.08, -.90), (.03, -.80)] if l == 0 else [(.20, -1.05), (.03, -.80)], n, O, E)
+    if l < 2:
+        for k in range(4):
+            a = (k + .5) * T / 4; n = V(math.cos(a), 0, math.sin(a)); lentera(m, n * .40 + V(0, -1.28, 0), l, .085, .24)
+            if l == 0: kawat(m, [n * .15 + V(0, -1.50, 0), n * .30 + V(0, -1.20, 0), n * .40 + V(0, -1.28, 0)], .008)
+    return m
+
+
+MOD = {'pl_lampu': lampu, 'pl_kipas': kipas, 'pl_rak': rak, 'pl_kereta': kereta, 'pl_pagar': pagar}
 objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'perlengkapan_haram.glb'), objs)

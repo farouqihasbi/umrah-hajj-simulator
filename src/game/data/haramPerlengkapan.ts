@@ -1,14 +1,14 @@
 import { AISLES, FAHD, HH, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, hallCells, toFahd, type Pt } from '../config/haram'
 import { PRAYER_SECTORS, SAF_GAP, inSector, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
-import { hallLamps } from './haramDecor'
+import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
 import { aisleArches, aisleLamps, facGap, hallArches, hallCoffers, ryOf, tall, type Placed } from './haramInterior'
 import { HARAM_NAV } from './haramNav'
 import { INTERIOR_STEPS } from './interior'
 
 /**
  * Perlengkapan ruang salat lantai dasar (public/assets/buildings/perlengkapan_haram.glb, tools/blender/build_perlengkapan_haram.py):
- * kipas plafon, rak mushaf yang menempel di tiang, kereta wadah air Zamzam, dan pagar kuningan. Bendanya ada di foto rujukan (2010 dan 2011);
+ * kipas plafon, rak mushaf yang menempel di tiang, kereta wadah air Zamzam, pagar kuningan, dan lampu gantung cincin. Bendanya ada di foto rujukan (2010, 2011 dan 2023);
  * LETAK DAN JUMLAHNYA PENATAAN SIMULASI. Hiasan saja: rak mushaf dan tempat minum yang bisa dipakai ada di data/haramFacilities.ts.
  */
 /** jari-jari kipas, jarak ke lampu, dan jarak bebas dari lengkungan */
@@ -21,6 +21,10 @@ export const KERETA = { w: 2.54, d: 0.66, h: 1.02, max: 12, spread: 14, walk: 2.
 export const PAGAR = { w: 1.85, d: 0.05, h: 1.35, n: 3, max: 10, spread: 16 } as const
 
 const even = (n: number) => ((n % 2) + 2) % 2 === 0
+/** lampu gantung cincin: tinggi dari plafon sampai dasar lentera tengah, dan jari-jari terluar (lentera) */
+export const LAMPU = { h: 2.72, r: 1.86 } as const
+/** lampu gantung lantai atas bangunan lama, tergantung dari plafonnya dan sedikit lebih besar daripada yang di lorong */
+export const upperLamps = (): Placed[] => hallChandeliers().map(([x, z]) => ({ p: [x, DECOR.ceil2, z], s: [DECOR.chandelierS, DECOR.chandelierS, DECOR.chandelierS] }))
 /** kipas di tengah petak plafon yang tidak berlampu; di sayap Raja Fahd (petak 5 m) berselang-seling seperti papan catur */
 export function ceilingFans(): Placed[] {
   const lamps: Pt[] = [...hallLamps(), ...aisleLamps().map(({ p }): Pt => [p[0], p[2]])]
@@ -94,14 +98,14 @@ export function brassFences(): Placed[] {
   return (fences = out)
 }
 
-export interface EquipSet { fans: Placed[]; racks: Placed[]; carts: Placed[]; fences: Placed[] }
+export interface EquipSet { /** lampu gantung lorong */ lamps: Placed[]; fans: Placed[]; racks: Placed[]; carts: Placed[]; fences: Placed[] }
 let cache: Partial<Record<ZoneId, EquipSet>> | null = null
 /** perlengkapan satu zona (dihitung sekali) */
 export function equipSet(id: ZoneId): EquipSet {
   if (!cache) {
-    const all = { fans: ceilingFans(), racks: columnRacks(), carts: zamzamCarts(), fences: brassFences() }, pick = (l: Placed[], z: ZoneId) => l.filter(({ p }) => zoneOf(p[0], p[2]) === z)
+    const all = { lamps: aisleLamps(), fans: ceilingFans(), racks: columnRacks(), carts: zamzamCarts(), fences: brassFences() }, pick = (l: Placed[], z: ZoneId) => l.filter(({ p }) => zoneOf(p[0], p[2]) === z)
     cache = {}
-    for (const z of ['selatan', 'barat', 'utara', 'timur', 'masaa'] as ZoneId[]) cache[z] = { fans: pick(all.fans, z), racks: pick(all.racks, z), carts: pick(all.carts, z), fences: pick(all.fences, z) }
+    for (const z of ['selatan', 'barat', 'utara', 'timur', 'masaa'] as ZoneId[]) cache[z] = { lamps: pick(all.lamps, z), fans: pick(all.fans, z), racks: pick(all.racks, z), carts: pick(all.carts, z), fences: pick(all.fences, z) }
   }
   return cache[id]!
 }

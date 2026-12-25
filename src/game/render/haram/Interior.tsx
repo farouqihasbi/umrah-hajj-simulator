@@ -31,7 +31,7 @@ function SignFaces({ s }: { s: HangSign }) {
   )
 }
 
-/** isi satu zona: lengkungan riwaq, kapital, plafon berpanel, lengkung dan lampu lorong, sekat area wanita, papan tiga bahasa */
+/** isi satu zona: lengkungan riwaq, kapital, plafon berpanel, lengkung lorong, sekat area wanita, papan tiga bahasa */
 function Zone({ id }: { id: ZoneId }) {
   const g = useMemo(() => {
     const z = zoneSet(id)
@@ -45,7 +45,6 @@ function Zone({ id }: { id: ZoneId }) {
       {g.coffers.length > 0 && <InstLod name="ih_plafon" items={g.coffers} />}
       {g.coffers5.length > 0 && <InstLod name="ih_plafon5" items={g.coffers5} />}
       {g.aisle.length > 0 && <InstLod name="ih_lorong" items={g.aisle} />}
-      {g.lamps.length > 0 && <InstLod name="ih_lampu" items={g.lamps} />}
       {g.screens.length > 0 && <InstLod name="ih_sekat" items={g.screens} />}
       {g.frames.length > 0 && <InstLod name="ih_papan" items={g.frames} />}
       {g.glass.length > 0 && <InstLod name="ih_kaca" items={g.glass} />}
@@ -118,7 +117,7 @@ export function HaramInterior({ night = false }: { night?: boolean }) {
   return (
     <>
       <Suspense fallback={plain}>{zones.length ? <Loaded zones={zones} night={night} /> : plain}</Suspense>
-      <Suspense fallback={null}>{zones.length > 0 && <HaramPerlengkapan zones={zones} />}</Suspense>
+      <Suspense fallback={null}>{zones.length > 0 && <HaramPerlengkapan zones={zones} night={night} />}</Suspense>
     </>
   )
 }

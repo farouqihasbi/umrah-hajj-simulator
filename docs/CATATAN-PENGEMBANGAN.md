@@ -1195,3 +1195,11 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Punggung mushaf** hanya warna dan garis, tanpa tulisan.
 - **Uji**: `bun test`, uji jalan otomatis `interior` dan `umrah` selesai. **FPS di laptop dan HP belum diuji** dengan perlengkapan ini.
 - **Belum**: perlengkapan lantai atas, kipas dinding, lampu gantung besar bergaya foto, karpet merah per saf.
+
+## Lampu gantung cincin (2026-12-25)
+
+- **Isi**: lampu gantung besar bergaya foto haram-03 dan haram-11: cincin kaca es berjari-jari 1,5 m dengan delapan sambungan perunggu, drum tengah, enam belas lentera berdasar kaca patri hijau, dan mahkota lentera di batangnya. 31 buah di lorong lantai dasar (menggantikan `ih_lampu`) dan 106 buah di lantai atas bangunan lama (menggantikan cincin sederhana, dibesarkan 1,3 kali).
+- **Cara dibuat**: `pl_lampu` di `tools/blender/build_perlengkapan_haram.py`, 3.176 / 1.242 / 580 segitiga. Berkas `perlengkapan_haram.glb` menjadi 254 KB. Dibuat langsung di Blender karena seluruh bentuknya benda putar; tidak menunggu Rhino. `ih_lampu` masih ada di `interior_haram.glb` tetapi tidak dipasang, dibuang saat interior dibuat ulang.
+- **Cahaya**: hanya kacanya yang berpendar (lebih terang malam hari). Lampu tidak menerangi benda di sekitarnya secara langsung; cahaya ruangan tetap dari hasil bake.
+- **Letak dan jumlahnya penataan simulasi**. Pola kaca patri buatan sendiri, tanpa tulisan.
+- **Belum**: FPS di laptop dan HP belum diuji; lentera kecil di antara tiang masih bentuk lama.

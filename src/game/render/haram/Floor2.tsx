@@ -10,7 +10,7 @@ import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
 import { carpetTexture } from '../textures'
 import { HideWhenInside } from './Building'
-import { HaramChandeliers, ShowWhen, useCeilingMaterial } from './Decor'
+import { ShowWhen, useCeilingMaterial } from './Decor'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from './modules'
@@ -72,7 +72,6 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <mesh geometry={g.ceil} material={ceilMat} />
         <Plaque lines={['LANTAI 2 · RUANG SHALAT']} position={[-103.5, UPPER_Y + 4.2, 7]} ry={-Math.PI / 2 - 0.2} width={8} />
       </HideWhenInside>
-      <HaramChandeliers night={night} />
     </>
   )
 }

@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { AISLES, MATAF_POLY, distPoly, distSeg, hallCells, inFahd, underRoof } from '../config/haram'
 import { PRAYER_SECTORS, inSector } from '../config/haramPrayer'
 import { HARAM_ZONES } from '../config/haramZones'
-import { hallLamps } from './haramDecor'
+import { hallChandeliers, hallLamps } from './haramDecor'
 import { FACILITIES } from './haramFacilities'
-import { aisleLamps } from './haramInterior'
+import { SIGN, aisleArches, aisleLamps, hangSigns } from './haramInterior'
 import { CLEAR, blockedAt } from './haramObstacles'
-import { KERETA, KIPAS, PAGAR, RAK, brassFences, ceilingFans, columnRacks, equipSet, zamzamCarts } from './haramPerlengkapan'
+import { KERETA, KIPAS, LAMPU, PAGAR, RAK, brassFences, ceilingFans, columnRacks, equipSet, upperLamps, zamzamCarts } from './haramPerlengkapan'
 import { praySlots, PRAY_CAPACITY } from './haramPrayer'
 
 const COLS = hallCells().map((c) => c.p)
@@ -21,6 +21,17 @@ test('kipas: di ruang salat, tidak menyentuh tiang atau lampu, dan ada di bangun
     // bilahnya jauh di atas kepala
     expect(y - KIPAS.drop).toBeGreaterThan(6.5)
   }
+})
+
+test('lampu gantung cincin: bebas dari tiang, lengkung lorong, kipas dan papan arah; dasarnya jauh di atas kepala', () => {
+  const lamps = aisleLamps(), piers = aisleArches().flatMap((a) => a.piers)
+  for (const { p: [x, y, z] } of lamps) {
+    expect(colGap(x, z)).toBeGreaterThan(LAMPU.r + 0.75); for (const [a, b] of piers) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(LAMPU.r + 0.8)
+    for (const { p } of ceilingFans()) expect(Math.hypot(p[0] - x, p[2] - z)).toBeGreaterThan(LAMPU.r + KIPAS.r)
+    const bottom = y - LAMPU.h; expect(bottom).toBeGreaterThan(6)
+    for (const s of hangSigns()) if (Math.hypot(s.p[0] - x, s.p[2] - z) < LAMPU.r + SIGN.w / 2) expect(s.p[1] + SIGN.h).toBeLessThan(bottom)
+  }
+  expect(upperLamps().length).toBe(hallChandeliers().length)
 })
 
 test('rak mushaf: menempel di tiang, menghadap menjauhi Ka\'bah, tidak keluar dari jarak bebas tiang, dan tidak dobel dengan rak yang bisa dipakai', () => {
@@ -68,6 +79,6 @@ test('pagar kuningan: deret utuh di antara dua tiang, di luar saf dan lorong, be
 })
 
 test('pembagian zona: tiap benda masuk tepat satu zona', () => {
-  const sum = (k: 'fans' | 'racks' | 'carts' | 'fences') => HARAM_ZONES.reduce((n, z) => n + equipSet(z.id)[k].length, 0)
-  expect(sum('fans')).toBe(ceilingFans().length); expect(sum('racks')).toBe(columnRacks().length); expect(sum('carts')).toBe(zamzamCarts().length); expect(sum('fences')).toBe(brassFences().length)
+  const sum = (k: 'lamps' | 'fans' | 'racks' | 'carts' | 'fences') => HARAM_ZONES.reduce((n, z) => n + equipSet(z.id)[k].length, 0)
+  expect(sum('lamps')).toBe(aisleLamps().length); expect(sum('fans')).toBe(ceilingFans().length); expect(sum('racks')).toBe(columnRacks().length); expect(sum('carts')).toBe(zamzamCarts().length); expect(sum('fences')).toBe(brassFences().length)
 })
