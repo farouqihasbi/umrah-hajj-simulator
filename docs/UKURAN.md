@@ -353,3 +353,15 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 62. https://makkawi.azurewebsites.net/Article/784 dan https://makkawi.azurewebsites.net/Article/1846 (lift di tangga Al-Arqam dan Marwah; jembatan ke lantai satu); halaman dibuka 2026-12-24
 63. https://sabq.org/article/-VVDKx4 (33.000 karpet buatan Saudi di Masjidil Haram; lembar 1,2 × 4 m dan 1,2 × 3 m, tebal 1,6 cm); dibaca lewat kutipan hasil pencarian 2026-12-25
 64. https://www.almowaten.net/2017/07/ (berita 2017 berisi keterangan kepala bagian kebersihan dan karpet Masjidil Haram: empat tahap karpet merah 1402–1434 H, tahap kelima hijau sejak 1434 H); dibaca lewat kutipan hasil pencarian 2026-12-25
+
+## Interior Masjid Quba (dibaca 2026-12-26)
+
+Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua (bukan gambar arsitek); yang berbeda ditulis sebagai perbedaan.
+
+| Benda | Ukuran atau bentuk | Keyakinan | Sumber |
+|---|---|---|---|
+| Sekat area shalat Quba dan Nabawi | kisi kayu 2,4 × 1,65, puncak 1,9 m; lorong utara Quba selebar 7,2 m | penataan simulasi | Area wanita Quba di utara, dikelilingi sekat, terbagi dua oleh lorong dari pintu utara ke halaman [Q1][Q2][Q3]; bahan dan ukuran sekat tidak disebut |
+
+- [Q1] Wikipedia, "Quba Mosque": https://en.wikipedia.org/wiki/Quba_Mosque
+- [Q2] Madain Project, "Quba Mosque": https://madainproject.com/quba_mosque
+- [Q3] Dunya Camileri, "Qubbah Mosque": https://dunyacamileri.blogspot.com/2012/01/qubbah-mosque-medina-saudi-arabia.html

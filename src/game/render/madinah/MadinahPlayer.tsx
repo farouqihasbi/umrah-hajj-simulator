@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
-import { BUS_STOP, QUBA_BUS, QUBA_PRAY, qubaFloor } from '../../config/madinah'
+import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F, qubaFloor } from '../../config/madinah'
 import { RIDES, floorH, levelOf, type Ride } from '../../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
 import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
@@ -134,7 +134,7 @@ export function MadinahPlayer() {
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
     const tapped = g.tap !== t.current.tap
     t.current.tap = g.tap
-    const steps = stepsFor(g.mode)
+    const steps = stepsFor(g.mode, g.gender === 'wanita')
     const level = levelOf(pos.y)
 
     // ---------- eskalator: pemain dibawa otomatis ----------
@@ -317,8 +317,8 @@ export function MadinahPlayer() {
     }
     if (praying) {
       m.heading = 0 // menghadap kiblat (selatan)
-      const k = Math.min(1, dt * 3) // bergeser halus ke petak karpetnya
-      b.setTranslation({ x: pos.x + (QUBA_PRAY[0] - pos.x) * k, y: pos.y, z: pos.z + (QUBA_PRAY[1] - pos.z) * k }, true)
+      const k = Math.min(1, dt * 3), mat = g.gender === 'wanita' ? QUBA_PRAY_F : QUBA_PRAY // bergeser halus ke petak karpetnya
+      b.setTranslation({ x: pos.x + (mat[0] - pos.x) * k, y: pos.y, z: pos.z + (mat[1] - pos.z) * k }, true)
     }
     applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
     if (visual.current) { const v = visual.current.position; v.y += ((g.zone === 'city' ? qubaFloor(pos.x, pos.z) : 0) - v.y) * Math.min(1, dt * 10) }

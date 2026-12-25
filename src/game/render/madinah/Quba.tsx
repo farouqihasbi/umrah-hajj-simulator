@@ -4,13 +4,14 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_CARPET, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, qubaSitters, solidRuns, type Pt } from '../../config/madinah'
+import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_CARPET, QUBA_DOOR_F, QUBA_FLOOR, QUBA_PLAZA, QUBA_SCREENS, QUBA_WALLS, guideSpot, qubaFloor, qubaSitters, solidRuns, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { Character } from '../Character'
 import { BusAt, Fleet, type Ride } from '../transit/Props'
 import { MUTAWWIF_LOOK } from '../people/look'
 import { arcadeTexture, carpetTexture, marbleTexture } from '../textures'
-import { Seated } from './NabawiParts'
+import { InstLod } from '../haram/InstLod'
+import { AreaSign, ScreenColliders, Seated } from './NabawiParts'
 import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
 
 /** titik-titik di sepanjang garis, tiap `step` meter, digeser `off` meter ke samping */
@@ -116,7 +117,7 @@ export function Guide() {
   useFrame((_, dt) => {
     const g = ref.current
     if (!g) return
-    const tx = playerPos.x + 1.6, tz = playerPos.z + 1.8, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz)
+    const [tx, tz] = guideSpot(playerPos.x, playerPos.z), dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz)
     g.position.y = qubaFloor(g.position.x, g.position.z)
     if (d > 40) { g.position.x = tx; g.position.z = tz; speed.current = 0; return }
     const step = Math.min(d, 7 * dt)
@@ -168,7 +169,7 @@ function QubaMosque({ crowd }: { crowd: number }) {
   const chandeliers = useMemo<InstItem[]>(() => [615, 635, 655, 675].flatMap((x) => [3100, 3120].map((z): InstItem => ({ p: [x - 10, 6.4, z] }))), [])
   const cars = useMemo<Ride[]>(() => Array.from({ length: 18 }, (_, i): Ride => ({ p: [712 + (i % 3) * 20, 0, 3044 + Math.floor(i / 3) * 14], ry: i % 2 ? Math.PI : 0, c: ['#f3f3ef', '#8a8f96', '#3a4a66', '#d8d8d2'][i % 4] })), [])
   const benches = useMemo<InstItem[]>(() => [[545, 3050], [545, 3090], [575, 3120], [600, 3012], [680, 3012], [700, 3140]].map(([x, z]) => ({ p: [x, 0.3, z] })), [])
-  const sitters = useMemo(() => qubaSitters(Math.round(crowd * 0.25)), [crowd])
+  const men = useMemo(() => qubaSitters(Math.round(crowd * 0.15)), [crowd]), women = useMemo(() => qubaSitters(Math.round(crowd * 0.1), true), [crowd])
   const around = useMemo<Pt[]>(() => [[540, 3000], [540, 3030], [540, 3125], [760, 3000], [760, 3030], [760, 3125], [600, 3150], [680, 3150], [720, 3150], [585, 3000], [695, 3000]], [])
   const loop: Pt[] = [[565, 3070], [565, 3010], [720, 3010], [720, 3148], [565, 3148], [565, 3070]]
 
@@ -178,6 +179,7 @@ function QubaMosque({ crowd }: { crowd: number }) {
         {walls.map((w, i) => <QubaWall key={i} a={w.a} b={w.b} />)}
         {columns.map(([x, z], i) => <CylinderCollider key={i} args={[3, 0.5]} position={[x, 3, z]} />)}
         {[[QB.x0 - 2, QB.z0 - 2], [QB.x1 + 2, QB.z0 - 2], [QB.x0 - 2, QB.z1 + 2], [QB.x1 + 2, QB.z1 + 2]].map(([x, z]) => <Minaret key={`${x}${z}`} at={[x, z]} h={48} cap="#f1ece0" />)}
+        <ScreenColliders list={QUBA_SCREENS} />
         {/* mimbar, rak alas kaki, papan informasi */}
         <Block x={648} z={3131} w={2} d={3.4} h={3.2} color="#e9dcc0" />
         <Block x={594} z={3060} w={1.2} d={5} h={1.6} color="#6b4a2a" />
@@ -218,7 +220,11 @@ function QubaMosque({ crowd }: { crowd: number }) {
       <pointLight position={[660, 6, 3110]} intensity={90} distance={45} decay={1.5} color="#ffe9c0" />
       <Fleet list={cars} />
       <Inst items={benches}><boxGeometry args={[2.2, 0.6, 0.7]} /><meshStandardMaterial color="#8a6a48" roughness={0.8} /></Inst>
-      <Seated spots={sitters} y={QUBA_FLOOR.hall} seed={11} />
+      <Seated spots={men} y={QUBA_FLOOR.hall} seed={11} female={false} />
+      <Seated spots={women} y={QUBA_FLOOR.hall} seed={12} female />
+      <group position={[0, QUBA_FLOOR.hall, 0]}><InstLod name="nb_sekat" items={QUBA_SCREENS} shadow /></group>
+      <AreaSign women at={QUBA_DOOR_F} />
+      <AreaSign at={[640, C.z1 + 0.4]} />
       <Palms list={around} />
       <PolyWalkers poly={loop} count={Math.round(crowd * 0.2)} />
 

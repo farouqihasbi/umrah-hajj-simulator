@@ -1,16 +1,18 @@
 'use client'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { CuboidCollider } from '@react-three/rapier'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { matSpot } from '../../config/haramPrayer'
-import { MQ } from '../../config/madinah'
+import { MQ, SEKAT_NB, type Screen } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { PRAY_POSE } from '../../data/haramPrayer'
 import { InstLod, NABAWI_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
-import { COURTS, nabawiColumns, nabawiRoof } from './nabawiModules'
+import { makeLook } from '../people/look'
+import { nabawiRoof, nabawiSitters } from './nabawiModules'
+import { Plaque } from './parts'
 
 // Bagian Masjid Nabawi yang bergerak atau bergantung pada letak pemain. Penataan modul: nabawiModules.ts; tingkat keyakinan: data/nabawiRef.ts.
 
@@ -63,28 +65,25 @@ export function Umbrellas({ list, open }: { list: Mod[]; open: boolean }) {
 
 /** tinggi karpet merah yang digambar (m) */
 export const CARPET_Y = 0.05
-/** jamaah yang duduk menghadap kiblat (selatan) di petak karpetnya, di luar tiang dan halaman dalam */
+/** jamaah yang duduk menghadap kiblat (selatan) di petak karpetnya: pria di ruang depan, wanita di dua area di utara */
 export function Sitters({ count }: { count: number }) {
-  const spots = useMemo(() => {
-    let s = 77
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), cols = nabawiColumns(), out: [number, number][] = []
-    while (out.length < count) {
-      const [x, z] = matSpot(MQ.x0, MQ.zWing, -60 + r() * 130, -118 + r() * 42)
-      if (Math.abs(x - MQ.oldX0) < 1.6 || Math.abs(x - MQ.oldX1) < 1.6 || cols.some(([a, b]) => Math.hypot(a - x, b - z) < 2.4) || COURTS.some((c) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
-      out.push([x, z])
-    }
-    return out
-  }, [count])
-  return <Seated spots={spots} y={CARPET_Y} seed={6} />
+  const [men, women] = useMemo(() => { const w = Math.round(count * 0.4); return [nabawiSitters(count - w), nabawiSitters(w, true)] }, [count])
+  return <><Seated spots={men} y={CARPET_Y} seed={6} female={false} /><Seated spots={women} y={CARPET_Y} seed={7} female /></>
 }
-/** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y` */
-export function Seated({ spots, y, seed }: { spots: [number, number][]; y: number; seed: number }) {
+/** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y`; semuanya wanita atau semuanya pria */
+export function Seated({ spots, y, seed, female }: { spots: [number, number][]; y: number; seed: number; female: boolean }) {
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
+  const looks = useMemo(() => spots.map((_, i) => makeLook(seed * 1000 + i * 13 + 5, 'city', { female })), [spots, seed, female])
   useFrame(() => {
     const f = fig.current
     if (!f || f === last.current) return
     spots.forEach(([x, z], i) => { f.set(i, x, y, z, 0, 0); f.pose(i, PRAY_POSE.duduk) })
     f.commit(); last.current = f
   })
-  return <Figures ref={fig} count={spots.length} ctx="city" seed={seed} />
+  return <Figures ref={fig} count={spots.length} ctx="city" seed={seed} looks={looks} />
 }
+
+/** tabrakan deret sekat area wanita; dipasang di dalam RigidBody bangunannya */
+export const ScreenColliders = ({ list }: { list: Screen[] }) => <>{list.map(({ p, ry }, i) => <CuboidCollider key={i} args={[SEKAT_NB.w / 2, SEKAT_NB.top / 2, SEKAT_NB.d / 2]} position={[p[0], SEKAT_NB.top / 2, p[2]]} rotation={[0, ry, 0]} />)}</>
+/** papan area shalat, terbaca dari utara dan selatan */
+export const AreaSign = ({ at, women = false }: { at: [number, number]; women?: boolean }) => <>{[0, Math.PI].map((ry) => <Plaque key={ry} lines={women ? ['Area Shalat Wanita', 'مصلى النساء'] : ['Area Shalat Pria', 'مصلى الرجال']} position={[at[0], women ? 2.9 : 4.6, at[1] + (ry ? -0.03 : 0.03)]} ry={ry} width={women ? 3.6 : 5} />)}</>

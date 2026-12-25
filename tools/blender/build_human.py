@@ -236,9 +236,10 @@ def cut(v, f, co, no, drop=False):
 
 # ---------------------------------------------------------------- bobot tulang
 BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt', 'palm_L', 'palm_R', 'jari_L', 'jari_R',
-         'toe_L', 'toe_R', 'paha_L', 'paha_R', 'lipat_L', 'lipat_R', 'kain_L', 'kain_R', 'siku_L', 'siku_R']
+         'toe_L', 'toe_R', 'paha_L', 'paha_R', 'lipat_L', 'lipat_R', 'kain_L', 'kain_R', 'siku_L', 'siku_R', 'ujung_L', 'ujung_R']
 # paha_, lipat_ (di lutut) dan kain_ (di bawah lutut) = tulang kain. Induknya paha dan betis, jadi tanpa kunci gerak kain ikut kaki persis; hanya klip Salat yang
 # menggerakkannya sendiri: lipat_ menekuk setengah sudut lutut dan ketiganya dipipihkan, supaya kain tidak robek saat lutut terlipat penuh.
+# ujung_ = sepertiga bawah gamis wanita (anak kain_): saat betis rebah ia turun dan memipih, supaya ujung gamis yang lebar jatuh di atas tumit, tidak berdiri seperti corong.
 # siku_ = tulang bantu di siku: setengah tekuk dan setengah putaran lengan bawah (dihitung `play` untuk semua klip), supaya siku yang terlipat tidak mengempis.
 BI = {b: i for i, b in enumerate(BONES)}
 
@@ -276,8 +277,11 @@ def toe_split(W, p):
     return W
 
 
+UJUNG = .32          # tinggi awal ujung gamis wanita (tulang ujung_)
+
+
 def weights(p, kind, crowd=False):
-    """kind: body | trunk | kain | cape | sleeve_L/R | hand_L/R | kepala | hood | hoodcape | nama tulang tunggal; `crowd` = tanpa tulang kain"""
+    """kind: body | trunk | kain | gaun (kain dengan tulang ujung_) | cape | sleeve_L/R | hand_L/R | kepala | hood | hoodcape | nama tulang tunggal; `crowd` = tanpa tulang kain"""
     n = len(p); W = np.zeros((n, len(BONES))); x, y, z = p.T
     if kind in BI: W[:, BI[kind]] = 1; return toe_split(W, p)
     if kind == 'over': return weights_over(p)
@@ -316,7 +320,7 @@ def weights(p, kind, crowd=False):
         k = sstep(.90, 1.04, z); W[:, BI['torso']] += rest * k; W[:, BI['hips']] += rest * (1 - k); return W
     # badan bawah: pinggul, lalu kaki kiri/kanan; kain rok mengikuti kaki di sisinya, bagian tengahnya mengikuti rata-rata keduanya
     k = sstep(.96, 1.07, z); W[:, BI['torso']] += rest * k; rest = rest * (1 - k)
-    kain = kind == 'kain' or kind[:4] == 'cape'
+    kain = kind in ('kain', 'gaun') or kind[:4] == 'cape'
     soft = .105 if kain else .06 if kind == 'trunk' else .02
     k = sstep(.95, .80, z) * (.2 if kind == 'cape' else 1) if kain else sstep(.93, .83, z)   # tepi bawah kain atas jatuh lurus dari pinggul
     W[:, BI['hips']] += rest * (1 - k); rest = rest * k
@@ -325,6 +329,7 @@ def weights(p, kind, crowd=False):
         if kain and not crowd:
             u = (z - KN[2]) / (.12 - .09 * sstep(-.05, .04, y))   # di depan melebar supaya membulat di atas tempurung; di belakang sempit supaya kainnya tidak terbalik
             for b, k in (('paha_', sstep(0, 1, u)), ('lipat_', sstep(1, 0, np.abs(u))), ('kain_', sstep(0, -1, u))): W[:, BI[b + sfx]] += w * k
+            if kind == 'gaun': k = sstep(UJUNG + .06, UJUNG - .16, z); W[:, BI['ujung_' + sfx]] += W[:, BI['kain_' + sfx]] * k; W[:, BI['kain_' + sfx]] *= 1 - k
             continue
         q = sstep(KN[2] + .05, KN[2] - .05, z)
         W[:, BI['leg_' + sfx]] += w * (1 - q); a = sstep(.115, .07, z) if kind == 'body' else 0
@@ -791,7 +796,7 @@ def robe_fn(hem, rxs, rys, fold, seed, collar):
 part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', h=.0062, hem=.102, knee=.05)
 PARTS['robe_m'][0]['fine'] = tailor(PARTS['robe_m'][0]['fn'], .095)
 sleeves('robe_m', .013, .012, 'cloth', cuff=True)
-part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', h=.0066, hem=.025, knee=.1)
+part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'gaun', h=.0066, hem=.025, knee=.1)
 sleeves('robe_f', .020, .030, 'cloth', .012, 72, cuff=True)
 
 
@@ -1118,6 +1123,7 @@ def make_rig():
         J['leg_' + n] = (side(HJ, s), side(KN, s), 'hips'); J['shin_' + n] = (side(KN, s), side(AN, s), 'leg_' + n)
         J['foot_' + n] = (side(AN, s), side(AN, s) + [0, -.12, -.05], 'shin_' + n); J['toe_' + n] = (side(TO, s), side(TO, s) + [0, -.07, 0], 'foot_' + n)
         J['paha_' + n] = (side(HJ, s), side(HJ, s) - [0, 0, .4], 'leg_' + n); J['lipat_' + n] = (side(KN, s), side(KN, s) - [0, 0, .1], 'leg_' + n); J['kain_' + n] = (side(KN, s), side(KN, s) - [0, 0, .4], 'shin_' + n)
+        u = KN + (AN - KN) * (KN[2] - UJUNG) / (KN[2] - AN[2]); J['ujung_' + n] = (side(u, s), side(u, s) - [0, 0, .3], 'kain_' + n)
     for name in BONES:
         eb = ad.edit_bones.new(name); eb.head = Vector(J[name][0]); eb.tail = Vector(J[name][1])
     for name in BONES:
@@ -1414,8 +1420,8 @@ def salat():
             o['leg_' + sfx] = H.inverted() @ dt; o['shin_' + sfx] = dt.inverted() @ ds; o['foot_' + sfx] = ds.inverted() @ df; o['toe_' + sfx] = toe
             # kain: bagian bawah selalu lurus ke belakang seperti betis kanan (betis kiri boleh menyilang di baliknya); paha mendatar = kain jatuh menempel di paha
             u, v, dk = sstep(.4, 1.2, -thigh[i]), sstep(.6, 1.6, shin[i]), aim(vs[s], Vector((-ankle[i, 0] * s, ankle[i, 1], ankle[i, 2])) - Vector((-knee[i, 0] * s, knee[i, 1], knee[i, 2])), shin[i] - r0(KN, AN))
-            o['lipat_' + sfx] = dt.inverted() @ qx((thigh[i] + shin[i]) / 2); o['kain_' + sfx] = ds.inverted() @ dk
-            o.setdefault('tebal', {}).update({'paha_' + sfx: (1, 1, 1 - .40 * u), 'lipat_' + sfx: (1, 1, 1 - .40 * u - .10 * v), 'kain_' + sfx: (1 - .16 * v, 1, 1 - .30 * u - .22 * v)})   # kain betis menyempit supaya masuk ke bawah kain paha
+            o['ujung_' + sfx] = qx(-.24 * v); o['lipat_' + sfx] = dt.inverted() @ qx((thigh[i] + shin[i]) / 2); o['kain_' + sfx] = ds.inverted() @ dk
+            o.setdefault('tebal', {}).update({'paha_' + sfx: (1, 1, 1 - .40 * u), 'lipat_' + sfx: (1, 1, 1 - .40 * u - .10 * v), 'kain_' + sfx: (1 - .16 * v, 1, 1 - .30 * u - .22 * v), 'ujung_' + sfx: (1, 1, 1 - .42 * v)})   # kain betis menyempit supaya masuk ke bawah kain paha
 
     # lengan: letak pergelangan, arah siku (di ruang badan), arah jari dan telapak
     # sujud: telapak di bawah bahu, siku ke belakang dan sedikit keluar, terangkat dari lantai (arah dunia, diubah ke ruang badan yang sedang tertunduk)
@@ -1463,10 +1469,10 @@ def lean_clips(path):
     Kunci klip Salat ditipiskan (thin); sisanya dibersihkan compress_minifig.mjs"""
     import json, struct
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); data = bytearray(b[28 + n:])
-    name = lambda c: j['nodes'][c['target']['node']].get('name', ''); only = lambda c: name(c).startswith(('palm_', 'jari_', 'toe_', 'paha_', 'lipat_', 'kain_'))
+    name = lambda c: j['nodes'][c['target']['node']].get('name', ''); only = lambda c: name(c).startswith(('palm_', 'jari_', 'toe_', 'paha_', 'lipat_', 'kain_', 'ujung_'))
     for a in j['animations']:
         salat = a['name'] == 'Salat'
-        a['channels'] = [c for c in a['channels'] if {'rotation': name(c) != 'skirt' if salat else not only(c), 'translation': name(c) == 'hips', 'scale': salat and name(c).startswith(('paha_', 'lipat_', 'kain_'))}.get(c['target']['path'])]
+        a['channels'] = [c for c in a['channels'] if {'rotation': name(c) != 'skirt' if salat else not only(c), 'translation': name(c) == 'hips', 'scale': salat and name(c).startswith(('paha_', 'lipat_', 'kain_', 'ujung_'))}.get(c['target']['path'])]
         used = sorted({c['sampler'] for c in a['channels']}); a['samplers'] = [a['samplers'][i] for i in used]
         for c in a['channels']: c['sampler'] = used.index(c['sampler'])
         if salat: thin(j, data, a, name)
@@ -1487,9 +1493,9 @@ def thin(j, data, a, name, tol=.004):
     for q in a['samplers']:   # jalur yang diam hanya punya satu atau dua kunci
         t, v = read(q['input'])[:, 0] * fps - 1, read(q['output']); v = np.stack([np.interp(T, t, c) for c in v.T], 1); V.append(v / np.linalg.norm(v, axis=1, keepdims=True) if v.shape[1] == 4 else v)
     # panjang tuas (m) tiap tulang; galat dijumlahkan sepanjang rantainya
-    ARM = dict(hips=.9, torso=.75, head=.25, arm=.55, siku=.06, fore=.3, palm=.18, jari=.07, leg=.85, shin=.45, foot=.2, toe=.07, paha=.4, lipat=.2, kain=.35)
+    ARM = dict(hips=.9, torso=.75, head=.25, arm=.55, siku=.06, fore=.3, palm=.18, jari=.07, leg=.85, shin=.45, foot=.2, toe=.07, paha=.4, lipat=.2, kain=.35, ujung=.25)
     part_ = [name(next(c for c in a['channels'] if c['sampler'] == i)) for i in range(len(V))]; trunk = [i for i, b in enumerate(part_) if b in ('hips', 'torso', 'head')]
-    chains = [trunk + [i for i, b in enumerate(part_) if b.endswith(e) and b[:-2] in g] for e in ('_L', '_R') for g in (('arm', 'siku'), ('arm', 'fore', 'palm', 'jari'), ('leg', 'shin', 'foot', 'toe'), ('leg', 'shin', 'paha', 'lipat', 'kain'))]
+    chains = [trunk + [i for i, b in enumerate(part_) if b.endswith(e) and b[:-2] in g] for e in ('_L', '_R') for g in (('arm', 'siku'), ('arm', 'fore', 'palm', 'jari'), ('leg', 'shin', 'foot', 'toe'), ('leg', 'shin', 'paha', 'lipat', 'kain', 'ujung'))]
     def off(p, q):
         u = np.linspace(0, 1, q - p + 1)[1:-1, None]; e = np.zeros((len(V), len(u)))
         for i, v in enumerate(V):

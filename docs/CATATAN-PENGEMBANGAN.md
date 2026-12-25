@@ -1245,3 +1245,16 @@ Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("menghadap ke arah 
 - **FPS** di laptop dan pengaturan yang sama, sesudah digabung dengan `main`: lantai 2 Masjidil Haram 81 (terendah 78), saf lantai dasar saat sujud 70 (terendah 70), Masjid Quba 81 (terendah 81). Diukur dengan panel browser terlihat di layar; saat panelnya tidak dilihat, angkanya pernah hanya 6 sampai 8 dan tidak dipakai.
 - **Uji otomatis** `?autopilot=quba` berakhir `screen=complete step=8`.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API).
+
+## Area shalat pria dan wanita dipisah, gamis wanita saat sujud (2026-12-26)
+
+Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("cek lagi gerakan shalatnya, lalu pisahkan tempat shalat laki-laki dengan yang perempuan", "gunakan NURBS Rhino, Grasshopper dan Blender").
+
+- **Gerakan shalat diperiksa ulang** dari samping pada 16 saat, untuk pemain pria dan wanita. Urutan dan arah siku benar. Satu cacat ditemukan dan dibetulkan: ujung gamis wanita berdiri seperti kotak terbuka di belakang kaki saat turun, sujud dan bangkit. Sekarang ada tulang `ujung_L/R` yang hanya berbobot di gamis wanita, jadi busana lain tidak berubah.
+- **Sekat kayu berkisi** `nb_sekat`: 38 permukaan NURBS dari Rhino lewat Grasshopper (modul `sekat`), dirakit di Blender; 2.256 / 816 / 72 segitiga. 2,4 × 1,65 m, puncak 1,9 m. Di balik kisinya ada kain, jadi tidak tembus pandang.
+- **Masjid Quba**: pria di ruang shalat selatan; wanita di ruang utara yang dikelilingi sekat dan terbagi dua oleh lorong dari pintu utara ke halaman, menurut sumber di `docs/UKURAN.md`. Pemain wanita shalat di area wanita (rutenya di varian `female` langkah misi); pembimbing menunggu di halaman (`guideSpot`).
+- **Masjid Nabawi**: pria di ruang depan; wanita di dua area bersekat di barat laut dan timur laut, di balik pintu-pintu wanita. Batas areanya penataan simulasi.
+- **Masjidil Haram** sudah terpisah sebelumnya (`prayerScreens`) dan tidak diubah.
+- **Uji**: `src/game/data/areaShalat.test.ts`; `?autopilot=quba&gender=wanita` berakhir `screen=complete step=8` (sebelum lorong utara ditambahkan; rute sesudahnya diperiksa uji unit).
+- **Batasan**: tangan wanita saat rukuk hampir tertutup kain gamis; jamaah duduk belum bergerak shalat di Quba dan Nabawi; sekat Masjidil Haram masih model lama.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Gerakan shalat dan pengaturan area belum ditinjau pembimbing.

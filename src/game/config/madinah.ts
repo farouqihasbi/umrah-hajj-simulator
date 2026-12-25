@@ -295,14 +295,51 @@ export const QUBA_ENTRY: Pt[] = [[565, 3070], [586, 3070], [606, 3070], [640, 30
 /** karpet ruang shalat Quba, dan tempat pemain shalat: tepat di salah satu petaknya */
 export const QUBA_CARPET: Rect = { x0: QB.x0 + 0.7, x1: QB.x1 - 0.7, z0: QB.z0 + 0.7, z1: QB.z1 - 0.7 }
 export const QUBA_PRAY: Pt = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, 645, 3110)
+
+// ---------- area shalat pria dan wanita. Letaknya penataan simulasi: di lokasi, area dan jalurnya diatur petugas dan bisa berubah ----------
+/** sekat kayu berkisi (modul nb_sekat): lebar, tinggi tiang, tinggi puncak, tebal tabrakan (m) */
+export const SEKAT_NB = { w: 2.4, h: 1.65, top: 1.9, d: 0.2 } as const
+export interface Screen { p: [number, number, number]; ry: number }
+/** deret sekat dari a ke b (sejajar sumbu), rapat dari ujung ke ujung; dua sekat di sekitar tiap jarak `doors` (m dari a) dikosongkan sebagai jalan masuk */
+export function screenLine(a: Pt, b: Pt, doors: number[] = []): Screen[] {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(len / SEKAT_NB.w), step = len / n, ry = a[1] === b[1] ? 0 : Math.PI / 2
+  const open = doors.map((d) => Math.round(d / step) * step)
+  return Array.from({ length: n }, (_, i) => (i + 0.5) * step).filter((d) => !open.some((o) => Math.abs(d - o) < step))
+    .map((d): Screen => ({ p: [a[0] + ((b[0] - a[0]) * d) / len, 0, a[1] + ((b[1] - a[1]) * d) / len], ry }))
+}
+/** Quba: pria di ruang shalat selatan; wanita di ruang beratap di utara halaman, dikelilingi sekat dan terbagi dua oleh lorong dari pintu utara ke halaman (docs/UKURAN.md) */
+export const QUBA_WOMEN: Rect = { x0: QB.x0, x1: QB.x1, z0: QB.z0, z1: 3046.6 }
+/** jalan masuk ke area wanita dari halaman dalam */
+export const QUBA_DOOR_F: Pt = [626.75, QUBA_WOMEN.z1]
+/** lorong umum pintu utara: batas barat dan timurnya */
+export const QUBA_PASSAGE = [636.4, 643.6] as const
+export const QUBA_SCREENS: Screen[] = [
+  ...screenLine([QB.x0 + 0.6, QUBA_WOMEN.z1], [QUBA_PASSAGE[0], QUBA_WOMEN.z1], [QUBA_DOOR_F[0] - QB.x0 - 0.6]), ...screenLine([QUBA_PASSAGE[1], QUBA_WOMEN.z1], [QB.x1 - 0.6, QUBA_WOMEN.z1], [QB.x1 - 0.6 - QUBA_PASSAGE[1] - 10]),
+  ...QUBA_PASSAGE.flatMap((x) => screenLine([x, QB.z0 + 0.7], [x, QUBA_WOMEN.z1 - 0.2])),
+]
+export const QUBA_PRAY_F: Pt = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, 622, 3038)
+/** tempat pembimbing (laki-laki) di dekat pemain; ia menunggu di halaman selama pemain berada di area wanita */
+export const guideSpot = (x: number, z: number): Pt => (z < QUBA_WOMEN.z1 + 1 && z > QUBA_WOMEN.z0 && x > QUBA_WOMEN.x0 && x < QUBA_WOMEN.x1 ? [621, 3052] : [x + 1.6, z + 1.8])
+/** Nabawi: dua area wanita di barat laut dan timur laut, di balik pintu-pintu wanita; garis sekat di tengah antara dua deret tiang */
+export const NABAWI_WOMEN: Rect[] = [{ x0: MQ.x0, x1: -144.2, z0: MQ.zNorth, z1: -236.3 }, { x0: 59.8, x1: MQ.x1, z0: MQ.zNorth, z1: -236.3 }]
+/** sekat selatan tiap area; jalan masuknya di tengah */
+const NABAWI_SOUTH = NABAWI_WOMEN.map((r): [Pt, Pt] => (r.x0 === MQ.x0 ? [[r.x0 + 0.8, r.z1], [r.x1, r.z1]] : [[r.x0, r.z1], [r.x1 - 0.8, r.z1]]))
+/** tengah celah sekat: tepi panel yang paling dekat ke tengah deretnya */
+export const NABAWI_DOORS_F: Pt[] = NABAWI_SOUTH.map(([a, b]) => { const n = Math.floor((b[0] - a[0]) / SEKAT_NB.w); return [a[0] + ((b[0] - a[0]) * Math.round(n / 2)) / n, a[1]] })
+export const NABAWI_SCREENS = NABAWI_WOMEN.flatMap((r, i) => {
+  const [a, b] = NABAWI_SOUTH[i], side = r.x0 === MQ.x0 ? r.x1 : r.x0
+  return [...screenLine(a, b, [NABAWI_DOORS_F[i][0] - a[0]]), ...screenLine([side, r.z0 + 0.8], [side, r.z1 - 0.3])]
+})
 /** jamaah yang duduk di ruang shalat Quba: satu orang satu petak karpet, bebas dari tiang (tiap 10 m), jalur masuk pemain, dan tempat shalatnya */
-export function qubaSitters(count: number): Pt[] {
-  let s = 31
+export function qubaSitters(count: number, female = false): Pt[] {
+  let s = female ? 47 : 31
+  const [z0, dz] = female ? [QUBA_CARPET.z0 + 2, 17] : [QB.court.z1 + 6, 34], me = female ? QUBA_PRAY_F : QUBA_PRAY
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), out: Pt[] = []
   while (out.length < count) {
-    const [x, z] = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, QB.x0 + 8 + r() * 84, QB.court.z1 + 6 + r() * 34)
+    const [x, z] = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, QB.x0 + 8 + r() * 84, z0 + r() * dz)
+    if (female && x > QUBA_PASSAGE[0] - 1.5 && x < QUBA_PASSAGE[1] + 1.5) continue
     const col = Math.hypot(x - Math.round(x / 10) * 10, z - 5 - Math.round((z - 5) / 10) * 10)
-    if (col < 1.6 || (Math.abs(x - QUBA_PRAY[0]) < 3 && z < QUBA_PRAY[1] + 4) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
+    if (col < 1.6 || (Math.abs(x - me[0]) < 3 && (female ? Math.abs(z - me[1]) < 4 : z < me[1] + 4)) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
     out.push([x, z])
   }
   return out

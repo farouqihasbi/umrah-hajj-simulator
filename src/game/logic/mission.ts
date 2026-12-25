@@ -20,11 +20,13 @@ export interface Step {
   /** lantai tempat tujuan berada (0 = dasar, 1 = atas); kosong = lantai mana pun */
   level?: number
   card?: { title: string; body: string; dua?: string }
-  /** teks dan kartu pengganti bila karakter pemain perempuan (mis. langkah Baqi') */
-  female?: { text?: string; card?: { title: string; body: string; dua?: string } }
+  /** teks, rute dan kartu pengganti bila karakter pemain perempuan (mis. langkah Baqi', area shalat wanita) */
+  female?: { text?: string; route?: Pt[]; card?: { title: string; body: string; dua?: string } }
 }
 /** teks dan kartu sebuah langkah untuk karakter pemain: varian `female` dipakai bila ada dan pemainnya perempuan */
 export const stepView = (st: Step, female: boolean): { text: string; card: Step['card'] } => ({ text: (female && st.female?.text) || st.text, card: (female && st.female?.card) || st.card })
+/** langkah-langkah dengan rute untuk karakter pemain perempuan */
+export const femaleSteps = (steps: Step[]): Step[] => steps.map((s) => (s.female?.route ? { ...s, route: s.female.route } : s))
 export interface MissionState { index: number; wp: number; waited: number; zone: string; done: boolean }
 export const newMission = (): MissionState => ({ index: 0, wp: 0, waited: 0, zone: '', done: false })
 

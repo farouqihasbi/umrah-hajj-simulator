@@ -1,16 +1,17 @@
 import { inPoly } from '../../config/haram'
-import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, MIMBAR, MINARETS, bigGateAt, gateDoors, gateFace, type GateKind, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA_RING, RAWDAH, SERVICES, SERVICE_H, fenceRuns, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
+import { matSpot } from '../../config/haramPrayer'
+import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, MIMBAR, MINARETS, bigGateAt, gateDoors, gateFace, type GateKind, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NABAWI_WOMEN, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, PLAZA_RING, RAWDAH, SERVICES, SERVICE_H, fenceRuns, solidRuns, type Pt, type Rect, type WallSeg } from '../../config/madinah'
 import { MIHRABS } from '../../data/nabawiOld'
 import { along, type Mod, type ModSpec } from '../haram/modules'
 import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
 
 /** Penataan modul Masjid Nabawi dan Masjid Bir Ali (public/assets/buildings/nabawi.glb, tools/blender/build_tahap6_nabawi.py). Data murni, dipakai tampilan dan tabrakan. */
-export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_eskalator' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
+export type NabawiModName = 'nb_dinding' | 'nb_gerbang' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_eskalator' | 'nb_tiang' | 'nb_lengkung' | 'nb_plafon' | 'nb_lampu' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'nb_rak' | 'nb_zamzam' | 'nb_mimbar' | 'nb_sekat' | 'nb_hujrah' | 'nb_tiang_lama' | 'nb_plafon_kubah' | 'nb_mihrab' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
   | 'menara_nb104' | 'menara_nb70' | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
 export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
   nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang5: { lod: [70, 200], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [70, 200], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [70, 200], r: 25.5, cy: 10 }, nb_eskalator: { lod: [30, 80], r: 10.8, cy: 6.3 }, nb_tiang: { lod: [14, 40], r: 3.2, cy: 2.8, far: 150 }, nb_lengkung: { lod: [14, 36], r: 4.9, cy: 9.05, far: 110 },
   nb_plafon: { lod: [16, 40], r: 4.4, cy: 12.5, far: 110 }, nb_lampu: { lod: [18, 45], r: 3.4, cy: 9.5 }, nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.6, cy: 3.2 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
-  nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 12.2, cy: 3.5 }, nb_tiang_lama: { lod: [12, 34], r: 3.1, cy: 2.8, far: 120 }, nb_plafon_kubah: { lod: [14, 36], r: 4.6, cy: 11.3, far: 90 }, nb_mihrab: { lod: [16, 45], r: 3.4, cy: 2.5 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
+  nb_sekat: { lod: [9, 32], r: 1.6, cy: 0.95, far: 120 }, nb_mimbar: { lod: [20, 60], r: 3.6, cy: 2.9 }, nb_hujrah: { lod: [30, 90], r: 12.2, cy: 3.5 }, nb_tiang_lama: { lod: [12, 34], r: 3.1, cy: 2.8, far: 120 }, nb_plafon_kubah: { lod: [14, 36], r: 4.6, cy: 11.3, far: 90 }, nb_mihrab: { lod: [16, 45], r: 3.4, cy: 2.5 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
   menara_nb104: { lod: [90, 260], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [80, 220], r: 35.3, cy: 34.8 }, payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
   ba_lengkung: { lod: [24, 65], r: 7.2, cy: 5.5 }, ba_kubah_panjang: { lod: [24, 65], r: 6.6, cy: 2.5 }, ba_ujung: { lod: [24, 65], r: 4.8, cy: 2.6 }, ba_dinding: { lod: [30, 95], r: 9.4, cy: 8.4 }, ba_gerbang: { lod: [45, 130], r: 11.3, cy: 10 },
   menara_birali: { lod: [80, 220], r: 32.6, cy: 31.9 }, menara_sudut: { lod: [60, 170], r: 13.5, cy: 13 }, kubah_birali: { lod: [14, 45], r: 2.1, cy: 1.2 }, ba_teduh: { lod: [35, 100], r: 9.3, cy: 3.5 }, ba_wudhu: { lod: [35, 100], r: 11.9, cy: 2.5 }, ba_kolam: { lod: [25, 80], r: 4, cy: 1.1 },
@@ -311,3 +312,16 @@ export const birAliTowers = (): Mod[] => [-1, 1].flatMap((s) => [BA.z0, BA.z1].m
 /** 13 kubah (jumlah dari Wikipedia); letak dan ukurannya estimasi */
 export const birAliDomes = (): Mod[] => ([[0, -70, 5], ...[-1, 1].flatMap((s) => [[17.8, -70, 3.4], [26.7, -22, 3], [26.7, -54, 3], [35.6, -14, 3], [35.6, -86, 3], [17.8, -86, 3]].map(([x, z, r]) => [s * x, z, r]))]).map(([x, z, r]) => ({ p: [x, 14.4, z], s: [r, r, r] }))
 export const BA_PALMS: Pt[] = [[-17, -30], [17, -30], [-17, -46], [17, -46], [-9, -43], [9, -43]], BA_POOL: Pt = [0, -39]
+
+/** titik duduk jamaah di petak karpet, bebas dari tiang, halaman dalam, wadah Zamzam dan orang lain: pria di ruang depan (selatan), wanita di dua area di utara (NABAWI_WOMEN) */
+export function nabawiSitters(count: number, female = false): Pt[] {
+  let s = female ? 91 : 77
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), cols = nabawiColumns(), out: Pt[] = []
+  while (out.length < count) {
+    const a = NABAWI_WOMEN[r() < 0.35 ? 0 : 1]
+    const [x, z] = female ? matSpot(MQ.x0, MQ.zWing, Math.max(a.x0 + 4, a.x1 - 90) + r() * Math.min(a.x1 - a.x0 - 8, 86), a.z1 - 3 - r() * 30) : matSpot(MQ.x0, MQ.zWing, -60 + r() * 130, -118 + r() * 42)
+    if (Math.abs(x - MQ.oldX0) < 1.6 || Math.abs(x - MQ.oldX1) < 1.6 || [...cols, ...ZAMZAM].some(([b, c]) => Math.hypot(b - x, c - z) < 2.4) || COURTS.some((c) => inRect(x, z, c)) || out.some(([b, c]) => Math.hypot(b - x, c - z) < 1.1)) continue
+    out.push([x, z])
+  }
+  return out
+}

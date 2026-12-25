@@ -1,11 +1,14 @@
 #! python3
 # Modul interior Masjidil Haram sebagai permukaan NURBS (RhinoCommon, Rhino 9, Python 3): lengkungan di antara tiang ruang salat
 # (`riwaq`), lengkung besar lorong gerbang dengan pilarnya (`lorong`), kapital di awal lengkung (`kapital`), plafon berpanel
-# bertingkat (`plafon`), lampu gantung (`lampu`), dan sisi dalam kubah sayap Raja Fahd (`kubah`).
+# bertingkat (`plafon`), lampu gantung (`lampu`), sisi dalam kubah sayap Raja Fahd (`kubah`), dan sekat area shalat pria dan wanita (`sekat`,
+# dirakit ke nabawi.glb oleh build_tahap6_nabawi.py).
 #
 # Berkas ini adalah isi komponen Python 3 di interior.gh; jalankan_interior.py yang memasangnya. Masukannya slider (interior.json):
 #   jenis    1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 sisi dalam kubah (bentang = sisi bukaan persegi, sayap = selisih setengah
-#            sisi dan jari-jari tambur, dalam = tinggi ceruk peralihan, awal = tinggi tambur, puncak = tinggi puncak, lengan = jumlah jendela)
+#            sisi dan jari-jari tambur, dalam = tinggi ceruk peralihan, awal = tinggi tambur, puncak = tinggi puncak, lengan = jumlah jendela),
+#            6 sekat (bentang = lebar, tinggi = tinggi tiang, puncak = tinggi rel di tengah, kaki = setengah tebal tiang, awal = tinggi papan bawah,
+#            sayap = setengah panjang kaki, sel dan tingkat = jumlah petak kisi mendatar per setengah sekat dan tegak)
 #   bentang  jarak antar-as tiang (lengkungan, plafon)      tinggi   tinggi plafon dari lantai
 #   tebal    tebal dinding lengkungan                      kaki     setengah lebar kaki lengkung (dengan pilar: setengah lebar pilar);
 #                                                                   kapital: jari-jari tiang di tempat kapital
@@ -227,9 +230,49 @@ def bangun(p):
         putar('cincin', 'ornamen', 'emas', [kulit(.40, .04), kulit(.43, .07), kulit(.46, .04)], [(2 * n, 2), (n, 2), None], n=8, arah=(-1, -1, -1), halus=False)
         putar('medali', 'ornamen', 'emas', [kulit(.80, .05), kulit(.86, .08), kulit(.93, .08), kulit(1, .08)], [(n, 3), (max(2, n // 2), 2), None], n=8, arah=(-1, -1, -1))
 
+    def sekat():
+        """sekat berdiri: dua tiang bubut berkaki, papan bawah cembung, kisi kayu di atas kain krem, dan rel atas melengkung ke puncak di tengah"""
+        w, h, hp, k, ym, fz, nx, ny = p['bentang'] / 2, p['tinggi'], p['puncak'], p['kaki'], p['awal'], p['sayap'], int(round(p['sel'])), int(round(p['tingkat']))
+        xi, yb, yt, KY, Z = w - 2 * k, .16, h - .16, 'kayu', (0, 0, 1)            # tepi dalam tiang, tepi bawah papan, tepi atas kisi
+        if nx < 2 or ny < 1: raise ValueError('petak kisi terlalu sedikit')
+        if yt - ym < .3 or ym - yb < .2: raise ValueError('papan bawah atau kisi terlalu pendek')
+        if hp < h: raise ValueError('puncak sekat lebih rendah daripada tiangnya')
+        # titik profil berjarak sama: permukaan yang melewati titik berjarak tidak rata melonjak di antaranya
+        gelang = lambda y: k * (.70 + .34 * sum(math.exp(-((y - c) / .055) ** 2) for c in (.03, ym, h - .03)))
+        putar('tiang', 'ornamen', KY, [(gelang(h * i / 24), h * i / 24) for i in range(25)], [(5, [0, .08, .16, .34, .38, .42, .46, .52, .86, .94, 1]), (4, [0, .12, .38, .42, .48, .9, 1]), (3, 1)], pusat=(w - k, 0), sudut=(0, math.pi), n=6)
+        putar('mahkota', 'ornamen', 'emas', [(k * .5, h), (k * 1.05, h + .045), (k * .8, h + .09), (.0001, h + .15)], [(6, 4), (4, 2), None], pusat=(w - k, 0), sudut=(0, math.pi), n=6)
+        # kaki: punggungnya melandai dari tiang ke ujung
+        punggung = lambda q: .015 + .105 * (1 - q) ** 1.7
+        tambah('kaki', 'ornamen', KY, lambda i, j: (w - k + k * (2 * i - 1), punggung(j / 4), fz * j / 4), 1, 4, [(1, 4), (1, 2), (1, 1)], (0, 1, .3), halus=True)
+        for s in (1, -1): tambah('kaki', 'ornamen', KY, lambda i, j, s=s: (w - k + k * s, punggung(j / 4) * i, fz * j / 4), 1, 4, [(1, 4), (1, 2), None], (s, 0, 0), halus=True)
+        # rel mendatar bulat, dan rel atas yang mengikuti garis puncak
+        puncak = lambda t: h - .05 + (hp - h) * (.72 * .5 * (1 + math.cos(math.pi * t)) + .28 * (1 - t) ** 2)
+        def rel(nama, garis, r, n, kisi): tambah(nama, 'ornamen', KY, lambda i, j: ((w - k) * i / n, garis(i / n) - r * math.cos(j * math.pi / 4), k * .9 * math.sin(j * math.pi / 4)), n, 4, kisi, Z, halus=True)
+        for y in (yb, ym, yt): rel('rel', lambda t, y=y: y, .03, 1, [(1, 4), (1, 2), None])
+        rel('rel_atas', puncak, .045, 10, [(12, 4), (6, 2), None])
+        # papan bawah cembung, kain di belakang kisi, dan bidang di bawah rel atas
+        tambah('papan', 'ornamen', KY, lambda i, j: (xi * i / 6, yb + (ym - yb) * j / 4, .016 + .024 * math.sin(math.pi * i / 6) ** .7 * math.sin(math.pi * j / 4) ** .7), 6, 4, [(8, 6), (4, 2), (1, 1)], Z, halus=True)
+        tambah('kain', 'ornamen', 'krem', lambda i, j: (xi * i, ym + (yt - ym) * j, .010), 1, 1, [(1, 1)] * 3, Z)
+        tambah('tympanum', 'ornamen', KY, lambda i, j: ((w - k) * i / 10, yt if j == 0 else puncak(i / 10), .018), 10, 1, [(10, 1), (5, 1), (3, 1)], Z)
+        # kisi: dua arah menyilang ditambah garis tegak dan mendatar lewat simpulnya, menjadi bintang segi delapan. Garis bertemu cerminannya di x = 0
+        dx, dy = xi / nx, (yt - ym) / ny
+        def bilah(a, b, kisi, t):
+            u, v = b[0] - a[0], b[1] - a[1]; L = math.hypot(u, v); q = (-v / L * .012, u / L * .012)
+            tambah('kisi', 'ornamen', 'kayu_muda', lambda i, j: (max(0, min(xi, a[0] + u * i + q[0] * (j - 1))), max(ym, min(yt, a[1] + v * i + q[1] * (j - 1))), .012 + (t if j == 1 else t * .35)), 1, 2, kisi, Z, halus=True)
+        for c in range(1 - ny, nx):                               # garis naik lewat simpul (c, 0), dipotong pada tepi bidang; garis turun cerminan tegaknya
+            i0, i1 = max(c, 0), min(c + ny, nx)
+            for f in (lambda y: ym + y, lambda y: yt - y):
+                a, b = (i0 * dx, f((i0 - c) * dy)), (i1 * dx, f((i1 - c) * dy)); bilah(a, b, [(1, 2), (1, 2), None], .016)
+        for i in range(0, nx): bilah((i * dx, ym), (i * dx, yt), [(1, 2), None, None], .011)
+        for j in range(1, ny): bilah((0, ym + j * dy), (xi, ym + j * dy), [(1, 2), None, None], .011)
+        # medali emas di bawah puncak
+        yc = (yt + puncak(0)) / 2; R = (puncak(0) - yt) * .27
+        for r0, r1, z in ((R * .78, R, .016), (.0001, R * .45, .02)):
+            tambah('medali', 'ornamen', 'emas', lambda i, j, r0=r0, r1=r1, z=z: ((r0 + (r1 - r0) * j / 2) * math.cos(math.pi * (i / 8 - .5)), yc + (r0 + (r1 - r0) * j / 2) * math.sin(math.pi * (i / 8 - .5)), .019 + (z if j == (1 if r0 > .01 else 0) else z * .6 if j == 1 else 0)), 8, 2, [(8, 2), None, None], Z, halus=True)
+
     j = int(round(p['jenis']))
-    if j not in (1, 2, 3, 4, 5): raise ValueError('jenis tidak dikenal: %s' % j)
-    (lengkungan, plafon, lampu, kapital, kubah)[j - 1]()
+    if j not in (1, 2, 3, 4, 5, 6): raise ValueError('jenis tidak dikenal: %s' % j)
+    (lengkungan, plafon, lampu, kapital, kubah, sekat)[j - 1]()
     return surf, json.dumps({'param': p, 'lod': lod}, separators=(',', ':'))
 
 

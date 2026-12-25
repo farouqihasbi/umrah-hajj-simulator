@@ -1,11 +1,11 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { CHAMBER, ESCALATORS, GATE, GATE_SIGNS, MINARETS, MQ, PLAZA, RAWDAH, SERVICES, SERVICE_H, STRIP, fenceRuns, type Pt } from '../../config/madinah'
+import { CHAMBER, ESCALATORS, GATE, GATE_SIGNS, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, PLAZA, RAWDAH, SERVICES, SERVICE_H, STRIP, fenceRuns, type Pt } from '../../config/madinah'
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight } from '../haram/InstLod'
 import { carpetTexture, courtyardTexture } from '../textures'
-import { CARPET_Y, NabawiGroup, NabawiRoof, Sitters, Umbrellas } from './NabawiParts'
+import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas } from './NabawiParts'
 import * as N from './nabawiModules'
 import { MIHRABS, PILLARS } from '../../data/nabawiOld'
 import { Plaque, Sign, NearPlaques } from './parts'
@@ -51,6 +51,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         {m.umbrellas.map(({ p }, i) => <CylinderCollider key={`u${i}`} args={[3, 0.9]} position={[p[0], 3, p[2]]} />)}
         {m.saudi.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.7]} position={[x, 3, z]} />)}
         {m.ottoman.map(([x, z], i) => <CylinderCollider key={`o${i}`} args={[3, 0.5]} position={[x, 3, z]} />)}
+        <ScreenColliders list={NABAWI_SCREENS} />
         {MIHRABS.map((h) => <CuboidCollider key={h.id} args={[1.8, 2.5, 0.6]} position={[h.p[0], 2.5, h.p[1]]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
@@ -84,6 +85,9 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <InstLod name="nb_mimbar" items={m.mimbar} />
         <InstLod name="nb_rak" items={m.shelves} />
         <InstLod name="nb_zamzam" items={m.zamzam} />
+        <InstLod name="nb_sekat" items={NABAWI_SCREENS} />
+        {NABAWI_DOORS_F.map((p) => <AreaSign key={p[0]} women at={p} />)}
+        <AreaSign at={[3.2, -120]} />
         <Sitters count={Math.min(quality === 'lite' ? 14 : quality === 'low' ? 24 : 70, Math.round(crowd * 0.8))} />
       </NabawiGroup>
 

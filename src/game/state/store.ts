@@ -439,7 +439,7 @@ export const useGame = create<GameState>()(
         const base = { ...transient, screen: 'playing' as Screen, savedY: 0, runId: s.runId + 1 }
         if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
         // misi berlangkah: tujuan langkah sebelumnya bila di tempat yang sama, selain itu titik masuk tempat itu
-        const steps = stepsFor(s.mode), prev = steps?.slice(0, s.mission.index).reverse().find((q) => q.zone === s.zone && q.route.length > 0)
+        const steps = stepsFor(s.mode, s.gender === 'wanita'), prev = steps?.slice(0, s.mission.index).reverse().find((q) => q.zone === s.zone && q.route.length > 0)
         set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: prev ? prev.route[prev.route.length - 1] : isMadinah(s.mode) ? ZONES[s.zone].spawn : SPAWN })
       },
       pindahTahap: (id) => {

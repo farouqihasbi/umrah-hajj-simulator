@@ -1,7 +1,7 @@
-import { AVENUE, AVENUE_LENGTH, BUS_STOP, MUWAJAHAH_Z, QUBA_BUS, QUBA_ENTRY, QUBA_PRAY, otAisleX, otAisleZ } from '../config/madinah'
+import { AVENUE, AVENUE_LENGTH, BUS_STOP, MUWAJAHAH_Z, QUBA_BUS, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PRAY, QUBA_PRAY_F, otAisleX, otAisleZ } from '../config/madinah'
 import { MUWAJAHAH } from './nabawiOld'
 import { AP_CLAIM, AP_SPAWN, BUS } from '../config/airport'
-import type { Pt, Step } from '../logic/mission'
+import { femaleSteps, type Pt, type Step } from '../logic/mission'
 import { ARRIVAL_STEPS, airportExit, busExit } from './arrival'
 import { HAJI_STEPS, HAJI_ZONES } from './haji'
 import { H1, H1_TO_HOTEL, HARI1_STEPS } from './hari1'
@@ -278,6 +278,8 @@ export const MADINAH_STEPS: Step[] = [
 ]
 
 const KM = (AVENUE_LENGTH / 1000).toFixed(1).replace('.', ',')
+/** melewati celah sekat area wanita: dari halaman ke dalam */
+const DOOR_F: Pt[] = [[QUBA_DOOR_F[0], QUBA_DOOR_F[1] + 6], [QUBA_DOOR_F[0], QUBA_DOOR_F[1] - 4]]
 /** Misi "Ziarah Masjid Quba — Mengunjungi Masjid Pertama dalam Islam" */
 export const QUBA_STEPS: Step[] = [
   { id: 'briefing', zone: 'city', kind: 'interact', text: 'Dengarkan penjelasan pembimbing di lobi hotel', route: [[-12, 232]], prompt: 'Dengarkan penjelasan pembimbing',
@@ -289,13 +291,17 @@ export const QUBA_STEPS: Step[] = [
   { id: 'jalan', zone: 'city', kind: 'reach', radius: 6, text: 'Menuju Masjid Quba lewat Quba Avenue, atau naik bus dari halte', route: [[-338, 205], ...AVENUE, QUBA_ENTRY[0]],
     card: { title: 'Alun-alun Masjid Quba', body: 'Anda tiba di alun-alun di sisi barat masjid. Gerbang barat ada di depan.', dua: 'masuk' } },
   { id: 'halaman', zone: 'city', kind: 'reach', text: 'Masuk lewat gerbang barat ke halaman dalam', route: QUBA_ENTRY.slice(1),
-    card: { title: 'Halaman dalam', body: 'Ruang shalat utama ada di sisi selatan, arah kiblat. Lepas alas kaki dan simpan di rak dekat gerbang.' } },
+    card: { title: 'Halaman dalam', body: 'Ruang shalat utama ada di sisi selatan, arah kiblat. Lepas alas kaki dan simpan di rak dekat gerbang.' },
+    female: { card: { title: 'Halaman dalam', body: 'Di simulator ini area shalat wanita ada di sisi utara halaman, di balik sekat kayu. Di lokasi, ikuti papan dan arahan petugas. Lepas alas kaki dan simpan di rak dekat gerbang.' } } },
   { id: 'saf', zone: 'city', kind: 'interact', text: 'Menuju ruang shalat di sisi kiblat', route: [[645, 3090], QUBA_PRAY], prompt: 'Mulai shalat dua rakaat (simulasi)',
-    card: { title: 'Simulasi shalat', body: 'Gerakan berikut hanya ilustrasi untuk belajar dan bukan pengganti shalat yang sesungguhnya.' } },
+    card: { title: 'Simulasi shalat', body: 'Gerakan berikut hanya ilustrasi untuk belajar dan bukan pengganti shalat yang sesungguhnya.' },
+    female: { text: 'Menuju area shalat wanita di utara halaman', route: [...DOOR_F, QUBA_PRAY_F] } },
   { id: 'shalat', zone: 'city', kind: 'wait', text: 'Shalat dua rakaat (simulasi)', route: [QUBA_PRAY], waitSec: SALAT_LEN,
-    card: { title: 'Selesai', body: 'Di halaman dalam ada papan informasi tentang sejarah dan keutamaan masjid ini.' } },
-  { id: 'baca', zone: 'city', kind: 'interact', text: 'Menuju papan informasi di halaman dalam', route: [[645, 3090], [640, 3070], [640, 3054]], prompt: 'Baca sejarah dan keutamaan Masjid Quba' },
+    card: { title: 'Selesai', body: 'Di halaman dalam ada papan informasi tentang sejarah dan keutamaan masjid ini.' }, female: { route: [QUBA_PRAY_F] } },
+  { id: 'baca', zone: 'city', kind: 'interact', text: 'Menuju papan informasi di halaman dalam', route: [[645, 3090], [640, 3070], [640, 3054]], prompt: 'Baca sejarah dan keutamaan Masjid Quba', female: { route: [DOOR_F[1], DOOR_F[0], [640, 3054]] } },
 ]
+/** rute untuk karakter perempuan: shalat di area wanita */
+const QUBA_STEPS_F = femaleSteps(QUBA_STEPS)
 
 /** langkah misi untuk mode permainan; null bila mode itu tanpa misi */
 /** Misi "Belanja Oleh-Oleh Sebelum Pulang" di Abraj Al-Bait Mall */
@@ -317,5 +323,5 @@ export const BELANJA_STEPS: Step[] = [
 ]
 
 /** langkah misi untuk mode permainan; null bila mode itu tanpa misi */
-export const stepsFor = (mode: string): Step[] | null =>
-  (mode === 'ziarahMd' ? ZIARAH_MD_STEPS : mode === 'ziarahMk' ? ZIARAH_MK_STEPS : mode === 'kereta' ? RAIL_STEPS : mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? QUBA_STEPS : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)
+export const stepsFor = (mode: string, female = false): Step[] | null =>
+  (mode === 'ziarahMd' ? ZIARAH_MD_STEPS : mode === 'ziarahMk' ? ZIARAH_MK_STEPS : mode === 'kereta' ? RAIL_STEPS : mode === 'keMakkah' ? KEMAKKAH_STEPS : mode === 'miqat' ? MIQAT_STEPS : mode === 'zamzam' ? ZAMZAM_STEPS : mode === 'mwHaram' ? MW_STEPS : mode === 'tlQuba' ? TL_STEPS : mode === 'interior' ? INTERIOR_STEPS : mode === 'hari1' ? HARI1_STEPS : mode === 'haji' ? HAJI_STEPS : mode === 'madinah' ? MADINAH_STEPS : mode === 'nabawi' ? NABAWI_STEPS : mode === 'quba' ? (female ? QUBA_STEPS_F : QUBA_STEPS) : mode === 'belanja' ? BELANJA_STEPS : mode === 'tibaJed' ? ARRIVAL_STEPS.jed : mode === 'tibaMed' ? ARRIVAL_STEPS.med : null)

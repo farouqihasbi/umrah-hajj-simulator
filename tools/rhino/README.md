@@ -27,7 +27,7 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
 
 ## Mengubah modul interior Masjidil Haram
 
-1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital); ukuran yang tidak ditulis dianggap 0.
+1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 kubah, 6 sekat); ukuran yang tidak ditulis dianggap 0.
    Angka yang mustahil (lengkung menabrak pelipit, panel plafon terlalu kecil) ditolak dengan pesan galat.
 2. Buka Rhino 9 di Windows dan jalankan perintah `StartScriptServer` di Rhino (atau buka Rhino dengan `/runscript="_StartScriptServer"`), lalu di PowerShell:
    `& "C:\Program Files\Rhino 9\System\RhinoCode.exe" script "<folder repo>\tools\rhino\jalankan_interior.py"`
@@ -47,7 +47,10 @@ lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapita
 `kubah` (jenis 5) adalah sisi dalam kubah: `bentang` sisi bukaan persegi di plafon (tiga modul, 15 m), `sayap` selisih setengah sisi dan jari-jari tambur,
 `dalam` tinggi ceruk peralihan, `awal` tinggi tambur, `puncak` tinggi puncak dari plafon, `lengan` jumlah jendela tambur (kelipatan empat; aslinya 32).
 
-Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-24: sembilan modul, 191 permukaan. Grasshopper 2 belum dicoba.
+`sekat` (jenis 6) dirakit ke `nabawi.glb` oleh `tools/blender/build_tahap6_nabawi.py` (`nb_sekat`), dipakai di Masjid Quba dan Masjid Nabawi; `bentang`, `tinggi` dan
+`puncak` harus sama dengan `SEKAT_NB` di `src/game/config/madinah.ts`. Titik profil tiang bubut dibuat berjarak sama, karena permukaan NURBS yang melewati titik berjarak tidak rata melonjak di antaranya.
+
+Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: sepuluh modul, 229 permukaan. Grasshopper 2 belum dicoba.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

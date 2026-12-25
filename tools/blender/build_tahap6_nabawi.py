@@ -4,6 +4,7 @@
 # lalu salin nabawi.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/nabawi.glb
 #
 # Penataan modul: src/game/render/madinah/nabawiModules.ts. Modul: pivot di lantai, y ke atas, +z ke luar. Ukuran dan sumbernya: docs/UKURAN.md.
+import json
 import math
 import os
 import sys
@@ -770,7 +771,20 @@ def ba_kolam(lod):
     return m
 
 
-NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_layanan, nb_pilar, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
+def nb_sekat(lod):
+    """sekat area shalat pria dan wanita 2,4 m: permukaan NURBS dari tools/rhino/interior.py (modul `sekat`), seperempatnya dicerminkan ke empat arah"""
+    m = Mesh(); J = json.load(open(os.path.join(HERE, '../rhino/out/interior_sekat.json'), encoding='utf8'))
+    for q in J['lod'][lod]:
+        nu, nv = len(q['us']), len(q['vs']); P = [[c / 1e4 for c in q['p'][i:i + 3]] for i in range(0, len(q['p']), 3)]; a = q['a']
+        for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            T = [V(x * sx, y, z * sz) for x, y, z in P]; F = [[j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i] for j in range(nv - 1) for i in range(nu - 1)]
+            n = sum(((T[f[2]] - T[f[0]]).cross(T[f[3]] - T[f[1]]) for f in F), V(0, 0, 0)); c = sum(T, V(0, 0, 0)) / len(T)
+            luar = V(c.x - a[1] * sx, 0, c.z - a[2] * sz) if a[0] == 'r' else V(a[0] * sx, a[1], a[2] * sz)
+            for f in F: flat(m, [T[k].copy() for k in (f if n.dot(luar) > 0 else f[::-1])], 'perunggu' if q['uv'] == 'kayu_muda' else q['uv'])
+    return m
+
+
+NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_layanan, nb_pilar, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_sekat, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
         ba_lengkung, ba_kubah_panjang, ba_ujung, ba_dinding, ba_gerbang, menara_birali, menara_sudut, kubah_birali, ba_teduh, ba_wudhu, ba_kolam]
 objs = []
 for f in NAMA:

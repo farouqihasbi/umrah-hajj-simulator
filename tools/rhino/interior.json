@@ -9,6 +9,7 @@
     "plafon": { "jenis": 2, "bentang": 9.0, "tinggi": 9.2, "sayap": 1.0, "dalam": 0.5, "tingkat": 2 },
     "plafon5": { "jenis": 2, "bentang": 5.0, "tinggi": 9.2, "sayap": 0.7, "dalam": 0.5, "tingkat": 2 },
     "kubah": { "jenis": 5, "bentang": 15.0, "sayap": 0.4, "dalam": 0.6, "awal": 3.0, "puncak": 10.0, "lengan": 32 },
-    "lampu": { "jenis": 3, "garis": 2.2, "gantung": 2.5, "lengan": 12 }
+    "lampu": { "jenis": 3, "garis": 2.2, "gantung": 2.5, "lengan": 12 },
+    "sekat": { "jenis": 6, "bentang": 2.4, "tinggi": 1.65, "puncak": 1.9, "kaki": 0.05, "awal": 0.7, "sayap": 0.26, "sel": 5, "tingkat": 4 }
   }
 }
