@@ -218,7 +218,7 @@ def lampu(l):
 
 
 # ---------------------------------------------------------------- karpet: satu lembar 4 x 1,2 m bergaya permadani (foto haram-05), motif buatan sendiri tanpa tulisan
-WARNA_KARPET = 'merah'          # 'merah' atau 'hijau'; samakan dengan src/game/data/haramKarpet.ts
+WARNA_KARPET = 'hijau'          # 'merah' atau 'hijau'; samakan dengan src/game/data/haramKarpet.ts
 # dasar, bidang tepi, garis terang, daun, bunga
 PALET = {'merah': ((108, 20, 30), (34, 32, 66), (214, 188, 146), (58, 62, 98), (176, 74, 62)), 'hijau': ((26, 92, 64), (16, 56, 42), (218, 204, 156), (74, 150, 112), (196, 168, 92))}
 

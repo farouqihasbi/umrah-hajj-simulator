@@ -58,7 +58,7 @@ ditampilkan di permainan; semua tekstur digambar oleh skrip (`tools/blender/buil
 
 - Batu dinding dan lengkungan: putih krem berukir; hiasan dan garis tepi berwarna emas; panel plafon menyala kekuningan.
 - Lantai ruang salat: ubin krem kekuningan dan putih dengan pita abu-abu kehijauan. Lantai Mas'a: marmer krem dengan garis lajur gelap.
-- Karpet: foto lama (2010, 2011) merah; foto 2015 dan berita terbaru hijau. Model memakai merah atas permintaan pemilik proyek (lihat `docs/UKURAN.md`).
+- Karpet: foto lama (2010, 2011) merah; foto 2015 dan berita terbaru hijau. Model memakai hijau (lihat `docs/UKURAN.md`).
 - Di Mas'a yang asli jalur kursi roda dibatasi pagar menerus. Di permainan dipakai tonggak dengan celah supaya orang bisa menyeberang
   ke tempat minum dan gerbang; ini penyederhanaan, bukan keadaan di lokasi.
 - Foto tidak memberi ukuran. Semua ukuran modul interior adalah perkiraan dari perbandingan dengan tinggi orang di foto.

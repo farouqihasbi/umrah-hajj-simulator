@@ -7,7 +7,7 @@ import type { Placed } from './haramInterior'
  * Ukuran lembarnya dari sumber (docs/UKURAN.md); LETAKNYA PENATAAN SIMULASI. Gambar motifnya dibuat tools/blender/build_perlengkapan_haram.py.
  * Warna diganti di dua tempat: `WARNA_KARPET` di sini dan di skrip itu (uji haramKarpet.test.ts memeriksa keduanya sama).
  */
-export const WARNA_KARPET: 'merah' | 'hijau' = 'merah'
+export const WARNA_KARPET = 'hijau' as 'merah' | 'hijau'
 export const KARPET = { w: 1.2, long: 4, short: 3, h: 0.016, /** celah antarlembar dalam satu saf */ gap: 0.06, /** jarak tepi lembar dari sumbu tiang (alas tiang 0,75) */ col: 0.82,
   /** warna polos untuk tampilan jauh dan karpet lantai atas */ polos: WARNA_KARPET === 'merah' ? '#7d1f2b' : '#1f6a4a' } as const
 
