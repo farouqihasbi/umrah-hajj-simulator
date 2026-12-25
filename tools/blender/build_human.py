@@ -217,7 +217,7 @@ def decimate(v, f, target):
 
 
 # ---------------------------------------------------------------- bobot tulang
-BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt']
+BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt', 'palm_L', 'palm_R', 'jari_L', 'jari_R']
 BI = {b: i for i, b in enumerate(BONES)}
 
 
@@ -256,7 +256,12 @@ def weights(p, kind):
     if kind[:-2] in ('sleeve', 'hand'):
         s, sfx = (1, 'L') if kind[-1] == 'L' else (-1, 'R')
         w = np.maximum(shoulder(p, s), sstep(1.27, 1.17, z)) if kind[:-2] == 'sleeve' else np.ones(n)
-        W[:, BI['torso']] += 1 - w; armw(s, w, sfx); return W
+        W[:, BI['torso']] += 1 - w; armw(s, w, sfx)
+        if kind[:-2] == 'hand':   # telapak dan jari menekuk di pergelangan; lengan baju tetap ikut lengan bawah
+            k = sstep(WR[2] + .022, WR[2] - .026, z); W[:, BI['palm_' + sfx]] = W[:, BI['fore_' + sfx]] * k; W[:, BI['fore_' + sfx]] *= 1 - k
+            k = sstep(WR[2] - .080, WR[2] - .104, z) * sstep(-.050, -.042, y - WR[1])   # empat jari meluruskan diri di pangkalnya; jempol tetap ikut telapak
+            W[:, BI['jari_' + sfx]] = W[:, BI['palm_' + sfx]] * k; W[:, BI['palm_' + sfx]] *= 1 - k
+        return W
     if kind == 'kepala':
         k = sstep(1.40, 1.48, z); W[:, BI['head']] = k; W[:, BI['torso']] = 1 - k; return W
     rest = np.ones(n)
@@ -420,6 +425,7 @@ def hijab_fn(hem, zs, rx, ry, cy, fold=.006, tip=0.0, cover=False):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]; th = np.arctan2(x, -(y - .01))
         n1 = noise(P, 22, 11)
         d = smin(ell(P, HC + [0, .014, .018], (.092, .113, .117)), ell(P, HC + [0, -.016, -.058], (.078, .080, .080)), .05)
+        for s in (-1, 1): d = smin(d, ell(P, HC + [s * .080, .012, -.018], (.020, .032, .044)), .03)   # ruang untuk telinga
         # lipatan lembut di sisi kepala yang mengikuti lingkar wajah
         ring_ = np.hypot(x / .062, (z - HC[2]) / .09)
         d = d - .0022 * np.sin(ring_ * 9 + n1 * 1.2) * sstep(1.0, 1.5, ring_)
@@ -1014,6 +1020,8 @@ def build(tier):
         if not V: continue
         RUV = np.concatenate([np.zeros((len(v), 2)) if r is None else r for v, r in zip(V, RUV)])
         V, F, N, W, MI, PI_ = map(np.concatenate, (V, F, N, W, MI, PI_))
+        if crowd:   # jari orang di kerumunan terlalu kecil untuk digerakkan sendiri: ikut telapaknya
+            for q in 'LR': W[:, BI['palm_' + q]] += W[:, BI['jari_' + q]]; W[:, BI['jari_' + q]] = 0
         # paling banyak empat tulang per titik
         o4 = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, o4, 0, 1); W /= W.sum(1, keepdims=True)
         dv, df, b = [], [], 0
@@ -1055,6 +1063,8 @@ def make_rig():
     J = {'hips': ((0, 0, HIP_Z), (0, 0, WAIST), None), 'torso': ((0, 0, WAIST), (0, 0, NECK), 'hips'), 'head': ((0, .014, NECK), (0, .014, TOPZ), 'torso'), 'skirt': ((0, 0, HIP_Z), (0, 0, .5), 'hips')}
     for s, n in ((1, 'L'), (-1, 'R')):
         J['arm_' + n] = (side(SH, s), side(EL, s), 'torso'); J['fore_' + n] = (side(EL, s), side(WR, s), 'arm_' + n)
+        J['palm_' + n] = (side(WR, s), side(WR, s) + [0, 0, -.10], 'fore_' + n)
+        J['jari_' + n] = (side(WR, s) + [s * .002, 0, -.090], side(WR, s) + [s * .002, 0, -.16], 'palm_' + n)
         J['leg_' + n] = (side(HJ, s), side(KN, s), 'hips'); J['shin_' + n] = (side(KN, s), side(AN, s), 'leg_' + n)
         J['foot_' + n] = (side(AN, s), side(AN, s) + [0, -.12, -.05], 'shin_' + n)
     for name in BONES:
@@ -1084,10 +1094,10 @@ def torso_space(o, loc):
     return Matrix.Translation(loc) @ about(Vector((0, 0, HIP_Z)), Q(o.get('hips', (0, 0, 0)))) @ about(Vector((0, 0, WAIST)), Q(o.get('torso', (0, 0, 0))))
 
 
-def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0):
+def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0, grip=.8):
     """lengan menjangkau `target` (titik genggam tangan, ruang dunia): sudut bahu dan siku dihitung, siku mengarah ke `pole`"""
     s = 1 if sfx == 'L' else -1
-    a, b, c = Vector(side(SH, s)), Vector(side(EL, s)), Vector(side(WR, s) + (GRIP(s) - side(WR, s)) * .8)
+    a, b, c = Vector(side(SH, s)), Vector(side(EL, s)), Vector(side(WR, s) + (GRIP(s) - side(WR, s)) * grip)
     T = torso_space(o, loc).inverted() @ Vector(target); la, lb = (b - a).length, (c - b).length
     d = T - a; L = min(d.length, (la + lb) * .999); u = d.normalized(); T = a + u * L
     pv = Vector((pole[0] * s, pole[1], pole[2])); pv = (pv - u * pv.dot(u)).normalized()
@@ -1095,6 +1105,22 @@ def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0):
     qa = (b - a).rotation_difference(E - a); w = (T - E).normalized()
     qb = Quaternion(w, twist * s) @ (c - b).rotation_difference(w)
     o['arm_' + sfx] = qa; o['fore_' + sfx] = qa.inverted() @ qb
+    return o
+
+
+def palm_flat(o, loc, sfx, wrist, pole, turn=0.0, pitch=.13):
+    """telapak rata di lantai, jari ke depan (kiblat) dan sedikit berputar `turn` ke luar. Putaran telapak dibagi: lengan bawah memutar, pergelangan menekuk"""
+    s = 1 if sfx == 'L' else -1; reach(o, loc, sfx, wrist, pole, 0, 0)
+    # diam: jari ke bawah (-Z), telapak ke arah paha (-s X). Tujuan: jari ke -Y, telapak ke -Z
+    r0 = Matrix((Vector((0, 0, -1)), Vector((-s, 0, 0)), Vector((0, 0, -1)).cross(Vector((-s, 0, 0))))).transposed()
+    f = Vector((s * S(turn) * C(pitch), -C(turn) * C(pitch), -S(pitch))); n = Vector((0, 0, -1)); n = (n - f * n.dot(f)).normalized()   # pangkal telapak lebih tebal dari jari: telapak menunduk sedikit
+    r1 = Matrix((f, n, f.cross(n))).transposed(); want = (r1 @ r0.inverted()).to_quaternion()
+    T = torso_space(o, loc).to_quaternion(); up = T @ o['arm_' + sfx]; ax = Vector(side(WR, s) - side(EL, s)).normalized(); best = None
+    for i in range(-60, 61):
+        fo = o['fore_' + sfx] @ Quaternion(ax, i * .05); p = (up @ fo).inverted() @ want
+        if p.w < 0: p.negate()
+        if best is None or p.angle + abs(i) * .004 < best[0]: best = (p.angle + abs(i) * .004, fo, p)
+    o['fore_' + sfx], o['palm_' + sfx] = best[1], best[2]; o['jari_' + sfx] = Quaternion((0, 1, 0), -s * (.30 + pitch))   # jari diluruskan dari lengkung santainya
     return o
 
 
@@ -1255,13 +1281,24 @@ def ruku(t):
     return hands(o, (0, .06, 0), L=((.115, -.045, .515), (.5, 1, .2), 0), R=((-.115, -.045, .515), (-.5, 1, .2), 0))
 
 
+HEADV = None
+
+
 def sujud(t):
-    h, b = 1.05, 1.20
-    o = {'hips': (h, 0, 0), 'torso': (b, 0, 0), 'head': (.38, 0, 0)}
+    """tujuh anggota sujud: dahi (dan hidung), kedua telapak, kedua lutut, ujung kedua kaki; siku terangkat dari lantai"""
+    global HEADV
+    if HEADV is None: HEADV = np.concatenate([DENSE[('body', 1)][0], np.ones((len(DENSE[('body', 1)][0]), 1))], 1); HEADV = HEADV[HEADV[:, 2] > 1.50]
+    h = 1.50; loc = (0, .10, .480 - HIP_Z)
+    def pose(b): return {'hips': (h, 0, 0), 'torso': (b, 0, 0), 'head': (1.88 - h - b, 0, 0)}
+    def low(b):
+        o = pose(b); M_ = torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head'])); return (HEADV @ np.array(M_).T)[:, 2].min()
+    a, b = .5, 1.5
+    for _ in range(24): m = (a + b) / 2; a, b = (m, b) if low(m) > .004 else (a, m)
+    o = pose(a)
     for n in 'LR': o['leg_' + n] = (-h - .02, 0, 0); o['shin_' + n] = (PI / 2 + .22, 0, 0); o['foot_' + n] = (.10, 0, 0)
-    loc = (0, .10, .480 - HIP_Z)
-    m = torso_space(o, loc); hd = m @ Vector((0, 0, 1.52))
-    return hands(o, loc, L=((.25, hd.y + .04, .055), (1, .5, .35), .3), R=((-.25, hd.y + .04, .055), (-1, .5, .35), .3))
+    fy = (torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head'])) @ Vector((0, -.09, 1.59))).y   # letak dahi
+    for n, s in (('L', 1), ('R', -1)): palm_flat(o, loc, n, (s * .205, fy + .115, .026), (.75, .8, .40), .10)
+    return o, loc
 
 
 def julus(t):
@@ -1284,6 +1321,23 @@ def export(rig, objs, path, anim):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_skins=True, export_texcoords=anim, export_animations=anim, export_animation_mode='NLA_TRACKS',
                               export_force_sampling=True, export_optimize_animation_size=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False)
+    if anim: lean_clips(path)
+
+
+def lean_clips(path):
+    """buang jalur gerak pergelangan dari klip yang tidak memakainya (hanya Sujud yang menekuknya), serta skala dan posisi tulang
+    yang tidak pernah berubah (hanya pinggul yang bergeser); isinya dibersihkan compress_minifig.mjs"""
+    import json, struct
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); rest = b[20 + n:]
+    palm = {i for i, x in enumerate(j['nodes']) if x.get('name', '').startswith(('palm_', 'jari_'))}
+    hips = next(i for i, x in enumerate(j['nodes']) if x.get('name') == 'hips')
+    for a in j['animations']:
+        a['channels'] = [c for c in a['channels'] if (c['target'].get('node') not in palm or a['name'] == 'Sujud')
+                         and (c['target']['path'] == 'rotation' or c['target']['path'] == 'translation' and c['target'].get('node') == hips)]
+        used = sorted({c['sampler'] for c in a['channels']}); a['samplers'] = [a['samplers'][i] for i in used]
+        for c in a['channels']: c['sampler'] = used.index(c['sampler'])
+    t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
+    open(path, 'wb').write(b[:8] + struct.pack('<I', 20 + len(t) + len(rest)) + struct.pack('<I', len(t)) + b[16:20] + t + rest)
 
 
 for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY else (True, False)):

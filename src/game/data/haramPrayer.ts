@@ -79,9 +79,12 @@ export interface PrayBody { bend: number; leg: number; arm: number; knee: number
 export const PRAY_POSE: Record<PrayStep, PrayBody> = {
   qiyam: { bend: 0, leg: 0, arm: -0.12, knee: 0, fold: 1 }, itidal: { bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 },
   ruku: { bend: 1.4, leg: 0, arm: -0.8, knee: 0, fold: 0 },
-  sujud: { bend: 2.15, leg: -0.02, arm: -3.3, knee: 1.74, fold: 0 },
+  sujud: { bend: 2.265, leg: -0.02, arm: -0.9, knee: 1.74, fold: 0 },
   duduk: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, tasyahud: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, jeda: { bend: 0.1, leg: -1.24, arm: -0.3, knee: 2.8, fold: 0 },
 }
+/** tambahan saat sujud pada kerumunan (radian, dari sumbu kiri-kanan): siku menekuk, pergelangan menekuk supaya telapak rata
+ * di lantai, dan leher menengadah supaya dahi yang menempel, bukan ubun-ubun. Dihitung dari letak sendi model; ujinya di crowdModel.test.ts */
+export const SUJUD_ARM = { elbow: -1.65, palm: -0.826, neck: -0.35 }
 const RAKAAT: [PrayStep, number][] = [['qiyam', 9], ['ruku', 3], ['itidal', 2], ['sujud', 3], ['duduk', 2.5], ['sujud', 3]]
 /** satu putaran: dua rakaat, duduk tasyahud, lalu duduk sejenak sebelum berdiri lagi (lama tiap gerakan dalam detik, dipercepat) */
 export const PRAY_CYCLE: [PrayStep, number][] = [...RAKAAT, ...RAKAAT, ['tasyahud', 8], ['jeda', 7]]

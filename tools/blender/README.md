@@ -10,7 +10,7 @@ Skrip ini juga memanggang lipatan kain ke `lipatan_<simpul>.webp` (`FOLDS`, `bak
 - Badan pemain dibuat dari dua potong yang disambung di pinggang (`body_up`, `body_low`); kerumunan tetap satu potong (`body_fn`). Pinggang selalu tertutup kain di setiap busana.
 - Hijab memakai bobot `over`: mengikuti kain abaya di bawahnya. Bila bentuk abaya atau lengannya diubah, hijab ikut menyesuaikan sendiri.
 - `minifig_crowd.glb`: nama simpul berakhiran `_lod0..2`. Jarak pergantiannya di `src/game/render/people/crowdLod.ts`.
-- Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
+- Tulang: hips, torso, head, skirt, dan arm, fore, palm, jari, leg, shin, foot kiri dan kanan. `palm` (pergelangan) dan `jari` hanya digerakkan klip Sujud; jalurnya dibuang dari klip lain (`lean_clips`). Di kerumunan jari ikut telapak.
 - 37 klip. Untuk tahap 4: `IdleL` dan `WalkL` (lansia), `Push`, `PushR`, `PushIdle` (mendorong kursi roda). Sikap lansia (`ELDER`) harus sama dengan `ELDER_POSE` di `src/game/render/people/Figures.tsx`, karena tongkat dibuat tegak pada sikap itu.
 - Memeriksa hasil di game: `?spawn=0,60&barisan=1` menampilkan tiap jenis jamaah dan tiap gerakannya berjajar di Mataf.
 

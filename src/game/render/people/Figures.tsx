@@ -8,7 +8,7 @@ import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { makeLook, type Ctx, type Look } from './look'
-import type { PrayBody } from '../../data/haramPrayer'
+import { SUJUD_ARM, type PrayBody } from '../../data/haramPrayer'
 import { CROWD_URL, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
@@ -143,11 +143,11 @@ function bucketsOf(scene: THREE.Object3D): Bucket[][] {
 /** bahan di luar badan yang warnanya mengikuti orangnya (parts.ts: tintFor) */
 const TINTED = new Set(['hair', 'hijab', 'cloth', 'vest', 'leg'])
 
-/** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah; kiri lalu kanan */
-const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R']
+/** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah, telapak tangan; kiri lalu kanan */
+const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R', 'palm_L', 'palm_R']
 /** ayunan kaki maksimum (radian); sama dengan klip jalan berkain panjang karakter utama */
 const STRIDE = 0.33
-interface Rig { piv: THREE.Vector3[]; idx: number[]; /** sendi pinggul, nomor tulang kain bawah dan tulang pinggul */ hip: THREE.Vector3; skirt: number; hips: number }
+interface Rig { piv: THREE.Vector3[]; idx: number[]; /** sendi pinggul, nomor tulang kain bawah dan tulang pinggul */ hip: THREE.Vector3; skirt: number; hips: number; /** sendi leher dan nomor tulang kepala */ neck: THREE.Vector3; head: number }
 let _rig: Rig | null = null
 /** letak sendi serta nomor tulangnya, dibaca dari rangka model */
 function rigOf(scene: THREE.Object3D): Rig {
@@ -156,7 +156,7 @@ function rigOf(scene: THREE.Object3D): Rig {
   let bones: THREE.Bone[] = []
   scene.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if (sk && !bones.length) bones = sk.bones })
   const at = (n: string) => scene.getObjectByName(n)?.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3(), no = (n: string) => bones.findIndex((b) => b.name === n)
-  return (_rig = { piv: JOINTS.map(at), idx: JOINTS.map(no), hip: at('hips'), skirt: no('skirt'), hips: no('hips') })
+  return (_rig = { piv: JOINTS.map(at), idx: JOINTS.map(no), hip: at('hips'), skirt: no('skirt'), hips: no('hips'), neck: at('head'), head: no('head') })
 }
 /**
  * bahan kerumunan: kaki (paha, lutut, telapak) dan lengan (bahu, siku) diayun di shader memakai bobot tulang model, sama seperti rangka
@@ -168,14 +168,14 @@ function swingMaterial(side: THREE.Side, rig: Rig, mat: string) {
   m.userData.noBrick = true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uPiv = { value: rig.piv }; sh.uniforms.uIdx = { value: rig.idx }
-    sh.uniforms.uHip = { value: rig.hip }; sh.uniforms.uSkirt = { value: rig.skirt }; sh.uniforms.uHips = { value: rig.hips }
-    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[10];\nuniform float uIdx[10];\nuniform vec3 uHip;\nuniform float uSkirt;\nuniform float uHips;
+    sh.uniforms.uHip = { value: rig.hip }; sh.uniforms.uNeck = { value: rig.neck }; sh.uniforms.uHead = { value: rig.head }; sh.uniforms.uSkirt = { value: rig.skirt }; sh.uniforms.uHips = { value: rig.hips }
+    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[12];\nuniform float uIdx[12];\nuniform vec3 uHip;\nuniform vec3 uNeck;\nuniform float uHead;\nuniform float uSkirt;\nuniform float uHips;
 vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
 vec3 rotY(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }
 // w = 1: titik (berputar terhadap sendi); w = 0: arah (normal)
 vec3 swingBone(vec3 p, float idx, float w) {
   if (abs(idx - uHips) < 0.5) return p;
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 12; i++) {
     if (abs(idx - uIdx[i]) > 0.5) continue;
     int s = i - (i / 2) * 2;                 // 0 kiri, 1 kanan
     float sg = s == 0 ? 1. : -1.;
@@ -186,11 +186,14 @@ vec3 swingBone(vec3 p, float idx, float w) {
       if (i >= 2) { vec3 k = uPiv[2 + s] * w; p = k + rotX(p - k, kn); }
       vec3 l = uPiv[s] * w; return l + rotX(p - l, th);
     }
-    float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z;
-    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3), -sg * f * 1.1); }
+    float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z, sj = smoothstep(1.5, 2.1, aPose.x);
+    // sujud: telapak diputar menghadap ke bawah dan rata di lantai
+    if (i >= 10) { vec3 h = uPiv[10 + s] * w; p = h + rotX(rotY(p - h, -sg * 1.5708 * sj), ${SUJUD_ARM.palm.toFixed(3)} * sj); }
+    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * sj), -sg * f * 1.1); }
     vec3 a = uPiv[6 + s] * w; p = a + rotX(p - a, am);
     return uHip * w + rotX(p - uHip * w, aPose.x);
   }
+  if (abs(idx - uHead) < 0.5) p = uNeck * w + rotX(p - uNeck * w, ${SUJUD_ARM.neck.toFixed(3)} * smoothstep(1.5, 2.1, aPose.x));
   if (abs(idx - uSkirt) < 0.5) return uHip * w + rotX(p - uHip * w, aPose.y);
   return uHip * w + rotX(p - uHip * w, aPose.x);
 }

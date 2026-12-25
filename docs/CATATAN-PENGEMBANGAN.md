@@ -1172,3 +1172,16 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Batasan**: ujung bahu lengan abaya masih terlihat di belakang bahu saat rukuk dan sujud; lutut saat duduk bersudut; hijab belum punya gambar lipatan sendiri.
 - **Belum diuji**: HP sungguhan. FPS belum diukur ulang untuk versi ini.
 - **Rujukan gerakan salat (belum dipakai)**: pemilik proyek mengirim "MUSLIM PRAYER ISLAM SALAH" karya sameka, https://sketchfab.com/3d-models/muslim-prayer-islam-salah-eb0f80a7278243b4988b159fc957bbd5, CC BY 4.0: salat dua rakaat, 37,8 detik. Hanya gerakannya yang mungkin dipakai (dengan kredit), bukan tokohnya karena berwajah. Berkasnya tidak disimpan di repo. Urutan gerakannya perlu ditinjau pembimbing.
+
+## Tangan saat sujud (2026-12-25)
+
+Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
+
+- **Penyebab**: rangka belum punya pergelangan, jadi tangan berdiri di ujung jari dan yang menempel di lantai ubun-ubun.
+- **Karakter utama**: tulang baru `palm` dan `jari`; klip Sujud disusun ulang (`sujud`, `palm_flat`): telapak rata, jari lurus ke depan, siku terangkat, dahi menempel. Diukur dari titik model: jari 0 sampai 3,2 cm, dahi 0,4 cm dari lantai; pangkal telapak masuk lantai 1,1 cm (tidak terlihat).
+- **Kerumunan**: sudut siku, pergelangan, dan leher di `SUJUD_ARM` (`src/game/data/haramPrayer.ts`), dihitung dari letak sendi; ujinya di `crowdModel.test.ts`.
+- **Hijab**: diberi ruang untuk telinga (tadinya setitik kulit tembus).
+- **Ukuran**: jalur gerak yang tidak pernah berubah dibuang dari model.
+- **Batasan**: kaki masih tegak pada ujung sandal, jari kaki belum menekuk; ujung kain ihram di lengan kiri masih meruncing; jari orang di kerumunan tidak diluruskan. Sikap pria dan wanita masih sama.
+- **Status fikih**: sikap sujud ini belum ditinjau pembimbing.
+- **Belum diuji**: HP sungguhan. FPS belum diukur ulang.

@@ -46,8 +46,8 @@ function fingerprint(doc) {
   }
   out['(animasi)'] = anim.digest('hex') + ':' + doc.getRoot().listAnimations().length
   const skin = createHash('sha1')
-  // letak tulang dibulatkan ke 5 angka: penulis glTF membuang skala yang selisihnya dari 1 di bawah sepersejuta
-  for (const s of doc.getRoot().listSkins()) { skin.update(s.listJoints().map((j) => j.getName() + j.getMatrix().map((v) => v.toFixed(5)).join(',')).join(';')); const arr = s.getInverseBindMatrices().getArray(); skin.update(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)) }
+  // letak tulang dibulatkan ke 5 angka: penulis glTF membuang skala yang selisihnya dari 1 di bawah sepersejuta; "-0.00000" sama dengan nol
+  for (const s of doc.getRoot().listSkins()) { skin.update(s.listJoints().map((j) => j.getName() + j.getMatrix().map((v) => v.toFixed(5).replace(/^-(0\.0+)$/, '$1')).join(',')).join(';')); const arr = s.getInverseBindMatrices().getArray(); skin.update(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)) }
   out['(rangka)'] = skin.digest('hex')
   return out
 }

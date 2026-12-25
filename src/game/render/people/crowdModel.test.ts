@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { DEFAULT_AVATAR, HIJAB_STYLES, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, playerLook, type Look } from './look'
 import { CROWD_LOD, crowdLod } from './crowdLod'
 import { partsFor } from './parts'
+import { PRAY_POSE, SUJUD_ARM, prayDrop } from '../../data/haramPrayer'
 import * as THREE from 'three'
 import { floatCopy } from './attr'
 import { FOLD_NODES, dressMaterial } from './fabric'
@@ -96,7 +97,7 @@ test('tokoh tanpa wajah: tidak ada simpul atau bahan mata, alis, hidung, mulut, 
 })
 
 test('rangka punya siku, lutut dan pergelangan kaki di kedua sisi, dan klip bersedekap', () => {
-  for (const j of ['fore', 'shin', 'foot']) for (const s of ['L', 'R']) expect(full.joints).toContain(`${j}_${s}`)
+  for (const j of ['fore', 'palm', 'jari', 'shin', 'foot']) for (const s of ['L', 'R']) expect(full.joints).toContain(`${j}_${s}`)
 })
 
 test('gambar lipatan: satu per simpul berbusana, 1024 px atau kurang, kecil, dan simpulnya punya koordinat gambar', () => {
@@ -125,4 +126,29 @@ test('hijab yang menutup dada: tali kartu di balik kain, kartunya tidak tampak p
 test('tinggi kancing di shader sama dengan yang dibuat skrip Blender', () => {
   const read = (f: string) => /BUTTONS = \[([^\]]+)\]/.exec(readFileSync(join(import.meta.dir, f), 'utf8'))![1]
   expect(read('fabric.ts')).toBe(read('../../../../tools/blender/build_human.py'))
+})
+
+test('sujud kerumunan: dahi dan kedua telapak menyentuh lantai, telapak rata dengan jari ke depan, siku terangkat', () => {
+  // letak sendi pada pose diam, dibaca dari rangka model
+  const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
+  const objs: THREE.Object3D[] = j.nodes.map((n: { name: string; translation?: number[]; rotation?: number[]; scale?: number[] }) => { const o = new THREE.Object3D(); o.name = n.name
+    if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); return o })
+  j.nodes.forEach((n: { children?: number[] }, i: number) => n.children?.forEach((c) => objs[i].add(objs[c]))); objs.forEach((o) => { if (!o.parent) o.updateMatrixWorld(true) })
+  const at = (n: string) => objs.find((o) => o.name === n)!.getWorldPosition(new THREE.Vector3()), X = new THREE.Vector3(1, 0, 0)
+  const q = PRAY_POSE.sujud, y = prayDrop(q.leg, q.knee), turn = (p: THREE.Vector3, piv: THREE.Vector3, a: number) => p.clone().sub(piv).applyAxisAngle(X, a).add(piv)
+  const hip = at('hips'), sh = at('arm_L'), el = at('fore_L'), wr = at('palm_L'), bend = -0.25 - Math.max(0, -q.arm - 0.2) * 0.3 + SUJUD_ARM.elbow   // sama dengan shader di Figures.tsx
+  const arm = (p: THREE.Vector3) => turn(turn(p, sh, q.arm), hip, q.bend), fore = (p: THREE.Vector3) => arm(turn(p, el, bend))
+  expect(fore(wr).y + y).toBeGreaterThan(0.02); expect(fore(wr).y + y).toBeLessThan(0.05)          // tebal pergelangan di atas lantai
+  expect(arm(el).y + y).toBeGreaterThan(0.12)
+  expect(q.bend + q.arm + bend + SUJUD_ARM.palm).toBeCloseTo(-Math.PI / 2, 2)                       // jari mendatar ke depan
+  // dahi: titik tengkorak yang paling rendah berada di atas alis (1,59 m) dan di bawah batas rambut (1,628 m)
+  let low = { y: 9, rest: 0 }
+  for (let a = 0; a < Math.PI * 2; a += 0.01) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = turn(turn(p, at('head'), SUJUD_ARM.neck), hip, q.bend); if (w.y + y < low.y) low = { y: w.y + y, rest: p.y } }
+  expect(Math.abs(low.y)).toBeLessThan(0.015); expect(low.rest).toBeGreaterThan(1.59); expect(low.rest).toBeLessThan(1.628)
+})
+
+test('karakter utama: hanya klip Sujud yang menekuk pergelangan dan meluruskan jari, jadi berkasnya tetap kecil', () => {
+  const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
+  const uses = (a: { channels: { target: { node: number } }[] }) => new Set(a.channels.map((c) => j.nodes[c.target.node].name as string).filter((n) => /^(palm|jari)_/.test(n)))
+  for (const a of j.animations) expect([a.name, uses(a).size]).toEqual([a.name, a.name === 'Sujud' ? 4 : 0])
 })
