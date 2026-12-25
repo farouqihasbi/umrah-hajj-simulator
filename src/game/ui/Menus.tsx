@@ -1,5 +1,6 @@
 'use client'
 import { TIMES, TIME_INFO } from '../config/timeOfDay'
+import { ikutJamPemain } from '../logic/suasana'
 import { INTERIOR_NEXT } from '../data/interior'
 import { CATEGORIES, DUA_LIST } from '../data/duas'
 import { KB } from '../data/kb'
@@ -180,14 +181,16 @@ export function MainMenu() {
 /** pilihan waktu: suasana saja (cahaya, lampu, kepadatan jamaah), tanpa jam dan bukan jadwal shalat */
 function TimePicker() {
   const tod = useGame((s) => s.tod)
+  const bisa = useGame((s) => ikutJamPemain(s.mode)), auto = useGame((s) => s.todAuto) && bisa
   const set = useGame((s) => s.set)
   return (
     <div className="quality">
       <span className="label">Waktu (suasana)</span>
       <div className="seg" style={{ flexWrap: 'wrap' }}>
-        {TIMES.map((t) => <button key={t} className={t === tod ? 'on' : ''} aria-pressed={t === tod} onClick={() => set({ tod: t })}>{TIME_INFO[t].icon} {TIME_INFO[t].label}</button>)}
+        {bisa && <button className={auto ? 'on' : ''} aria-pressed={auto} onClick={() => set({ todAuto: true })}>📍 Ikuti waktu saya</button>}
+        {TIMES.map((t) => <button key={t} className={!auto && t === tod ? 'on' : ''} aria-pressed={!auto && t === tod} onClick={() => set({ tod: t, todAuto: false })}>{TIME_INFO[t].icon} {TIME_INFO[t].label}</button>)}
       </div>
-      <p className="note">Mengubah cahaya, lampu masjid, dan kepadatan jamaah. Ini pilihan suasana, bukan jadwal shalat: tidak ada jam.</p>
+      <p className="note">{auto ? `Sekarang ${TIME_INFO[tod].label}, mengikuti jam perangkat Anda. Lokasi GPS tidak dibaca. ` : ''}Mengubah cahaya, lampu masjid, dan kepadatan jamaah. Ini perkiraan suasana, bukan jadwal shalat.</p>
     </div>
   )
 }

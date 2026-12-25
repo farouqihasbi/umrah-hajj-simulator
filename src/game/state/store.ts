@@ -166,6 +166,7 @@ interface GameState {
   zone: ZoneId
   mission: MissionState
   tod: TimeOfDay
+  /** suasana mengikuti jam setempat pemain (logic/suasana.ts); mati bila pemain memilih waktu sendiri, menyala lagi di permainan baru */ todAuto: boolean
   /** teks tombol interaksi (misi atau titik interaksi bebas) */
   prompt: string | null
   /** tujuan saat ini adalah halte bus */
@@ -389,7 +390,7 @@ export const useGame = create<GameState>()(
       runId: 0,
       zone: 'city',
       mission: newMission(),
-      tod: 'siang',
+      tod: 'siang', todAuto: true,
       tap: 0,
       mm: [0, 0, 0],
       wallet: newWallet(),
@@ -491,7 +492,8 @@ export const useGame = create<GameState>()(
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
           ...(mode === 'zamzam' ? { wallet: newWallet(), keycard: false, stay: null, luggage: true, meal: null, fed: false, roomLight: true } : {}),
           ...(mode === 'belanja' ? { wallet: newWallet(), keycard: true, stay: stayFor('zamzam', s.avatar.name, s.gender === 'wanita'), luggage: false, meal: null, fed: false } : {}),
-          // mode Masjidil Haram (mesin utama) selalu mulai pada Zuhur; pemain mengganti waktu dari menu jeda
+          // nilai awal; Game.tsx menggantinya dengan jam setempat pemain, kecuali haji dan hari1
+          todAuto: true,
           ...(!isMadinah(mode) ? { tod: 'siang' as TimeOfDay } : {}),
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' || mode === 'ziarahMd' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
@@ -584,7 +586,7 @@ export const useGame = create<GameState>()(
             : GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && !drawnZone(s.mode, to === 'quba' ? 'city' : to) ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
           return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
         }),
-      rest: () => set((s) => ({ tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
+      rest: () => set((s) => ({ todAuto: false, tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
       teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
       skipMission: () => set((s) => ({ screen: 'complete', skipped: true, ...chapterEnd(s) })),
       missionDone: () => get().run.flow && (get().mode === 'miqat' || get().mode === 'keMakkah') ? (set((s) => ({ progress: mark(s.progress, 'jamaah', s.mode) })),
@@ -605,7 +607,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, todAuto: s.todAuto, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

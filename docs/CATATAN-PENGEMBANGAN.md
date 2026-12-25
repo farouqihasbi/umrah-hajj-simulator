@@ -1275,7 +1275,7 @@ Cabang `claude/interior-quba`, atas permintaan pemilik proyek ("sekarang interio
 
 ## Interior Masjid Nabawi (2026-12-26)
 
-Cabang `claude/interior-nabawi`, lanjutan interior Masjid Quba dengan cara yang sama.
+Cabang `claude/interior-nabawi`, lanjutan interior Masjid Quba dengan cara yang sama. Disetujui pemilik proyek 2026-12-26.
 
 - **Bentuk**: 20 modul, 505 permukaan NURBS (`tools/rhino/interior.py` jenis 16 sampai 28, ditambah lengkung dan kubah jenis 8 dan 9). `build_nabawi_dalam.py` menyusun masjid dari daftar letak yang sama dengan permainan, lalu menghitung cahaya ke warna titik.
 - **Permainan**: `nabawi_dalam.glb` 1,7 MB, diambil hanya saat pemain mendekati masjid; `nabawi.glb` turun dari 1,35 menjadi 1,2 MB. Mimbar, mukabbariyah dan Dakkat al-Aghawat punya tabrakan.
@@ -1283,4 +1283,15 @@ Cabang `claude/interior-nabawi`, lanjutan interior Masjid Quba dengan cara yang 
 - **Cacat yang ditemukan saat memeriksa**: tes pejalan baru menemukan rute lama menyerempet tiang Utsmani di tiga belokan (izin, Raudhah, Muwajahah). Titik rutenya digeser paling banyak 1,5 m; tes garis lurus yang lama dan tes pejalan sekarang lulus bersama.
 - **Uji**: `nabawiDalam.test.ts`, `nabawiPlan.test.ts`; `?autopilot=nabawi` berakhir `screen=complete step=13` untuk pria dan wanita. Layar 360 px tidak bergeser ke samping.
 - **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, siang, server pengembangan): 50 sampai 68 di enam titik; Raudhah 50, sisi kiblat pagar 57, perluasan 57 dan 68. Segitiga per layar 184 sampai 308 ribu; dua titik sedikit di atas batas awal 300 ribu di `docs/ASET.md`.
-- **Belum diuji**: HP sungguhan; FPS malam; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.
+- **FPS diukur ulang** pada hari yang sama di titik yang sama: siang 31 sampai 42, malam 32 sampai 40. Malam tidak lebih berat daripada siang; selisih dengan ukuran pertama berasal dari keadaan laptop (penyebabnya belum dicari), jadi jarak ke target 30 bisa tipis.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.
+
+## Siang dan malam menurut tempat pemain (2026-12-26)
+
+Cabang `claude/suasana-setempat`, atas permintaan pemilik proyek (siang atau malamnya mengikuti lokasi orang yang bermain).
+
+- **Aturan**: `logic/suasana.ts` memilih satu dari tujuh suasana dari jam perangkat pemain; jam HP mengikuti tempat pemain berada. GPS tidak dibaca dan tidak ada izin yang diminta. Suasana diperiksa tiap menit selama bermain.
+- **Pilihan pemain**: menu Jeda punya "Ikuti waktu saya" (menyala sejak awal). Memilih waktu sendiri, atau beristirahat di kasur, mematikannya sampai permainan baru dimulai.
+- **Pengecualian**: latihan haji mengikuti waktu manasik (Arafah siang, Muzdalifah malam), dan bab "Hari pertama" tetap pagi karena pembimbingnya berkata "pagi ini".
+- **Uji**: `suasana.test.ts`; dimainkan lewat menu dengan zona waktu Jakarta (05.30, Subuh), Jayapura (07.31, Pagi), Riyadh (01.31, Larut malam) dan New York (17.32, Magrib), layar 360 px.
+- **Batasan**: batas jamnya tetap dan cocok untuk siang sekitar 12 jam seperti di Indonesia; di negara dengan siang sangat panjang atau pendek bisa meleset. Ini perkiraan suasana, **bukan jadwal shalat**. Cuaca tidak ikut.

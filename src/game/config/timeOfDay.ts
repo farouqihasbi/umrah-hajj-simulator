@@ -1,6 +1,7 @@
 /**
  * Tujuh waktu (master prompt V2 bagian 12): Subuh, Pagi, Zuhur, Asar, Magrib, Isya, Larut malam.
- * INI PILIHAN SUASANA, BUKAN JADWAL SHALAT: tidak ada jam, tidak ada azan, dan waktu tidak berjalan sendiri. Jam baru ditambahkan
+ * INI SUASANA, BUKAN JADWAL SHALAT: tidak ada jam dan tidak ada azan. Suasana mengikuti jam perangkat pemain (logic/suasana.ts) kecuali
+ * pemain memilih sendiri. Jam baru ditambahkan
  * setelah pemilik proyek memberi jadwal shalat yang tervalidasi. Kunci lama (`siang`, `sore`, `malam`) dipertahankan supaya simpanan
  * pemain tetap terbaca; yang tampil ke pemain adalah `label`.
  */

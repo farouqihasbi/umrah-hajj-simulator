@@ -22,6 +22,7 @@ import { JournalScreen } from './ui/Journal'
 import { PracticeScreen } from './ui/Practice'
 import { companionStats } from './render/haram/Companion'
 import { partyStats } from './render/people/PartyNpcs'
+import { ikutJamPemain, suasanaSetempat } from './logic/suasana'
 import { boarded, groupStatus } from './logic/group'
 import { GROUP_MODES, boardingLog, placeAt } from './logic/boarding'
 import { storyProgress } from './logic/story'
@@ -65,6 +66,13 @@ export default function Game() {
   const claimOpen = useGame((s) => s.claimOpen)
   const luggage = useGame((s) => s.luggage)
   const checkOpen = useGame((s) => s.checkOpen), liftOpen = useGame((s) => s.liftOpen), stayRoom = useGame((s) => s.stay?.room ?? '-'), miqatOpen = useGame((s) => s.miqatOpen), ihram = useGame((s) => s.ihram), journeyOpen = useGame((s) => s.journeyOpen), bab = useGame((s) => s.journey.done.length)
+  // suasana mengikuti jam setempat pemain; uji main otomatis tetap memakai waktu yang tetap
+  const runId = useGame((s) => s.runId), ikut = useGame((s) => s.todAuto) && ikutJamPemain(mode) && !AUTOPILOT
+  useEffect(() => {
+    if (!ikut) return
+    const cek = () => { const tod = suasanaSetempat(new Date()); if (useGame.getState().tod !== tod) useGame.setState({ tod }) }
+    cek(); const id = setInterval(cek, 60000); return () => clearInterval(id)
+  }, [ikut, mode, runId])
   // tunggu state tersimpan dimuat dari localStorage sebelum menggambar
   const [ready, setReady] = useState(false)
 
@@ -115,7 +123,7 @@ export default function Game() {
       const m = q.get('mode')
       const modes: Mode[] = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah', 'nabawi', 'jelajah', 'kereta', 'ziarahMk', 'ziarahMd']
       st.newGame(modes.includes(m as Mode) ? (m as Mode) : 'free')
-      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone, tod: (q.get('tod') as TimeOfDay) ?? 'siang', ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
+      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone, tod: (q.get('tod') as TimeOfDay) ?? 'siang', todAuto: false, ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
     }
     // alat uji: ?bab=7 memulai bab ke-7 perjalanan berbab (bab sebelumnya ditandai selesai); bersama ?spawn=x,z pemain diletakkan di titik itu
     const babNo = Number(q.get('bab')), babIds = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
