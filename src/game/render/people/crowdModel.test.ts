@@ -6,6 +6,7 @@ import { CROWD_LOD, crowdLod } from './crowdLod'
 import { HIJAB_HEM, hiddenBody, partsFor } from './parts'
 import { FOOT_LAID, PRAY_BLEND, PRAY_CYCLE, PRAY_POSE, SUJUD_ARM, prayDrop, prayPose, prayShift, type PrayBody, type PrayPose } from '../../data/haramPrayer'
 import { SAF_GAP, STAND_BACK } from '../../config/haramPrayer'
+import { KARPET } from '../../data/haramKarpet'
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -186,8 +187,8 @@ function crowdJoints(q: PrayBody) {
   const trunk = (p: THREE.Vector3) => turn(p, hips, q.bend).add(off), arm = (p: THREE.Vector3) => trunk(turn(p, sh, q.arm)), fore = (p: THREE.Vector3) => arm(turn(p, el, bend))
   const leg = (p: THREE.Vector3) => turn(p, bone('leg_L'), q.leg).add(off), shin = (p: THREE.Vector3) => leg(turn(p, kn, q.knee))
   // titik tengkorak yang paling rendah, dan tingginya pada pose diam
-  let low = { y: 9, rest: 0 }, front = -9
-  for (let a = 0; a < Math.PI * 2; a += 0.02) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = trunk(turn(p, bone('head'), SUJUD_ARM.neck * smoothstep(q.bend, 1.5, 2.1))); front = Math.max(front, w.z); if (w.y < low.y) low = { y: w.y, rest: p.y } }
+  let low = { y: 9, rest: 0, z: 0 }, front = -9
+  for (let a = 0; a < Math.PI * 2; a += 0.02) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = trunk(turn(p, bone('head'), SUJUD_ARM.neck * smoothstep(q.bend, 1.5, 2.1))); front = Math.max(front, w.z); if (w.y < low.y) low = { y: w.y, rest: p.y, z: w.z } }
   return { shoulder: arm(sh), elbow: arm(el), wrist: fore(wr), tip: fore(turn(bone('jari_L'), wr, palm)), knee: leg(kn), toe: shin(turn(bone('toe_L'), an, foot)), heel: shin(an).z - 0.09, low, front }
 }
 
@@ -197,6 +198,9 @@ test('satu orang satu petak karpet: pada tiap gerakan, tumit, jari tangan dan ke
     const p = crowdJoints(q)
     expect(Math.max(p.front, p.tip.z), step).toBeLessThan(ahead); expect(p.heel, step).toBeGreaterThan(behind)
   }
+  // karpet lepas di lantai dasar Masjidil Haram lebih sempit dari petaknya: yang menyentuh lantai tetap di atasnya
+  const s = crowdJoints(PRAY_POSE.sujud), edge = KARPET.w / 2
+  expect(Math.max(s.low.z, s.tip.z)).toBeLessThan(STAND_BACK + edge); expect(crowdJoints(PRAY_POSE.qiyam).heel).toBeGreaterThan(STAND_BACK - edge)
 })
 
 test('sujud kerumunan: dahi, kedua telapak, lutut dan ujung kaki menyentuh lantai, telapak rata dengan jari ke depan, siku terangkat dan mengarah ke belakang', () => {

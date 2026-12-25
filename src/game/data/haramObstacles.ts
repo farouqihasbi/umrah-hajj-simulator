@@ -5,6 +5,7 @@ import { LIFT } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { LORONG, SEKAT, aisleArches, prayerScreens } from './haramInterior'
+import { KERETA, PAGAR, brassFences, zamzamCarts } from './haramPerlengkapan'
 import { INTERIOR, UPPER_Y } from './interior'
 
 /**
@@ -60,7 +61,9 @@ function boxGrid(list: Box[], cell = 10) {
     return false
   }
 }
-const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS)
+const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: KERETA.w / 2, hd: KERETA.d / 2 }))
+const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
+const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
 export const inShaft = (x: number, z: number) => Math.abs(x - INTERIOR.lift[0]) < LIFT.half + 0.2 && Math.abs(z - INTERIOR.lift[1]) < LIFT.half + 0.2
 /** bukaan eskalator dalam di pelat lantai atas, di kedua sisi Gerbang Raja Fahd (render/haram/InnerEscalators.tsx), termasuk pagarnya */
@@ -87,6 +90,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
     if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'
     if (inScreen(x, z, CLEAR.screen)) return 'sekat area salat'
+    if (inCart(x, z, CLEAR.screen)) return 'kereta wadah Zamzam'
+    if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
     if (innerEscHeight(x, z, 1.1) !== null && toFahd(x, z)[1] > INNER_FOOT + 1) return 'badan eskalator'

@@ -17,8 +17,8 @@ export const DECOR = {
   wingStep: 15,
   /** lampu lantai dasar: tergantung dari plafon (9,2 m), badan lentera di sekitar `lampY` */
   lampY: 7.15, lampDrop: HH.ceil - 7.15,
-  /** plafon lantai 2 tepat di bawah atap, dan tinggi cincin lampu gantung besar */
-  ceil2: HH.main - 0.05, chandelierY: 17.2,
+  /** plafon lantai 2 tepat di bawah atap, dan pembesaran lampu gantung (tinggi 2,9 m) di ruang yang tinggi itu */
+  ceil2: HH.main - 0.05, chandelierS: 1.3,
   /** jarak bebas lampu dari tiang, dinding, tangga dan eskalator (meter) */
   clear: 3,
 } as const

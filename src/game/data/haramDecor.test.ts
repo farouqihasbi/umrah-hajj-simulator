@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { FAHD, HH, MAIN_OUTER, RING, arcadeColumns, distPoly, floor2Columns, hallCells, hallColumns, inFahd, inMainHall, ringPiers, toFahd, underRoof } from '../config/haram'
 import { UPPER_H, inHole } from '../config/haramStairs'
 import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
+import { LAMPU } from './haramPerlengkapan'
 import { blockedAt, inEscalatorWell, inShaft } from './haramObstacles'
 
 const near = (list: [number, number][], x: number, z: number) => list.reduce((m, [cx, cz]) => Math.min(m, Math.hypot(cx - x, cz - z)), Infinity)
@@ -56,8 +57,9 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
       expect(inEscalatorWell(x, z)).toBe(false)
       expect(blockedAt(x, UPPER_H, z)).toBe(null)
     }
-    expect(DECOR.chandelierY - UPPER_H).toBeGreaterThan(6)
-    expect(DECOR.chandelierY).toBeLessThan(DECOR.ceil2)
+    // dasar lampunya jauh di atas kepala, dan lentera terluarnya tidak menyentuh tiang
+    expect(DECOR.ceil2 - LAMPU.h * DECOR.chandelierS - UPPER_H).toBeGreaterThan(6)
+    expect(LAMPU.r * DECOR.chandelierS).toBeLessThan(4)
   })
 
   test('tidak ada dua lampu di tempat yang sama', () => {

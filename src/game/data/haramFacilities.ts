@@ -95,7 +95,7 @@ const RIWAQ_INFO = (id: string, side: 1 | -1): Facility => ({ id: `info_riwaq_${
   fungsi: "Deretan pilar dan lengkungan yang mengelilingi Mataf. Dari bawah lengkungan inilah Ka'bah pertama kali terlihat oleh jamaah yang datang dari lorong gerbang.",
   adab: "Saat pertama kali melihat Ka'bah, banyak jamaah berhenti sejenak untuk berdoa. Menepilah supaya tidak menghalangi arus orang di belakang, dan jangan memotret sambil berjalan." } })
 const MUSALA_INFO = (s: (typeof PRAYER_SECTORS)[number], d: number): Facility => ({ id: `info_musala_${s.id}`, kind: 'info', name: `Ruang salat berkarpet (${s.name.replace('Area shalat ', '')})`, ...beside(s.gate, d, s.side), node: '', link: [], info: {
-  fungsi: "Area karpet hijau untuk salat dan duduk berzikir. Garis terang di karpet adalah penanda saf; semuanya menghadap Ka'bah. Di permainan ini saf pria di depan dan saf wanita di belakang sekat kisi kayu, masing-masing dengan papan petunjuk tiga bahasa. Di lokasi, area pria dan wanita diatur petugas dan bisa berubah.",
+  fungsi: "Area karpet untuk salat dan duduk berzikir. Tiap saf satu deret karpet; semuanya menghadap Ka'bah. Di permainan ini saf pria di depan dan saf wanita di belakang sekat kisi kayu, masing-masing dengan papan petunjuk tiga bahasa. Di lokasi, area pria dan wanita diatur petugas dan bisa berubah.",
   adab: 'Jangan berjalan tepat di depan orang yang sedang salat; lewatlah di lorong. Jaga suara, senyapkan HP, dan tempati area yang sesuai petunjuk.' } })
 
 const PLAZA = ['plaza', 'plaza_w']
@@ -211,7 +211,7 @@ export function facilityAction(f: Facility, shoes: string | null): FacilityResul
     case 'toilet':
       return { card: { title: 'Toilet', body: `Di permainan ini toilet berada di pelataran, di luar ruang shalat, terpisah untuk pria dan wanita. Sebaiknya ke toilet sebelum masuk masjid, karena dari Mataf jaraknya jauh dan jalannya padat. Di lokasi, ikuti papan petunjuk dan arahan petugas. ${NOTE}` } }
     case 'pray':
-      return { card: { title: 'Area shalat', body: `Karpet hijau di samping lorong ini adalah area shalat. Garis-garis terangnya penanda saf: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tanpa azan dan tanpa jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
+      return { card: { title: 'Area shalat', body: `Karpet di samping lorong ini adalah area shalat. Tiap saf satu deret karpet: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tanpa azan dan tanpa jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
     case 'info':
       return { card: { title: f.name, dua: f.info!.dua, body: `${f.info!.fungsi}\n\nAdab: ${f.info!.adab}\n\n${NOTE}` } }
   }

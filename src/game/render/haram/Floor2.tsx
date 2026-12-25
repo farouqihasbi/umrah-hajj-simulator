@@ -9,9 +9,10 @@ import { UPPER_Y } from '../../data/interior'
 import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
 import { SAF_GAP, SLOT_GAP } from '../../config/haramPrayer'
+import { KARPET } from '../../data/haramKarpet'
 import { carpetTexture } from '../textures'
 import { HideWhenInside } from './Building'
-import { HaramChandeliers, ShowWhen, useCeilingMaterial } from './Decor'
+import { ShowWhen, useCeilingMaterial } from './Decor'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from './modules'
@@ -21,7 +22,7 @@ import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from 
  * Tiap saf berisi petak dengan jumlah bulat. Turunan dihitung dari posisi, supaya batas saf dan sudut tidak bergaris (mipmap).
  */
 function ringCarpet() {
-  const m = new THREE.MeshStandardMaterial({ map: carpetTexture('#1f6a4a', 'rgba(255,236,170,.55)', SLOT_GAP, SAF_GAP), roughness: 0.9 })
+  const m = new THREE.MeshStandardMaterial({ map: carpetTexture(KARPET.polos, 'rgba(255,236,170,.55)', SLOT_GAP, SAF_GAP), roughness: 0.9 })
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec2 vFloor;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFloor = position.xz;')
     sh.fragmentShader = 'varying vec2 vFloor;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
@@ -93,7 +94,6 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <mesh geometry={g.ceil} material={ceilMat} />
         <Plaque lines={['LANTAI 2 · RUANG SHALAT']} position={[-103.5, UPPER_Y + 4.2, 7]} ry={-Math.PI / 2 - 0.2} width={8} />
       </HideWhenInside>
-      <HaramChandeliers night={night} />
     </>
   )
 }

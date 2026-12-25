@@ -2,17 +2,13 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MAIN_OUTER, MATAF_POLY } from '../../config/haram'
-import { DECOR, hallChandeliers } from '../../data/haramDecor'
+import { DECOR } from '../../data/haramDecor'
 import { playerPos } from '../../input/input'
-import { Inst, type InstItem } from '../madinah/parts'
 import { hallCeilingTexture, hallTileTexture } from '../textures'
 import { capGeo, fahdCapGeo } from './geo'
 import { InstLod } from './InstLod'
 import { hallLanterns } from './modules'
-
-const GOLD = '#D4A646'
 
 /**
  * Hiasan interior Masjidil Haram (fase E): plafon berpanel, lampu gantung, pola ubin.
@@ -51,29 +47,4 @@ export function HaramHallFloor({ baked }: { baked?: THREE.Material }) {
 export function HaramHallLamps() {
   const items = useMemo(hallLanterns, [])
   return <ShowWhen when={(y) => y < 8.5}><InstLod name="lentera" items={items} /></ShowWhen>
-}
-
-/** lampu gantung besar lantai 2: batang dan cincin emas, lentera tengah dan cincin cahaya berpendar (dua draw call) */
-export function HaramChandeliers({ night = false }: { night?: boolean }) {
-  const g = useMemo(() => {
-    const items = hallChandeliers().map<InstItem>(([x, z]) => ({ p: [x, DECOR.chandelierY, z] }))
-    const rod = DECOR.ceil2 - DECOR.chandelierY
-    // batang dan jari-jari bersisi tiga tanpa tutup, cincin sepuluh sisi, lentera tengah bersisi empat: 66 segitiga per lampu
-    const metal = mergeGeometries([
-      new THREE.CylinderGeometry(0.07, 0.07, rod, 3, 1, true).translate(0, rod / 2, 0),
-      new THREE.CylinderGeometry(1.6, 1.6, 0.3, 10, 1, true),
-      new THREE.CylinderGeometry(0.06, 0.06, 3.2, 3, 1, true).rotateZ(Math.PI / 2), new THREE.CylinderGeometry(0.06, 0.06, 3.2, 3, 1, true).rotateX(Math.PI / 2),
-    ])
-    const glass = mergeGeometries([
-      new THREE.CylinderGeometry(0.7, 0.52, 0.9, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.45, 0),
-      new THREE.CylinderGeometry(1.5, 1.5, 0.14, 10, 1, true).translate(0, -0.22, 0),
-    ])
-    return { items, metal, glass }
-  }, [])
-  return (
-    <ShowWhen when={(y) => y > 3}>
-      <Inst items={g.items} shadow={false}><primitive object={g.metal} attach="geometry" /><meshStandardMaterial color={GOLD} roughness={0.35} side={THREE.DoubleSide} userData={{ noBrick: true }} /></Inst>
-      <Inst items={g.items} shadow={false}><primitive object={g.glass} attach="geometry" /><meshStandardMaterial color="#fff3cf" emissive="#ffc861" emissiveIntensity={night ? 1.7 : 0.8} side={THREE.DoubleSide} userData={{ noBrick: true }} /></Inst>
-    </ShowWhen>
-  )
 }

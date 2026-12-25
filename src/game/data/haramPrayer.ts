@@ -1,7 +1,8 @@
 import { AISLES, MAIN_OUTER, RING_OUTER, distPoly, distSeg, hallColumns, inMainHall, inPoly, type Pt } from '../config/haram'
-import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, SAF_GAP, STAND_BACK, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
+import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, SAF_GAP, SLOT_GAP, STAND_BACK, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
 import { INCLINES, rect } from '../config/haramStairs'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
+import { KARPET, onCarpet } from './haramKarpet'
 import { HARAM_NAV } from './haramNav'
 import { INTERIOR } from './interior'
 
@@ -37,15 +38,25 @@ export function prayOk(x: number, z: number): boolean {
   return Math.hypot(x - INTERIOR.liftDoor[0], z - INTERIOR.liftDoor[1]) >= PRAY_CLEAR.lift
 }
 
+/** bagian lantai yang dipakai badan selama shalat, dari titik berdiri (meter): tumit, dahi saat sujud, dan setengah lebar bahu */
+export const PRAY_BODY = { heel: -0.1, head: 0.975, side: 0.25 } as const
+/** setengah celah antarlembar dalam satu saf (dianggap karpet); celahnya melebar 2 cm di sisi luar busur */
+export const SEAM = KARPET.gap / 2 + 0.015
+/** seluruh badan berada di atas karpet, diperiksa tiap 12 cm supaya celah di dekat tiang tidak terlewat */
+export const bodyOnCarpet = (s: PrayerSector, row: number, j: number) => [PRAY_BODY.heel, PRAY_BODY.head].every((ahead) => [-1, -0.5, 0, 0.5, 1].every((side) => {
+  const p = safPoint(s, row + (STAND_BACK - ahead) / SAF_GAP, j + (side * PRAY_BODY.side) / SLOT_GAP)
+  return onCarpet(p[0], p[1], SEAM)
+}))
+
 /**
  * Tempat yang dipakai NPC di satu zona, berurutan: saf terdepan dulu, dari tengah saf ke tepi. Orang shalat sendiri-sendiri
- * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `prayOk` dilewati.
+ * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `prayOk` atau karpetnya tidak cukup untuk seluruh badan dilewati.
  */
 export function zoneSlots(s: PrayerSector, female: boolean): PraySlot[] {
   const out: PraySlot[] = [], m = sectorSlots(s), rows = female ? [WOMEN_FROM, s.rows] : [0, MEN_ROWS]
   for (let row = rows[0]; row < rows[1]; row++) for (let k = 0; k <= m; k += 2) for (const j of k ? [k, -k] : [0]) {
     const mat = safPoint(s, row, j), pos = safPoint(s, row + STAND_BACK / SAF_GAP, j)
-    if (prayOk(mat[0], mat[1]) && prayOk(pos[0], pos[1])) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
+    if (prayOk(mat[0], mat[1]) && prayOk(pos[0], pos[1]) && bodyOnCarpet(s, row, j)) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
   }
   return out
 }

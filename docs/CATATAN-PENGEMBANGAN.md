@@ -1186,6 +1186,33 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Status fikih**: sikap sujud ini belum ditinjau pembimbing.
 - **Belum diuji**: HP sungguhan. FPS belum diukur ulang.
 
+## Perlengkapan ruang salat (2026-12-25)
+
+- **Isi**: 550 kipas plafon yang berputar, 358 rak mushaf di badan tiang, 12 kereta wadah air Zamzam, dan 10 deret pagar kuningan (30 panel) di ruang salat lantai dasar. Bendanya mengikuti foto haram-01 dan haram-05 (`referensi/interior/SUMBER.md`, foto 2010 dan 2011). **Letak dan jumlahnya penataan simulasi**; keadaan sekarang di masjid belum diperiksa.
+- **Cara dibuat**: `tools/blender/build_perlengkapan_haram.py` → `perlengkapan_haram.glb` (101 KB, tiga tingkat detail), terpisah dari `interior_haram.glb` supaya bisa dibuat ulang tanpa Rhino dan tidak menahan interior. Penataan di `data/haramPerlengkapan.ts`, gambar di `render/haram/Perlengkapan.tsx`.
+- **Kipas** diputar di shader (satu nilai untuk semua kipas), diam pada kualitas Sangat ringan.
+- **Tabrakan**: kereta dan pagar benda padat untuk pemain dan masuk uji jalur NPC (`haramObstacles.ts`). Rak berada di dalam jarak bebas tiang. Rak ini hiasan; rak yang bisa dibuka tetap yang ada di `haramFacilities.ts`.
+- **Punggung mushaf** hanya warna dan garis, tanpa tulisan.
+- **Uji**: `bun test`, uji jalan otomatis `interior` dan `umrah` selesai. **FPS di laptop dan HP belum diuji** dengan perlengkapan ini.
+- **Belum**: perlengkapan lantai atas, kipas dinding, lampu gantung besar bergaya foto, karpet merah per saf.
+
+## Lampu gantung cincin (2026-12-25)
+
+- **Isi**: lampu gantung besar bergaya foto haram-03 dan haram-11: cincin kaca es berjari-jari 1,5 m dengan delapan sambungan perunggu, drum tengah, enam belas lentera berdasar kaca patri hijau, dan mahkota lentera di batangnya. 31 buah di lorong lantai dasar (menggantikan `ih_lampu`) dan 106 buah di lantai atas bangunan lama (menggantikan cincin sederhana, dibesarkan 1,3 kali).
+- **Cara dibuat**: `pl_lampu` di `tools/blender/build_perlengkapan_haram.py`, 3.176 / 1.242 / 580 segitiga. Berkas `perlengkapan_haram.glb` menjadi 254 KB. Dibuat langsung di Blender karena seluruh bentuknya benda putar; tidak menunggu Rhino. `ih_lampu` masih ada di `interior_haram.glb` tetapi tidak dipasang, dibuang saat interior dibuat ulang.
+- **Cahaya**: hanya kacanya yang berpendar (lebih terang malam hari). Lampu tidak menerangi benda di sekitarnya secara langsung; cahaya ruangan tetap dari hasil bake.
+- **Letak dan jumlahnya penataan simulasi**. Pola kaca patri buatan sendiri, tanpa tulisan.
+- **Belum**: FPS di laptop dan HP belum diuji; lentera kecil di antara tiang masih bentuk lama.
+
+## Karpet per saf (2026-12-25)
+
+- **Isi**: 206 lembar karpet lepas 4 × 1,2 m dan 3 × 1,2 m, satu deret per saf di tiga area salat, dengan lantai marmer terlihat di antaranya seperti foto haram-05. Di dekat tiang lembarnya digeser, dipendekkan, atau dilewati.
+- **Warna hijau, dipilih pemilik proyek (2026-12-25)** setelah membandingkan merah dan hijau. Sumber menyebut karpet Masjidil Haram merah pada 1402–1434 H dan **hijau sejak 1434 H** (`docs/UKURAN.md` [39][40][64]), jadi merah di foto 2010 dan 2011 adalah keadaan lama. Mengganti warnanya: `WARNA_KARPET` di `data/haramKarpet.ts` dan di `tools/blender/build_perlengkapan_haram.py`, lalu jalankan skripnya dan kompres; kedua motif sudah digambar.
+- **Cara dibuat**: gambar permadani dan lembarannya di `build_perlengkapan_haram.py` (motif buatan sendiri, tanpa tulisan); berkas `perlengkapan_haram.glb` menjadi 352 KB. `render/haram/PrayerZones.tsx` menggambarnya dengan dua draw call.
+- **Jamaah** hanya memakai tempat salat yang berkarpet. Teks keterangan area salat tidak lagi menyebut warna atau garis saf; statusnya tetap belum ditinjau.
+- **Lantai atas** masih karpet menyeluruh, warnanya ikut hijau.
+- **Belum**: FPS di laptop dan HP belum diuji; bahan `karpet` lama di `interior_haram.glb` tidak dipakai lagi dan dibuang saat interior dibuat ulang.
+
 ## Gerakan shalat dan sujud (2026-12-25)
 
 Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("kembangkan orang sujudnya", "gunakan Blender, Rhino dengan NURBS", "siku ke arah belakang ketika sujud").
@@ -1208,11 +1235,13 @@ Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("kembangkan orang s
 
 Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("menghadap ke arah Ka'bah sebagai pusat, shalat di atas karpetnya, karpetnya juga mengikuti arah kiblat").
 
-- **Masjidil Haram, lantai dasar**: saf dan karpetnya sudah melingkar; titik berdiri dimundurkan 45 cm (`STAND_BACK`), jadi badan dari tumit sampai kepala berada di petaknya sendiri. Tadinya dahi saf terdepan jatuh di marmer.
-- **Masjidil Haram, lantai 2**: petak karpet melingkar dengan Ka'bah sebagai pusat, dihitung di shader (`ringCarpet` di `render/haram/Floor2.tsx`).
+- **Masjidil Haram, lantai dasar**: saf dan karpetnya sudah melingkar; titik berdiri dimundurkan 45 cm (`STAND_BACK`), jadi badan dari tumit sampai kepala berada di petaknya sendiri. Tadinya dahi saf terdepan jatuh di marmer. Sesudah digabung dengan karpet lepas per saf (1,2 m), tumit, telapak dan dahi tetap di karpet; hanya puncak kepala, yang terangkat, lewat 5 cm. Tempat di ujung lembar yang tidak cukup untuk seluruh badan dilewati (`bodyOnCarpet`).
+- **Masjidil Haram, lantai 2**: petak karpet melingkar dengan Ka'bah sebagai pusat, dihitung di shader (`ringCarpet` di `render/haram/Floor2.tsx`), warnanya dari `KARPET.polos`. Ini menggantikan karpet menyeluruh di bagian "Karpet per saf".
 - **Quba, Nabawi, Raudhah, Bir Ali**: `carpetTexture` sekarang petak satu orang (0,75 × 1,4 m) dengan relung dan garis saf ke kiblat (selatan). Pemain di Quba bergeser halus ke petaknya saat shalat; jamaah duduk di Nabawi ditempatkan di petaknya (`matSpot`).
 - **Barisan uji** (`?barisan=1`): yang shalat menghadap Ka'bah.
 - **Jamaah duduk di Quba**: tadinya kerucut sederhana, sekarang tokoh orang yang duduk di petaknya menghadap kiblat (`qubaSitters`, `Seated`).
 - **Beban gambar** di laptop pemilik proyek (Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, server pengembangan), lama menggambar satu frame: lantai 2 dengan karpet melingkar 18 sampai 19 ms, dengan karpet polos 21 sampai 22 ms; Masjid Quba sekitar 20 ms.
 - **Batasan**: ukuran dan motif petak adalah rancangan permainan; di tepi karpet dan di sekitar tiang ada petak yang terpotong; di Muzdalifah orang duduk beristirahat di tikar, tidak shalat, jadi arahnya tidak diubah.
-- **Belum diuji**: FPS saat bermain sesudah perubahan ini (browser uji melambatkan halaman yang tidak tampak di layar); HP sungguhan; HawkScan (belum ada kunci API).
+- **FPS** di laptop dan pengaturan yang sama, sesudah digabung dengan `main`: lantai 2 Masjidil Haram 81 (terendah 78), saf lantai dasar saat sujud 70 (terendah 70), Masjid Quba 81 (terendah 81). Diukur dengan panel browser terlihat di layar; saat panelnya tidak dilihat, angkanya pernah hanya 6 sampai 8 dan tidak dipakai.
+- **Uji otomatis** `?autopilot=quba` berakhir `screen=complete step=8`.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API).

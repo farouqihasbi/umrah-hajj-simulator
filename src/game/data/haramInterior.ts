@@ -22,13 +22,13 @@ export const SPAN = [RING.row, FAHD.step] as const
 /** putaran modul sayap Raja Fahd yang membentang ke arah baris (i) dan ke arah kolom (j) */
 const RY1 = [-FAHD.ang, Math.PI / 2 - FAHD.ang] as const
 /** putaran modul di sebuah tiang: di bangunan lama mengikuti sisi cincinnya */
-const ryOf = (c: HallCol, dir: 0 | 1) => (c.g ? RY1[dir] : -RING_SIDES[c.k!].ang + (dir ? Math.PI / 2 : 0))
+export const ryOf = (c: HallCol, dir: 0 | 1) => (c.g ? RY1[dir] : -RING_SIDES[c.k!].ang + (dir ? Math.PI / 2 : 0))
 const span = (a: HallCol, b: HallCol) => Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1])
 const CELLS = hallCells(), COLS = CELLS.map((c) => c.p)
 const ck = (g: number, i: number, j: number) => `${g}:${i}:${j}`
 const mid = (...c: HallCol[]): Pt => [c.reduce((t, k) => t + k.p[0], 0) / c.length, c.reduce((t, k) => t + k.p[1], 0) / c.length]
 /** benda tinggi (tangga, ramp, eskalator, lift) yang tidak boleh dilintasi lengkungan atau plafon berpanel */
-const tall = (x: number, z: number) => nearIncline(x, z, 2) || nearRide(x, z, DECOR.clear) || nearLift(x, z, 4.5)
+export const tall = (x: number, z: number) => nearIncline(x, z, 2) || nearRide(x, z, DECOR.clear) || nearLift(x, z, 4.5)
 
 export interface HallArch extends Placed { g: 0 | 1; /** kedua tiang penumpunya */ ends: [HallCol, HallCol]; /** 0 = ke arah baris, 1 = ke arah kolom */ dir: 0 | 1 }
 /** lengkungan di antara dua tiang yang bersebelahan di kisinya, pada ketinggian `y` */
@@ -93,7 +93,7 @@ export const domeShells = (): Placed[] => FAHD.domes.map(([a, b]) => { const [x,
 export const LORONG = { span: 12.4, pier: 1.2, depth: 1.1, step: 18, first: 14 } as const
 const SOLID = FACILITIES.filter((f) => !f.drawn)
 /** jarak titik ke tapak fasilitas (0 bila di dalam) */
-function facGap(x: number, z: number) {
+export function facGap(x: number, z: number) {
   let best = Infinity
   for (const f of SOLID) {
     const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
