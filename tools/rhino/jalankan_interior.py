@@ -12,8 +12,8 @@ import os
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True); lap = []
-BATAS = {'jenis': (1, 6, 0), 'bentang': (0, 16, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 3, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 18, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
-         'sayap': (0, 3, 2), 'dalam': (0, 2, 2), 'pilar': (0, 1, 0), 'sel': (0, 6, 0), 'tingkat': (0, 5, 0), 'garis': (0, 6, 2), 'gantung': (0, 6, 2), 'lengan': (0, 40, 0)}
+BATAS = {'jenis': (1, 15, 0), 'bentang': (0, 30, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 4, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 26, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
+         'sayap': (0, 3, 2), 'dalam': (0, 8, 2), 'pilar': (0, 1, 0), 'sel': (0, 6, 0), 'tingkat': (0, 5, 0), 'garis': (0, 14, 2), 'gantung': (0, 16, 2), 'lengan': (0, 40, 0)}
 
 
 def main():
@@ -41,17 +41,21 @@ def main():
         s.Slider.DecimalPlaces = k; s.Slider.Minimum = dec(a); s.Slider.Maximum = dec(b); doc.AddObject(s, False); inp[n].AddSource(s); geser[n] = s
     doc.Enabled = True
     for modul, p in json.load(open(os.path.join(HERE, 'interior.json'), encoding='utf8'))['modul'].items():
+        luar = [n for n, v in p.items() if not BATAS[n][0] <= v <= BATAS[n][1]]                    # slider memotong nilai di luar batasnya tanpa pesan
+        if luar: raise ValueError(modul + ': di luar batas slider: ' + ', '.join(luar))
         for n in BATAS: geser[n].SetSliderValue(dec(p.get(n, 0)))
         doc.NewSolution(True)
         salah = [str(m) for m in comp.RuntimeMessages(G.Kernel.GH_RuntimeMessageLevel.Error)]
         if salah: raise RuntimeError(modul + ': ' + '; '.join(salah))
         keluar = {q.Name: list(q.VolatileData.AllData(True)) for q in comp.Params.Output}
-        teks = keluar['data'][0].Value; open(os.path.join(OUT, 'interior_' + modul + '.json'), 'w', encoding='utf8', newline='\n').write(teks)
+        teks = keluar['data'][0].Value; tuju = os.path.join(OUT, 'interior_' + modul + '.json')
+        if os.path.exists(tuju) and open(tuju, encoding='utf8').read() == teks: lap.append(modul + ': tidak berubah'); continue       # .3dm berisi tanggal, jadi tidak ditulis ulang percuma
+        open(tuju, 'w', encoding='utf8', newline='\n').write(teks)
         f = Rhino.FileIO.File3dm(); f.Settings.ModelUnitSystem = Rhino.UnitSystem.Meters
         for g in keluar['permukaan']: f.Objects.AddBrep(g.Value)
         f.Write(os.path.join(OUT, 'interior_' + modul + '.3dm'), 8)
         lap.append('%s: %d permukaan, %d huruf data' % (modul, len(keluar['permukaan']), len(teks)))
-        if modul == 'riwaq': G.Kernel.GH_DocumentIO(doc).SaveQuiet(os.path.join(HERE, 'interior.gh'))
+    G.Kernel.GH_DocumentIO(doc).SaveQuiet(os.path.join(HERE, 'interior.gh'))
     lap.append('SELESAI Rhino %s' % Rhino.RhinoApp.Version)
 
 

@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { PRAY_CYCLE } from './haramPrayer'
 import { QUBA_STEPS } from './madinahMission'
 import { SAF_GAP, SLOT_GAP, STAND_BACK, matSpot } from '../config/haramPrayer'
-import { QB, QUBA_CARPET, QUBA_ENTRY, QUBA_FLOOR, QUBA_PRAY, qubaFloor, qubaSitters } from '../config/madinah'
+import { QB, QUBA_CARPET, QUBA_ENTRY, QUBA_FLOOR, QUBA_PRAY, qubaFloor, qubaPiers, qubaSitters } from '../config/madinah'
 import { SALAT_LEN, SALAT_STEPS, salatStep } from './salat'
 
 // klip `Salat` diukur dari berkas yang benar-benar dikirim ke pemain, bukan dari skrip pembuatnya
@@ -64,7 +64,7 @@ test('selama berdiri, rukuk dan sujud pangkal jari kaki diam di tempatnya', () =
 })
 
 test('karpet lurus: titik berdiri di tengah lebar petak dan 45 cm di belakang tengahnya, di petak terdekat', () => {
-  for (const [x, z] of [[645, 3110], [600.1, 3092.3], [688, 3130]]) {
+  for (const [x, z] of [[645, 3110], [617.1, 3098.3], [662, 3124]]) {
     const [a, b] = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, x, z), frac = (v: number) => v - Math.floor(v)
     expect(frac((a - QUBA_CARPET.x0) / SLOT_GAP)).toBeCloseTo(0.5, 6); expect(frac((QUBA_CARPET.z1 - b - STAND_BACK) / SAF_GAP)).toBeCloseTo(0.5, 6)
     expect(Math.abs(a - x)).toBeLessThanOrEqual(SLOT_GAP / 2 + 1e-9); expect(Math.abs(b - z)).toBeLessThanOrEqual(SAF_GAP / 2 + 1e-9)
@@ -77,7 +77,7 @@ test('jamaah duduk di Quba: di karpet ruang shalat, satu petak satu orang, bebas
   expect(list.length).toBe(70); expect(qubaSitters(70)).toEqual(list)
   list.forEach(([x, z], i) => {
     expect(z).toBeGreaterThan(QB.court.z1); expect(z).toBeLessThan(QUBA_CARPET.z1 - 1)
-    for (let cx = QB.x0 + 10; cx < QB.x1; cx += 10) for (let cz = QB.z0 + 10; cz < QB.z1; cz += 10) expect(Math.hypot(x - cx, z - cz)).toBeGreaterThan(1.5)
+    for (const [cx, cz] of qubaPiers()) expect(Math.hypot(x - cx, z - cz)).toBeGreaterThan(1.5)
     expect(Math.hypot(x - QUBA_PRAY[0], z - QUBA_PRAY[1])).toBeGreaterThan(2)
     for (const [a, b] of list.slice(i + 1)) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(1)
   })

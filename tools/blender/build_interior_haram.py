@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy
 import numpy as np
 from mathutils import Vector, kdtree
-from asetlib import Atlas, Mesh, V, pbr, save_set, side_frame, to_object, tris, world_frame, noise
+from asetlib import Atlas, Mesh, V, baca_rhino, pbr, save_set, side_frame, to_object, tris, world_frame, noise
 from PIL import Image
 
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -151,29 +151,7 @@ O = V(0, 0, 0); NZ = V(0, 0, 1); ONE = (0, 0, 1, 1)
 def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 
-def dari_rhino(modul, lod):
-    """modul dari tools/rhino/out/interior_<modul>.json: seperempat modul berupa kisi titik permukaan NURBS, dicerminkan ke empat arah"""
-    J = json.load(open(os.path.join(RH, f'interior_{modul}.json'), encoding='utf8')); m = Mesh()
-    for q in J['lod'][lod]:
-        nu, nv = len(q['us']), len(q['vs']); P = [V(*(c / 1e4 for c in q['p'][i:i + 3])) for i in range(0, len(q['p']), 3)]; K = q.get('k'); R = uv(q['uv']) if q['uv'] else ONE
-        bahan = 'panel' if q['uv'] == 'panel' else q['b']
-        for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-            T = [V(c.x * sx, c.y, c.z * sz) for c in P]
-            def st(i, j):
-                c = T[j * nu + i]; mode = q.get('m', 'p')
-                if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
-                elif mode == 'xz': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
-                elif mode == 'xv': a, b = (c.x - K[0]) / (K[1] - K[0]), q['vs'][j]
-                elif mode == 'us': a, b = .5 + sx * (1 - q['us'][i]) / 2, q['vs'][j]
-                else: return mid(R)
-                return R[0] + min(1, max(0, a)) * (R[2] - R[0]), R[1] + min(1, max(0, b)) * (R[3] - R[1])
-            F = [[(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)] for j in range(nv - 1) for i in range(nu - 1)]; Nn = V(0, 0, 0); cen = V(0, 0, 0)
-            for f in F:
-                a, b, c, d = (T[j * nu + i] for i, j in f); Nn += (c - a).cross(d - b); cen += (a + b + c + d) / 4
-            if q['a'][0] == 'r': A2 = cen / max(1, len(F)) - V(q['a'][1] * sx, 0, q['a'][2] * sz); A2.y = 0     # benda putar: muka menghadap menjauhi sumbunya
-            else: A2 = V(q['a'][0] * sx, q['a'][1], q['a'][2] * sz)
-            for f in F: g = f if Nn.dot(A2) > 0 else f[::-1]; m.quad(bahan, [T[j * nu + i].copy() for i, j in g], [st(i, j) for i, j in g])
-    return m
+def dari_rhino(modul, lod): return baca_rhino(os.path.join(RH, f'interior_{modul}.json'), lod, uv, lambda q: 'panel' if q['uv'] == 'panel' else q['b'])
 
 
 # ---------------------------------------------------------------- benda sederhana (dibuat di Blender)

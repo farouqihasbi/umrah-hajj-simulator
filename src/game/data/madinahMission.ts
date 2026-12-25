@@ -1,4 +1,4 @@
-import { AVENUE, AVENUE_LENGTH, BUS_STOP, MUWAJAHAH_Z, QUBA_BUS, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PRAY, QUBA_PRAY_F, otAisleX, otAisleZ } from '../config/madinah'
+import { AVENUE, AVENUE_LENGTH, BUS_STOP, MUWAJAHAH_Z, QB, QUBA_BUS, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PRAY, QUBA_PRAY_F, otAisleX, otAisleZ, qx } from '../config/madinah'
 import { MUWAJAHAH } from './nabawiOld'
 import { AP_CLAIM, AP_SPAWN, BUS } from '../config/airport'
 import { femaleSteps, type Pt, type Step } from '../logic/mission'
@@ -217,7 +217,7 @@ export const HOTSPOTS: Hotspot[] = [
 ]
 
 /** dari halaman dalam Masjid Quba ke halte bus di barat dayanya */
-const QUBA_TO_BUS: Pt[] = [[606, 3070], [586, 3070], [565, 3100], QUBA_BUS]
+const QUBA_TO_BUS: Pt[] = [QUBA_ENTRY[2], QUBA_ENTRY[1], [565, 3100], QUBA_BUS]
 
 const site = (id: ZoneId, text: string, goal: Pt, card: Step['card'], busRoute?: Pt[]): Step => ({ id, zone: id, kind: 'reach', text, route: [[0, 60], goal], busRoute, card })
 
@@ -278,8 +278,10 @@ export const MADINAH_STEPS: Step[] = [
 ]
 
 const KM = (AVENUE_LENGTH / 1000).toFixed(1).replace('.', ',')
+/** di depan papan informasi halaman dalam */
+const QUBA_BOARD: Pt = [qx(11.68), QB.court.z0 + 4.5]
 /** melewati celah sekat area wanita: dari halaman ke dalam */
-const DOOR_F: Pt[] = [[QUBA_DOOR_F[0], QUBA_DOOR_F[1] + 6], [QUBA_DOOR_F[0], QUBA_DOOR_F[1] - 4]]
+const DOOR_F: Pt[] = [[QUBA_DOOR_F[0] - 1, QUBA_DOOR_F[1] + 5], [QUBA_DOOR_F[0] - 0.5, QUBA_DOOR_F[1] - 1.5], [QUBA_DOOR_F[0] - 0.5, QUBA_PRAY_F[1]]]
 /** Misi "Ziarah Masjid Quba — Mengunjungi Masjid Pertama dalam Islam" */
 export const QUBA_STEPS: Step[] = [
   { id: 'briefing', zone: 'city', kind: 'interact', text: 'Dengarkan penjelasan pembimbing di lobi hotel', route: [[-12, 232]], prompt: 'Dengarkan penjelasan pembimbing',
@@ -293,12 +295,12 @@ export const QUBA_STEPS: Step[] = [
   { id: 'halaman', zone: 'city', kind: 'reach', text: 'Masuk lewat gerbang barat ke halaman dalam', route: QUBA_ENTRY.slice(1),
     card: { title: 'Halaman dalam', body: 'Ruang shalat utama ada di sisi selatan, arah kiblat. Lepas alas kaki dan simpan di rak dekat gerbang.' },
     female: { card: { title: 'Halaman dalam', body: 'Di simulator ini area shalat wanita ada di sisi utara halaman, di balik sekat kayu. Di lokasi, ikuti papan dan arahan petugas. Lepas alas kaki dan simpan di rak dekat gerbang.' } } },
-  { id: 'saf', zone: 'city', kind: 'interact', text: 'Menuju ruang shalat di sisi kiblat', route: [[645, 3090], QUBA_PRAY], prompt: 'Mulai shalat dua rakaat (simulasi)',
+  { id: 'saf', zone: 'city', kind: 'interact', text: 'Menuju ruang shalat di sisi kiblat', route: [[640, 3090], [640, 3100], QUBA_PRAY], prompt: 'Mulai shalat dua rakaat (simulasi)',
     card: { title: 'Simulasi shalat', body: 'Gerakan berikut hanya ilustrasi untuk belajar dan bukan pengganti shalat yang sesungguhnya.' },
     female: { text: 'Menuju area shalat wanita di utara halaman', route: [...DOOR_F, QUBA_PRAY_F] } },
   { id: 'shalat', zone: 'city', kind: 'wait', text: 'Shalat dua rakaat (simulasi)', route: [QUBA_PRAY], waitSec: SALAT_LEN,
     card: { title: 'Selesai', body: 'Di halaman dalam ada papan informasi tentang sejarah dan keutamaan masjid ini.' }, female: { route: [QUBA_PRAY_F] } },
-  { id: 'baca', zone: 'city', kind: 'interact', text: 'Menuju papan informasi di halaman dalam', route: [[645, 3090], [640, 3070], [640, 3054]], prompt: 'Baca sejarah dan keutamaan Masjid Quba', female: { route: [DOOR_F[1], DOOR_F[0], [640, 3054]] } },
+  { id: 'baca', zone: 'city', kind: 'interact', text: 'Menuju papan informasi di halaman dalam', route: [[640, 3100], [640, 3090], QUBA_BOARD], prompt: 'Baca sejarah dan keutamaan Masjid Quba', female: { route: [...DOOR_F].reverse().concat([QUBA_BOARD]) } },
 ]
 /** rute untuk karakter perempuan: shalat di area wanita */
 const QUBA_STEPS_F = femaleSteps(QUBA_STEPS)

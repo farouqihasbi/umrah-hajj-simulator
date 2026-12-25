@@ -12,7 +12,7 @@ import { LED_MEMBER_IDS, shortNames } from './npc'
 export const TL_MEMBERS = shortNames(LED_MEMBER_IDS)
 /** anggota terakhir belum bergabung sampai dijemput (langkah `jemput` selesai) */
 export const TL_STRAGGLER = TL_MEMBERS.length - 1
-export const TL = { start: [-13, 231] as Pt, straggler: [-31, 238.5] as Pt, quba: [630, 3068] as Pt }
+export const TL = { start: [-13, 231] as Pt, straggler: [-31, 238.5] as Pt, quba: [630, 3072] as Pt }
 /** langkah yang hanya selesai bila seluruh rombongan berada di dekat pemain */
 export const TL_GROUP_STEPS = ['kehalte', 'kumpul']
 /** indeks langkah `jemput`: setelah langkah ini selesai, anggota yang tertinggal ikut rombongan */

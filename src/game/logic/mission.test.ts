@@ -118,7 +118,8 @@ describe('rute ke halte', () => {
     const lobi = stepMission(st, MADINAH_STEPS, 'city', -10, 236, 0.1, false, stopsFor(-10, 236))
     expect(lobi.viaBus).toBe(true); expect(lobi.goal).toEqual([-12, 232])
     // dari halaman Masjid Quba: rute ke halte Quba seperti sebelumnya
-    const quba = stepMission(st, MADINAH_STEPS, 'city', 634, 3066, 0.1, false, stopsFor(634, 3066))
-    expect(quba.viaBus).toBe(true); expect(quba.goal).toEqual([606, 3070])
+    const { QUBA_ENTRY } = await import('../config/madinah')
+    const quba = stepMission(st, MADINAH_STEPS, 'city', 634, 3074, 0.1, false, stopsFor(634, 3074))
+    expect(quba.viaBus).toBe(true); expect(quba.goal).toEqual(QUBA_ENTRY[2])
   })
 })

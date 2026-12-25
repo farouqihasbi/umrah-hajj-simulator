@@ -10,6 +10,7 @@ import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
 import { NABAWI_MODULES, type NabawiModName } from '../madinah/nabawiModules'
+import { QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
 import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
@@ -20,11 +21,13 @@ export const MASJID_URL = assetUrl('/assets/buildings/masjid.glb'), MASAA_URL = 
 export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
 /** lampu gantung, kipas, rak mushaf, kereta wadah Zamzam dan pagar: diunduh bersama interior, tetapi interior tidak menunggunya */
 export const PERLENGKAPAN_URL = assetUrl('/assets/buildings/perlengkapan_haram.glb')
+/** interior dan atap Masjid Quba: baru diunduh saat pemain mendekati kawasannya (render/madinah/Quba.tsx) */
+export const QUBA_URL = assetUrl('/assets/buildings/quba.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName
-const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES }
-const urlOf = (name: AnyMod) => (name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | QubaModName
+const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...QUBA_MODULES }
+const urlOf = (name: AnyMod) => (name in QUBA_MODULES ? QUBA_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
@@ -70,6 +73,18 @@ export function useNabawiLight(night: boolean) {
     // malam: bangunan disorot lampu dari bawah, didekati dengan pancaran tipis berwarna hangat
     const m = materials.nabawi as THREE.MeshStandardMaterial
     m.emissiveMap = m.map; m.emissive.set('#ffe0ae'); m.emissiveIntensity = night ? 0.3 : 0; m.needsUpdate = true
+  }, [materials, night])
+}
+/** Masjid Quba: lampu, dan tenda halaman yang tembus cahaya siang */
+export function useQubaLight(night: boolean) {
+  const { materials } = useGLTF(QUBA_URL)
+  useEffect(() => {
+    const { cahaya, tenda, quba } = materials as Record<string, THREE.MeshStandardMaterial>
+    cahaya.emissiveIntensity = night ? 1.7 : 0.9; tenda.emissiveIntensity = night ? 0.25 : 1
+    // kubahnya terbuka di bawah: tanpa DoubleSide matahari menembus sisi depannya
+    quba.shadowSide = THREE.DoubleSide
+    // malam: pantulan lampu di sisi yang membelakangi cahaya, seperti Masjid Nabawi
+    quba.emissiveMap = quba.map; quba.emissive.set('#ffe0ae'); quba.emissiveIntensity = night ? 0.18 : 0; quba.needsUpdate = true
   }, [materials, night])
 }
 export function useLayananLight(night: boolean) {

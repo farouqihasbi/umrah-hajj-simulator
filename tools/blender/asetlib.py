@@ -3,6 +3,7 @@
 # Kesepakatan: satuan meter, titik ditulis dalam sumbu permainan (+Y atas, +X timur, +Z selatan) lalu diubah ke sumbu Blender
 # (x, -z, y) saat mesh dibuat; ekspor glTF mengembalikannya. Pivot di lantai. Satu mesh per (simpul, tingkat detail), dan
 # tiap bahan di dalamnya menjadi satu primitif, jadi jumlah gambar per benda = jumlah bahannya.
+import json
 import math
 import os
 
@@ -66,6 +67,33 @@ def world_frame(at=Vector((0, 0, 0)), yaw=0.0):
     """bingkai mendatar: u = +x, v = -z, d = ke atas (untuk kotak di lantai)"""
     c, s = math.cos(yaw), math.sin(yaw)
     return lambda u, v, d: at + Vector((u * c - v * s, d, -(u * s + v * c)))
+
+
+def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True):
+    """modul dari tools/rhino/out/interior_<modul>.json: seperempat modul berupa kisi titik permukaan NURBS, dicerminkan ke empat arah (atau hanya
+    kiri-kanan bila cermin_z False); uv(nama) memberi kotak atlas, bahan(permukaan) nama bahannya"""
+    J = json.load(open(path, encoding='utf8')); m = Mesh(); ONE = (0, 0, 1, 1)
+    for q in J['lod'][lod]:
+        nu, nv = len(q['us']), len(q['vs']); P = [V(*(c / 1e4 for c in q['p'][i:i + 3])) for i in range(0, len(q['p']), 3)]; K = q.get('k'); R = uv(q['uv']) if q['uv'] else ONE
+        for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)) if cermin_z else ((1, 1), (-1, 1)):
+            T = [V(c.x * sx, c.y, c.z * sz) for c in P]
+            def st(i, j):
+                c = T[j * nu + i]; mode = q.get('m', 'p')
+                if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
+                elif mode == 'xz': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
+                elif mode == 'zy': a, b = (c.z - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
+                elif mode == 'uv': a, b = q['us'][i], q['vs'][j]
+                elif mode == 'xv': a, b = (c.x - K[0]) / (K[1] - K[0]), q['vs'][j]
+                elif mode == 'us': a, b = .5 + sx * (1 - q['us'][i]) / 2, q['vs'][j]
+                else: return (R[0] + R[2]) / 2, (R[1] + R[3]) / 2
+                return R[0] + min(1, max(0, a)) * (R[2] - R[0]), R[1] + min(1, max(0, b)) * (R[3] - R[1])
+            F = [[(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)] for j in range(nv - 1) for i in range(nu - 1)]; Nn = V(0, 0, 0); cen = V(0, 0, 0)
+            for f in F:
+                a, b, c, d = (T[j * nu + i] for i, j in f); Nn += (c - a).cross(d - b); cen += (a + b + c + d) / 4
+            if q['a'][0] == 'r': A2 = cen / max(1, len(F)) - V(q['a'][1] * sx, 0, q['a'][2] * sz); A2.y = 0     # benda putar: muka menghadap menjauhi sumbunya
+            else: A2 = V(q['a'][0] * sx, q['a'][1], q['a'][2] * sz)
+            for f in F: g = f if Nn.dot(A2) > 0 else f[::-1]; m.quad(bahan(q), [T[j * nu + i].copy() for i, j in g], [st(i, j) for i, j in g])
+    return m
 
 
 def to_object(name, m, mats, sharp=38):

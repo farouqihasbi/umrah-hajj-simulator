@@ -137,6 +137,15 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 - Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang; `nabawiPlan.test.ts` memeriksa denah (luas, kisi 6 m, jumlah tiang, petak kubah, pintu, atap).
 - Modul perluasan Raja Fahd berbentang 6 m: `nb_tiang` (awal lengkung 5,6 m), `nb_lengkung`, `nb_plafon` (12,55 m), `kubah_geser` (y = 0 di permukaan atap 13,1 m). Di bangunan lama lengkung dan plafon diregangkan ke jarak tiangnya.
 
+## Masjid Quba: `build_quba.py`
+
+1. `bun tools/blender/quba_tata.ts` menulis letak semua modul (dari `src/game/render/madinah/qubaModules.ts`) ke `tools/rhino/out/quba_tata.json`.
+2. `blender --background --python tools/blender/build_quba.py -- <OUT>` (`--cepat` untuk mencoba, `--foto` menyimpan susunannya) membaca `tools/rhino/out/interior_qb_*.json`,
+   menyusun seluruh masjid, menghitung cahaya (Cycles) ke warna titik tiap modul, lalu menulis `quba.glb`. Perlu Pillow di Python milik Blender.
+3. Salin ke `public/assets/buildings/`, `bun tools/assets/compress_minifig.mjs buildings/quba.glb`, lalu `bun test src/game/render/madinah/qubaModel.test.ts`.
+
+Letak modul, dinding, tabrakan, tes dan bake memakai satu daftar yang sama, jadi memindahkan tiang cukup di `src/game/config/quba.ts`.
+
 ## Ornamen dari Rhino: `tools/rhino/ornamen.py`
 
 `pip install rhino3dm && python tools/rhino/ornamen.py` menulis `ornamen.3dm` dan `ornamen.json`. Rhino tidak perlu terpasang. Untuk mengubah ornamen di Rhino atau Grasshopper: buka `ornamen.3dm`, ubah kurvanya tanpa mengganti nama lapisan (`girih`, `roset`, `lengkung`, `pucuk`, `kubah`), simpan, jalankan `python tools/rhino/ornamen.py --baca`, lalu buat ulang `masjid.glb` dengan `build_tahap2.py`.

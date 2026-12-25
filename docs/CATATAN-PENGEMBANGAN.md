@@ -81,7 +81,7 @@ Masjid Quba berada di peta kota Madinah yang sama, sekitar 3 km di selatan Masji
 - Uji otomatis: `/?autopilot=quba` (jalan kaki, sekitar 4 menit) dan `/?autopilot=qubabus` harus berakhir `screen=complete step=8`.
 
 Batasan bagian ini:
-- Denah Masjid Quba (ruang shalat di sisi kiblat, halaman dalam, serambi, empat menara, kubah putih) mengikuti bentuk umum bangunan 1986 secara sederhana. **Ukuran, jumlah kubah, letak gerbang, warna karpet, interior, tempat wudhu, parkir dan toko adalah perkiraan**, dan proyek perluasan tidak digambarkan.
+- Denah Masjid Quba (ruang shalat di sisi kiblat, halaman dalam, serambi, empat menara, kubah putih) mengikuti bentuk umum bangunan 1986 secara sederhana. **Ukuran, jumlah kubah, letak gerbang, warna karpet, interior, tempat wudhu, parkir dan toko adalah perkiraan**, dan proyek perluasan tidak digambarkan. (Bangunan dan interiornya diganti pada 2026-12-26, lihat "Interior Masjid Quba".)
 - Gedung di sepanjang Quba Avenue dibuat prosedural; kios, bangku dan pohon ditempatkan berkala, bukan menurut kondisi nyata. Nama "Jalan depan Masjid Quba" adalah nama umum.
 - Jarak dan waktu jalan kaki dihitung dari panjang garis di peta ini, bukan dari sumber resmi.
 - Pembimbing mengikuti pemain tanpa tabrakan; NPC lain mengikuti rute tetap tanpa penghindaran tabrakan.
@@ -1258,3 +1258,17 @@ Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("cek lagi gerakan s
 - **Uji**: `src/game/data/areaShalat.test.ts`; `?autopilot=quba&gender=wanita` berakhir `screen=complete step=8` (sebelum lorong utara ditambahkan; rute sesudahnya diperiksa uji unit).
 - **Batasan**: tangan wanita saat rukuk hampir tertutup kain gamis; jamaah duduk belum bergerak shalat di Quba dan Nabawi; sekat Masjidil Haram masih model lama.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Gerakan shalat dan pengaturan area belum ditinjau pembimbing.
+
+## Interior Masjid Quba (2026-12-26)
+
+Cabang `claude/interior-quba`, atas permintaan pemilik proyek ("sekarang interiornya, cari data sedetail mungkin dan build dengan NURBS Rhino, yang rumit Grasshopper dan Blender juga").
+
+- **Sumber**: tapak dari OpenStreetMap; kisi tiang dan tinggi dibaca dari gambar denah dan tampak berlisensi terbuka; bahan dan warna dari sumber tertulis dan foto. Tabel, tautan, perbedaan antar sumber dan semua yang masih perkiraan ada di `docs/UKURAN.md`.
+- **Bentuk**: 17 modul, 184 permukaan NURBS dari Rhino 9 lewat Grasshopper 1 (`tools/rhino/interior.py`): tiang granit, lengkung, kubah berpendentif, kubah luar, mihrab, mimbar, lampu tiga cincin, mahkota tembok, tenda halaman. Blender (`build_quba.py`) menambah jendela, lemari mushaf dan bidang kaligrafi, lalu menghitung cahaya di susunan masjid yang utuh.
+- **Permainan**: `quba.glb` 1,2 MB, 22 modul bertingkat tiga (paling berat 13.760 segitiga), diambil hanya saat pemain mendekati Masjid Quba. Tiang, dinding, tabrakan, tes dan bake memakai satu daftar (`src/game/config/quba.ts`, `render/madinah/qubaModules.ts`). Bangunan lama 100 × 100 m menjadi 53 × 93 m, jadi gerbang, rute, papan, rak dan menara ikut pindah.
+- **Kaligrafi**: tujuh bidang kosong bertanda "perlu aset kaligrafi".
+- **Cacat yang ditemukan saat memeriksa**: pemain wanita tersangkut tiang di pintu sekat, karena penunjuk arah memotong sudut di tiap titik rute. Rute diberi titik di ambang pintu, dan tes baru menjalankan pejalan lewat `stepMission` sampai misi selesai.
+- **Uji**: `qubaModel.test.ts`; `?autopilot=quba` berakhir `screen=complete step=8` untuk pemain pria dan wanita. Autopilot memakai jenis kelamin yang tersimpan, bukan parameter `gender=`; setel dulu lewat `?spawn=…&gender=pria`.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, server pengembangan): ruang shalat malam 60 (terendah 57), halaman siang 58 (terendah 57). Segitiga per layar 200 sampai 337 ribu; dari halaman sedikit di atas batas awal 300 ribu di `docs/ASET.md`.
+- **Batasan**: jumlah kubah kecil 48, sedangkan sumber menyebut 56 atau 54 kubah seluruhnya; atap datar di utara, susunan pola lantai, profil lengkung, ukuran lampu dan perabot adalah perkiraan; tempat wudhu dan lantai wanita di atas tidak digambarkan.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Pengaturan area shalat belum ditinjau pembimbing.

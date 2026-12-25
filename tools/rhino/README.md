@@ -27,7 +27,7 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
 
 ## Mengubah modul interior Masjidil Haram
 
-1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 kubah, 6 sekat); ukuran yang tidak ditulis dianggap 0.
+1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 kubah, 6 sekat, 7 tiang batu, 8 lengkung polos, 9 kubah berpendentif, 10 kubah luar, 11 mihrab, 12 mimbar, 13 lampu cincin, 14 mahkota tembok, 15 tenda); ukuran yang tidak ditulis dianggap 0.
    Angka yang mustahil (lengkung menabrak pelipit, panel plafon terlalu kecil) ditolak dengan pesan galat.
 2. Buka Rhino 9 di Windows dan jalankan perintah `StartScriptServer` di Rhino (atau buka Rhino dengan `/runscript="_StartScriptServer"`), lalu di PowerShell:
    `& "C:\Program Files\Rhino 9\System\RhinoCode.exe" script "<folder repo>\tools\rhino\jalankan_interior.py"`
@@ -50,7 +50,11 @@ lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapita
 `sekat` (jenis 6) dirakit ke `nabawi.glb` oleh `tools/blender/build_tahap6_nabawi.py` (`nb_sekat`), dipakai di Masjid Quba dan Masjid Nabawi; `bentang`, `tinggi` dan
 `puncak` harus sama dengan `SEKAT_NB` di `src/game/config/madinah.ts`. Titik profil tiang bubut dibuat berjarak sama, karena permukaan NURBS yang melewati titik berjarak tidak rata melonjak di antaranya.
 
-Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: sepuluh modul, 229 permukaan. Grasshopper 2 belum dicoba.
+Modul `qb_*` (jenis 7 sampai 15) adalah Masjid Quba, dirakit `tools/blender/build_quba.py`. `bentang`, `kaki` dan `awal`-nya harus cocok dengan `src/game/config/quba.ts`
+(kisi 5,84 m, setengah tiang 0,48 m); `qubaModel.test.ts` gagal bila tidak. `jalankan_interior.py` menolak angka di luar rentang slider Grasshopper (`BATAS`),
+karena slider memotong angka seperti itu tanpa memberi tahu, dan melewati modul yang angkanya tidak berubah.
+
+Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: sepuluh modul Masjidil Haram dan sekat, 229 permukaan; tujuh belas modul Masjid Quba, 184 permukaan (keluaran detail penuh). Grasshopper 2 belum dicoba.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

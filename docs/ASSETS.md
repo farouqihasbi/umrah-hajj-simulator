@@ -18,6 +18,7 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Mas'a (Safa–Marwah) | `masaa.glb` (`build_tahap3.py`), satu lantai, lebar 40 m, miring sesuai OSM | pencocokan dengan denah atau BIM: empat lantai, tanjakan ke bukit |
 | Masyair (Mina, Arafah, Muzdalifah, Jamarat) | `masyair.glb` (`build_tahap5.py`), denah OSM | foto acuan jumrah dan papan batas; lantai atas jembatan yang bisa dijelajahi |
 | Masjid Nabawi, Bir Ali | `nabawi.glb` (`build_tahap6_nabawi.py`) | kaligrafi pintu, foto acuan Kubah Hijau dan interior; bagian dalam lama masih sederhana |
+| Masjid Quba | `quba.glb` (`build_quba.py`, NURBS dari `tools/rhino/interior.py`), 22 modul, tiga tingkat detail | kaligrafi yang sudah diperiksa; gambar kerja arsitek untuk jumlah kubah kecil dan atap utara |
 | Bus, hotel, bandara, kurma, perabot | `layanan.glb` (`build_tahap6_layanan.py`) | foto acuan aula bandara; kamar mandi hotel masih bentuk sederhana |
 | Tempat minum Zamzam | meja dengan empat tabung | dispenser dan rak gelas |
 | Papan penunjuk | papan teks dari canvas (Safa, Marwah, Zamzam) | signage berbahasa Arab/Inggris |
@@ -33,7 +34,7 @@ Kolom "Sekarang" adalah aset sementara di kode.
 
 ## Fase 3 ke atas
 
-Menara Jam dan Abraj Al-Bait (sekarang siluet balok), hotel Jabal Omar, lobi dan kamar hotel, bus, taksi, jalan, terowongan, Masjid Nabawi dengan Kubah Hijau dan payung, Masjid Quba, Qiblatain, kawasan Uhud, tenda Mina, Jamarat, Arafah, Jabal Rahmah, Muzdalifah.
+Menara Jam dan Abraj Al-Bait (sekarang siluet balok), hotel Jabal Omar, lobi dan kamar hotel, bus, taksi, jalan, terowongan, Masjid Nabawi dengan Kubah Hijau dan payung, Qiblatain, kawasan Uhud, tenda Mina, Jamarat, Arafah, Jabal Rahmah, Muzdalifah.
 
 ## Mengganti aset sementara
 

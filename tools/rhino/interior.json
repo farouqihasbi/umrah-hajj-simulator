@@ -10,6 +10,23 @@
     "plafon5": { "jenis": 2, "bentang": 5.0, "tinggi": 9.2, "sayap": 0.7, "dalam": 0.5, "tingkat": 2 },
     "kubah": { "jenis": 5, "bentang": 15.0, "sayap": 0.4, "dalam": 0.6, "awal": 3.0, "puncak": 10.0, "lengan": 32 },
     "lampu": { "jenis": 3, "garis": 2.2, "gantung": 2.5, "lengan": 12 },
-    "sekat": { "jenis": 6, "bentang": 2.4, "tinggi": 1.65, "puncak": 1.9, "kaki": 0.05, "awal": 0.7, "sayap": 0.26, "sel": 5, "tingkat": 4 }
+    "sekat": { "jenis": 6, "bentang": 2.4, "tinggi": 1.65, "puncak": 1.9, "kaki": 0.05, "awal": 0.7, "sayap": 0.26, "sel": 5, "tingkat": 4 },
+    "qb_tiang": { "jenis": 7, "kaki": 0.48, "awal": 4.9, "sayap": 0.68, "dalam": 0.95, "sel": 3, "tingkat": 4 },
+    "qb_lengkung": { "jenis": 8, "bentang": 5.84, "tinggi": 9.4, "tebal": 0.96, "kaki": 0.48, "awal": 4.9, "puncak": 7.9, "batu": 0.26, "pelipit": 0.16 },
+    "qb_lengkung_besar": { "jenis": 8, "bentang": 10.9, "tebal": 3.48, "awal": 4.9, "puncak": 11.1, "batu": 0.32, "pelipit": 0.28, "dalam": 0.96 },
+    "qb_pita_besar": { "jenis": 8, "bentang": 10.9, "tebal": 0.96, "awal": 4.9, "puncak": 11.1, "batu": 0.32, "pelipit": 0.28 },
+    "qb_muka_besar": { "jenis": 8, "bentang": 14.38, "tinggi": 12.3, "tebal": 0.96, "kaki": 1.74, "awal": 4.9, "puncak": 11.1, "batu": 0.32, "pelipit": 0.28 },
+    "qb_kubah_kecil": { "jenis": 9, "bentang": 4.88, "awal": 4.9, "puncak": 7.9, "batu": 0.42, "pelipit": 0.3, "tinggi": 2.5 },
+    "qb_layar": { "jenis": 9, "bentang": 4.88, "awal": 4.9, "puncak": 7.9, "batu": 0.42, "tinggi": 0.75 },
+    "qb_kubah_besar": { "jenis": 9, "bentang": 10.9, "awal": 4.9, "puncak": 11.1, "batu": 0.6, "pelipit": 0.55, "tinggi": 5.6, "lengan": 12, "garis": 4.4 },
+    "qb_kubah_utama": { "jenis": 9, "bentang": 10.9, "awal": 4.9, "puncak": 11.1, "batu": 0.6, "dalam": 5.6, "pelipit": 0.55, "tinggi": 6.0, "lengan": 12, "garis": 5.2 },
+    "qb_atap_kecil": { "jenis": 10, "bentang": 5.84, "awal": 9.4, "tinggi": 10.9, "garis": 5.0, "dalam": 0.4, "puncak": 13.6, "sel": 4 },
+    "qb_atap_besar": { "jenis": 10, "bentang": 13.2, "awal": 12.0, "tinggi": 12.3, "garis": 11.4, "dalam": 0.9, "puncak": 18.6, "sel": 6, "lengan": 12 },
+    "qb_atap_utama": { "jenis": 10, "bentang": 13.2, "awal": 12.0, "tinggi": 12.3, "garis": 12.4, "dalam": 6.2, "puncak": 24.4, "sel": 6, "lengan": 12 },
+    "qb_mihrab": { "jenis": 11, "bentang": 4.4, "tinggi": 6.4, "garis": 1.9, "awal": 2.9, "puncak": 4.9, "dalam": 1.1, "tingkat": 5, "sel": 4 },
+    "qb_mimbar": { "jenis": 12, "bentang": 1.1, "tinggi": 2.3, "garis": 3.4, "lengan": 10, "awal": 1.5, "puncak": 6.6 },
+    "qb_lampu": { "jenis": 13, "garis": 3.6, "gantung": 10.5, "tingkat": 3, "lengan": 32 },
+    "qb_mahkota": { "jenis": 14, "bentang": 2.92, "tinggi": 1.25, "tebal": 0.3, "pelipit": 0.45, "sel": 4 },
+    "qb_tenda": { "jenis": 15, "bentang": 28.8, "awal": 10.3, "sayap": 1.46, "dalam": 0.9, "pelipit": 0.55 }
   }
 }

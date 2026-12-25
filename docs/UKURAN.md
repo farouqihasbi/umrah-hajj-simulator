@@ -356,12 +356,25 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 
 ## Interior Masjid Quba (dibaca 2026-12-26)
 
-Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua (bukan gambar arsitek); yang berbeda ditulis sebagai perbedaan.
+Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua (bukan gambar kerja arsitek); yang berbeda ditulis sebagai perbedaan. Angka dipakai di `src/game/config/quba.ts` dan `tools/rhino/interior.json` (modul `qb_*`).
 
 | Benda | Ukuran atau bentuk | Keyakinan | Sumber |
 |---|---|---|---|
 | Sekat area shalat Quba dan Nabawi | kisi kayu 2,4 × 1,65, puncak 1,9 m; lorong utara Quba selebar 7,2 m | penataan simulasi | Area wanita Quba di utara, dikelilingi sekat, terbagi dua oleh lorong dari pintu utara ke halaman [Q1][Q2][Q3]; bahan dan ukuran sekat tidak disebut |
+| Tapak | 53,4 × 92,6 m; halaman 29,2 × 29,2 m | peta dan gambar denah | OpenStreetMap [Q4]: sekitar 53 × 94 m (4.987 m²), halaman sekitar 31 × 31 m. Luas tertulis: 5.035 m² [Q5], 5.860 m² [Q1] |
+| Kisi tiang | 5,84 m, sembilan petak; ruang shalat berkelompok empat tiang | dibaca dari gambar denah, ketelitian sekitar 0,2 m | [Q6] |
+| Kubah besar | 6 (satu di depan mihrab lebih tinggi) | sumber sepakat | [Q1][Q5]; garis tengah 12 m [Q5] |
+| Kubah kecil | 48 di model | **berbeda antar sumber** | 56 berdiameter 6 m [Q5]; 54 kubah seluruhnya [Q2]. Petak atap datar di utara dan serambi halaman adalah perkiraan |
+| Tinggi | tembok 12,0; kubah kecil 14,6; kubah besar 20,1; kubah utama 26,1; menara 48 m | dibaca dari gambar tampak | [Q6]; menara 47 m [Q5]; kubah utama sekitar 25 m, lima lainnya sekitar 20 m [Q7] |
+| Halaman | marmer putih, hitam dan merah; tenda kain peneduh | bahan bersumber, susunan pola perkiraan | [Q1][Q5], foto [Q8] |
+| Ruang shalat | tiang dan alas dinding granit kelabu, lengkung plester putih, pendentif dan kubah hijau muda, pita hijau emas, lampu tiga cincin, mihrab marmer putih, mimbar di kanan mihrab, lemari mushaf kayu, karpet krem berelung | bentuk dan warna dari foto; ukuran perkiraan | [Q8] |
+| Lebar tiang 0,96 m; pangkal lengkung 4,9 m; puncak lengkung 7,9 dan 11,1 m; ukuran lampu, jendela dan perabot | | perkiraan | diskala dari foto [Q8] |
 
 - [Q1] Wikipedia, "Quba Mosque": https://en.wikipedia.org/wiki/Quba_Mosque
 - [Q2] Madain Project, "Quba Mosque": https://madainproject.com/quba_mosque
 - [Q3] Dunya Camileri, "Qubbah Mosque": https://dunyacamileri.blogspot.com/2012/01/qubbah-mosque-medina-saudi-arabia.html
+- [Q4] OpenStreetMap, relasi 18051738 (© kontributor OpenStreetMap, ODbL): https://www.openstreetmap.org/relation/18051738
+- [Q5] Saudipedia, "مسجد قباء": https://saudipedia.com/مسجد-قباء; angka yang sama di SPA: https://www.spa.gov.sa/N2064006
+- [Q6] Denah, potongan dan tampak oleh Faisal Al-Abdullah, CC BY-SA 3.0 (hanya rujukan ukuran, gambarnya tidak dimuat permainan): https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D9%82%D8%A8%D8%A7%D8%A1_%D9%85%D9%82%D8%B7%D8%B901.jpg
+- [Q7] Marefa, "مسجد قباء": https://www.marefa.org/مسجد_قباء
+- [Q8] Foto di Wikimedia Commons, kategori Quba Mosque (dilihat saja, tidak disalin): https://commons.wikimedia.org/wiki/Category:Quba_Mosque

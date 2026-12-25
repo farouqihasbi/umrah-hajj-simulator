@@ -278,6 +278,31 @@ export function carpetTexture(base: string, line: string, width: number, depth: 
   return t
 }
 
+/** granit kelabu berbintik untuk dinding Masjid Quba, 1,6 m per ulangan, bernat tiap setengahnya */
+export function graniteTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#9d9b95'; g.fillRect(0, 0, w, h)
+    const c = ['#767470', '#b9b6ae', '#5e5d5b', '#cbc7be']
+    for (let i = 0; i < 5200; i++) { g.fillStyle = c[i % 4]; const s = 0.8 + Math.random() * 1.5; g.fillRect(Math.random() * w, Math.random() * h, s, s) }
+    g.fillStyle = '#6d6b67'; for (const y of [0, h / 2]) g.fillRect(0, y, w, 1.5); g.fillRect(0, 0, 1.5, h / 2); g.fillRect(w / 2, h / 2, 1.5, h / 2)
+  }, true)
+}
+
+/** lantai halaman Masjid Quba, satu petak tiang: marmer putih dengan pita hitam di garis tiang dan bintang merah hitam di tengah (warnanya dari sumber, susunannya perkiraan) */
+export function qubaCourtTexture() {
+  return canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = '#f1eee7'; g.fillRect(0, 0, w, h)
+    g.strokeStyle = 'rgba(120,115,105,.28)'; g.lineWidth = 1.5
+    for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo((i * w) / 8, 0); g.lineTo((i * w) / 8, h); g.moveTo(0, (i * h) / 8); g.lineTo(w, (i * h) / 8); g.stroke() }
+    grain(g, w, h, 8)
+    g.fillStyle = '#34322f'; for (const y of [0, h - 22]) g.fillRect(0, y, w, 22); for (const x of [0, w - 22]) g.fillRect(x, 0, 22, h)
+    g.fillStyle = '#8c3f33'; for (const x of [0, w - 22]) for (const y of [0, h - 22]) g.fillRect(x, y, 22, 22)
+    const square = (r: number, a: number) => { g.save(); g.translate(w / 2, h / 2); g.rotate(a); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore() }
+    g.fillStyle = '#34322f'; square(92, 0); square(92, Math.PI / 4); g.fillStyle = '#f1eee7'; square(80, 0); square(80, Math.PI / 4)
+    g.fillStyle = '#8c3f33'; square(48, 0); square(48, Math.PI / 4); g.fillStyle = '#f1eee7'; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, 7); g.fill()
+  }, true)
+}
+
 /** pemandangan dari jendela kamar ke arah Masjidil Haram (lukisan sederhana) */
 export function haramViewTexture(night: boolean) {
   return canvasTexture(512, 256, (g, w, h) => {

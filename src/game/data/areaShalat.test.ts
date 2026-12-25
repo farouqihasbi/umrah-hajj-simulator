@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { GATE_SIGNS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, NABAWI_WOMEN, QB, QUBA_CARPET, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PASSAGE, QUBA_PRAY, QUBA_PRAY_F, QUBA_SCREENS, QUBA_WOMEN, SEKAT_NB, guideSpot, qubaSitters, type Pt, type Rect, type Screen } from '../config/madinah'
+import { GATE_SIGNS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, NABAWI_WOMEN, QB, QUBA_CARPET, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PASSAGE, QUBA_PRAY, QUBA_PRAY_F, QUBA_SCREENS, QUBA_WOMEN, SEKAT_NB, guideSpot, qubaPiers, qubaSitters, type Pt, type Rect, type Screen } from '../config/madinah'
 import { ZAMZAM, nabawiColumns, nabawiSitters } from '../render/madinah/nabawiModules'
 import { stepView } from '../logic/mission'
 import { stepsFor } from './madinahMission'
@@ -10,7 +10,7 @@ const inR = (p: Pt, r: Rect) => p[0] > r.x0 && p[0] < r.x1 && p[1] > r.z0 && p[1
 /** jarak titik ke sebuah sekat (ruas sepanjang lebarnya) */
 const gap = ([x, z]: Pt, s: Screen) => { const along = s.ry ? z - s.p[2] : x - s.p[0], off = s.ry ? x - s.p[0] : z - s.p[2]; return Math.hypot(Math.max(0, Math.abs(along) - SEKAT_NB.w / 2), off) }
 const walk = (route: Pt[]) => route.slice(1).flatMap((b, i) => Array.from({ length: 101 }, (_, k): Pt => [route[i][0] + ((b[0] - route[i][0]) * k) / 100, route[i][1] + ((b[1] - route[i][1]) * k) / 100]))
-const QUBA_COLS: Pt[] = [600, 610, 620, 630, 640, 650, 660, 670, 680].flatMap((x) => [3035, 3045, 3095, 3105].map((z): Pt => [x, z]))
+const QUBA_COLS = qubaPiers()
 
 test('Quba: pria duduk di ruang selatan, wanita di ruang utara di balik sekat; tidak ada yang tercampur', () => {
   const men = qubaSitters(40), women = qubaSitters(30, true)
@@ -27,7 +27,8 @@ test('Quba: pria duduk di ruang selatan, wanita di ruang utara di balik sekat; t
 test('Quba: sekat menutup seluruh lebar masjid kecuali lorong utara dan satu jalan masuk di tiap sisi, dan bebas dari tiang', () => {
   const xs = QUBA_SCREENS.filter((s) => !s.ry).map((s) => s.p[0]), gaps = xs.slice(1).map((x, i) => x - xs[i] - SEKAT_NB.w)
   expect(gaps.filter((g) => g > 1).length).toBe(3); expect(gaps.filter((g) => g > 4).length).toBe(3); expect(Math.min(...gaps)).toBeGreaterThanOrEqual(-1e-9)
-  expect(xs[0] - SEKAT_NB.w / 2 - QB.x0).toBeLessThan(0.7); expect(QB.x1 - xs[xs.length - 1] - SEKAT_NB.w / 2).toBeLessThan(0.7)
+  // ujungnya menempel di dinding setebal 0,8 m
+  expect(xs[0] - SEKAT_NB.w / 2 - QB.x0).toBeLessThan(0.9); expect(QB.x1 - xs[xs.length - 1] - SEKAT_NB.w / 2).toBeLessThan(0.9)
   // lorong dari pintu utara ke halaman bebas sekat dan diapit sekat di kedua sisinya, tanpa orang duduk di dalamnya
   for (const p of walk([[640, QB.z0], [640, QUBA_WOMEN.z1 + 1]])) for (const s of QUBA_SCREENS) expect(gap(p, s)).toBeGreaterThan(3)
   for (const p of qubaSitters(30, true)) expect(p[0] < QUBA_PASSAGE[0] || p[0] > QUBA_PASSAGE[1]).toBe(true)

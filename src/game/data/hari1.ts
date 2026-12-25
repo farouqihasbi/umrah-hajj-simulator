@@ -9,11 +9,11 @@ export const H1 = {
   /** Tour Leader menunggu di lobi */
   tl: [-12, 232] as Pt,
   /** mutawwif menunggu di halaman dalam Masjid Quba */
-  mutawwif: [634, 3066] as Pt,
+  mutawwif: [634, 3074.5] as Pt,
   /** lobi → pintu hotel → zebra cross → halte bus */
   toBus: [[-12, 232], [-21, 222], [-21, 206], [-21, 160], [232, 158], [237, 161]] as Pt[],
   /** halte Quba → alun-alun → gerbang barat → halaman dalam */
-  toQuba: [[552, 3142], [565, 3100], ...QUBA_ENTRY.slice(0, 3), [630, 3068]] as Pt[],
+  toQuba: [[552, 3142], [565, 3100], ...QUBA_ENTRY.slice(0, 3), [630, 3072]] as Pt[],
   /** titik turun bus di Quba dan di Masjid Nabawi */
   qubaStop: [548, 3140] as Pt, cityStop: [232, 154] as Pt,
 }
