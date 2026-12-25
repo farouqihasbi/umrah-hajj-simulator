@@ -1147,3 +1147,15 @@ Cabang `claude/karakter-ihram-gamis`. Pemilik proyek mengirim 14 gambar acuan da
 - **Batasan**: kain mengikuti rangka, bukan simulasi kain, jadi lutut saat duduk masih bersudut; tangan masih sederhana; busana wanita belum diubah.
 - **FPS** di laptop pemilik proyek (Chrome, 2026-12-25, tanpa batas 30 kecuali disebut), pratinjau `3b7dc8b`, dibandingkan dengan versi tayang `82c433c` yang diukur di hari yang sama: tiruan layar HP Rendah berbatas 30 di Mataf 34 (lama 33); HP Rendah di Mataf 216 (203), di luar tangga Marwah 159 (148); HP Sangat ringan 223 (216) dan 216 (202); laptop Sedang di Mataf 87 (74), di luar tangga Marwah 54 (47). Ukuran pertama versi baru lebih rendah (142 di Mataf HP Rendah; 41 dengan titik terendah 22 di luar tangga Marwah) dan tidak terulang, jadi angka antarukuran di laptop ini berayun.
 - **Belum diuji**: HP sungguhan.
+
+### Penghalusan karakter (2026-12-25)
+
+Cabang `claude/karakter-haluskan`, atas permintaan pemilik proyek ("haluskan dulu").
+
+- Punggung kain ihram dua bahu: lipatan melengkung menggantung dari bahu ke bahu; ujung kain dipotong serong, bukan kotak.
+- Idtiba': kain jatuh lurus dari dada ke pinggul (`fall`), tidak lagi menyempit lalu menggembung di pinggang.
+- Sabuk: gesper logam; di punggung dibuat lebih pendek supaya tidak menembus kain.
+- Lengan: otot lengan atas dan bawah, bahu lebih bulat, kerut siku gamis lebih lunak. Badan pemain dibangun dua potong (`body_up`, `body_low`) yang disambung di pinggang; bagian bawah selalu tertutup kain, jadi segitiganya dipindah ke bahu dan lengan. Jumlah segitiga badan tetap 1.940.
+- Tali kartu di tengkuk masuk ke balik kain.
+- **Belum selesai**: abaya masih menembus hijab panjang saat berdiri, rukuk dan sujud. Mengubah bobot tulang sudah dicoba tiga cara dan tidak menolong, jadi dikembalikan; bentuk hijab panjang perlu dibuat ulang. Gambar tangan dan lutut saat duduk juga belum diubah.
+- **Belum diuji**: HP sungguhan.

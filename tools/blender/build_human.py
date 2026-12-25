@@ -116,7 +116,12 @@ def sd_torso(P, g=0.0, disp=0.0):
 def sd_arm(P, s, g=0.0, ge=None):
     ge = g if ge is None else ge
     a, b, c = side(SH, s), side(EL, s), side(WR, s)
-    d = smin(cap(P, a, b, .054 + g, .041 + ge), cap(P, b, c, .043 + ge, .028 + ge), .03)
+    d = smin(cap(P, a, b, .054 + g, .040 + ge), cap(P, b, c, .041 + ge, .027 + ge), .03)
+    # otot lengan: depan dan belakang lengan atas, lalu pangkal lengan bawah yang lebih tebal daripada pergelangan
+    u, v = b - a, c - b
+    d = smin(d, cap(P, a + u * .38 + [0, -.012, 0], a + u * .74 + [0, -.011, 0], .040 + g, .034 + g), .016)
+    d = smin(d, cap(P, a + u * .26 + [s * .002, .012, 0], a + u * .60 + [s * .002, .010, 0], .040 + g, .034 + g), .016)
+    d = smin(d, cap(P, b + v * .10 + [s * .007, .002, 0], b + v * .40 + [s * .003, 0, 0], .039 + ge, .033 + ge), .018)
     return smin(d, ell(P, side(np.array([.160, .012, 1.338]), s), (.060 + g, .062 + g, .062 + g)), .03)
 
 
@@ -270,7 +275,7 @@ MATS = {n: (c, r) for n, c, r in [
     ('skin', SKIN, .55), ('hair', '#15110e', .62), ('hijab', '#ece6d6', .85), ('sandal', '#4a3524', .7), ('torso', SKIN, .55), ('armU_L', SKIN, .55), ('armU_R', SKIN, .55),
     ('armLo', SKIN, .55), ('hip', SKIN, .55), ('leg', SKIN, .55), ('foot', SKIN, .55), ('cloth', '#f5f3ec', .92), ('vest', '#0E4F45', .8), ('flag', '#0E4F45', .8),
     ('acc', '#2b2a28', .6), ('card', '#eef1f5', .4), ('lanyard', '#2a5db0', .7), ('pack', '#3f5a72', .8), ('shop', '#d4a646', .6), ('paper', '#2e5b3a', .6),
-    ('sole', '#b08a5c', .8), ('kopiah', '#f4f1e8', .9), ('belt', '#6a4a32', .55), ('fringe', '#f5f3ec', .95)]}
+    ('sole', '#b08a5c', .8), ('kopiah', '#f4f1e8', .9), ('belt', '#6a4a32', .55), ('fringe', '#f5f3ec', .95), ('logam', '#c3bfb4', .32)]}
 M = {}
 for n, (c, r) in MATS.items():
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
@@ -328,6 +333,21 @@ def body_fn(P, cut=True):
     return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
 
 
+def body_up(P):
+    """badan pemain di atas pinggang: dada, bahu, dan lengan yang bisa terlihat"""
+    arm_k = .0005 + .0215 * sstep(1.10, 1.22, P[..., 2]); d = np.maximum(sd_torso(P), 1.11 - P[..., 2])
+    for s in (-1, 1): d = smin(d, np.maximum(wrist(P, s), WR[2] + .06 - P[..., 2]), arm_k)
+    for s in (-1, 1): d = smin(d, sd_trap(P, s), .04)
+    return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
+
+
+def body_low(P):
+    """badan pemain dari pinggang ke bawah: selalu tertutup kain kecuali kaki, jadi cukup sedikit segitiga"""
+    d = sd_torso(P)
+    for s in (-1, 1): d = smin(smin(d, sd_leg(P, s), .03), sd_foot(P, s), .015)
+    return np.maximum(d, P[..., 2] - 1.13)
+
+
 def body_mat(c):
     x, y, z = c.T; a = np.abs(x); out = np.full(len(c), 'torso', object)
     out[z < 1.09] = 'hip'; out[z < .42] = 'leg'; out[z < .095] = 'foot'
@@ -342,6 +362,9 @@ part('body', sd_head, (-.11, -.13, 1.40), (.11, .13, 1.70), 'skin', 'kepala', h=
 for s, n in ((1, 'L'), (-1, 'R')):
     x0, x1 = sorted((s * .17, s * .30))
     part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028, whole=lambda P, s=s: wrist(P, s))
+
+part('body', body_up, (-.34, -.24, .86), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False))
+part('body', body_low, (-.24, -.24, 0), (.24, .16, 1.15), body_mat, 'body', whole=lambda P: body_fn(P, False))
 
 
 # ---------------------------------------------------------------- rambut
@@ -476,7 +499,12 @@ def arm_drape(P, s, f, low):
 
 def over_izar(P, disp, lo=-.002):
     """bagian bawah kain atas: jatuh di luar kain bawah dan sabuk"""
-    return tube(P, [.50, .65, .80, .90, .99, 1.08, 1.17, 1.28], [.228, .225, .223, .222, .221, .198, .190, .190], [.178, .175, .173, .173, .173, .150, .142, .142], [.002, .004, .008, .010, .005, .002, .002, .004], np.maximum(disp, lo), 2.15) + .14 * sstep(1.02, 1.27, P[..., 2])
+    return tube(P, [.50, .65, .80, .90, .99, 1.08, 1.17, 1.28], [.228, .225, .223, .222, .221, .198, .190, .190], [.178, .175, .173, .173, .173, .160, .142, .142], [.002, .004, .008, .010, .005, .002, .002, .004], np.maximum(disp, lo), 2.15) + .14 * sstep(1.02, 1.27, P[..., 2])
+
+
+def fall(P, disp):
+    """kain idtiba' jatuh lurus dari dada ke pinggul, tanpa menyempit di pinggang (sabuk tidak dipakai di baliknya)"""
+    return tube(P, [.50, .70, .82, .92, 1.02, 1.12, 1.22, 1.34], [.230, .226, .222, .217, .208, .197, .186, .176], [.180, .174, .169, .164, .157, .149, .141, .132], [.002, .005, .008, .010, .008, .006, .006, .008], disp + .010 * sstep(.0, -.09, P[..., 1]) * sstep(1.02, .90, P[..., 2]), 2.2) + .10 * sstep(1.16, 1.34, P[..., 2])
 
 
 def fan(P, n1, sx, sz, m):
@@ -500,7 +528,9 @@ def rida_fn(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 11, 31); n2 = noise(P, 26, 32); front = sstep(.03, -.03, y)
     # lipatan menggantung: melengkung dari bahu ke bahu di depan dan belakang
     diag = z + front * (.62 * x + .9 * x * x) + (1 - front) * (1.4 * x * x - .35 * x)
-    f = .0135 * rdg(diag * 52 + n1 * 2.4) * sstep(1.43, 1.32, z) * (.70 + .45 * n2) * sstep(.26, .17, np.abs(x)) + .0035 * n1 + .002 * n2
+    f = front * .0135 * rdg(diag * 52 + n1 * 2.4) * sstep(1.43, 1.32, z) * (.70 + .45 * n2) * sstep(.26, .17, np.abs(x)) + .0035 * n1 + .002 * n2
+    swag = np.hypot((x - .13) * .82, z - 1.47)
+    f = f + (1 - front) * .0195 * rdg(swag * 60 + n1 * 1.9 + .6) * sstep(.07, .16, swag) * (.80 + .35 * n2) * sstep(.27, .20, np.abs(x))
     arm = np.arctan2(np.abs(x) - .20, -y)
     f = f + .0090 * rdg(arm * 6 + n1 * 2 + z * 8) * sstep(.15, .21, np.abs(x)) * sstep(1.32, 1.18, z)
     # lembar kanan menumpuk ke bahu kiri: tepi kain menyerong di dada
@@ -509,37 +539,40 @@ def rida_fn(P):
     d = rida_shape(P, .015) - f
     d = smin(d, over_izar(P, f * .8), .03)
     # kain terkumpul longgar di pangkal leher
-    ring = np.hypot(np.hypot(x / 1.06, y - .006) - .092 - .010 * n1, (z - 1.408 - .10 * (y - .0) + .03 * front) * .8) - .020 - .006 * rdg(np.arctan2(x, -y) * 4 + z * 130 + n1 * 2)
+    ring = np.hypot(np.hypot(x / 1.06, y - .006) - .092 - .010 * n1, (z - 1.408 - .10 * (y - .0) + .03 * front) * .8) - .020 - .006 * (1 - front) - .006 * rdg(np.arctan2(x, -y) * 4 + z * 130 + n1 * 2)
     d = smin(d, ring, .022)
     d = cloth_cape(P, d, rida_low(x, y))
     for s, low in ((1, .930), (-1, 1.015)): d = smin(d, arm_drape(P, s, f, low), .02)
-    d = smin(d, tail(P, .110, .985, .078, 34), .012)
+    d = smin(d, tail(P, .128, 1.130, .088, 34), .012)
     # leher terbuka
     return smax(d, -smin(cap(P, (0, .012, 1.40), (0, .004, 1.60), .070, .085), ell(P, (.010, -.09, 1.43), (.045, .06, .050)), .03), .012)
 
 
-def tail(P, x0, z0, w, seed):
+def tail_low(x, x0, z0): return z0 - .38 * (x - x0) + .006 * np.sin((x - x0) * 60)
+
+
+def tail(P, x0, z0, w, seed, under=None):
     """ujung kain yang menjuntai di punggung dari bahu kiri, mengikuti punggung lalu jatuh lurus"""
     n1 = noise(P, 14, seed); H = P.copy(); H[..., 2] = np.maximum(P[..., 2], 1.10)
-    o = np.minimum(rida_shape(H, .024, False), over_izar(P, .010)) - .008 * rdg((P[..., 0] - x0) * 85 + n1 * 1.5)
-    return smax(np.maximum(o, -(o + .02)), np.maximum(np.maximum(np.abs(P[..., 0] - x0 - .02 * (P[..., 2] - 1.2)) - w, z0 - P[..., 2]), np.maximum(.02 - P[..., 1], P[..., 2] - 1.40)), .008)
+    o = np.minimum(rida_shape(H, .024, False), (under or over_izar)(P, .010)) - .008 * rdg((P[..., 0] - x0) * 85 + n1 * 1.5)
+    return smax(np.maximum(o, -(o + .02)), np.maximum(np.maximum(np.abs(P[..., 0] - x0 - .02 * (P[..., 2] - 1.2)) - w, tail_low(P[..., 0], x0, z0) - P[..., 2]), np.maximum(.02 - P[..., 1], P[..., 2] - 1.40)), .008)
 
 
 def tail_fringe(fn, x0, z0, w, ln=.050):
     def make():
         x = np.linspace(x0 - w * .92, x0 + w * .92, 5); y = np.linspace(.40, .03, 200)
-        P = np.stack(np.broadcast_arrays(x[:, None], y[None], z0 + .016), -1); i = np.argmax(fn(P) < 0, 1)
-        a = np.stack([x, y[i] + .001, np.full(5, z0 + .006)], -1); return a, a + [0, .003, -ln], x - x[0]
+        zz = tail_low(x, x0, z0); P = np.stack(np.broadcast_arrays(x[:, None], y[None], zz[:, None] + .016), -1); i = np.argmax(fn(P) < 0, 1)
+        a = np.stack([x, y[i] + .001, zz + .006], -1); return a, a + [0, .003, -ln], x - x[0]
     return make
 
 
 part('rida', rida_fn, (-.36, -.27, .82), (.37, .27, 1.49), 'cloth', 'cape', h=.006, fine=lambda P: rida_fn(P) - .0011 * noise(P, 62, 35))
 ribbon('rida', hem_fringe(rida_fn, .75, 1.95, rida_low), 'fringe', 'cape')
-ribbon('rida', tail_fringe(rida_fn, .106, .985, .078), 'fringe', 'cape')
+ribbon('rida', tail_fringe(rida_fn, .126, 1.130, .088), 'fringe', 'cape')
 
 
 def idtiba_low(x, y):
-    f = sstep(.05, -.05, y)
+    f = sstep(.13, -.10, y)
     return f * np.interp(x, [-.18, .18], [.735, .700]) + (1 - f) * np.interp(x, [-.18, .18], [.860, .760])
 
 
@@ -547,15 +580,17 @@ def idtiba_fn(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 11, 41); n2 = noise(P, 26, 42); front = sstep(.03, -.03, y)
     # kain lewat bawah ketiak kanan lalu naik ke bahu kiri; bahu kanan terbuka
     e = (x + .115) * -.66 + (z - 1.235) * .75 + .006 * n1
-    f = .0150 * fan(P, n1, .17, 1.45, 8.5) * (.75 + .35 * n2) * sstep(.62, .95, z) + .0030 * n1
+    f = front * .0150 * fan(P, n1, .17, 1.45, 8.5) * (.75 + .35 * n2) * sstep(.62, .95, z) + .0030 * n1
+    f = f + (1 - front) * .0215 * fan(P, n1, .18, 1.50, 9.5) * (.80 + .30 * n2) * sstep(.70, .98, z)
     # kain yang tergulung di sepanjang tepi atas, dan lipatan jatuh di bawah pinggang
     f = f + .0085 * rdg(e * 92 + n1 * 2.0) * np.exp(-((e + .045) / .055) ** 2)
     f = f + .0080 * rdg(np.arctan2(x, -y) * 7 + n1 * 1.8) * sstep(1.05, .80, z)
+    f = np.maximum(f, -.005) + .009 * sstep(-.09, -.135, x) * sstep(1.08, 1.15, z)
     d = rida_shape(P, .015, False) - f
-    d = smin(d, over_izar(P, f - .004 * sstep(.95, 1.04, z), -.006), .05)
+    d = smin(d, fall(P, np.maximum(f, -.004)), .05)
     d = smax(d, e - .012 - .05 * sstep(.05, .16, x), .010)
     d = smin(cloth_cape(P, d, idtiba_low(x, y)), arm_drape(P, 1, f, .935), .02)
-    d = smin(d, tail(P, .105, .80, .068, 44), .012)
+    d = smin(d, tail(P, .105, .80, .068, 44, fall), .012)
     return smax(d, -cap(P, (-.012, .012, 1.40), (-.02, .004, 1.60), .068, .085), .012)
 
 
@@ -569,8 +604,18 @@ def belt_shell(P, g0, g1):
     q = tube(P, [.93, .99, 1.08], [.210, .198, .190], [.156, .146, .141], [.008, .004, .002], 0, 2.15); return np.maximum(q - g1, -(q - g0))
 
 
-part('belt', lambda P: smax(belt_shell(P, -.012, .009), np.abs(P[..., 2] - 1.003 - .03 * P[..., 1]) - .038, .003), (-.23, -.19, .93), (.23, .19, 1.07), 'belt', 'hips', h=.0045)
-part('belt', lambda P: np.maximum(belt_shell(P, .004, .014), rbox(P, (.035, -.14, 1.000), (.030, .05, .026), .004)), (-.02, -.18, .95), (.09, -.10, 1.05), 'acc', 'hips', h=.003)
+part('belt', lambda P: smax(belt_shell(P, -.012, .009), np.abs(P[..., 2] - 1.003 - .03 * P[..., 1] * (P[..., 1] < 0)) - .038 + .011 * sstep(.0, .09, P[..., 1]), .003), (-.23, -.19, .93), (.23, .19, 1.07), 'belt', 'hips', h=.0045)
+BUCKLE = (-.082, .999)
+
+
+def buckle_fn(P):
+    """gesper logam: bingkai persegi, palang tengah, dan dua paku di kiri-kanannya"""
+    x, z = P[..., 0] - BUCKLE[0], P[..., 2] - BUCKLE[1]; box = lambda a, b: np.maximum(np.abs(x) - a, np.abs(z) - b)
+    m = np.maximum(box(.031, .029), -box(.0215, .0195)); m = np.minimum(m, box(.0040, .029)); m = np.minimum(m, np.maximum(np.abs(z) - .0035, np.abs(x + .012) - .020))
+    return np.maximum(np.maximum(belt_shell(P, .004, .0165), m), P[..., 1])
+
+
+part('belt', buckle_fn, (-.125, -.19, .95), (-.04, -.09, 1.05), 'logam', 'hips', h=.0022)
 
 
 def kopiah_fn(P):
@@ -611,7 +656,7 @@ def sleeve_fn(s, g0, g1, wr=0.0, seed=0):
         d = smin(cap(P, a, b, .056 + g0, .045 + g0), cap(P, b, c, .045 + g0, .032 + g1), .03)
         # kerutan di siku dan di bawah bahu
         cr = np.exp(-((z - EL[2]) / .07) ** 2) + .55 * np.exp(-((z - 1.30) / .05) ** 2) + .4 * np.exp(-((z - WR[2] - .04) / .05) ** 2)
-        d = d - .0052 * rdg(z * 120 + P[..., 1] * 70 * s + n1 * 3) * cr - .0028 * n1
+        d = d - .0036 * rdg(z * 120 + P[..., 1] * 70 * s + n1 * 3) * cr - .0028 * n1
         return smax(d, WR[2] - .012 - wr - z, .004)
     return fn
 
@@ -738,7 +783,7 @@ part('idcard', lambda P: rbox(P, (0, -.1725, 1.10), (.022, .001, .024), .001), (
 
 
 def lany(P):
-    x, y, z = P[..., 0], P[..., 1], P[..., 2]; o = onshirt(.004)(P)
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]; o = onshirt(.004)(P) + .016 * sstep(.0, .05, P[..., 1])   # di tengkuk tali masuk ke balik kain
     w = np.abs(np.abs(x) - np.clip((z - 1.14) * .27, 0, .075)) - .007
     return np.maximum(np.maximum(np.maximum(o - .004, -(o + .014)), w), np.maximum(1.14 - z, np.where(y < .0, -1, 1.36 - z)))
 
@@ -803,13 +848,13 @@ part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fo
 TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3}
 SL = (160, 130, 80, 16)
 TRIS = {
-    'body': [(1200, 820, 440, 110), (340, 230, 120, 36), (200, 100, 50, 10), (200, 100, 50, 10)],
+    'body': [(0, 820, 440, 110), (340, 230, 120, 36), (200, 100, 50, 10), (200, 100, 50, 10), (880, 0, 0, 0), (320, 0, 0, 0)],
     'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
     'hijab_travel': [(620, 0, 0, 0)], 'hijab_short': [(660, 520, 320, 64)], 'hijab': [(720, 560, 340, 70)], 'hijab_square': [(740, 0, 0, 0)],
     'hijab_waist': [(760, 0, 0, 0)], 'hijab_long': [(800, 640, 400, 84)],
-    'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(760, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(760, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
-    'sandal': [(46, 0, 0, 0), (76, 0, 0, 0), (60, 0, 0, 0)] * 2, 'belt': [(120, 0, 0, 0), (28, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
-    'robe_m': [(900, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
+    'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(850, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(980, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
+    'sandal': [(46, 0, 0, 0), (76, 0, 0, 0), (60, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
+    'robe_m': [(1040, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
     'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)],
     'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
     'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
