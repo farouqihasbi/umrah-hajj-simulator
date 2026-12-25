@@ -6,6 +6,7 @@ import { CROWD_LOD, crowdLod } from './crowdLod'
 import { partsFor } from './parts'
 import * as THREE from 'three'
 import { floatCopy } from './attr'
+import { FOLD_NODES } from './fabric'
 
 /** baca bagian JSON sebuah berkas GLB */
 function glb(name: string) {
@@ -31,7 +32,7 @@ test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hil
   for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
     if (!on || full.tris[part] === undefined || ['sandal', 'flag'].includes(part)) continue
     expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
-    if (!['bag', 'bag_f', 'idcard'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
+    if (!['bag', 'bag_f', 'bag_i', 'idcard'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
   }
   for (const m of crowd.mats) expect(full.mats).toContain(m)
 })
@@ -96,4 +97,22 @@ test('tokoh tanpa wajah: tidak ada simpul atau bahan mata, alis, hidung, mulut, 
 
 test('rangka punya siku, lutut dan pergelangan kaki di kedua sisi, dan klip bersedekap', () => {
   for (const j of ['fore', 'shin', 'foot']) for (const s of ['L', 'R']) expect(full.joints).toContain(`${j}_${s}`)
+})
+
+test('gambar lipatan: satu per simpul berbusana, 1024 px atau kurang, kecil, dan simpulnya punya koordinat gambar', () => {
+  const dir = join(import.meta.dir, '../../../../public/assets/characters'), b = readFileSync(join(dir, 'minifig.glb'))
+  const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
+  let total = 0
+  for (const n of FOLD_NODES) {
+    const w = readFileSync(join(dir, `lipatan_${n}.webp`)); total += w.length
+    expect(w.subarray(8, 16).toString('latin1')).toBe('WEBPVP8 ')
+    expect([w.readUInt16LE(26) & 0x3fff, w.readUInt16LE(28) & 0x3fff]).toEqual([1024, 1024])
+    for (const p of j.meshes[j.nodes.find((x: { name: string }) => x.name === n).mesh].primitives) expect(p.attributes.TEXCOORD_0).toBeDefined()
+  }
+  expect(total).toBeLessThan(400 * 1024)
+})
+
+test('tinggi kancing di shader sama dengan yang dibuat skrip Blender', () => {
+  const read = (f: string) => /BUTTONS = \[([^\]]+)\]/.exec(readFileSync(join(import.meta.dir, f), 'utf8'))![1]
+  expect(read('fabric.ts')).toBe(read('../../../../tools/blender/build_human.py'))
 })

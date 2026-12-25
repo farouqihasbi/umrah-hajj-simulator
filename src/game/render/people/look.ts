@@ -31,6 +31,10 @@ export interface Look {
   vest?: string
   /** model rambut pria; kosong = ikal */
   hairStyle?: HairStyle
+  /** kopiah rajut putih (gamis dan koko); diabaikan saat berihram (parts.ts: wearsKopiah) */
+  kopiah?: boolean
+  /** sabuk di atas kain ihram bawah */
+  belt?: boolean
   /** model hijab wanita; kosong = sedang */
   hijabStyle?: HijabStyle
 }
@@ -64,7 +68,7 @@ export const SKIN = ['#f0c8a0', '#e3b48c', '#cf9f72', '#b98558', '#9a6a44', '#74
 const HAIR = ['#15110e', '#1f1611', '#2b1d14']
 // uban NPC dibuat abu-abu tua: tudung rambut berwarna terang terbaca seperti peci, padahal jamaah pria berihram tidak berpenutup kepala
 const GREY = ['#5c5c5c', '#6b6b6b', '#7a7a7a']
-const GAMIS = ['#f4f1e8', '#ece6d6', '#d9d6cf', '#c9d3dc', '#d8ccb4', '#b9bfae', '#8f8c86']
+const GAMIS = ['#f4f1e8', '#ece6d6', '#d9d6cf', '#c9d3dc', '#d8ccb4', '#b9bfae', '#8f8c86', '#55565a']
 const KOKO = ['#f4f1e8', '#e6eef2', '#e9e2cf', '#cfd8c8']
 const PANTS = ['#2b2f38', '#3a3a3e', '#4a4436', '#252a33']
 const ABAYA = ['#16161a', '#16161a', '#24262e', '#1f2a3a', '#ece6d6', '#f4f1e8', '#b79a94', '#9aa58e', '#8a7868', '#4a2f38']
@@ -97,6 +101,8 @@ export function makeLook(seed: number, ctx: Ctx = 'city', force?: Partial<Look>)
   look.hijabStyle = k < 5 ? 'sedang' : k < 8 ? 'panjang' : 'pendek'
   // model rambut yang bervolume (ikal, sedang) lebih sering; potongan pendek hanya untuk rambut gelap, botak jarang
   look.hairStyle = age === 2 ? (k < 5 ? 'ikal' : k < 9 ? 'sedang' : 'botak') : k < 4 ? 'ikal' : k < 7 ? 'pendek' : 'sedang'
+  // sebagian pria bergamis atau berkoko memakai kopiah
+  if (outfit === 'gamis' ? k < 6 : outfit === 'koko' && k < 3) look.kopiah = true
   const out: Look = { ...look, ...force }
   // lanjut usia: membungkuk, sebagian bertongkat; petugas tidak
   if (out.age === 2 && ctx !== 'staff') { out.elder = force?.elder ?? true; out.cane = force?.cane ?? (out.elder && !out.handbag && k % 2 === 0) }
@@ -150,6 +156,9 @@ export interface Avatar {
   idCard: boolean
   backpack?: boolean
   handbag?: boolean
+  /** kopiah rajut di luar ihram, dan sabuk ihram; kosong = dipakai */
+  kopiah?: boolean
+  belt?: boolean
 }
 export const SKIN_CHOICES: [string, string][] = [['#e3b48c', 'Terang'], ['#cf9f72', 'Kuning langsat'], [NATURAL, 'Sawo matang'], ['#9a6a44', 'Cokelat'], ['#74492d', 'Cokelat tua']]
 export const HAIR_CHOICES: [string, string][] = [['#15110e', 'Hitam'], ['#2b1d14', 'Cokelat tua'], ['#8f8f8f', 'Abu-abu'], ['#dcdcd8', 'Putih']]
@@ -159,6 +168,7 @@ export const MEN_WEAR: Record<string, { name: string; outfit: Outfit; cloth: str
   putih: { name: 'Gamis putih', outfit: 'gamis', cloth: '#f4f1e8' },
   krem: { name: 'Gamis krem', outfit: 'gamis', cloth: '#d8ccb4' },
   abu: { name: 'Gamis abu-abu', outfit: 'gamis', cloth: '#b9bcc0' },
+  abuTua: { name: 'Gamis abu-abu tua', outfit: 'gamis', cloth: '#55565a' },
   koko: { name: 'Koko dan celana', outfit: 'koko', cloth: '#f4f1e8' },
   kemeja: { name: 'Kemeja perjalanan', outfit: 'koko', cloth: '#7d9bb5' },
   seragam: { name: 'Seragam rombongan', outfit: 'koko', cloth: '#0E4F45' },
@@ -173,12 +183,12 @@ export function playerLook(female: boolean, state: ClothingState | boolean, wear
   const ihram = state === true || state === 'IHRAM', w = WOMEN_WEAR[wear] ?? WOMEN_WEAR.krem, mw = MEN_WEAR[av.menWear] ?? MEN_WEAR.putih
   const base = { age: 1 as const, skin: realSkin(av.skin), hair: av.hair, hairStyle: av.hairStyle ?? 'ikal', hijabStyle: av.hijabStyle ?? 'sedang', beard: 0 as const, w: av.build, cloth2: PANTS[0], sling: av.sling, idCard: av.idCard && !ihram, backpack: !!av.backpack, handbag: !!av.handbag }
   if (female) return { ...base, female: true, h: 0.96 * height, outfit: 'abaya', cloth: w.cloth, hijab: av.hijab || w.hijab }
-  return { ...base, female: false, h: height, hijab: '', outfit: ihram ? 'ihram' : mw.outfit, cloth: ihram ? IHRAM : state === 'SHOPPING' && av.menWear === 'putih' ? '#d9d6cf' : mw.cloth }
+  return { ...base, female: false, h: height, hijab: '', outfit: ihram ? 'ihram' : mw.outfit, kopiah: !ihram && (av.kopiah ?? true), belt: ihram && (av.belt ?? true), cloth: ihram ? IHRAM : state === 'SHOPPING' && av.menWear === 'putih' ? '#d9d6cf' : mw.cloth }
 }
 /** Tour Leader: pemimpin rombongan berseragam travel dengan rompi, kartu identitas, tas kecil dan bendera; tanpa penutup kepala */
 export const TOURLEADER_LOOK: Look = { female: false, age: 1, skin: NATURAL, hair: HAIR[1], beard: 0, h: 1.01, w: 1.03, outfit: 'staff', cloth: '#f1f1ee', cloth2: '#2b2f38', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
-/** Mutawwif: pembimbing ibadah bergamis dan berjanggut; perannya menjelaskan manasik dan sejarah, terpisah dari Tour Leader */
-export const MUTAWWIF_LOOK: Look = { female: false, age: 2, skin: NATURAL, hair: '#2a2622', beard: 2, h: 1.0, w: 1.06, outfit: 'gamis', cloth: '#ece6d6', cloth2: '#2b2f38', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
+/** Mutawwif: pembimbing ibadah bergamis dan berkopiah; perannya menjelaskan manasik dan sejarah, terpisah dari Tour Leader */
+export const MUTAWWIF_LOOK: Look = { female: false, age: 2, skin: NATURAL, hair: '#2a2622', beard: 2, h: 1.0, w: 1.06, outfit: 'gamis', kopiah: true, cloth: '#ece6d6', cloth2: '#2b2f38', hijab: '', sling: true, idCard: true, backpack: false, handbag: false }
 /** Tour Leader wanita: gamis panjang gelap, rompi rombongan, hijab, kartu identitas; warna kulit, tinggi dan model hijab mengikuti pilihan pemain */
 export function femaleLeaderLook(height = 1, av: Avatar = DEFAULT_AVATAR): Look {
   return { female: true, age: 1, skin: realSkin(av.skin), hair: av.hair, beard: 0, h: 0.96 * height, w: av.build, outfit: 'staff', cloth: '#1f2a3a', cloth2: '#2b2f38', hijab: av.hijab || '#f1f1ee', hijabStyle: av.hijabStyle ?? 'sedang', sling: true, idCard: true }

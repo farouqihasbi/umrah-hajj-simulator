@@ -95,7 +95,9 @@ export function Wardrobe() {
               <>
                 <div className="quality"><span className="label">Model rambut</span>
                   <div className="seg wrap">{HAIR_STYLES.map(([k, n]) => <button key={k} className={opt((av.hairStyle ?? 'ikal') === k)} onClick={() => put({ hairStyle: k })}>{n}</button>)}</div></div>
-                <p className="note">Pria tidak memakai penutup kepala, baik saat berihram maupun tidak.</p>
+                <div className="quality"><span className="label">Kopiah rajut</span>
+                  <div className="seg"><button className={opt(av.kopiah ?? true)} aria-pressed={av.kopiah ?? true} onClick={() => put({ kopiah: true })}>Pakai</button><button className={opt(!(av.kopiah ?? true))} aria-pressed={!(av.kopiah ?? true)} onClick={() => put({ kopiah: false })}>Tidak</button></div></div>
+                <p className="note">Kopiah dipakai bersama gamis, koko, atau kemeja. Saat memakai kain ihram, pria tidak berpenutup kepala, jadi kopiah dilepas sendiri.</p>
               </>
             )}
 
@@ -109,6 +111,11 @@ export function Wardrobe() {
                   <div className="seg"><button className={opt(!!av.handbag)} onClick={() => put({ handbag: true })}>Pakai</button><button className={opt(!av.handbag)} onClick={() => put({ handbag: false })}>Tidak</button></div></div>
                 <div className="quality"><span className="label">Kartu identitas jamaah</span>
                   <div className="seg"><button className={opt(av.idCard)} onClick={() => put({ idCard: true })}>Pakai</button><button className={opt(!av.idCard)} onClick={() => put({ idCard: false })}>Tidak</button></div></div>
+                {!female && <>
+                  <div className="quality"><span className="label">Sabuk ihram</span>
+                    <div className="seg"><button className={opt(av.belt ?? true)} aria-pressed={av.belt ?? true} onClick={() => put({ belt: true })}>Pakai</button><button className={opt(!(av.belt ?? true))} aria-pressed={!(av.belt ?? true)} onClick={() => put({ belt: false })}>Tidak</button></div></div>
+                  <p className="note">Hukum memakai sabuk saat berihram: tanyakan kepada pembimbing Anda. Keterangan ini belum ditinjau.</p>
+                </>}
                 <p className="note">Kartu identitas tidak ditampilkan saat memakai kain ihram. Koper dibuka dari koper di kamar ini. Tas belanja dan dokumen perjalanan muncul di tangan saat dibawa.</p>
               </>
             )}

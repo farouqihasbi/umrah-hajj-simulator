@@ -6,6 +6,8 @@
 #
 # Cara kerja: tiap bentuk ditulis sebagai fungsi jarak (SDF) memakai numpy, diubah menjadi permukaan (marching cubes), disederhanakan
 # oleh Blender, lalu normalnya diambil dari bentuk asli yang halus. Bayangan lipatan (ambient occlusion) disimpan sebagai warna titik.
+# Lipatan, jahitan dan kerut kain ihram serta gamis pria dipanggang ke gambar `lipatan_<simpul>.webp` (bake_folds); anyaman handuk, rajutan kopiah,
+# rumbai dan kancing digambar shader permainan (src/game/render/people/fabric.ts).
 # Kepala SENGAJA polos: tidak ada mata, alis, hidung, mulut, janggut, kumis, atau kacamata. Jangan ditambahkan.
 # Semua bentuk, rangka dan gerakan dibuat skrip ini; tidak memakai aset pihak ketiga.
 import bpy, bmesh, math, sys, time
@@ -212,7 +214,7 @@ def weights(p, kind):
     def armw(s, w, sfx):
         a, b, c = side(SH, s), side(EL, s), side(WR, s); d = c - a
         t = (b[2] - z) / 1.0
-        k = sstep(-.045, .045, t)
+        k = sstep(-.045, .045, t) * (.12 if kind[:4] == 'cape' else 1)   # ujung kain menggantung dari siku, tidak ikut lengan bawah yang menekuk
         W[:, BI['arm_' + sfx]] += w * (1 - k); W[:, BI['fore_' + sfx]] += w * k
     def shoulder(p, s):
         """bagian yang ikut lengan: batasnya melebar ke bawah supaya pinggul di dekat tangan tidak ikut terangkat"""
@@ -227,18 +229,20 @@ def weights(p, kind):
     rest = np.ones(n)
     if kind[:4] == 'hood':
         k = sstep(1.38, 1.47, z); W[:, BI['head']] = k; rest = 1 - k
-    if kind in ('body', 'cape', 'hoodcape'):
-        for s, sfx in ((1, 'L'), (-1, 'R')):
+    if kind in ('body', 'cape', 'capeL', 'hoodcape'):
+        for s, sfx in ((1, 'L'),) if kind == 'capeL' else ((1, 'L'), (-1, 'R')):
             q = np.minimum(seg(p, side(SH, s), side(EL, s))[0], seg(p, side(EL, s), side(WR, s))[0])
-            if kind == 'body': w = shoulder(p, s) * sstep(.12, .05, q)
+            if kind == 'body': w = np.maximum(shoulder(p, s) * sstep(.12, .05, q), sstep(.058, .050, q) * sstep(1.20, 1.12, z) * sstep(.186, .194, x * s + .27 * (z - .906)))   # sisi dalam lengan bawah tidak boleh ikut pinggul
             else: w = sstep(.115, .215, x * s) * sstep(1.43, 1.30, z)
+            if kind[:4] == 'cape': w = w * np.maximum(sstep(.95, 1.06, z), sstep(.105, .075, q))   # sisi badan di bawah siku tidak ikut lengan
             armw(s, w * rest, sfx); rest = rest * (1 - w)
-    if kind == 'cape' or kind[:4] == 'hood':
+    if kind[:4] == 'hood':
         k = sstep(.90, 1.04, z); W[:, BI['torso']] += rest * k; W[:, BI['hips']] += rest * (1 - k); return W
     # badan bawah: pinggul, lalu kaki kiri/kanan; kain rok mengikuti kaki di sisinya, bagian tengahnya mengikuti rata-rata keduanya
     k = sstep(.96, 1.07, z); W[:, BI['torso']] += rest * k; rest = rest * (1 - k)
-    soft = .105 if kind == 'kain' else .06 if kind == 'trunk' else .02
-    k = sstep(.95, .80, z) if kind == 'kain' else sstep(.93, .83, z)
+    kain = kind == 'kain' or kind[:4] == 'cape'
+    soft = .105 if kain else .06 if kind == 'trunk' else .02
+    k = sstep(.95, .80, z) if kain else sstep(.93, .83, z)
     W[:, BI['hips']] += rest * (1 - k); rest = rest * k
     for s, sfx in ((1, 'L'), (-1, 'R')):
         w = rest * sstep(-soft, soft, x * s)
@@ -256,18 +260,47 @@ SKIN = '#b98558'
 MATS = {n: (c, r) for n, c, r in [
     ('skin', SKIN, .55), ('hair', '#15110e', .62), ('hijab', '#ece6d6', .85), ('sandal', '#4a3524', .7), ('torso', SKIN, .55), ('armU_L', SKIN, .55), ('armU_R', SKIN, .55),
     ('armLo', SKIN, .55), ('hip', SKIN, .55), ('leg', SKIN, .55), ('foot', SKIN, .55), ('cloth', '#f5f3ec', .92), ('vest', '#0E4F45', .8), ('flag', '#0E4F45', .8),
-    ('acc', '#2b2a28', .6), ('card', '#eef1f5', .4), ('lanyard', '#2a5db0', .7), ('pack', '#3f5a72', .8), ('shop', '#d4a646', .6), ('paper', '#2e5b3a', .6)]}
+    ('acc', '#2b2a28', .6), ('card', '#eef1f5', .4), ('lanyard', '#2a5db0', .7), ('pack', '#3f5a72', .8), ('shop', '#d4a646', .6), ('paper', '#2e5b3a', .6),
+    ('sole', '#b08a5c', .8), ('kopiah', '#f4f1e8', .9), ('belt', '#6a4a32', .55), ('fringe', '#f5f3ec', .95)]}
 M = {}
 for n, (c, r) in MATS.items():
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*hexc(c), 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = 0
-    m.use_backface_culling = n not in ('cloth', 'hijab', 'flag'); M[n] = m
+    m.use_backface_culling = n not in ('cloth', 'hijab', 'flag', 'fringe'); M[n] = m
 
 PARTS = {}   # simpul -> daftar potongan {fn, lo, hi, h, mat, kind}; jumlah segitiganya di tabel TRIS
 
 
-def part(node, fn, lo, hi, mat, kind, h=.006):
-    PARTS.setdefault(node, []).append(dict(fn=fn, lo=lo, hi=hi, mat=mat, kind=kind, h=h))
+def part(node, fn, lo, hi, mat, kind, h=.006, fine=None, whole=None):
+    """`fine` = bentuk yang sama dengan rincian kecil (jahitan, kerut); hanya dipakai saat membuat gambar lipatan, bukan segitiganya.
+    `whole` = bentuk sebelum dipotong di sambungan; arah permukaannya diambil dari sini supaya sambungannya tidak terlihat"""
+    PARTS.setdefault(node, []).append(dict(fn=fn, lo=lo, hi=hi, mat=mat, kind=kind, h=h, fine=fine or fn, whole=whole or fn))
+
+
+def ribbon(node, make, mat, kind):
+    """pita tipis berumbai: `make()` mengembalikan (titik tepi kain, titik ujung rumbai, jarak sepanjang tepi)"""
+    PARTS.setdefault(node, []).append(dict(ribbon=make, mat=mat, kind=kind))
+
+
+def outer(fn, th, z, lo=.03, hi=.42):
+    """jari-jari terluar permukaan `fn` pada arah `th` (0 = depan) dan tinggi `z`"""
+    th, z = np.broadcast_arrays(np.asarray(th, float), np.asarray(z, float)); r = np.linspace(hi, lo, 220)
+    P = np.stack([np.sin(th)[:, None] * r, -np.cos(th)[:, None] * r, np.repeat(z[:, None], len(r), 1)], -1); d = fn(P) < 0
+    i = np.argmax(d, 1); return np.where(d.any(1), r[i], np.nan)
+
+
+def polar(th, r, z): return np.stack([np.sin(th) * r, -np.cos(th) * r, np.broadcast_to(z, np.shape(th))], -1)
+
+
+def hem_fringe(fn, th0, th1, low, ln=.045, n=12):
+    """rumbai yang menggantung dari tepi bawah kain, dari arah th0 sampai th1; `low(x, y)` = tinggi tepi kain"""
+    def make():
+        th = np.linspace(th0, th1, n); z = np.full(n, 1.0); r = np.full(n, .2)
+        for _ in range(6):
+            q = polar(th, r, z); z = low(q[:, 0], q[:, 1]) + .012; r0 = outer(fn, th, z); r = np.where(np.isnan(r0), r, r0)
+        a = polar(th, r + .0015, z - .006); b = polar(th, r + .004, z - .006 - ln)
+        return a, b, np.r_[0, np.cumsum(np.linalg.norm(np.diff(a, axis=0), axis=1))]
+    return make
 
 
 # ---------------------------------------------------------------- isi: badan
@@ -276,11 +309,11 @@ def wrist(P, s):
     return smin(sd_arm(P, s), sd_hand(P, s), .010)
 
 
-def body_fn(P):
-    d = sd_torso(P); x = P[..., 0]
+def body_fn(P, cut=True):
+    d = sd_torso(P); arm_k = .0005 + .0215 * sstep(1.10, 1.22, P[..., 2])   # lengan menyatu dengan badan hanya di ketiak, bukan di pinggul
     for s in (-1, 1):
         d = smin(d, sd_leg(P, s), .03)
-        d = smin(d, np.maximum(wrist(P, s), WR[2] + .06 - P[..., 2]), .022)
+        d = smin(d, np.maximum(wrist(P, s), WR[2] + .06 - P[..., 2]) if cut else wrist(P, s), arm_k)
         d = smin(d, sd_foot(P, s), .015)
     for s in (-1, 1): d = smin(d, sd_trap(P, s), .04)
     return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
@@ -289,17 +322,17 @@ def body_fn(P):
 def body_mat(c):
     x, y, z = c.T; a = np.abs(x); out = np.full(len(c), 'torso', object)
     out[z < 1.09] = 'hip'; out[z < .42] = 'leg'; out[z < .095] = 'foot'
-    arm = (a > .160 + np.maximum(0, 1.40 - z) * .02) & (z > .80) & (z < 1.45)
+    arm = (a > np.where((z > .99) & (z < 1.16), .154, .160 + np.maximum(0, 1.40 - z) * .02)) & (z > .80) & (z < 1.45)
     out[((z > 1.345) & (a < .125) & (y < .035)) | ((z > 1.27) & (a < .085) & (y < 0))] = 'skin'      # leher dan pangkal dada yang terlihat di bukaan kain
     out[arm & (x > 0)] = 'armU_L'; out[arm & (x < 0)] = 'armU_R'; out[arm & (z < EL[2])] = 'armLo'
     return out
 
 
-part('body', body_fn, (-.34, -.24, 0), (.34, .16, 1.46), body_mat, 'body')
+part('body', body_fn, (-.34, -.24, 0), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False))
 part('body', sd_head, (-.11, -.13, 1.40), (.11, .13, 1.70), 'skin', 'kepala', h=.004)
 for s, n in ((1, 'L'), (-1, 'R')):
     x0, x1 = sorted((s * .17, s * .30))
-    part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028)
+    part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028, whole=lambda P, s=s: wrist(P, s))
 
 
 # ---------------------------------------------------------------- rambut
@@ -379,92 +412,186 @@ hij('hijab_long', .80, 0, 0, True, .009)
 
 
 # ---------------------------------------------------------------- kain ihram
-def terry(P, seed): return .0010 * noise(P, 260, seed)
+IZ = [.17, .30, .47, .65, .80, .90, .98, 1.045]
+IX, IY, IC = [.232, .226, .216, .208, .202, .194, .178, .168], [.196, .188, .174, .160, .150, .140, .126, .118], [-.006, -.004, 0, .004, .008, .010, .004, .002]
+
+
+def izar_edge(z): return .55 - (1.0 - z) * .62    # arah tepi lilitan luar (radian dari depan)
 
 
 def izar_fn(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; th = np.arctan2(x, -y); n1 = noise(P, 9, 21); n2 = noise(P, 24, 22)
     k = sstep(1.0, .25, z)
-    f = (.004 + .021 * k) * (rdg(th * 6 + n1 * 1.8 + 1.2 + (1 - z) * .8) * .8 + rdg(th * 11 - n1 * 2.6) * .45 + n2 * .22)
+    # lipatan tegak yang dalam; di bawah pinggang rapat karena kain ditarik ikatan
+    f = (.005 + .022 * k) * (rdg(th * 6 + n1 * 1.6 + 1.2 + (1 - z) * .5) * .85 + rdg(th * 11 - n1 * 2.4) * .45 + n2 * .18)
+    f = f + .0045 * rdg(th * 23 + n1 * 3) * sstep(.72, .92, z)
     # tepi lilitan: kain luar menumpuk, tepinya turun menyerong dari pinggang kiri ke keliman kanan
-    edge = th - (.55 - (1.0 - z) * .62) - .05 * n2
-    f = f + .013 * sstep(.018, -.018, edge) * sstep(-1.5, -.6, edge) - .010 * np.exp(-((edge - .035) / .03) ** 2)
+    edge = th - izar_edge(z) - .03 * n2
+    f = f + .013 * sstep(.018, -.018, edge) * sstep(-1.5, -.6, edge) - .003 * np.exp(-((edge - .035) / .03) ** 2)
     # tarikan dari simpul pinggang
     f = f + .006 * np.sin(np.hypot(x - .06, (z - 1.0)) * 75 + th * 3) * sstep(.35, .06, np.hypot(x - .06, z - 1.0)) * (y < 0)
-    zs = [.17, .30, .47, .65, .80, .90, .98, 1.045]
-    d = tube(P, zs, [.232, .226, .216, .208, .202, .194, .178, .168], [.196, .188, .174, .160, .150, .140, .126, .118], [-.006, -.004, 0, .004, .008, .010, .004, .002], f + terry(P, 23), 2.15)
+    d = tube(P, IZ, IX, IY, IC, f, 2.15)
     d = smax(d, .185 + .010 * np.sin(th * 3 + 1) + .014 * sstep(.0, -.05, edge) - z, .006)
     # gulungan kain di pinggang
-    a, b = prof(z, zs, [.232, .226, .216, .208, .202, .194, .178, .168]), prof(z, zs, [.196, .188, .174, .160, .150, .140, .126, .118])
+    a, b = prof(z, IZ, IX), prof(z, IZ, IY)
     q = (np.hypot(x / a, (y - .002) / b) - 1) * .13
     for z0, r in ((1.012 + .010 * np.sin(th + .8), .017), (.985 + .012 * np.sin(th * 1.0 + 2.4), .014)):
         d = smin(d, np.hypot(q - .004, z - z0) - r - .003 * n2, .010)
     return d
 
 
-part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', h=.0062)
+def izar_fringe():
+    z = np.linspace(.90, .215, 15); th = izar_edge(z); wob = .008 * np.sin(z * 37)
+    r0, r1 = outer(izar_fn, th - .05, z), outer(izar_fn, th + .19 + wob, z)
+    a = polar(th - .05, r0 + .005, z); b = polar(th + .19 + wob, np.maximum(r1 + .008, r0 - .004), z - .014)
+    return a, b, np.r_[0, np.cumsum(np.abs(np.diff(z)))]
+
+
+part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', h=.0062, fine=lambda P: izar_fn(P) - .0012 * noise(P, 62, 24))
+ribbon('izar', izar_fringe, 'fringe', 'kain')
 
 
 def rida_shape(P, g, right=True):
     """kain atas: selubung badan, bahu dan lengan atas"""
     d = sd_trunk(P, g, 0)
-    x, z = P[..., 0], P[..., 2]
     for s in ((-1, 1) if right else (1,)):
         d = smin(d, cap(P, side(SH, s) + [0, 0, .004], side(EL, s) + [s * .006, .002, -.03], .056 + g, .064 + g), .05)
     return d
 
 
+def arm_drape(P, s, f, low):
+    """kain yang jatuh dari lengan bawah, dipotong rata di ketinggian `low`"""
+    a = side(EL, s) + [s * .006, .002, .02]; d = cap(P, a, a + (side(WR, s) - a) * .95, .079, .074) - f
+    return smax(d, low + .006 * np.sin(P[..., 1] * 60 + s) - P[..., 2], .006)
+
+
+def over_izar(P, disp):
+    """bagian bawah kain atas: jatuh di luar kain bawah dan sabuk"""
+    return tube(P, [.50, .65, .80, .90, .99, 1.08, 1.17, 1.28], [.228, .225, .223, .222, .221, .206, .165, .080], [.178, .175, .173, .173, .173, .157, .118, .050], [.002, .004, .008, .010, .005, .002, .002, .004], np.maximum(disp, -.002), 2.15)
+
+
+def fan(P, n1, sx, sz, m):
+    """lipatan yang memancar dari titik kain disampirkan: rapat di bahu, melebar menjauhinya"""
+    dx, dz = P[..., 0] - sx, P[..., 2] - sz; r = np.hypot(dx, dz)
+    return rdg(np.arctan2(dx, -dz) * m + n1 * 1.5) * sstep(.05, .26, r)
+
+
+def rida_low(x, y):
+    """tepi bawah kain saat kedua bahu tertutup: naik di pinggang kanan depan, turun ke kiri dan ke belakang"""
+    f = sstep(.05, -.05, y)
+    return f * np.interp(x, [-.24, -.14, -.02, .16, .24], [1.020, 1.055, 1.020, .905, .930]) + (1 - f) * np.interp(x, [-.24, -.16, .16, .24], [1.010, .965, .900, .930])
+
+
+def cloth_cape(P, d, low):
+    th = np.arctan2(P[..., 0], -P[..., 1])
+    return smax(d, low + .007 * np.sin(th * 5) - P[..., 2], .006)
+
+
 def rida_fn(P):
-    x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 11, 31); n2 = noise(P, 26, 32)
-    front = sstep(.03, -.03, y)
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 11, 31); n2 = noise(P, 26, 32); front = sstep(.03, -.03, y)
     # lipatan menggantung: melengkung dari bahu ke bahu di depan dan belakang
-    diag = z + front * (.62 * x + .9 * x * x) + (1 - front) * (1.4 * x * x)
-    f = .0105 * rdg(diag * 55 + n1 * 2.8) * sstep(1.41, 1.30, z) * (.65 + .5 * n2) * sstep(.25, .17, np.abs(x)) + .0035 * n1 + .002 * n2
+    diag = z + front * (.62 * x + .9 * x * x) + (1 - front) * (1.4 * x * x - .35 * x)
+    f = .0135 * rdg(diag * 52 + n1 * 2.4) * sstep(1.43, 1.32, z) * (.70 + .45 * n2) * sstep(.26, .17, np.abs(x)) + .0035 * n1 + .002 * n2
     arm = np.arctan2(np.abs(x) - .20, -y)
-    f = f + .0085 * rdg(arm * 6 + n1 * 2 + z * 8) * sstep(.15, .21, np.abs(x)) * sstep(1.32, 1.18, z)
+    f = f + .0090 * rdg(arm * 6 + n1 * 2 + z * 8) * sstep(.15, .21, np.abs(x)) * sstep(1.32, 1.18, z)
     # lembar kanan menumpuk ke bahu kiri: tepi kain menyerong di dada
     e = (x - .09) * .62 + (z - 1.33) * .78 + .012 * n1
     f = f + front * (.012 * sstep(.010, -.012, e) * sstep(-.42, -.30, e) - .008 * np.exp(-((e - .012) / .012) ** 2))
-    d = rida_shape(P, .015) - f - terry(P, 33)
-    low = .930 + .045 * sstep(-.1, .25, x) * front + .010 * np.sin(np.arctan2(x, -y) * 4) - .05 * (1 - front)
-    d = smax(d, low - z, .006)
+    d = rida_shape(P, .015) - f
+    d = smin(d, over_izar(P, f * .8), .03)
+    # kain terkumpul longgar di pangkal leher
+    ring = np.hypot(np.hypot(x / 1.06, y - .006) - .092 - .010 * n1, (z - 1.408 - .10 * (y - .0) + .03 * front) * .8) - .020 - .006 * rdg(np.arctan2(x, -y) * 4 + z * 130 + n1 * 2)
+    d = smin(d, ring, .022)
+    d = cloth_cape(P, d, rida_low(x, y))
+    for s, low in ((1, .930), (-1, 1.015)): d = smin(d, arm_drape(P, s, f, low), .02)
+    d = smin(d, tail(P, .110, .985, .078, 34), .012)
     # leher terbuka
-    return smax(d, -smin(cap(P, (0, .012, 1.40), (0, .004, 1.60), .071, .085), ell(P, (.012, -.10, 1.41), (.055, .07, .055)), .03), .012)
-
-
-part('rida', rida_fn, (-.36, -.22, .84), (.36, .23, 1.47), 'cloth', 'cape', h=.006)
+    return smax(d, -smin(cap(P, (0, .012, 1.40), (0, .004, 1.60), .070, .085), ell(P, (.010, -.09, 1.43), (.045, .06, .050)), .03), .012)
 
 
 def tail(P, x0, z0, w, seed):
     """ujung kain yang menjuntai di punggung dari bahu kiri, mengikuti punggung lalu jatuh lurus"""
     n1 = noise(P, 14, seed); H = P.copy(); H[..., 2] = np.maximum(P[..., 2], 1.10)
-    o = rida_shape(H, .024, False) - .008 * rdg((P[..., 0] - x0) * 85 + n1 * 1.5)
-    return smax(np.maximum(o, -(o + .02)), np.maximum(np.maximum(np.abs(P[..., 0] - x0 - .02 * (P[..., 2] - 1.2)) - w, z0 - P[..., 2] + .01 * n1), np.maximum(.02 - P[..., 1], P[..., 2] - 1.40)), .008)
+    o = np.minimum(rida_shape(H, .024, False), over_izar(P, .010)) - .008 * rdg((P[..., 0] - x0) * 85 + n1 * 1.5)
+    return smax(np.maximum(o, -(o + .02)), np.maximum(np.maximum(np.abs(P[..., 0] - x0 - .02 * (P[..., 2] - 1.2)) - w, z0 - P[..., 2]), np.maximum(.02 - P[..., 1], P[..., 2] - 1.40)), .008)
+
+
+def tail_fringe(fn, x0, z0, w, ln=.050):
+    def make():
+        x = np.linspace(x0 - w * .92, x0 + w * .92, 5); y = np.linspace(.40, .03, 200)
+        P = np.stack(np.broadcast_arrays(x[:, None], y[None], z0 + .016), -1); i = np.argmax(fn(P) < 0, 1)
+        a = np.stack([x, y[i] + .001, np.full(5, z0 + .006)], -1); return a, a + [0, .003, -ln], x - x[0]
+    return make
+
+
+part('rida', rida_fn, (-.36, -.27, .82), (.37, .27, 1.49), 'cloth', 'cape', h=.006, fine=lambda P: rida_fn(P) - .0011 * noise(P, 62, 35))
+ribbon('rida', hem_fringe(rida_fn, .75, 1.95, rida_low), 'fringe', 'cape')
+ribbon('rida', tail_fringe(rida_fn, .106, .985, .078), 'fringe', 'cape')
+
+
+def idtiba_low(x, y):
+    f = sstep(.05, -.05, y)
+    return f * np.interp(x, [-.18, .18], [.735, .700]) + (1 - f) * np.interp(x, [-.18, .18], [.860, .760])
 
 
 def idtiba_fn(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 11, 41); n2 = noise(P, 26, 42); front = sstep(.03, -.03, y)
     # kain lewat bawah ketiak kanan lalu naik ke bahu kiri; bahu kanan terbuka
-    nx, nz = -.66, .75
-    e = (x + .115) * nx + (z - 1.235) * nz + .010 * n1 * .6
-    f = .0110 * rdg(e * 74 + n1 * 2.4) * (.7 + .4 * n2) + .003 * n1
-    d = rida_shape(P, .015, False) - f - terry(P, 43)
+    e = (x + .115) * -.66 + (z - 1.235) * .75 + .006 * n1
+    f = .0150 * fan(P, n1, .17, 1.45, 8.5) * (.75 + .35 * n2) * sstep(.62, .95, z) + .0030 * n1
+    # kain yang tergulung di sepanjang tepi atas, dan lipatan jatuh di bawah pinggang
+    f = f + .0085 * rdg(e * 92 + n1 * 2.0) * np.exp(-((e + .045) / .055) ** 2)
+    f = f + .0080 * rdg(np.arctan2(x, -y) * 7 + n1 * 1.8) * sstep(1.05, .80, z)
+    d = rida_shape(P, .015, False) - f
+    d = smin(d, over_izar(P, f), .03)
     d = smax(d, e - .012 - .05 * sstep(.05, .16, x), .010)
-    d = smax(d, .945 + .05 * sstep(-.05, .22, x) * front + .010 * np.sin(np.arctan2(x, -y) * 4) - z, .006)
-    d = smin(d, tail(P, .105, .84, .068, 44), .012)
+    d = smin(cloth_cape(P, d, idtiba_low(x, y)), arm_drape(P, 1, f, .935), .02)
+    d = smin(d, tail(P, .105, .80, .068, 44), .012)
     return smax(d, -cap(P, (-.012, .012, 1.40), (-.02, .004, 1.60), .068, .085), .012)
 
 
-part('rida_idtiba', idtiba_fn, (-.36, -.22, .82), (.36, .23, 1.47), 'cloth', 'cape', h=.006)
+part('rida_idtiba', idtiba_fn, (-.36, -.27, .64), (.37, .27, 1.47), 'cloth', 'capeL', h=.006, fine=lambda P: idtiba_fn(P) - .0011 * noise(P, 62, 45))
+ribbon('rida_idtiba', hem_fringe(idtiba_fn, .95, 2.05, lambda x, y: np.full_like(x, .935)), 'fringe', 'capeL')
+ribbon('rida_idtiba', tail_fringe(idtiba_fn, .100, .80, .068), 'fringe', 'capeL')
+
+
+# ---------------------------------------------------------------- sabuk ihram dan kopiah
+def belt_shell(P, g0, g1):
+    q = tube(P, [.93, .99, 1.08], [.210, .198, .190], [.156, .146, .141], [.008, .004, .002], 0, 2.15); return np.maximum(q - g1, -(q - g0))
+
+
+part('belt', lambda P: smax(belt_shell(P, -.012, .009), np.abs(P[..., 2] - 1.003 - .03 * P[..., 1]) - .038, .003), (-.23, -.19, .93), (.23, .19, 1.07), 'belt', 'hips', h=.0045)
+part('belt', lambda P: np.maximum(belt_shell(P, .004, .014), rbox(P, (.035, -.14, 1.000), (.030, .05, .026), .004)), (-.02, -.18, .95), (.09, -.10, 1.05), 'acc', 'hips', h=.003)
+
+
+def kopiah_fn(P):
+    """kopiah rajut: pita tegak mengelilingi kepala, atasnya membulat landai"""
+    x, y, z = P[..., 0], P[..., 1] - HC[1] - .012, P[..., 2]; q = np.hypot(x / .0915, y / .1110); u = np.maximum(z - 1.628, 0) / .076
+    d = ((q ** 2.7 + u ** 2.7) ** (1 / 2.7) - 1) * .085
+    return smax(d, 1.606 - .10 * y - z, .003)
+
+
+part('kopiah', kopiah_fn, (-.12, -.14, 1.55), (.12, .15, 1.74), 'kopiah', 'head', h=.004)
+def toes(P, s):
+    """lima jari kaki, membulat di depan telapak"""
+    x0 = s * .104; d = 9
+    for dx, y, r in ((-.027, -.170, .0145), (-.008, -.172, .0108), (.009, -.166, .0102), (.024, -.156, .0096), (.037, -.143, .0092)):
+        a = np.array([x0 + s * dx * .92, y + .040, .032]); d = smin(d, cap(P, a, (x0 + s * dx, y, .016 + r * .55), r * 1.05, r), .003)
+    return d
+
+
 for s, n in ((1, 'L'), (-1, 'R')):
     def sole(P, s=s):
-        x = s * .104; w = np.interp(P[..., 1], [-.20, -.13, -.02, .06, .09], [.030, .050, .040, .036, .024])
-        return smax(np.maximum(np.abs(P[..., 0] - x) - w, np.maximum(P[..., 1] - .088, -.198 - P[..., 1])), np.abs(P[..., 2] - .008) - .008, .006)
+        x = s * .104; w = np.interp(P[..., 1], [-.20, -.13, -.02, .06, .09], [.034, .052, .042, .038, .026])
+        return smax(np.maximum(np.abs(P[..., 0] - x) - w, np.maximum(P[..., 1] - .090, -.202 - P[..., 1])), np.abs(P[..., 2] - .009) - .010, .006)
     def strap(P, s=s):
-        sh = np.abs(sd_foot(P, s, .003)) - .0025; y, x = P[..., 1], P[..., 0] - s * .106
-        v = np.abs(np.abs(x) - np.clip((y + .150) * .62, 0, .06)) - .0065
-        return np.maximum(np.maximum(sh, .012 - P[..., 2]), np.maximum(v, np.maximum(-.165 - y, y + .055)))
-    part('sandal', lambda P, a=sole, b=strap: np.minimum(a(P), b(P)), (s * .104 - .07, -.21, -.004), (s * .104 + .07, .10, .10), 'sandal', 'foot_' + n, h=.0035)
+        """dua tali lebar melintang di punggung kaki, sedikit menyerong"""
+        sh = np.abs(sd_foot(P, s, .0045)) - .0032; y = P[..., 1] + (P[..., 0] - s * .104) * s * .25
+        return np.maximum(np.maximum(sh, .010 - P[..., 2]), np.minimum(np.abs(y + .098), np.abs(y + .036)) - .0150)
+    lo, hi = (s * .104 - .07, -.215, -.004), (s * .104 + .07, .10, .12)
+    part('sandal', sole, lo, hi, 'sole', 'foot_' + n, h=.0035)
+    part('sandal', strap, lo, hi, 'sandal', 'foot_' + n, h=.003)
+    part('sandal', lambda P, s=s: toes(P, s), lo, hi, 'foot', 'foot_' + n, h=.0028)
 
 
 # ---------------------------------------------------------------- gamis, abaya, kemeja, celana
@@ -480,20 +607,51 @@ def sleeve_fn(s, g0, g1, wr=0.0, seed=0):
     return fn
 
 
-def sleeves(node, g0, g1, mat, wr=0.0, seed=50):
+def sleeves(node, g0, g1, mat, wr=0.0, seed=50, cuff=False):
     for s, n in ((1, 'L'), (-1, 'R')):
-        x0, x1 = sorted((s * .08, s * .345))
-        part(node, sleeve_fn(s, g0, g1, wr, seed), (x0, -.12, .80), (x1, .12, 1.46), mat, 'sleeve_' + n, .0055)
+        x0, x1 = sorted((s * .08, s * .345)); fn = sleeve_fn(s, g0, g1, wr, seed)
+        # manset: lipatan kain selebar 5 cm di ujung lengan dengan garis jahitan
+        def fine(P, fn=fn, s=s):
+            z = P[..., 2] - WR[2] + .012 + wr; n1 = noise(P, 42, seed + 5)
+            return fn(P) - .0016 * sstep(.052, .049, z) + .0010 * groove(z - .046, .0016) - .0011 * rdg(z * 150 + P[..., 1] * 90 * s + n1 * 4) * sstep(.05, .10, z)
+        part(node, fn, (x0, -.12, .80), (x1, .12, 1.46), mat, 'sleeve_' + n, .0055, fine if cuff else None)
+
+
+def groove(d, w): return np.exp(-(d / w) ** 2)
+
+
+BUTTONS = [1.352, 1.292, 1.232, 1.172]   # tinggi kancing (m); diulang di src/game/render/people/fabric.ts
+
+
+def tailor(fn, hem):
+    """jahitan gamis pria: belahan kancing berujung runcing, saku dada kiri, sambungan bahu belakang, jahitan sisi dan keliman"""
+    def fine(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]; front = y < 0; n1 = noise(P, 34, 63); d = fn(P)
+        # belahan: pita selebar 3,4 cm dari kerah sampai perut
+        q = np.maximum(np.abs(x) - .017, np.maximum(.985 - z + np.maximum(0, np.abs(x)) * .8, z - 1.43))
+        d = d - front * (.0022 * sstep(.0008, -.0008, q) - .0012 * groove(q + .0035, .0011)) + front * .0010 * groove(z - 1.045, .0012) * (np.abs(x) < .017)
+        for b in BUTTONS: d = d - front * .0022 * sstep(.0062, .0050, np.hypot(x, z - b))
+        # saku dada kiri pemakai (+X)
+        px, pz = np.abs(x - .092) - .046, np.abs(z - 1.205) - .060
+        q = np.where((px > -.012) & (pz > -.012) & (z < 1.2), np.hypot(np.maximum(px + .012, 0), np.maximum(pz + .012, 0)) - .012, np.maximum(px, pz))
+        d = d - front * (.0024 * sstep(.0008, -.0008, q) - .0011 * groove(q + .0035, .0011)) + front * .0011 * groove(z - 1.243, .0012) * (px < 0)
+        # sambungan bahu belakang berbentuk V landai, jahitan sisi, keliman bawah
+        d = d - (~front) * (.0016 * sstep(-.001, .001, z - 1.215 - .22 * np.abs(x)) - .0013 * groove(z - 1.219 - .22 * np.abs(x), .0013)) * sstep(1.40, 1.36, z)
+        d = d + .0013 * groove(y - .004 + .008 * (1 - z), .0014) * sstep(1.24, 1.20, z)
+        d = d - .0014 * sstep(hem + .038, hem + .036, z) + .0011 * groove(z - hem - .033, .0014)
+        # kerut halus di bawah lengan dan pinggang
+        return d - .0016 * rdg(z * 70 + np.abs(x) * 95 + n1 * 3.5) * sstep(.10, .17, np.abs(x)) * sstep(1.02, 1.12, z) * sstep(1.32, 1.24, z) - .0007 * n1
+    return fine
 
 
 def robe_fn(hem, rxs, rys, fold, seed, collar):
-    zs = [hem - .02, .30, .55, .80, .92, 1.02, 1.15, 1.28]
+    zs = [hem - .02, .30, .55, .80, .92, 1.02, 1.15, 1.28, 1.37]; rxs, rys = [*rxs[:-1], rxs[-1] * .95, .085], [*rys[:-1], rys[-1] * .93, .055]
     def fn(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]; th = np.arctan2(x, -y); n1 = noise(P, 8, seed); n2 = noise(P, 24, seed + 1)
         k = sstep(1.05, .25, z)
         f = fold * k * (rdg(th * 5 + n1 * 1.7 + .7) * .8 + rdg(th * 9 - n1 * 2.2) * .5 + n2 * .22) + .0035 * n2 + .0035 * rdg(z * 60 + n1 * 4 + x * 26) * sstep(.86, 1.0, z) * sstep(1.2, 1.05, z)
-        d = tube(P, zs, rxs, rys, [.0, .002, .006, .012, .012, .004, .002, .004], f, 2.15)
-        d = smin(d, np.maximum(sd_trunk(P, .017, .003 * n2), 1.0 - z), .04)
+        d = tube(P, zs, rxs, rys, [.0, .002, .006, .012, .012, .004, .002, .004, .010], f, 2.15)
+        d = smin(d, sd_trunk(P, .017, .003 * n2), .04)
         d = smax(d, hem + .006 * np.sin(th * 4) - z, .006)
         if collar:   # kerah tegak dan belahan kancing
             d = np.minimum(d, np.maximum(np.maximum(np.abs(np.hypot(x, y - .014) - .064 + (z - 1.44) * .12) - .0035, 1.41 - z), z - 1.462))
@@ -503,7 +661,8 @@ def robe_fn(hem, rxs, rys, fold, seed, collar):
 
 
 part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', h=.0062)
-sleeves('robe_m', .013, .012, 'cloth')
+PARTS['robe_m'][0]['fine'] = tailor(PARTS['robe_m'][0]['fn'], .095)
+sleeves('robe_m', .013, .012, 'cloth', cuff=True)
 part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', h=.0066)
 sleeves('robe_f', .020, .030, 'cloth', .012, 72)
 
@@ -580,7 +739,8 @@ part('idcard', lany, (-.10, -.19, 1.12), (.10, .10, 1.47), 'lanyard', 'torso', h
 part('bag', lambda P: band(P, (.785, 0, .62), .800, .016, .004, .004), (-.27, -.21, .85), (.27, .21, 1.48), 'acc', 'torso', h=.005)
 # bag_f: untuk hijab yang menutup bahu; talinya berhenti di balik kain supaya tidak menembus hijab
 part('bag_f', lambda P: np.maximum(band(P, (.785, 0, .62), .800, .016, .004, .004), P[..., 2] - 1.19), (-.27, -.21, .85), (.27, .21, 1.24), 'acc', 'torso', h=.005)
-for n in ('bag', 'bag_f'): part(n, lambda P: rbox(P, (.205, -.045, .895), (.032, .095, .072), .016), (.14, -.17, .80), (.26, .08, .99), 'acc', 'hips', h=.006)
+# bag_i: tasnya saja, untuk pria berihram; talinya di balik kain atas
+for n in ('bag', 'bag_f', 'bag_i'): part(n, lambda P: rbox(P, (.205, -.045, .895), (.032, .095, .072), .016), (.14, -.17, .80), (.26, .08, .99), 'acc', 'hips', h=.006)
 
 GRIP = lambda s: side(WR, s) + np.array([-s * .012, -.012, -.100])   # titik genggam telapak
 gr = GRIP(-1)
@@ -638,10 +798,11 @@ TRIS = {
     'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
     'hijab_travel': [(620, 0, 0, 0)], 'hijab_short': [(660, 520, 320, 64)], 'hijab': [(720, 560, 340, 70)], 'hijab_square': [(740, 0, 0, 0)],
     'hijab_waist': [(760, 0, 0, 0)], 'hijab_long': [(800, 640, 400, 84)],
-    'izar': [(850, 640, 420, 90)], 'rida': [(900, 660, 430, 110)], 'rida_idtiba': [(900, 660, 430, 110)], 'sandal': [(130, 0, 0, 0), (130, 0, 0, 0)],
-    'robe_m': [(1000, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 280, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
+    'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(760, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(760, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
+    'sandal': [(46, 0, 0, 0), (76, 0, 0, 0), (60, 0, 0, 0)] * 2, 'belt': [(120, 0, 0, 0), (28, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
+    'robe_m': [(900, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 280, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
     'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)],
-    'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
+    'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
     'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
     'handbag': [(120, 0, 0, 0), (60, 0, 0, 0)], 'shopbag': [(80, 0, 0, 0), (60, 0, 0, 0)], 'docs': [(12, 0, 0, 0), (12, 0, 0, 0)],
 }
@@ -665,20 +826,92 @@ def ao(p, nrm, trees, n=28, far=.16, lift=.005):
     return out
 
 
+# ---------------------------------------------------------------- gambar lipatan
+# simpul yang lipatan, jahitan dan kerutnya dipanggang ke gambar `lipatan_<simpul>.webp` (R, G = arah normal; B = keteduhan lipatan)
+FOLDS = {'izar': 1024, 'rida': 1024, 'rida_idtiba': 1024, 'robe_m': 1024}
+
+
+def bake_folds(node, me, fns, piece):
+    """bandingkan permukaan kasar (segitiga) dengan bentuk asli yang halus: selisih arahnya ditulis sebagai peta normal.
+    Kerangka singgungnya sama dengan yang dihitung shader permainan (people/fabric.ts), jadi arah lipatannya tepat."""
+    from PIL import Image
+    n = FOLDS[node]; me.calc_loop_triangles(); uvl = me.uv_layers['UVMap'].uv
+    pos = np.empty((n, n, 3)); nor = np.empty((n, n, 3)); T = np.empty((n, n, 3)); B = np.empty((n, n, 3)); who = np.full((n, n), -1)
+    N_ = np.array([c.vector[:] for c in me.corner_normals])
+    for t in me.loop_triangles:
+        k = piece[t.polygon_index]
+        if k < 0: continue
+        uv = np.array([uvl[l].vector[:] for l in t.loops]); uv[:, 1] = 1 - uv[:, 1]; p = np.array([me.vertices[v].co[:] for v in t.vertices]); m = N_[list(t.loops)]
+        px = uv * n - .5; lo = np.maximum(np.floor(px.min(0)).astype(int) - 1, 0); hi = np.minimum(np.ceil(px.max(0)).astype(int) + 2, n)
+        e0, e1 = px[1] - px[0], px[2] - px[0]; det = e0[0] * e1[1] - e0[1] * e1[0]
+        if abs(det) < 1e-9: continue
+        X, Y = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1])); q0, q1 = X - px[0, 0], Y - px[0, 1]
+        b = (q0 * e1[1] - q1 * e1[0]) / det; c = (e0[0] * q1 - e0[1] * q0) / det; a = 1 - b - c; w = np.stack([a, b, c], -1); ok = w.min(-1) > -.02
+        if not ok.any(): continue
+        w = np.clip(w[ok], 0, 1); w /= w.sum(1, keepdims=True); nn = w @ m; nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+        E0, E1, d0, d1 = p[1] - p[0], p[2] - p[0], uv[1] - uv[0], uv[2] - uv[0]
+        k1, k0 = np.cross(E1, nn), np.cross(nn, E0)
+        t_, b_ = k1 * d0[0] + k0 * d1[0], k1 * d0[1] + k0 * d1[1]; sc_ = 1 / np.sqrt(np.maximum(np.maximum((t_ * t_).sum(1), (b_ * b_).sum(1)), 1e-20))[:, None]
+        yy, xx = Y[ok], X[ok]; pos[yy, xx] = w @ p; nor[yy, xx] = nn; T[yy, xx] = t_ * sc_; B[yy, xx] = b_ * sc_; who[yy, xx] = k
+    out = np.zeros((n, n, 3)); out[..., 2] = 1; tall = np.ones((n, n))
+    for k, fn in enumerate(fns):
+        iy, ix = np.nonzero(who == k)
+        for j in range(0, len(iy), 60000):
+            y, x = iy[j:j + 60000], ix[j:j + 60000]; p = pos[y, x]; m = nor[y, x]; q = p.copy()
+            for _ in range(5):   # turun ke permukaan halus sepanjang arah normalnya
+                q = q - np.clip(fn(q), -.008, .008)[:, None] * m
+            far = np.linalg.norm(q - p, axis=1) > .03; q[far] = p[far]
+            g = grad(fn, q, .0011); bad = (g * m).sum(1) < .15; g[bad] = m[bad]
+            M_ = np.stack([T[y, x], B[y, x], m], -1); v = np.linalg.solve(M_ + np.eye(3) * 1e-9, g[..., None])[..., 0]
+            v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9); v[v[:, 2] < .1] = (0, 0, 1); out[y, x] = v
+            tall[y, x] = 1 - np.mean([np.clip((h * .62 - fn(q + g * h)) / (h * .62), 0, 1) for h in (.007, .016, .032)], 0)
+    # tepi pulau UV dilebarkan supaya tidak ada garis pada gambar yang diperkecil
+    have = who >= 0; img = np.concatenate([out[..., :2] * .5 + .5, tall[..., None]], -1)
+    for _ in range(14):
+        acc = np.zeros_like(img); cnt = np.zeros((n, n, 1))
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            h = np.roll(have, (dy, dx), (0, 1)); acc += np.roll(img, (dy, dx), (0, 1)) * h[..., None]; cnt += h[..., None]
+        new = ~have & (cnt[..., 0] > 0); img[new] = (acc / np.maximum(cnt, 1))[new]; have = have | new
+    img[~have] = (.5, .5, 1)
+    Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{OUT}/lipatan_{node}.webp', quality=88, method=6)
+    print('LIPATAN', node, f'{(who >= 0).mean():.0%} gambar terpakai', f'{time.time() - T0:.0f}s', flush=True)
+
+
+def unwrap(o, faces):
+    """buka permukaan kain menjadi gambar datar; sisi rumbai sudah punya koordinatnya sendiri"""
+    bpy.context.view_layer.objects.active = o
+    for q in bpy.context.selected_objects: q.select_set(False)
+    o.select_set(True); o.data.uv_layers.active = o.data.uv_layers['UVMap']
+    for q, on in ((o.data.vertices, False), (o.data.edges, False)): q.foreach_set('select', [on] * len(q))
+    o.data.polygons.foreach_set('select', faces.tolist()); o.data.update()
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(72), island_margin=.008, area_weight=.3, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
 def build(tier):
     """tier: pemain | lod0 | lod1 | lod2 (tiga yang terakhir untuk kerumunan, nama simpulnya berakhiran tingkatnya)"""
     objs = []; crowd = tier != 'pemain'
     for node, ps in PARTS.items():
         if ONLY and node not in ONLY: continue
-        V, F, N, W, MI, base = [], [], [], [], [], 0; mats = []
+        V, F, N, W, MI, base = [], [], [], [], [], 0; mats = []; PI_, RUV = [], []
         for i, p in enumerate(ps):
             want = TRIS[node][i][TIER[tier]]
             if not want: continue
-            key = (node, i)
+            if 'ribbon' in p:   # rumbai: pita selebar dua titik
+                a, b_, along = p['ribbon'](); k = len(a); v = np.concatenate([a, b_]); j = np.arange(k - 1)
+                f = np.concatenate([np.stack([j, j + k, j + 1], 1), np.stack([j + 1, j + k, j + k + 1], 1)]); nm = np.zeros_like(v)
+                for c in range(3): np.add.at(nm, f[:, c], np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]))
+                nm /= np.maximum(np.linalg.norm(nm, axis=1, keepdims=True), 1e-12)
+                if ((v - [0, 0, 0])[:, :2] * nm[:, :2]).sum() < 0: f = f[:, ::-1]; nm = -nm
+                if p['mat'] not in mats: mats.append(p['mat'])
+                V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'])); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); base += len(v)
+                RUV.append(np.concatenate([np.stack([along, np.zeros(k)], 1), np.stack([along, np.ones(k)], 1)])); continue
+            key = (node, i); RUV.append(None)
             if key not in DENSE:
                 DENSE[key] = surf(p['fn'], p['lo'], p['hi'], p['h'])
             v, f = decimate(*DENSE[key], want)
-            nm = grad(p['fn'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014}[tier])
+            nm = grad(p['whole'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014}[tier])
             # tingkat jauh: kain digembungkan sedikit supaya badan di baliknya tidak menembus sisi-sisinya yang besar
             if p['mat'] in CLOTH and tier in ('lod1', 'lod2'): v = v + nm * (.004 if tier == 'lod1' else .012)
             # arah sisi harus sama dengan arah normal
@@ -687,9 +920,10 @@ def build(tier):
             lab = p['mat'](v[f].mean(1)) if callable(p['mat']) else np.full(len(f), p['mat'], object)
             for m in dict.fromkeys(lab):
                 if m not in mats: mats.append(m)
-            V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'])); MI.append(np.array([mats.index(m) for m in lab])); base += len(v)
+            V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'])); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), i)); base += len(v)
         if not V: continue
-        V, F, N, W, MI = map(np.concatenate, (V, F, N, W, MI))
+        RUV = np.concatenate([np.zeros((len(v), 2)) if r is None else r for v, r in zip(V, RUV)])
+        V, F, N, W, MI, PI_ = map(np.concatenate, (V, F, N, W, MI, PI_))
         # paling banyak empat tulang per titik
         o4 = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, o4, 0, 1); W /= W.sum(1, keepdims=True)
         dv, df, b = [], [], 0
@@ -704,6 +938,11 @@ def build(tier):
         ca = me.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.stack([A, A, A, np.ones_like(A)], 1).ravel())
         me.color_attributes.active_color = ca; me.color_attributes.render_color_index = 0
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+        if tier == 'pemain' and node in FOLDS:
+            uv = me.uv_layers.new(name='UVMap'); q = RUV[F.reshape(-1)]; q[:, 1] = 1 - q[:, 1]; uv.uv.foreach_set('vector', q.ravel())
+            unwrap(o, PI_ >= 0); me = o.data; got = np.empty(len(F) * 6); me.uv_layers['UVMap'].uv.foreach_get('vector', got)
+            got = got.reshape(-1, 2); rib = np.repeat(PI_ < 0, 3); got[rib] = q[rib]; me.uv_layers['UVMap'].uv.foreach_set('vector', got.ravel())   # koordinat rumbai dikembalikan
+            bake_folds(node, me, [p.get('fine') for p in ps], PI_)
         for i, bn in enumerate(BONES):
             idx = np.nonzero(W[:, i] > .004)[0]
             if len(idx):
@@ -952,7 +1191,7 @@ def export(rig, objs, path, anim):
     bpy.ops.object.select_all(action='DESELECT')
     for o in [rig, *objs]: o.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_skins=True, export_texcoords=False, export_animations=anim, export_animation_mode='NLA_TRACKS',
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_skins=True, export_texcoords=anim, export_animations=anim, export_animation_mode='NLA_TRACKS',
                               export_force_sampling=True, export_optimize_animation_size=True, export_materials='EXPORT', export_cameras=False, export_lights=False,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False)
 
@@ -973,5 +1212,5 @@ for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY else (True, False)):
         tr = rig.animation_data.nla_tracks.new(); tr.name = name; st = tr.strips.new(name, 1, a); st.name = name; tr.mute = True
     for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
     bpy.ops.wm.save_as_mainfile(filepath=OUT + '/manusia.blend')
-    if not ONLY: export(rig, objs, OUT + '/minifig.glb', True)
+    export(rig, objs, OUT + '/minifig.glb', True)
 print('SELESAI', f'{time.time() - T0:.0f}s')

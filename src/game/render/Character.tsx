@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { ProceduralCharacter } from './people/Procedural'
 import { makeLook, type Look } from './people/look'
-import { dressMaterial } from './people/fabric'
+import { FOLD_NODES, dressMaterial } from './people/fabric'
 import { CHARACTER_URL, partsFor, tintFor } from './people/parts'
 export { partsFor, tintFor }
 
@@ -88,7 +88,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Group
     const tint = tintFor(L)
-    const cache = new Map<THREE.Material, THREE.Material>()
+    const cache = new Map<string, THREE.Material>()
     let flagCloth: THREE.Object3D | null = null
     s.traverse((o) => {
       const m = o as THREE.SkinnedMesh
@@ -96,11 +96,13 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       m.frustumCulled = false; m.castShadow = hero
       const src = m.material as THREE.MeshStandardMaterial
       if (src.name === 'flag') flagCloth = m
-      let mat = cache.get(src)
+      // simpul berbahan banyak menjadi grup: nama simpulnya ada di induknya
+      const own = (FOLD_NODES as readonly string[]).find((n) => o.name === n || o.parent?.name === n) ?? '', key = src.name + '|' + own
+      let mat = cache.get(key)
       if (!mat) {
-        const c = dressMaterial(src.clone(), src.name); const t = tint[src.name]
+        const c = dressMaterial(src.clone(), src.name, own); const t = tint[src.name]
         if (t) c.color.set(t)
-        cache.set(src, (mat = c))
+        cache.set(key, (mat = c))
       }
       m.material = mat
     })

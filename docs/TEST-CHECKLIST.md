@@ -312,3 +312,11 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [ ] FPS di HP Android kelas menengah (RAM 4 GB) lewat `?stats=1`: Mataf, luar tangga Marwah, depan hotel.
 - [ ] FPS di iPhone; tombol "Bagikan lewat WhatsApp" di HP sungguhan.
 - [ ] Bermain 15 menit di HP: panas dan pemakaian baterai.
+
+## Busana karakter mengikuti gambar acuan
+
+- [x] `bun test` 857 lulus, 0 gagal; `tsc` bersih; build lulus.
+- [x] Kopiah tidak pernah tampil saat berihram; sabuk hanya pada ihram pria dan bisa dilepas.
+- [x] Sikap berdiri, jalan, lari kecil, bersedekap, rukuk, sujud, duduk: tidak ada kulit atau sabuk yang menembus kain.
+- [x] Layar "Buat karakter" tidak meluber di 360 px dan 1280 px.
+- [ ] FPS di HP Android sungguhan.

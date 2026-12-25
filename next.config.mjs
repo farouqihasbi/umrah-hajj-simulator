@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const root = import.meta.dirname
 /** sidik isi tiap model 3D: ikut di alamatnya (`?v=`), jadi boleh disimpan selamanya oleh peramban */
-const hashes = Object.fromEntries(['buildings', 'characters'].flatMap((d) => readdirSync(join(root, 'public/assets', d)).filter((f) => f.endsWith('.glb')).map((f) => {
+const hashes = Object.fromEntries(['buildings', 'characters'].flatMap((d) => readdirSync(join(root, 'public/assets', d)).filter((f) => /\.(glb|webp)$/.test(f)).map((f) => {
   const p = `/assets/${d}/${f}`
   return [p, createHash('sha256').update(readFileSync(join(root, 'public', p))).digest('hex').slice(0, 10)]
 })))

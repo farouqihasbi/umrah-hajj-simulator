@@ -1132,3 +1132,17 @@ Cabang `claude/ringan-hp`. Pemilik proyek meminta permainan ringan di HP dan spe
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788), pratinjau commit `4f2f5ae`. Peniruan layar HP 412 × 915: Rendah dengan batas 33; tanpa batas Rendah 184 di Mataf dan 171 di luar tangga Marwah; Sangat ringan 185 dan 187. Laptop 1280 × 720 Sedang: Mataf ke Abraj 89; tangga Marwah dari luar 52 (terendah 51; 291.978 segitiga, 575 panggilan gambar), tidak membaik dari tahap sebelumnya (56).
 - **Uji**: 12 uji baru; `bun test` 852 lulus, 0 gagal; `tsc` bersih; build lulus. Uji main `zamzam`, `ziarahmk`, `latihan`, `sai`, `interior`, `utuh`: `screen=complete`. Lebar 360 px: tidak ada yang meluber.
 - **Belum diuji**: HP Android dan iPhone sungguhan; angka RAM dan tipe HP di halaman spesifikasi masih perkiraan.
+
+## Busana karakter mengikuti gambar acuan (2026-12-25)
+
+Cabang `claude/karakter-ihram-gamis`. Pemilik proyek mengirim 14 gambar acuan dan meminta bentuknya diterapkan, tetap tanpa wajah.
+
+- **Kain ihram**: handuk beranyam keranjang, lipatan memancar dari bahu, rumbai di ujung kain dan tepi lilitan. Idtiba': kain atas panjang sampai paha dengan bahu kanan terbuka. Kedua bahu tertutup: kain terkumpul di leher, ujungnya disampirkan ke punggung kiri, sabuk cokelat di pinggang.
+- **Gamis pria**: kerah tegak, belahan berkancing empat, saku dada kiri, sambungan bahu belakang, manset, keliman. Warna baru: abu-abu tua.
+- **Kopiah rajut** untuk pria bergamis, berkoko atau berkemeja, bisa dilepas. Tidak pernah tampil saat berihram (`parts.ts`: `wearsKopiah`, ada ujinya). Mutawwif dan sebagian jamaah kota berkopiah.
+- **Sabuk ihram** bisa dilepas di lemari pakaian. Hukumnya belum ditinjau pembimbing dan diberi keterangan begitu.
+- **Sandal** dua tali dengan alas cokelat dan jari kaki.
+- **Caranya**: lipatan, jahitan dan kerut dipanggang ke empat gambar `lipatan_<simpul>.webp` (1024 px, seluruhnya sekitar 300 KB) oleh `bake_folds` di `tools/blender/build_human.py`; anyaman, rajutan, rumbai dan kancing digambar shader (`render/people/fabric.ts`). Jumlah segitiga tetap di bawah 5.000 per tokoh. Kerumunan memakai bentuk baru tanpa gambar lipatan, rumbai dan sabuk.
+- **Cacat lama yang ikut diperbaiki**: kulit lengan bawah tersambung ke pinggul sehingga tertarik memanjang saat sujud dan duduk; undakan mendatar di dada dan pinggang gamis.
+- **Batasan**: kain mengikuti rangka, bukan simulasi kain, jadi lutut saat duduk masih bersudut; tangan masih sederhana; busana wanita belum diubah.
+- **Belum diuji**: HP sungguhan.

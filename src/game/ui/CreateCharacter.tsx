@@ -44,7 +44,7 @@ function Seg<T extends string | number | boolean>({ label, value, options, onPic
   return (
     <div className="quality">
       <span className="label">{label}</span>
-      <div className="seg">{options.map(([v, name]) => <button key={String(v)} className={value === v ? 'on' : ''} aria-pressed={value === v} onClick={() => onPick(v)}>{name}</button>)}</div>
+      <div className={options.length > 4 ? 'seg wrap' : 'seg'}>{options.map(([v, name]) => <button key={String(v)} className={value === v ? 'on' : ''} aria-pressed={value === v} onClick={() => onPick(v)}>{name}</button>)}</div>
     </div>
   )
 }
@@ -102,13 +102,15 @@ export function CreateCharacter() {
                 <Seg label="Model rambut" value={av.hairStyle ?? 'ikal'} options={HAIR_STYLES} onPick={(v) => put({ hairStyle: v })} />
                 {(av.hairStyle ?? 'ikal') !== 'botak' && <Swatches label="Warna rambut" value={av.hair} options={HAIR_CHOICES} onPick={(v) => put({ hair: v })} />}
                 <Seg label="Pakaian perjalanan" value={av.menWear} options={Object.entries(MEN_WEAR).map(([k, w]) => [k, w.name] as [string, string])} onPick={(v) => put({ menWear: v })} />
+                <Seg label="Kopiah rajut" value={av.kopiah ?? true} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ kopiah: v })} />
+                <Seg label="Sabuk ihram" value={av.belt ?? true} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ belt: v })} />
               </>
             )}
             <Seg label="Tas selempang" value={av.sling} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ sling: v })} />
             <Seg label="Ransel" value={!!av.backpack} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ backpack: v })} />
             <Seg label="Tas tangan kecil" value={!!av.handbag} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ handbag: v })} />
             <Seg label="Kartu identitas jamaah" value={av.idCard} options={[[true, 'Pakai'], [false, 'Tidak']]} onPick={(v) => put({ idCard: v })} />
-            <p className="note">Saat ihram, pria memakai dua lembar kain tanpa penutup kepala dan kartu identitas dilepas; wanita tetap berhijab dengan busana pilihannya. Koper muncul sendiri saat misi kedatangan di bandara.</p>
+            <p className="note">Saat ihram, pria memakai dua lembar kain tanpa penutup kepala dan kartu identitas dilepas; wanita tetap berhijab dengan busana pilihannya. Kopiah dilepas sendiri saat ihram. Hukum memakai sabuk saat berihram: tanyakan kepada pembimbing (belum ditinjau). Koper muncul sendiri saat misi kedatangan di bandara.</p>
           </div>
         </div>
       </div>

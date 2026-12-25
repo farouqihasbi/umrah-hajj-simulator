@@ -40,8 +40,9 @@ describe('karakter jamaah', () => {
     const w = playerLook(true, 'IHRAM', 'hitam')
     expect(w.outfit).toBe('abaya'); expect(w.hijab).not.toBe(''); expect(w.cloth).toBe('#17171b')
   })
-  test('Tour Leader dan Mutawwif adalah dua peran dengan tampilan berbeda, keduanya tanpa penutup kepala', () => {
+  test('Tour Leader dan Mutawwif adalah dua peran dengan tampilan berbeda; hanya Mutawwif yang berkopiah', () => {
     expect(TOURLEADER_LOOK.outfit).toBe('staff'); expect(MUTAWWIF_LOOK.outfit).toBe('gamis')
+    expect([partsFor(TOURLEADER_LOOK, false, true).kopiah, partsFor(MUTAWWIF_LOOK, false, false).kopiah]).toEqual([false, true])
     expect(TOURLEADER_LOOK.female || MUTAWWIF_LOOK.female).toBe(false)
   })
 })
@@ -132,5 +133,28 @@ describe('busana tambahan', () => {
   test('Tour Leader wanita: berhijab, bergamis panjang, berompi dan berkartu identitas; tidak pernah berkain ihram pria', () => {
     const p = partsFor(femaleLeaderLook(1, { ...DEFAULT_AVATAR, hijabStyle: 'travel' }), false, true)
     expect(p).toMatchObject({ hijab_travel: true, robe_f: true, vest: true, idcard: true, flag: true, izar: false, rida: false, hair: false })
+  })
+})
+
+describe('kopiah dan sabuk', () => {
+  const on = { ...DEFAULT_AVATAR, kopiah: true, belt: true }
+  test('pria berihram tidak pernah berkopiah, walaupun pilihannya tersimpan', () => {
+    for (const idtiba of [false, true]) {
+      expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, on), idtiba, false).kopiah).toBe(false)
+      expect(partsFor({ ...playerLook(false, 'IHRAM', 'krem', 1, on), kopiah: true }, idtiba, false).kopiah).toBe(false)
+    }
+    for (const l of many('haram')) if (l.outfit === 'ihram' || l.female) expect(partsFor(l, false, false).kopiah).toBe(false)
+  })
+  test('kopiah tampil pada gamis dan koko, dengan rambut pendek di baliknya; bisa dilepas', () => {
+    for (const menWear of ['putih', 'abuTua', 'koko']) expect(partsFor(playerLook(false, 'HOTEL', 'krem', 1, { ...on, menWear }), false, false)).toMatchObject({ kopiah: true, hair: false, hair_medium: false, hair_short: true })
+    expect(partsFor(playerLook(false, 'HOTEL', 'krem', 1, { ...on, kopiah: false }), false, false)).toMatchObject({ kopiah: false, hair: true })
+    expect(partsFor(playerLook(true, 'HOTEL', 'krem', 1, on), false, false).kopiah).toBe(false)
+  })
+  test('sabuk hanya di atas kain ihram pria, dan bisa dilepas; saat idtiba\' tertutup kain atas', () => {
+    expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, on), false, false).belt).toBe(true)
+    expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, on), true, false).belt).toBe(false)
+    expect(partsFor(playerLook(false, 'IHRAM', 'krem', 1, { ...on, belt: false }), false, false).belt).toBe(false)
+    expect(partsFor(playerLook(false, 'HOTEL', 'krem', 1, on), false, false).belt).toBe(false)
+    expect(partsFor(playerLook(true, 'IHRAM', 'krem', 1, on), false, false).belt).toBe(false)
   })
 })

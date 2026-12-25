@@ -20,7 +20,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `public/assets/buildings/layanan.glb` beserta teksturnya | dibuat `tools/blender/build_tahap6_layanan.py`; tekstur digambar oleh skrip, tanpa merek atau logo | milik proyek |
 | `src/game/data/masyairOsm.ts` (tenda Mina, jembatan Jamarat, Jabal Rahmah) dan lebar serta kemiringan Mas'a | OpenStreetMap lewat Overture Maps, rilis 2026-12-16.0 | ODbL, © kontributor OpenStreetMap |
 | Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |
-| `public/assets/characters/minifig.glb`, `minifig_crowd.glb` | dibuat `tools/blender/build_human.py` | milik proyek |
+| `public/assets/characters/minifig.glb`, `minifig_crowd.glb`, `lipatan_*.webp` (peta lipatan kain) | dibuat `tools/blender/build_human.py` | milik proyek |
 | `public/assets/characters/kursi_roda.glb` | dibuat `tools/blender/build_tahap4.py`; tanpa tekstur | milik proyek |
 | `public/assets/brand/*`, `public/icons/*` | logo Kloterin; ikon aplikasi digambar dari `app/icon.svg` | milik pemilik proyek |
 | Huruf Amiri, Fraunces, Plus Jakarta Sans | paket `@fontsource/*`, disimpan di situs sendiri | SIL OFL 1.1 |
@@ -52,3 +52,4 @@ Abraj Al-Bait mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim 20 ga
 Ka'bah mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim tangkapan layar model TurboSquid "Kaaba" (1111981) dan halaman beserta gambar model "Masjid Al-Haram Makkah With Expansion" (2465189; berbayar, berlabel "Editorial Uses Only"). Keduanya dipakai sebagai acuan bentuk saja. `kaaba.glb` tetap dibuat seluruhnya oleh `tools/blender/build_tahap1.py`; tidak ada mesh, tekstur atau gambar dari kedua model itu di repositori, dan tangkapan layarnya tidak disimpan di sini. Gambar acuan memuat tekstur kaligrafi kiswah; tekstur itu tidak dipakai.
 
 Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.
+- Empat belas gambar model pria bergamis dan berihram kiriman pemilik proyek (2026-12-25; tampak seperti model berbayar): hanya acuan bentuk busana. Tidak ada mesh, tekstur, atau gambar yang disalin, dan gambarnya tidak disimpan di repo. Wajah pada acuan tidak ditiru.

@@ -1,14 +1,36 @@
 import * as THREE from 'three'
+import { assetUrl } from '../../config/build'
+import { fitTexture } from '../hemat'
 
 /**
- * Rincian permukaan yang dihitung di shader (tanpa berkas tekstur, tanpa UV): tenunan handuk pada kain ihram, serat halus pada hijab,
+ * Rincian permukaan yang dihitung di shader: anyaman handuk pada kain ihram, serat halus pada hijab, rajutan kopiah, kulit sabuk,
  * helai pada rambut, dan rona hangat pada kulit. Pola menempel pada bentuk diam model (`position`), jadi ikut bergerak bersama kain.
  * Rincian memudar menurut jarak supaya tidak berkedip dari jauh.
  */
-type Kind = 'cloth' | 'veil' | 'hair' | 'skin'
+type Kind = 'cloth' | 'towel' | 'gamis' | 'fringe' | 'knit' | 'leather' | 'veil' | 'hair' | 'skin'
 const KIND: Record<string, Kind> = {
   cloth: 'cloth', vest: 'cloth', pack: 'cloth', flag: 'veil', hijab: 'veil', hair: 'hair', skin: 'skin', torso: 'skin', armU_L: 'skin', armU_R: 'skin', armLo: 'skin', hip: 'skin', leg: 'skin', foot: 'skin',
+  fringe: 'fringe', kopiah: 'knit', belt: 'leather', sandal: 'leather',
 }
+/** simpul busana yang lipatan, jahitan dan kerutnya dipanggang ke gambar (tools/blender/build_human.py: bake_folds) */
+export const FOLD_NODES = ['izar', 'rida', 'rida_idtiba', 'robe_m'] as const
+type FoldNode = (typeof FOLD_NODES)[number]
+const isFold = (n: string): n is FoldNode => (FOLD_NODES as readonly string[]).includes(n)
+export const foldUrl = (node: FoldNode) => assetUrl(`/assets/characters/lipatan_${node}.webp`)
+/** satu wadah tekstur per simpul, dipakai bersama semua tokoh. Selama gambarnya belum tiba, isinya gambar polos (tanpa lipatan tambahan) */
+const folds = new Map<FoldNode, { value: THREE.Texture }>()
+let _flat: THREE.DataTexture | null = null
+function foldMap(node: FoldNode) {
+  let u = folds.get(node)
+  if (u) return u
+  if (!_flat) { _flat = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); _flat.needsUpdate = true }
+  folds.set(node, (u = { value: _flat }))
+  const box = u
+  new THREE.TextureLoader().load(foldUrl(node), (t) => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; fitTexture(t); box.value = t }, undefined, () => { /* tanpa gambarnya, lipatan dari bentuknya saja */ })
+  return box
+}
+/** tinggi kancing gamis (m); sama dengan BUTTONS di build_human.py */
+const BUTTONS = [1.352, 1.292, 1.232, 1.172]
 const NOISE = `
 varying vec3 vRest;
 float fh(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -23,10 +45,43 @@ vec3 bumpy(vec3 pos, vec3 n, float h) {
   return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
 }
 `
+/** arah permukaan dari gambar lipatan; kerangka singgungnya dihitung dari UV di layar, sama dengan saat memanggang */
+const FOLD = `
+uniform sampler2D tFold;
+vec3 folded(vec3 pos, vec3 n, vec2 uv, vec2 d, float face) {
+  vec3 q0 = dFdx(pos), q1 = dFdy(pos); vec2 s0 = dFdx(uv), s1 = dFdy(uv);
+  vec3 a = cross(q1, n), b = cross(n, q0), t = a * s0.x + b * s1.x, u = a * s0.y + b * s1.y;
+  float k = max(dot(t, t), dot(u, u)); k = k == 0. ? 0. : face * inversesqrt(k);
+  return normalize(t * d.x * k + u * d.y * k + n * sqrt(max(.04, 1. - dot(d, d))));
+}
+`
 // h = tinggi permukaan (meter); shade = pengali warna
 const BODY: Record<Kind, string> = {
   cloth: `float near_ = 1. - smoothstep(.0008, .0030, px); float big = fn3(vRest * 34.);
     float loop = fn3(vRest * vec3(520., 420., 520.)); h = (loop * .0011 * near_ + big * .0016); shade = 1. - .10 * (1. - loop) * near_ - .05 * (1. - big);`,
+  // handuk ihram: anyaman keranjang (petak 8 cm berisi empat rusuk, arahnya berselang-seling) yang dipasang serong, ditambah bulu handuk
+  towel: `float near_ = 1. - smoothstep(.0008, .0030, px), mid = 1. - smoothstep(.0030, .0085, px);
+    float rr = length(vRest.xz), an = atan(vRest.z, -vRest.x); vec2 c = vec2(an * .2, vRest.y - rr * smoothstep(1.08, 1.36, vRest.y) * .9);
+    c = vec2(c.x + c.y, c.y - c.x) * .7071 / .080; vec2 b = floor(c), f = c - b;
+    bool alt = mod(b.x + b.y, 2.) < 1.; float t = alt ? f.x : f.y, o = alt ? f.y : f.x;
+    float rib = pow(.5 - .5 * cos(t * 25.1327), .55) * smoothstep(0., .10, min(o, 1. - o)) * smoothstep(.0, .06, 3.1416 - abs(an));
+    float loop = fn3(vRest * vec3(520., 420., 520.)), big = fn3(vRest * 34.);
+    h = rib * .0021 * mid + loop * .0007 * near_ + big * .0010; shade = 1. - .15 * (1. - rib) * mid - .07 * (1. - loop) * near_ - .03 * (1. - big);`,
+  // gamis pria: kain katun halus dengan empat kancing gelap di belahan dada
+  gamis: `float near_ = 1. - smoothstep(.0005, .0020, px); float big = fn3(vRest * 22.), weave = sin(vRest.x * 2400. + vRest.z * 2400.) * sin(vRest.y * 2400.);
+    h = weave * .00010 * near_ + big * .0010; shade = 1. - .04 * (1. - big) + .03 * weave * near_;
+    if (vRest.z > .05 && abs(vRest.x) < .02) { ${BUTTONS.map((b) => `shade *= 1. - .86 * (1. - smoothstep(.0050 - px, .0050 + px, length(vec2(vRest.x, vRest.y - ${b.toFixed(3)}))));`).join(' ')} }`,
+  // rumbai: pita dipotong menjadi untaian benang, makin ke ujung makin jarang
+  fringe: `float w = fn3(vec3(floor(vFold.x / .0105) * 7.3, 1., 2.)), sl = abs(fract(vFold.x / .0105 + (w - .5) * .35 * vFold.y) - .5) * 2.;
+    if (vFold.y > .12 && (sl > mix(.86, .58, vFold.y) || vFold.y > .78 + .22 * w)) discard;
+    h = sin(vFold.y * 90. + w * 20.) * .0004; shade = 1. - .22 * sl * smoothstep(.05, .3, vFold.y) - .08 * w;`,
+  // kopiah rajut: pita rapat di bawah, lubang rajutan berbaris di atasnya
+  knit: `float mid = 1. - smoothstep(.0016, .0048, px); float an = atan(vRest.x, vRest.z + .004) / 6.2832; float up = smoothstep(1.638, 1.643, vRest.y);
+    float row = (vRest.y < 1.67 ? vRest.y : 1.70 - length(vRest.xz) * .55) / .0085; vec2 c = vec2(an * 58. + .5 * mod(floor(row), 2.), row); vec2 f = fract(c) - .5;
+    float hole = 1. - smoothstep(.16, .34, length(f * vec2(1., 1.15))); float rib = .5 + .5 * sin(vRest.y * 1100.);
+    float gr = exp(-pow((vRest.y - 1.640) / .0016, 2.));
+    h = (up * (1. - hole) * .0016 + (1. - up) * rib * .0005 - gr * .001) * mid; shade = 1. - .50 * up * hole * mid - .10 * up * (1. - mid) - .10 * (1. - up) * rib * mid - .25 * gr * mid;`,
+  leather: `float near_ = 1. - smoothstep(.0008, .0030, px); float big = fn3(vRest * 40.), g = fn3(vRest * 420.); h = g * .0003 * near_; shade = .84 + .20 * big - .08 * g * near_;`,
   veil: `float near_ = 1. - smoothstep(.0005, .0020, px); float big = fn3(vRest * 26.);
     float weave = sin(vRest.x * 2600. + vRest.z * 2600.) * sin(vRest.y * 2600.); h = weave * .00012 * near_ + big * .0014; shade = 1. - .05 * (1. - big) + .03 * weave * near_;`,
   hair: `float near_ = 1. - smoothstep(.0010, .0040, px); float an = atan(vRest.x, -vRest.z);
@@ -36,18 +91,25 @@ const BODY: Record<Kind, string> = {
     h = pore * .00022 * near_; shade = .95 + .08 * big - .03 * pore * near_;`,
 }
 
-/** pasang rincian permukaan menurut nama bahan model; bahan lain (kartu, tali) dibiarkan */
-export function dressMaterial(m: THREE.MeshStandardMaterial, name: string) {
+/**
+ * pasang rincian permukaan menurut nama bahan model; bahan lain (kartu, tali) dibiarkan. `node` = nama simpul busananya:
+ * kain ihram dan gamis pria memakai anyaman dan gambar lipatannya sendiri.
+ */
+export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node = '') {
   m.userData.noBrick = true
-  const kind = KIND[name]
+  const fold = name === 'cloth' && isFold(node) ? node : null
+  const kind: Kind | undefined = fold ? (fold === 'robe_m' ? 'gamis' : 'towel') : KIND[name]
   if (!kind) return m
+  const uv = !!fold || kind === 'fringe'
+  if (kind === 'fringe') m.side = THREE.DoubleSide
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRest = position;')
-    sh.fragmentShader = NOISE + sh.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} }\n  diffuseColor.rgb *= shade;`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = bumpy(-vViewPosition, normal, h);')
+    if (fold) sh.uniforms.tFold = foldMap(fold)
+    sh.vertexShader = `varying vec3 vRest;\n${uv ? 'varying vec2 vFold;\n' : ''}` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  vRest = position;${uv ? ' vFold = uv;' : ''}`)
+    sh.fragmentShader = NOISE + (uv ? 'varying vec2 vFold;\n' : '') + (fold ? FOLD : '') + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} }\n${fold ? '  vec3 fold = texture2D(tFold, vFold).xyz; shade *= mix(.52, 1., fold.z);\n' : ''}  diffuseColor.rgb *= shade;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${fold ? '  normal = folded(-vViewPosition, normal, vFold, fold.xy * 2. - 1., faceDirection);\n' : ''}  normal = bumpy(-vViewPosition, normal, h);`)
       // cahaya yang menembus kulit di tepi dan sisi teduh; kain tipis juga sedikit meneruskan cahaya
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  { float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * ${kind === 'skin' ? 'vec3(.09, .035, .02) * (1. + 1.5 * rim)' : kind === 'hair' ? 'vec3(.02)' : 'vec3(.05) * (1. + rim)'}; }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  { float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * ${kind === 'skin' ? 'vec3(.09, .035, .02) * (1. + 1.5 * rim)' : kind === 'hair' || kind === 'leather' ? 'vec3(.02)' : 'vec3(.05) * (1. + rim)'}; }`)
   }
   m.customProgramCacheKey = () => 'person:' + kind
   return m

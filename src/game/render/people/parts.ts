@@ -12,7 +12,7 @@ const SHOE = '#1c1b19'
 export function tintFor(L: Look, idtiba = false): Record<string, string> {
   const ihram = !L.female && L.outfit === 'ihram', trousers = wearsShirt(L)
   return {
-    skin: L.skin, hair: L.hair, hijab: L.hijab, cloth: L.cloth, vest: L.vest ?? VEST_COLOR, flag: FLAG_COLOR,
+    skin: L.skin, hair: L.hair, hijab: L.hijab, cloth: L.cloth, vest: L.vest ?? VEST_COLOR, flag: FLAG_COLOR, fringe: L.cloth,
     torso: ihram && idtiba ? L.skin : L.cloth, armU_L: L.cloth, armU_R: ihram && idtiba ? L.skin : L.cloth, armLo: ihram ? L.skin : L.cloth,
     hip: trousers ? L.cloth2 : L.cloth, leg: ihram ? L.skin : trousers ? L.cloth2 : L.cloth,
     foot: ihram || (!L.female && L.outfit === 'gamis') ? L.skin : SHOE,
@@ -20,21 +20,28 @@ export function tintFor(L: Look, idtiba = false): Record<string, string> {
 }
 /** kemeja dan celana: petugas dan pria berbusana koko atau kemeja */
 const wearsShirt = (L: Look) => !L.female && (L.outfit === 'staff' || L.outfit === 'koko')
+/** kopiah hanya untuk pria bergamis atau berkoko; TIDAK PERNAH saat berihram, apa pun pilihan yang tersimpan */
+export const wearsKopiah = (L: Look) => !!L.kopiah && !L.female && (L.outfit === 'gamis' || L.outfit === 'koko')
 /** simpul yang tampil menurut busana. Pria berihram tanpa penutup kepala; wanita selalu berhijab dan berbusana panjang */
 /** barang yang sedang dibawa di tangan kiri: tas belanja atau dokumen perjalanan (bukan bagian dari tampilan tetap) */
 export interface Carry { shop?: boolean; docs?: boolean; /** sandal dititipkan di rak (Masjidil Haram) */ barefoot?: boolean }
 export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry = {}): Record<string, boolean> {
   const ihram = !L.female && L.outfit === 'ihram'
   const packOut = L.female && (L.hijabStyle ?? 'sedang') !== 'travel'
+  const cap = wearsKopiah(L)
   return {
-    ...hairNodes(L), ...hijabNodes(L),
+    // di balik kopiah rambutnya selalu potongan pendek, supaya tidak menembus rajutannya
+    ...hairNodes(cap && L.hairStyle !== 'botak' ? { ...L, hairStyle: 'pendek' } : L), ...hijabNodes(L),
+    kopiah: cap, belt: ihram && !!L.belt && !idtiba /* saat idtiba' tertutup kain atas */,
     // tokoh tanpa wajah: alis, bulu mata, janggut, kumis, dan kacamata tidak ditampilkan
     brows: false, lashes: false, beard: false, moustache: false, glasses: false,
     izar: ihram, rida: ihram && !idtiba, rida_idtiba: ihram && idtiba,
     // sandal terbuka untuk pria berihram dan bergamis (kaki tampil sewarna kulit); busana lain memakai sepatu
     sandal: (ihram || (!L.female && L.outfit === 'gamis')) && !carry.barefoot,
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female, shirt: wearsShirt(L), pants: wearsShirt(L),
-    vest: L.outfit === 'staff', idcard: L.idCard, bag: L.sling && !packOut, bag_f: L.sling && packOut, flag, tongkat: !!L.cane,
+    vest: L.outfit === 'staff', idcard: L.idCard, 
+    // pria berihram: tali tasnya di balik kain atas (`bag_i` = tasnya saja); saat idtiba' tasnya ikut tertutup kain
+    bag: L.sling && !packOut && !ihram, bag_f: L.sling && packOut, bag_i: L.sling && ihram && !idtiba, flag, tongkat: !!L.cane,
     // tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan
     // ransel: di balik hijab yang kainnya jatuh di punggung dipakai simpul `backpack_out` (di luar kain); hijab travel berakhir di atas tas
     // gelas di tangan kanan hanya tampil selama klip minum (diatur render/Character.tsx)
