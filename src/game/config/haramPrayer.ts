@@ -18,6 +18,8 @@ export interface PrayerSector {
 export const PRAYER_NOTE = 'Simulasi ini tidak menggantikan ibadah nyata dan bukan tuntunan tata cara shalat.'
 /** jarak antarsaf dan lebar tempat satu orang di saf (meter) */
 export const SAF_GAP = 1.4, SLOT_GAP = 0.75
+/** titik berdiri di belakang tengah petak karpet (meter), supaya badan dari tumit sampai dahi saat sujud berada di petaknya sendiri. Ujinya di crowdModel.test.ts */
+export const STAND_BACK = 0.45
 /** saf 0..MEN_ROWS-1 untuk pria; setelah jeda beberapa saf kosong, saf WOMEN_FROM ke belakang untuk wanita */
 export const MEN_ROWS = 8, WOMEN_FROM = 10
 

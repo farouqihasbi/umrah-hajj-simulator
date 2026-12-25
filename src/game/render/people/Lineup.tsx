@@ -34,7 +34,7 @@ function Copies() {
     if (!f) return
     for (let i = 0; i < 5; i++) f.set(i, i * 1.3 - 3.25, 0, 6, 0, t * 5)
     f.set(5, 3.25, 0, 6, 0, t * 8.5, 1)
-    steps.forEach((s, k) => { f.set(6 + k, 4.9 + k * 1.3, 0, 6, 0, 0); f.pose(6 + k, PRAY_POSE[s]) })
+    steps.forEach((s, k) => { f.set(6 + k, 4.9 + k * 1.3, 0, 6, Math.PI, 0); f.pose(6 + k, PRAY_POSE[s]) })
     f.commit()
   })
   return <Figures ref={fig} count={looks.length} looks={looks} shadows />
@@ -45,7 +45,8 @@ export function Lineup() {
     <group position={[0, 0, 36]}>
       {FRONT.map((l, i) => <group key={i} position={[i * 1.3 - 3.25, 0, 3]}><Actor look={l} speed={0} /></group>)}
       {MOVE.map(([l, v], i) => <group key={i} position={[i * 1.3 - 3.25, 0, 0]}><Actor look={l} speed={v} /></group>)}
-      {PRAY.map(([l, p], i) => <group key={i} position={[4.9 + (i % 4) * 1.3, 0, 3 - Math.floor(i / 4) * 3]}><Actor look={l} speed={0} pray={p} /></group>)}
+      {/* yang shalat menghadap Ka'bah (utara dari barisan ini) */}
+      {PRAY.map(([l, p], i) => <group key={i} position={[4.9 + (i % 4) * 1.3, 0, 3 - Math.floor(i / 4) * 3]} rotation-y={Math.PI}><Actor look={l} speed={0} pray={p} /></group>)}
       <group position={[-5.2, 0, 3]}><Chair walk={push} /></group>
       <group position={[-6.8, 0, 3]}><Chair walk={push} rider={L.nenek} alone /></group>
       <Copies />

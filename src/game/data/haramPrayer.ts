@@ -1,5 +1,5 @@
 import { AISLES, MAIN_OUTER, RING_OUTER, distPoly, distSeg, hallColumns, inMainHall, inPoly, type Pt } from '../config/haram'
-import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
+import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, SAF_GAP, STAND_BACK, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
 import { INCLINES, rect } from '../config/haramStairs'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { HARAM_NAV } from './haramNav'
@@ -44,8 +44,8 @@ export function prayOk(x: number, z: number): boolean {
 export function zoneSlots(s: PrayerSector, female: boolean): PraySlot[] {
   const out: PraySlot[] = [], m = sectorSlots(s), rows = female ? [WOMEN_FROM, s.rows] : [0, MEN_ROWS]
   for (let row = rows[0]; row < rows[1]; row++) for (let k = 0; k <= m; k += 2) for (const j of k ? [k, -k] : [0]) {
-    const pos = safPoint(s, row, j)
-    if (prayOk(pos[0], pos[1])) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
+    const mat = safPoint(s, row, j), pos = safPoint(s, row + STAND_BACK / SAF_GAP, j)
+    if (prayOk(mat[0], mat[1]) && prayOk(pos[0], pos[1])) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
   }
   return out
 }

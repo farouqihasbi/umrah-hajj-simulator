@@ -5,6 +5,7 @@ import { DEFAULT_AVATAR, HIJAB_STYLES, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook,
 import { CROWD_LOD, crowdLod } from './crowdLod'
 import { HIJAB_HEM, hiddenBody, partsFor } from './parts'
 import { FOOT_LAID, PRAY_BLEND, PRAY_CYCLE, PRAY_POSE, SUJUD_ARM, prayDrop, prayPose, prayShift, type PrayBody, type PrayPose } from '../../data/haramPrayer'
+import { SAF_GAP, STAND_BACK } from '../../config/haramPrayer'
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -185,10 +186,18 @@ function crowdJoints(q: PrayBody) {
   const trunk = (p: THREE.Vector3) => turn(p, hips, q.bend).add(off), arm = (p: THREE.Vector3) => trunk(turn(p, sh, q.arm)), fore = (p: THREE.Vector3) => arm(turn(p, el, bend))
   const leg = (p: THREE.Vector3) => turn(p, bone('leg_L'), q.leg).add(off), shin = (p: THREE.Vector3) => leg(turn(p, kn, q.knee))
   // titik tengkorak yang paling rendah, dan tingginya pada pose diam
-  let low = { y: 9, rest: 0 }
-  for (let a = 0; a < Math.PI * 2; a += 0.02) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = trunk(turn(p, bone('head'), SUJUD_ARM.neck * smoothstep(q.bend, 1.5, 2.1))); if (w.y < low.y) low = { y: w.y, rest: p.y } }
-  return { shoulder: arm(sh), elbow: arm(el), wrist: fore(wr), tip: fore(turn(bone('jari_L'), wr, palm)), knee: leg(kn), toe: shin(turn(bone('toe_L'), an, foot)), low }
+  let low = { y: 9, rest: 0 }, front = -9
+  for (let a = 0; a < Math.PI * 2; a += 0.02) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = trunk(turn(p, bone('head'), SUJUD_ARM.neck * smoothstep(q.bend, 1.5, 2.1))); front = Math.max(front, w.z); if (w.y < low.y) low = { y: w.y, rest: p.y } }
+  return { shoulder: arm(sh), elbow: arm(el), wrist: fore(wr), tip: fore(turn(bone('jari_L'), wr, palm)), knee: leg(kn), toe: shin(turn(bone('toe_L'), an, foot)), heel: shin(an).z - 0.09, low, front }
 }
+
+test('satu orang satu petak karpet: pada tiap gerakan, tumit, jari tangan dan kepala berada di dalam petaknya sendiri', () => {
+  const ahead = STAND_BACK + SAF_GAP / 2, behind = STAND_BACK - SAF_GAP / 2
+  for (const [step, q] of Object.entries(PRAY_POSE)) {
+    const p = crowdJoints(q)
+    expect(Math.max(p.front, p.tip.z), step).toBeLessThan(ahead); expect(p.heel, step).toBeGreaterThan(behind)
+  }
+})
 
 test('sujud kerumunan: dahi, kedua telapak, lutut dan ujung kaki menyentuh lantai, telapak rata dengan jari ke depan, siku terangkat dan mengarah ke belakang', () => {
   const p = crowdJoints(PRAY_POSE.sujud), ax = p.wrist.clone().sub(p.shoulder), out = p.elbow.clone().sub(p.shoulder)
