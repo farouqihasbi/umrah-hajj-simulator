@@ -7,12 +7,12 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { ProceduralCharacter } from './people/Procedural'
 import { makeLook, type Look } from './people/look'
 import { FOLD_NODES, dressMaterial } from './people/fabric'
-import { CHARACTER_URL, partsFor, tintFor } from './people/parts'
+import { CHARACTER_URL, hiddenBody, hijabHem, partsFor, tintFor } from './people/parts'
+import { SALAT_LEN } from '../data/salat'
 export { partsFor, tintFor }
 
-const RAKAAT = 4.5 // detik per rakaat dalam simulasi
-/** nilai `pray` yang berarti duduk di kursi (bus, ruang tunggu) */
-export const SIT_VALUE = 4
+/** nilai `pray` yang berarti duduk di kursi (bus, ruang tunggu); detik shalat tidak pernah mencapainya */
+export const SIT_VALUE = Infinity
 /** satu berkas untuk semua karakter (tools/blender/build_human.py): badan berproporsi manusia tanpa wajah + busana dan aksesori sebagai simpul */
 const URL = CHARACTER_URL
 /** tinggi model di berkas dan tinggi karakter di dunia (m) untuk skala tinggi badan 1 */
@@ -87,7 +87,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const group = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Group
-    const tint = tintFor(L)
+    const tint = tintFor(L), unseen = hiddenBody(L)
     const cache = new Map<string, THREE.Material>()
     let flagCloth: THREE.Object3D | null = null
     s.traverse((o) => {
@@ -100,11 +100,12 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       const own = (FOLD_NODES as readonly string[]).find((n) => o.name === n || o.parent?.name === n) ?? '', key = src.name + '|' + own
       let mat = cache.get(key)
       if (!mat) {
-        const c = dressMaterial(src.clone(), src.name, own); const t = tint[src.name]
+        const c = dressMaterial(src.clone(), src.name, own, hijabHem(L)); const t = tint[src.name]
         if (t) c.color.set(t)
         cache.set(key, (mat = c))
       }
       m.material = mat
+      if (unseen.includes(src.name)) m.visible = false
     })
     // logo hanya dipasang pada tokoh berompi (pemandu, petugas); merekalah yang membawa bendera
     if (L.outfit === 'staff') addLogos(s, flagCloth)
@@ -115,11 +116,13 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const papers = useMemo(() => scene.getObjectByName('docs') ?? null, [scene])
   const cane = useMemo(() => scene.getObjectByName('tongkat') ?? null, [scene])
   const cup = useMemo(() => scene.getObjectByName('cup') ?? null, [scene])
+  // diletakkan selama shalat: alas kaki dan semua tas (tali tas menembus hijab pendek saat sujud)
+  const aside = useMemo(() => ['sandal', 'shopbag', 'handbag', 'bag', 'bag_f', 'bag_i', 'backpack', 'backpack_out'].flatMap((n) => scene.getObjectByName(n) ?? []), [scene])
   // bendera diturunkan saat Tour Leader memeriksa manifest (tangan kanan dipakai menunjuk daftar)
   const banner = useMemo(() => scene.getObjectByName('flag') ?? null, [scene])
 
+  const show = useMemo(() => partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot }), [L, idtiba, pose, bag, docs, barefoot])
   useEffect(() => {
-    const show = partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot })
     const tint = tintFor(L, idtiba)
     scene.traverse((o) => {
       if (o.name in show) o.visible = show[o.name]
@@ -127,7 +130,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
       if (m && (m.name === 'torso' || m.name === 'armU_R')) m.color.set(tint[m.name])
     })
-  }, [scene, idtiba, L, pose, bag, docs, barefoot])
+  }, [scene, show, idtiba, L])
 
   const R = longCloth(L) ? 'R' : ''
   // lanjut usia berjalan dan berdiri dengan klipnya sendiri, kecuali tangannya sedang dipakai
@@ -135,8 +138,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   useFrame(() => {
     const p = pray && pray.current >= 0 ? pray.current : -1, v = p >= 0 ? 0 : speed.current
     let name = 'Idle'
-    if (p === SIT_VALUE) name = 'Sit'
-    else if (p >= 0) { const r = p % RAKAAT; name = r > 1.2 && r <= 2.2 ? 'Ruku' : r > 2.7 && r <= 3.7 ? 'Sujud' : r > 3.7 ? 'Julus' : r > 2.2 ? 'Idle' : 'Qiyam' }
+    if (p >= 0) name = p === SIT_VALUE ? 'Sit' : 'Salat'
     else if (push) name = v > 0.25 ? 'Push' + R : 'PushIdle'
     else if (old) name = v > 0.25 ? 'WalkL' : pose && pose !== 'Wait' ? pose : 'IdleL'
     else if (v > 4.2) name = 'Jog' + R
@@ -149,15 +151,19 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     if (papers) papers.visible = !bag && (docs || name === 'Manifest' || name === 'CheckIn')
     if (cane) cane.visible = !!L.cane && (name === 'IdleL' || name === 'WalkL')
     if (cup) cup.visible = name === 'Drink'
+    for (const o of aside) o.visible = show[o.name] && name !== 'Salat'
     if (p < 0 && gesture && gesture.current > 0) name = 'Wave'
     const next = actions[name]
     if (next && cur.current !== name) {
-      const prev = actions[cur.current]
-      next.reset().fadeIn(0.2).play()
-      prev?.fadeOut(0.2)
+      // selesai shalat: bangkit dari duduk, bukan melompat berdiri
+      const prev = actions[cur.current], fade = cur.current === 'Salat' ? 0.8 : 0.2
+      next.reset().fadeIn(fade).play()
+      prev?.fadeOut(fade)
       cur.current = name
     }
-    if (next) next.timeScale = name === 'WalkL' ? Math.max(0.6, Math.min(2.6, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.6, Math.min(2.4, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+    // klip shalat mengikuti detik dari misi, jadi gerakan dan bilah kemajuannya selalu sama
+    if (next && name === 'Salat') { next.timeScale = 0; next.time = Math.min(p, SALAT_LEN) }
+    else if (next) next.timeScale = name === 'WalkL' ? Math.max(0.6, Math.min(2.6, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.6, Math.min(2.4, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
   })
 
   const s = (CHAR_H * L.h) / MODEL_H, wx = s * (0.97 + (L.w - 1) * 0.3)
@@ -189,7 +195,7 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, {
 /**
  * Karakter manusia berproporsi nyata TANPA WAJAH: kepala polos, tangan berjari, kain berlipat.
  * Satu model GLB ber-rig (leher, bahu, siku, pinggul, lutut, pergelangan kaki) dan klip animasi; busana, rambut, hijab dan aksesori dipilih dari `look`.
- * `pray` (detik, <0 = tidak shalat) memutar ilustrasi gerakan shalat; nilai SIT_VALUE = duduk di kursi.
+ * `pray` (detik, <0 = tidak shalat) memutar ilustrasi gerakan shalat dua rakaat (data/salat.ts); nilai SIT_VALUE = duduk di kursi.
  */
 export function Character(props: Props) {
   const seed = useMemo(() => nextSeed++, [])

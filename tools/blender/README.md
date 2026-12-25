@@ -2,7 +2,9 @@
 
 ## Karakter yang dipakai game: `build_human.py`
 
-`python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scikit-image; sekitar 2 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
+`python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scipy, scikit-image; sekitar 2 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
+
+Lengan, tangan dan telapak kaki dibaca dari permukaan NURBS Rhino, `tools/rhino/out/tangan_kaki.json` (`NURBS`, `nurbs()`); cara mengubahnya di `tools/rhino/README.md`. Klip `Salat` dibaca dari `gerak_salat.json`, yang dibuat dari berkas rujukan dengan `blender --background --factory-startup --python tools/blender/ambil_gerak_salat.py -- <berkas.glb>` (kredit dan lisensi: `docs/LISENSI-ASET.md`). Kedua JSON itu tersimpan di repo, jadi Rhino dan berkas rujukan tidak diperlukan untuk membuat ulang tokohnya.
 
 Skrip ini juga memanggang lipatan kain ke `lipatan_<simpul>.webp` (`FOLDS`, `bake_folds`). Sesudahnya salin kedua GLB dan semua gambar itu ke `public/assets/characters/`, jalankan `bun tools/assets/compress_minifig.mjs` dan `bun tools/assets/compress_minifig.mjs characters/minifig_crowd.glb`, lalu `bun test src/game/render/people`.
 
@@ -10,8 +12,9 @@ Skrip ini juga memanggang lipatan kain ke `lipatan_<simpul>.webp` (`FOLDS`, `bak
 - Badan pemain dibuat dari dua potong yang disambung di pinggang (`body_up`, `body_low`); kerumunan tetap satu potong (`body_fn`). Pinggang selalu tertutup kain di setiap busana.
 - Hijab memakai bobot `over`: mengikuti kain abaya di bawahnya. Bila bentuk abaya atau lengannya diubah, hijab ikut menyesuaikan sendiri.
 - `minifig_crowd.glb`: nama simpul berakhiran `_lod0..2`. Jarak pergantiannya di `src/game/render/people/crowdLod.ts`.
-- Tulang: hips, torso, head, skirt, dan arm, fore, palm, jari, leg, shin, foot kiri dan kanan. `palm` (pergelangan) dan `jari` hanya digerakkan klip Sujud; jalurnya dibuang dari klip lain (`lean_clips`). Di kerumunan jari ikut telapak.
-- 37 klip. Untuk tahap 4: `IdleL` dan `WalkL` (lansia), `Push`, `PushR`, `PushIdle` (mendorong kursi roda). Sikap lansia (`ELDER`) harus sama dengan `ELDER_POSE` di `src/game/render/people/Figures.tsx`, karena tongkat dibuat tegak pada sikap itu.
+- 28 tulang: hips, torso, head, skirt, dan kiri-kanan arm, siku, fore, palm, jari, leg, paha, lipat, shin, foot, toe, kain. `palm` (pergelangan) dan `jari` hanya digerakkan klip `Salat`; jalurnya dibuang dari klip lain (`lean_clips`). Di kerumunan jari ikut telapak. `siku` adalah tulang bantu: setengah tekuk lengan bawah, supaya siku yang terlipat tidak mengempis.
+- `kaki` (telanjang, jarinya menekuk di lantai saat sujud) dan `sepatu` adalah simpul terpisah; hanya satu yang tampil (`partsFor` di `src/game/render/people/parts.ts`).
+- 34 klip. `Salat` (dua rakaat, 37,7 detik) menggantikan Qiyam, Ruku, Sujud dan Julus; daftar gerakan dan detiknya di `src/game/data/salat.ts`. Untuk tahap 4: `IdleL` dan `WalkL` (lansia), `Push`, `PushR`, `PushIdle` (mendorong kursi roda). Sikap lansia (`ELDER`) harus sama dengan `ELDER_POSE` di `src/game/render/people/Figures.tsx`, karena tongkat dibuat tegak pada sikap itu.
 - Memeriksa hasil di game: `?spawn=0,60&barisan=1` menampilkan tiap jenis jamaah dan tiap gerakannya berjajar di Mataf.
 
 ## Kursi roda: `build_tahap4.py`

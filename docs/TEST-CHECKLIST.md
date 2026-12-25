@@ -320,3 +320,14 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Sikap berdiri, jalan, lari kecil, bersedekap, rukuk, sujud, duduk: tidak ada kulit atau sabuk yang menembus kain.
 - [x] Layar "Buat karakter" tidak meluber di 360 px dan 1280 px.
 - [ ] FPS di HP Android sungguhan.
+
+## Gerakan shalat dan sujud
+
+- [x] `bun test` 871 lulus, 0 gagal; `tsc` bersih; build lulus.
+- [x] Uji main otomatis `quba`, `qubabus`: `screen=complete step=8`.
+- [x] Quba, pria dan wanita, samping, depan dan atas: siku ke belakang, telapak dan dahi di atas karpet, tidak ada kulit atau tali yang menembus kain.
+- [x] Jeda saat sujud: sikapnya ditahan; "Lanjut" meneruskan dari detik yang sama.
+- [x] 360 × 740: keterangan "ilustrasi" terbaca, tokohnya tidak tertutup, halaman tidak bisa digeser ke samping.
+- [x] Laptop (Intel UHD, 1280 × 720, Sedang): saf Masjidil Haram saat sujud 76 FPS; shalat di Masjid Quba 70 FPS.
+- [ ] Urutan dan sikap ditinjau pembimbing manasik.
+- [ ] HP Android dan iPhone sungguhan.

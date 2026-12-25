@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_PLAZA, QUBA_WALLS, solidRuns, type Pt } from '../../config/madinah'
+import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, solidRuns, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { Character } from '../Character'
 import { BusAt, Fleet, type Ride } from '../transit/Props'
@@ -116,7 +116,8 @@ export function Guide() {
     const g = ref.current
     if (!g) return
     const tx = playerPos.x + 1.6, tz = playerPos.z + 1.8, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz)
-    if (d > 40) { g.position.set(tx, 0, tz); speed.current = 0; return }
+    g.position.y = qubaFloor(g.position.x, g.position.z)
+    if (d > 40) { g.position.x = tx; g.position.z = tz; speed.current = 0; return }
     const step = Math.min(d, 7 * dt)
     if (d > 0.4) { g.position.x += (dx / d) * step; g.position.z += (dz / d) * step; g.rotation.y = Math.atan2(dx, dz); speed.current = 3 } else speed.current = 0
   })
@@ -197,13 +198,13 @@ function QubaMosque({ crowd }: { crowd: number }) {
       </RigidBody>
 
       {/* alun-alun, halaman dalam, karpet ruang shalat, lahan parkir */}
-      <mesh position={[(QUBA_PLAZA.x0 + QUBA_PLAZA.x1) / 2, 0.08, (QUBA_PLAZA.z0 + QUBA_PLAZA.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[(QUBA_PLAZA.x0 + QUBA_PLAZA.x1) / 2, QUBA_FLOOR.plaza, (QUBA_PLAZA.z0 + QUBA_PLAZA.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[QUBA_PLAZA.x1 - QUBA_PLAZA.x0, QUBA_PLAZA.z1 - QUBA_PLAZA.z0]} /><meshStandardMaterial map={marble} roughness={0.35} />
       </mesh>
-      <mesh position={[(QB.x0 + QB.x1) / 2, 0.11, (QB.z0 + QB.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[(QB.x0 + QB.x1) / 2, QUBA_FLOOR.hall, (QB.z0 + QB.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[QB.x1 - QB.x0 - 1.4, QB.z1 - QB.z0 - 1.4]} /><meshStandardMaterial map={carpet} roughness={0.9} />
       </mesh>
-      <mesh position={[(C.x0 + C.x1) / 2, 0.13, (C.z0 + C.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[(C.x0 + C.x1) / 2, QUBA_FLOOR.court, (C.z0 + C.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[C.x1 - C.x0, C.z1 - C.z0]} /><meshStandardMaterial color="#f4f0e6" roughness={0.3} />
       </mesh>
       <mesh position={[735, 0.1, 3085]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[62, 98]} /><meshStandardMaterial color="#4a4d54" roughness={0.95} /></mesh>
@@ -242,8 +243,8 @@ function QubaMosque({ crowd }: { crowd: number }) {
       <Sign lines={["Bi'r Aris", 'Sumur Aris']} position={[585, 4, 3150]} width={6} />
       <Sign lines={['Lokasi rumah', 'Kultsum bin Al-Hidm']} position={[612, 4, 3144]} width={8} />
       {/* petugas masjid dan petugas kebersihan */}
-      <group position={[598, 0, 3066]} rotation={[0, -Math.PI / 2, 0]}><Character speed={speed} outfit="staff" /></group>
-      <group position={[630, 0, 3052]}><Character speed={speed} outfit="staff" /></group>
+      <group position={[598, QUBA_FLOOR.hall, 3066]} rotation={[0, -Math.PI / 2, 0]}><Character speed={speed} outfit="staff" /></group>
+      <group position={[630, QUBA_FLOOR.court, 3052]}><Character speed={speed} outfit="staff" /></group>
     </>
   )
 }

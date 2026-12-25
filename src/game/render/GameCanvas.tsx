@@ -11,6 +11,7 @@ import { Irama } from './Irama'
 import { setLite } from './hemat'
 import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
+import { stepsFor } from '../data/madinahMission'
 import { playerPos } from '../input/input'
 import { QUALITY, isMadinah, isGuided, useGame } from '../state/store'
 import { MadinahWorld } from './madinah/MadinahWorld'
@@ -33,7 +34,9 @@ function GoalMarker() {
   const goal = useGame((s) => s.goal)
   const show = useGame((s) => s.screen === 'playing' && (isGuided(s) || !!s.hnav))
   const slim = useGame((s) => !!s.hnav)
-  if (!goal || !show) return null
+  // selama simulasi shalat pemain sudah di tempatnya dan tidak bergeser: tiangnya hanya menutupi gerakannya
+  const praying = useGame((s) => s.mission.waited > 0 && stepsFor(s.mode)?.[s.mission.index]?.id === 'shalat')
+  if (!goal || !show || praying) return null
   // saat navigasi peta aktif jalurnya digambar di lantai, jadi tiang dibuat ramping supaya tidak menutupi pandangan
   return (
     <group position={[goal[0], 0, goal[1]]} scale={slim ? [0.3, 1, 0.3] : [1, 1, 1]}>

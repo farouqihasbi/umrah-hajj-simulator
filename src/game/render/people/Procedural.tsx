@@ -4,16 +4,16 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { makeLook, type Look } from './look'
 import { foldTexture, towelTexture } from '../textures'
+import { salatStep } from '../../data/salat'
 
-const RAKAAT = 4.5 // detik per rakaat dalam simulasi
 let nextSeed = 1
 const FRONT = 1.6 // lebar bukaan wajah pada hijab (radian)
 
 /**
  * Karakter manusia prosedural yang modular (lihat people/look.ts): kepala dengan wajah, rambut, janggut atau hijab;
  * badan, lengan bersiku, kaki berlutut, sandal; busana ihram dua lembar, gamis, koko, abaya, atau seragam petugas.
- * Pria tanpa penutup kepala, wanita selalu berhijab. `pray` (detik, <0 = tidak shalat) memutar ilustrasi gerakan shalat;
- * nilai > 3,7 dalam satu rakaat = duduk. Ini masih aset prosedural, bukan model GLB hasil pemindaian; lihat docs/ASSETS.md.
+ * Pria tanpa penutup kepala, wanita selalu berhijab. `pray` (detik, <0 = tidak shalat) memutar ilustrasi gerakan shalat (data/salat.ts);
+ * lewat dari akhir = duduk. Ini masih aset prosedural, bukan model GLB hasil pemindaian; lihat docs/ASSETS.md.
  */
 export function ProceduralCharacter({ speed, outfit = 'ihram', pray, bag = false, luggage = false, look, hero = false }: {
   speed: MutableRefObject<number>; outfit?: 'ihram' | 'thobe' | 'staff'; pray?: MutableRefObject<number>; bag?: boolean; luggage?: boolean
@@ -29,14 +29,12 @@ export function ProceduralCharacter({ speed, outfit = 'ihram', pray, bag = false
 
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 8), t = (clock.current += dt)
-    const p = pray && pray.current >= 0 ? pray.current % RAKAAT : -1
+    const p = pray && pray.current >= 0 ? pray.current : -1, step = p < 0 ? '' : salatStep(p)
     // sasaran pose: condong badan, turun badan, lipat paha, tekuk lutut
     let bend = 0, drop = 0, fold = 0, knee = 0
-    if (p >= 0) {
-      if (p > 1.2 && p <= 2.2) bend = 1.4 // rukuk
-      else if (p > 2.7 && p <= 3.7) { bend = 1.85; drop = 0.52; fold = 1.5; knee = 1.4 } // sujud
-      else if (p > 3.7) { drop = 0.45; fold = 1.5; knee = 1.5 } // duduk
-    }
+    if (step === 'ruku') bend = 1.4
+    else if (step === 'sujud') { bend = 1.85; drop = 0.52; fold = 1.5; knee = 1.4 }
+    else if (step === 'duduk' || step === 'tasyahud') { drop = 0.45; fold = 1.5; knee = 1.5 }
     const v = p >= 0 ? 0 : speed.current, walk = Math.min(1, v / 3)
     phase.current += dt * (2 + v * 2.2)
     const amp = walk * 0.6, s = Math.sin(phase.current), idle = p < 0 && v < 0.2

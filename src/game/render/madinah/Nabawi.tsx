@@ -5,7 +5,7 @@ import { CHAMBER, ESCALATORS, GATE, GATE_SIGNS, MINARETS, MQ, PLAZA, RAWDAH, SER
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight } from '../haram/InstLod'
 import { carpetTexture, courtyardTexture } from '../textures'
-import { NabawiGroup, NabawiRoof, Sitters, Umbrellas } from './NabawiParts'
+import { CARPET_Y, NabawiGroup, NabawiRoof, Sitters, Umbrellas } from './NabawiParts'
 import * as N from './nabawiModules'
 import { MIHRABS, PILLARS } from '../../data/nabawiOld'
 import { Plaque, Sign, NearPlaques } from './parts'
@@ -91,7 +91,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <mesh position={[(PLAZA.x0 + PLAZA.x1) / 2, 0.03, (PLAZA.z0 + STRIP.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[PLAZA.x1 - PLAZA.x0, STRIP.z1 - PLAZA.z0]} /><meshStandardMaterial map={marble} roughness={0.35} />
       </mesh>
-      <mesh position={[(MQ.x0 + MQ.x1) / 2, 0.05, (MQ.zNorth + MQ.zWing) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[(MQ.x0 + MQ.x1) / 2, CARPET_Y, (MQ.zNorth + MQ.zWing) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth]} /><meshStandardMaterial map={red} roughness={0.9} />
       </mesh>
       {N.COURTS.map((c) => (
@@ -99,7 +99,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
           <planeGeometry args={[c.x1 - c.x0, c.z1 - c.z0]} /><meshStandardMaterial color="#efe9db" roughness={0.3} />
         </mesh>
       ))}
-      <mesh position={[(MQ.oldX0 + MQ.oldX1) / 2, 0.05, (MQ.zWing + MQ.zQibla) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[(MQ.oldX0 + MQ.oldX1) / 2, CARPET_Y, (MQ.zWing + MQ.zQibla) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing]} /><meshStandardMaterial map={redOld} roughness={0.9} />
       </mesh>
       <mesh position={[(RAWDAH.x0 + RAWDAH.x1) / 2, 0.08, (RAWDAH.z0 + RAWDAH.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>

@@ -6,7 +6,7 @@ import { CuboidCollider, CylinderCollider } from '@react-three/rapier'
 import * as THREE from 'three'
 import type { Pt } from '../../config/haram'
 import { HAJI, HAJI_BOUNDS, type HajiZone } from '../../data/haji'
-import { PRAY_POSE, prayDrop } from '../../data/haramPrayer'
+import { PRAY_POSE } from '../../data/haramPrayer'
 import { JAMARAT, MINA_DALAM, type Rect5 } from '../../data/masyairOsm'
 import { timeInfo } from '../../config/timeOfDay'
 import { useGame } from '../../state/store'
@@ -57,7 +57,7 @@ function People({ zone }: { zone: HajiZone }) {
   useFrame(() => {
     const f = fig.current
     if (!f || f === last.current) return
-    list.forEach(([x, z, ry, step], i) => { const q = step ? PRAY_POSE[step] : null; f.set(i, x, q ? prayDrop(q.leg, q.knee) : 0, z, ry, 0); if (q) f.pose(i, q) })
+    list.forEach(([x, z, ry, step], i) => { f.set(i, x, 0, z, ry, 0); if (step) f.pose(i, PRAY_POSE[step]) })
     f.commit(); last.current = f
   })
   return <Figures ref={fig} count={list.length} ctx="haram" seed={zone.length * 7} />

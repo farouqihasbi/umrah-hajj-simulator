@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { buildCrowd, crowdPose, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
-import { PRAY_POSE, prayDrop, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '../data/haramPrayer'
+import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '../data/haramPrayer'
 
 /** alat uji: ?shalat=ruku|sujud|duduk|qiyam membekukan semua jamaah zona shalat pada satu gerakan (untuk tangkapan layar) */
 const FORCE_PRAY = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('shalat') : null) as PrayStep | null
@@ -26,7 +26,7 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     prayRig.list = linkWorshippers(npcs.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry })))
     return () => { prayRig.list = [] }
   }, [npcs])
-  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0, y: 0 } as PrayPose })
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 } as PrayPose })
   useFrame((state) => {
     const f = fig.current, s = st.current
     if (!f) return
@@ -45,8 +45,7 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
       if ((s.frame + i) % every) continue
       if (n.pray) {
         const q = prayPose(n.pray, t, s.pray), k = FORCE_PRAY && PRAY_POSE[FORCE_PRAY]
-        if (k) { Object.assign(q, k); q.y = prayDrop(k.leg, k.knee) }
-        f.set(i, P.x, P.y + q.y, P.z, P.ry, 0); f.pose(i, q); continue
+        f.set(i, P.x, P.y, P.z, P.ry, 0); f.pose(i, k || q); continue
       }
       if (P.hidden || (hideUp && P.y > 9)) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (P.moving && Math.abs(P.y - playerPos.y) < 2) sidestep(P, playerPos.x, playerPos.z, !!n.ring)

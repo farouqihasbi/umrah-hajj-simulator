@@ -5,7 +5,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { MQ } from '../../config/madinah'
 import { playerPos } from '../../input/input'
-import { PRAY_POSE, prayDrop } from '../../data/haramPrayer'
+import { PRAY_POSE } from '../../data/haramPrayer'
 import { InstLod, NABAWI_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
@@ -60,6 +60,8 @@ export function Umbrellas({ list, open }: { list: Mod[]; open: boolean }) {
   return state === 'gerak' ? <primitive object={g.group} /> : <InstLod name={state === 'buka' ? 'payung' : 'payung_tutup'} items={list} shadow />
 }
 
+/** tinggi karpet merah yang digambar (m) */
+export const CARPET_Y = 0.05
 /** jamaah yang duduk menghadap kiblat (selatan) di ruang shalat, di luar tiang dan halaman dalam */
 export function Sitters({ count }: { count: number }) {
   const spots = useMemo(() => {
@@ -74,9 +76,9 @@ export function Sitters({ count }: { count: number }) {
   }, [count])
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
   useFrame(() => {
-    const f = fig.current, q = PRAY_POSE.duduk
+    const f = fig.current
     if (!f || f === last.current) return
-    spots.forEach(([x, z], i) => { f.set(i, x, prayDrop(q.leg, q.knee), z, 0, 0); f.pose(i, q) })
+    spots.forEach(([x, z], i) => { f.set(i, x, CARPET_Y, z, 0, 0); f.pose(i, PRAY_POSE.duduk) })
     f.commit(); last.current = f
   })
   return <Figures ref={fig} count={spots.length} ctx="city" seed={6} />

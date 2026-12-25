@@ -1,5 +1,5 @@
 import { assetUrl } from '../../config/build'
-import { FLAG_COLOR, VEST_COLOR, hairNodes, hijabNodes, type Look } from './look'
+import { FLAG_COLOR, VEST_COLOR, hairNodes, hijabNodes, type HijabStyle, type Look } from './look'
 
 /** satu berkas untuk semua karakter (tools/blender/build_human.py): badan berproporsi manusia tanpa wajah + busana dan aksesori sebagai simpul */
 export const CHARACTER_URL = assetUrl('/assets/characters/minifig.glb')
@@ -18,6 +18,12 @@ export function tintFor(L: Look, idtiba = false): Record<string, string> {
     foot: ihram || (!L.female && L.outfit === 'gamis') ? L.skin : SHOE,
   }
 }
+/** bagian badan (nama bahan) yang seluruhnya di balik kain, jadi tidak digambar: bila digambar, ketiaknya menembus kain saat sujud.
+ *  Kain atas ihram terbuka di sisi kanan (dan di bahu saat idtiba'); kemeja sewarna dengan badan di baliknya */
+export const hiddenBody = (L: Look): string[] => wearsShirt(L) || (!L.female && L.outfit === 'ihram') ? [] : ['torso', 'armU_L', 'armU_R']
+/** tinggi tepi bawah tiap hijab pada pose diam (m); sama dengan `hij(...)` di build_human.py */
+export const HIJAB_HEM: Record<HijabStyle, number> = { travel: 1.335, pendek: 1.245, segiempat: 1.22, sedang: 1.135, pinggang: 0.985, panjang: 0.8 }
+export const hijabHem = (L: Look) => HIJAB_HEM[L.hijabStyle ?? 'sedang']
 /** kemeja dan celana: petugas dan pria berbusana koko atau kemeja */
 const wearsShirt = (L: Look) => !L.female && (L.outfit === 'staff' || L.outfit === 'koko')
 /** kopiah hanya untuk pria bergamis atau berkoko; TIDAK PERNAH saat berihram, apa pun pilihan yang tersimpan */
@@ -26,7 +32,7 @@ export const wearsKopiah = (L: Look) => !!L.kopiah && !L.female && (L.outfit ===
 /** barang yang sedang dibawa di tangan kiri: tas belanja atau dokumen perjalanan (bukan bagian dari tampilan tetap) */
 export interface Carry { shop?: boolean; docs?: boolean; /** sandal dititipkan di rak (Masjidil Haram) */ barefoot?: boolean }
 export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry = {}): Record<string, boolean> {
-  const ihram = !L.female && L.outfit === 'ihram'
+  const ihram = !L.female && L.outfit === 'ihram', open = ihram || (!L.female && L.outfit === 'gamis')
   const packOut = L.female && (L.hijabStyle ?? 'sedang') !== 'travel'
   const cap = wearsKopiah(L)
   return {
@@ -36,8 +42,8 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry =
     // tokoh tanpa wajah: alis, bulu mata, janggut, kumis, dan kacamata tidak ditampilkan
     brows: false, lashes: false, beard: false, moustache: false, glasses: false,
     izar: ihram, rida: ihram && !idtiba, rida_idtiba: ihram && idtiba,
-    // sandal terbuka untuk pria berihram dan bergamis (kaki tampil sewarna kulit); busana lain memakai sepatu
-    sandal: (ihram || (!L.female && L.outfit === 'gamis')) && !carry.barefoot,
+    // pria berihram dan bergamis: telapak kaki berjari sewarna kulit dengan sandal terbuka; busana lain memakai sepatu (gelap; saat shalat terbaca sebagai kaus kaki)
+    kaki: open, sepatu: !open, sandal: open && !carry.barefoot,
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female, shirt: wearsShirt(L), pants: wearsShirt(L),
     vest: L.outfit === 'staff', idcard: L.idCard && !packOut,
     // hijab yang menutup dada: talinya di balik kain, kartunya tampak bila hijabnya tidak sampai menutupinya

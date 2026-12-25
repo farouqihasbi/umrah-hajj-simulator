@@ -9,6 +9,7 @@
 | `out/*.json`, `out/*.3dm` | Kisi titik untuk Blender, dan permukaan NURBS untuk dilihat di Rhino |
 | `ornamen.*` | Kurva ornamen terdahulu, dibuat dengan rhino3dm tanpa Rhino |
 | `interior.json`, `interior.py`, `jalankan_interior.py`, `interior.gh` | Modul interior Masjidil Haram (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung): ukuran, bentuk, penyusun definisi, dan hasilnya (tujuh belas slider, satu komponen Python 3) |
+| `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 
 ## Mengubah lengkungan
 
@@ -47,3 +48,14 @@ lantai atas; `awal` = `ATAS.spring` di `src/game/data/haramInterior.ts`). Kapita
 `dalam` tinggi ceruk peralihan, `awal` tinggi tambur, `puncak` tinggi puncak dari plafon, `lengan` jumlah jendela tambur (kelipatan empat; aslinya 32).
 
 Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-24: sembilan modul, 191 permukaan. Grasshopper 2 belum dicoba.
+
+## Mengubah lengan, tangan dan telapak kaki tokoh
+
+1. Ubah angka di `tangan_kaki.json` (milimeter). `sendi` harus sama dengan rangka di `tools/blender/build_human.py`; skrip Blender menolak bila berbeda.
+2. Buka Rhino 9 dengan server skripnya seperti di atas, lalu di PowerShell:
+   `& "C:\Program Files\Rhino 9\System\RhinoCode.exe" script "<folder repo>\tools\rhino\tangan_kaki.py"`
+3. Lihat `out/laporan_tangan_kaki.txt`: baris terakhir harus `SELESAI`. Hasilnya `out/tangan_kaki.json` (titik kendali dan knot untuk Blender) dan
+   `out/tangan_kaki.3dm` (permukaan dan penampangnya, untuk dilihat di Rhino).
+4. Buat ulang tokohnya: `tools/blender/README.md`, bagian `build_human.py`. Test `crowdModel.test.ts` gagal bila `out/` belum dibuat ulang setelah angka diubah.
+
+Diuji pada Rhino 9.2.26342, 2026-12-25: 12 permukaan (lengan sampai pangkal jari, telapak kaki, sepuluh jari). Hanya sisi kiri; sisi kanan dicerminkan di Blender.

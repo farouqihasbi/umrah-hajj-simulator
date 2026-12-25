@@ -1185,3 +1185,21 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Batasan**: kaki masih tegak pada ujung sandal, jari kaki belum menekuk; ujung kain ihram di lengan kiri masih meruncing; jari orang di kerumunan tidak diluruskan. Sikap pria dan wanita masih sama.
 - **Status fikih**: sikap sujud ini belum ditinjau pembimbing.
 - **Belum diuji**: HP sungguhan. FPS belum diukur ulang.
+
+## Gerakan shalat dan sujud (2026-12-25)
+
+Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("kembangkan orang sujudnya", "gunakan Blender, Rhino dengan NURBS", "siku ke arah belakang ketika sujud").
+
+- **Gerakan pemain**: klip `Salat` dua rakaat (37,7 detik) menggantikan empat klip lama. Iramanya dari karya sameka (CC BY 4.0, `docs/LISENSI-ASET.md`); kreditnya juga tampil di halaman awal. Daftar gerakan: `src/game/data/salat.ts`. Langkah shalat di Masjid Quba sekarang selama klipnya, tadinya 9 detik.
+- **Siku saat sujud ke belakang**, ke arah lutut; telapak di bawah bahu, rata, jari ke depan; dahi menempel; jari kaki menekuk di lantai. Diukur dari model jadi: arah siku pemain 0,89 ke belakang, 0,30 ke luar, 0,34 ke atas; kerumunan 0,94 ke belakang. Ada ujinya untuk keduanya.
+- **NURBS**: lengan, tangan dan telapak kaki adalah permukaan NURBS dari Rhino 9 (`tools/rhino/tangan_kaki.py`, ukuran di `tangan_kaki.json`), dipasang ke tokoh oleh `tools/blender/build_human.py`. Tulang bantu `siku_L/R` menjaga siku yang terlipat supaya tidak mengempis.
+- **Kerumunan** (`src/game/data/haramPrayer.ts`): letak pinggul dihitung dari panjang tungkai, jadi lutut, telapak dan jari kaki tetap di tempatnya selama turun dan bangun.
+- **Kain**: lapisan dalam digambar 5 cm lebih dalam (`sink` di `render/people/fabric.ts`), jadi bahu dan lengan abaya tidak lagi menembus hijab, dan pinggul tidak menembus ihram. Garis gelap di punggung abaya saat sujud hilang: relief serat kain sekarang memakai luas segitiga yang sebenarnya.
+- **Barang**: alas kaki dan semua tas pemain diletakkan selama shalat; tongkat jamaah lansia tidak digambar saat duduk dan sujud.
+- **Tinggi lantai**: orang di Masjid Quba (`qubaFloor`) dan jamaah duduk di Masjid Nabawi (`CARPET_Y`) digambar di atas karpet; tadinya tenggelam 5 sampai 13 cm.
+- **Tampilan saat shalat**: keterangan "ilustrasi" pindah ke bawah supaya tidak menutupi tokoh, penanda tujuan disembunyikan, dan jeda menahan gerakan di tempatnya.
+- **Ukuran**: `minifig.glb` 657 KB, `minifig_crowd.glb` 355 KB. Orang terberat sekitar 4.990 segitiga (batas 5.000).
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, server pengembangan): saf Masjidil Haram saat sujud 76 (terendah 75); shalat di Masjid Quba 70 (terendah 70).
+- **Untuk ditinjau pembimbing** (belum ditinjau; dijelaskan apa adanya, bukan tuntunan): lengan turun dulu sebelum rukuk; tangan diangkat saat bangkit; tangan dan lutut mendarat bersamaan; saat sujud siku terangkat dan sedikit ke luar; duduk di antara dua sujud dan duduk akhir berbeda sikap; salam ke kanan lalu ke kiri. Sikap pria dan wanita sama. Isyarat telunjuk belum ada karena jari bergerak bersama.
+- **Batasan**: ujung abaya dan izar saat sujud masih kaku bila dilihat dekat; ada lipatan gelap kecil di pinggul gamis dan siku dalam; jari kaki kerumunan turun sampai 6 mm saat berpindah dari sujud ke duduk; jamaah kerumunan masih membawa tas saat shalat; pejalan di pelataran Quba kakinya masih masuk lantai 7 sampai 8 cm.
+- **Belum diuji**: HP sungguhan; pemindaian keamanan HawkScan (belum ada kunci API).

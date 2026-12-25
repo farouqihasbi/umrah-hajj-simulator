@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_AVATAR, HIJAB_STYLES, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, playerLook, type Look } from './look'
 import { CROWD_LOD, crowdLod } from './crowdLod'
-import { partsFor } from './parts'
-import { PRAY_POSE, SUJUD_ARM, prayDrop } from '../../data/haramPrayer'
+import { HIJAB_HEM, hiddenBody, partsFor } from './parts'
+import { FOOT_LAID, PRAY_BLEND, PRAY_CYCLE, PRAY_POSE, SUJUD_ARM, prayDrop, prayPose, prayShift, type PrayBody, type PrayPose } from '../../data/haramPrayer'
 import * as THREE from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { floatCopy } from './attr'
 import { FOLD_NODES, dressMaterial } from './fabric'
 
@@ -29,13 +31,13 @@ test('model kerumunan memakai tulang yang sama dengan model pemain, tanpa klip a
   expect(crowd.anims).toBe(0)
 })
 
-test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal tidak dipakai kerumunan', () => {
+test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal dan telapak kaki rinci tidak dipakai kerumunan', () => {
   for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
-    if (!on || full.tris[part] === undefined || ['sandal', 'flag'].includes(part)) continue
+    if (!on || full.tris[part] === undefined || ['sandal', 'kaki', 'sepatu', 'flag'].includes(part)) continue
     expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
     if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
   }
-  for (const m of crowd.mats) expect(full.mats).toContain(m)
+  for (const m of crowd.mats) expect([...full.mats, 'hip']).toContain(m)   // pinggul pemain tidak dibuat, karena selalu di balik kain
 })
 
 test('anggaran segitiga: tokoh paling banyak 5.000 termasuk tas dan ransel; kerumunan 3.300 / 1.800 / 450', () => {
@@ -61,7 +63,7 @@ test('lanjut usia: membungkuk, sebagian bertongkat; petugas, mutawwif dan jamaah
   expect(old.some((L) => L.cane)).toBe(true); expect(old.some((L) => !L.cane)).toBe(true)
   for (const L of LOOKS) { if (L.cane) expect(L.elder).toBe(true); expect(partsFor(L, false, false).tongkat).toBe(!!L.cane) }
   expect(MUTAWWIF_LOOK.elder).toBeUndefined()
-  for (const c of ['IdleL', 'WalkL', 'Push', 'PushR', 'PushIdle', 'Idle', 'WalkR', 'JogR', 'Qiyam', 'Ruku', 'Sujud', 'Julus']) expect(full.clips).toContain(c)
+  for (const c of ['IdleL', 'WalkL', 'Push', 'PushR', 'PushIdle', 'Idle', 'WalkR', 'JogR', 'Salat']) expect(full.clips).toContain(c)
 })
 
 test('ketiga berkas dikompres meshopt dan kecil', () => {
@@ -80,6 +82,21 @@ test('bahan badan tetap bernama sendiri-sendiri di tiap tingkat, karena pewarnaa
     const body = j.meshes[j.nodes.find((n: { name: string }) => n.name === `body_lod${l}`).mesh].primitives.map((p: { material: number }) => j.materials[p.material].name).sort()
     expect(body).toEqual(['armLo', 'armU_L', 'armU_R', 'foot', 'hip', 'leg', 'skin', 'torso'])
   }
+})
+
+test('warna lengan bawah (kulit pada pria berihram) hanya ada di lengan, tidak di pinggul yang bersebelahan dengannya', async () => {
+  let seen = 0
+  for (const name of ['minifig.glb', 'minifig_crowd.glb']) {
+    const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters', name)), g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, '')
+    g.scene.traverse((o) => {
+      const m = o as THREE.SkinnedMesh
+      if (!m.isSkinnedMesh || (m.material as THREE.Material).name !== 'armLo') return
+      const si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight'), leg = m.skeleton.bones.map((q) => /^(hips|leg|shin)/.test(q.name))
+      seen++
+      for (let i = 0; i < si.count; i++) expect([0, 1, 2, 3].reduce((s, k) => s + (leg[si.getComponent(i, k)] ? sw.getComponent(i, k) : 0), 0), `${name} ${m.name} titik ${i}`).toBeLessThan(0.5)
+    })
+  }
+  expect(seen).toBe(4)
 })
 
 test('floatCopy membaca atribut yang berselang-seling per komponen, bukan seluruh penyangganya', () => {
@@ -115,7 +132,7 @@ test('gambar lipatan: satu per simpul berbusana, 1024 px atau kurang, kecil, dan
 
 test('kain polos dan kain berlipat tidak berbagi shader', () => {
   const key = (node: string) => dressMaterial(new THREE.MeshStandardMaterial(), 'cloth', node).customProgramCacheKey()
-  expect(key('robe_f')).not.toBe(key('shirt')); expect(key('robe_f')).not.toBe(key('robe_m')); expect(key('izar')).toBe(key('rida'))
+  expect(key('robe_f')).not.toBe(key('shirt')); expect(key('robe_f')).not.toBe(key('robe_m')); expect(key('rida')).toBe(key('rida_idtiba')); expect(key('izar')).not.toBe(key('rida'))
 })
 
 test('hijab yang menutup dada: tali kartu di balik kain, kartunya tidak tampak pada hijab panjang', () => {
@@ -128,27 +145,81 @@ test('tinggi kancing di shader sama dengan yang dibuat skrip Blender', () => {
   expect(read('fabric.ts')).toBe(read('../../../../tools/blender/build_human.py'))
 })
 
-test('sujud kerumunan: dahi dan kedua telapak menyentuh lantai, telapak rata dengan jari ke depan, siku terangkat', () => {
-  // letak sendi pada pose diam, dibaca dari rangka model
+test('tinggi tepi hijab, yang menentukan bagian abaya yang tidak digambar, sama dengan yang dibuat skrip Blender', () => {
+  const py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_human.py'), 'utf8')
+  for (const [style, hem] of Object.entries(HIJAB_HEM)) {
+    const show = partsFor({ ...playerLook(true, 'HOTEL'), hijabStyle: style as Look['hijabStyle'] }, false, false), node = Object.keys(show).find((n) => n.startsWith('hijab') && show[n])!
+    expect([style, Number(new RegExp(`hij\\('${node}', ([.\\d]+)`).exec(py)![1])]).toEqual([style, hem])
+  }
+})
+
+test('kaki pemain: satu bentuk saja, dan telapak telanjang tetap tampil saat sandalnya dititipkan; badan di balik gamis dan abaya tidak digambar', () => {
+  for (const L of LOOKS) {
+    const on = partsFor(L, false, false), bare = partsFor(L, false, false, { barefoot: true })
+    expect(on.kaki).toBe(!on.sepatu); expect(on.sandal).toBe(on.kaki)
+    expect([bare.kaki, bare.sepatu, bare.sandal]).toEqual([on.kaki, on.sepatu, false])
+    expect(hiddenBody(L).length > 0).toBe(on.robe_m || on.robe_f)
+  }
+})
+
+test('tangan dan kaki dari Rhino: permukaan NURBS di tools/rhino/out/ dibuat dari ukuran di tangan_kaki.json', () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(import.meta.dir, '../../../../tools/rhino', f), 'utf8')), out = read('out/tangan_kaki.json')
+  expect(out.param, 'jalankan tools/rhino/tangan_kaki.py lagi').toEqual(read('tangan_kaki.json'))
+  expect(out.permukaan.length).toBe(12)
+})
+
+/** letak sendi satu orang kerumunan pada sikap `q`; rumusnya sama dengan shader di Figures.tsx, sendi diamnya dibaca dari rangka model */
+const bone = (() => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
   const objs: THREE.Object3D[] = j.nodes.map((n: { name: string; translation?: number[]; rotation?: number[]; scale?: number[] }) => { const o = new THREE.Object3D(); o.name = n.name
     if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); return o })
   j.nodes.forEach((n: { children?: number[] }, i: number) => n.children?.forEach((c) => objs[i].add(objs[c]))); objs.forEach((o) => { if (!o.parent) o.updateMatrixWorld(true) })
-  const at = (n: string) => objs.find((o) => o.name === n)!.getWorldPosition(new THREE.Vector3()), X = new THREE.Vector3(1, 0, 0)
-  const q = PRAY_POSE.sujud, y = prayDrop(q.leg, q.knee), turn = (p: THREE.Vector3, piv: THREE.Vector3, a: number) => p.clone().sub(piv).applyAxisAngle(X, a).add(piv)
-  const hip = at('hips'), sh = at('arm_L'), el = at('fore_L'), wr = at('palm_L'), bend = -0.25 - Math.max(0, -q.arm - 0.2) * 0.3 + SUJUD_ARM.elbow   // sama dengan shader di Figures.tsx
-  const arm = (p: THREE.Vector3) => turn(turn(p, sh, q.arm), hip, q.bend), fore = (p: THREE.Vector3) => arm(turn(p, el, bend))
-  expect(fore(wr).y + y).toBeGreaterThan(0.02); expect(fore(wr).y + y).toBeLessThan(0.05)          // tebal pergelangan di atas lantai
-  expect(arm(el).y + y).toBeGreaterThan(0.12)
-  expect(q.bend + q.arm + bend + SUJUD_ARM.palm).toBeCloseTo(-Math.PI / 2, 2)                       // jari mendatar ke depan
-  // dahi: titik tengkorak yang paling rendah berada di atas alis (1,59 m) dan di bawah batas rambut (1,628 m)
+  const at = new Map(objs.map((o) => [o.name, o.getWorldPosition(new THREE.Vector3())]))
+  return (n: string) => at.get(n)!
+})()
+function crowdJoints(q: PrayBody) {
+  const { clamp, lerp, smoothstep } = THREE.MathUtils, X = new THREE.Vector3(1, 0, 0), turn = (p: THREE.Vector3, piv: THREE.Vector3, a: number) => p.clone().sub(piv).applyAxisAngle(X, a).add(piv)
+  const hips = bone('hips'), sh = bone('arm_L'), el = bone('fore_L'), wr = bone('palm_L'), kn = bone('shin_L'), an = bone('foot_L'), off = new THREE.Vector3(0, prayDrop(q.leg, q.knee), prayShift(q.leg, q.knee))
+  const bend = -0.25 - q.fold * 1.35 - Math.max(0, -q.arm - 0.2) * 0.3 + SUJUD_ARM.elbow * clamp((q.bend - SUJUD_ARM.from) / (PRAY_POSE.sujud.bend - SUJUD_ARM.from), 0, 1)
+  const flat = 1.5708 * smoothstep(q.bend, 1.5, 1.8), palm = -flat - ((q.bend + q.arm + bend) * flat) / 1.5708, foot = lerp(-(q.leg + q.knee) / 2, FOOT_LAID.turn, smoothstep(q.knee, FOOT_LAID.from, FOOT_LAID.to))
+  const trunk = (p: THREE.Vector3) => turn(p, hips, q.bend).add(off), arm = (p: THREE.Vector3) => trunk(turn(p, sh, q.arm)), fore = (p: THREE.Vector3) => arm(turn(p, el, bend))
+  const leg = (p: THREE.Vector3) => turn(p, bone('leg_L'), q.leg).add(off), shin = (p: THREE.Vector3) => leg(turn(p, kn, q.knee))
+  // titik tengkorak yang paling rendah, dan tingginya pada pose diam
   let low = { y: 9, rest: 0 }
-  for (let a = 0; a < Math.PI * 2; a += 0.01) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = turn(turn(p, at('head'), SUJUD_ARM.neck), hip, q.bend); if (w.y + y < low.y) low = { y: w.y + y, rest: p.y } }
-  expect(Math.abs(low.y)).toBeLessThan(0.015); expect(low.rest).toBeGreaterThan(1.59); expect(low.rest).toBeLessThan(1.628)
+  for (let a = 0; a < Math.PI * 2; a += 0.02) { const p = new THREE.Vector3(0, 1.582 + 0.098 * Math.sin(a), -0.004 + 0.096 * Math.cos(a)), w = trunk(turn(p, bone('head'), SUJUD_ARM.neck * smoothstep(q.bend, 1.5, 2.1))); if (w.y < low.y) low = { y: w.y, rest: p.y } }
+  return { shoulder: arm(sh), elbow: arm(el), wrist: fore(wr), tip: fore(turn(bone('jari_L'), wr, palm)), knee: leg(kn), toe: shin(turn(bone('toe_L'), an, foot)), low }
+}
+
+test('sujud kerumunan: dahi, kedua telapak, lutut dan ujung kaki menyentuh lantai, telapak rata dengan jari ke depan, siku terangkat dan mengarah ke belakang', () => {
+  const p = crowdJoints(PRAY_POSE.sujud), ax = p.wrist.clone().sub(p.shoulder), out = p.elbow.clone().sub(p.shoulder)
+  expect(p.wrist.y).toBeGreaterThan(0.02); expect(p.wrist.y).toBeLessThan(0.05)          // tebal pergelangan di atas lantai
+  expect(Math.abs(p.tip.y - p.wrist.y)).toBeLessThan(0.005); expect(p.tip.z - p.wrist.z).toBeGreaterThan(0.08)
+  expect(p.elbow.y).toBeGreaterThan(0.12); expect(out.addScaledVector(ax, -out.dot(ax) / ax.lengthSq()).normalize().z).toBeLessThan(-0.9)
+  expect(p.knee.y).toBeCloseTo(0.065, 2); expect(p.toe.y).toBeCloseTo(0.014, 2)
+  // dahi: di atas alis (1,59 m) dan di bawah batas rambut (1,628 m)
+  expect(Math.abs(p.low.y)).toBeLessThan(0.015); expect(p.low.rest).toBeGreaterThan(1.59); expect(p.low.rest).toBeLessThan(1.628)
 })
 
-test('karakter utama: hanya klip Sujud yang menekuk pergelangan dan meluruskan jari, jadi berkasnya tetap kecil', () => {
+test('kerumunan turun ke sujud dan bangkit darinya: kaki tidak bergeser, lutut dan telapak tangan tiba bersama, dahi paling akhir', () => {
+  const Q = { ...PRAY_POSE.qiyam, step: 'qiyam' } as PrayPose
+  let t = 0, seen = 0
+  PRAY_CYCLE.forEach(([step, d], i) => {
+    const prev = PRAY_CYCLE[(i + PRAY_CYCLE.length - 1) % PRAY_CYCLE.length][0], from = t; t += d
+    if (step !== 'sujud' && prev !== 'sujud') return
+    const land: Record<string, number> = {}, stand = step === 'qiyam' || prev === 'itidal'
+    for (let k = 0; k <= 1.0001; k += 0.02) {
+      const p = crowdJoints(prayPose({ off: 0, tempo: 1, sit: false }, from + k * PRAY_BLEND, Q)), tag = `${prev} ke ${step} ${k.toFixed(2)}`
+      expect(p.low.y, tag).toBeGreaterThan(-0.01); expect(p.wrist.y, tag).toBeGreaterThan(0.01); expect(p.knee.y, tag).toBeGreaterThan(0.06)
+      if (stand) { expect(Math.abs(p.toe.z - 0.118), tag).toBeLessThan(0.005); expect(p.toe.y, tag).toBeLessThan(0.03) } else expect(Math.abs(p.knee.z - 0.46), tag).toBeLessThan(0.01)
+      for (const [n, y, max] of [['lutut', p.knee.y, 0.07], ['tangan', p.wrist.y, 0.04], ['dahi', p.low.y, 0.015]] as const) if (y < max) land[n] ??= k
+    }
+    if (prev === 'itidal') { seen++; expect(Math.abs(land.lutut - land.tangan)).toBeLessThan(0.05); expect(land.dahi - Math.max(land.lutut, land.tangan)).toBeGreaterThan(0.15) }
+  })
+  expect(seen).toBe(2)
+})
+
+test('karakter utama: hanya klip Salat yang menggerakkan pergelangan, jari, ujung kaki dan kain lipat, jadi berkasnya tetap kecil', () => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
-  const uses = (a: { channels: { target: { node: number } }[] }) => new Set(a.channels.map((c) => j.nodes[c.target.node].name as string).filter((n) => /^(palm|jari)_/.test(n)))
-  for (const a of j.animations) expect([a.name, uses(a).size]).toEqual([a.name, a.name === 'Sujud' ? 4 : 0])
+  const uses = (a: { channels: { target: { node: number } }[] }) => new Set(a.channels.map((c) => j.nodes[c.target.node].name as string).filter((n) => /^(palm|jari|toe|paha|lipat|kain)_/.test(n)))
+  for (const a of j.animations) expect([a.name, uses(a).size]).toEqual([a.name, a.name === 'Salat' ? 12 : 0])
 })

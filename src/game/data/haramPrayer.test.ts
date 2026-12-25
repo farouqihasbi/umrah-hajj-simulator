@@ -6,11 +6,11 @@ import { QUALITY } from '../state/store'
 import { buildCrowd, crowdPose, crowdShare, inKaabaOrHijr, type CrowdPose } from './haramCrowd'
 import { FACILITIES, FACILITY_TITLES, facilityAction, facilityPrompt } from './haramFacilities'
 import { NAV_PLACES } from './haramNav'
-import { PRAYER_NOTE, PRAY_BLEND, PRAY_CAPACITY, PRAY_CLEAR, PRAY_CYCLE, PRAY_LEN, PRAY_POSE, PRAY_STEP_LABEL, prayOk, prayPose, praySlots, zoneSlots, type PrayPose, type PrayStep } from './haramPrayer'
+import { PRAYER_NOTE, PRAY_BLEND, PRAY_CAPACITY, PRAY_CLEAR, PRAY_CYCLE, PRAY_LEN, PRAY_POSE, PRAY_STEP_LABEL, prayDrop, prayOk, prayPose, praySlots, zoneSlots, type PrayPose, type PrayStep } from './haramPrayer'
 
 const cols = hallColumns()
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
-const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0, y: 0 }
+const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 }
 /** semua susunan yang dipakai permainan: jumlah jamaah × bagian di zona shalat, per kualitas grafis dan waktu */
 const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), TIME_INFO[t].pray] as [number, number])))
 
@@ -153,7 +153,7 @@ describe('siklus gerakan shalat (peragaan yang disederhanakan)', () => {
     for (let t = 0.02; t < PRAY_LEN * 2; t += 0.02) {
       const q = prayPose(T, t, Q)
       expect(Math.abs(q.bend - prev.bend)).toBeLessThan(0.08); expect(Math.abs(q.leg - prev.leg)).toBeLessThan(0.08); expect(Math.abs(q.arm - prev.arm)).toBeLessThan(0.1)
-      expect(q.y).toBeLessThanOrEqual(1e-9); expect(q.y).toBeGreaterThan(-0.72)
+      expect(Math.abs(q.knee - prev.knee)).toBeLessThan(0.1); expect(prayDrop(q.leg, q.knee)).toBeLessThanOrEqual(0); expect(prayDrop(q.leg, q.knee)).toBeGreaterThan(-0.72)
       prev = { ...q }
     }
   })
@@ -163,7 +163,7 @@ describe('siklus gerakan shalat (peragaan yang disederhanakan)', () => {
     expect(PRAY_POSE.sujud.bend).toBeGreaterThan(PRAY_POSE.ruku.bend); expect(PRAY_POSE.sujud.knee).toBeGreaterThan(1.5)
     expect(PRAY_POSE.duduk.bend).toBeLessThan(0.2); expect(PRAY_POSE.duduk.knee).toBeGreaterThan(2.5)
     expect(PRAY_POSE.ruku.knee).toBe(0)
-    expect(prayPose(T, 5, Q).y).toBe(0)
+    prayPose(T, 5, Q); expect(prayDrop(Q.leg, Q.knee)).toBeCloseTo(0, 9)
   })
   test('orang yang hanya duduk tetap duduk sepanjang waktu', () => {
     for (const t of [0, 9, 31, 400]) { const q = prayPose({ off: 3, tempo: 1, sit: true }, t, Q); expect(q.step).toBe('jeda'); expect(q.leg).toBeCloseTo(PRAY_POSE.jeda.leg, 9) }

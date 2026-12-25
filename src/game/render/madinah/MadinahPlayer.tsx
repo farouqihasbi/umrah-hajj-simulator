@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
-import { BUS_STOP, QUBA_BUS } from '../../config/madinah'
+import { BUS_STOP, QUBA_BUS, qubaFloor } from '../../config/madinah'
 import { RIDES, floorH, levelOf, type Ride } from '../../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
 import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
@@ -93,7 +93,7 @@ export function MadinahPlayer() {
   const bag = useGame((s) => Object.keys(s.wallet.inventory).length > 0)
   const luggage = useGame((s) => s.luggage)
   // di bandara, paspor dan tiket dipegang sampai pemeriksaan imigrasi selesai
-  const act = useRef<Act | null>(null), wasSeated = useRef(false), exitT = useRef(0)
+  const act = useRef<Act | null>(null), wasSeated = useRef(false), exitT = useRef(0), here = useRef(false)
   const docs = useGame((s) => s.mode.startsWith('tiba') && !s.stamped)
   const female = useGame((s) => s.gender === 'wanita')
   const wear = useGame((s) => s.wear), bodyH = useGame((s) => s.bodyH)
@@ -197,9 +197,11 @@ export function MadinahPlayer() {
       }
     }
     const cur = steps && !live.current.done ? steps[live.current.index] : null
-    const praying = !!cur && cur.id === 'shalat' && !!tick && tick.near && !tick.viaBus
+    // selama dijeda sikapnya ditahan (tetap shalat, tetap duduk di bus), bukan berdiri
+    if (playing) here.current = !!tick && tick.near && !tick.viaBus
+    const praying = cur?.id === 'shalat' && here.current
     // duduk di kursi bus selama perjalanan
-    const seated = !!cur && cur.id === 'perjalanan' && !!tick && tick.near && !tick.viaBus
+    const seated = cur?.id === 'perjalanan' && here.current
     pray.current = praying ? live.current.waited : seated ? SIT : -1
     // klip tindakan: mengikuti panel atau perpindahan yang sedang berlangsung; turun bus dimainkan sebentar setelah bangkit dari kursi
     if (wasSeated.current && !seated) exitT.current = 1
@@ -315,6 +317,7 @@ export function MadinahPlayer() {
     }
     if (praying) m.heading = 0 // menghadap kiblat (selatan)
     applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
+    if (visual.current) { const v = visual.current.position; v.y += ((g.zone === 'city' ? qubaFloor(pos.x, pos.z) : 0) - v.y) * Math.min(1, dt * 10) }
     photoCam(camera)
     if (!playing) return
 

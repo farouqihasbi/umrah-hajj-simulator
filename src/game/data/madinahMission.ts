@@ -17,6 +17,7 @@ import { KHA, QIB } from '../config/madinahSites'
 import { MD_HISTORY, ziarahMdSteps } from './ziarahMd'
 import { MAKKAH_DESTINATIONS, MK_SITES, ZIARAH_MK_STEPS, isMakkahSite } from './ziarahMk'
 import { boardCard } from './haramBoard'
+import { SALAT_LEN } from './salat'
 import { FACILITIES, facilityAction, facilityPrompt } from './haramFacilities'
 import { HARAM_SPOTS } from './haramInfo'
 import { INTERIOR, INTERIOR_STEPS } from './interior'
@@ -291,7 +292,7 @@ export const QUBA_STEPS: Step[] = [
     card: { title: 'Halaman dalam', body: 'Ruang shalat utama ada di sisi selatan, arah kiblat. Lepas alas kaki dan simpan di rak dekat gerbang.' } },
   { id: 'saf', zone: 'city', kind: 'interact', text: 'Menuju ruang shalat di sisi kiblat', route: [[645, 3090], QUBA_PRAY], prompt: 'Mulai shalat dua rakaat (simulasi)',
     card: { title: 'Simulasi shalat', body: 'Gerakan berikut hanya ilustrasi untuk belajar dan bukan pengganti shalat yang sesungguhnya.' } },
-  { id: 'shalat', zone: 'city', kind: 'wait', text: 'Shalat dua rakaat (simulasi)', route: [QUBA_PRAY], waitSec: 9,
+  { id: 'shalat', zone: 'city', kind: 'wait', text: 'Shalat dua rakaat (simulasi)', route: [QUBA_PRAY], waitSec: SALAT_LEN,
     card: { title: 'Selesai', body: 'Di halaman dalam ada papan informasi tentang sejarah dan keutamaan masjid ini.' } },
   { id: 'baca', zone: 'city', kind: 'interact', text: 'Menuju papan informasi di halaman dalam', route: [[645, 3090], [640, 3070], [640, 3054]], prompt: 'Baca sejarah dan keutamaan Masjid Quba' },
 ]

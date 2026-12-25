@@ -294,6 +294,13 @@ export const QUBA_PRAY: Pt = [645, 3110]
 
 export const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 })
 export const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m })
+/** tinggi lantai yang digambar di kawasan Quba (m). Tanah tempat badan pemain berpijak di seluruh kota tetap 0, jadi orang di sini digambar
+ *  setinggi lantainya; tanpa itu telapak tangan dan dahinya terbenam di karpet saat sujud */
+export const QUBA_FLOOR = { court: 0.13, hall: 0.11, plaza: 0.08 } as const
+export const qubaFloor = (x: number, z: number) => {
+  const on = (r: Rect) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1
+  return on(QB.court) ? QUBA_FLOOR.court : on(QB) ? QUBA_FLOOR.hall : on(QUBA_PLAZA) ? QUBA_FLOOR.plaza : 0
+}
 export const hits = (a: Rect, b: Rect) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0
 
 /** pecah satu dinding menjadi ruas-ruas padat di antara celah pintu */

@@ -9,7 +9,7 @@ import { INTERIOR } from './interior'
  * Tempat berdiri di saf dan siklus gerakan shalat jamaah NPC (master prompt V3 bagian 9).
  * - Hanya NPC yang shalat; pemain tidak. Yang diperagakan adalah shalat sunnah sendiri-sendiri, tanpa imam, azan atau jadwal,
  *   karena waktu di permainan ini hanya pilihan suasana (config/timeOfDay.ts).
- * - Gerakan adalah PERAGAAN EDUKATIF yang disederhanakan untuk karakter balok (tanpa lutut dan siku), dengan tempo yang dipercepat.
+ * - Gerakan adalah PERAGAAN EDUKATIF yang disederhanakan, dengan tempo yang dipercepat; urutan turun ke sujud mengikuti klip `Salat` karakter utama.
  *   SIMULASI INI TIDAK MENGGANTIKAN IBADAH NYATA dan bukan tuntunan tata cara shalat; teks dan urutannya belum ditinjau pembimbing manasik.
  * - Saf pria di depan, saf wanita di belakang setelah beberapa saf kosong: penempatan simulasi.
  */
@@ -79,38 +79,66 @@ export interface PrayBody { bend: number; leg: number; arm: number; knee: number
 export const PRAY_POSE: Record<PrayStep, PrayBody> = {
   qiyam: { bend: 0, leg: 0, arm: -0.12, knee: 0, fold: 1 }, itidal: { bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 },
   ruku: { bend: 1.4, leg: 0, arm: -0.8, knee: 0, fold: 0 },
-  sujud: { bend: 2.265, leg: -0.02, arm: -0.9, knee: 1.74, fold: 0 },
+  sujud: { bend: 2.265, leg: -0.02, arm: -0.9, knee: 1.78, fold: 0 },
   duduk: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, tasyahud: { bend: 0.06, leg: -1.24, arm: -0.35, knee: 2.8, fold: 0 }, jeda: { bend: 0.1, leg: -1.24, arm: -0.3, knee: 2.8, fold: 0 },
 }
-/** tambahan saat sujud pada kerumunan (radian, dari sumbu kiri-kanan): siku menekuk, pergelangan menekuk supaya telapak rata
- * di lantai, dan leher menengadah supaya dahi yang menempel, bukan ubun-ubun. Dihitung dari letak sendi model; ujinya di crowdModel.test.ts */
-export const SUJUD_ARM = { elbow: -1.65, palm: -0.826, neck: -0.35 }
+/** tambahan saat sujud pada kerumunan (radian, dari sumbu kiri-kanan): siku menekuk ke belakang sebanding dengan condongnya badan (mulai `from`, penuh saat sujud)
+ * supaya telapak tangan diam di lantai selama dahi turun, dan leher menengadah supaya dahi yang menempel, bukan ubun-ubun. Ujinya di crowdModel.test.ts */
+export const SUJUD_ARM = { elbow: -1.65, neck: -0.35, from: 1.5 }
+const smooth = (k: number) => k * k * (3 - 2 * k)
 const RAKAAT: [PrayStep, number][] = [['qiyam', 9], ['ruku', 3], ['itidal', 2], ['sujud', 3], ['duduk', 2.5], ['sujud', 3]]
 /** satu putaran: dua rakaat, duduk tasyahud, lalu duduk sejenak sebelum berdiri lagi (lama tiap gerakan dalam detik, dipercepat) */
 export const PRAY_CYCLE: [PrayStep, number][] = [...RAKAAT, ...RAKAAT, ['tasyahud', 8], ['jeda', 7]]
 export const PRAY_LEN = PRAY_CYCLE.reduce((n, [, d]) => n + d, 0)
 /** lama peralihan antargerakan (detik) */
-export const PRAY_BLEND = 1.1
-/** ukuran kaki model karakter (meter): paha, betis, pergelangan ke lantai, dan tebal lutut saat berlutut */
-const THIGH = 0.41, SHIN = 0.39, ANKLE = 0.085, KNEE = 0.065
-/** turunnya badan supaya lutut atau telapak kaki tepat menyentuh lantai */
-export const prayDrop = (leg: number, knee: number): number =>
-  Math.min(0, Math.max(THIGH * Math.cos(leg) + KNEE, THIGH * Math.cos(leg) + SHIN * Math.cos(leg + knee) + ANKLE) - THIGH - SHIN - ANKLE)
+export const PRAY_BLEND = 1.4
+/**
+ * Turun ke sujud: badan condong dulu, lalu lutut dan telapak tangan tiba di lantai, dahi paling akhir; bangkit dari sujud kebalikannya.
+ * [bagian dari lama peralihan, sikap], dari klip `Salat` karakter utama pada detik 8,7 dan 9,0 (turunnya mulai 8,0 dan selesai 9,4).
+ */
+const LOWERING: [number, PrayBody][] = [[0.5, { bend: 1.78, leg: -0.5, arm: -1.26, knee: 1.39, fold: 0 }], [0.72, { bend: 1.87, leg: -0.06, arm: -0.79, knee: 1.83, fold: 0 }]]
+/** titik-titik yang dilalui tiap peralihan, urut dengan PRAY_CYCLE */
+const PATHS = PRAY_CYCLE.map(([step], i): [number, PrayBody][] => {
+  const prev = PRAY_CYCLE[(i + PRAY_CYCLE.length - 1) % PRAY_CYCLE.length][0]
+  const via: [number, PrayBody][] = step === 'sujud' && prev === 'itidal' ? LOWERING : step === 'qiyam' && prev === 'sujud' ? LOWERING.map(([k, q]): [number, PrayBody] => [1 - k, q]).reverse() : []
+  return [[0, PRAY_POSE[prev]], ...via, [1, PRAY_POSE[step]]]
+})
+/** nilai yang mulus melalui titik-titik `path`: diam di kedua ujung dan tidak pernah melampaui titiknya (kubik monoton) */
+function through(path: [number, PrayBody][], key: keyof PrayBody, k: number): number {
+  let i = 0
+  while (i < path.length - 2 && k > path[i + 1][0]) i++
+  const rise = (j: number) => (path[j + 1][1][key] - path[j][1][key]) / (path[j + 1][0] - path[j][0])
+  const slope = (j: number) => { if (j < 1 || j > path.length - 2) return 0; const a = rise(j - 1), b = rise(j); return a * b > 0 ? (3 * a * b) / (a + b) : 0 }
+  const h = path[i + 1][0] - path[i][0], s = (k - path[i][0]) / h, p = rise(i) * h, a = slope(i) * h, b = slope(i + 1) * h
+  return path[i][1][key] + s * (a + s * (3 * p - 2 * a - b + s * (a + b - 2 * p)))
+}
+/** kaki model karakter (meter): [tinggi, ke depan] dari sendi di atasnya untuk lutut, pergelangan, dan pangkal jari; lalu tinggi ketiganya saat menempel di lantai */
+const THIGH = [-0.41, 0.008], SHIN = [-0.39, -0.03], FOOT = [-0.071, 0.14], FLOOR = { knee: 0.065, ankle: 0.085, toe: 0.014 }
+/** telapak kaki: tumit terangkat sebesar setengah lipatan kakinya (bertumpu pada pangkal jari); saat duduk punggung kakinya rebah sejauh `turn`, mulai dan selesai pada lipatan lutut ini (radian) */
+export const FOOT_LAID = { from: 1.8, to: 2.7, turn: 1.15 }
+const height = ([y, z]: number[], a: number) => y * Math.cos(a) - z * Math.sin(a), ahead = ([y, z]: number[], a: number) => y * Math.sin(a) + z * Math.cos(a)
+/** turunnya badan supaya lutut atau kaki tepat menyentuh lantai */
+export function prayDrop(leg: number, knee: number): number {
+  const laid = smooth(Math.min(1, Math.max(0, (knee - FOOT_LAID.from) / (FOOT_LAID.to - FOOT_LAID.from))))
+  const foot = FLOOR.ankle * laid + (FLOOR.toe - height(FOOT, (leg + knee) / 2)) * (1 - laid)
+  return Math.min(0, Math.max(FLOOR.knee, foot - height(SHIN, leg + knee)) - height(THIGH, leg) + THIGH[0] + SHIN[0] - FLOOR.ankle)
+}
+/** majunya badan supaya pangkal jari kaki tetap di tempat berdirinya */
+export const prayShift = (leg: number, knee: number): number =>
+  THIGH[1] + SHIN[1] + FOOT[1] - ahead(THIGH, leg) - ahead(SHIN, leg + knee) - ahead(FOOT, (leg + knee) / 2)
 
 export interface PrayTiming { /** selisih waktu mulai (detik) */ off: number; /** kecepatan relatif */ tempo: number; /** duduk saja (berzikir atau membaca), tidak shalat */ sit: boolean }
-export interface PrayPose extends PrayBody { step: PrayStep; /** turunnya badan supaya kaki yang terlipat tetap di lantai */ y: number }
-const smooth = (k: number) => k * k * (3 - 2 * k)
+export interface PrayPose extends PrayBody { step: PrayStep }
 /** sikap badan seorang jamaah pada detik `t`: fungsi murni dari waktu */
 export function prayPose(p: PrayTiming, t: number, out: PrayPose): PrayPose {
-  let step: PrayStep = 'jeda', prev: PrayStep = 'jeda', k = 1
+  let i = PRAY_CYCLE.length - 1, k = 1   // yang hanya duduk: sikap penutup putaran (jeda)
   if (!p.sit) {
-    let u = (((t * p.tempo + p.off) % PRAY_LEN) + PRAY_LEN) % PRAY_LEN, i = 0
-    while (u >= PRAY_CYCLE[i][1]) { u -= PRAY_CYCLE[i][1]; i++ }
-    step = PRAY_CYCLE[i][0]; prev = PRAY_CYCLE[(i + PRAY_CYCLE.length - 1) % PRAY_CYCLE.length][0]; k = smooth(Math.min(1, u / PRAY_BLEND))
+    let u = (((t * p.tempo + p.off) % PRAY_LEN) + PRAY_LEN) % PRAY_LEN
+    for (i = 0; u >= PRAY_CYCLE[i][1]; i++) u -= PRAY_CYCLE[i][1]
+    k = Math.min(1, u / PRAY_BLEND)
   }
-  const a = PRAY_POSE[prev], b = PRAY_POSE[step]
-  out.step = step; out.bend = a.bend + (b.bend - a.bend) * k; out.leg = a.leg + (b.leg - a.leg) * k; out.arm = a.arm + (b.arm - a.arm) * k
-  out.knee = a.knee + (b.knee - a.knee) * k; out.fold = a.fold + (b.fold - a.fold) * k; out.y = prayDrop(out.leg, out.knee)
+  out.step = PRAY_CYCLE[i][0]
+  for (const key of ['bend', 'leg', 'arm', 'knee', 'fold'] as const) out[key] = through(PATHS[i], key, k)
   return out
 }
 

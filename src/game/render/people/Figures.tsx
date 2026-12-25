@@ -8,13 +8,14 @@ import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { makeLook, type Ctx, type Look } from './look'
-import { SUJUD_ARM, type PrayBody } from '../../data/haramPrayer'
-import { CROWD_URL, partsFor, tintFor } from './parts'
+import { FOOT_LAID, PRAY_POSE, SUJUD_ARM, prayDrop, prayShift, type PrayBody } from '../../data/haramPrayer'
+import { UNDER_HIJAB, sink } from './fabric'
+import { CROWD_URL, hijabHem, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
   /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah, jog = 1 bila berlari kecil (langkah lebih lebar, siku menekuk) */
   set: (i: number, x: number, y: number, z: number, ry: number, phase: number, jog?: number) => void
-  /** sikap badan orang ke-i (gerakan shalat, data/haramPrayer.ts). Bawaan = berdiri */
+  /** sikap badan orang ke-i (gerakan shalat, data/haramPrayer.ts), dipanggil sesudah `set`: badannya ikut turun dan maju menurut lipatan kakinya. Bawaan = berdiri */
   pose: (i: number, p: PrayBody) => void
   commit: () => void
 }
@@ -163,7 +164,7 @@ function rigOf(scene: THREE.Object3D): Rig {
  * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap, berlari kecil); lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
  * `aPose` = (badan membungkuk, paha, lengan, lutut) untuk gerakan shalat. Normal ikut diputar supaya pencahayaannya benar.
  */
-function swingMaterial(side: THREE.Side, rig: Rig, mat: string) {
+function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
   const body = mat === 'body', m = new THREE.MeshStandardMaterial({ roughness: body ? 0.65 : 0.85, side, vertexColors: true })
   m.userData.noBrick = true
   m.onBeforeCompile = (sh) => {
@@ -182,14 +183,15 @@ vec3 swingBone(vec3 p, float idx, float w) {
     if (i < 6) {
       float th = -sg * aSwing.x * ${STRIDE.toFixed(2)} * (1. + .45 * aSwing.w) + aPose.y;
       float kn = aPose.w + (.72 + .4 * aSwing.w) * pow(max(0., sg * (aSwing.y * .94 - aSwing.x * .34)), 1.5);
-      if (i >= 4) { vec3 a = uPiv[4 + s] * w; p = a + rotX(p - a, aPose.w > .5 ? min(1.15, aPose.w - 1.6) : -(th + kn) * .5); }
+      if (i >= 4) { vec3 a = uPiv[4 + s] * w; p = a + rotX(p - a, mix(-(th + kn) * .5, ${FOOT_LAID.turn.toFixed(2)}, smoothstep(${FOOT_LAID.from.toFixed(1)}, ${FOOT_LAID.to.toFixed(1)}, aPose.w))); }
       if (i >= 2) { vec3 k = uPiv[2 + s] * w; p = k + rotX(p - k, kn); }
       vec3 l = uPiv[s] * w; return l + rotX(p - l, th);
     }
-    float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z, sj = smoothstep(1.5, 2.1, aPose.x);
-    // sujud: telapak diputar menghadap ke bawah dan rata di lantai
-    if (i >= 10) { vec3 h = uPiv[10 + s] * w; p = h + rotX(rotY(p - h, -sg * 1.5708 * sj), ${SUJUD_ARM.palm.toFixed(3)} * sj); }
-    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * sj), -sg * f * 1.1); }
+    float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z;
+    float el = -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * clamp((aPose.x - ${SUJUD_ARM.from.toFixed(2)}) / ${(PRAY_POSE.sujud.bend - SUJUD_ARM.from).toFixed(3)}, 0., 1.);
+    // sujud: telapak diputar menghadap ke bawah dan rata di lantai, berapa pun condongnya lengan bawah
+    if (i >= 10) { vec3 h = uPiv[10 + s] * w; float fl = 1.5708 * smoothstep(1.5, 1.8, aPose.x); p = h + rotX(rotY(p - h, -sg * fl), -fl - (aPose.x + am + el) * fl / 1.5708); }
+    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, el), -sg * f * 1.1); }
     vec3 a = uPiv[6 + s] * w; p = a + rotX(p - a, am);
     return uHip * w + rotX(p - uHip * w, aPose.x);
   }
@@ -209,9 +211,13 @@ vec3 swingAll(vec3 p, float w) {
     if (body) sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `
   { float k = color.g; bool legSkin = mod(aCloth.w, 2.) > .5, footSkin = mod(floor(aCloth.w / 2. + .01), 2.) > .5;
     vec3 c = k < .5 ? instanceColor : k < 1.5 ? aCloth.xyz : k < 2.5 ? aHip : k < 3.5 ? (legSkin ? instanceColor : aHip) : k < 4.5 ? (footSkin ? instanceColor : vec3(.011, .010, .0097)) : (aCloth.w > 3.5 ? instanceColor : aCloth.xyz);
-    vColor = c * color.r; }`)
+    vColor = c * color.r; }`).replace('#include <project_vertex>', sink('(1. - step(.5, abs(color.g - 2.)))'))   // pinggul (nomor 2) selalu di balik kain
+    if (robe) {
+      sh.vertexShader = 'attribute float aHem;\nvarying vec4 vTop;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vTop = vec4(position, aHem);\n#include <begin_vertex>')
+      sh.fragmentShader = 'varying vec4 vTop;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  ${UNDER_HIJAB('vTop', 'vTop.w')}`)
+    }
   }
-  m.customProgramCacheKey = () => (body ? 'crowd-body' : 'crowd-pose')
+  m.customProgramCacheKey = () => (body ? 'crowd-body' : robe ? 'crowd-robe' : 'crowd-pose')
   return m
 }
 
@@ -246,12 +252,12 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       for (const name of ['position', 'normal', 'skinIndex', 'skinWeight', 'color']) g.setAttribute(name, b.geo.getAttribute(name))
       g.setIndex(b.geo.index)
       const attr = (name: string, size: number) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, t); return t }
-      const body = b.mat === 'body', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat), n)
+      const body = b.mat === 'body', robe = b.part === 'robe_f', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat, robe), n)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)
       mesh.frustumCulled = false; mesh.castShadow = shadows; mesh.visible = false; mesh.count = 0
       group.add(mesh)
-      return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
+      return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, hem: robe ? attr('aHem', 1) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
     }))
     return { people, mats, swing, pose, lod, group, draw }
   }, [buckets, count, ctx, seed, looks, shadows, gltf.scene])
@@ -271,7 +277,13 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const o = i * 4
       crowd.swing[o] = sn; crowd.swing[o + 1] = cs; crowd.swing[o + 3] = phase ? jog : 0
     },
-    pose(i, q) { if (crowd.people[i]) { crowd.pose.set([q.bend, q.leg, q.arm, q.knee], i * 4); crowd.swing[i * 4 + 2] = q.fold } },
+    pose(i, q) {
+      if (!crowd.people[i]) return
+      crowd.pose.set([q.bend, q.leg, q.arm, q.knee], i * 4); crowd.swing[i * 4 + 2] = q.fold
+      // digeser sepanjang sumbu orang itu sendiri, jadi ikut menurut tinggi badannya
+      const M = crowd.mats, o = i * 16, z = prayShift(q.leg, q.knee)
+      M[o + 12] += M[o + 8] * z; M[o + 13] += M[o + 5] * prayDrop(q.leg, q.knee); M[o + 14] += M[o + 10] * z
+    },
     commit() { /* penyusunan per tingkat detail dikerjakan tiap frame di bawah, karena bergantung pada kamera */ },
   }), [crowd, T])
 
@@ -290,7 +302,9 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       if (!T.f.intersectsSphere(T.ball)) continue
       const p = people[i], a = (lod[i] = crowdLod(dist, lod[i], k))
       for (const b of p.parts[a]) {
-        const d = draw[a][b]!, at = d.n++
+        const d = draw[a][b]!
+        if (d.b.part === 'tongkat' && pose[i * 4 + 3] > .5) continue   // duduk dan sujud: tongkatnya diletakkan
+        const at = d.n++
         for (let e = 0; e < 16; e++) d.mesh.instanceMatrix.array[at * 16 + e] = mats[o + e]
         for (let e = 0; e < 4; e++) { d.swing.array[at * 4 + e] = swing[i * 4 + e]; d.pose.array[at * 4 + e] = pose[i * 4 + e] }
         if (d.who[at] === i) continue
@@ -300,6 +314,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
           col('skin', d.mesh.instanceColor!, 3); col('torso', d.cloth, 4); col('hip', d.hip, 3)
           d.cloth.array[at * 4 + 3] = (p.tint.leg === p.tint.skin ? 1 : 0) + (p.tint.foot === p.tint.skin ? 2 : 0) + (p.tint.armLo === p.tint.skin ? 4 : 0)
         } else if (d.b.mat) col(d.b.mat, d.mesh.instanceColor!, 3)
+        if (d.hem) d.hem.array[at] = hijabHem(p.l)
       }
     }
     for (const lv of draw) for (const d of lv) {
@@ -307,7 +322,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       d.mesh.count = d.n; d.mesh.visible = d.n > 0
       if (!d.n) continue
       for (const t of [d.mesh.instanceMatrix, d.swing, d.pose]) { t.clearUpdateRanges(); t.addUpdateRange(0, d.n * t.itemSize); t.needsUpdate = true }
-      if (d.tinted) { d.tinted = false; for (const t of [d.mesh.instanceColor, d.cloth, d.hip]) if (t) t.needsUpdate = true }
+      if (d.tinted) { d.tinted = false; for (const t of [d.mesh.instanceColor, d.cloth, d.hip, d.hem]) if (t) t.needsUpdate = true }
     }
   })
   return <primitive object={crowd.group} />

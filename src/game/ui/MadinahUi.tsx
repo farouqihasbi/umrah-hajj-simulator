@@ -177,7 +177,7 @@ export function MadinahHud() {
       <button className="wallet" onClick={() => set({ bagOpen: true })} aria-label="Buka dompet dan tas belanja">SAR {balance.toLocaleString('id-ID')}{bagCount ? ` · 👜 ${bagCount}` : ''}</button>
       <MiniMap />
       {step?.id === 'perjalanan' && waiting && <div className="banner">Bus sedang berjalan. Waktu tempuh di permainan dipersingkat.</div>}
-      {step?.id === 'shalat' && waiting && <div className="banner">Ilustrasi gerakan shalat untuk belajar. Ini bukan pengganti shalat yang sesungguhnya.</div>}
+      {step?.id === 'shalat' && waiting && <div className="subtitle">Ilustrasi gerakan shalat untuk belajar. Ini bukan pengganti shalat yang sesungguhnya.</div>}
       <Subtitle />
       {prompt && <button className="interact" onClick={interact}>{prompt} <kbd>E</kbd></button>}
       {card && (

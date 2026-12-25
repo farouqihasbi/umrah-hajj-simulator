@@ -5,7 +5,7 @@ import { fitTexture } from '../hemat'
 /**
  * Rincian permukaan yang dihitung di shader: anyaman handuk pada kain ihram, serat halus pada hijab, rajutan kopiah, kulit sabuk,
  * helai pada rambut, dan rona hangat pada kulit. Pola menempel pada bentuk diam model (`position`), jadi ikut bergerak bersama kain.
- * Rincian memudar menurut jarak supaya tidak berkedip dari jauh.
+ * Rincian memudar menurut jarak supaya tidak berkedip dari jauh, dan ikut menipis di tempat kainnya terjepit (sujud, rukuk) supaya tidak menjadi bercak gelap.
  */
 type Kind = 'cloth' | 'towel' | 'gamis' | 'fringe' | 'knit' | 'leather' | 'veil' | 'hair' | 'skin'
 const KIND: Record<string, Kind> = {
@@ -39,10 +39,10 @@ float fn3(vec3 p) {
   return mix(mix(mix(fh(i), fh(i + vec3(1,0,0)), f.x), mix(fh(i + vec3(0,1,0)), fh(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(fh(i + vec3(0,0,1)), fh(i + vec3(1,0,1)), f.x), mix(fh(i + vec3(0,1,1)), fh(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
+// luas segitiga yang sebenarnya, bukan bayangannya searah n: di lipatan sujud keduanya bisa hampir tegak lurus dan reliefnya menjadi garis gelap
 vec3 bumpy(vec3 pos, vec3 n, float h) {
-  vec3 sx = dFdx(pos), sy = dFdy(pos), r1 = cross(sy, n), r2 = cross(n, sx);
-  float det = dot(sx, r1);
-  return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+  vec3 sx = dFdx(pos), sy = dFdy(pos), area = cross(sx, sy);
+  return normalize(length(area) * n - sign(dot(area, n)) * (dFdx(h) * cross(sy, n) + dFdy(h) * cross(n, sx)));
 }
 `
 /** arah permukaan dari gambar lipatan; kerangka singgungnya dihitung dari UV di layar, sama dengan saat memanggang */
@@ -55,6 +55,21 @@ vec3 folded(vec3 pos, vec3 n, vec2 uv, vec2 d, float face) {
   return normalize(t * d.x * k + u * d.y * k + n * sqrt(max(.04, 1. - dot(d, d))));
 }
 `
+/**
+ * abaya di balik hijab tidak digambar, mulai 5 cm di atas tepi hijabnya (`hem`, pada pose diam `p`): bahu dan lengannya menembus hijab saat rukuk dan sujud.
+ * Tepi hijab panjang naik di samping sampai siku; angkanya mengikuti `hijab_fn` di build_human.py.
+ */
+export const UNDER_HIJAB = (p: string, hem: string) => `if (${p}.y > ${hem} + .05 + (${hem} < .9 ? .03 + .225 * smoothstep(.115, .205, abs(${p}.x)) : 0.)) discard;`
+/**
+ * lapisan dalam digambar 5 cm lebih dalam supaya tidak menembus kain luarnya saat pinggul terlipat (rukuk, sujud, duduk). Hanya urutan gambarnya yang berubah,
+ * bentuknya di layar tetap. `at` = 0..1 per titik. Dipakai hanya bila di baliknya tidak ada kulit yang ikut digambar.
+ */
+export const sink = (at: string) => `#include <project_vertex>\n  { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., .05 * ${at}, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }`
+/** izar di balik rida, dan abaya di balik tepi hijab; lengan abaya tidak ikut, karena di baliknya ada tangan */
+const INNER: Partial<Record<FoldNode, string>> = {
+  izar: 'smoothstep(.72, .88, position.y)',
+  robe_f: 'smoothstep(uHem - .04, uHem + .04, position.y) * (1. - smoothstep(.13, .18, abs(position.x)))',
+}
 // h = tinggi permukaan (meter); shade = pengali warna
 const BODY: Record<Kind, string> = {
   cloth: `float near_ = 1. - smoothstep(.0008, .0030, px); float big = fn3(vRest * 34.);
@@ -93,24 +108,27 @@ const BODY: Record<Kind, string> = {
 
 /**
  * pasang rincian permukaan menurut nama bahan model; bahan lain (kartu, tali) dibiarkan. `node` = nama simpul busananya:
- * kain ihram, gamis pria dan abaya memakai gambar lipatannya sendiri.
+ * kain ihram, gamis pria dan abaya memakai gambar lipatannya sendiri. `hem` = tinggi tepi hijab di atas abaya (parts.ts: hijabHem).
  */
-export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node = '') {
+export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node = '', hem = 9) {
   m.userData.noBrick = true
   const fold = name === 'cloth' && isFold(node) ? node : null
   const kind: Kind | undefined = fold ? (fold === 'robe_m' ? 'gamis' : fold === 'robe_f' ? 'cloth' : 'towel') : KIND[name]
   if (!kind) return m
-  const uv = !!fold || kind === 'fringe'
+  const uv = !!fold || kind === 'fringe', robe = fold === 'robe_f', inner = fold && INNER[fold]
   if (kind === 'fringe') m.side = THREE.DoubleSide
   m.onBeforeCompile = (sh) => {
     if (fold) sh.uniforms.tFold = foldMap(fold)
+    if (robe) sh.uniforms.uHem = { value: hem }
     sh.vertexShader = `varying vec3 vRest;\n${uv ? 'varying vec2 vFold;\n' : ''}` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  vRest = position;${uv ? ' vFold = uv;' : ''}`)
-    sh.fragmentShader = NOISE + (uv ? 'varying vec2 vFold;\n' : '') + (fold ? FOLD : '') + sh.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} }\n${fold ? '  vec3 fold = texture2D(tFold, vFold).xyz; shade *= mix(.52, 1., fold.z);\n' : ''}  diffuseColor.rgb *= shade;`)
+    if (inner) sh.vertexShader = (robe ? 'uniform float uHem;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', sink(inner))
+    sh.fragmentShader = NOISE + (uv ? 'varying vec2 vFold;\n' : '') + (fold ? FOLD : '') + (robe ? 'uniform float uHem;\n' : '') + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  ${robe ? UNDER_HIJAB('vRest', 'uHem') : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} h *= min(1., length(fwidth(vViewPosition)) / px); }\n${fold ? '  vec3 fold = texture2D(tFold, vFold).xyz; shade *= mix(.52, 1., fold.z);\n' : ''}  diffuseColor.rgb *= shade;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${fold ? '  normal = folded(-vViewPosition, normal, vFold, fold.xy * 2. - 1., faceDirection);\n' : ''}  normal = bumpy(-vViewPosition, normal, h);`)
       // cahaya yang menembus kulit di tepi dan sisi teduh; kain tipis juga sedikit meneruskan cahaya
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  { float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * ${kind === 'skin' ? 'vec3(.09, .035, .02) * (1. + 1.5 * rim)' : kind === 'hair' || kind === 'leather' ? 'vec3(.02)' : 'vec3(.05) * (1. + rim)'}; }`)
   }
-  m.customProgramCacheKey = () => 'person:' + kind + (fold ? ':lipatan' : '')   // kain polos dan kain berlipat memakai shader berbeda
+  m.customProgramCacheKey = () => 'person:' + kind + (fold ? ':lipatan' : '') + (inner ? ':' + fold : '')   // kain polos, kain berlipat, abaya, dan izar memakai shader berbeda
   return m
 }

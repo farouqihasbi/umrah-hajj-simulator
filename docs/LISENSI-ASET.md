@@ -21,6 +21,8 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | `src/game/data/masyairOsm.ts` (tenda Mina, jembatan Jamarat, Jabal Rahmah) dan lebar serta kemiringan Mas'a | OpenStreetMap lewat Overture Maps, rilis 2026-12-16.0 | ODbL, © kontributor OpenStreetMap |
 | Tulisan "perlu aset kaligrafi" di tekstur itu | fon bawaan Pillow (Aileron) | CC0 |
 | `public/assets/characters/minifig.glb`, `minifig_crowd.glb`, `lipatan_*.webp` (peta lipatan kain) | dibuat `tools/blender/build_human.py` | milik proyek |
+| Klip `Salat` di `minifig.glb` dan `tools/blender/gerak_salat.json` (letak sendi per waktu) | gerakan dari "MUSLIM PRAYER ISLAM SALAH" karya sameka, https://sketchfab.com/3d-models/muslim-prayer-islam-salah-eb0f80a7278243b4988b159fc957bbd5, diambil `tools/blender/ambil_gerak_salat.py`. Diubah: diskala, disederhanakan, dipindahkan ke rangka proyek, sikap siku dan telapak disusun ulang. Bentuk, wajah dan tekstur tokohnya tidak dipakai; berkas aslinya tidak disimpan di repo | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; kreditnya tampil di halaman awal game |
+| `tools/rhino/tangan_kaki.*`, `tools/rhino/out/tangan_kaki.*` (lengan, tangan dan telapak kaki NURBS) | dibuat `tangan_kaki.py` di Rhino 9 milik pemilik proyek, dari ukuran di `tangan_kaki.json` | milik proyek |
 | `public/assets/characters/kursi_roda.glb` | dibuat `tools/blender/build_tahap4.py`; tanpa tekstur | milik proyek |
 | `public/assets/brand/*`, `public/icons/*` | logo Kloterin; ikon aplikasi digambar dari `app/icon.svg` | milik pemilik proyek |
 | Huruf Amiri, Fraunces, Plus Jakarta Sans | paket `@fontsource/*`, disimpan di situs sendiri | SIL OFL 1.1 |

@@ -9,13 +9,16 @@
 # Lipatan, jahitan dan kerut kain ihram serta gamis pria dipanggang ke gambar `lipatan_<simpul>.webp` (bake_folds); anyaman handuk, rajutan kopiah,
 # rumbai dan kancing digambar shader permainan (src/game/render/people/fabric.ts).
 # Kepala SENGAJA polos: tidak ada mata, alis, hidung, mulut, janggut, kumis, atau kacamata. Jangan ditambahkan.
-# Semua bentuk, rangka dan gerakan dibuat skrip ini; tidak memakai aset pihak ketiga.
-import bpy, bmesh, math, sys, time
+# Semua bentuk, rangka dan gerakan dibuat skrip ini, kecuali irama klip Salat: diambil dari gerakan karya sameka (CC BY 4.0; lihat ambil_gerak_salat.py
+# dan docs/LISENSI-ASET.md). Tokoh aslinya tidak dipakai.
+import bpy, bmesh, json, math, os, sys, time
 import numpy as np
 from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 from skimage.measure import marching_cubes
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import BSpline, PchipInterpolator
+from scipy.ndimage import map_coordinates
+from scipy.spatial import cKDTree
 
 OUT = sys.argv[1].rstrip('/')
 # argumen kedua: nama bagian yang dibangun saja (pratinjau), atau `kerumunan` untuk hanya membuat model kerumunan
@@ -29,6 +32,7 @@ HIP_Z, WAIST, NECK, TOPZ = 0.90, 1.02, 1.43, 1.68
 SH, EL, WR = np.array([.168, .012, 1.345]), np.array([.214, .022, 1.080]), np.array([.232, -.028, .846])
 HJ, KN, AN = np.array([.088, 0, .885]), np.array([.096, -.008, .475]), np.array([.098, .022, .085])
 HC = np.array([0, -.008, 1.560])     # pusat kepala
+TO = np.array([.104, -.118, .014])   # pangkal jari kaki: tempat telapak menekuk saat tumit terangkat
 
 
 def side(p, s): return p * np.array([s, 1, 1])
@@ -113,18 +117,6 @@ def sd_torso(P, g=0.0, disp=0.0):
     return tube(P, [TZ[0] - g] + TZ[1:], np.array(TX) + g, np.array(TY) + g, TC, disp, 2.3)
 
 
-def sd_arm(P, s, g=0.0, ge=None):
-    ge = g if ge is None else ge
-    a, b, c = side(SH, s), side(EL, s), side(WR, s)
-    d = smin(cap(P, a, b, .054 + g, .040 + ge), cap(P, b, c, .041 + ge, .027 + ge), .03)
-    # otot lengan: depan dan belakang lengan atas, lalu pangkal lengan bawah yang lebih tebal daripada pergelangan
-    u, v = b - a, c - b
-    d = smin(d, cap(P, a + u * .38 + [0, -.012, 0], a + u * .74 + [0, -.011, 0], .040 + g, .034 + g), .016)
-    d = smin(d, cap(P, a + u * .26 + [s * .002, .012, 0], a + u * .60 + [s * .002, .010, 0], .040 + g, .034 + g), .016)
-    d = smin(d, cap(P, b + v * .10 + [s * .007, .002, 0], b + v * .40 + [s * .003, 0, 0], .039 + ge, .033 + ge), .018)
-    return smin(d, ell(P, side(np.array([.160, .012, 1.338]), s), (.060 + g, .062 + g, .062 + g)), .03)
-
-
 def sd_trap(P, s, g=0.0): return cap(P, (s * .025, .026, 1.418), (s * .150, .016, 1.350), .040 + g, .046 + g)
 
 
@@ -153,24 +145,36 @@ def sd_head(P):
     return d
 
 
-FING = [(-.030, .070, .0088), (-.010, .080, .0092), (.011, .076, .0090), (.031, .060, .0080)]
+# Lengan, tangan dan telapak kaki: permukaan NURBS dari Rhino (tools/rhino/tangan_kaki.py; ukurannya di tools/rhino/tangan_kaki.json)
+NURBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rhino', 'out', 'tangan_kaki.json'), encoding='utf-8'))
+for n, j in (('bahu', SH), ('siku', EL), ('pergelangan', WR)): assert np.allclose(np.array(NURBS['param']['sendi'][n]) * .001, j), f'letak {n} di tools/rhino/tangan_kaki.json berbeda dari rangka'
 
 
-def sd_hand(P, s, soles=True):
-    """tangan lima jari yang rileks: telapak menghadap paha, jari sedikit menekuk"""
-    w = side(WR, s); d = cap(P, side(EL, s), w, .043, .028)
-    def L(f, o, u):   # f = arah depan(-)/belakang, o = ke luar, u = ke bawah
-        return w + np.array([s * o, f, -u])
-    d = np.maximum(d, P[..., 2] - (WR[2] + .10))
-    palm = smin(cap(P, L(-.024, .004, .045), L(-.028, .002, .085), .0165, .0140), cap(P, L(.020, .004, .045), L(.024, .002, .080), .0150, .0125), .018)
-    palm = smin(palm, cap(P, L(0, 0, 0), L(-.004, .003, .060), .0235, .0165), .02)
-    d = smin(d, palm, .02)
-    for f, ln, r in FING:
-        f0 = f * .92 - .004
-        a = L(f0, .002, .088); b = a + np.array([-s * .006, f * .04 - .002, -ln * .48]); c = b + np.array([-s * .020, -.002, -ln * .46])
-        d = smin(d, smin(cap(P, a, b, r + .0006, r), cap(P, b, c, r, r * .82), .004), .006)
-    a = L(-.026, -.004, .030); b = L(-.050, -.010, .062); c = L(-.056, -.016, .094)
-    return smin(d, smin(cap(P, a, b, .0125, .0105), cap(P, b, c, .0105, .0085), .006), .012)
+def nurbs_grid(q, h=.0025, pad=.02):
+    """permukaan NURBS tertutup -> kisi jarak bertanda (negatif di dalam)"""
+    C = np.array(q['p']).reshape(q['nu'], q['nv'], 3) * 1e-5; ku, kv = (np.pad(q[k], 1, 'edge') for k in ('ku', 'kv'))   # Rhino tidak menulis knot pertama dan terakhir (tidak berpengaruh)
+    u, v = np.linspace(ku[q['du']], ku[q['nu']], 402)[1:-1], np.linspace(kv[q['dv']], kv[q['nv']], 160)
+    def at(du, dv): return BSpline(kv, BSpline(ku, C, q['du'])(u, du).transpose(1, 0, 2), q['dv'])(v, dv).reshape(-1, 3)
+    p = at(0, 0); n = np.cross(at(1, 0), at(0, 1)); n /= np.linalg.norm(n, axis=1, keepdims=True); n *= np.sign(((p - p.mean(0)) * n).sum())
+    lo = p.min(0) - pad; size = np.ceil((p.max(0) + pad - lo) / h).astype(int) + 1
+    g = np.stack(np.meshgrid(*[lo[i] + np.arange(size[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+    d, i = cKDTree(p).query(g, workers=-1); r = ((g - p[i]) * n[i]).sum(1)
+    return lo, h, np.where(d < 2 * h, r, np.copysign(d, r)).reshape(size)
+
+
+def sd_grid(P, lo, h, D):
+    q = (P - lo) / h; c = np.clip(q, 0, np.array(D.shape) - 1)
+    return map_coordinates(D, np.moveaxis(c, -1, 0), order=1) + np.linalg.norm(q - c, axis=-1) * h
+
+
+GRIDS = {b: [(nurbs_grid(q), q['lebur'] * .001) for q in NURBS['permukaan'] if q['bagian'] == b] for b in ('tangan', 'kaki')}
+
+
+def nurbs(P, b, s):
+    """`tangan` (dari bahu sampai ujung jari) atau `kaki` (telapak dan jarinya) sebagai satu bentuk; kanan = cerminan kiri"""
+    P = side(P, s); d = sd_grid(P, *GRIDS[b][0][0])
+    for g, k in GRIDS[b][1:]: d = smin(d, sd_grid(P, *g), k)
+    return d
 
 
 def sd_trunk(P, g, disp=0.0, zlo=.80):
@@ -201,13 +205,18 @@ def grad(fn, p, e=.0025):
     return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
 
 
-def decimate(v, f, target):
+def decimate(v, f, target, knee=0):
+    """`knee` > 0: segitiga kain dirapatkan di lutut supaya bisa menekuk halus; jumlah seluruhnya tetap `target`"""
     me = bpy.data.meshes.new('t'); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); bmesh.ops.dissolve_degenerate(bm, dist=2e-4, edges=bm.edges)
     bmesh.ops.triangulate(bm, faces=bm.faces); f = range(len(bm.faces)); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o)
     if len(f) > target:
         m = o.modifiers.new('d', 'DECIMATE'); m.ratio = target / len(f)
+        if knee:
+            co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); w = np.round(1 - .98 * sstep(.17, .09, np.abs(co[2::3] - KN[2] + .01)), 2); g = o.vertex_groups.new(name='bebas')   # 1 = bebas disederhanakan; 0 = Blender sama sekali tidak menyentuhnya
+            for q in np.unique(w): g.add(np.nonzero(w == q)[0].tolist(), float(q), 'REPLACE')
+            m.vertex_group = 'bebas'; m.vertex_group_factor = knee
     dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg); m2 = e.to_mesh()
     m2.calc_loop_triangles()
     vv = np.empty(len(m2.vertices) * 3); m2.vertices.foreach_get('co', vv)
@@ -216,8 +225,21 @@ def decimate(v, f, target):
     return vv.reshape(-1, 3), ff[np.array([len(set(t)) == 3 for t in ff.reshape(-1, 3).tolist()]).repeat(3)].reshape(-1, 3)
 
 
+def cut(v, f, co, no, drop=False):
+    """potong permukaan pada bidang lewat `co` dengan arah `no`; `drop` = buang bagian yang searah `no`"""
+    me = bpy.data.meshes.new('t'); me.from_pydata(v.tolist(), [], f.tolist()); bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-4, plane_co=co, plane_no=no, clear_outer=drop)
+    bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.index_update()
+    out = np.array([q.co[:] for q in bm.verts]), np.array([[q.index for q in g.verts] for g in bm.faces]); bm.free()
+    return out
+
+
 # ---------------------------------------------------------------- bobot tulang
-BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt', 'palm_L', 'palm_R', 'jari_L', 'jari_R']
+BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt', 'palm_L', 'palm_R', 'jari_L', 'jari_R',
+         'toe_L', 'toe_R', 'paha_L', 'paha_R', 'lipat_L', 'lipat_R', 'kain_L', 'kain_R', 'siku_L', 'siku_R']
+# paha_, lipat_ (di lutut) dan kain_ (di bawah lutut) = tulang kain. Induknya paha dan betis, jadi tanpa kunci gerak kain ikut kaki persis; hanya klip Salat yang
+# menggerakkannya sendiri: lipat_ menekuk setengah sudut lutut dan ketiganya dipipihkan, supaya kain tidak robek saat lutut terlipat penuh.
+# siku_ = tulang bantu di siku: setengah tekuk dan setengah putaran lengan bawah (dihitung `play` untuk semua klip), supaya siku yang terlipat tidak mengempis.
 BI = {b: i for i, b in enumerate(BONES)}
 
 
@@ -226,12 +248,20 @@ def inner(P):
     return np.minimum.reduce([q['fn'](P) for q in PARTS['robe_f'][:3]])
 
 
+def no_elbow(W):
+    """bobot tanpa tulang bantu siku: dibagi rata ke lengan atas dan lengan bawah"""
+    for q in 'LR': h = W[:, BI['siku_' + q]] / 2; W[:, BI['arm_' + q]] += h; W[:, BI['fore_' + q]] += h; W[:, BI['siku_' + q]] = 0
+    return W
+
+
 def weights_over(p):
     """bobot hijab = bobot kain abaya tepat di bawahnya, jadi kedua lapisan bergerak bersama dan tidak saling menembus.
     Kain depan di muka lengan ikut lengan (terangkat saat lengan maju), kain punggung ikut badan."""
-    x, y, z = p.T; body = weights(p, 'kain'); W = body.copy(); dr = PARTS['robe_f'][0]['fn'](p)
+    x, y, z = p.T; W = weights(p, 'kain'); dr = PARTS['robe_f'][0]['fn'](p)
+    k = .8 * sstep(.06, -.02, y)   # tepi depannya jatuh lurus dari pinggul, tidak ikut paha; tepi belakangnya ikut paha seperti abaya di baliknya
+    for q in 'LR': W[:, BI['hips']] += W[:, BI['paha_' + q]] * k; W[:, BI['paha_' + q]] *= 1 - k
     for i, (s, sfx) in enumerate(((1, 'L'), (-1, 'R'))):
-        ds = PARTS['robe_f'][1 + i]['fn'](p); arm = weights(p, 'sleeve_' + sfx)
+        ds = PARTS['robe_f'][1 + i]['fn'](p); arm = no_elbow(weights(p, 'sleeve_' + sfx))
         a, b = BI['arm_' + sfx], BI['fore_' + sfx]; lim = arm[:, b] * .3; arm[:, a] += arm[:, b] - lim; arm[:, b] = lim   # di bawah siku kain menggantung
         t = np.maximum(sstep(-.025, .025, dr - ds), sstep(.0, -.06, y) * sstep(.10, .175, x * s) * sstep(1.36, 1.26, z)) * (x * s > 0)
         W = W * (1 - t[:, None]) + arm * t[:, None]
@@ -239,16 +269,24 @@ def weights_over(p):
     return W
 
 
-def weights(p, kind):
-    """kind: body | trunk | kain | cape | sleeve_L/R | hand_L/R | kepala | hood | hoodcape | nama tulang tunggal"""
+def toe_split(W, p):
+    """bagian kaki di depan pangkal jari ikut tulang jari kaki"""
+    k = sstep(TO[1] + .018, TO[1] - .014, p[:, 1])
+    for s in 'LR': W[:, BI['toe_' + s]] = W[:, BI['foot_' + s]] * k; W[:, BI['foot_' + s]] *= 1 - k
+    return W
+
+
+def weights(p, kind, crowd=False):
+    """kind: body | trunk | kain | cape | sleeve_L/R | hand_L/R | kepala | hood | hoodcape | nama tulang tunggal; `crowd` = tanpa tulang kain"""
     n = len(p); W = np.zeros((n, len(BONES))); x, y, z = p.T
-    if kind in BI: W[:, BI[kind]] = 1; return W
+    if kind in BI: W[:, BI[kind]] = 1; return toe_split(W, p)
     if kind == 'over': return weights_over(p)
     def armw(s, w, sfx):
         a, b, c = side(SH, s), side(EL, s), side(WR, s); d = c - a
-        t = (b[2] - z) / 1.0
-        k = sstep(-.045, .045, t) * (.12 if kind[:4] == 'cape' else 1)   # ujung kain menggantung dari siku, tidak ikut lengan bawah yang menekuk
-        W[:, BI['arm_' + sfx]] += w * (1 - k); W[:, BI['fore_' + sfx]] += w * k
+        t = b[2] - z
+        if kind[:4] == 'cape': k = sstep(-.045, .045, t) * .12; W[:, BI['arm_' + sfx]] += w * (1 - k); W[:, BI['fore_' + sfx]] += w * k; return   # ujung kain menggantung dari siku, tidak ikut lengan bawah yang menekuk
+        u, l = sstep(0, -.055, t), sstep(0, .065, t)
+        for n_, k in (('arm_', u), ('siku_', 1 - u - l), ('fore_', l)): W[:, BI[n_ + sfx]] += w * k
     def shoulder(p, s):
         """bagian yang ikut lengan: batasnya melebar ke bawah supaya pinggul di dekat tangan tidak ikut terangkat"""
         lo = np.maximum(0, 1.27 - z); k = np.interp(z, [1.15, 1.27], [.35, 1])
@@ -259,7 +297,7 @@ def weights(p, kind):
         W[:, BI['torso']] += 1 - w; armw(s, w, sfx)
         if kind[:-2] == 'hand':   # telapak dan jari menekuk di pergelangan; lengan baju tetap ikut lengan bawah
             k = sstep(WR[2] + .022, WR[2] - .026, z); W[:, BI['palm_' + sfx]] = W[:, BI['fore_' + sfx]] * k; W[:, BI['fore_' + sfx]] *= 1 - k
-            k = sstep(WR[2] - .080, WR[2] - .104, z) * sstep(-.050, -.042, y - WR[1])   # empat jari meluruskan diri di pangkalnya; jempol tetap ikut telapak
+            k = sstep(WR[2] - .080, WR[2] - .104, z) * sstep(-.0425, -.0385, y - WR[1])   # empat jari meluruskan diri di pangkalnya; jempol tetap ikut telapak
             W[:, BI['jari_' + sfx]] = W[:, BI['palm_' + sfx]] * k; W[:, BI['palm_' + sfx]] *= 1 - k
         return W
     if kind == 'kepala':
@@ -272,7 +310,7 @@ def weights(p, kind):
             q = np.minimum(seg(p, side(SH, s), side(EL, s))[0], seg(p, side(EL, s), side(WR, s))[0])
             if kind == 'body': w = np.maximum(shoulder(p, s) * sstep(.12, .05, q), sstep(.058, .050, q) * sstep(1.20, 1.12, z) * sstep(.186, .194, x * s + .27 * (z - .906)))   # sisi dalam lengan bawah tidak boleh ikut pinggul
             else: w = sstep(.115, .215, x * s) * sstep(1.43, 1.30, z)
-            if kind[:4] == 'cape': w = w * np.maximum(sstep(.95, 1.06, z), sstep(.105, .075, q))   # sisi badan di bawah siku tidak ikut lengan
+            if kind == 'capeL' or kind == 'cape' and s < 0: w = w * np.maximum(sstep(.95, 1.06, z), sstep(.105, .075, q))   # sisi badan di bawah siku tidak ikut lengan
             armw(s, w * rest, sfx); rest = rest * (1 - w)
     if kind[:4] == 'hood':
         k = sstep(.90, 1.04, z); W[:, BI['torso']] += rest * k; W[:, BI['hips']] += rest * (1 - k); return W
@@ -280,14 +318,18 @@ def weights(p, kind):
     k = sstep(.96, 1.07, z); W[:, BI['torso']] += rest * k; rest = rest * (1 - k)
     kain = kind == 'kain' or kind[:4] == 'cape'
     soft = .105 if kain else .06 if kind == 'trunk' else .02
-    k = sstep(.95, .80, z) if kain else sstep(.93, .83, z)
+    k = sstep(.95, .80, z) * (.2 if kind == 'cape' else 1) if kain else sstep(.93, .83, z)   # tepi bawah kain atas jatuh lurus dari pinggul
     W[:, BI['hips']] += rest * (1 - k); rest = rest * k
     for s, sfx in ((1, 'L'), (-1, 'R')):
         w = rest * sstep(-soft, soft, x * s)
+        if kain and not crowd:
+            u = (z - KN[2]) / (.12 - .09 * sstep(-.05, .04, y))   # di depan melebar supaya membulat di atas tempurung; di belakang sempit supaya kainnya tidak terbalik
+            for b, k in (('paha_', sstep(0, 1, u)), ('lipat_', sstep(1, 0, np.abs(u))), ('kain_', sstep(0, -1, u))): W[:, BI[b + sfx]] += w * k
+            continue
         q = sstep(KN[2] + .05, KN[2] - .05, z)
         W[:, BI['leg_' + sfx]] += w * (1 - q); a = sstep(.115, .07, z) if kind == 'body' else 0
         W[:, BI['shin_' + sfx]] += w * q * (1 - a); W[:, BI['foot_' + sfx]] += w * q * a
-    return W
+    return toe_split(W, p)
 
 
 # ---------------------------------------------------------------- bahan (nama dipakai permainan untuk mewarnai ulang)
@@ -309,10 +351,12 @@ for n, (c, r) in MATS.items():
 PARTS = {}   # simpul -> daftar potongan {fn, lo, hi, h, mat, kind}; jumlah segitiganya di tabel TRIS
 
 
-def part(node, fn, lo, hi, mat, kind, h=.006, fine=None, whole=None):
+def part(node, fn, lo, hi, mat, kind, h=.006, fine=None, whole=None, crease=None, hem=None, knee=0):
     """`fine` = bentuk yang sama dengan rincian kecil (jahitan, kerut); hanya dipakai saat membuat gambar lipatan, bukan segitiganya.
-    `whole` = bentuk sebelum dipotong di sambungan; arah permukaannya diambil dari sini supaya sambungannya tidak terlihat"""
-    PARTS.setdefault(node, []).append(dict(fn=fn, lo=lo, hi=hi, mat=mat, kind=kind, h=h, fine=fine or fn, whole=whole or fn))
+    `whole` = bentuk sebelum dipotong di sambungan; arah permukaannya diambil dari sini supaya sambungannya tidak terlihat;
+    `crease` = letak y garis lipat pada permukaan datar; `hem` = tinggi keliman rok: tutup bawahnya dipotong karena terlihat dari belakang saat sujud;
+    `knee` = kuatnya segitiga dirapatkan di lutut (dicoba per bentuk: makin dalam lipatannya makin besar)"""
+    PARTS.setdefault(node, []).append(dict(fn=fn, lo=lo, hi=hi, mat=mat, kind=kind, h=h, fine=fine or fn, whole=whole or fn, crease=crease, hem=hem, knee=knee))
 
 
 def ribbon(node, make, mat, kind):
@@ -342,9 +386,16 @@ def hem_fringe(fn, th0, th1, low, ln=.045, n=12):
 
 
 # ---------------------------------------------------------------- isi: badan
-def wrist(P, s):
-    """lengan dan tangan sebagai satu bentuk: badan dan tangan dipotong dari bentuk ini di ketinggian yang sama, jadi sambungannya tidak terlihat"""
-    return smin(sd_arm(P, s), sd_hand(P, s), .010)
+def wrist(P, s): return nurbs(P, 'tangan', s)   # badan dan tangan dipotong dari bentuk ini di ketinggian yang sama, jadi sambungannya tidak terlihat
+
+
+def bare(P, s): return smin(sd_leg(P, s), nurbs(P, 'kaki', s), .03)
+
+
+def shoe(P, s): return smin(sd_leg(P, s), sd_foot(P, s), .015)
+
+
+def calves(P): return np.minimum(sd_leg(P, 1), sd_leg(P, -1))
 
 
 def body_fn(P, cut=True):
@@ -365,17 +416,12 @@ def body_up(P):
     return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
 
 
-def body_low(P):
-    """badan pemain dari pinggang ke bawah: selalu tertutup kain kecuali kaki, jadi cukup sedikit segitiga"""
-    d = sd_torso(P)
-    for s in (-1, 1): d = smin(smin(d, sd_leg(P, s), .03), sd_foot(P, s), .015)
-    return np.maximum(d, P[..., 2] - 1.13)
-
-
 def body_mat(c):
     x, y, z = c.T; a = np.abs(x); out = np.full(len(c), 'torso', object)
     out[z < 1.09] = 'hip'; out[z < .42] = 'leg'; out[z < .095] = 'foot'
     arm = (a > np.where((z > .99) & (z < 1.16), .154, .160 + np.maximum(0, 1.40 - z) * .02)) & (z > .80) & (z < 1.45)
+    # di samping pinggul lengan hampir menempel: hanya yang lebih dekat ke lengan yang berwarna lengan, supaya tidak ada bercak kulit di pinggul
+    arm &= (z > 1.09) | (np.minimum(wrist(c, 1), wrist(c, -1)) < np.minimum(sd_torso(c), calves(c)))
     out[((z > 1.345) & (a < .125) & (y < .035)) | ((z > 1.27) & (a < .085) & (y < 0))] = 'skin'      # leher dan pangkal dada yang terlihat di bukaan kain
     out[arm & (x > 0)] = 'armU_L'; out[arm & (x < 0)] = 'armU_R'; out[arm & (z < EL[2])] = 'armLo'
     return out
@@ -388,7 +434,12 @@ for s, n in ((1, 'L'), (-1, 'R')):
     part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028, whole=lambda P, s=s: wrist(P, s))
 
 part('body', body_up, (-.34, -.24, .86), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False))
-part('body', body_low, (-.24, -.24, 0), (.24, .16, 1.15), body_mat, 'body', whole=lambda P: body_fn(P, False))
+# pinggul dan paha pemain selalu di balik kain, jadi tidak dibuat; betis terpisah dari telapaknya: `kaki` telanjang (berihram dan bergamis) atau `sepatu` (busana lain)
+MK = .125   # tinggi sambungannya, sedikit di atas mata kaki
+part('body', lambda P: np.maximum(calves(P), np.maximum(P[..., 2] - .44, MK - .003 - P[..., 2])), (-.18, -.08, .11), (.18, .10, .45), 'leg', 'body', whole=calves)
+for s in (1, -1):
+    for node, fn in (('kaki', bare), ('sepatu', shoe)):
+        part(node, lambda P, s=s, fn=fn: np.maximum(fn(P, s), P[..., 2] - MK), (s * .104 - .075, -.215, -.004), (s * .104 + .075, .105, .135), 'foot', 'body', h=.0022, whole=lambda P, s=s, fn=fn: fn(P, s))
 
 
 # ---------------------------------------------------------------- rambut
@@ -493,7 +544,7 @@ def izar_fn(P):
     # tarikan dari simpul pinggang
     f = f + .006 * np.sin(np.hypot(x - .06, (z - 1.0)) * 75 + th * 3) * sstep(.35, .06, np.hypot(x - .06, z - 1.0)) * (y < 0)
     d = tube(P, IZ, IX, IY, IC, f, 2.15)
-    d = smax(d, .185 + .010 * np.sin(th * 3 + 1) + .014 * sstep(.0, -.05, edge) - z, .006)
+    d = smax(d, .165 + .010 * np.sin(th * 3 + 1) + .014 * sstep(.0, -.05, edge) - z, .006)   # kelimannya dipotong rata di part(hem=)
     # gulungan kain di pinggang
     a, b = prof(z, IZ, IX), prof(z, IZ, IY)
     q = (np.hypot(x / a, (y - .002) / b) - 1) * .13
@@ -509,7 +560,7 @@ def izar_fringe():
     return a, b, np.r_[0, np.cumsum(np.abs(np.diff(z)))]
 
 
-part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', h=.0062, fine=lambda P: izar_fn(P) - .0012 * noise(P, 62, 24))
+part('izar', izar_fn, (-.29, -.26, .14), (.29, .25, 1.06), 'cloth', 'kain', h=.0062, fine=lambda P: izar_fn(P) - .0012 * noise(P, 62, 24), hem=.190, knee=.5)
 ribbon('izar', izar_fringe, 'fringe', 'kain')
 
 
@@ -656,26 +707,19 @@ def kopiah_fn(P):
 
 
 part('kopiah', kopiah_fn, (-.12, -.14, 1.55), (.12, .15, 1.74), 'kopiah', 'head', h=.004)
-def toes(P, s):
-    """lima jari kaki, membulat di depan telapak"""
-    x0 = s * .104; d = 9
-    for dx, y, r in ((-.027, -.170, .0145), (-.008, -.172, .0108), (.009, -.166, .0102), (.024, -.156, .0096), (.037, -.143, .0092)):
-        a = np.array([x0 + s * dx * .92, y + .040, .032]); d = smin(d, cap(P, a, (x0 + s * dx, y, .016 + r * .55), r * 1.05, r), .003)
-    return d
 
 
 for s, n in ((1, 'L'), (-1, 'R')):
     def sole(P, s=s):
-        x = s * .104; w = np.interp(P[..., 1], [-.20, -.13, -.02, .06, .09], [.034, .052, .042, .038, .026])
-        return smax(np.maximum(np.abs(P[..., 0] - x) - w, np.maximum(P[..., 1] - .090, -.202 - P[..., 1])), np.abs(P[..., 2] - .009) - .010, .006)
+        x = s * .107; w = np.interp(P[..., 1], [-.20, -.15, -.11, -.02, .06, .09], [.034, .050, .052, .042, .038, .026])
+        return smax(np.maximum(np.abs(P[..., 0] - x) - w, np.maximum(P[..., 1] - .090, -.202 - P[..., 1])), np.abs(P[..., 2] - .0045) - .0055, .004)
     def strap(P, s=s):
         """dua tali lebar melintang di punggung kaki, sedikit menyerong"""
-        sh = np.abs(sd_foot(P, s, .0045)) - .0032; y = P[..., 1] + (P[..., 0] - s * .104) * s * .25
-        return np.maximum(np.maximum(sh, .010 - P[..., 2]), np.minimum(np.abs(y + .098), np.abs(y + .036)) - .0150)
+        sh = np.abs(sd_grid(side(P, s), *GRIDS['kaki'][0][0]) - .0045) - .0032; y = P[..., 1] + (P[..., 0] - s * .104) * s * .25
+        return np.maximum(np.maximum(sh, .004 - P[..., 2]), np.minimum(np.abs(y + .098), np.abs(y + .036)) - .0150)
     lo, hi = (s * .104 - .07, -.215, -.004), (s * .104 + .07, .10, .12)
-    part('sandal', sole, lo, hi, 'sole', 'foot_' + n, h=.0035)
+    part('sandal', sole, lo, hi, 'sole', 'foot_' + n, h=.0035, crease=TO[1])
     part('sandal', strap, lo, hi, 'sandal', 'foot_' + n, h=.003)
-    part('sandal', lambda P, s=s: toes(P, s), lo, hi, 'foot', 'foot_' + n, h=.0028)
 
 
 # ---------------------------------------------------------------- gamis, abaya, kemeja, celana
@@ -744,10 +788,10 @@ def robe_fn(hem, rxs, rys, fold, seed, collar):
     return fn
 
 
-part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', h=.0062)
+part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [.182, .172, .160, .150, .146, .132, .130, .128], .013, 61, True), (-.27, -.24, .06), (.27, .24, 1.47), 'cloth', 'kain', h=.0062, hem=.102, knee=.05)
 PARTS['robe_m'][0]['fine'] = tailor(PARTS['robe_m'][0]['fn'], .095)
 sleeves('robe_m', .013, .012, 'cloth', cuff=True)
-part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', h=.0066)
+part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', h=.0066, hem=.025, knee=.1)
 sleeves('robe_f', .020, .030, 'cloth', .012, 72, cuff=True)
 
 
@@ -783,11 +827,11 @@ def pants_fn(P):
         q = smin(cap(P, a, b, .100, .075), cap(P, b, c, .075, .062), .05)
         cr = np.exp(-((z - KN[2]) / .06) ** 2) + 1.2 * np.exp(-((z - .13) / .05) ** 2) + .5 * np.exp(-((z - .80) / .05) ** 2)
         d = smin(d, q - .004 * np.sin(z * 105 + y * 40 + n1 * 3) * cr, .012)
-    d = smin(d, np.maximum(sd_torso(P, .012), z - 1.02), .03) - .0028 * n1
+    d = smin(d, sd_torso(P, .012), .03) - .0028 * n1 + .026 * sstep(.765, .83, z)   # di balik kemeja celananya mengecil; pinggangnya tidak dibuat, karena menembus kemeja saat badan menekuk
     return smax(d, .062 - z, .005)
 
 
-part('pants', pants_fn, (-.24, -.17, .04), (.24, .19, 1.03), 'leg', 'trunk', h=.006)
+part('pants', pants_fn, (-.24, -.17, .04), (.24, .19, .85), 'leg', 'trunk', h=.006)
 
 
 # ---------------------------------------------------------------- rompi, tas, dan barang
@@ -890,12 +934,13 @@ part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fo
 TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3}
 SL = (160, 130, 80, 16)
 TRIS = {
-    'body': [(0, 820, 440, 110), (340, 230, 120, 36), (200, 100, 50, 10), (200, 100, 50, 10), (880, 0, 0, 0), (320, 0, 0, 0)],
+    'body': [(0, 820, 440, 110), (340, 230, 120, 36), (246, 100, 50, 10), (246, 100, 50, 10), (880, 0, 0, 0), (84, 0, 0, 0)],
+    'kaki': [(136, 0, 0, 0)] * 2, 'sepatu': [(44, 0, 0, 0)] * 2,
     'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
     'hijab_travel': [(620, 0, 0, 0)], 'hijab_short': [(660, 520, 320, 64)], 'hijab': [(720, 560, 340, 70)], 'hijab_square': [(740, 0, 0, 0)],
     'hijab_waist': [(760, 0, 0, 0)], 'hijab_long': [(800, 640, 400, 84)],
     'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(850, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(980, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
-    'sandal': [(46, 0, 0, 0), (76, 0, 0, 0), (60, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
+    'sandal': [(34, 0, 0, 0), (76, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
     'robe_m': [(1040, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
     'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)], 'idcard_f': [(30, 14, 14, 0), (12, 0, 0, 0)],
     'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
@@ -1006,7 +1051,9 @@ def build(tier):
             key = (node, i); RUV.append(None)
             if key not in DENSE:
                 DENSE[key] = surf(p['fn'], p['lo'], p['hi'], p['h'])
-            v, f = decimate(*DENSE[key], want)
+                if p['hem']: DENSE[key] = cut(*DENSE[key], (0, 0, p['hem']), (0, 0, -1), True)
+            v, f = decimate(*DENSE[key], want, 0 if crowd else p['knee'])
+            if p['crease'] and not crowd: v, f = cut(v, f, (0, p['crease'], 0), (0, 1, 0))
             nm = grad(p['whole'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014}[tier])
             # tingkat jauh: kain digembungkan sedikit supaya badan di baliknya tidak menembus sisi-sisinya yang besar
             if p['mat'] in CLOTH and tier in ('lod1', 'lod2'): v = v + nm * (.004 if tier == 'lod1' else .012)
@@ -1016,19 +1063,21 @@ def build(tier):
             lab = p['mat'](v[f].mean(1)) if callable(p['mat']) else np.full(len(f), p['mat'], object)
             for m in dict.fromkeys(lab):
                 if m not in mats: mats.append(m)
-            V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'])); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), i)); base += len(v)
+            V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'], crowd)); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), i)); base += len(v)
         if not V: continue
         RUV = np.concatenate([np.zeros((len(v), 2)) if r is None else r for v, r in zip(V, RUV)])
         V, F, N, W, MI, PI_ = map(np.concatenate, (V, F, N, W, MI, PI_))
-        if crowd:   # jari orang di kerumunan terlalu kecil untuk digerakkan sendiri: ikut telapaknya
-            for q in 'LR': W[:, BI['palm_' + q]] += W[:, BI['jari_' + q]]; W[:, BI['jari_' + q]] = 0
+        if crowd:   # kerumunan digerakkan shader yang hanya mengenal sendi besar: jari tangan ikut telapak, jari kaki ikut kaki, kain ikut paha
+            no_elbow(W)
+            for a, b_ in (('jari_', 'palm_'), ('toe_', 'foot_'), ('paha_', 'leg_')):
+                for q in 'LR': W[:, BI[b_ + q]] += W[:, BI[a + q]]; W[:, BI[a + q]] = 0
         # paling banyak empat tulang per titik
         o4 = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, o4, 0, 1); W /= W.sum(1, keepdims=True)
         dv, df, b = [], [], 0
         for i in range(len(ps)):
             if (node, i) in DENSE: a, c = DENSE[(node, i)]; dv.append(a); df.append(c + b); b += len(a)
         tree = BVHTree.FromPolygons(np.concatenate(dv).tolist(), np.concatenate(df).tolist())
-        A = np.clip(ao(V, N, [tree], 14, lift=.018) if crowd else ao(V, N, [tree]), 0, 1); A = .34 + .66 * A ** 1.15
+        A = np.clip(ao(V, N, [tree], 14, lift=.018) if crowd else ao(V, N, [tree], lift=.0015 if node == 'kaki' else .005), 0, 1); A = .34 + .66 * A ** 1.15
         name = node + (f'_{tier}' if crowd else ''); me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], F.tolist()); me.update()
         me.polygons.foreach_set('use_smooth', [True] * len(F)); me.polygons.foreach_set('material_index', MI.tolist())
         for m in mats: me.materials.append(M[m])
@@ -1065,8 +1114,10 @@ def make_rig():
         J['arm_' + n] = (side(SH, s), side(EL, s), 'torso'); J['fore_' + n] = (side(EL, s), side(WR, s), 'arm_' + n)
         J['palm_' + n] = (side(WR, s), side(WR, s) + [0, 0, -.10], 'fore_' + n)
         J['jari_' + n] = (side(WR, s) + [s * .002, 0, -.090], side(WR, s) + [s * .002, 0, -.16], 'palm_' + n)
+        J['siku_' + n] = (side(EL, s), side(EL, s) - [0, 0, .1], 'arm_' + n)
         J['leg_' + n] = (side(HJ, s), side(KN, s), 'hips'); J['shin_' + n] = (side(KN, s), side(AN, s), 'leg_' + n)
-        J['foot_' + n] = (side(AN, s), side(AN, s) + [0, -.12, -.05], 'shin_' + n)
+        J['foot_' + n] = (side(AN, s), side(AN, s) + [0, -.12, -.05], 'shin_' + n); J['toe_' + n] = (side(TO, s), side(TO, s) + [0, -.07, 0], 'foot_' + n)
+        J['paha_' + n] = (side(HJ, s), side(HJ, s) - [0, 0, .4], 'leg_' + n); J['lipat_' + n] = (side(KN, s), side(KN, s) - [0, 0, .1], 'leg_' + n); J['kain_' + n] = (side(KN, s), side(KN, s) - [0, 0, .4], 'shin_' + n)
     for name in BONES:
         eb = ad.edit_bones.new(name); eb.head = Vector(J[name][0]); eb.tail = Vector(J[name][1])
     for name in BONES:
@@ -1105,22 +1156,6 @@ def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0, grip=.8):
     qa = (b - a).rotation_difference(E - a); w = (T - E).normalized()
     qb = Quaternion(w, twist * s) @ (c - b).rotation_difference(w)
     o['arm_' + sfx] = qa; o['fore_' + sfx] = qa.inverted() @ qb
-    return o
-
-
-def palm_flat(o, loc, sfx, wrist, pole, turn=0.0, pitch=.13):
-    """telapak rata di lantai, jari ke depan (kiblat) dan sedikit berputar `turn` ke luar. Putaran telapak dibagi: lengan bawah memutar, pergelangan menekuk"""
-    s = 1 if sfx == 'L' else -1; reach(o, loc, sfx, wrist, pole, 0, 0)
-    # diam: jari ke bawah (-Z), telapak ke arah paha (-s X). Tujuan: jari ke -Y, telapak ke -Z
-    r0 = Matrix((Vector((0, 0, -1)), Vector((-s, 0, 0)), Vector((0, 0, -1)).cross(Vector((-s, 0, 0))))).transposed()
-    f = Vector((s * S(turn) * C(pitch), -C(turn) * C(pitch), -S(pitch))); n = Vector((0, 0, -1)); n = (n - f * n.dot(f)).normalized()   # pangkal telapak lebih tebal dari jari: telapak menunduk sedikit
-    r1 = Matrix((f, n, f.cross(n))).transposed(); want = (r1 @ r0.inverted()).to_quaternion()
-    T = torso_space(o, loc).to_quaternion(); up = T @ o['arm_' + sfx]; ax = Vector(side(WR, s) - side(EL, s)).normalized(); best = None
-    for i in range(-60, 61):
-        fo = o['fore_' + sfx] @ Quaternion(ax, i * .05); p = (up @ fo).inverted() @ want
-        if p.w < 0: p.negate()
-        if best is None or p.angle + abs(i) * .004 < best[0]: best = (p.angle + abs(i) * .004, fo, p)
-    o['fore_' + sfx], o['palm_' + sfx] = best[1], best[2]; o['jari_' + sfx] = Quaternion((0, 1, 0), -s * (.30 + pitch))   # jari diluruskan dari lengkung santainya
     return o
 
 
@@ -1168,14 +1203,21 @@ CLIPS = []
 def clip(name, frames, fn): CLIPS.append((name, frames, fn))
 
 
+def half(q, s):
+    """setengah tekuk dan setengah putaran lengan bawah: gerak tulang bantu `siku_`"""
+    ax = Vector(side(WR, s) - side(EL, s)).normalized(); a = 2 * math.atan2(Vector(q[1:]).dot(ax), q.w); a -= TAU * round(a / TAU)
+    b = q @ Quaternion(ax, -a); return Quaternion().slerp(b if b.w > 0 else -b, .5) @ Quaternion(ax, a / 2)
+
+
 def play(rig, name, frames, fn):
     a = bpy.data.actions.new(name); rig.animation_data.action = a; last = {}
     for f in range(0, frames + 1, 2):
-        o, loc = fn(f / frames)
+        o, loc = fn(f / frames); o = {**o, **{'siku_' + n: half(Q(o.get('fore_' + n, (0, 0, 0))), s) for s, n in ((1, 'L'), (-1, 'R'))}}
         for pb in rig.pose.bones:
             Mb = pb.bone.matrix_local.to_3x3(); q = (Mb.inverted() @ Q(o.get(pb.name, (0, 0, 0))).to_matrix() @ Mb).to_quaternion()
             if pb.name in last and last[pb.name].dot(q) < 0: q.negate()
             last[pb.name] = q.copy(); pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=f + 1)
+            if pb.name in o.get('tebal', {}): pb.scale = o['tebal'][pb.name]; pb.keyframe_insert('scale', frame=f + 1)   # sumbu tulang tegak: X = lebar, Z = depan-belakang
         hb = rig.pose.bones['hips']; hb.location = hb.bone.matrix_local.to_3x3().inverted() @ Vector(loc); hb.keyframe_insert('location', frame=f + 1)
     ACTIONS.append((name, a))
 
@@ -1270,48 +1312,140 @@ def drink(t):
 clip('Drink', 96, drink)
 
 
-# ilustrasi gerakan shalat (belum ditinjau pembimbing manasik)
-def qiyam(t):
-    o, loc = still({'head': (.24, 0, 0), 'torso': breathe(t)})
-    return hands(o, loc, L=((.005, -.170, 1.135), (.6, .5, -1), 1.35), R=((-.005, -.195, 1.150), (-.6, .5, -1), 1.35))
-
-
-def ruku(t):
-    o, loc = still({'hips': (.35, 0, 0), 'torso': (1.10, 0, 0), 'head': (-.10, 0, 0), 'leg_L': (-.35, 0, 0), 'leg_R': (-.35, 0, 0), 'shin_L': (.02, 0, 0), 'shin_R': (.02, 0, 0), 'foot_L': (0, 0, 0), 'foot_R': (0, 0, 0)}, 0)
-    return hands(o, (0, .06, 0), L=((.115, -.045, .515), (.5, 1, .2), 0), R=((-.115, -.045, .515), (-.5, 1, .2), 0))
-
-
+# ---------------------------------------------------------------- salat
+# Dua rakaat dari `gerak_salat.json` (gerakan karya sameka, CC BY 4.0; lihat ambil_gerak_salat.py), dipindahkan ke rangka ini. Ilustrasi, belum ditinjau pembimbing manasik.
+# Rujukan memberi letak sendi per waktu; sikap diamnya memakai ukuran badan ini. `warp` membagi selisih keduanya secara halus di antara dua sikap diam,
+# jadi irama geraknya dari rujukan, sedangkan ujung kaki, lutut, telapak tangan dan dahi benar-benar menempel di lantai.
 HEADV = None
+KNEE = .067          # tinggi sendi lutut saat lutut bertumpu di lantai
+RAKAAT = 47 / 3      # rakaat kedua di rujukan = rakaat pertama digeser sekian detik
 
 
-def sujud(t):
-    """tujuh anggota sujud: dahi (dan hidung), kedua telapak, kedua lutut, ujung kedua kaki; siku terangkat dari lantai"""
+def head_low(o, loc):
+    """titik kepala yang paling rendah: tingginya, dan letak depan-belakangnya"""
     global HEADV
-    if HEADV is None: HEADV = np.concatenate([DENSE[('body', 1)][0], np.ones((len(DENSE[('body', 1)][0]), 1))], 1); HEADV = HEADV[HEADV[:, 2] > 1.50]
-    h = 1.50; loc = (0, .10, .480 - HIP_Z)
-    def pose(b): return {'hips': (h, 0, 0), 'torso': (b, 0, 0), 'head': (1.88 - h - b, 0, 0)}
-    def low(b):
-        o = pose(b); M_ = torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head'])); return (HEADV @ np.array(M_).T)[:, 2].min()
-    a, b = .5, 1.5
-    for _ in range(24): m = (a + b) / 2; a, b = (m, b) if low(m) > .004 else (a, m)
-    o = pose(a)
-    for n in 'LR': o['leg_' + n] = (-h - .02, 0, 0); o['shin_' + n] = (PI / 2 + .22, 0, 0); o['foot_' + n] = (.10, 0, 0)
-    fy = (torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head'])) @ Vector((0, -.09, 1.59))).y   # letak dahi
-    for n, s in (('L', 1), ('R', -1)): palm_flat(o, loc, n, (s * .205, fy + .115, .026), (.75, .8, .40), .10)
-    return o, loc
+    if HEADV is None: v = DENSE[('body', 1)][0]; HEADV = np.c_[v, np.ones(len(v))][v[:, 2] > 1.50]
+    p = HEADV @ np.array(torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head']))).T; i = p[:, 2].argmin()
+    return p[i, 2], p[i, 1]
 
 
-def julus(t):
-    o = {'torso': (.05, 0, 0), 'head': (.22, 0, 0)}
-    for n, s in (('L', 1), ('R', -1)): o['leg_' + n] = (-1.24, 0, s * .06); o['shin_' + n] = (2.80, 0, 0); o['foot_' + n] = (1.15, 0, 0)
-    loc = (0, .10, .215 - HIP_Z)
-    return hands(o, loc, L=((.11, -.22, .265),), R=((-.11, -.22, .265),))
+def hand_to(o, loc, sfx, wrist, pole, f, n, flat, last):
+    """pergelangan di `wrist`, jari ke arah `f`, telapak menghadap `n` (ruang dunia). Putarannya dipikul lengan bawah, tekukannya pergelangan"""
+    s = 1 if sfx == 'L' else -1; reach(o, loc, sfx, wrist, pole, 0, 0)
+    def frame(f, n): f = Vector(f).normalized(); n = Vector(n); n = (n - f * n.dot(f)).normalized(); return Matrix((f, n, f.cross(n))).transposed()
+    want = (frame(f, n) @ frame((0, 0, -1), (-s, 0, 0)).inverted()).to_quaternion(); ax = Vector(side(WR, s) - side(EL, s)).normalized()
+    p = (torso_space(o, loc).to_quaternion() @ o['arm_' + sfx] @ o['fore_' + sfx]).inverted() @ want
+    a = 2 * math.atan2(Vector((p.x, p.y, p.z)).dot(ax), p.w); a += TAU * round((last - a) / TAU); t = Quaternion(ax, a)
+    o['fore_' + sfx] = o['fore_' + sfx] @ t; o['palm_' + sfx] = t.inverted() @ p; o['jari_' + sfx] = Quaternion((0, 1, 0), -s * .43 * flat)   # jari diluruskan dari lengkung santainya
+    return a
 
 
-clip('Qiyam', 60, qiyam)
-clip('Ruku', 30, ruku)
-clip('Sujud', 30, sujud)
-clip('Julus', 30, julus)
+def salat():
+    j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gerak_salat.json'), encoding='utf-8'))
+    hz = j['hz']; G = {k: np.array(v) / 1000 for k, v in j.items() if isinstance(v, list)}; n = len(G['pinggul']); END = (n - 1) / hz
+    for k in G:
+        if G[k].shape[1] == 3 and not k.startswith('arah'): G[k] = G[k] * HJ[2]   # panjang dalam satuan tinggi sendi paha
+    at = lambda t: int(round(t * hz)); two = lambda *h: [(a + d, b + d, v) for d in (0, RAKAAT) for a, b, v in h]
+
+    def warp(ref, holds):
+        """geser lintasan `ref` supaya tepat bernilai v pada tiap selang (mulai, selesai, v)"""
+        ref = np.asarray(ref, float); e = np.zeros_like(ref); holds = sorted(holds, key=lambda h: h[0])
+        for a, b, v in holds: i = slice(at(a), at(b) + 1); e[i] = (v[i] if np.ndim(v) == ref.ndim and len(v) == n else v) - ref[i]
+        for (_, b, _), (a, _, _) in zip(holds, holds[1:]):
+            i, k = at(b), at(a); w = sstep(0, 1, np.linspace(0, 1, k - i + 1)); e[i:k + 1] = e[i] + (e[k] - e[i]) * (w if ref.ndim == 1 else w[:, None])
+        return ref + e
+
+    def soft(a):   # sentakan tangan rujukan (sampai 3,6 m/dtk) diperhalus
+        g = np.exp(-(np.arange(-4, 5) / 1.8) ** 2 / 2); a = np.pad(a, ((4, 4), (0, 0)), 'edge'); return np.stack([np.convolve(c, g / g.sum(), 'valid') for c in a.T], 1)
+
+    pitch = lambda q: np.arctan2(2 * (q[:, 2] * q[:, 3] + q[:, 1] * q[:, 0]), 1 - 2 * (q[:, 1] ** 2 + q[:, 3] ** 2))
+    lean = lambda a, b: np.arctan2(b[:, 1] - a[:, 1], a[:, 2] - b[:, 2])   # condong ruas a -> b dari tegak lurus, dilihat dari samping
+    r0 = lambda a, b: math.atan2(b[1] - a[1], a[2] - b[2])
+    # selang diam badan (detik)
+    berdiri, turun = [(0, 10 / 3), (16, 19)], lambda v: two((20 / 3, 8, v))
+    def body(stand, ruku, sujud, duduk, akhir): return [(a, b, stand) for a, b in berdiri] + turun(stand) + two((14 / 3, 6, ruku), (28 / 3, 31 / 3, sujud), (34 / 3, 37 / 3, duduk), (40 / 3, 43 / 3, sujud)) + [(31, END, akhir)]
+    down = lambda a, b, c: [(0, 8, a), (9, 15, b), (16, 8 + RAKAAT, a), (9 + RAKAAT, 30, b), (31, END, c)]   # lutut di lantai dari 9 sampai 15
+
+    # kaki: ujung kaki kanan tertancap di TO sepanjang salat; mata kaki, lutut dan pinggul dihitung dari sana ke atas
+    X = side(TO, -1); foot = warp(pitch(G['kaki_putar_R']), down(0, 1.08, 1.26)); kx = warp(-G['lutut_R'][:, 0], down(KN[0], .125, .150)); sway = warp(np.zeros(n), body(0, 0, 0, .020, .030))
+    rot = lambda a, v: np.stack([np.full(n, v[0]), v[1] * np.cos(a) - v[2] * np.sin(a), v[1] * np.sin(a) + v[2] * np.cos(a)], 1)
+    ankle = X + rot(foot, side(AN, -1) - X); ls = np.sqrt(((KN - AN) ** 2).sum() - (kx - AN[0]) ** 2); lt = np.sqrt(((KN - HJ) ** 2).sum() - (kx - HJ[0] + sway) ** 2)
+    floor = PI - np.arccos(np.clip((ankle[:, 2] - KNEE) / ls, -1, 1))   # condong betis yang menaruh lutut tepat di lantai
+    s0 = .02 + r0(KN, AN); shin = warp(lean(G['lutut_R'], G['mata_kaki_R']), [(0, 10 / 3, s0), (16, 19, s0)] + two((14 / 3, 6, s0 - .065), (20 / 3, 8, s0)) + [(9, 15, floor), (9 + RAKAAT, END, floor)])
+    t0 = -.02 + r0(HJ, KN); hipR = G['pinggul']; thigh = warp(lean(hipR, G['lutut_R']), body(t0, t0 - .04, -.15, -1.26, -1.44))
+    knee = np.stack([-kx, ankle[:, 1] - ls * np.sin(shin), ankle[:, 2] + ls * np.cos(shin)], 1)
+    hip = np.stack([-HJ[0] + sway, knee[:, 1] - lt * np.sin(thigh), knee[:, 2] + lt * np.cos(thigh)], 1)
+
+    # badan dan kepala: condong ke depan (radian, dari tegak)
+    pel = warp(pitch(G['panggul_putar']), body(0, 1.12, 1.62, -.04, -.04)); neck = G['leher'] - G['pinggul']
+    q = G['kepala_putar']
+    face = np.stack([-2 * (q[:, 1] * q[:, 2] - q[:, 3] * q[:, 0]), -(1 - 2 * (q[:, 1] ** 2 + q[:, 3] ** 2)), -2 * (q[:, 2] * q[:, 3] + q[:, 1] * q[:, 0])], 1)
+    nod = warp(np.arctan2(-face[:, 2], -face[:, 1]), body(.24, 1.42, 1.88, .34, .30)); yaw = np.arctan2(face[:, 0], np.hypot(face[:, 1], face[:, 2])); yaw[:at(33)] = 0
+
+    def pose(i, c):
+        o = {'hips': qx(pel[i]), 'torso': qx(c - pel[i]), 'head': qx(nod[i] - c) @ Quaternion((0, 0, 1), yaw[i])}
+        return o, Vector(hip[i]) - Vector((-HJ[0], 0, HIP_Z)) - qx(pel[i]) @ Vector((0, 0, HJ[2] - HIP_Z))
+
+    def bow(i):   # badan ditundukkan sampai dahi tepat menyentuh lantai, tidak lebih
+        a, b = 1.2, 2.6
+        for _ in range(22): m = (a + b) / 2; a, b = (m, b) if head_low(*pose(i, m))[0] > .004 else (a, m)
+        return a
+    chest = warp(np.arctan2(-neck[:, 1], neck[:, 2]), body(0, 1.50, bow(at(9.8)), .10, .08))
+    O, L = zip(*(pose(i, bow(i) if head_low(*pose(i, chest[i]))[0] < .004 else chest[i]) for i in range(n)))
+
+    # kaki kiri: cermin kaki kanan, kecuali saat duduk: betis rebah di lantai dan telapaknya terlipat di bawah badan
+    lay = warp(np.zeros(n), [(0, 10.4, 0), (11.2, 12.4, 1), (13.2, 10.4 + RAKAAT, 0), (11.2 + RAKAAT, 12.4 + RAKAAT, 1), (13.2 + RAKAAT, 30.07, 0), (30.87, END, 1)])
+    last = warp(np.zeros(n), [(0, 30.07, 0), (31, END, 1)])      # duduk akhir: kaki kiri keluar lewat bawah betis kanan
+    def aim(rest, to, a): r = qx(a); return (r @ rest).rotation_difference(Vector(to)) @ r
+    vt, vs = [{s: Vector(side(b, s) - side(a, s)) for s in (1, -1)} for a, b in ((HJ, KN), (KN, AN))]
+    def seat(t, ax, ay): return Quaternion(G['kaki_putar_L'][at(t)]).normalized(), Vector((ax, ay, .046))
+    fold, over = seat(11.8, .100, -.098), seat(34, -.070, -.215)
+    for i, o in enumerate(O):
+        H = qx(pel[i])
+        for s, sfx in ((1, 'L'), (-1, 'R')):
+            hj = Vector(L[i]) + Vector((0, 0, HIP_Z)) + H @ Vector(side(HJ, s) - [0, 0, HIP_Z]); k = Vector((-knee[i, 0] * s, knee[i, 1], knee[i, 2])); an = Vector((-ankle[i, 0] * s, ankle[i, 1], ankle[i, 2]))
+            if s > 0: k = k.lerp(Vector((.165, k.y - .045, KNEE)), last[i])
+            dt = aim(vt[s], k - hj, thigh[i] - r0(HJ, KN)); ds = aim(vs[s], an - k, shin[i] - r0(KN, AN)); df = qx(foot[i]); toe = df.inverted()
+            if s > 0 and lay[i] > 0:
+                q, a = fold[0].slerp(over[0], last[i]), fold[1].lerp(over[1], last[i])
+                a = an.lerp(a, lay[i]); df = df.slerp(q, lay[i]); toe = toe.slerp(Quaternion(), lay[i])
+                tip = [df @ Vector(TO - AN) + df @ toe @ Vector((x, -.084, -.014)) for x in (-.045, .045)] + [df @ Vector((x, y, -AN[2])) for x in (-.04, .045) for y in (.068, -.14)]
+                a.z = max(a.z, -min(v.z for v in tip)); ds = aim(vs[s], a - k, 1.60)   # selama dilipat, tidak ada bagian sandal yang masuk ke lantai
+            o['leg_' + sfx] = H.inverted() @ dt; o['shin_' + sfx] = dt.inverted() @ ds; o['foot_' + sfx] = ds.inverted() @ df; o['toe_' + sfx] = toe
+            # kain: bagian bawah selalu lurus ke belakang seperti betis kanan (betis kiri boleh menyilang di baliknya); paha mendatar = kain jatuh menempel di paha
+            u, v, dk = sstep(.4, 1.2, -thigh[i]), sstep(.6, 1.6, shin[i]), aim(vs[s], Vector((-ankle[i, 0] * s, ankle[i, 1], ankle[i, 2])) - Vector((-knee[i, 0] * s, knee[i, 1], knee[i, 2])), shin[i] - r0(KN, AN))
+            o['lipat_' + sfx] = dt.inverted() @ qx((thigh[i] + shin[i]) / 2); o['kain_' + sfx] = ds.inverted() @ dk
+            o.setdefault('tebal', {}).update({'paha_' + sfx: (1, 1, 1 - .40 * u), 'lipat_' + sfx: (1, 1, 1 - .40 * u - .10 * v), 'kain_' + sfx: (1 - .16 * v, 1, 1 - .30 * u - .22 * v)})   # kain betis menyempit supaya masuk ke bawah kain paha
+
+    # lengan: letak pergelangan, arah siku (di ruang badan), arah jari dan telapak
+    # sujud: telapak di bawah bahu, siku ke belakang dan sedikit keluar, terangkat dari lantai (arah dunia, diubah ke ruang badan yang sedang tertunduk)
+    B = torso_space(O[at(9.8)], L[at(9.8)]); sy = (B @ Vector(SH)).y; siku = B.to_quaternion().inverted() @ Vector((.30, .90, .35))
+    kn, th = knee[at(5)], (hip[at(11.8)], knee[at(11.8)]); up = lambda u, h: th[0][1:] + (th[1] - th[0])[1:] * u + np.array([-math.sin(.33), math.cos(.33)]) * h
+    HAND = {   # (letak pergelangan kiri, siku, jari, telapak, lurusnya jari); kanan = cermin
+        'gantung': ((WR[0], -.070, .852), (.3, 1, 0), (.10, -.22, -.97), (-1, 0, 0), 0), 'takbir': ((.205, -.115, 1.385), (.7, .25, -1), (-.10, .03, 1), (-.25, -.97, 0), 1),
+        'sedekap': ((.085, -.158, 1.128), (.7, .4, -1), (-1, .04, -.03), (.04, 1, 0), .7), 'lutut': ((.118, kn[1] - .125, .570), (.6, 1, .1), (-.03, .16, -1), (0, 1, .16), .5),
+        'lantai': ((.225, sy + .055, .026), tuple(siku), (.10, -.99, -.13), (0, -.13, -1), 1), 'paha': ((.118, *up(.60, .116)), (.6, 1, -.3), (-.06, -.94, -.33), (0, .33, -.94), .8)}
+    HAND['sedekap_R'] = ((.078, -.192, 1.150), (.7, .4, -1), (-1, .03, -.10), (.03, 1, 0), .7)
+    when = [(0, .067, 'gantung'), (2 / 3, 1, 'takbir'), (5 / 3, 8 / 3, 'sedekap'), (10 / 3, 3.4, 'gantung'), (16, 16.067, 'gantung'), (50 / 3, 55 / 3, 'sedekap'), (19, 19.067, 'gantung')]
+    when += two((14 / 3, 6, 'lutut'), (22 / 3, 8, 'gantung'), (9, 10.4, 'lantai'), (34 / 3, 37 / 3, 'paha')) + [(13.133, 15, 'lantai'), (13.133 + RAKAAT, 30.067, 'lantai'), (31, END, 'paha')]
+    for s, sfx in ((1, 'L'), (-1, 'R')):
+        get = lambda c: [(a, b, np.array(HAND.get(f'{h}_{sfx}', HAND[h])[c], float)) for a, b, h in when]; m = np.array([s, 1, 1])
+        sh, el, wr = (soft(G[f'{k}_{sfx}']) * m for k in ('bahu', 'siku', 'pergelangan')); d = wr - sh; d = d / np.linalg.norm(d, axis=1, keepdims=True); out = el - sh; out = out - d * (out * d).sum(1, keepdims=True)
+        c = np.arctan2(-neck[:, 1], neck[:, 2]); out = np.stack([out[:, 0], out[:, 1] * np.cos(c) + out[:, 2] * np.sin(c), out[:, 2] * np.cos(c) - out[:, 1] * np.sin(c)], 1)
+        wr = warp(wr, get(0)); out = warp(out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6), get(1)); f = warp(soft(G['arah_jari_' + sfx]) * m, get(2)); nm = warp(soft(G['arah_telapak_' + sfx]) * m, get(3)); flat = warp(np.zeros(n), get(4)); a = 0
+        for i in range(n): a = hand_to(O[i], L[i], sfx, wr[i] * m, out[i], f[i] * m, nm[i] * m, flat[i], a)
+    return list(zip(O, L))
+
+
+SALAT = []
+
+
+def salat_at(t):
+    if not SALAT: SALAT.extend(salat())
+    return SALAT[round(t * (len(SALAT) - 1))]
+
+
+clip('Salat', 1132, salat_at)
 
 
 def export(rig, objs, path, anim):
@@ -1325,19 +1459,53 @@ def export(rig, objs, path, anim):
 
 
 def lean_clips(path):
-    """buang jalur gerak pergelangan dari klip yang tidak memakainya (hanya Sujud yang menekuknya), serta skala dan posisi tulang
-    yang tidak pernah berubah (hanya pinggul yang bergeser); isinya dibersihkan compress_minifig.mjs"""
+    """buang jalur gerak yang tidak dipakai: telapak, jari dan tulang kain hanya bergerak di klip Salat, dan hanya pinggul yang bergeser.
+    Kunci klip Salat ditipiskan (thin); sisanya dibersihkan compress_minifig.mjs"""
     import json, struct
-    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); rest = b[20 + n:]
-    palm = {i for i, x in enumerate(j['nodes']) if x.get('name', '').startswith(('palm_', 'jari_'))}
-    hips = next(i for i, x in enumerate(j['nodes']) if x.get('name') == 'hips')
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); data = bytearray(b[28 + n:])
+    name = lambda c: j['nodes'][c['target']['node']].get('name', ''); only = lambda c: name(c).startswith(('palm_', 'jari_', 'toe_', 'paha_', 'lipat_', 'kain_'))
     for a in j['animations']:
-        a['channels'] = [c for c in a['channels'] if (c['target'].get('node') not in palm or a['name'] == 'Sujud')
-                         and (c['target']['path'] == 'rotation' or c['target']['path'] == 'translation' and c['target'].get('node') == hips)]
+        salat = a['name'] == 'Salat'
+        a['channels'] = [c for c in a['channels'] if {'rotation': name(c) != 'skirt' if salat else not only(c), 'translation': name(c) == 'hips', 'scale': salat and name(c).startswith(('paha_', 'lipat_', 'kain_'))}.get(c['target']['path'])]
         used = sorted({c['sampler'] for c in a['channels']}); a['samplers'] = [a['samplers'][i] for i in used]
         for c in a['channels']: c['sampler'] = used.index(c['sampler'])
-    t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
-    open(path, 'wb').write(b[:8] + struct.pack('<I', 20 + len(t) + len(rest)) + struct.pack('<I', len(t)) + b[16:20] + t + rest)
+        if salat: thin(j, data, a, name)
+    j['buffers'][0]['byteLength'] = len(data); t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
+    open(path, 'wb').write(b[:8] + struct.pack('<I', 28 + len(t) + len(data)) + struct.pack('<I', len(t)) + b[16:20] + t + struct.pack('<I', len(data)) + b[24 + n:28 + n] + data)
+
+
+def thin(j, data, a, name, tol=.004):
+    """sisakan kunci secukupnya: di antara dua kunci, ujung badan, tangan, kaki dan kain bergeser paling banyak `tol` meter dari gerak aslinya.
+    Semua jalur berbagi satu daftar waktu yang mulai dari 0"""
+    def read(i):
+        q = j['accessors'][i]; v = j['bufferViews'][q['bufferView']]; k = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[q['type']]
+        return np.frombuffer(data, '<f4', q['count'] * k, v.get('byteOffset', 0) + q.get('byteOffset', 0)).reshape(-1, k)
+    def write(v, kind, **kw):
+        v = np.asarray(v, '<f4'); j['bufferViews'].append(dict(buffer=0, byteOffset=len(data), byteLength=v.nbytes)); data.extend(v.tobytes())
+        j['accessors'].append(dict(bufferView=len(j['bufferViews']) - 1, componentType=5126, count=len(v), type=kind, **kw)); return len(j['accessors']) - 1
+    fps = 30; n = int(max(read(q['input']).max() for q in a['samplers']) * fps + .5) - 1; T = np.arange(0, n + 1, 2); V = []
+    for q in a['samplers']:   # jalur yang diam hanya punya satu atau dua kunci
+        t, v = read(q['input'])[:, 0] * fps - 1, read(q['output']); v = np.stack([np.interp(T, t, c) for c in v.T], 1); V.append(v / np.linalg.norm(v, axis=1, keepdims=True) if v.shape[1] == 4 else v)
+    # panjang tuas (m) tiap tulang; galat dijumlahkan sepanjang rantainya
+    ARM = dict(hips=.9, torso=.75, head=.25, arm=.55, siku=.06, fore=.3, palm=.18, jari=.07, leg=.85, shin=.45, foot=.2, toe=.07, paha=.4, lipat=.2, kain=.35)
+    part_ = [name(next(c for c in a['channels'] if c['sampler'] == i)) for i in range(len(V))]; trunk = [i for i, b in enumerate(part_) if b in ('hips', 'torso', 'head')]
+    chains = [trunk + [i for i, b in enumerate(part_) if b.endswith(e) and b[:-2] in g] for e in ('_L', '_R') for g in (('arm', 'siku'), ('arm', 'fore', 'palm', 'jari'), ('leg', 'shin', 'foot', 'toe'), ('leg', 'shin', 'paha', 'lipat', 'kain'))]
+    def off(p, q):
+        u = np.linspace(0, 1, q - p + 1)[1:-1, None]; e = np.zeros((len(V), len(u)))
+        for i, v in enumerate(V):
+            x, y, w = v[p], v[q], v[p + 1:q]
+            if v.shape[1] == 3: e[i] = np.linalg.norm(x + (y - x) * u - w, axis=1) * (.2 if part_[i] != 'hips' else 1); continue
+            d = x @ y; y, d = (-y, -d) if d < 0 else (y, d); o = math.acos(min(1, d)); m = x + (y - x) * u if o < 1e-4 else (np.sin((1 - u) * o) * x + np.sin(u * o) * y) / math.sin(o)
+            e[i] = 4 * np.arcsin(np.minimum(np.linalg.norm(m - w, axis=1), np.linalg.norm(m + w, axis=1)) / 2) * ARM[part_[i].split('_')[0]]   # lewat selisih: arccos di dekat 1 terlalu kasar
+        return max(e[c].sum(0).max() for c in chains)
+    keep = [0]
+    while keep[-1] < len(T) - 1:
+        p = keep[-1]; q = p + 1
+        while q + 1 < len(T) and off(p, q + 1) <= tol: q += 1
+        keep.append(q)
+    t = write(T[keep] / fps, 'SCALAR', min=[0.0], max=[float(np.float32(T[-1] / fps))])
+    for q, v in zip(a['samplers'], V): q['input'] = t; q['output'] = write(v[keep], 'VEC4' if v.shape[1] == 4 else 'VEC3'); q['interpolation'] = 'LINEAR'
+    print('SALAT', len(keep), 'kunci dari', len(T), '|', len(V), 'jalur')
 
 
 for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY else (True, False)):
