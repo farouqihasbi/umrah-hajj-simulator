@@ -1212,5 +1212,7 @@ Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("menghadap ke arah 
 - **Masjidil Haram, lantai 2**: petak karpet melingkar dengan Ka'bah sebagai pusat, dihitung di shader (`ringCarpet` di `render/haram/Floor2.tsx`).
 - **Quba, Nabawi, Raudhah, Bir Ali**: `carpetTexture` sekarang petak satu orang (0,75 × 1,4 m) dengan relung dan garis saf ke kiblat (selatan). Pemain di Quba bergeser halus ke petaknya saat shalat; jamaah duduk di Nabawi ditempatkan di petaknya (`matSpot`).
 - **Barisan uji** (`?barisan=1`): yang shalat menghadap Ka'bah.
-- **Batasan**: ukuran dan motif petak adalah rancangan permainan; di tepi karpet dan di sekitar tiang ada petak yang terpotong; kerumunan duduk di Quba masih berupa kerucut sederhana; di Muzdalifah orang duduk beristirahat di tikar, tidak shalat, jadi arahnya tidak diubah.
-- **Belum diuji**: FPS sesudah perubahan ini (penghitung `?stats` tidak selesai mengukur di browser uji); HP sungguhan; HawkScan (belum ada kunci API).
+- **Jamaah duduk di Quba**: tadinya kerucut sederhana, sekarang tokoh orang yang duduk di petaknya menghadap kiblat (`qubaSitters`, `Seated`).
+- **Beban gambar** di laptop pemilik proyek (Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, server pengembangan), lama menggambar satu frame: lantai 2 dengan karpet melingkar 18 sampai 19 ms, dengan karpet polos 21 sampai 22 ms; Masjid Quba sekitar 20 ms.
+- **Batasan**: ukuran dan motif petak adalah rancangan permainan; di tepi karpet dan di sekitar tiang ada petak yang terpotong; di Muzdalifah orang duduk beristirahat di tikar, tidak shalat, jadi arahnya tidak diubah.
+- **Belum diuji**: FPS saat bermain sesudah perubahan ini (browser uji melambatkan halaman yang tidak tampak di layar); HP sungguhan; HawkScan (belum ada kunci API).

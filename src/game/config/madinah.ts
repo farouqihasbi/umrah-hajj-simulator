@@ -295,6 +295,18 @@ export const QUBA_ENTRY: Pt[] = [[565, 3070], [586, 3070], [606, 3070], [640, 30
 /** karpet ruang shalat Quba, dan tempat pemain shalat: tepat di salah satu petaknya */
 export const QUBA_CARPET: Rect = { x0: QB.x0 + 0.7, x1: QB.x1 - 0.7, z0: QB.z0 + 0.7, z1: QB.z1 - 0.7 }
 export const QUBA_PRAY: Pt = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, 645, 3110)
+/** jamaah yang duduk di ruang shalat Quba: satu orang satu petak karpet, bebas dari tiang (tiap 10 m), jalur masuk pemain, dan tempat shalatnya */
+export function qubaSitters(count: number): Pt[] {
+  let s = 31
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), out: Pt[] = []
+  while (out.length < count) {
+    const [x, z] = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, QB.x0 + 8 + r() * 84, QB.court.z1 + 6 + r() * 34)
+    const col = Math.hypot(x - Math.round(x / 10) * 10, z - 5 - Math.round((z - 5) / 10) * 10)
+    if (col < 1.6 || (Math.abs(x - QUBA_PRAY[0]) < 3 && z < QUBA_PRAY[1] + 4) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
+    out.push([x, z])
+  }
+  return out
+}
 
 export const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 })
 export const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m })

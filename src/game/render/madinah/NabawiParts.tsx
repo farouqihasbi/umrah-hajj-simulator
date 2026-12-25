@@ -75,12 +75,16 @@ export function Sitters({ count }: { count: number }) {
     }
     return out
   }, [count])
+  return <Seated spots={spots} y={CARPET_Y} seed={6} />
+}
+/** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y` */
+export function Seated({ spots, y, seed }: { spots: [number, number][]; y: number; seed: number }) {
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
   useFrame(() => {
     const f = fig.current
     if (!f || f === last.current) return
-    spots.forEach(([x, z], i) => { f.set(i, x, CARPET_Y, z, 0, 0); f.pose(i, PRAY_POSE.duduk) })
+    spots.forEach(([x, z], i) => { f.set(i, x, y, z, 0, 0); f.pose(i, PRAY_POSE.duduk) })
     f.commit(); last.current = f
   })
-  return <Figures ref={fig} count={spots.length} ctx="city" seed={6} />
+  return <Figures ref={fig} count={spots.length} ctx="city" seed={seed} />
 }

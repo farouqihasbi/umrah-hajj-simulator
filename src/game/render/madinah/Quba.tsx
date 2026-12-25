@@ -4,12 +4,13 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_CARPET, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, solidRuns, type Pt } from '../../config/madinah'
+import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_CARPET, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, qubaSitters, solidRuns, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { Character } from '../Character'
 import { BusAt, Fleet, type Ride } from '../transit/Props'
 import { MUTAWWIF_LOOK } from '../people/look'
 import { arcadeTexture, carpetTexture, marbleTexture } from '../textures'
+import { Seated } from './NabawiParts'
 import { Block, Dome, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
 
 /** titik-titik di sepanjang garis, tiap `step` meter, digeser `off` meter ke samping */
@@ -167,11 +168,7 @@ function QubaMosque({ crowd }: { crowd: number }) {
   const chandeliers = useMemo<InstItem[]>(() => [615, 635, 655, 675].flatMap((x) => [3100, 3120].map((z): InstItem => ({ p: [x - 10, 6.4, z] }))), [])
   const cars = useMemo<Ride[]>(() => Array.from({ length: 18 }, (_, i): Ride => ({ p: [712 + (i % 3) * 20, 0, 3044 + Math.floor(i / 3) * 14], ry: i % 2 ? Math.PI : 0, c: ['#f3f3ef', '#8a8f96', '#3a4a66', '#d8d8d2'][i % 4] })), [])
   const benches = useMemo<InstItem[]>(() => [[545, 3050], [545, 3090], [575, 3120], [600, 3012], [680, 3012], [700, 3140]].map(([x, z]) => ({ p: [x, 0.3, z] })), [])
-  const sitters = useMemo<InstItem[]>(() => {
-    let s = 31
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-    return Array.from({ length: Math.round(crowd * 0.25) }, (): InstItem => ({ p: [QB.x0 + 8 + r() * 84, 0.45, C.z1 + 6 + r() * 34], c: ['#f4f1e8', '#e9e4d6', '#d8d2c2'][Math.floor(r() * 3)] }))
-  }, [crowd, C])
+  const sitters = useMemo(() => qubaSitters(Math.round(crowd * 0.25)), [crowd])
   const around = useMemo<Pt[]>(() => [[540, 3000], [540, 3030], [540, 3125], [760, 3000], [760, 3030], [760, 3125], [600, 3150], [680, 3150], [720, 3150], [585, 3000], [695, 3000]], [])
   const loop: Pt[] = [[565, 3070], [565, 3010], [720, 3010], [720, 3148], [565, 3148], [565, 3070]]
 
@@ -221,7 +218,7 @@ function QubaMosque({ crowd }: { crowd: number }) {
       <pointLight position={[660, 6, 3110]} intensity={90} distance={45} decay={1.5} color="#ffe9c0" />
       <Fleet list={cars} />
       <Inst items={benches}><boxGeometry args={[2.2, 0.6, 0.7]} /><meshStandardMaterial color="#8a6a48" roughness={0.8} /></Inst>
-      <Inst items={sitters} shadow={false}><coneGeometry args={[0.36, 0.9, 8]} /><meshStandardMaterial roughness={0.9} /></Inst>
+      <Seated spots={sitters} y={QUBA_FLOOR.hall} seed={11} />
       <Palms list={around} />
       <PolyWalkers poly={loop} count={Math.round(crowd * 0.2)} />
 
