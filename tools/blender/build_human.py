@@ -15,6 +15,7 @@ import numpy as np
 from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 from skimage.measure import marching_cubes
+from scipy.interpolate import PchipInterpolator
 
 OUT = sys.argv[1].rstrip('/')
 # argumen kedua: nama bagian yang dibangun saja (pratinjau), atau `kerumunan` untuk hanya membuat model kerumunan
@@ -81,7 +82,15 @@ def rdg(u):
     return (np.sin(u) * .5 + .5) ** 2.4 * 1.5 - .45
 
 
-def prof(z, zs, vs): return np.interp(z, zs, vs)
+CURVE = {}
+
+
+def prof(z, zs, vs):
+    """kurva halus melalui titik-titik ukuran badan (tanpa patahan yang terlihat sebagai garis mendatar di kain)"""
+    k = (tuple(map(float, zs)), tuple(map(float, vs)))
+    if k not in CURVE:
+        t = np.linspace(zs[0], zs[-1], 500); CURVE[k] = (t, PchipInterpolator(zs, vs)(t))
+    return np.interp(z, *CURVE[k])
 
 
 def tube(P, zs, rx, ry, cy, disp=0.0, p=2.0):
@@ -441,7 +450,7 @@ def izar_fn(P):
 
 
 def izar_fringe():
-    z = np.linspace(.90, .215, 15); th = izar_edge(z); wob = .008 * np.sin(z * 37)
+    z = np.linspace(.86, .215, 15); th = izar_edge(z); wob = .008 * np.sin(z * 37)
     r0, r1 = outer(izar_fn, th - .05, z), outer(izar_fn, th + .19 + wob, z)
     a = polar(th - .05, r0 + .005, z); b = polar(th + .19 + wob, np.maximum(r1 + .008, r0 - .004), z - .014)
     return a, b, np.r_[0, np.cumsum(np.abs(np.diff(z)))]
@@ -465,9 +474,9 @@ def arm_drape(P, s, f, low):
     return smax(d, low + .006 * np.sin(P[..., 1] * 60 + s) - P[..., 2], .006)
 
 
-def over_izar(P, disp):
+def over_izar(P, disp, lo=-.002):
     """bagian bawah kain atas: jatuh di luar kain bawah dan sabuk"""
-    return tube(P, [.50, .65, .80, .90, .99, 1.08, 1.17, 1.28], [.228, .225, .223, .222, .221, .206, .165, .080], [.178, .175, .173, .173, .173, .157, .118, .050], [.002, .004, .008, .010, .005, .002, .002, .004], np.maximum(disp, -.002), 2.15)
+    return tube(P, [.50, .65, .80, .90, .99, 1.08, 1.17, 1.28], [.228, .225, .223, .222, .221, .198, .190, .190], [.178, .175, .173, .173, .173, .150, .142, .142], [.002, .004, .008, .010, .005, .002, .002, .004], np.maximum(disp, lo), 2.15) + .14 * sstep(1.02, 1.27, P[..., 2])
 
 
 def fan(P, n1, sx, sz, m):
@@ -543,7 +552,7 @@ def idtiba_fn(P):
     f = f + .0085 * rdg(e * 92 + n1 * 2.0) * np.exp(-((e + .045) / .055) ** 2)
     f = f + .0080 * rdg(np.arctan2(x, -y) * 7 + n1 * 1.8) * sstep(1.05, .80, z)
     d = rida_shape(P, .015, False) - f
-    d = smin(d, over_izar(P, f), .03)
+    d = smin(d, over_izar(P, f - .004 * sstep(.95, 1.04, z), -.006), .05)
     d = smax(d, e - .012 - .05 * sstep(.05, .16, x), .010)
     d = smin(cloth_cape(P, d, idtiba_low(x, y)), arm_drape(P, 1, f, .935), .02)
     d = smin(d, tail(P, .105, .80, .068, 44), .012)
@@ -645,13 +654,13 @@ def tailor(fn, hem):
 
 
 def robe_fn(hem, rxs, rys, fold, seed, collar):
-    zs = [hem - .02, .30, .55, .80, .92, 1.02, 1.15, 1.28, 1.37]; rxs, rys = [*rxs[:-1], rxs[-1] * .95, .085], [*rys[:-1], rys[-1] * .93, .055]
+    zs = [hem - .02, .30, .55, .80, .92, 1.02, 1.15, 1.28, 1.40]; rxs, rys = [*rxs, rxs[-1]], [*rys, rys[-1]]
     def fn(P):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]; th = np.arctan2(x, -y); n1 = noise(P, 8, seed); n2 = noise(P, 24, seed + 1)
         k = sstep(1.05, .25, z)
         f = fold * k * (rdg(th * 5 + n1 * 1.7 + .7) * .8 + rdg(th * 9 - n1 * 2.2) * .5 + n2 * .22) + .0035 * n2 + .0035 * rdg(z * 60 + n1 * 4 + x * 26) * sstep(.86, 1.0, z) * sstep(1.2, 1.05, z)
-        d = tube(P, zs, rxs, rys, [.0, .002, .006, .012, .012, .004, .002, .004, .010], f, 2.15)
-        d = smin(d, sd_trunk(P, .017, .003 * n2), .04)
+        d = tube(P, zs, rxs, rys, [.0, .002, .006, .012, .012, .004, .002, .004, .008], f, 2.15) + .13 * sstep(1.12, 1.40, z)   # rok melebur ke dada
+        d = smin(d, sd_trunk(P, .017, .003 * n2) + .07 * sstep(1.12, .82, z), .05)   # dan badan melebur ke rok, tanpa undakan
         d = smax(d, hem + .006 * np.sin(th * 4) - z, .006)
         if collar:   # kerah tegak dan belahan kancing
             d = np.minimum(d, np.maximum(np.maximum(np.abs(np.hypot(x, y - .014) - .064 + (z - 1.44) * .12) - .0035, 1.41 - z), z - 1.462))
