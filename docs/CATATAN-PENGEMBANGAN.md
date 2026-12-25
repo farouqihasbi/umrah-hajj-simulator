@@ -1117,3 +1117,18 @@ Cabang `claude/haram-abraj-hotel`, lanjutan langkah 5. Pemilik proyek meminta be
 - **Segitiga di laptop itu**: 46.000 sampai 292.616; terbanyak di luar tangga Marwah (609 panggilan gambar), hampir menyentuh batas 300.000. Sudut itu perlu diringankan sebelum menambah jalan dan bukit.
 - **Belum ada dibanding gambar acuan**: teras bertenda bertingkat di antara menara Safa dan Marwah, menara tangga bundar dan jalur kisi tegak di sisi barat podium, jalan landai di depan gapura, medali dan batu kunci di atas lengkung gapura, sulur muka jam yang lebih rapat.
 - **Belum diuji**: HP Android sungguhan; dimainkan dengan tangan.
+
+## Ringan di HP dan halaman spesifikasi (2026-12-25)
+
+Cabang `claude/ringan-hp`. Pemilik proyek meminta permainan ringan di HP dan spesifikasi yang disarankan ditampilkan ke pemain.
+
+- **Pemeriksaan perangkat** (`logic/device.ts`): tanpa WebGL 2 muncul layar penjelasan; HP dengan RAM terbaca 2 GB ke bawah atau empat inti ke bawah mulai dari **Sangat ringan** dan mendapat pesan singkat; HP lain mulai dari Rendah. Hanya dibaca di perangkat, tidak dikirim. Batas RAM dan inti adalah perkiraan.
+- **Tingkat Sangat ringan** (`lite`): resolusi 0,75, tanpa gambar timbul, batu tanpa urat, tingkat detail lebih awal. Penurunan otomatis sekarang berakhir di sini. Jumlah jamaah tetap 60: dengan 30 sampai 50, susunan "Sepi" kehilangan petugas atau jamaah salat (uji `haramCrowd`).
+- **Memori gambar** (`render/hemat.ts`): di Rendah dan Sangat ringan gambar permukaan dan papan nama dipakai setengah ukuran; Ka'bah tetap penuh di Rendah. Ditentukan sekali saat dunia dimuat.
+- **Yang tidak perlu tidak digambar** (`render/HematGambar.tsx`): benda yang tampak sangat kecil dan tokoh ber-rangka di luar pandangan. Sebelumnya tujuh tokoh selalu digambar, juga di belakang kamera (77 panggilan gambar).
+- **Batas 30 FPS** (`render/Irama.tsx`): bawaan di HP, bisa dimatikan di Pengaturan.
+- **Halaman Spesifikasi HP** (`data/spec.ts`, `ui/Spec.tsx`): tabel, saran, tombol berbagi lewat WhatsApp.
+- **Beban pada layar Pixel 5** (peniruan di Chrome tanpa kartu grafis; lama → Sangat ringan): Mataf 222 → 125 panggilan gambar, memori gambar 228 → 40 MB; luar tangga Marwah 369 → 221 dan 214 → 36 MB; depan hotel 311 → 183 dan 188 → 33 MB. FPS peramban uji naik 1,5 sampai 2 kali; hanya angka pembanding, bukan FPS HP.
+- **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788), pratinjau commit `4f2f5ae`. Peniruan layar HP 412 × 915: Rendah dengan batas 33; tanpa batas Rendah 184 di Mataf dan 171 di luar tangga Marwah; Sangat ringan 185 dan 187. Laptop 1280 × 720 Sedang: Mataf ke Abraj 89; tangga Marwah dari luar 52 (terendah 51; 291.978 segitiga, 575 panggilan gambar), tidak membaik dari tahap sebelumnya (56).
+- **Uji**: 12 uji baru; `bun test` 852 lulus, 0 gagal; `tsc` bersih; build lulus. Uji main `zamzam`, `ziarahmk`, `latihan`, `sai`, `interior`, `utuh`: `screen=complete`. Lebar 360 px: tidak ada yang meluber.
+- **Belum diuji**: HP Android dan iPhone sungguhan; angka RAM dan tipe HP di halaman spesifikasi masih perkiraan.

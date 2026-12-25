@@ -302,3 +302,13 @@ Pembanding: hasil 18 autopilot build fase 8 (`77bc74d`). Tiap fase: `bun test`, 
 - [x] Laptop (Chrome, Intel UHD, 2026-12-25): FPS 56 sampai 185 pada 8 sudut; rinciannya di `docs/CATATAN-PENGEMBANGAN.md`.
 - [ ] HP Android sungguhan dan lebar layar 360 px.
 - [ ] Dimainkan dengan tangan.
+
+## Ringan di HP dan halaman spesifikasi
+
+- [x] Browser tanpa WebGL 2 (ditiru): muncul penjelasan, bukan layar kosong.
+- [x] HP pas-pasan (ditiru, RAM 2 GB): mulai dari Sangat ringan, pesan muncul dan bisa ditutup.
+- [x] Kualitas turun otomatis dari Rendah ke Sangat ringan bila tersendat.
+- [x] Menu, spesifikasi, dan pengaturan di lebar 360 px tidak meluber.
+- [ ] FPS di HP Android kelas menengah (RAM 4 GB) lewat `?stats=1`: Mataf, luar tangga Marwah, depan hotel.
+- [ ] FPS di iPhone; tombol "Bagikan lewat WhatsApp" di HP sungguhan.
+- [ ] Bermain 15 menit di HP: panas dan pemakaian baterai.
