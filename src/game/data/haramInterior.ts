@@ -1,6 +1,7 @@
-import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
-import { INNER_ESC, INNER_FOOT } from '../config/haramEscalators'
+import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, inMainHall, inPoly, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
+import { INNER_ESC, INNER_FOOT, innerWells } from '../config/haramEscalators'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
+import { holesIn } from '../config/haramStairs'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
 import { DECOR, hallLamps, nearIncline, nearLift, nearRide } from './haramDecor'
@@ -85,6 +86,24 @@ export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCe
 export const upperCapitals = (): Placed[] => capitalsOf(upperWingCells(), upperArches(), UPPER_Y + ATAS.spring - ATAS.spring0)
 /** plafon berpanel lantai atas: modul bentang 5 m lantai dasar, digeser ke plafon lantai atas; petak kubah dibiarkan terbuka */
 export const upperCoffers = (): Placed[] => coffersOf(upperWingCells(), upperArches(), DECOR.ceil2 - HH.ceil)
+/**
+ * plafon berceruk lantai atas bangunan lama: petak yang sama dengan lantai dasar, di luar cincin teras, menjauh dari lubang ramp, lubang eskalator
+ * dan sayap Raja Fahd. Tidak ada lengkungan di sini; balok di antara petak adalah bagian modulnya
+ */
+export const upperOldCoffers = (): Placed[] => oldBays().filter(([x, z]) => inMainHall(x, z) && distPoly(x, z, RING_OUTER) > 6.5 && distPoly(x, z, MAIN_OUTER) > 5.5 && distPoly(x, z, FAHD_HALL) > 5.5 && !inFahd(x, z)
+  && toMasaa(x, z)[0] < MASAA.x0 - 6 && !wells().some((h) => inPoly(x, z, h) || distPoly(x, z, h) < 5.4)).map(([x, z, c]) => ({ p: [x, DECOR.ceil2 - HH.ceil, z], ry: ryOf(c, 0), s: [span(c, c.nx![0]!) / DECOR.grid, 1, RING.row / DECOR.grid], g: 0 }))
+let WELLS: Pt[][] | null = null
+const wells = () => (WELLS ??= [...holesIn('lantai2'), ...innerWells()])
+/** tengah petak siku bangunan lama beserta tiang asalnya */
+function oldBays(): [number, number, HallCol][] {
+  const out: [number, number, HallCol][] = []
+  for (const c of CELLS) {
+    const e = c.nx?.[0], s2 = c.nx?.[1], d = e?.nx?.[1]
+    if (c.g || c.m || !e || !s2 || !d || s2.nx?.[0] !== d || [e, s2, d].some((q) => q.m || q.k !== c.k)) continue
+    const [x, z] = mid(c, e, s2, d); out.push([x, z, c])
+  }
+  return out
+}
 /** sisi dalam tiga kubah: berdiri di tepi bukaan plafon lantai atas, searah kisi sayap */
 export const domeShells = (): Placed[] => FAHD.domes.map(([a, b]) => { const [x, z] = fromFahd(a, b); return { p: [x, DECOR.ceil2, z], ry: -FAHD.ang } })
 
@@ -279,19 +298,19 @@ export function bollardAim(x: number, z: number, gx: number, gz: number): [numbe
 // ---------- pengelompokan per zona ----------
 /** `arches5` dan `coffers5`: lengkungan dan plafon berbentang 5 m di sayap Raja Fahd */
 /** `up`: isi lantai atas sayap Raja Fahd di zona itu (lengkungan `riwaq5a`, kapital, plafon bentang 5 m, sisi dalam kubah) */
-export interface ZoneSet { arches: Placed[]; arches5: Placed[]; capitals: Placed[]; coffers: Placed[]; coffers5: Placed[]; aisle: AisleArch[]; lamps: Placed[]; screens: Placed[]; signs: HangSign[]; up: { arches: Placed[]; capitals: Placed[]; coffers: Placed[]; domes: Placed[] } }
+export interface ZoneSet { arches: Placed[]; arches5: Placed[]; capitals: Placed[]; coffers: Placed[]; coffers5: Placed[]; aisle: AisleArch[]; lamps: Placed[]; screens: Placed[]; signs: HangSign[]; up: { arches: Placed[]; capitals: Placed[]; coffers: Placed[]; /** plafon lantai atas bangunan lama */ old: Placed[]; domes: Placed[] } }
 const inZone = <T extends { p: [number, number, number] }>(list: T[], id: ZoneId) => list.filter(({ p }) => zoneOf(p[0], p[2]) === id)
 let cache: Record<string, ZoneSet> | null = null
 /** isi interior satu zona (dihitung sekali) */
 export function zoneSet(id: ZoneId): ZoneSet {
   if (!cache) {
     const all = { arches: hallArches(), capitals: hallCapitals(), coffers: hallCoffers(), aisle: aisleArches(), lamps: aisleLamps(), screens: prayerScreens(), signs: hangSigns() }
-    const up = { arches: upperArches(), capitals: upperCapitals(), coffers: upperCoffers(), domes: domeShells() }
+    const up = { arches: upperArches(), capitals: upperCapitals(), coffers: upperCoffers(), old: upperOldCoffers(), domes: domeShells() }
     cache = {}
     for (const z of ['selatan', 'barat', 'utara', 'timur', 'masaa'] as ZoneId[]) cache[z] = {
       arches: inZone(all.arches, z).filter((k) => !k.g), arches5: inZone(all.arches, z).filter((k) => k.g), capitals: inZone(all.capitals, z),
       coffers: inZone(all.coffers, z).filter((k) => !k.g), coffers5: inZone(all.coffers, z).filter((k) => k.g), aisle: inZone(all.aisle, z), lamps: inZone(all.lamps, z), screens: inZone(all.screens, z), signs: inZone(all.signs, z),
-      up: { arches: inZone(up.arches, z), capitals: inZone(up.capitals, z), coffers: inZone(up.coffers, z), domes: inZone(up.domes, z) },
+      up: { arches: inZone(up.arches, z), capitals: inZone(up.capitals, z), coffers: inZone(up.coffers, z), old: inZone(up.old, z), domes: inZone(up.domes, z) },
     }
   }
   return cache[id]

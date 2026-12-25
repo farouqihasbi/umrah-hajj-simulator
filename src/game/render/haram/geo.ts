@@ -1,5 +1,7 @@
 import * as THREE from 'three'
-import { FAHD, FAHD_HALL, toFahd, type Pt } from '../../config/haram'
+import { FAHD, FAHD_HALL, RING_SIDES, toFahd, type Pt } from '../../config/haram'
+import { WORLD } from '../../config/world'
+import { clipToSide, sideUv } from '../../data/haramLantai'
 
 export const closedRuns = (poly: Pt[]): [Pt, Pt][] => poly.map((a, i) => [a, poly[(i + 1) % poly.length]])
 
@@ -39,6 +41,37 @@ export function fahdCapGeo(y: number, up = true) {
   const g = capGeo(FAHD_HALL, [], y, up), pos = g.getAttribute('position'), uv = g.getAttribute('uv')
   for (let i = 0; i < pos.count; i++) { const [a, b] = toFahd(pos.getX(i), pos.getZ(i)); uv.setXY(i, (a / FAHD.step + 0.5) * 9, ((b - FAHD.row0) / FAHD.step) * 9) }
   uv.needsUpdate = true
+  return g
+}
+
+/**
+ * tanah luas di luar kawasan masjid (4 km), berlubang tepat di bawah lantai dunia. Segitiga sebesar itu kedalamannya bisa salah dihitung GPU
+ * pada ukuran gambar tertentu dan menimpa seluruh lantai masjid, jadi tidak boleh ada tanah di bawahnya.
+ */
+export function outerGroundGeo(y: number) {
+  const m = 2, r = 2000, [cx, cz] = [-60, 60], { minX, maxX, minZ, maxZ } = WORLD
+  return capGeo([[cx - r, cz - r], [cx + r, cz - r], [cx + r, cz + r], [cx - r, cz + r]], [[[minX + m, minZ + m], [maxX - m, minZ + m], [maxX - m, maxZ - m], [minX + m, maxZ - m]]], y)
+}
+
+/**
+ * bidang lantai atau plafon bangunan lama dengan pola yang mengikuti deret tiang: dipotong di garis bagi antarsisi cincin, lalu UV tiap potongan
+ * dihitung di kerangka sisinya, jadi tiang selalu di sudut gambar
+ */
+export function sideCapGeo(outer: Pt[], holes: Pt[][], y: number, up = true) {
+  const src = capGeo(outer, holes, y, up), p = src.getAttribute('position'), id = src.index!, pos: number[] = [], uv: number[] = [], idx: number[] = []
+  for (let t = 0; t < id.count; t += 3) {
+    const tri = [0, 1, 2].map((q): Pt => [p.getX(id.getX(t + q)), p.getZ(id.getX(t + q))])
+    for (const { k } of RING_SIDES) {
+      const poly = clipToSide(k, tri), base = pos.length / 3
+      if (poly.length < 3) continue
+      for (const c of poly) { pos.push(c[0], y, c[1]); uv.push(...sideUv(k, c)) }
+      for (let i = 1; i < poly.length - 1; i++) idx.push(base, base + i, base + i + 1)
+    }
+  }
+  src.dispose()
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx)
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? (up ? 1 : -1) : 0)), 3))
   return g
 }
 

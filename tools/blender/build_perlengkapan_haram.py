@@ -1,4 +1,4 @@
-# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, pagar kuningan, lampu gantung, dan karpet.
+# Perlengkapan ruang salat Masjidil Haram: kipas plafon, rak mushaf di tiang, kereta wadah air Zamzam, pagar kuningan, lampu gantung, karpet, plafon berceruk, dan pola lantai.
 #
 #   python tools/blender/build_perlengkapan_haram.py <folder keluaran>      (modul bpy, Pillow, numpy)
 # lalu salin perlengkapan_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/perlengkapan_haram.glb
@@ -274,8 +274,123 @@ def karpet(len_):
     return m
 
 
-MOD = {'pl_lampu': lampu, 'pl_kipas': kipas, 'pl_rak': rak, 'pl_kereta': kereta, 'pl_pagar': pagar}
-objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)] + [to_object(f'pl_karpet{n}', karpet(n), M) for n in (4, 3)]
+# ---------------------------------------------------------------- plafon berceruk (foto haram-00 dan haram-01): balok berhias, pelipit berukir, bidang miring, lajur lampu, bidang tengah.
+# Satu gambar 512 px: bagian atas bidang tengah (seperempat, dicerminkan), bagian bawah lajur-lajur profil sepanjang setengah petak. Gambar pancaran cahayanya terpisah.
+def plafon_tex():
+    from PIL import Image, ImageDraw
+    import numpy as np
+    Q = 4; N = 512 * Q; im = Image.new('RGB', (N, N), (232, 222, 198)); d = ImageDraw.Draw(im); K = lambda *p: [v * Q for v in p]
+    gading, emas, bata, tua = (236, 228, 208), (200, 162, 88), (128, 98, 84), (176, 150, 110)
+    def ln(p, c, w): d.line([(x * Q, y * Q) for x, y in p], fill=c, width=round(w * Q))
+    def bintang(cx, cy, r, c, n=8, k=.55, t=0.0): d.polygon([((cx + math.cos(t + i * math.pi / n) * r * (1 if i % 2 == 0 else k)) * Q, (cy + math.sin(t + i * math.pi / n) * r * (1 if i % 2 == 0 else k)) * Q) for i in range(2 * n)], fill=c)
+    # bidang tengah: seperempat, pusat di (0, 0), tepi di 256
+    d.rectangle(K(0, 0, 256, 256), fill=(240, 228, 196))
+    d.rectangle(K(214, 0, 226, 256), fill=bata); d.rectangle(K(0, 214, 256, 226), fill=bata); d.rectangle(K(226, 226, 256, 256), fill=bata)
+    for a in (70, 142, 210, 230): ln([(a, 0), (a, 256)], emas, 1.6); ln([(0, a), (256, a)], emas, 1.6)
+    for x in (106, 176):
+        for y in (106, 176): bintang(x, y, 24, emas); bintang(x, y, 21.5, gading); bintang(x, y, 10, bata)
+    for x in (106, 176): bintang(x, 35, 17, emas, 4, .5); bintang(x, 35, 14.5, gading, 4, .5); bintang(35, x, 17, emas, 4, .5); bintang(35, x, 14.5, gading, 4, .5)
+    bintang(0, 0, 62, emas, 8, .72); bintang(0, 0, 58, gading, 8, .72); bintang(0, 0, 40, bata, 8, .72); bintang(0, 0, 36, gading, 8, .72); bintang(0, 0, 24, emas, 8, .6)
+    # lajur profil: x = jarak dari tengah sisi (0..512 = setengah petak), y = lebar lajur
+    y0 = 264; d.rectangle(K(0, y0, 512, y0 + 60), fill=bata)                                              # balok: 264..324
+    ln([(0, y0 + 5), (512, y0 + 5)], gading, 3); ln([(0, y0 + 55), (512, y0 + 55)], gading, 3)
+    for i in range(18):
+        x = 14 + i * 29; d.polygon(K(x - 12, y0 + 30, x, y0 + 14, x + 12, y0 + 30, x, y0 + 46), outline=gading, width=2 * Q); bintang(x, y0 + 30, 5, emas, 4, .5)
+        d.ellipse(K(x + 12.5, y0 + 28, x + 16.5, y0 + 32), fill=gading)
+    y1 = 332; d.rectangle(K(0, y1, 512, y1 + 48), fill=gading); ln([(0, y1 + 3), (512, y1 + 3)], emas, 3); ln([(0, y1 + 45), (512, y1 + 45)], emas, 3)   # pelipit berukir: 332..380
+    for i in range(44):
+        x = 6 + i * 11.8; d.pieslice(K(x - 5.2, y1 + 10, x + 5.2, y1 + 34), 180, 360, fill=tua); d.pieslice(K(x - 3.4, y1 + 13, x + 3.4, y1 + 32), 180, 360, fill=gading); d.rectangle(K(x - 1, y1 + 24, x + 1, y1 + 38), fill=tua)
+    y2 = 388; d.rectangle(K(0, y2, 512, y2 + 76), fill=(242, 234, 212)); ln([(0, y2 + 4), (512, y2 + 4)], tua, 1.4); ln([(0, y2 + 71), (512, y2 + 71)], tua, 1.4)   # bidang miring: 388..464
+    P = [(x, y2 + 38 + math.sin(x / 26 * math.pi) * 15) for x in range(0, 513, 3)]; ln(P, emas, 1.8)
+    for i in range(20): x = 13 + i * 26; bintang(x, y2 + 38 + (15 if i % 2 == 0 else -15) * -.35, 7, tua, 6, .55); bintang(x, y2 + 38 + (15 if i % 2 == 0 else -15) * -.35, 4.6, gading, 6, .55)
+    d.rectangle(K(0, 472, 512, 496), fill=(255, 252, 244))                                               # lajur lampu: 472..496
+    d.rectangle(K(0, 500, 512, 512), fill=emas)
+    im = im.resize((512, 512), Image.LANCZOS); a = np.asarray(im, float); p = os.path.join(OUT, 'plafon.png'); im.save(p)
+    yy, xx = np.mgrid[0:512, 0:512].astype(float); T = np.full((512, 512), .12); e = 256 - np.maximum(xx, yy)      # terang: paling kuat di dekat lajur lampu
+    f = (yy < 258) & (xx < 258); T[f] = (.30 + .62 * np.exp(-np.clip(e, 0, 256) / 46))[f]
+    T[(yy >= 262) & (yy < 326)] = .13; b = (yy >= 330) & (yy < 384); T[b] = (.20 + .16 * (yy - 330) / 54)[b]; b = (yy >= 386) & (yy < 468); T[b] = (.34 + .52 * ((yy - 386) / 82) ** 1.6)[b]
+    g = a / 255 * T[..., None] * np.array([1, .93, .78]); g[(yy >= 470) & (yy < 498)] = (1, .97, .88); q = os.path.join(OUT, 'plafon_cahaya.png')
+    Image.fromarray((np.clip(g, 0, 1) * 255).astype('uint8')).save(q); return p, q
+
+
+def gambar(mat, jalur, soket):
+    n = mat.node_tree; t = n.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(jalur); n.links.new(t.outputs['Color'], n.nodes['Principled BSDF'].inputs[soket])
+
+
+pw, pc = plafon_tex(); M['plafon'] = pbr('plafon', rough=.75, emit=(1, 1, 1)); gambar(M['plafon'], pw, 'Base Color'); gambar(M['plafon'], pc, 'Emission Color')
+LAJUR = {'balok': (264, 324), 'pelipit': (332, 380), 'miring': (388, 464), 'lampu': (472, 496), 'emas': (501, 511)}
+
+
+def plafon(w, tepi, k):
+    """petak plafon berceruk selebar 2w: balok di y 8,30, bidang tengah di 9,14 (di bawah pelat plafon 9,20). `tepi` = tepi dalam balok, `k` = lebar profil"""
+    halus = [(0, 8.30, 'emas'), (0, 8.35, 'pelipit'), (.05, 8.42, 'pelipit'), (.14, 8.49, 'pelipit'), (.28, 8.545, 'pelipit'), (.31, 8.57, 'emas'), (.31, 8.62, 'miring'), (.86, 8.965, 'lampu'), (.90, 9.115, 'emas'), (.94, 9.14, None)]
+    kasar = [(0, 8.30, 'pelipit'), (.31, 8.60, 'miring'), (.86, 8.965, 'lampu'), (.92, 9.14, None)]
+    def buat(l):
+        m = Mesh(); P = [(tepi - a * k, y, n) for a, y, n in (halus, kasar, kasar)[l]]
+        def sisi(a, ya, b, yb, va, vb, arah):
+            """empat bidang keliling dari bujur sangkar a ke bujur sangkar b; tiap sisi dua belahan supaya gambarnya bercermin di tengah"""
+            for t in range(4):
+                c, s = round(math.cos(t * math.pi / 2)), round(math.sin(t * math.pi / 2)); R = lambda x, y, z: V(x * c - z * s, y, x * s + z * c)
+                for g in (1, -1):
+                    q = [R(0, ya, a), R(g * a, ya, a), R(g * b, yb, b), R(0, yb, b)]; u = [(.001, va), (min(a / 4.5, .999), va), (min(b / 4.5, .999), vb), (.001, vb)]
+                    n = (q[1] - q[0]).cross(q[3] - q[0]); h = R(*arah)
+                    if n.dot(h) < 0: q.reverse(); u.reverse()
+                    m.quad('plafon', q, u)
+        vv = lambda n, f: 1 - (LAJUR[n][0] + (LAJUR[n][1] - LAJUR[n][0]) * f) / 512
+        sisi(w, 8.30, tepi, 8.30, vv('balok', .02), vv('balok', .98), (0, -1, 0)); sisi(w, 9.2, w, 8.30, vv('balok', .02), vv('balok', .10), (0, 0, 1))
+        i = 0
+        while i < len(P) - 1:
+            j = i
+            while P[j + 1][2] == P[i][2]: j += 1
+            j += 1; L = [0]
+            for e in range(i, j): L.append(L[-1] + math.hypot(P[e + 1][0] - P[e][0], P[e + 1][1] - P[e][1]))
+            for e in range(i, j): sisi(P[e][0], P[e][1], P[e + 1][0], P[e + 1][1], vv(P[i][2], .02 + .96 * L[e - i] / L[-1]), vv(P[i][2], .02 + .96 * L[e - i + 1] / L[-1]), (0, -.6, -1))
+            i = j
+        r = P[-1][0]; z = 254 / 512
+        for sx in (1, -1):
+            for sz in (1, -1):
+                q = [V(0, 9.14, 0), V(sx * r, 9.14, 0), V(sx * r, 9.14, sz * r), V(0, 9.14, sz * r)]; u = [(.001, .999), (z, .999), (z, 1 - z), (.001, 1 - z)]
+                if (q[1] - q[0]).cross(q[3] - q[0]).y > 0: q.reverse(); u.reverse()
+                m.quad('plafon', q, u)
+        if l < 2:                                                                           # roset di tengah, pangkal batang kipas dan lampu
+            e = (.4, vv('emas', .8), .6, vv('emas', .2)); m.lathe('plafon', [(.0001, 8.97), (.10, 8.985), (.13, 9.05), (.30, 9.08), (.34, 9.139)] if l == 0 else [(.0001, 8.97), (.34, 9.139)], 12 if l == 0 else 6, O, e)
+        return m
+    return buat
+
+
+# ---------------------------------------------------------------- pola lantai satu petak tiang (tiang di sudut gambar): ubin kuning madu, panel marmer putih berurat, pita abu-abu kehijauan (foto haram-00)
+def lantai_tex():
+    from PIL import Image
+    import numpy as np
+    n = 1024; m = 7.55; yy, xx = (np.mgrid[0:n, 0:n] + .5) / n * m; r = np.random.default_rng(5)
+    a, b, c = noise(n, 5, 21), noise(n, 14, 22), noise(n, 40, 23); aw = a * .5 + b * .3 + c * .2
+    urat = np.exp(-(np.abs(a * .6 + b * .3 + c * .1 - .5) / .016) ** 2) * noise(n, 6, 24) + .6 * np.exp(-(np.abs(noise(n, 9, 25) * .7 + c * .3 - .47) / .010) ** 2)
+    u = m / 12; ix, iy = np.floor(xx / u).astype(int) % 12, np.floor(yy / u).astype(int) % 12; ton = r.uniform(-1, 1, (12, 12))[iy, ix]
+    kol = np.array([220, 196, 146.]) + ton[..., None] * np.array([9, 10, 14.]) + (aw[..., None] - .5) * 26 - urat[..., None] * np.array([16, 18, 20.])
+    def nat(p, s): f = np.abs((p / s + .5) % 1 - .5) * s; return np.clip(1 - f / .008, 0, 1)
+    seam = np.maximum(nat(xx, u), nat(yy, u))
+    putih = np.array([226, 226, 220.]) + (aw[..., None] - .5) * 30 - urat[..., None] * np.array([84, 80, 74.]); gelap = np.array([84, 98, 92.]) + (aw[..., None] - .5) * 40 + urat[..., None] * 46
+    X, Y = np.abs(xx - m / 2), np.abs(yy - m / 2)                                           # jarak dari tengah petak
+    def bidang(ma, k): kol[ma] = k[ma]; seam[ma] = 0
+    def panel(px, py, hx, hy, t):
+        dx, dy = np.abs(X - px) - hx, np.abs(Y - py) - hy; g = np.maximum(dx, dy); bidang(g < t, gelap); bidang(g < 0, putih); seam[np.abs(g) < .006] = 1; seam[np.abs(g - t) < .006] = 1
+        seam[(g < 0) & (np.minimum(np.abs(X - px) if px else X, 9) < .005)] = 1
+    panel(0, 0, u * 2 - .16, u * 1 - .16, .16)                                                  # panel tengah
+    panel(u * 4, 0, u - .13, u * 2 - .13, .13); panel(0, u * 4, u * 2 - .13, u - .13, .13)          # panel di keempat sisi
+    e = np.minimum(np.minimum(xx, m - xx), np.minimum(yy, m - yy)); bidang(e < .30, gelap); bidang(e < .19, putih); seam[np.abs(e - .30) < .006] = 1; seam[np.abs(e - .19) < .006] = 1
+    t = np.maximum(np.minimum(xx, m - xx), np.minimum(yy, m - yy)); bidang(t < 1.02, gelap); bidang(t < .90, putih); seam[np.abs(t - 1.02) < .006] = 1                  # tapak tiang
+    kol = kol * (1 - .42 * seam[..., None]); p = os.path.join(OUT, 'lantai.png'); Image.fromarray(np.clip(kol, 0, 255).astype('uint8')).save(p); return p
+
+
+M['lantai'] = pbr('lantai', rough=.26); gambar(M['lantai'], lantai_tex(), 'Base Color')
+
+
+def lantai():
+    m = Mesh(); a = .5; m.quad('lantai', [V(-a, 0, a), V(a, 0, a), V(a, 0, -a), V(-a, 0, -a)], [(0, 0), (1, 0), (1, 1), (0, 1)]); return m
+
+
+MOD = {'pl_lampu': lampu, 'pl_kipas': kipas, 'pl_rak': rak, 'pl_kereta': kereta, 'pl_pagar': pagar, 'pl_plafon': plafon(4.5, 3.6, 1.0), 'pl_plafon5': plafon(2.5, 1.90, .72)}
+objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)] + [to_object(f'pl_karpet{n}', karpet(n), M) for n in (4, 3)] + [to_object('pl_lantai', lantai(), M)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'perlengkapan_haram.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'perlengkapan_haram.blend'))

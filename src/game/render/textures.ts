@@ -359,16 +359,11 @@ export function hallCeilingTexture(glow = false) {
     const m = w / 9, beam = 0.7 * m
     g.fillStyle = glow ? '#b4b4b4' : '#efe9da'; g.fillRect(0, 0, w, h)
     if (!glow) grain(g, w, h, 5)
-    // balok di sepanjang deret tiang
-    g.fillStyle = glow ? '#8f8f8f' : '#dfd4b9'
-    g.fillRect(0, 0, w, beam); g.fillRect(0, h - beam, w, beam); g.fillRect(0, 0, beam, h); g.fillRect(w - beam, 0, beam, h)
-    g.strokeStyle = glow ? '#a0a0a0' : '#cdb26a'; g.lineWidth = 2; g.strokeRect(beam, beam, w - 2 * beam, h - 2 * beam)
-    // bingkai bertingkat (kesan panel yang masuk ke dalam)
-    for (const [d, c] of [[1.5, glow ? '#a8a8a8' : '#e6dcc4'], [2.4, glow ? '#b0b0b0' : '#ece4d0']] as const) { g.fillStyle = c; g.fillRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m); g.strokeStyle = glow ? '#989898' : 'rgba(150,130,90,.45)'; g.lineWidth = 1.2; g.strokeRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m) }
-    // panel lampu 2 m di tengah
-    const p = 1 * m
-    g.fillStyle = glow ? '#ffffff' : '#fff8e2'; g.fillRect(w / 2 - p, h / 2 - p, 2 * p, 2 * p)
-    g.strokeStyle = glow ? '#d0d0d0' : '#cdb26a'; g.lineWidth = 2; g.strokeRect(w / 2 - p, h / 2 - p, 2 * p, 2 * p)
+    // balok cokelat di sepanjang deret tiang, pelipit gading, bidang miring, lajur lampu, lalu bidang tengah; susunan sama dengan `pl_plafon`
+    const kotak = (d: number, c: string, e: string) => { g.fillStyle = glow ? e : c; g.fillRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m) }
+    kotak(0, '#806254', '#130f0c'); kotak(0.66, '#ece4d0', '#1c1a15'); kotak(0.9, '#ddd0b0', '#3a352a'); kotak(1.22, '#f2ead4', '#6b6350'); kotak(1.72, '#fffcf4', '#fff7e0'); kotak(1.86, '#f0e4c4', '#a59a7c'); kotak(2.6, '#efe3c3', '#6d6550')
+    g.strokeStyle = glow ? '#4a3f28' : '#c8a258'; g.lineWidth = 1.2
+    for (const d of [2.3, 2.7, 3.6]) g.strokeRect(d * m, d * m, w - 2 * d * m, h - 2 * d * m)
   }, true)
   t.repeat.set(1 / 9, 1 / 9)
   return t

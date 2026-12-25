@@ -1212,3 +1212,13 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Jamaah** hanya memakai tempat salat yang berkarpet. Teks keterangan area salat tidak lagi menyebut warna atau garis saf; statusnya tetap belum ditinjau.
 - **Lantai atas** masih karpet menyeluruh, warnanya ikut hijau.
 - **Belum**: FPS di laptop dan HP belum diuji; bahan `karpet` lama di `interior_haram.glb` tidak dipakai lagi dan dibuang saat interior dibuat ulang.
+
+## Plafon berceruk dan lantai marmer mengilap (2026-12-25)
+
+- **Plafon**: petak masuk sedalam 0,84 m dengan balok cokelat, pelipit berukir, dan lajur lampu di sekeliling bidang tengah, menurut foto haram-00 dan haram-01. Dipasang di lantai dasar, lantai atas bangunan lama, dan lantai atas sayap Raja Fahd. Lebih jauh dari zona di sekitar pemain memakai gambar datar dengan susunan yang sama.
+- **Lantai**: ubin kuning madu dengan panel marmer putih berbingkai abu-abu kehijauan (foto haram-00). Polanya mengikuti tiap sisi cincin bangunan, jadi tiang selalu di sudut gambar.
+- **Kilap**: pantulan lampu dan tiang dihitung dari satu peta kecil yang dilihat dari atas (`data/haramLantai.ts`, `render/haram/lantaiKilap.ts`), tanpa menggambar adegan dua kali. Sedang dan Tinggi: lampu dan tiang; Rendah: lampu saja; Sangat ringan: tanpa pantulan. Orang, karpet dan pagar tidak ikut terpantul.
+- **Malam**: batu di dalam ruangan sedikit berpendar hangat sebagai tiruan cahaya lampu yang memantul.
+- **Perbaikan lantai yang hilang**: pada ukuran gambar tertentu (misalnya 960 × 540, terjadi di layar 1280 × 720 dengan kualitas Sangat ringan) seluruh lantai masjid tertutup bidang tanah polos. Ditemukan dengan perender perangkat lunak di mesin uji dan **juga ada di versi yang tayang sebelum tahap ini** (`aa978d2`); di HP sungguhan belum diuji. Sebabnya bidang tanah 4 km di bawah masjid, yang kedalamannya salah hitung. Bidang itu kini berlubang di bawah kawasan masjid (`outerGroundGeo`), dan bidang tanah Madinah dan Masyair dipecah 24 × 24.
+- **Berkas**: `perlengkapan_haram.glb` menjadi 473 KB.
+- **Belum**: FPS di laptop dan HP belum diuji; plafon lorong lebar masih gambar datar tanpa ceruk; motif bidang tengah plafon buatan sendiri; lampu tidak menerangi benda di sekitarnya secara langsung; `ih_plafon`, `ih_plafon5` dan `ih_lantai` lama di `interior_haram.glb` tidak dipakai lagi dan dibuang saat interior dibuat ulang.

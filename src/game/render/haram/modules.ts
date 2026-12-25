@@ -56,7 +56,8 @@ const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, 
 /** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
 export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
 export const groundColumns = () => stand([...cornerColumns(), ...hallColumns()], 0)
-export const upperColumns = () => stand(floor2OldColumns(), UPPER_Y)
+/** bangunan lama: dipendekkan sampai sisi bawah balok plafon berceruk (0,9 m di bawah plafon), supaya kepala tiangnya tetap terlihat */
+export const upperColumns = (): Mod[] => stand(floor2OldColumns(), UPPER_Y).map((m) => ({ ...m, s: [1, (DECOR.ceil2 - UPPER_Y - 0.9) / (DECOR.ceil2 - UPPER_Y), 1] }))
 /** tiang lantai atas sayap Raja Fahd (kisi 5 m): modul `tiang2` yang dirampingkan menjadi garis tengah tiang lantai dasar */
 export const WING_COL2 = 0.48
 export const upperWingColumns = (): Mod[] => upperWingCells().map(({ p: [x, z] }) => ({ p: [x, UPPER_Y, z], s: [WING_COL2 / 0.56, 1, WING_COL2 / 0.56] }))

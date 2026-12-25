@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { KERETA, KIPAS, LAMPU, PAGAR, RAK } from '../../data/haramPerlengkapan'
+import { DECOR } from '../../data/haramDecor'
+import { FAHD, HH } from '../../config/haram'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
 
 const root = join(import.meta.dir, '../../../..'), buf = readFileSync(join(root, 'public/assets/buildings/perlengkapan_haram.glb'))
@@ -17,7 +19,7 @@ test('modul perlengkapan: tiga tingkat detail yang makin ringan, muat di bola pe
     expect(t[0], n).toBeLessThanOrEqual(n === 'pl_lampu' ? 3500 : 1500); expect(t[1], n).toBeLessThan(t[0]); expect(t[2], n).toBeLessThan(t[1])
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 0.6)
   }
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(400 * 1024)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(520 * 1024)
 })
 
 test('ukuran model cocok dengan penataan dan tabrakannya; bilah kipas bahan tersendiri supaya hanya bilahnya yang berputar', () => {
@@ -37,4 +39,13 @@ test('kaca lampu berpendar memakai gambarnya sendiri, dan rangkanya tidak ikut b
   const mat = (n: string) => gltf.materials.find((m: { name: string }) => m.name === n)
   expect(mat('nyala').emissiveTexture).toBeDefined(); expect(mat('nyala').emissiveFactor).toEqual([1, 1, 1]); expect(mat('perlengkapan').emissiveFactor).toBeUndefined()
   for (const l of [0, 1, 2]) expect(prims(`pl_lampu_lod${l}`).map((p) => gltf.materials[p.material].name).sort()).toEqual(['nyala', 'perlengkapan'])
+})
+
+test('plafon berceruk: selebar petaknya, balok di 8,30 m, bidang tengah sedikit di bawah pelat plafon, lampunya menyala dari gambar sendiri', () => {
+  for (const [n, w] of [['pl_plafon', DECOR.grid], ['pl_plafon5', FAHD.step]] as const) for (const l of [0, 1, 2]) {
+    const b = box(`${n}_lod${l}`)
+    expect(b.max[0] - b.min[0], n).toBeCloseTo(w, 3); expect(b.max[2] - b.min[2], n).toBeCloseTo(w, 3); expect(b.min[1], n).toBeCloseTo(8.3, 3); expect(b.max[1], n).toBeLessThanOrEqual(HH.ceil + 1e-4)
+    expect(prims(`${n}_lod${l}`).map((p) => gltf.materials[p.material].name)).toEqual(['plafon'])
+  }
+  const m = gltf.materials.find((q: { name: string }) => q.name === 'plafon'); expect(m.emissiveTexture).toBeDefined()
 })

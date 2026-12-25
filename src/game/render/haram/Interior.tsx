@@ -4,14 +4,13 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { DECOR } from '../../data/haramDecor'
 import { activeZones, sameZones, type ZoneId } from '../../config/haramZones'
 import { LORONG, SEKAT, SIGN, aisleArches, hillGlass, prayerScreens, wheelPosts, zoneSet, type HangSign } from '../../data/haramInterior'
 import { KERETA, PAGAR, brassFences, zamzamCarts } from '../../data/haramPerlengkapan'
 import { playerPos } from '../../input/input'
 import { triTexture } from '../textures'
-import { HaramHallFloor } from './Decor'
-import { INTERIOR_URL, InstLod, partsOf } from './InstLod'
+import { HaramHallFloor, HaramPolishedFloor } from './Decor'
+import { INTERIOR_URL, InstLod } from './InstLod'
 import { placed } from './masaaModules'
 import { HaramPerlengkapan } from './Perlengkapan'
 import { HaramPrayerZones } from './PrayerZones'
@@ -31,7 +30,7 @@ function SignFaces({ s }: { s: HangSign }) {
   )
 }
 
-/** isi satu zona: lengkungan riwaq, kapital, plafon berpanel, lengkung lorong, sekat area wanita, papan tiga bahasa */
+/** isi satu zona: lengkungan riwaq, kapital, lengkung lorong, sekat area wanita, papan tiga bahasa */
 function Zone({ id }: { id: ZoneId }) {
   const g = useMemo(() => {
     const z = zoneSet(id)
@@ -42,8 +41,6 @@ function Zone({ id }: { id: ZoneId }) {
       {g.arches.length > 0 && <InstLod name="ih_riwaq" items={g.arches} />}
       {g.arches5.length > 0 && <InstLod name="ih_riwaq5" items={g.arches5} />}
       {g.capitals.length > 0 && <InstLod name="ih_kapital" items={g.capitals} />}
-      {g.coffers.length > 0 && <InstLod name="ih_plafon" items={g.coffers} />}
-      {g.coffers5.length > 0 && <InstLod name="ih_plafon5" items={g.coffers5} />}
       {g.aisle.length > 0 && <InstLod name="ih_lorong" items={g.aisle} />}
       {g.screens.length > 0 && <InstLod name="ih_sekat" items={g.screens} />}
       {g.frames.length > 0 && <InstLod name="ih_papan" items={g.frames} />}
@@ -54,33 +51,28 @@ function Zone({ id }: { id: ZoneId }) {
   )
 }
 
-/** lantai atas sayap Raja Fahd di satu zona: lengkungan kisi 5 m, kapital, plafon berpanel, dan sisi dalam kubah */
+/** lantai atas sayap Raja Fahd di satu zona: lengkungan kisi 5 m, kapital, dan sisi dalam kubah */
 function UpperZone({ id }: { id: ZoneId }) {
   const g = useMemo(() => zoneSet(id).up, [id])
   return (
     <>
       {g.arches.length > 0 && <InstLod name="ih_riwaq5a" items={g.arches} />}
       {g.capitals.length > 0 && <InstLod name="ih_kapital" items={g.capitals} />}
-      {g.coffers.length > 0 && <InstLod name="ih_plafon5" items={g.coffers} />}
       {g.domes.length > 0 && <InstLod name="ih_kubah" items={g.domes} />}
     </>
   )
 }
 
-/** interior yang sudah terunduh: lantai memakai bahan ber-bake, lalu tiap zona di sekitar pemain dipasang */
+/** interior yang sudah terunduh: lantai marmer mengilap, lalu tiap zona di sekitar pemain dipasang */
 function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
-  const { nodes, materials } = useGLTF(INTERIOR_URL)
-  const mats = useMemo(() => {
-    const floor = partsOf(nodes, 'ih_lantai')[0].material as THREE.MeshStandardMaterial
-    // tekstur lantai diulang tiap petak tiang (9 m): UV lantai ruang salat adalah koordinat dunia
-    for (const t of [floor.map, floor.normalMap, floor.roughnessMap, floor.metalnessMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / DECOR.grid, 1 / DECOR.grid); t.needsUpdate = true }
-    // lantai permainan tidak membawa warna titik (cahaya lantai sudah ada di teksturnya)
-    floor.vertexColors = false; floor.needsUpdate = true
-    return { floor }
-  }, [nodes])
-  // panel plafon dan bola lampu berpendar; lebih terang pada malam hari
+  const { materials } = useGLTF(INTERIOR_URL)
+  // bola lampu berpendar; pada malam hari batu di dalam ruangan ikut terang karena cahaya lampu yang memantul (pancaran tipis berwarna hangat)
   useEffect(() => {
-    (materials.panel as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.25 : 0.8
+    for (const n of ['ornamen', 'marmer']) {
+      const m = materials[n] as THREE.MeshStandardMaterial
+      m.emissive.set('#ffdca6'); if (m.emissiveMap !== m.map) { m.emissiveMap = m.map; m.needsUpdate = true }
+      m.emissiveIntensity = night ? (m.map ? 0.34 : 0.16) : 0
+    }
     ;(materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.9 : 1.1
   }, [materials, night])
   const ground = useRef<THREE.Group>(null), upper = useRef<THREE.Group>(null)
@@ -88,7 +80,7 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up })
   return (
     <>
-      <HaramHallFloor baked={mats.floor} />
+      <Suspense fallback={<HaramHallFloor />}><HaramPolishedFloor night={night} /></Suspense>
       <HaramPrayerZones woven />
       <group ref={ground}>{zones.map((id) => <Zone key={id} id={id} />)}</group>
       <group ref={upper} visible={false}>{zones.map((id) => <UpperZone key={id} id={id} />)}</group>

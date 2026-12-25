@@ -12,7 +12,7 @@ import { KARPET } from '../../data/haramKarpet'
 import { carpetTexture } from '../textures'
 import { HideWhenInside } from './Building'
 import { ShowWhen, useCeilingMaterial } from './Decor'
-import { capGeo, runBox } from './geo'
+import { capGeo, sideCapGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from './modules'
 
@@ -43,7 +43,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
       piers: ringPiers(), balcony: balcony.map(runBox),
       cols, wing,
       // plafon terbuka di tiga petak kubah sayap Raja Fahd; sisi dalam kubahnya digambar bersama interior (render/haram/Interior.tsx)
-      ceil: capGeo(MAIN_OUTER, [RING_OUTER, ...domeBays()], DECOR.ceil2, false),
+      ceil: sideCapGeo(MAIN_OUTER, [RING_OUTER, ...domeBays()], DECOR.ceil2, false),
     }
   }, [])
   const ceilMat = useCeilingMaterial(night)

@@ -6,7 +6,7 @@ import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { ABRAJ_DOOR, ARCADE, CLOCK, PORTAL, arcadeRuns, cityWalls, northFace, runsOf, tower } from '../config/abraj'
 import { ABRAJ_BODY, bays, clockHead, gateway } from './abrajModules'
 import { hotelsGeo } from './hotelGeo'
-import { runBox } from './haram/geo'
+import { outerGroundGeo, runBox } from './haram/geo'
 import { ABRAJ_URL, InstLod, partsOf, useAbrajLight } from './haram/InstLod'
 import { Plaque, Sign } from './madinah/parts'
 import { facadeLights, facadeTexture } from './textures'
@@ -42,6 +42,7 @@ export function Abraj({ night = false }: { night?: boolean }) {
     front: [...arcadeRuns().map((r) => ({ ...runBox(r), t: ARCADE.depth })), ...runsOf(PORTAL.p).filter(([a, b]) => Math.max(a[1], b[1]) < 317).map((r) => ({ ...runBox(r), t: 1.5 }))],
   }), [])
   const hotel = useMemo(() => new THREE.MeshStandardMaterial({ map: facadeTexture(), emissiveMap: facadeLights(), emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: night ? 1.1 : 0, vertexColors: true, roughness: 0.55, userData: { brick: true } }), [night])
+  const ground = useMemo(() => outerGroundGeo(-0.12), [])
   const { mall, hotel: lobby } = ABRAJ_DOOR
   const glow = <meshStandardMaterial color="#6b4a24" emissive="#ffcf87" emissiveIntensity={night ? 0.7 : 0.22} roughness={0.4} userData={{ noBrick: true }} />
   const gold = <meshStandardMaterial color={GOLD} metalness={0.4} roughness={0.4} />
@@ -51,7 +52,7 @@ export function Abraj({ night = false }: { night?: boolean }) {
         {[...g.walls, ...g.front].map((b, i) => <CuboidCollider key={i} args={[b.half, 10, b.t]} position={[b.x, 10, b.z]} rotation={[0, b.ry, 0]} />)}
       </RigidBody>
       {/* tanah di luar pelataran marmer, tempat hotel-hotel berdiri */}
-      <mesh position={[-60, -0.12, 60]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cbbfa6" roughness={0.95} userData={{ noBrick: true }} /></mesh>
+      <mesh geometry={ground}><meshStandardMaterial color="#cbbfa6" roughness={0.95} userData={{ noBrick: true }} /></mesh>
       <Suspense fallback={null}><Model night={night} /></Suspense>
       <mesh geometry={g.h.wall} material={hotel} castShadow receiveShadow />
       <mesh geometry={g.h.roof} receiveShadow><meshStandardMaterial vertexColors roughness={0.6} userData={{ noBrick: true }} /></mesh>

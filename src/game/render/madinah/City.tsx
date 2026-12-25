@@ -225,7 +225,7 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
         <CuboidCollider args={[W.w / 2, 10, 1]} position={[W.cx, 10, M_WORLD.z1 + 1]} />
         <CuboidCollider args={[1, 10, W.d / 2]} position={[M_WORLD.x0 - 1, 10, W.cz]} />
         <CuboidCollider args={[1, 10, W.d / 2]} position={[M_WORLD.x1 + 1, 10, W.cz]} />
-        <mesh position={[W.cx, 0, W.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W.w + 3000, W.d + 3000]} /><meshStandardMaterial color="#c6baa0" roughness={1} /></mesh>
+        <mesh position={[W.cx, 0, W.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[W.w + 3000, W.d + 3000, 24, 24]} /><meshStandardMaterial color="#c6baa0" roughness={1} /></mesh>
 
         {/* Baqi': berdinding, dikunjungi sampai pintunya */}
         <CuboidCollider args={[bw / 2, 3, bd / 2]} position={[bcx, 3, bcz]} />

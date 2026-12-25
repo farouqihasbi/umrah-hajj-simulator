@@ -162,7 +162,7 @@ export function Masyair({ zone }: { zone: HajiZone }) {
   useEffect(() => { (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 2.2 : 0.5 }, [materials, night])
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[4000, 4000]} /><meshStandardMaterial map={ground} color={GROUND[zone]} roughness={0.95} userData={{ noBrick: true }} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[4000, 4000, 24, 24]} /><meshStandardMaterial map={ground} color={GROUND[zone]} roughness={0.95} userData={{ noBrick: true }} /></mesh>
       {/* malam: kawasan disinari lampu sorot; cahaya sebar murah menggantikan puluhan lampu */}
       {night && <hemisphereLight args={['#ffe9c4', '#8a7350', 1.1]} />}
       <InstLod name="gunung" items={M.HILLS[zone]} />

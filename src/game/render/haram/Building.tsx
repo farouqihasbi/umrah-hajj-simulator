@@ -11,7 +11,7 @@ import { MASAA, fromMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { hallTileTexture } from '../textures'
 import { useCeilingMaterial } from './Decor'
-import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
+import { capGeo, sideCapGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
 import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, groundColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
@@ -45,7 +45,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
   const fill = useMemo(() => ({ runs: doorRuns(), geo: mergeGeometries(ESC_DOOR_FILL.map(([y0, y1]) => runsGeo(doorRuns(), y0, y1, ARCH, 1)))! }), [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
-  const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
+  const ceil = useMemo(() => sideCapGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.03, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
