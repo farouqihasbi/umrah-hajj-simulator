@@ -468,3 +468,15 @@ a.btn { text-decoration: none; }
   .laps:not(.practice-card) .ritual-buttons .chip { padding: 4px; min-height: 44px; font-size: .8rem; line-height: 1.15; }
 }
 @media (max-width: 560px) { .brand-chip:has(~ .hud .interact), .brand-chip:has(~ .hud .dua) { display: none; } }
+
+/* spesifikasi perangkat: kartu, bukan tabel lebar, supaya terbaca di layar 360 px */
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+.spec section { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.spec h3, .spec-tips { margin: 0 0 6px; font-size: 1rem; }
+.spec-tips { margin-top: 16px; }
+.spec dl { margin: 0; display: grid; grid-template-columns: 6.2rem 1fr; gap: 4px 10px; font-size: .92rem; }
+.spec dt { color: var(--mut); }
+.spec dd { margin: 0; }
+.device-note { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold-ink); background: var(--ivory-2); }
+.device-note p { margin: 0 0 8px; }
+.device-note div { display: flex; flex-wrap: wrap; gap: 8px; }

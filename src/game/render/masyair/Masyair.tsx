@@ -52,7 +52,7 @@ function Board({ name, lines }: { name: 'papan_mina' | 'papan_muzdalifah' | 'pap
 }
 /** jamaah diam: berdiri dan duduk. Kerumunan memakai model dan tingkat detail yang sama dengan Mataf */
 function People({ zone }: { zone: HajiZone }) {
-  const quality = useGame((s) => s.quality), n = quality === 'low' ? 24 : quality === 'medium' ? 48 : 80
+  const quality = useGame((s) => s.quality), n = quality === 'lite' ? 14 : quality === 'low' ? 24 : quality === 'medium' ? 48 : 80
   const list = useMemo(() => M.people(zone, n), [zone, n]), fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
   useFrame(() => {
     const f = fig.current

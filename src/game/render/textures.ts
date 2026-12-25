@@ -1,13 +1,14 @@
 import * as THREE from 'three'
+import { fitCanvas, texAniso } from './hemat'
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat = false) {
   const c = document.createElement('canvas')
   c.width = w; c.height = h
   draw(c.getContext('2d')!, w, h)
-  const t = new THREE.CanvasTexture(c)
+  const t = new THREE.CanvasTexture(fitCanvas(c))
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping
   t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
+  t.anisotropy = texAniso()
   return t
 }
 function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number) {
@@ -386,7 +387,7 @@ export function groundTexture(asphalt: boolean): THREE.CanvasTexture {
   }
   g.putImageData(d, 0, 0)
   if (!asphalt) for (let i = 0; i < 260; i++) { const c = 150 + rnd() * 70; g.fillStyle = `rgb(${c},${c - 6},${c - 14})`; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 0.8 + rnd() * 1.6, 0.7 + rnd(), rnd() * 3, 0, 7); g.fill() }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(333, 333); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+  const t = new THREE.CanvasTexture(fitCanvas(cv)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(333, 333); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = texAniso(); return t
 }
 
 /** langit-langit dan lantai jembatan Jamarat: panel beton 8 m dengan garis sambungan dan deret lampu */

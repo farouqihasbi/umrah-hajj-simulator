@@ -1,3 +1,4 @@
+import { startQuality, type DeviceFacts } from '../logic/device'
 import { awalTahap, belumLengkap, bisaPindah, type LangkahId } from '../logic/langkah'
 import { arahanCard } from '../data/arahan'
 import { TIMES, type TimeOfDay } from '../config/timeOfDay'
@@ -44,11 +45,13 @@ export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 
 export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'kereta' | 'ziarahMk' | 'ziarahMd' | 'nabawi' | 'jelajah'
 /** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
 export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
-export type Quality = 'low' | 'medium' | 'high'
+/** `lite` = Sangat ringan, untuk HP yang masih tersendat di Rendah */
+export type Quality = 'lite' | 'low' | 'medium' | 'high'
 export type CamMode = 'third' | 'first'
 export { TIMES, type TimeOfDay } from '../config/timeOfDay'
 
 export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: number; label: string }> = {
+  lite: { dpr: 0.75, shadows: false, crowd: 60, label: 'Sangat ringan' },
   low: { dpr: 1, shadows: false, crowd: 60, label: 'Rendah' },
   medium: { dpr: 1.5, shadows: true, crowd: 140, label: 'Sedang' },
   high: { dpr: 2, shadows: true, crowd: 260, label: 'Tinggi' },
@@ -87,6 +90,11 @@ interface GameState {
   wrongWay: boolean
   inGreen: boolean
   quality: Quality
+  /** batasi 30 gambar per detik supaya HP tidak cepat panas dan boros baterai */
+  cap30: boolean
+  /** pesan "tampilan disederhanakan" untuk HP pas-pasan sudah ditutup */
+  specSeen: boolean
+  specOpen: boolean
   /** kualitas boleh diturunkan sendiri bila FPS di bawah target; mati bila pemain memilih kualitasnya */
   qualityAuto: boolean
   cam: CamMode
@@ -307,12 +315,26 @@ const inMasaa = (x: number, z: number) => { const [mx, mz] = toMasaa(x, z); retu
 const atSafa = (x: number, z: number) => toMasaa(x, z)[1] >= MASAA.safaZ - 12
 /** alur umrah utuh berhenti di antara dua bagian (bagian sebelumnya selesai, berikutnya belum dimulai) */
 const betweenParts = (s: { run: Run; mode: Mode; mission: MissionState }) => s.run.flow && s.mission.done && (s.mode === 'miqat' || s.mode === 'keMakkah')
-const defaultQuality = (): Quality =>
-  typeof window !== 'undefined' && (window.innerWidth < 820 || 'ontouchstart' in window) ? 'low' : 'medium'
+/** kemampuan perangkat yang diberitahukan peramban; hanya dibaca, tidak disimpan atau dikirim */
+export function readDevice(): DeviceFacts {
+  if (typeof window === 'undefined') return { webgl2: true, phone: false }
+  const n = navigator as unknown as { deviceMemory?: number; hardwareConcurrency?: number }
+  return { webgl2: hasWebgl2(), phone: window.innerWidth < 820 || 'ontouchstart' in window, memory: n.deviceMemory, cores: n.hardwareConcurrency }
+}
+let _gl2: boolean | null = null
+function hasWebgl2() {
+  if (_gl2 === null) try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    _gl2 = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext() // konteks percobaan langsung dilepas: jumlahnya di HP terbatas
+  } catch { _gl2 = false }
+  return _gl2
+}
+const DEVICE = readDevice()
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
   prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|0|D|barat', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, fast: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
-  mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false, stepsOpen: false,
+  mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false, stepsOpen: false, specOpen: false,
 }
 
 /** letak titik kembali tiap tahap umrah di dunia */
@@ -337,7 +359,9 @@ export const useGame = create<GameState>()(
       sai: newSai(),
       savedPos: null,
       ...transient,
-      quality: defaultQuality(),
+      quality: startQuality(DEVICE),
+      cap30: DEVICE.phone,
+      specSeen: false,
       qualityAuto: true,
       cam: 'third',
       voice: false,
@@ -581,7 +605,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

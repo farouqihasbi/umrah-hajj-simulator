@@ -84,7 +84,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <InstLod name="nb_mimbar" items={m.mimbar} />
         <InstLod name="nb_rak" items={m.shelves} />
         <InstLod name="nb_zamzam" items={m.zamzam} />
-        <Sitters count={Math.min(quality === 'low' ? 24 : 70, Math.round(crowd * 0.8))} />
+        <Sitters count={Math.min(quality === 'lite' ? 14 : quality === 'low' ? 24 : 70, Math.round(crowd * 0.8))} />
       </NabawiGroup>
 
       {/* lantai halaman, karpet ruang shalat, lantai marmer halaman dalam, karpet hijau Raudhah */}

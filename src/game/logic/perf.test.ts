@@ -20,5 +20,9 @@ describe('kualitas turun otomatis', () => {
     const m = newMeter(); run(m, 60, WARMUP + 1)
     for (let i = 0; i < 20; i++) { expect(tick(m, 40)).toBe(false); run(m, 60, 1) }
   })
-  test('turun setingkat demi setingkat dan berhenti di rendah', () => { expect(lowerQuality('high')).toBe('medium'); expect(lowerQuality('medium')).toBe('low'); expect(lowerQuality('low')).toBeNull() })
+  test('dibatasi 30 FPS: 29 bukan lambat, 24 lambat', () => {
+    const go = (fps: number) => { const m = newMeter(); let n = 0; for (let i = 0; i < fps * 60; i++) if (tick(m, 1 / fps, true)) n++; return n }
+    expect(go(29)).toBe(0); expect(go(24)).toBeGreaterThan(0)
+  })
+  test('turun setingkat demi setingkat dan berhenti di sangat ringan', () => { expect(lowerQuality('high')).toBe('medium'); expect(lowerQuality('medium')).toBe('low'); expect(lowerQuality('low')).toBe('lite'); expect(lowerQuality('lite')).toBeNull() })
 })

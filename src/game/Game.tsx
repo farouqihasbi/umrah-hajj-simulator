@@ -10,7 +10,7 @@ import { ManagerScreen } from './ui/Manager'
 import { HaramNavScreen } from './ui/HaramNav'
 import { GameCanvas } from './render/GameCanvas'
 import { AUTOPILOT } from './render/Player'
-import { isMadinah, useGame, type Mode, type TimeOfDay } from './state/store'
+import { QUALITY, isMadinah, readDevice, useGame, type Mode, type Quality, type TimeOfDay } from './state/store'
 import type { ZoneId } from './data/madinahMission'
 import { BusMenu, InfoScreen, IntercityScreen, MadinahHud, MapScreen, TravelOverlay } from './ui/MadinahUi'
 import { BagScreen, ShopScreen, SuitcaseScreen } from './ui/ShopUi'
@@ -36,6 +36,7 @@ import { CompleteScreen, DuaBook, MainMenu, PauseMenu, TawafDoneScreen } from '.
 import { TahallulScreen, tahallulTrail } from './ui/Tahallul'
 import { trailText } from './logic/tahallul'
 import { ReportScreen } from './ui/Report'
+import { SpecScreen, Unsupported } from './ui/Spec'
 import { LangkahScreen } from './ui/Langkah'
 import { startOffline } from './ui/Offline'
 import { HaidScreen, LearnMenu, MistakeScreen, PanduanScreen } from './ui/Learn'
@@ -73,6 +74,10 @@ export default function Game() {
     // selalu buka di menu; sesi sebelumnya dilanjutkan lewat tombol "Lanjutkan"
     st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false, mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false })
     const auto = new URLSearchParams(window.location.search).get('autopilot')
+    // alat uji: ?kualitas=lite|low|medium|high memilih kualitas; ?spek=1 membuka halaman spesifikasi
+    const kl = new URLSearchParams(window.location.search).get('kualitas')
+    if (kl && kl in QUALITY) useGame.setState({ quality: kl as Quality })
+    if (new URLSearchParams(window.location.search).get('spek')) useGame.setState({ specOpen: true })
     if (AUTOPILOT) st.newGame(auto === 'kereta' ? 'kereta' : auto === 'ziarahmk' ? 'ziarahMk' : auto === 'ziarahmd' ? 'ziarahMd' : auto === 'miqat' ? 'miqat' : auto === 'zamzam' ? 'zamzam' : auto === 'mw' ? 'mwHaram' : auto === 'tl' ? 'tlQuba' : auto === 'interior' ? 'interior' : auto === 'jelajah' ? 'jelajah' : auto === 'hari1' ? 'hari1' : auto === 'haji' ? 'haji' : auto === 'sai' ? 'sai' : auto === 'madinah' ? 'madinah' : auto === 'nabawi' ? 'nabawi' : auto === 'quba' || auto === 'qubabus' ? 'quba' : auto === 'belanja' ? 'belanja' : auto === 'jeddah' ? 'tibaJed' : auto === 'medinah' ? 'tibaMed' : 'umrah')
     // uji main `?autopilot=utuh` (Belajar), `utuhlatihan` dan `latihan`: umrah utuh dari miqat, atau umrah saja di Mode Latihan
     if (auto === 'utuh' || auto === 'utuhlatihan') useGame.getState().startUmrah(auto === 'utuh' ? 'belajar' : 'latihan')
@@ -143,7 +148,7 @@ export default function Game() {
     if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
     if (q.get('mstep')) useGame.setState({ mission: { ...useGame.getState().mission, index: Number(q.get('mstep')) } })
     return bindKeyboard({
-      escape: () => { const s = useGame.getState(); if (s.mistake) s.set({ mistake: null }); else if (s.reportOpen) s.set({ reportOpen: false }); else if (s.stepsOpen) s.set({ stepsOpen: false }); else if (s.guideOpen) s.set({ guideOpen: null }); else if (s.learnOpen) s.set({ learnOpen: false }); else if (s.journalOpen) s.set({ journalOpen: false }); else if (s.bookOpen && s.practiceOpen) s.set({ bookOpen: false }); else if (s.practiceOpen) s.set({ practiceOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
+      escape: () => { const s = useGame.getState(); if (s.mistake) s.set({ mistake: null }); else if (s.specOpen) s.set({ specOpen: false }); else if (s.reportOpen) s.set({ reportOpen: false }); else if (s.stepsOpen) s.set({ stepsOpen: false }); else if (s.guideOpen) s.set({ guideOpen: null }); else if (s.learnOpen) s.set({ learnOpen: false }); else if (s.journalOpen) s.set({ journalOpen: false }); else if (s.bookOpen && s.practiceOpen) s.set({ bookOpen: false }); else if (s.practiceOpen) s.set({ practiceOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
       cam: () => { const s = useGame.getState(); s.set({ cam: s.cam === 'third' ? 'first' : 'third' }) },
       interact: () => useGame.getState().interact(),
       map: () => { const s = useGame.getState(); if (s.screen === 'playing' && (!isMadinah(s.mode) || s.zone === 'makkah') && !s.travel && !s.bookOpen) { s.set({ navOpen: !s.navOpen }); return } if (s.screen === 'playing' && isMadinah(s.mode) && s.mode !== 'haji' && !isTransit(s.zone) && !s.travel && !s.busMenu) s.set({ mapOpen: !s.mapOpen }) },
@@ -160,7 +165,7 @@ export default function Game() {
   const practiceOpen = useGame((s) => s.practiceOpen)
   const paham = useGame((s) => s.learned.join(',') || '-')
   const cerita = useGame((s) => storyProgress({ journey: s.journey, mode: s.mode, missionIndex: s.mission.index, missionDone: s.mission.done, phase: s.phase, ihram: s.ihram }).done)
-  const stepsOpen = useGame((s) => s.stepsOpen), reportOpen = useGame((s) => s.reportOpen), mistake = useGame((s) => s.mistake), guideOpen = useGame((s) => s.guideOpen), learnOpen = useGame((s) => s.learnOpen), keliru = useGame((s) => Object.keys(s.run.mistakes).join(',') || '-')
+  const stepsOpen = useGame((s) => s.stepsOpen), reportOpen = useGame((s) => s.reportOpen), specOpen = useGame((s) => s.specOpen), mistake = useGame((s) => s.mistake), guideOpen = useGame((s) => s.guideOpen), learnOpen = useGame((s) => s.learnOpen), keliru = useGame((s) => Object.keys(s.run.mistakes).join(',') || '-')
   const talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
   // pengaturan pemain: kepekaan kamera dan ukuran teks
   const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize), charOpen = useGame((s) => s.charOpen)
@@ -180,6 +185,8 @@ export default function Game() {
   }, [screen, infoId])
 
   if (!ready) return <div className="loading"><img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} />Memuat…</div>
+  // peramban tanpa grafis 3D (`?webgl=tidak` = alat uji)
+  if (!readDevice().webgl2 || new URLSearchParams(window.location.search).get('webgl') === 'tidak') return <Unsupported />
   const playing = screen === 'playing' && !talk && !navOpen && !bookOpen && !busMenu && !travel && !mapOpen && !infoId && !shopOpen && !suitOpen && !wardOpen && !bagOpen && !claimOpen && !checkOpen && !liftOpen && !miqatOpen && !askOpen && !journalOpen && !mistake && !guideOpen && !reportOpen && !stepsOpen
   return (
     <main className="game">
@@ -219,6 +226,7 @@ export default function Game() {
       {bookOpen && <DuaBook />}
       {stepsOpen && <LangkahScreen />}
       {reportOpen && <ReportScreen />}
+      {specOpen && <SpecScreen />}
       {guideOpen && <PanduanScreen key={`panduan-${guideOpen}`} />}
       {mistake && <MistakeScreen key={`salah-${mistake}`} />}
       {journalOpen && <JournalScreen />}

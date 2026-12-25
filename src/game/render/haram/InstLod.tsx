@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGame } from '../../state/store'
+import { fitMaterial, fitTexture } from '../hemat'
 import { ABRAJ_MODULES, type AbrajModName } from '../abrajModules'
 import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { assetUrl } from '../../config/build'
@@ -23,7 +24,7 @@ const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MO
 const urlOf = (name: AnyMod) => (name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
-const FACTOR = { low: 0.6, medium: 1, high: 1.4 } as const
+const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
 /** benda yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun di luar pandangan */
 const SHADOW_NEAR = 60
 
@@ -34,7 +35,8 @@ export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
   for (const m of out) {
     const mat = m.material as THREE.MeshStandardMaterial
     if (mat.name !== 'marmer' && mat.name !== 'ab_batu') mat.userData.noBrick = true
-    for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 8
+    for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.emissiveMap]) fitTexture(t)
+    fitMaterial(mat, useGame.getState().quality === 'lite')
   }
   return out
 }

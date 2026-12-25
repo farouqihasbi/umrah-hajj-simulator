@@ -5,6 +5,8 @@ import { Detailed, useGLTF } from '@react-three/drei'
 import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HIJR, KAABA, START_ANGLE, kaabaOutline } from '../config/world'
 import { assetUrl } from '../config/build'
+import { useGame } from '../state/store'
+import { fitMaterial, fitTexture } from './hemat'
 import { hijrWall } from '../logic/hijr'
 
 const HIJR_WALL = hijrWall()
@@ -33,7 +35,8 @@ function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
       const mat = m.material as THREE.MeshStandardMaterial
       // hanya marmer yang memakai urat batu dari render/stoneStyle.ts; sisanya sudah punya tekstur atau warna sendiri
       if (mat.name !== 'marmer') mat.userData.noBrick = true
-      for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 8
+      for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) fitTexture(t, true)
+      fitMaterial(mat, useGame.getState().quality === 'lite')
       if (mat.name === 'kaca') mat.depthWrite = false
     }
     return out

@@ -4,7 +4,11 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
 import { perf } from '../logic/perf'
+import { isThrifty } from '../logic/device'
 import { AutoQuality } from './AutoQuality'
+import { HematGambar } from './HematGambar'
+import { Irama } from './Irama'
+import { setLite } from './hemat'
 import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { playerPos } from '../input/input'
@@ -106,14 +110,17 @@ export function GameCanvas() {
   const q = QUALITY[quality], sepi = useGame((s) => s.sepi)
   const madinah = useGame((s) => isMadinah(s.mode))
   const tod = useGame((s) => s.tod)
-  const env = quality !== 'low' && !AUTOPILOT
+  const env = !isThrifty(quality) && !AUTOPILOT, cap = useGame((s) => s.cap30) && !AUTOPILOT
+  setLite(quality === 'lite')
   const atmos = haramAtmos(tod), lamps = timeInfo(tod).lamps
   return (
-    <Canvas frameloop={AUTOPILOT ? 'never' : 'always'} shadows={q.shadows} dpr={[1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
+    <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
       {AUTOPILOT && <AutoAdvance />}
       {STATS && <StatsProbe />}
       {!AUTOPILOT && <AutoQuality />}
+      {!AUTOPILOT && <HematGambar />}
+      {cap && <Irama />}
       {madinah ? (
         <Suspense fallback={null}>
           <MadinahWorld shadows={q.shadows} crowd={sepi ? SEPI : q.crowd} />

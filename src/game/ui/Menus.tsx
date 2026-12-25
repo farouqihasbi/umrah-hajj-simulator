@@ -13,6 +13,9 @@ import { VoicePicker } from './Subtitle'
 import { LearnPicker, NextAfterTawaf, RunSummary } from './Learn'
 import { DuaSource } from './Review'
 import { OfflineNote } from './Offline'
+import { DeviceNote } from './Spec'
+import { isThrifty } from '../logic/device'
+import { texQuality } from '../render/hemat'
 import { belumLengkap, langkahKini } from '../logic/langkah'
 import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
@@ -78,17 +81,19 @@ function Schedule() {
 }
 
 function QualityPicker() {
-  const quality = useGame((s) => s.quality), auto = useGame((s) => s.qualityAuto)
+  const quality = useGame((s) => s.quality), auto = useGame((s) => s.qualityAuto), cap = useGame((s) => s.cap30)
   const set = useGame((s) => s.set)
   return (
     <div className="quality">
       <span className="label">Kualitas grafis</span>
-      <div className="seg">
+      <div className="seg" style={{ flexWrap: 'wrap' }}>
         {(Object.keys(QUALITY) as Quality[]).map((k) => (
           <button key={k} className={k === quality ? 'on' : ''} onClick={() => set({ quality: k, qualityAuto: false })}>{QUALITY[k].label}</button>
         ))}
       </div>
       <label className="row check"><span><input type="checkbox" checked={auto} onChange={(e) => set({ qualityAuto: e.target.checked })} /> Turunkan otomatis bila tersendat</span></label>
+      <label className="row check"><span><input type="checkbox" data-hemat checked={cap} onChange={(e) => set({ cap30: e.target.checked })} /> Batasi 30 gambar per detik supaya HP tidak cepat panas</span></label>
+      {!isThrifty(quality) && isThrifty(texQuality()) && <p className="note">Gambar permukaan yang lebih tajam dipakai setelah halaman ini dibuka ulang.</p>}
     </div>
   )
 }
@@ -118,6 +123,7 @@ export function MainMenu() {
         <p className="eyebrow">Umrah di Makkah · Ziarah di Madinah</p>
         <h1>Umrah &amp; Hajj Simulator 3D</h1>
         <p className="lead">Latihan manasik umrah di Masjidil Haram, lalu ziarah ke Masjid Nabawi dan tempat bersejarah di Madinah.</p>
+        <DeviceNote />
         <div className="menu-start">
           {canResume && <button className="btn primary big" onClick={resume}><small>Lanjutkan</small>{stepsFor(mode) ? `${cap(RESUME_NAME[mode] ?? 'misi')} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `${mode === 'sai' ? "Latihan sa'i" : 'Umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Jelajah dari posisi terakhir'}</button>}
           {role === 'jamaah' && <button className={`btn big${canResume ? '' : ' primary'}`} onClick={() => set({ journeyOpen: true })}><small>{canResume ? 'Cerita lengkap' : 'Mulai di sini'}</small>Perjalanan umrah lengkap<small>{journeyDone ? `${journeyDone} dari ${CHAPTERS.length} bab selesai` : `${CHAPTERS.length} bab: Madinah → Bir Ali → Makkah`}</small></button>}
@@ -145,6 +151,7 @@ export function MainMenu() {
           <button className="btn" onClick={() => set({ bookOpen: true })}>Buku doa</button>
           <button className="btn" onClick={() => set({ guideOpen: 'umum' })}>Panduan pria dan wanita<small className="done-note">termasuk keadaan haid</small></button>
           <button className="btn" data-lapor-buka onClick={() => set({ reportOpen: true })}>Lapor masalah</button>
+          <button className="btn" data-spek onClick={() => set({ specOpen: true })}>Spesifikasi HP<small className="done-note">syarat dan cara supaya lancar</small></button>
           {role === 'jamaah' && <button className="btn" onClick={() => set({ practiceOpen: true })}>Latihan manasik<small className="done-note">{learnedN} dari {KB.length} topik</small></button>}
           {role === 'jamaah' && <button className="btn" onClick={() => set({ journalOpen: true })}>Jurnal perjalanan</button>}
           {role === 'jamaah' && <button className="btn" disabled={!cert} onClick={() => set({ certOpen: true })}>Sertifikat manasik{!cert && <small className="done-note">selesaikan misi umrah dulu</small>}</button>}

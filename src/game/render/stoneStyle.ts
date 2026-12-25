@@ -66,6 +66,29 @@ const FRAG = `
   }
 `
 
+/** Sangat ringan: hanya beda warna tiap panel dan natnya, tanpa urat dan butiran (bagian yang paling mahal dihitung per titik gambar) */
+const FRAG_PLAIN = `
+  {
+    vec3 bp = vStone, bn = normalize(cross(dFdx(bp), dFdy(bp))), c = diffuseColor.rgb;
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, .001);
+    float stone = smoothstep(.62, .45, sat) * smoothstep(.16, .34, mx), gold = smoothstep(.70, .84, sat) * step(c.b * 4., c.r) * step(c.b, c.g) * step(.4, c.r);
+    float floorish = step(.6, abs(bn.y));
+    vec2 size = floorish > .5 ? vec2(${SLAB.TILE.toFixed(3)}) : vec2(${SLAB.L.toFixed(3)}, ${SLAB.H.toFixed(3)});
+    vec2 q = (floorish > .5 ? bp.xz : vec2(abs(bn.x) > abs(bn.z) ? bp.z : bp.x, bp.y)) / size;
+    if (floorish < .5) q.x += .5 * mod(floor(q.y), 2.);
+    vec2 d = (.5 - abs(fract(q) - .5)) * size, w = fwidth(q) * size, a = 1. - smoothstep(vec2(.004), vec2(.006) + w * 1.2, d);
+    float seam = max(a.x, a.y) * (1. - smoothstep(.10, .5, max(w.x, w.y))) * min(1., .010 / max(max(w.x, w.y), .010) + .25);
+    vec3 marble = c * (.965 + .05 * sh1(vec3(floor(q), floorish * 7. + 1.))) * mix(vec3(1.), vec3(.66, .64, .60), seam);
+    diffuseColor.rgb = mix(mix(c * .97, marble, stone), c, gold);
+    if (floorish < .5) diffuseColor.rgb *= mix(.90, 1., smoothstep(0., .7, abs(bp.y)));
+    stoneRough = mix(.92, mix(.47, .27, floorish), stone);
+    stoneMetal = gold;
+  }
+`
+let plain = false
+/** dipasang sebelum bahan dikompilasi; bahan yang sudah jadi perlu `needsUpdate` (render/hemat.ts) */
+export const setStonePlain = (v: boolean) => { plain = v }
+
 let installed = false
 /** pasang gaya batu pada semua MeshStandardMaterial (termasuk turunannya). Aman dipanggil berkali-kali. */
 export function installStoneStyle() {
@@ -78,10 +101,10 @@ export function installStoneStyle() {
     if (!usesStone(this) || skinned) return
     shader.vertexShader = DECL + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT)
     shader.fragmentShader = FRAG_DECL + shader.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (plain ? FRAG_PLAIN : FRAG))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(stoneRough, .30, stoneMetal);')
       // tanpa peta lingkungan logam tampak hitam, jadi emas digambar sebagai cat mengilap
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  #ifdef USE_ENVMAP\n  metalnessFactor = max(min(metalnessFactor, .9), stoneMetal * .85);\n  #else\n  metalnessFactor = min(metalnessFactor, .08);\n  #endif')
   }
-  proto.customProgramCacheKey = function (this: THREE.MeshStandardMaterial) { return 'stone:' + usesStone(this) }
+  proto.customProgramCacheKey = function (this: THREE.MeshStandardMaterial) { return 'stone:' + usesStone(this) + (plain ? ':polos' : '') }
 }
