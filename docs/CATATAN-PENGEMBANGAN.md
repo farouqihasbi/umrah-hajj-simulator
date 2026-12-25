@@ -1157,5 +1157,18 @@ Cabang `claude/karakter-haluskan`, atas permintaan pemilik proyek ("haluskan dul
 - Sabuk: gesper logam; di punggung dibuat lebih pendek supaya tidak menembus kain.
 - Lengan: otot lengan atas dan bawah, bahu lebih bulat, kerut siku gamis lebih lunak. Badan pemain dibangun dua potong (`body_up`, `body_low`) yang disambung di pinggang; bagian bawah selalu tertutup kain, jadi segitiganya dipindah ke bahu dan lengan. Jumlah segitiga badan tetap 1.940.
 - Tali kartu di tengkuk masuk ke balik kain.
-- **Belum selesai**: abaya masih menembus hijab panjang saat berdiri, rukuk dan sujud. Mengubah bobot tulang sudah dicoba tiga cara dan tidak menolong, jadi dikembalikan; bentuk hijab panjang perlu dibuat ulang. Gambar tangan dan lutut saat duduk juga belum diubah.
+- **Belum selesai saat itu** (diselesaikan di bagian berikutnya): abaya masih menembus hijab panjang saat berdiri, rukuk dan sujud. Mengubah bobot tulang sudah dicoba tiga cara dan tidak menolong, jadi dikembalikan; bentuk hijab panjang perlu dibuat ulang. Gambar tangan dan lutut saat duduk juga belum diubah.
 - **Belum diuji**: HP sungguhan.
+
+## Hijab dan abaya (2026-12-25)
+
+Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
+
+- **Penyebab tembus**: hijab dan abaya punya bobot tulang sendiri-sendiri, jadi kedua lapisan bertabrakan saat badan menekuk.
+- **Perbaikan** (`weights_over`, `inner` di `tools/blender/build_human.py`): bobot tiap titik hijab diambil dari kain abaya atau lengan tepat di bawahnya, dan hijab selalu berjarak 1,9 sampai 3,9 cm dari abaya (`GAP`). Berlaku untuk keenam model hijab, tokoh pemain dan kerumunan.
+- **Khimar panjang**: sisinya naik sampai siku supaya lengan keluar dari bawahnya; depan dan belakang tetap panjang.
+- **Kartu jamaah wanita**: tali di balik hijab (`idcard_f`); pada hijab panjang dan sepinggang kartunya tertutup kain.
+- **Abaya**: lipatan, kerut lengan dan jahitan keliman dipanggang ke `lipatan_robe_f.webp`. Kain berlipat dan kain polos sekarang memakai kunci shader berbeda (ada ujinya).
+- **Batasan**: ujung bahu lengan abaya masih terlihat di belakang bahu saat rukuk dan sujud; lutut saat duduk bersudut; hijab belum punya gambar lipatan sendiri.
+- **Belum diuji**: HP sungguhan. FPS belum diukur ulang untuk versi ini.
+- **Rujukan gerakan salat (belum dipakai)**: pemilik proyek mengirim "MUSLIM PRAYER ISLAM SALAH" karya sameka, https://sketchfab.com/3d-models/muslim-prayer-islam-salah-eb0f80a7278243b4988b159fc957bbd5, CC BY 4.0: salat dua rakaat, 37,8 detik. Hanya gerakannya yang mungkin dipakai (dengan kredit), bukan tokohnya karena berwajah. Berkasnya tidak disimpan di repo. Urutan gerakannya perlu ditinjau pembimbing.

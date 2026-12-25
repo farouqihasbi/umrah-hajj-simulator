@@ -4,10 +4,11 @@
 
 `python build_human.py <OUT> [kerumunan | nama_simpul,...]` (butuh bpy, numpy, scikit-image; sekitar 2 menit) menulis `minifig.glb`, `minifig_crowd.glb` dan `manusia.blend`. Argumen `kerumunan` hanya membuat model kerumunan. Badan dan busana dibentuk dari medan jarak (SDF), dijadikan mesh, disederhanakan, lalu diberi bayangan celah (AO) sebagai warna titik.
 
-Skrip ini juga memanggang lipatan kain ke `lipatan_<simpul>.webp` (`FOLDS`, `bake_folds`). Sesudahnya salin kedua GLB dan keempat gambar itu ke `public/assets/characters/`, jalankan `bun tools/assets/compress_minifig.mjs` dan `bun tools/assets/compress_minifig.mjs characters/minifig_crowd.glb`, lalu `bun test src/game/render/people`.
+Skrip ini juga memanggang lipatan kain ke `lipatan_<simpul>.webp` (`FOLDS`, `bake_folds`). Sesudahnya salin kedua GLB dan semua gambar itu ke `public/assets/characters/`, jalankan `bun tools/assets/compress_minifig.mjs` dan `bun tools/assets/compress_minifig.mjs characters/minifig_crowd.glb`, lalu `bun test src/game/render/people`.
 
 - Anggaran segitiga: tabel `TRIS`, per potongan, untuk empat tingkat (pemain, kerumunan dekat, sedang, jauh). Satu orang lengkap paling banyak 5.000 (pemain), lalu 3.300 / 1.800 / 450.
 - Badan pemain dibuat dari dua potong yang disambung di pinggang (`body_up`, `body_low`); kerumunan tetap satu potong (`body_fn`). Pinggang selalu tertutup kain di setiap busana.
+- Hijab memakai bobot `over`: mengikuti kain abaya di bawahnya. Bila bentuk abaya atau lengannya diubah, hijab ikut menyesuaikan sendiri.
 - `minifig_crowd.glb`: nama simpul berakhiran `_lod0..2`. Jarak pergantiannya di `src/game/render/people/crowdLod.ts`.
 - Tulang: hips, torso, head, skirt, dan arm, fore, leg, shin, foot kiri dan kanan.
 - 37 klip. Untuk tahap 4: `IdleL` dan `WalkL` (lansia), `Push`, `PushR`, `PushIdle` (mendorong kursi roda). Sikap lansia (`ELDER`) harus sama dengan `ELDER_POSE` di `src/game/render/people/Figures.tsx`, karena tongkat dibuat tegak pada sikap itu.
