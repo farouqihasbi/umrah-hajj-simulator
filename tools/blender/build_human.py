@@ -221,10 +221,29 @@ BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L',
 BI = {b: i for i, b in enumerate(BONES)}
 
 
+def inner(P):
+    """permukaan abaya dan kedua lengannya: lapisan tepat di balik hijab"""
+    return np.minimum.reduce([q['fn'](P) for q in PARTS['robe_f'][:3]])
+
+
+def weights_over(p):
+    """bobot hijab = bobot kain abaya tepat di bawahnya, jadi kedua lapisan bergerak bersama dan tidak saling menembus.
+    Kain depan di muka lengan ikut lengan (terangkat saat lengan maju), kain punggung ikut badan."""
+    x, y, z = p.T; body = weights(p, 'kain'); W = body.copy(); dr = PARTS['robe_f'][0]['fn'](p)
+    for i, (s, sfx) in enumerate(((1, 'L'), (-1, 'R'))):
+        ds = PARTS['robe_f'][1 + i]['fn'](p); arm = weights(p, 'sleeve_' + sfx)
+        a, b = BI['arm_' + sfx], BI['fore_' + sfx]; lim = arm[:, b] * .3; arm[:, a] += arm[:, b] - lim; arm[:, b] = lim   # di bawah siku kain menggantung
+        t = np.maximum(sstep(-.025, .025, dr - ds), sstep(.0, -.06, y) * sstep(.10, .175, x * s) * sstep(1.36, 1.26, z)) * (x * s > 0)
+        W = W * (1 - t[:, None]) + arm * t[:, None]
+    k = sstep(1.38, 1.47, z); W *= (1 - k)[:, None]; W[:, BI['head']] += k
+    return W
+
+
 def weights(p, kind):
     """kind: body | trunk | kain | cape | sleeve_L/R | hand_L/R | kepala | hood | hoodcape | nama tulang tunggal"""
     n = len(p); W = np.zeros((n, len(BONES))); x, y, z = p.T
     if kind in BI: W[:, BI[kind]] = 1; return W
+    if kind == 'over': return weights_over(p)
     def armw(s, w, sfx):
         a, b, c = side(SH, s), side(EL, s), side(WR, s); d = c - a
         t = (b[2] - z) / 1.0
@@ -392,6 +411,9 @@ part('hair_medium', hair_fn(.013, .0028, 90, (1.622, 1.535, 1.450), 9, .012), *H
 
 
 # ---------------------------------------------------------------- hijab
+GAP = .019      # jarak hijab dari abaya
+
+
 def hijab_fn(hem, zs, rx, ry, cy, fold=.006, tip=0.0, cover=False):
     """kerudung: kain melingkari wajah, terkumpul di bawah dagu, lalu jatuh di bahu dan dada sampai `hem`"""
     def fn(P):
@@ -410,6 +432,8 @@ def hijab_fn(hem, zs, rx, ry, cy, fold=.006, tip=0.0, cover=False):
         low = hem - .012 * np.cos(th * 3 + .6) - tip * np.maximum(0, np.cos(th)) ** 5 - tip * .8 * np.maximum(0, -np.cos(th)) ** 5
         c = tube(P, zs, rx, ry, cy, f, 2.2)
         for s in (-1, 1): c = smin(c, np.minimum(ell(P, side(np.array([.150, .010, 1.335]), s), (.092, .096, .092)), sd_trap(P, s, .034)) - f, .06)
+        c = smin(c, inner(P) - GAP - .008 * sstep(.0, .08, y) - .012 * sstep(.10, .15, np.abs(x)) * sstep(1.02, 1.12, z), .03)   # selalu di luar abaya dan lengannya
+        if cover: low = low + .225 * sstep(.115, .205, np.abs(x)) + .03 * sstep(.05, -.05, y)   # khimar: sisinya naik sampai siku, lengan keluar dari bawahnya
         c = smax(c, low - z, .008)
         d = smin(d, c, .035)
         # bukaan wajah: lonjong, masuk sampai kulit kepala
@@ -432,7 +456,7 @@ def hij(node, hem, wide=0.0, tip=0.0, cover=False, fold=.006):
         zs = [lo, 1.18, 1.28] + top if lo < 1.17 else [lo, 1.28] + top
         rx = ([.214 + wide, .208 + wide, .202] if lo < 1.17 else [.206 + wide, .202]) + tx; ry = ([.172 + wide, .166, .156] if lo < 1.17 else [.166, .156]) + ty
     cy = [.004] * (len(zs) - 4) + [.006, .008, .010, .008]
-    part(node, hijab_fn(hem, zs, rx, ry, cy, fold, tip, cover), (-.37, -.25, lo - .02), (.37, .25, 1.72), 'hijab', 'hoodcape' if cover else 'hood', .0055)
+    part(node, hijab_fn(hem, zs, rx, ry, cy, fold, tip, cover), (-.37, -.25, lo - .02), (.37, .25, 1.72), 'hijab', 'over', .0055)
 
 
 hij('hijab_travel', 1.335, 0, 0, False, .003)
@@ -718,7 +742,17 @@ part('robe_m', robe_fn(.095, [.212, .205, .196, .190, .188, .178, .176, .176], [
 PARTS['robe_m'][0]['fine'] = tailor(PARTS['robe_m'][0]['fn'], .095)
 sleeves('robe_m', .013, .012, 'cloth', cuff=True)
 part('robe_f', robe_fn(.018, [.270, .250, .226, .208, .200, .186, .182, .180], [.232, .212, .188, .166, .156, .140, .136, .132], .021, 71, False), (-.33, -.30, .0), (.33, .30, 1.47), 'cloth', 'kain', h=.0066)
-sleeves('robe_f', .020, .030, 'cloth', .012, 72)
+sleeves('robe_f', .020, .030, 'cloth', .012, 72, cuff=True)
+
+
+def abaya_fine(P):
+    """jahitan keliman dan kerut halus abaya di pinggang dan di bawah lengan"""
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 30, 74); th = np.arctan2(x, -y)
+    d = PARTS['robe_f'][0]['fn'](P) - .0014 * sstep(.066, .064, z) + .0011 * groove(z - .061, .0014)
+    return d - .0022 * rdg(th * 16 + n1 * 2.4 + z * 4) * sstep(1.12, .80, z) - .0017 * rdg(z * 74 + np.abs(x) * 80 + n1 * 3.5) * sstep(.95, 1.04, z) * sstep(1.30, 1.20, z) - .0008 * n1
+
+
+PARTS['robe_f'][0]['fine'] = abaya_fine
 
 
 def shirt_fn(P):
@@ -789,6 +823,8 @@ def lany(P):
 
 
 part('idcard', lany, (-.10, -.19, 1.12), (.10, .10, 1.47), 'lanyard', 'torso', h=.004)
+# di balik hijab yang menutup dada hanya kartunya yang tampak, talinya tertutup kain
+PARTS['idcard_f'] = PARTS['idcard'][:2]
 # tali tas dari bahu kanan ke pinggul kiri
 part('bag', lambda P: band(P, (.785, 0, .62), .800, .016, .004, .004), (-.27, -.21, .85), (.27, .21, 1.48), 'acc', 'torso', h=.005)
 # bag_f: untuk hijab yang menutup bahu; talinya berhenti di balik kain supaya tidak menembus hijab
@@ -855,7 +891,7 @@ TRIS = {
     'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(850, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(980, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
     'sandal': [(46, 0, 0, 0), (76, 0, 0, 0), (60, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
     'robe_m': [(1040, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
-    'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)],
+    'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)], 'idcard_f': [(30, 14, 14, 0), (12, 0, 0, 0)],
     'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
     'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
     'handbag': [(120, 0, 0, 0), (60, 0, 0, 0)], 'shopbag': [(80, 0, 0, 0), (60, 0, 0, 0)], 'docs': [(12, 0, 0, 0), (12, 0, 0, 0)],
@@ -882,7 +918,7 @@ def ao(p, nrm, trees, n=28, far=.16, lift=.005):
 
 # ---------------------------------------------------------------- gambar lipatan
 # simpul yang lipatan, jahitan dan kerutnya dipanggang ke gambar `lipatan_<simpul>.webp` (R, G = arah normal; B = keteduhan lipatan)
-FOLDS = {'izar': 1024, 'rida': 1024, 'rida_idtiba': 1024, 'robe_m': 1024}
+FOLDS = {'izar': 1024, 'rida': 1024, 'rida_idtiba': 1024, 'robe_m': 1024, 'robe_f': 1024}
 
 
 def bake_folds(node, me, fns, piece):

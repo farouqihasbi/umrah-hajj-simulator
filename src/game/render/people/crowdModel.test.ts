@@ -6,7 +6,7 @@ import { CROWD_LOD, crowdLod } from './crowdLod'
 import { partsFor } from './parts'
 import * as THREE from 'three'
 import { floatCopy } from './attr'
-import { FOLD_NODES } from './fabric'
+import { FOLD_NODES, dressMaterial } from './fabric'
 
 /** baca bagian JSON sebuah berkas GLB */
 function glb(name: string) {
@@ -32,7 +32,7 @@ test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hil
   for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
     if (!on || full.tris[part] === undefined || ['sandal', 'flag'].includes(part)) continue
     expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
-    if (!['bag', 'bag_f', 'bag_i', 'idcard'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
+    if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
   }
   for (const m of crowd.mats) expect(full.mats).toContain(m)
 })
@@ -110,6 +110,16 @@ test('gambar lipatan: satu per simpul berbusana, 1024 px atau kurang, kecil, dan
     for (const p of j.meshes[j.nodes.find((x: { name: string }) => x.name === n).mesh].primitives) expect(p.attributes.TEXCOORD_0).toBeDefined()
   }
   expect(total).toBeLessThan(400 * 1024)
+})
+
+test('kain polos dan kain berlipat tidak berbagi shader', () => {
+  const key = (node: string) => dressMaterial(new THREE.MeshStandardMaterial(), 'cloth', node).customProgramCacheKey()
+  expect(key('robe_f')).not.toBe(key('shirt')); expect(key('robe_f')).not.toBe(key('robe_m')); expect(key('izar')).toBe(key('rida'))
+})
+
+test('hijab yang menutup dada: tali kartu di balik kain, kartunya tidak tampak pada hijab panjang', () => {
+  const on = (hijabStyle: Look['hijabStyle']) => { const p = partsFor({ ...playerLook(true, 'HOTEL'), idCard: true, hijabStyle }, false, false); return [p.idcard, p.idcard_f] }
+  expect(on('travel')).toEqual([true, false]); expect(on('sedang')).toEqual([false, true]); expect(on('panjang')).toEqual([false, false])
 })
 
 test('tinggi kancing di shader sama dengan yang dibuat skrip Blender', () => {

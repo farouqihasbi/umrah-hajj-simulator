@@ -39,7 +39,9 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry =
     // sandal terbuka untuk pria berihram dan bergamis (kaki tampil sewarna kulit); busana lain memakai sepatu
     sandal: (ihram || (!L.female && L.outfit === 'gamis')) && !carry.barefoot,
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female, shirt: wearsShirt(L), pants: wearsShirt(L),
-    vest: L.outfit === 'staff', idcard: L.idCard, 
+    vest: L.outfit === 'staff', idcard: L.idCard && !packOut,
+    // hijab yang menutup dada: talinya di balik kain, kartunya tampak bila hijabnya tidak sampai menutupinya
+    idcard_f: L.idCard && packOut && L.hijabStyle !== 'panjang' && L.hijabStyle !== 'pinggang',
     // pria berihram: tali tasnya di balik kain atas (`bag_i` = tasnya saja); saat idtiba' tasnya ikut tertutup kain
     bag: L.sling && !packOut && !ihram, bag_f: L.sling && packOut, bag_i: L.sling && ihram && !idtiba, flag, tongkat: !!L.cane,
     // tangan kiri hanya memegang satu barang: tas belanja, lalu dokumen, lalu tas tangan

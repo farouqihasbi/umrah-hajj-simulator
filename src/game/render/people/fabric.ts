@@ -13,7 +13,7 @@ const KIND: Record<string, Kind> = {
   fringe: 'fringe', kopiah: 'knit', belt: 'leather', sandal: 'leather',
 }
 /** simpul busana yang lipatan, jahitan dan kerutnya dipanggang ke gambar (tools/blender/build_human.py: bake_folds) */
-export const FOLD_NODES = ['izar', 'rida', 'rida_idtiba', 'robe_m'] as const
+export const FOLD_NODES = ['izar', 'rida', 'rida_idtiba', 'robe_m', 'robe_f'] as const
 type FoldNode = (typeof FOLD_NODES)[number]
 const isFold = (n: string): n is FoldNode => (FOLD_NODES as readonly string[]).includes(n)
 export const foldUrl = (node: FoldNode) => assetUrl(`/assets/characters/lipatan_${node}.webp`)
@@ -93,12 +93,12 @@ const BODY: Record<Kind, string> = {
 
 /**
  * pasang rincian permukaan menurut nama bahan model; bahan lain (kartu, tali) dibiarkan. `node` = nama simpul busananya:
- * kain ihram dan gamis pria memakai anyaman dan gambar lipatannya sendiri.
+ * kain ihram, gamis pria dan abaya memakai gambar lipatannya sendiri.
  */
 export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node = '') {
   m.userData.noBrick = true
   const fold = name === 'cloth' && isFold(node) ? node : null
-  const kind: Kind | undefined = fold ? (fold === 'robe_m' ? 'gamis' : 'towel') : KIND[name]
+  const kind: Kind | undefined = fold ? (fold === 'robe_m' ? 'gamis' : fold === 'robe_f' ? 'cloth' : 'towel') : KIND[name]
   if (!kind) return m
   const uv = !!fold || kind === 'fringe'
   if (kind === 'fringe') m.side = THREE.DoubleSide
@@ -111,6 +111,6 @@ export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node 
       // cahaya yang menembus kulit di tepi dan sisi teduh; kain tipis juga sedikit meneruskan cahaya
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  { float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * ${kind === 'skin' ? 'vec3(.09, .035, .02) * (1. + 1.5 * rim)' : kind === 'hair' || kind === 'leather' ? 'vec3(.02)' : 'vec3(.05) * (1. + rim)'}; }`)
   }
-  m.customProgramCacheKey = () => 'person:' + kind
+  m.customProgramCacheKey = () => 'person:' + kind + (fold ? ':lipatan' : '')   // kain polos dan kain berlipat memakai shader berbeda
   return m
 }
