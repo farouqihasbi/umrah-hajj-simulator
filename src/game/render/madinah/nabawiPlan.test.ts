@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
-import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, PLAZA_RING, SERVICES, fenceRuns, MIMBAR, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, PLAZA_RING, SERVICES, fenceRuns, MIMBAR, MIMBAR_BOX, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
 import { MIHRABS, MUWAJAHAH, PILLARS } from '../../data/nabawiOld'
 import { DOME_BAYS, DOME_MAP, DOME_SPAN, SLIDING_DOMES } from './domes'
 import * as N from './nabawiModules'
+import { nabawiDalamMods } from './nabawiDalamModules'
 
 // Denah Masjid Nabawi langkah 1: ukuran dari peta dan sumber tertulis (docs/ARSITEKTUR-NABAWI.md, docs/UKURAN.md).
 const area = (r: { x0: number; x1: number; z0: number; z1: number }) => (r.x1 - r.x0) * (r.z1 - r.z0)
@@ -86,16 +87,16 @@ test('bukaan pintu bebas dari ruas dinding padat: orang selebar bahu bisa lewat 
 })
 test('lengkung menghubungkan tiang yang bersebelahan; langit-langit dan atap menutup seluruh bangunan kecuali petak kubah dan halaman', () => {
   const cols = N.nabawiColumns(), near = (x: number, z: number) => cols.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.01)
-  for (const a of N.nabawiArches()) {
-    const half = ((a.s?.[0] ?? 1) * NB_BAY) / 2, [x, , z] = a.p, ew = !a.ry
+  for (const [span, a] of [...N.saudiArches().map((m) => [NB_BAY, m] as const), ...N.ottomanArches().map((m) => [OT_BAY.z, m] as const)]) {
+    const half = ((a.s?.[0] ?? 1) * span) / 2, [x, , z] = a.p, ew = !a.ry
     expect(near(x - (ew ? half : 0), z - (ew ? 0 : half)) && near(x + (ew ? half : 0), z + (ew ? 0 : half))).toBe(true)
   }
   const foot = (MQ.x1 - MQ.x0) * (MQ.zWing - MQ.zNorth) + (MQ.oldX1 - MQ.oldX0) * (MQ.zQibla - MQ.zWing), open = 27 * 324 + N.COURTS.reduce((s, c) => s + area(c), 0) - N.porchRects().reduce((s, c) => s + area(c), 0)
-  const roof = N.nabawiRoof().reduce((s, r) => s + area(r), 0), ceil = [...N.nabawiCeiling(), ...N.ottomanDomeCeilings()].reduce((s, m) => s + (m.s?.[0] ?? 1) * (m.s?.[2] ?? 1) * 36, 0)
+  const roof = N.nabawiRoof().reduce((s, r) => s + area(r), 0), ceil = N.saudiCeiling().reduce((s, m) => s + (m.s?.[0] ?? 1) * (m.s?.[2] ?? 1) * 36, 0) + N.ottomanBays().reduce((s, b) => s + b.w * b.d, 0)
   // tepi bangunan lama di selatan dibulatkan ke garis kisi: selisih kecil diperbolehkan
   expect(Math.abs(roof - (foot - open)) / foot).toBeLessThan(0.005); expect(Math.abs(ceil - (foot - open)) / foot).toBeLessThan(0.005)
   // tidak ada petak langit-langit di atas petak kubah
-  for (const c of N.domeCourts()) expect(N.nabawiCeiling().some((m) => m.p[0] > c.x0 && m.p[0] < c.x1 && m.p[2] > c.z0 && m.p[2] < c.z1)).toBe(false)
+  for (const c of N.domeCourts()) expect(N.saudiCeiling().some((m) => m.p[0] > c.x0 && m.p[0] < c.x1 && m.p[2] > c.z0 && m.p[2] < c.z1)).toBe(false)
 })
 test('menara tidak tertabrak tiang', () => {
   const cols = N.nabawiColumns()
@@ -146,9 +147,9 @@ test('mimbar di ujung barat Raudhah, Mihrab Nabawi di timurnya, Mihrab Sulaimani
   expect(MIMBAR[0] > RAWDAH.x0 && MIMBAR[0] < RAWDAH.x0 + OT_BAY.x && MIMBAR[1] > RAWDAH.z0 && MIMBAR[1] < RAWDAH.z1).toBe(true)
   expect(byId.nabawi[0]).toBeGreaterThan(MIMBAR[0]); expect(byId.nabawi[0]).toBeLessThan(RAWDAH.x1); expect(byId.nabawi[1]).toBe(RAWDAH.z1)
   expect(byId.sulaimani[0]).toBeLessThan(MIMBAR[0]); expect(MQ.zQibla - byId.utsmani[1]).toBeLessThan(1.5)
-  // badan mihrab selebar 3,4 m dan mimbar 1,7 × 3 m tidak menimpa tiang
+  // badan mihrab selebar 3,4 m dan tapak mimbar tidak menimpa tiang
   for (const p of Object.values(byId)) expect(cols.some((c) => Math.abs(c[0] - p[0]) < 2.2 && Math.abs(c[1] - p[1]) < 0.9)).toBe(false)
-  expect(cols.some((c) => Math.abs(c[0] - MIMBAR[0]) < 1.4 && Math.abs(c[1] - MIMBAR[1]) < 2)).toBe(false)
+  expect(cols.some((c) => c[0] > MIMBAR_BOX.x0 - 0.5 && c[0] < MIMBAR_BOX.x1 + 0.5 && c[1] > MIMBAR_BOX.z0 && c[1] < MIMBAR_BOX.z1)).toBe(false)
   for (const m of [...MIHRABS, ...PILLARS]) { expect(m.name.length).toBeGreaterThan(5); expect(/[\u0600-\u06ff]/.test(m.arab)).toBe(true); expect(m.note.length).toBeGreaterThan(10) }
 })
 test('enam tiang bernama di Raudhah adalah tiang sungguhan; tiga di antaranya di garis pagar kamar makam', () => {
@@ -168,7 +169,7 @@ test('tiap petak penuh bagian Utsmani berkubah, kecuali di bawah Kubah Hijau; ku
   const bays = N.ottomanBays(), domed = bays.filter((b) => b.domed)
   expect(bays.reduce((s, b) => s + b.w * b.d, 0)).toBeGreaterThan((MQ.oldX1 - MQ.oldX0) * (MQ.zQibla - MQ.zOttoman))
   // dikurangi sembilan petak di bawah Kubah Hijau dan dua petak kaki menara sisi kiblat
-  expect(domed.length).toBe(17 * 8 - 9 - 2); expect(N.silverDomes().length).toBe(domed.length); expect(N.ottomanDomeCeilings().length).toBe(domed.length)
+  expect(domed.length).toBe(17 * 8 - 9 - 2); expect(N.silverDomes().length).toBe(domed.length); expect(nabawiDalamMods().nd_kubah_lama.length).toBe(domed.length)
   for (const b of domed) { expect(b.w).toBeCloseTo(OT_BAY.x, 5); expect(b.d).toBeCloseTo(OT_BAY.z, 5); expect(b.x > CHAMBER.x0 && b.x < CHAMBER.x1 && b.z > CHAMBER.z0 && b.z < CHAMBER.z1).toBe(false) }
   // dua kubah yang lebih besar: di depan Mihrab Utsmani dan di balik Bab as-Salam
   expect(N.silverDomes().filter((d) => (d.s?.[0] ?? 1) > 2.5).length).toBe(2)

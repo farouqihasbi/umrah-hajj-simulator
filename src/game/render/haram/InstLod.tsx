@@ -10,6 +10,7 @@ import { MASYAIR_MODULES, type MasyairModName } from '../masyair/modules'
 import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
 import { NABAWI_MODULES, type NabawiModName } from '../madinah/nabawiModules'
+import { NABAWI_DALAM_MODULES, type NabawiDalamModName } from '../madinah/nabawiDalamModules'
 import { QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
 import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
@@ -23,11 +24,13 @@ export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
 export const PERLENGKAPAN_URL = assetUrl('/assets/buildings/perlengkapan_haram.glb')
 /** interior dan atap Masjid Quba: baru diunduh saat pemain mendekati kawasannya (render/madinah/Quba.tsx) */
 export const QUBA_URL = assetUrl('/assets/buildings/quba.glb')
+/** interior Masjid Nabawi: baru diunduh saat pemain mendekati masjidnya (render/madinah/NabawiDalam.tsx) */
+export const NABAWI_DALAM_URL = assetUrl('/assets/buildings/nabawi_dalam.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | QubaModName
-const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...QUBA_MODULES }
-const urlOf = (name: AnyMod) => (name in QUBA_MODULES ? QUBA_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | QubaModName | NabawiDalamModName
+const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
+const urlOf = (name: AnyMod) => (name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
@@ -85,6 +88,17 @@ export function useQubaLight(night: boolean) {
     quba.shadowSide = THREE.DoubleSide
     // malam: pantulan lampu di sisi yang membelakangi cahaya, seperti Masjid Nabawi
     quba.emissiveMap = quba.map; quba.emissive.set('#ffe0ae'); quba.emissiveIntensity = night ? 0.18 : 0; quba.needsUpdate = true
+  }, [materials, night])
+}
+/** interior Masjid Nabawi: lampu, dan pantulan cahaya hangat dari ribuan lampunya (ruangnya terang siang dan malam) */
+export function useNabawiDalamLight(night: boolean) {
+  const { materials } = useGLTF(NABAWI_DALAM_URL)
+  useEffect(() => {
+    const { cahaya, dalam } = materials as Record<string, THREE.MeshStandardMaterial>
+    cahaya.emissiveIntensity = night ? 1.7 : 1.1
+    // kubah dan plafonnya satu sisi: tanpa DoubleSide matahari menembus dari atas
+    dalam.shadowSide = THREE.DoubleSide
+    dalam.emissiveMap = dalam.map; dalam.emissive.set('#ffe6c0'); dalam.emissiveIntensity = night ? 0.3 : 0.12; dalam.needsUpdate = true
   }, [materials, night])
 }
 export function useLayananLight(night: boolean) {

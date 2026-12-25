@@ -1272,3 +1272,15 @@ Cabang `claude/interior-quba`, atas permintaan pemilik proyek ("sekarang interio
 - **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang, server pengembangan): ruang shalat malam 60 (terendah 57), halaman siang 58 (terendah 57). Segitiga per layar 200 sampai 337 ribu; dari halaman sedikit di atas batas awal 300 ribu di `docs/ASET.md`.
 - **Batasan**: jumlah kubah kecil 48, sedangkan sumber menyebut 56 atau 54 kubah seluruhnya; atap datar di utara, susunan pola lantai, profil lengkung, ukuran lampu dan perabot adalah perkiraan; tempat wudhu dan lantai wanita di atas tidak digambarkan.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Pengaturan area shalat belum ditinjau pembimbing.
+
+## Interior Masjid Nabawi (2026-12-26)
+
+Cabang `claude/interior-nabawi`, lanjutan interior Masjid Quba dengan cara yang sama.
+
+- **Bentuk**: 20 modul, 505 permukaan NURBS (`tools/rhino/interior.py` jenis 16 sampai 28, ditambah lengkung dan kubah jenis 8 dan 9). `build_nabawi_dalam.py` menyusun masjid dari daftar letak yang sama dengan permainan, lalu menghitung cahaya ke warna titik.
+- **Permainan**: `nabawi_dalam.glb` 1,7 MB, diambil hanya saat pemain mendekati masjid; `nabawi.glb` turun dari 1,35 menjadi 1,2 MB. Mimbar, mukabbariyah dan Dakkat al-Aghawat punya tabrakan.
+- **Kaligrafi**: bidang di pagar, mihrab, mimbar dan dinding kiblat kosong bertanda "perlu aset kaligrafi".
+- **Cacat yang ditemukan saat memeriksa**: tes pejalan baru menemukan rute lama menyerempet tiang Utsmani di tiga belokan (izin, Raudhah, Muwajahah). Titik rutenya digeser paling banyak 1,5 m; tes garis lurus yang lama dan tes pejalan sekarang lulus bersama.
+- **Uji**: `nabawiDalam.test.ts`, `nabawiPlan.test.ts`; `?autopilot=nabawi` berakhir `screen=complete step=13` untuk pria dan wanita. Layar 360 px tidak bergeser ke samping.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, siang, server pengembangan): 50 sampai 68 di enam titik; Raudhah 50, sisi kiblat pagar 57, perluasan 57 dan 68. Segitiga per layar 184 sampai 308 ribu; dua titik sedikit di atas batas awal 300 ribu di `docs/ASET.md`.
+- **Belum diuji**: HP sungguhan; FPS malam; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.

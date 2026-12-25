@@ -27,6 +27,26 @@
     "qb_mimbar": { "jenis": 12, "bentang": 1.1, "tinggi": 2.3, "garis": 3.4, "lengan": 10, "awal": 1.5, "puncak": 6.6 },
     "qb_lampu": { "jenis": 13, "garis": 3.6, "gantung": 10.5, "tingkat": 3, "lengan": 32 },
     "qb_mahkota": { "jenis": 14, "bentang": 2.92, "tinggi": 1.25, "tebal": 0.3, "pelipit": 0.45, "sel": 4 },
-    "qb_tenda": { "jenis": 15, "bentang": 28.8, "awal": 10.3, "sayap": 1.46, "dalam": 0.9, "pelipit": 0.55 }
+    "qb_tenda": { "jenis": 15, "bentang": 28.8, "awal": 10.3, "sayap": 1.46, "dalam": 0.9, "pelipit": 0.55 },
+    "nd_tiang": { "jenis": 16, "kaki": 0.4, "awal": 5.6, "sayap": 0.62, "dalam": 1.05, "batu": 0.68, "garis": 0.95, "pilar": 0, "lengan": 4 },
+    "nd_tiang_lama": { "jenis": 16, "kaki": 0.28, "awal": 5.6, "sayap": 0.44, "dalam": 0.72, "batu": 0.42, "garis": 0.5, "pelipit": 2.5, "pilar": 0, "tingkat": 1 },
+    "nd_tiang_raudhah": { "jenis": 16, "kaki": 0.28, "awal": 5.6, "sayap": 0.44, "dalam": 0.72, "batu": 0.42, "garis": 0.5, "pelipit": 2.5, "pilar": 1, "tingkat": 1 },
+    "nd_lengkung": { "jenis": 17, "bentang": 6.0, "tinggi": 12.55, "tebal": 0.8, "kaki": 0.6, "awal": 5.6, "garis": 0.3, "puncak": 9.0, "batu": 0.58, "pelipit": 10.1, "sayap": 0.9, "dalam": 0.7 },
+    "nd_plafon": { "jenis": 18, "bentang": 6.0, "tinggi": 12.55, "sayap": 0.9, "dalam": 0.7, "sel": 3 },
+    "nd_lampu": { "jenis": 19, "garis": 3.4, "gantung": 5.6, "lengan": 16 },
+    "nd_kubah_geser": { "jenis": 20, "bentang": 18.0, "garis": 14.2, "puncak": 3.7, "lengan": 16 },
+    "nd_lengkung_lama": { "jenis": 8, "bentang": 5.0, "tinggi": 10.4, "tebal": 0.6, "kaki": 0.3, "awal": 5.6, "puncak": 8.5, "batu": 0.22, "pelipit": 0.12 },
+    "nd_kubah_lama": { "jenis": 9, "bentang": 4.4, "awal": 5.6, "puncak": 8.5, "batu": 0.34, "pelipit": 0.3, "tinggi": 2.5, "garis": 2.6 },
+    "nd_kisi_selatan": { "jenis": 21, "bentang": 5.0, "kaki": 0.3, "awal": 5.6, "puncak": 8.5, "garis": 3.5, "pilar": 1 },
+    "nd_kisi": { "jenis": 21, "bentang": 5.0, "kaki": 0.3, "awal": 5.6, "puncak": 8.5, "garis": 3.5, "pilar": 0 },
+    "nd_mihrab_nabawi": { "jenis": 22, "bentang": 3.4, "tinggi": 4.6, "garis": 1.5, "awal": 2.35, "puncak": 3.35, "dalam": 0.8, "tebal": 1.0, "pilar": 1 },
+    "nd_mihrab_sulaimani": { "jenis": 22, "bentang": 3.2, "tinggi": 4.4, "garis": 1.4, "awal": 2.3, "puncak": 3.2, "dalam": 0.75, "tebal": 0.95, "pilar": 1 },
+    "nd_mihrab_utsmani": { "jenis": 22, "bentang": 3.9, "tinggi": 5.3, "garis": 1.8, "awal": 2.7, "puncak": 3.9, "dalam": 0.8, "tebal": 0.9, "pilar": 0 },
+    "nd_mimbar": { "jenis": 23, "bentang": 1.2, "tinggi": 2.6, "garis": 3.3, "awal": 2.1, "puncak": 7.9, "pelipit": 3.7 },
+    "nd_mukabbariyah": { "jenis": 24, "bentang": 4.2, "garis": 3.4, "tinggi": 2.4, "pelipit": 1.0, "kaki": 0.15 },
+    "nd_lampu_lama": { "jenis": 25, "garis": 1.5, "gantung": 5.2, "lengan": 8 },
+    "nd_kiblat": { "jenis": 26, "bentang": 5.33, "tinggi": 10.4, "kaki": 0.34, "awal": 5.6 },
+    "nd_dakka": { "jenis": 27, "bentang": 14.4, "garis": 3.8, "tinggi": 0.5, "pelipit": 0.7, "sel": 6 },
+    "nd_balok": { "jenis": 28, "bentang": 5.0, "kaki": 0.4, "awal": 5.38, "gantung": 0.55 }
   }
 }

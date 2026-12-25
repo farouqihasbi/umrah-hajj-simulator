@@ -1,0 +1,82 @@
+import { expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { CHAMBER, DAKKA_BOX, MIMBAR_BOX, MQ, MUKABBARIYAH, NB_BAY, OT_BAY, RAWDAH, type Pt } from '../../config/madinah'
+import { PLAYER } from '../../config/world'
+import { stepsFor } from '../../data/madinahMission'
+import { MIHRABS, PILLARS } from '../../data/nabawiOld'
+import { newMission, stepMission } from '../../logic/mission'
+import { DOME_SPAN } from './domes'
+import { NABAWI_DALAM_MODULES, mukabbariyahPosts, nabawiDalamMods, nearNabawi, type NabawiDalamModName } from './nabawiDalamModules'
+import * as N from './nabawiModules'
+
+const root = join(import.meta.dir, '../../../..'), buf = readFileSync(join(root, 'public/assets/buildings/nabawi_dalam.glb')), g = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
+type Prim = { indices: number; attributes: { POSITION: number } }
+const prims = (n: string) => g.meshes[g.nodes.find((o: { name: string }) => o.name === n).mesh].primitives as Prim[]
+const tris = (n: string) => prims(n).reduce((s, p) => s + g.accessors[p.indices].count / 3, 0)
+const box = (n: string) => { const a = prims(n).map((p) => g.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
+const names = Object.keys(NABAWI_DALAM_MODULES) as NabawiDalamModName[], mods = nabawiDalamMods(), P = JSON.parse(readFileSync(join(root, 'tools/rhino/interior.json'), 'utf8')).modul
+
+test('tiap modul interior Nabawi punya tiga tingkat detail yang makin ringan, muat di bola pembungkusnya, dan terpasang', () => {
+  for (const n of names) {
+    const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), b = box(`${n}_lod0`), m = NABAWI_DALAM_MODULES[n]
+    expect(t[0], n).toBeLessThanOrEqual(30000); expect(t[1], n).toBeLessThanOrEqual(t[0]); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(mods[n].length, n).toBeGreaterThan(0)
+    const far = Math.max(...[b.min[0], b.max[0]].flatMap((x) => [b.min[1], b.max[1]].flatMap((y) => [b.min[2], b.max[2]].map((z) => Math.hypot(x, y - m.cy, z)))))
+    expect(far, n).toBeLessThanOrEqual(m.r + 1.5)
+  }
+  // modul yang dipakai ribuan kali harus sangat ringan dari jauh
+  for (const n of ['nd_tiang', 'nd_lengkung', 'nd_plafon'] as const) expect(tris(`${n}_lod2`), n).toBeLessThan(100)
+  expect(buf.length).toBeLessThan(2e6)
+})
+test('parameter Rhino memakai kisi, awal lengkung dan tinggi ruang yang sama dengan permainan', () => {
+  expect([P.nd_lengkung.bentang, P.nd_plafon.bentang]).toEqual([NB_BAY, NB_BAY]); expect(P.nd_kubah_geser.bentang).toBe(DOME_SPAN * NB_BAY)
+  for (const n of ['nd_tiang', 'nd_tiang_lama', 'nd_tiang_raudhah', 'nd_lengkung', 'nd_lengkung_lama', 'nd_kubah_lama', 'nd_kisi', 'nd_kisi_selatan', 'nd_kiblat']) expect(P[n].awal, n).toBe(MQ.spring)
+  expect([P.nd_lengkung.tinggi, P.nd_plafon.tinggi]).toEqual([MQ.ceil, MQ.ceil]); expect([P.nd_lengkung.sayap, P.nd_lengkung.dalam]).toEqual([P.nd_plafon.sayap, P.nd_plafon.dalam])
+  expect([P.nd_lengkung_lama.bentang, P.nd_kisi.bentang, P.nd_balok.bentang]).toEqual([OT_BAY.z, OT_BAY.z, OT_BAY.z]); expect(P.nd_lengkung_lama.tinggi).toBe(OT_BAY.ceil)
+  // kubah Utsmani bertemu lengkungnya: setengah bukaan dan puncaknya sama, dan seluruhnya di bawah atap
+  expect(P.nd_kubah_lama.bentang).toBeCloseTo(OT_BAY.z - 2 * P.nd_lengkung_lama.kaki, 6); for (const n of ['nd_kubah_lama', 'nd_kisi', 'nd_kisi_selatan']) expect(P[n].puncak, n).toBe(P.nd_lengkung_lama.puncak)
+  expect(box('nd_kubah_lama_lod0').max[1]).toBeLessThan(MQ.roof); expect(MQ.ceil + box('nd_kubah_geser_lod0').max[1]).toBeLessThan(16.65)
+  // gelang kuningan tiang lama 2,50 m (sumber tertulis)
+  expect([P.nd_tiang_lama.pelipit, P.nd_tiang_raudhah.pelipit]).toEqual([2.5, 2.5])
+})
+test('tiang, lengkung dan petak: semua tiang terpakai, tiang bernama berlapis marmer Raudhah, dua belas petak pagar menghadap ke luar', () => {
+  expect(mods.nd_tiang.length).toBe(N.saudiColumns().length); expect(mods.nd_tiang_lama.length + mods.nd_tiang_raudhah.length).toBe(N.ottomanColumns().length)
+  for (const p of PILLARS) expect(mods.nd_tiang_raudhah.some((m) => Math.hypot(m.p[0] - p.p[0], m.p[2] - p.p[1]) < 0.01), p.id).toBe(true)
+  const kisi = [...mods.nd_kisi, ...mods.nd_kisi_selatan]; expect(kisi.length).toBe(12); expect(mods.nd_kisi_selatan.every((m) => m.p[2] === CHAMBER.z1)).toBe(true)
+  const cx = (CHAMBER.x0 + CHAMBER.x1) / 2, cz = (CHAMBER.z0 + CHAMBER.z1) / 2
+  for (const m of kisi) { const ry = m.ry ?? 0, d = Math.sin(ry) * (m.p[0] - cx) + Math.cos(ry) * (m.p[2] - cz); expect(d).toBeGreaterThan(7) }
+  // tidak ada lampu, balok atau kubah di dalam pagar kamar makam
+  for (const n of ['nd_kubah_lama', 'nd_lampu_lama', 'nd_balok', 'nd_langit_lama'] as const) for (const m of mods[n]) expect(m.p[0] > CHAMBER.x0 - 0.1 && m.p[0] < CHAMBER.x1 + 0.1 && m.p[2] > CHAMBER.z0 - 0.1 && m.p[2] < CHAMBER.z1 + 0.1, n).toBe(false)
+})
+test('mihrab dan mimbar menghadap jamaah di utara; kisah dan ayat tidak digambar: bidangnya kosong bertanda', () => {
+  for (const n of ['nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar'] as const) expect(mods[n].map((m) => m.ry), n).toEqual([Math.PI])
+  // tapak mimbar di permainan memuat modelnya (model diputar 180 derajat)
+  const b = box('nd_mimbar_lod0'), [m] = mods.nd_mimbar
+  expect(m.p[2] - b.max[2]).toBeGreaterThan(MIMBAR_BOX.z0 - 0.25); expect(m.p[0] + b.max[0]).toBeLessThan(MIMBAR_BOX.x1 + 0.1); expect(MIMBAR_BOX.z0).toBeGreaterThan(RAWDAH.z0)
+  const src = readFileSync(join(root, 'tools/blender/build_nabawi_dalam.py'), 'utf8'); expect(src).toContain('perlu aset kaligrafi'); expect(/[\u0600-\u06ff]/.test(src)).toBe(false)
+})
+test('mukabbariyah dan Dakkat al-Aghawat berdiri di antara tiang, tidak menimpa tiang, mimbar, pagar, atau wadah Zamzam', () => {
+  const cols = N.ottomanColumns()
+  for (const [x, z] of mukabbariyahPosts()) expect(cols.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.9)).toBe(false)
+  expect(MUKABBARIYAH[1] + 1.7).toBeLessThan(MIMBAR_BOX.z0 - 3)
+  for (const [x, z] of [...cols, ...N.ZAMZAM]) expect(x > DAKKA_BOX.x0 - 0.5 && x < DAKKA_BOX.x1 + 0.5 && z > DAKKA_BOX.z0 - 0.5 && z < DAKKA_BOX.z1 + 0.5).toBe(false)
+  expect(CHAMBER.z0 - DAKKA_BOX.z1).toBeGreaterThan(3)
+})
+test('pejalan yang mengikuti pembimbing menyelesaikan misi Nabawi tanpa menyentuh tiang, dinding, mimbar, mihrab, pagar, atau pelataran', () => {
+  const r = PLAYER.radius, saudi = N.saudiColumns(), ot = N.ottomanColumns(), walls = N.wallSolids(), kotak = [CHAMBER, MIMBAR_BOX, DAKKA_BOX, ...MIHRABS.map((m) => ({ x0: m.p[0] - 2, x1: m.p[0] + 2, z0: m.p[1] - 0.8, z1: m.p[1] + 0.8 }))]
+  const touch = (x: number, z: number) => saudi.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.7 + r) ? 'tiang' : ot.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.5 + r) ? 'tiang lama' : mukabbariyahPosts().some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.3 + r) ? 'mukabbariyah'
+    : kotak.some((b) => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) ? 'perabot' : walls.some(({ a, b }) => Math.abs(x - (a[0] + b[0]) / 2) < Math.max(1.5, Math.abs(b[0] - a[0])) / 2 + r && Math.abs(z - (a[1] + b[1]) / 2) < Math.max(1.5, Math.abs(b[1] - a[1])) / 2 + r) ? 'dinding' : null
+  for (const female of [false, true]) {
+    const steps = stepsFor('nabawi', female)!, mulai = steps.findIndex((s) => s.id === 'salam'), akhir = steps.findIndex((s) => s.id === 'baqigate')
+    let st = { ...newMission(), index: mulai, zone: 'city' } as ReturnType<typeof newMission> & { zone: string }, [x, z] = steps[mulai].route![0] as Pt, n = 0
+    while (st.index <= akhir && !st.done && n++ < 40000) {
+      const t = stepMission(st, steps, 'city', x, z, 1, true, {}); st = t.state as typeof st; if (!t.goal || t.near) continue
+      const d = Math.max(0.05, t.dist); x += ((t.goal[0] - x) / d) * 0.05; z += ((t.goal[1] - z) / d) * 0.05
+      const kena = touch(x, z); if (kena) throw new Error(`menabrak ${kena} di ${x.toFixed(1)}, ${z.toFixed(1)} (langkah ${steps[st.index]?.id})`)
+    }
+    expect(st.index > akhir || st.done).toBe(true)
+  }
+})
+test('interior baru diunduh saat pemain mendekati masjid', () => {
+  expect(nearNabawi(16, -44)).toBe(true); expect(nearNabawi(0, 20)).toBe(true); expect(nearNabawi(640, 3100)).toBe(false)
+})

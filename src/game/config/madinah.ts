@@ -39,8 +39,12 @@ export const OT_BAY = { x: 16 / 3, z: 5, ceil: 10.4 } as const
 export const CHAMBER: Rect = { x0: DOME[0] - 8, x1: DOME[0] + 8, z0: DOME[1] - 7.5, z1: DOME[1] + 7.5 }
 /** Raudhah yang terlihat: empat petak di barat pagar kamar makam, selebar pagar itu */
 export const RAWDAH: Rect = { x0: CHAMBER.x0 - 4 * OT_BAY.x, x1: CHAMBER.x0, z0: CHAMBER.z0, z1: CHAMBER.z1 }
-/** mimbar di ujung barat Raudhah, di sisi kiblatnya */
-export const MIMBAR: Pt = [RAWDAH.x0 + OT_BAY.x / 2, RAWDAH.z1 - 2.2]
+/** punggung mimbar di ujung barat Raudhah, di garis kiblatnya; badannya memanjang ke utara sampai pintu dan anak tangganya (ukuran tapak PERKIRAAN) */
+export const MIMBAR: Pt = [RAWDAH.x0 + OT_BAY.x / 2, RAWDAH.z1 - 0.1], MIMBAR_BOX: Rect = { x0: MIMBAR[0] - 0.95, x1: MIMBAR[0] + 0.95, z0: MIMBAR[1] - 4.15, z1: MIMBAR[1] }
+/** mukabbariyah (panggung muazin) di petak barat laut Raudhah, di utara mimbar; tapak 4,2 × 3,4 m PERKIRAAN. Orang bisa lewat di bawahnya */
+export const MUKABBARIYAH: Pt = [MIMBAR[0], RAWDAH.z0 + OT_BAY.z / 2]
+/** Dakkat al-Aghawat: pelataran rendah berpagar di utara pagar kamar makam, satu baris petak darinya; tapak 14,4 × 3,8 m PERKIRAAN */
+export const DAKKA: Pt = [DOME[0], CHAMBER.z0 - 1.5 * OT_BAY.z], DAKKA_BOX: Rect = { x0: DAKKA[0] - 7.2, x1: DAKKA[0] + 7.2, z0: DAKKA[1] - 1.9, z1: DAKKA[1] + 1.9 }
 /** lorong di depan sisi selatan pagar kamar makam (Muwajahah), tempat jamaah lewat dari Bab as-Salam */
 export const MUWAJAHAH_Z = CHAMBER.z1 + OT_BAY.z / 2
 /** tengah lorong bagian Utsmani: lajur ke-k di timur (k negatif: di barat) sisi barat pagar kamar makam, dan baris ke-k di selatan sisi selatannya */

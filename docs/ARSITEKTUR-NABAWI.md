@@ -206,3 +206,15 @@ Yang masih perkiraan atau disederhanakan:
 - Foto udara halaman yang memperlihatkan letak tiang payung, untuk membetulkan kisi 26 m yang sekarang perkiraan. (Letak 27 kubah geser dan gerbang bernomor sudah didapat dari peta.)
 - Tangkapan layar gambar pratinjau model TurboSquid [T1] (tampak atas dan tampak depan), karena halamannya tidak bisa dibuka dari lingkungan kerja. Wikimedia Commons juga sedang membatasi permintaan (kode 429), jadi foto udara dari sana belum terambil.
 - Keputusan tentang model TurboSquid [T1]: dipakai sebagai acuan bentuk saja (seperti model Sketchfab), atau dibeli. Bila dibeli, ketentuan lisensinya harus dibaca dulu, karena berkas model di permainan web bisa diunduh siapa pun.
+
+## Interior NURBS (2026-12-26)
+
+Menggantikan bagian dalam sederhana dari langkah 1 dan 2. Denah, kisi tiang dan pintu tidak berubah.
+
+- **Dua puluh modul** `nd_*` (505 permukaan NURBS di detail penuh) dari Rhino 9 lewat Grasshopper 1, dirakit dan diberi cahaya di Blender menjadi `nabawi_dalam.glb`. `nabawi.glb` kini hanya bagian luar.
+- **Perluasan Raja Fahd**: tiang bermahkota, lengkung belang, plafon petak, lampu tiang, sisi dalam 27 kubah geser.
+- **Bagian Utsmani**: tiang bergelang, lengkung dan kubah berhias, balok dengan lampu, dinding kiblat, tiga mihrab, mimbar, mukabbariyah, Dakkat al-Aghawat.
+- **Kamar makam**: dua belas petak pagar, hanya sisi luar. Bagian dalamnya tidak digambarkan.
+- **Belum dibuat**: tangga mukabbariyah, pagar rendah kuningan Raudhah, medali di pendentif.
+
+Sumber, perbedaan antar sumber dan semua perkiraan: `docs/UKURAN.md`, "Interior Masjid Nabawi".

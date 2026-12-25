@@ -131,11 +131,10 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 - Penataan: `src/game/render/madinah/nabawiModules.ts` dan `src/game/render/transit/layananModules.ts`; pemasangan: `Nabawi.tsx`, `BirAli.tsx`, `City.tsx`, `Airport.tsx`, `transit/Props.tsx`.
 - Modul bertingkat detail (`_lod0..2`) digambar `InstLod`; benda dalam ruangan (satu tingkat) digambar `Prop` atau `PropInst`. Warna sofa dan koper dikalikan dari bahan `polos`.
 - Bus dan mobil menghadap −x, pintu bus di sisi −z. Jendela hotel memakai bahan `jendela_hotel` supaya menyala pada malam hari.
-- Bagian Utsmani Masjid Nabawi: `nb_tiang_lama` (tiang ramping bergelang kuningan), `nb_plafon_kubah` (petak 6 × 6 m berkubah dangkal, diskala ke petak 5,33 × 5 m), `nb_mihrab` (bidang kaligrafi kosong), `nb_hujrah` (pagar 16 × 15 m, sisi luar saja).
 - Gerbang Masjid Nabawi: `gerbang_besar(lod, doors, domes)` membuat `nb_gerbang5`, `nb_gerbang3` dan `nb_gerbang_fahd` (muka gerbang 6 m di luar garis dinding, pintu 3 × 6 m tiap 6 m, dua menara pintu); `nb_eskalator` bangunan eskalator 15 × 9 m yang diskala ke tapaknya di peta.
 - Pelataran Masjid Nabawi: `nb_layanan` bangunan layanan 15 × 15 × 7 m yang diskala ke tapaknya di peta; `nb_pilar` pilar gerbang pagar.
 - Uji `tahap6Model.test.ts` memeriksa tingkat detail, ukuran bersumber, dan rute misi yang bebas dari tiang; `nabawiPlan.test.ts` memeriksa denah (luas, kisi 6 m, jumlah tiang, petak kubah, pintu, atap).
-- Modul perluasan Raja Fahd berbentang 6 m: `nb_tiang` (awal lengkung 5,6 m), `nb_lengkung`, `nb_plafon` (12,55 m), `kubah_geser` (y = 0 di permukaan atap 13,1 m). Di bangunan lama lengkung dan plafon diregangkan ke jarak tiangnya.
+- Bagian dalam Masjid Nabawi (tiang, lengkung, plafon, kubah, mihrab, mimbar, pagar kamar makam) dibuat terpisah: lihat `build_nabawi_dalam.py` di bawah. `kubah_geser` di sini hanya cangkang luarnya.
 
 ## Masjid Quba: `build_quba.py`
 
@@ -145,6 +144,11 @@ Kepala adalah bola polos (`HC`, `HRAD`); tidak ada lagi wajah tercetak maupun si
 3. Salin ke `public/assets/buildings/`, `bun tools/assets/compress_minifig.mjs buildings/quba.glb`, lalu `bun test src/game/render/madinah/qubaModel.test.ts`.
 
 Letak modul, dinding, tabrakan, tes dan bake memakai satu daftar yang sama, jadi memindahkan tiang cukup di `src/game/config/quba.ts`.
+
+## Bagian dalam Masjid Nabawi: `build_nabawi_dalam.py`
+
+Langkahnya sama dengan Masjid Quba: `bun tools/blender/nabawi_tata.ts`, lalu `build_nabawi_dalam.py -- <OUT>` (`--cepat` untuk mencoba), salin `nabawi_dalam.glb`, jalankan
+`bun tools/assets/compress_minifig.mjs buildings/nabawi_dalam.glb` dan `bun test src/game/render/madinah/nabawiDalam.test.ts`. Cahaya dihitung di seluruh bagian Utsmani dan satu contoh petak kubah geser.
 
 ## Ornamen dari Rhino: `tools/rhino/ornamen.py`
 

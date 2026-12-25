@@ -79,8 +79,9 @@ def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True):
             T = [V(c.x * sx, c.y, c.z * sz) for c in P]
             def st(i, j):
                 c = T[j * nu + i]; mode = q.get('m', 'p')
+                if mode == 'lipat': c = P[j * nu + i]              # proyeksi xz yang ikut dicerminkan bersama modulnya
                 if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
-                elif mode == 'xz': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
+                elif mode in ('xz', 'lipat'): a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
                 elif mode == 'zy': a, b = (c.z - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
                 elif mode == 'uv': a, b = q['us'][i], q['vs'][j]
                 elif mode == 'xv': a, b = (c.x - K[0]) / (K[1] - K[0]), q['vs'][j]

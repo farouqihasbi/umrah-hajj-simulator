@@ -374,52 +374,6 @@ def nb_pilar(lod):
     return m
 
 
-def nb_tiang(lod):
-    """tiang marmer perluasan Raja Fahd: alas berkisi kuningan, mahkota kuningan bercahaya, awal lengkung di 5,6 m (sumber: docs/UKURAN.md);
-    garis tengah badan 0,78 m dan alas 1,4 m adalah pendekatan dari foto, bukan ukuran bersumber"""
-    m = Mesh(); n = (16, 8, 4)[lod]
-    if lod == 2: putar(m, [(.52, 0), (.38, 1.4), (.36, 4.7), (.66, 5.6)], 4, 'putih', turn=math.pi / 4); return m
-    q = math.pi / 8; cincin(m, [(.7, 0), (.7, .35), (.62, .42), (.62, 1.25), (.53, 1.4)], 8, 'granit', 8, turn=q)
-    cincin(m, [(.635, .55), (.635, 1.12)], 8, 'kisi', 4, turn=q); cincin(m, [(.39, 1.35), (.36, 4.4)], n, 'marmer', 2)
-    if lod == 0: putar(m, [(.45, 1.4), (.45, 1.5), (.4, 1.6)], n, 'emas'); putar(m, [(.43, 4.36), (.43, 4.5), (.38, 4.56)], n, 'emas')
-    cincin(m, [(.4, 4.5), (.45, 4.95), (.7, 5.4)], n, 'kapital', 2); kotak(m, world_frame(), -.6, .6, -.6, .6, 5.38, 5.6, 'putih'); putar(m, [(.48, 4.12), (.48, 4.3)], n, 'putih', mat='cahaya'); return m
-
-
-def nb_lengkung(lod):
-    """lengkung lancip batu berselang di antara dua tiang berjarak 6 m: awal lengkung 5,6 m, dinding di atasnya sampai langit-langit 12,55 m"""
-    m = Mesh(); n = (20, 8, 4)[lod]; F, B = side_frame(NZ, 0), side_frame(-NZ, 0); hw, sp, rs = 2.4, 5.6, 2.9
-    for G in (F, B): muka(m, G, 3, 12.5, hw, sp, rs, .4, n, 'marmer', .5 if lod < 2 else None, y0=sp)
-    if lod < 2: rongga(m, F, hw, sp, rs, -.4, .4, n, 'gading', sp)
-    if lod == 0:
-        for G in (F, B): kotak(m, G, -3, 3, 11.9, 12.05, .4, .5, 'emas')
-    return m
-
-
-def nb_plafon(lod):
-    """langit-langit berpetak 6 × 6 m di 12,55 m (tinggi ruang dari sumber); hanya terlihat dari bawah"""
-    m = Mesh(); n = (2, 1, 1)[lod]; w = 6 / n; y = 12.55
-    for i in range(n):
-        for j in range(n):
-            x, z = -3 + i * w, -3 + j * w; D = lambda a, b, h: V(x + a * w, y + h, z + b * w)
-            if lod: q4(m, [D(0, 0, 0), D(1, 0, 0), D(1, 1, 0), D(0, 1, 0)], 'plafon'); continue
-            e = .12; ring = [(0, 0), (1, 0), (1, 1), (0, 1)]; inn = [(e, e), (1 - e, e), (1 - e, 1 - e), (e, 1 - e)]
-            q4(m, [D(*p, .3) for p in inn], 'plafon', inn)
-            for k in range(4): a, b, c, d = ring[k], ring[(k + 1) % 4], inn[(k + 1) % 4], inn[k]; q4(m, [D(*a, 0), D(*b, 0), D(*c, 0), D(*d, 0)], 'plafon', (a, b, c, d)); flat(m, [D(*d, 0), D(*c, 0), D(*c, .3), D(*d, .3)], 'emas')
-    return m
-
-
-def nb_lampu(lod):
-    """lampu gantung bundar bergaris tengah 3,2 m, tergantung dari 11,9 m"""
-    m = Mesh(); n = (16, 8, 5)[lod]; y = 7.4
-    putar(m, [(1.6, y), (1.6, y + .28), (1.48, y + .34)], n, 'emas'); putar(m, [(0, y - .3), (.6, y - .22), (1.2, y - .06), (1.56, y + .02)], n, 'emas', mat='cahaya')
-    if lod < 2:
-        putar(m, [(.05, y - .3), (.05, 11.95)], 4, 'emas')
-        for i in range(4): t = i * math.pi / 2; p, q = V(math.sin(t) * 1.5, y + .3, math.cos(t) * 1.5), V(0, y + 2.2, 0); s = V(math.cos(t), 0, -math.sin(t)) * .03; flat(m, [p - s, p + s, q + s, q - s], 'emas'); flat(m, [p + s, p - s, q - s, q + s], 'emas')
-    if lod == 0:
-        for i in range(16): t = i * math.pi / 8; putar(m, [(.0, y + .3), (.1, y + .42), (.09, y + .62), (0, y + .7)], 5, 'emas', V(math.sin(t) * 1.54, 0, math.cos(t) * 1.54), mat='cahaya')
-    return m
-
-
 def kubah_geser(lod):
     """kubah geser di atas petak 18 × 18 m: rangka persegi dan kubah berjari-jari 7,35 m yang puncaknya 3,55 m di atas atap dan 16,65 m di atas lantai
     (sumber: docs/UKURAN.md); y = 0 di permukaan atap, langit-langit ruang di -0,55"""
@@ -434,16 +388,7 @@ def kubah_geser(lod):
             t = i * math.pi / 8; c, s = V(math.sin(t), 0, math.cos(t)), V(math.cos(t), 0, -math.sin(t)) * .09
             for (a, b), (a1, b1) in zip(P[:-1], P[1:]): flat(m, [c * (a + .1) - s + V(0, b, 0), c * (a + .1) + s + V(0, b, 0), c * (a1 + .1) + s + V(0, b1 + .06, 0), c * (a1 + .1) - s + V(0, b1 + .06, 0)], 'emas')
     mustaka(m, 3.55, .8, lod)
-    # bagian dalam: ceruk biru-emas, hanya terlihat dari bawah
-    if lod < 2:
-        Q = [(a, C + b) for a, b in kubah(7.2, 3.5, (8, 4)[lod])]; k = Mesh(); cincin(k, Q, n, 'kubahdalam', n // 8)
-        off = len(m.v); m.v += k.v; m.f += [(a, [off + i for i in f[::-1]], uv[::-1]) for a, f, uv in k.f]
-    for a in range(4):                                       # langit-langit persegi dengan lubang bundar
-        c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][a]; R = lambda x, z: V(x * c - z * s, C, x * s + z * c); e = max(1, n // 4)
-        for i in range(e):
-            t0, t1 = [-math.pi / 4 + (i + j) / e * math.pi / 2 for j in (0, 1)]; p = lambda t: (9 * math.tan(t), 9); g = lambda t: (7.2 * math.sin(t), 7.2 * math.cos(t))
-            f = [R(*g(t0)), R(*g(t1)), R(*p(t1)), R(*p(t0))]; flat(m, f, 'gading')
-    return m
+    return m      # sisi dalamnya: nd_kubah_geser di nabawi_dalam.glb
 
 
 def kubah_hijau(lod):
@@ -566,72 +511,6 @@ def nb_zamzam(lod):
     if lod < 2: kotak(m, W, -.5, .5, -.4, .4, 0, .32, 'marmer')
     putar(m, [(.3, .32 if lod < 2 else 0), (.33, .4), (.33, 1.0), (.3, 1.08), (.3, 1.12), (.0, 1.2)], n, 'krem'); putar(m, [(.335, .52), (.335, .62)], n, 'hijau')
     if lod == 0: F = side_frame(NZ, .33); kotak(m, F, -.05, .05, .44, .52, 0, .14, 'logam', True); putar(m, [(.05, .32), (.05, .62), (0, .62)], 6, 'putih', V(.42, 0, .1)); putar(m, [(.05, .32), (.05, .62), (0, .62)], 6, 'putih', V(-.42, 0, .1))
-    return m
-
-
-def nb_mimbar(lod):
-    """mimbar marmer bertangga dengan gapura dan atap kubah kecil; tangga menghadap +z"""
-    m = Mesh(); F, W = side_frame(NZ, 0), world_frame(); L = side_frame(NX, 0)
-    k = (12, 6, 1)[lod]
-    for i in range(k): z = 1.5 - 2.2 * i / k; h = 2.0 * (i + 1) / k; kotak(m, W, -.6, .6, -z, -z + 2.2 / k + .001, 0, h, 'marmer') if lod < 2 else kotak(m, W, -.8, .8, -1.5, 1.5, 0, 1.6, 'marmer')
-    kotak(m, W, -.8, .8, .7, 1.5, 0, 2.05, 'marmer')
-    if lod < 2:
-        for s in (-1, 1): p = [V(s * .82, 0, 1.5), V(s * .82, 0, -.7), V(s * .82, 2.9, -.7), V(s * .82, .9, 1.5)]; [q4(m, q if (s > 0) == (g > 0) else q[::-1], 'hujrah') for g, q in ((1, p), (-1, [a - V(s * .1, 0, 0) for a in p]))]
-        for x in (-.72, .72):
-            for z in (-.78, -1.42): putar(m, [(.07, 2.0), (.06, 3.9)], 6, 'emas', V(x, 0, z))
-        kotak(m, W, -.85, .85, .65, 1.55, 3.9, 4.15, 'emas'); putar(m, [(.8, 4.15), (.78, 4.4), (.5, 4.9), (.12, 5.3), (0, 5.8)], (12, 6)[lod], 'hijau', V(0, 0, -1.1))
-        for x in (-.72, .72): kotak(m, F, x - .1, x + .1, 0, 2.9, 1.45, 1.65, 'marmer', True)
-        kotak(m, F, -.85, .85, 2.9, 3.2, 1.42, 1.68, 'emas', True)
-    return m
-
-
-def nb_hujrah(lod):
-    """pagar kamar makam 16 × 15 m (sumber: docs/UKURAN.md) setinggi 7 m: hijau dan emas, plakat kaligrafi kosong; hanya sisi luarnya"""
-    m = Mesh(); W = world_frame()
-    for i in range(4):
-        L, off = ((8, 7.5), (7.5, 8))[i % 2]; F = side_frame((NZ, NX, -NZ, -NX)[i], off); n = 3
-        for j in range(n): a, b = -L + 2 * L * j / n, -L + 2 * L * (j + 1) / n; q4(m, [F(a, .8, 0), F(b, .8, 0), F(b, 5.6, 0), F(a, 5.6, 0)], 'hujrah'); lod == 0 and kotak(m, F, a - .16, a + .16, .8, 5.6, 0, .2, 'emas')
-        kotak(m, F, -L, L, 0, .8, 0, .25, 'granit'); kotak(m, F, -L, L, 5.6, 5.8, 0, .22, 'emas'); q4(m, [F(-L, 5.8, .1), F(L, 5.8, .1), F(L, 6.8, .1), F(-L, 6.8, .1)], 'hijau')
-        if lod < 2: kotak(m, F, -L - .2, L + .2, 6.8, 7.1, 0, .35, 'emas'); [q4(m, [F(x - 2.1, 5.9, .14), F(x + 2.1, 5.9, .14), F(x + 2.1, 6.7, .14), F(x - 2.1, 6.7, .14)], 'plakat') for x in (-L / 2, L / 2)]
-    kotak(m, W, -8, 8, -7.5, 7.5, 6.8, 7.0, 'hijau'); return m
-
-
-def nb_tiang_lama(lod):
-    """tiang bagian Utsmani: ramping, umpak persegi, gelang kuningan di 2,5 m (sumber menyebut pagar tembaga setinggi itu pada tiang Raudhah), mahkota berlapis emas;
-    awal lengkung 5,6 m supaya modul lengkung yang sama bisa dipakai. Garis tengah 0,6 m dan bentuknya ESTIMASI"""
-    m = Mesh(); n = (12, 8, 4)[lod]; W = world_frame()
-    if lod == 2: putar(m, [(.42, 0), (.3, .7), (.28, 4.9), (.56, 5.6)], 4, 'putih', turn=math.pi / 4); return m
-    kotak(m, W, -.48, .48, -.48, .48, 0, .55, 'granit'); putar(m, [(.4, .55), (.4, .68), (.32, .78)], n, 'emas')
-    cincin(m, [(.31, .75), (.28, 4.75)], n, 'marmer', 2); putar(m, [(.34, 2.42), (.34, 2.6)], n, 'emas')
-    if lod == 0: putar(m, [(.33, 1.2), (.33, 1.28)], n, 'emas'); putar(m, [(.31, 4.55), (.33, 4.7), (.3, 4.76)], n, 'emas')
-    cincin(m, [(.3, 4.75), (.36, 5.1), (.56, 5.42)], n, 'kapital', 2); kotak(m, W, -.5, .5, -.5, .5, 5.4, 5.6, 'putih'); return m
-
-
-def nb_plafon_kubah(lod):
-    """petak langit-langit bagian Utsmani, 6 × 6 m (diskala ke petak 5,33 × 5 m): bidang datar di 10,4 m berlubang bundar dan kubah dangkal berhias di atasnya; tinggi ESTIMASI"""
-    m = Mesh(); y, r = 10.4, 2.45; n = (16, 8, 4)[lod]
-    if lod == 2: q4(m, [V(-3, y, -3), V(3, y, -3), V(3, y, 3), V(-3, y, 3)], 'plafon'); return m
-    for a in range(4):
-        c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][a]; R = lambda x, z: V(x * c - z * s, y, x * s + z * c); e = max(1, n // 4)
-        for i in range(e):
-            t0, t1 = [-math.pi / 4 + (i + j) / e * math.pi / 2 for j in (0, 1)]; p = lambda t: (3 * math.tan(t), 3); g = lambda t: (r * math.sin(t), r * math.cos(t))
-            flat(m, [R(*g(t0)), R(*g(t1)), R(*p(t1)), R(*p(t0))], 'gading')
-    Q = [(a, y + b) for a, b in kubah(r, 1.9, (6, 3)[lod])]; k = Mesh(); cincin(k, Q, n, 'kubahdalam', max(1, n // 8))
-    off = len(m.v); m.v += k.v; m.f += [(a, [off + i for i in f[::-1]], uv[::-1]) for a, f, uv in k.f]
-    return m
-
-
-def nb_mihrab(lod):
-    """mihrab marmer berdiri sendiri: lebar 3,4 m, tinggi 5 m, ceruk lengkung lancip menghadap +z, bingkai emas, bidang kaligrafi kosong; bentuk dan ukuran ESTIMASI"""
-    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); T = .45; n = (14, 8, 4)[lod]; w, H, hw, sp, rs = 1.7, 5.0, 1.0, 2.2, 1.3
-    muka(m, F, w, H, hw, sp, rs, T, n, 'marmer', .28 if lod < 2 else None)
-    rongga(m, F, hw, sp, rs, T - .7, T, n, 'gading'); q4(m, [F(-hw, 0, T - .7), F(hw, 0, T - .7), F(hw, sp + rs, T - .7), F(-hw, sp + rs, T - .7)], 'hijau')
-    q4(m, [B(-w, 0, T), B(w, 0, T), B(w, H, T), B(-w, H, T)], 'marmer'); flat(m, [F(-w, H, T), F(w, H, T), F(w, H, -T), F(-w, H, -T)], 'gading')
-    for x in (-w, w): kotak(m, side_frame(NX if x > 0 else -NX, w), -T, T, 0, H, -.001, 0, 'marmer')
-    if lod < 2:
-        q4(m, [F(-1.3, 4.0, T + .03), F(1.3, 4.0, T + .03), F(1.3, 4.5, T + .03), F(-1.3, 4.5, T + .03)], 'plakat'); kotak(m, F, -w - .08, w + .08, 4.78, H, T, T + .12, 'emas')
-        for x in (-w, w): a, b = (x, x + .3) if x < 0 else (x - .3, x); kotak(m, F, a, b, 0, 4.78, T, T + .1, 'gading')
-    if lod == 0: kotak(m, F, -w, w, 0, .5, T, T + .14, 'granit'); kotak(m, F, -hw - .25, hw + .25, sp - .12, sp, T, T + .08, 'emas')
     return m
 
 
@@ -784,7 +663,7 @@ def nb_sekat(lod):
     return m
 
 
-NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_layanan, nb_pilar, nb_tiang, nb_lengkung, nb_plafon, nb_lampu, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_sekat, nb_zamzam, nb_mimbar, nb_hujrah, nb_tiang_lama, nb_plafon_kubah, nb_mihrab,
+NAMA = [nb_dinding, nb_gerbang, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, nb_eskalator, nb_layanan, nb_pilar, kubah_geser, kubah_hijau, kubah_perak, menara_nb104, menara_nb70, payung, payung_tutup, nb_pagar, nb_rak, nb_sekat, nb_zamzam,
         ba_lengkung, ba_kubah_panjang, ba_ujung, ba_dinding, ba_gerbang, menara_birali, menara_sudut, kubah_birali, ba_teduh, ba_wudhu, ba_kolam]
 objs = []
 for f in NAMA:

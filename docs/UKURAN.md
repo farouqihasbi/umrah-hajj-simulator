@@ -191,7 +191,7 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Masjid Nabawi: tiang bagian Utsmani | garis tengah 0,6; gelang kuningan di 2,5; awal lengkung 5,6 | estimasi, gelang terverifikasi | [53] pagar tembaga 2,5 m pada tiang Raudhah |
 | Masjid Nabawi: langit-langit bagian Utsmani | 10,4; kubah dangkal setinggi 1,9 di atasnya | estimasi | dari foto; belum ada angka bersumber |
 | Masjid Nabawi: kubah kecil atap bagian Utsmani | 125 buah, garis tengah 4 (dua buah 6,2) | estimasi | [49] dan [50] menyebut 170 kubah |
-| Masjid Nabawi: mihrab dan mimbar | mihrab 3,4 × 5; mimbar 1,7 × 3 | estimasi | urutan letak dari [54] dan [55]; ukuran dari foto |
+| Masjid Nabawi: mihrab dan mimbar | lihat bagian "Interior Masjid Nabawi" | estimasi | urutan letak dari [54] dan [55]; ukuran dari foto |
 | Masjid Nabawi: gerbang utama | tujuh buah berpintu lima; muka 30 × 14, menonjol 6; menara pintu 6 × 9,75 × 16,5 | jumlah dan letak terverifikasi, ukuran estimasi | [48] tujuh gerbang utama berpintu lima ditambah dua pintu samping; letak dari tonjolan di [23] (menonjol 8 sampai 10, muka 34 sampai 43) |
 | Masjid Nabawi: gerbang selatan perluasan | dua buah berpintu tiga; muka 18 × 14 | jumlah dan letak terverifikasi, ukuran estimasi | [48]; [23] |
 | Masjid Nabawi: daun pintu gerbang | 3 × 6 | terverifikasi | [49] |
@@ -378,3 +378,36 @@ Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua 
 - [Q6] Denah, potongan dan tampak oleh Faisal Al-Abdullah, CC BY-SA 3.0 (hanya rujukan ukuran, gambarnya tidak dimuat permainan): https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D9%82%D8%A8%D8%A7%D8%A1_%D9%85%D9%82%D8%B7%D8%B901.jpg
 - [Q7] Marefa, "مسجد قباء": https://www.marefa.org/مسجد_قباء
 - [Q8] Foto di Wikimedia Commons, kategori Quba Mosque (dilihat saja, tidak disalin): https://commons.wikimedia.org/wiki/Category:Quba_Mosque
+
+## Interior Masjid Nabawi (dibaca 2026-12-26)
+
+Tidak ada gambar kerja arsitek yang terbaca. Yang bersumber ditulis sebagai bersumber; ukuran lain diskala dari foto dan **bukan ukuran bangunan sebenarnya**. Angka dipakai di `tools/rhino/interior.json` (modul `nd_*`) dan `src/game/config/madinah.ts`.
+
+| Benda | Ukuran atau bentuk di model | Keyakinan | Sumber |
+|---|---|---|---|
+| Tiang perluasan Raja Fahd | bulat, garis tengah 0,8; awal lengkung 5,6 m; mahkota tumbuhan keemasan; kisi udara sejuk di umpak | awal lengkung, mahkota dan kisi bersumber; garis tengah dan umpak perkiraan | [M1]; jumlah tiang dan jarak 6 dan 18 m [M8] |
+| Lengkung perluasan | batu belang hitam putih, 21 batu tiap lengkung, puncak 9 m | belang dari foto; jumlah dan puncak perkiraan | [M9] |
+| Kubah geser dari dalam | 27 buah, petak 18 × 18 m; kayu berukir bersepuh emas dan batu hijau kebiruan | jumlah dan petak bersumber; **bahan berbeda antar sumber** | lapis kayu maple, cedar Maroko dan amazonit [M3]; cedar utuh dengan pirus [M4]. Pola bintang 16 perkiraan |
+| Lampu | lampu di kepala tiang dan lampu gantung bertingkat | keberadaan bersumber, jumlah di model berbeda | 307 lampu gantung dan 8.000 lampu tiang [M5]; di model 241 lampu gantung: 179 di perluasan, 62 di bagian Utsmani |
+| Tiang bagian Utsmani | garis tengah 0,56; gelang kuningan di 2,5 m; tiang Raudhah berlapis marmer | gelang dan marmer bersumber; garis tengah perkiraan | [M1] |
+| Kubah bagian Utsmani | 125 kubah, satu di tiap petak penuh, bukaan 4,4 m | **berbeda** | sumber menyebut 170 kubah [M6] |
+| Pagar kamar makam | 16 × 15 m, dua belas petak; sisi kiblat berlubang bulat, sisi lain berkisi hijau | ukuran bersumber; pola, tinggi dan lubang perkiraan | [M2]: tembaga di sisi kiblat, besi berlapis tembaga di sisi lain. Beda bahan itu hanya digambar sebagai beda warna |
+| Mimbar | 1,2 m lebar, 7,9 m tinggi; dua belas anak tangga, tiga di luar pintu dan sembilan di dalam; kubah kerucut di atas empat tiang | anak tangga, tiang dan pintu bersumber; ukuran perkiraan | [M7]. **Tahunnya berbeda**: 998 H [M13], 997 H di prasastinya menurut [M7] |
+| Mihrab Nabawi, Sulaimani, Utsmani | 3,4 × 4,6; 3,2 × 4,4; 3,9 × 5,3 m | perkiraan dari foto | letak [54][55]; bentuk [M9][M10] |
+| Mukabbariyah | lantai 4,2 × 3,4 m setinggi 2,4 m di atas tiang | keberadaan dan ruang di bawahnya bersumber; ukuran perkiraan | [M11] |
+| Dakkat al-Aghawat | 14,4 × 3,8 m, tinggi 0,5 m | tinggi bersumber; panjang dan lebar perkiraan | [M12] |
+| Dinding kiblat | alas marmer, pita kaligrafi kosong, ubin biru | perkiraan dari foto | [M9] |
+
+- [M1] Wikipedia bahasa Arab, "الروضة الشريفة": https://ar.wikipedia.org/wiki/الروضة_الشريفة
+- [M2] Wikipedia bahasa Arab, "الحجرة النبوية": https://ar.wikipedia.org/wiki/الحجرة_النبوية
+- [M3] SL Rasch, kubah geser: https://www.sl-rasch.com/?p=548
+- [M4] Arab News: https://www.arabnews.pk/saudi-arabia/domes-of-prophets-mosque-unite-islamic-artistry-and-modern-engineering-3009050
+- [M5] Okaz: https://www.okaz.com.sa/news/local/2200205
+- [M6] Ensiklopedia Al Jazeera, "المسجد النبوي": https://www.ajnet.me/encyclopedia/2015/7/1/المسجد-النبوي
+- [M7] IslamOnline, mimbar Nabawi: https://islamonline.net/123510
+- [M8] Saudipedia, tiang Masjid Nabawi: https://saudipedia.com/en/article/1584/religion/the-prophet039s-mosque/pillars-of-the-prophets-mosque
+- [M9] Foto di Wikimedia Commons (dilihat saja, tidak disalin): https://commons.wikimedia.org/wiki/Category:Al-Masjid_an-Nabawi
+- [M10] Madain Project, mihrab: https://madainproject.com/mehrabs_of_masjid_al_nabawi
+- [M11] Al-Watan, mukabbariyah: https://www.alwatan.com.sa/article/1105127
+- [M12] Sabq, Dakkat al-Aghawat: https://sabq.org/article/9dvonPu
+- [M13] Madain Project, mimbar: https://madainproject.com/minbar_of_the_prophet_%28masjid_al_nabawi%29
