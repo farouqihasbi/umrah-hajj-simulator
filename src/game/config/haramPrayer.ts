@@ -40,6 +40,14 @@ export function safPoint(s: PrayerSector, row: number, j: number): Pt {
 }
 /** arah hadap ke Ka'bah (putaran y) dari titik (x, z) */
 export const qiblaYaw = (x: number, z: number) => Math.atan2(-x, -z)
+/**
+ * Karpet lurus di Madinah (kiblat ke selatan, +z), petaknya dihitung dari tepi barat `x0` dan tepi selatan `z1`:
+ * titik berdiri di petak terdekat dari (x, z). Gambarnya: `carpetTexture` di render/textures.ts.
+ */
+export function matSpot(x0: number, z1: number, x: number, z: number): Pt {
+  const place = Math.floor((x - x0) / SLOT_GAP) + 0.5, row = Math.round((z1 - z - STAND_BACK) / SAF_GAP - 0.5) + 0.5
+  return [x0 + place * SLOT_GAP, z1 - row * SAF_GAP - STAND_BACK]
+}
 /** titik (x, z) berada di dalam juring zona (dengan kelonggaran `pad` meter) */
 export function inSector(s: PrayerSector, x: number, z: number, pad = 0): boolean {
   const r = Math.hypot(x, z)

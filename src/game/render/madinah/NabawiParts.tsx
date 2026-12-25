@@ -3,6 +3,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { matSpot } from '../../config/haramPrayer'
 import { MQ } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { PRAY_POSE } from '../../data/haramPrayer'
@@ -62,13 +63,13 @@ export function Umbrellas({ list, open }: { list: Mod[]; open: boolean }) {
 
 /** tinggi karpet merah yang digambar (m) */
 export const CARPET_Y = 0.05
-/** jamaah yang duduk menghadap kiblat (selatan) di ruang shalat, di luar tiang dan halaman dalam */
+/** jamaah yang duduk menghadap kiblat (selatan) di petak karpetnya, di luar tiang dan halaman dalam */
 export function Sitters({ count }: { count: number }) {
   const spots = useMemo(() => {
     let s = 77
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), cols = nabawiColumns(), out: [number, number][] = []
     while (out.length < count) {
-      const x = -60 + r() * 130, z = -118 + r() * 42
+      const [x, z] = matSpot(MQ.x0, MQ.zWing, -60 + r() * 130, -118 + r() * 42)
       if (Math.abs(x - MQ.oldX0) < 1.6 || Math.abs(x - MQ.oldX1) < 1.6 || cols.some(([a, b]) => Math.hypot(a - x, b - z) < 2.4) || COURTS.some((c) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) || out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.1)) continue
       out.push([x, z])
     }

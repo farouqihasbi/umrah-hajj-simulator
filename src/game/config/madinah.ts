@@ -3,6 +3,8 @@
 // diambil dari OpenStreetMap (titik acuan 24.4672 LU, 39.6111 BT). Denah bangunan masjid mengikuti garis luar
 // peta dan sumber tertulis di docs/ARSITEKTUR-NABAWI.md; tonjolan gerbang masih disederhanakan. Ini BUKAN
 // rekonstruksi 1:1 yang sudah divalidasi.
+import { matSpot } from './haramPrayer'
+
 export type Pt = [number, number]
 export interface Rect { x0: number; x1: number; z0: number; z1: number }
 
@@ -290,7 +292,9 @@ export const QUBA_WALLS: WallSeg[] = [
 export const QUBA_BUS: Pt = [555, 3147]
 /** dari ujung Quba Avenue lewat gerbang barat ke halaman dalam */
 export const QUBA_ENTRY: Pt[] = [[565, 3070], [586, 3070], [606, 3070], [640, 3070]]
-export const QUBA_PRAY: Pt = [645, 3110]
+/** karpet ruang shalat Quba, dan tempat pemain shalat: tepat di salah satu petaknya */
+export const QUBA_CARPET: Rect = { x0: QB.x0 + 0.7, x1: QB.x1 - 0.7, z0: QB.z0 + 0.7, z1: QB.z1 - 0.7 }
+export const QUBA_PRAY: Pt = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, 645, 3110)
 
 export const rectOf = (x: number, z: number, w: number, d: number): Rect => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 })
 export const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m })

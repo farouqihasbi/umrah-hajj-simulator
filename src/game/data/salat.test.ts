@@ -6,7 +6,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { PRAY_CYCLE } from './haramPrayer'
 import { QUBA_STEPS } from './madinahMission'
-import { QUBA_ENTRY, QUBA_FLOOR, QUBA_PRAY, qubaFloor } from '../config/madinah'
+import { SAF_GAP, SLOT_GAP, STAND_BACK, matSpot } from '../config/haramPrayer'
+import { QB, QUBA_CARPET, QUBA_ENTRY, QUBA_FLOOR, QUBA_PRAY, qubaFloor } from '../config/madinah'
 import { SALAT_LEN, SALAT_STEPS, salatStep } from './salat'
 
 // klip `Salat` diukur dari berkas yang benar-benar dikirim ke pemain, bukan dari skrip pembuatnya
@@ -60,6 +61,15 @@ test('sikap lain: berdiri tegak, punggung mendatar saat rukuk, lutut di lantai d
 
 test('selama berdiri, rukuk dan sujud pangkal jari kaki diam di tempatnya', () => {
   for (const t of ['qiyam', 'ruku', 'itidal', 'sujud'].flatMap(held)) { pose(t); for (const s of ['L', 'R']) expect(Math.abs(at('toe_' + s).z - 0.118), `${s} ${t}`).toBeLessThan(0.003) }
+})
+
+test('karpet lurus: titik berdiri di tengah lebar petak dan 45 cm di belakang tengahnya, di petak terdekat', () => {
+  for (const [x, z] of [[645, 3110], [600.1, 3092.3], [688, 3130]]) {
+    const [a, b] = matSpot(QUBA_CARPET.x0, QUBA_CARPET.z1, x, z), frac = (v: number) => v - Math.floor(v)
+    expect(frac((a - QUBA_CARPET.x0) / SLOT_GAP)).toBeCloseTo(0.5, 6); expect(frac((QUBA_CARPET.z1 - b - STAND_BACK) / SAF_GAP)).toBeCloseTo(0.5, 6)
+    expect(Math.abs(a - x)).toBeLessThanOrEqual(SLOT_GAP / 2 + 1e-9); expect(Math.abs(b - z)).toBeLessThanOrEqual(SAF_GAP / 2 + 1e-9)
+  }
+  expect(QUBA_PRAY[1]).toBeGreaterThan(QB.court.z1)
 })
 
 test('di Quba orang digambar di atas lantainya: karpet ruang shalat, halaman dalam, alun-alun; di luar itu tanah kota', () => {

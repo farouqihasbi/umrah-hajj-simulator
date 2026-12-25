@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, solidRuns, type Pt } from '../../config/madinah'
+import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, GATE_HALF, HIJRAH, QB, QUBA_BUS, QUBA_CARPET, QUBA_FLOOR, QUBA_PLAZA, QUBA_WALLS, qubaFloor, solidRuns, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { Character } from '../Character'
 import { BusAt, Fleet, type Ride } from '../transit/Props'
@@ -145,7 +145,7 @@ function QubaWall({ a, b }: { a: Pt; b: Pt }) {
 function QubaMosque({ crowd }: { crowd: number }) {
   const speed = useRef(0)
   const marble = useMemo(() => { const t = marbleTexture(); t.repeat.set((QUBA_PLAZA.x1 - QUBA_PLAZA.x0) / 3, (QUBA_PLAZA.z1 - QUBA_PLAZA.z0) / 3); return t }, [])
-  const carpet = useMemo(() => { const t = carpetTexture('#2f6f5e', 'rgba(255,240,200,.55)'); t.repeat.set(34, 16); return t }, [])
+  const carpet = useMemo(() => { const t = carpetTexture('#2f6f5e', 'rgba(255,240,200,.55)', QUBA_CARPET.x1 - QUBA_CARPET.x0, QUBA_CARPET.z1 - QUBA_CARPET.z0); return t }, [])
   const walls = useMemo(() => QUBA_WALLS.flatMap((s) => solidRuns(s, GATE_HALF)), [])
   const C = QB.court
   const columns = useMemo<Pt[]>(() => {
@@ -202,7 +202,7 @@ function QubaMosque({ crowd }: { crowd: number }) {
         <planeGeometry args={[QUBA_PLAZA.x1 - QUBA_PLAZA.x0, QUBA_PLAZA.z1 - QUBA_PLAZA.z0]} /><meshStandardMaterial map={marble} roughness={0.35} />
       </mesh>
       <mesh position={[(QB.x0 + QB.x1) / 2, QUBA_FLOOR.hall, (QB.z0 + QB.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[QB.x1 - QB.x0 - 1.4, QB.z1 - QB.z0 - 1.4]} /><meshStandardMaterial map={carpet} roughness={0.9} />
+        <planeGeometry args={[QUBA_CARPET.x1 - QUBA_CARPET.x0, QUBA_CARPET.z1 - QUBA_CARPET.z0]} /><meshStandardMaterial map={carpet} roughness={0.9} />
       </mesh>
       <mesh position={[(C.x0 + C.x1) / 2, QUBA_FLOOR.court, (C.z0 + C.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[C.x1 - C.x0, C.z1 - C.z0]} /><meshStandardMaterial color="#f4f0e6" roughness={0.3} />

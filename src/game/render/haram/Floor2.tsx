@@ -8,12 +8,33 @@ import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, domeBays, floor2OldColumns, ring
 import { UPPER_Y } from '../../data/interior'
 import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
+import { SAF_GAP, SLOT_GAP } from '../../config/haramPrayer'
 import { carpetTexture } from '../textures'
 import { HideWhenInside } from './Building'
 import { HaramChandeliers, ShowWhen, useCeilingMaterial } from './Decor'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from './modules'
+
+/**
+ * Karpet lantai 2: petaknya melingkar dengan Ka'bah (titik 0, 0) sebagai pusat, dihitung per titik gambar karena lantainya satu bidang besar.
+ * Tiap saf berisi petak dengan jumlah bulat. Turunan dihitung dari posisi, supaya batas saf dan sudut tidak bergaris (mipmap).
+ */
+function ringCarpet() {
+  const m = new THREE.MeshStandardMaterial({ map: carpetTexture('#1f6a4a', 'rgba(255,236,170,.55)', SLOT_GAP, SAF_GAP), roughness: 0.9 })
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec2 vFloor;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFloor = position.xz;')
+    sh.fragmentShader = 'varying vec2 vFloor;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+  {
+    vec2 p = vFloor, px = dFdx(p), py = dFdy(p);
+    float r = length(p), row = floor(r / ${SAF_GAP.toFixed(2)}), n = floor(6.2831853 * (row + .5) * ${(SAF_GAP / SLOT_GAP).toFixed(5)}), k = n / 6.2831853;
+    vec2 uvR = vec2(atan(-p.y, p.x) * k, r / ${SAF_GAP.toFixed(2)}), side = vec2(p.y, -p.x) * k / (r * r), out1 = p / (r * ${SAF_GAP.toFixed(2)});
+    diffuseColor *= textureGrad(map, uvR, vec2(dot(px, side), dot(px, out1)), vec2(dot(py, side), dot(py, out1)));
+  }`)
+  }
+  m.customProgramCacheKey = () => 'karpet-melingkar'
+  return m
+}
 
 const STONE = '#d9d6cf'
 
@@ -46,7 +67,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
     }
   }, [])
   const ceilMat = useCeilingMaterial(night)
-  const carpet = useMemo(() => { const t = carpetTexture('#1f6a4a', 'rgba(255,236,170,.55)'); t.repeat.set(1 / 3, 1 / 3); return t }, [])
+  const carpet = useMemo(ringCarpet, [])
   const east = runBox(MAIN_EAST)
   return (
     <>
@@ -62,7 +83,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
       </RigidBody>
       {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam */}
       <HideWhenInside inside={underRoof}>
-        <mesh geometry={g.top} receiveShadow><meshStandardMaterial map={carpet} roughness={0.9} /></mesh>
+        <mesh geometry={g.top} material={carpet} receiveShadow />
         <InstLod name="lengkung2" items={g.arches} shadow />
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="tiang2" items={g.columns} />

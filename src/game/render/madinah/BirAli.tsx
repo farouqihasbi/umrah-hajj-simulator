@@ -21,7 +21,7 @@ export function BirAli() {
   const led = useGame((g) => g.mode === 'miqat'), night = timeInfo(useGame((g) => g.tod)).dark
   useNabawiLight(night); useLayananLight(night)
   const m = useMemo(() => ({ arches: N.birAliArches(), piers: N.birAliPiers(), vaults: N.birAliVaults(), ends: N.birAliEnds(), walls: N.birAliWalls(), gate: N.birAliGate(), towers: N.birAliTowers(), domes: N.birAliDomes(), menara: [{ p: [50, 0, -6] }] as Mod[], teduh: [{ p: [-50, 0, 30] }] as Mod[], wudhu: [{ p: [56, 0, 28] }] as Mod[], kolam: [{ p: [N.BA_POOL[0], 0, N.BA_POOL[1]] }] as Mod[] }), [])
-  const carpet = useMemo(() => { const t = carpetTexture('#1f6b50', 'rgba(255,240,200,.5)'); t.repeat.set(26, 13); return t }, [])
+  const carpet = useMemo(() => { const t = carpetTexture('#1f6b50', 'rgba(255,240,200,.5)', 78, 38); return t }, [])
   const pilgrims = useMemo(() => [makeLook(5, 'haram', { female: false, outfit: 'ihram' }), makeLook(9, 'haram', { female: true }), makeLook(12, 'haram', { female: false, outfit: 'ihram' }), makeLook(17, 'city'), makeLook(23, 'haram', { female: true })], [])
   const C = N.BA.court
   return (

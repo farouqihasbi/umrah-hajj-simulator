@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { fitCanvas, texAniso } from './hemat'
+import { SAF_GAP, SLOT_GAP } from '../config/haramPrayer'
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat = false) {
   const c = document.createElement('canvas')
@@ -264,13 +265,17 @@ export function zebraTexture() {
     g.fillStyle = '#f1efe6'; g.fillRect(0, 0, w, h / 2)
   }, true)
 }
-export function carpetTexture(base: string, line: string) {
-  return canvasTexture(128, 128, (g, w, h) => {
+/** karpet shalat selebar `width` × `depth` meter: satu ulangan = petak satu orang, dengan relung polos dan garis saf di sisi kiblat (v = 0) */
+export function carpetTexture(base: string, line: string, width: number, depth: number) {
+  const t = canvasTexture(128, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h)
     grain(g, w, h, 12)
-    g.strokeStyle = line; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12)
-    g.beginPath(); g.moveTo(64, 20); g.lineTo(100, 64); g.lineTo(64, 108); g.lineTo(28, 64); g.closePath(); g.stroke()
+    g.strokeStyle = g.fillStyle = line; g.fillRect(0, h - 9, w, 9)
+    g.lineWidth = 3
+    g.beginPath(); g.moveTo(18, 18); g.lineTo(18, 170); g.quadraticCurveTo(22, 212, 64, 234); g.quadraticCurveTo(106, 212, 110, 170); g.lineTo(110, 18); g.closePath(); g.stroke()
   }, true)
+  t.repeat.set(width / SLOT_GAP, depth / SAF_GAP)
+  return t
 }
 
 /** pemandangan dari jendela kamar ke arah Masjidil Haram (lukisan sederhana) */

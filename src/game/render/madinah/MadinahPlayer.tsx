@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
-import { BUS_STOP, QUBA_BUS, qubaFloor } from '../../config/madinah'
+import { BUS_STOP, QUBA_BUS, QUBA_PRAY, qubaFloor } from '../../config/madinah'
 import { RIDES, floorH, levelOf, type Ride } from '../../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
 import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
@@ -315,7 +315,11 @@ export function MadinahPlayer() {
         vz = (-cy * my - sy * mx) * sp
       }
     }
-    if (praying) m.heading = 0 // menghadap kiblat (selatan)
+    if (praying) {
+      m.heading = 0 // menghadap kiblat (selatan)
+      const k = Math.min(1, dt * 3) // bergeser halus ke petak karpetnya
+      b.setTranslation({ x: pos.x + (QUBA_PRAY[0] - pos.x) * k, y: pos.y, z: pos.z + (QUBA_PRAY[1] - pos.z) * k }, true)
+    }
     applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
     if (visual.current) { const v = visual.current.position; v.y += ((g.zone === 'city' ? qubaFloor(pos.x, pos.z) : 0) - v.y) * Math.min(1, dt * 10) }
     photoCam(camera)

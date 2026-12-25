@@ -1203,3 +1203,14 @@ Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("kembangkan orang s
 - **Untuk ditinjau pembimbing** (belum ditinjau; dijelaskan apa adanya, bukan tuntunan): lengan turun dulu sebelum rukuk; tangan diangkat saat bangkit; tangan dan lutut mendarat bersamaan; saat sujud siku terangkat dan sedikit ke luar; duduk di antara dua sujud dan duduk akhir berbeda sikap; salam ke kanan lalu ke kiri. Sikap pria dan wanita sama. Isyarat telunjuk belum ada karena jari bergerak bersama.
 - **Batasan**: ujung abaya dan izar saat sujud masih kaku bila dilihat dekat; ada lipatan gelap kecil di pinggul gamis dan siku dalam; jari kaki kerumunan turun sampai 6 mm saat berpindah dari sujud ke duduk; jamaah kerumunan masih membawa tas saat shalat; pejalan di pelataran Quba kakinya masih masuk lantai 7 sampai 8 cm.
 - **Belum diuji**: HP sungguhan; pemindaian keamanan HawkScan (belum ada kunci API).
+
+## Shalat menghadap Ka'bah di petak karpet (2026-12-25)
+
+Cabang `claude/gerak-sujud`, atas permintaan pemilik proyek ("menghadap ke arah Ka'bah sebagai pusat, shalat di atas karpetnya, karpetnya juga mengikuti arah kiblat").
+
+- **Masjidil Haram, lantai dasar**: saf dan karpetnya sudah melingkar; titik berdiri dimundurkan 45 cm (`STAND_BACK`), jadi badan dari tumit sampai kepala berada di petaknya sendiri. Tadinya dahi saf terdepan jatuh di marmer.
+- **Masjidil Haram, lantai 2**: petak karpet melingkar dengan Ka'bah sebagai pusat, dihitung di shader (`ringCarpet` di `render/haram/Floor2.tsx`).
+- **Quba, Nabawi, Raudhah, Bir Ali**: `carpetTexture` sekarang petak satu orang (0,75 × 1,4 m) dengan relung dan garis saf ke kiblat (selatan). Pemain di Quba bergeser halus ke petaknya saat shalat; jamaah duduk di Nabawi ditempatkan di petaknya (`matSpot`).
+- **Barisan uji** (`?barisan=1`): yang shalat menghadap Ka'bah.
+- **Batasan**: ukuran dan motif petak adalah rancangan permainan; di tepi karpet dan di sekitar tiang ada petak yang terpotong; kerumunan duduk di Quba masih berupa kerucut sederhana; di Muzdalifah orang duduk beristirahat di tikar, tidak shalat, jadi arahnya tidak diubah.
+- **Belum diuji**: FPS sesudah perubahan ini (penghitung `?stats` tidak selesai mengukur di browser uji); HP sungguhan; HawkScan (belum ada kunci API).

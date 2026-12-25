@@ -26,9 +26,9 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   useNabawiLight(night)
   const quality = useGame((s) => s.quality)
   const marble = useMemo(() => { const t = courtyardTexture(); t.repeat.set((PLAZA.x1 - PLAZA.x0) / 12, (STRIP.z1 - PLAZA.z0) / 12); return t }, [])
-  const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(104, 56); return t }, [])
-  const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)'); t.repeat.set(24, 14); return t }, [])
-  const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)'); t.repeat.set(6, 5); return t }, [])
+  const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
+  const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing); return t }, [])
+  const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)', RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), columns: N.nabawiColumns(), arches: N.nabawiArches(), ceiling: N.nabawiCeiling(), lamps: N.nabawiLamps(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
     m104: N.minaretMods('menara_nb104'), m70: N.minaretMods('menara_nb70'), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], chamber: N.chamberMod(), mimbar: [{ p: [N.MIMBAR[0], 0, N.MIMBAR[1]] }] as { p: [number, number, number] }[], shelves: N.shelves(), mihrabs: N.mihrabMods(), domeCeil: N.ottomanDomeCeilings(),
