@@ -1185,3 +1185,13 @@ Cabang `claude/hijab-abaya`, atas permintaan pemilik proyek.
 - **Batasan**: kaki masih tegak pada ujung sandal, jari kaki belum menekuk; ujung kain ihram di lengan kiri masih meruncing; jari orang di kerumunan tidak diluruskan. Sikap pria dan wanita masih sama.
 - **Status fikih**: sikap sujud ini belum ditinjau pembimbing.
 - **Belum diuji**: HP sungguhan. FPS belum diukur ulang.
+
+## Perlengkapan ruang salat (2026-12-25)
+
+- **Isi**: 550 kipas plafon yang berputar, 358 rak mushaf di badan tiang, 12 kereta wadah air Zamzam, dan 10 deret pagar kuningan (30 panel) di ruang salat lantai dasar. Bendanya mengikuti foto haram-01 dan haram-05 (`referensi/interior/SUMBER.md`, foto 2010 dan 2011). **Letak dan jumlahnya penataan simulasi**; keadaan sekarang di masjid belum diperiksa.
+- **Cara dibuat**: `tools/blender/build_perlengkapan_haram.py` → `perlengkapan_haram.glb` (101 KB, tiga tingkat detail), terpisah dari `interior_haram.glb` supaya bisa dibuat ulang tanpa Rhino dan tidak menahan interior. Penataan di `data/haramPerlengkapan.ts`, gambar di `render/haram/Perlengkapan.tsx`.
+- **Kipas** diputar di shader (satu nilai untuk semua kipas), diam pada kualitas Sangat ringan.
+- **Tabrakan**: kereta dan pagar benda padat untuk pemain dan masuk uji jalur NPC (`haramObstacles.ts`). Rak berada di dalam jarak bebas tiang. Rak ini hiasan; rak yang bisa dibuka tetap yang ada di `haramFacilities.ts`.
+- **Punggung mushaf** hanya warna dan garis, tanpa tulisan.
+- **Uji**: `bun test`, uji jalan otomatis `interior` dan `umrah` selesai. **FPS di laptop dan HP belum diuji** dengan perlengkapan ini.
+- **Belum**: perlengkapan lantai atas, kipas dinding, lampu gantung besar bergaya foto, karpet merah per saf.

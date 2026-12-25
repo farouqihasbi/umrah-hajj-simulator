@@ -7,11 +7,13 @@ import * as THREE from 'three'
 import { DECOR } from '../../data/haramDecor'
 import { activeZones, sameZones, type ZoneId } from '../../config/haramZones'
 import { LORONG, SEKAT, SIGN, aisleArches, hillGlass, prayerScreens, wheelPosts, zoneSet, type HangSign } from '../../data/haramInterior'
+import { KERETA, PAGAR, brassFences, zamzamCarts } from '../../data/haramPerlengkapan'
 import { playerPos } from '../../input/input'
 import { triTexture } from '../textures'
 import { HaramHallFloor } from './Decor'
 import { INTERIOR_URL, InstLod, partsOf } from './InstLod'
 import { placed } from './masaaModules'
+import { HaramPerlengkapan } from './Perlengkapan'
 import { HaramPrayerZones } from './PrayerZones'
 
 /** tulisan papan gantung: satu bidang per muka, tepat di depan rangka `ih_papan` */
@@ -113,15 +115,22 @@ export function HaramInterior({ night = false }: { night?: boolean }) {
     if (!sameZones(next, s.zones)) { s.zones = next; setZones(next) }
   })
   const plain = <><HaramHallFloor /><HaramPrayerZones /></>
-  return <Suspense fallback={plain}>{zones.length ? <Loaded zones={zones} night={night} /> : plain}</Suspense>
+  return (
+    <>
+      <Suspense fallback={plain}>{zones.length ? <Loaded zones={zones} night={night} /> : plain}</Suspense>
+      <Suspense fallback={null}>{zones.length > 0 && <HaramPerlengkapan zones={zones} />}</Suspense>
+    </>
+  )
 }
 
-/** tabrakan benda interior di bangunan utama: sekat area wanita dan pilar lengkung lorong. Selalu ada, walaupun gambarnya baru dipasang saat zonanya dimuat */
+/** tabrakan benda interior di bangunan utama: sekat area wanita, kereta wadah Zamzam, pagar kuningan, dan pilar lengkung lorong. Selalu ada, walaupun gambarnya baru dipasang saat zonanya dimuat */
 export function HaramInteriorSolids() {
-  const g = useMemo(() => ({ screens: prayerScreens(), aisle: aisleArches() }), [])
+  const g = useMemo(() => ({ screens: prayerScreens(), aisle: aisleArches(), carts: zamzamCarts(), fences: brassFences() }), [])
   return (
     <RigidBody type="fixed" colliders={false}>
       {g.screens.map(({ p, ry = 0 }, i) => <CuboidCollider key={i} args={[SEKAT.w / 2, SEKAT.h / 2, SEKAT.d / 2 + 0.06]} position={[p[0], SEKAT.h / 2, p[2]]} rotation={[0, ry, 0]} />)}
+      {g.fences.map(({ p, ry = 0 }, i) => <CuboidCollider key={`g${i}`} args={[PAGAR.w / 2, PAGAR.h / 2, 0.06]} position={[p[0], PAGAR.h / 2, p[2]]} rotation={[0, ry, 0]} />)}
+      {g.carts.map(({ p, ry = 0 }, i) => <CuboidCollider key={`k${i}`} args={[KERETA.w / 2, KERETA.h / 2, KERETA.d / 2]} position={[p[0], KERETA.h / 2, p[2]]} rotation={[0, ry, 0]} />)}
       {g.aisle.flatMap(({ piers, ry = 0 }, i) => piers.map(([x, z], k) => <CuboidCollider key={`${i}-${k}`} args={[LORONG.pier / 2 + 0.14, 2.4, LORONG.depth / 2 + 0.2]} position={[x, 2.4, z]} rotation={[0, ry, 0]} />))}
     </RigidBody>
   )

@@ -282,6 +282,10 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 | Jalur kursi roda | tonggak tinggi 0,95, garis tengah ±0,24, tiap 6 m, 2,05 dari garis tengah; 18 m terakhir di tiap ujung dan tiap tempat menyeberang tanpa tonggak | berbeda dari aslinya | Di lokasi jalur kursi roda berpagar menerus [38]; tonggak dipakai supaya jamaah bisa menyeberang ke tempat minum dan gerbang. Jalan otomatis menyeberang tegak lurus lewat tengah celah (`bollardAim`), 0,9 dari deret tonggak |
 | Lajur pejalan kaki | timur menuju Marwah, barat kembali ke Safa; lajur jalan otomatis pemain 5 dari garis tengah | penataan simulasi | Papan "Ke Marwah" dan arah satu jalur terlihat di foto [38]; pembagian sisi di permainan adalah rancangan |
 | Zona muat interior | dipasang pada jarak 70, dilepas pada 90; berkas baru diunduh bila pemain kurang dari 45 dari bangunan | rancangan permainan | Lima zona: selatan, barat, utara, timur, Mas'a (`src/game/config/haramZones.ts`) |
+| Kipas plafon | jari-jari 1,05; batang 1,9 dari plafon 9,2 | taksiran dari foto 38 (haram-01, haram-05) | Tidak ada sumber ukuran; letaknya di petak plafon yang tidak berlampu |
+| Rak mushaf di tiang | lebar 0,62; tinggi 1,04–2,03 | taksiran dari foto 38 (haram-01) | Jumlah dan letak rancangan permainan |
+| Kereta wadah air Zamzam | 2,54 × 0,66 × 1,02, lima wadah | taksiran dari foto 38 (haram-05) | Jumlah dan letak rancangan permainan |
+| Pagar kuningan | panel 1,85 × 1,35, tiga panel sederet | taksiran dari foto 38 (haram-05) | Jumlah dan letak rancangan permainan |
 
 ### Sumber
 
