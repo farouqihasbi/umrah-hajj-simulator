@@ -1342,3 +1342,4 @@ Cabang `claude/kaabah-mataf`, atas permintaan pemilik proyek. Kemiripan "99,99 p
 - **Batasan**: serambi asli lebih dalam dan tiangnya lebih banyak baris; papan prasasti putih di dindingnya belum dibuat; muka jam Menara Jam tetap 10.10.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, bacaan dan nama benda belum ditinjau pembimbing.
 - **Disetujui** pemilik proyek 2026-12-26: Ka'bah, lantai, serambi dan waktu Arab Saudi. Kaligrafi **belum** termasuk: teksnya masih menunggu diperiksa, jadi saklarnya tetap mati.
+- **Teks kaligrafi diperbaiki** 2026-12-26 atas permintaan pemilik proyek (`tools/kaligrafi/topeng.ts` ditulis ulang): harakat tidak lagi bersentuhan antarbaris, huruf tidak dimampatkan, dan tulisan melingkar memakai kata utuh yang diputar. Susunan zigzag bertumpuk seperti Tsuluts jali sempat dicoba lalu dibatalkan karena urutan ayatnya bisa salah dibaca. Status tetap **belum diperiksa**.

@@ -86,16 +86,9 @@ def topeng(kunci): return Image.open(os.path.join(KAL, 'out', f'{kunci}.png')).g
 
 
 def sulam(n, m, cx, cy, w, h, b):
-    """menyulam topeng tulisan m (gambar L) berpusat di (cx, cy), selebar w dan setinggi h piksel atlas: bayangan, badan benang, lalu kilaunya"""
-    a = X(n); x, y, W, H = a.at[n]; S = a.S; m = m.resize((max(1, round(w * S)), max(1, round(h * S))), Image.LANCZOS); at = (round((x + cx * W) * S - m.width / 2), round((y + cy * H) * S - m.height / 2))
+    """menyulam topeng tulisan m (gambar L) berpusat di (cx, cy), sebesar mungkin di dalam w x h piksel atlas tanpa mengubah perbandingan hurufnya: bayangan, badan benang, lalu kilaunya"""
+    a = X(n); x, y, W, H = a.at[n]; S = a.S; k = min(w / m.width, h / m.height); w, h = m.width * k, m.height * k; m = m.resize((max(1, round(w * S)), max(1, round(h * S))), Image.LANCZOS); at = (round((x + cx * W) * S - m.width / 2), round((y + cy * H) * S - m.height / 2))
     a.c.paste(b[0], (at[0] + 1, at[1] + 1), m); a.c.paste(b[1], at, m); a.c.paste(b[2], at, m.filter(ImageFilter.MinFilter(3)).point(lambda v: v // 2))
-
-
-def cincin(m, d, dalam):
-    """melengkungkan topeng memanjang menjadi lingkaran bergaris tengah d piksel: kepala huruf ke luar, dibaca berlawanan arah jarum jam mulai dari atas"""
-    q = np.asarray(m, float); H, W = q.shape; yy, xx = np.mgrid[0:d, 0:d] + .5 - d / 2; r = np.hypot(xx, yy) / (d / 2)
-    u = (np.arctan2(xx, -yy) / (2 * np.pi)) % 1; v = (1 - r) / (1 - dalam); ok = (v > 0) & (v < 1)
-    return Image.fromarray(np.where(ok, q[np.clip((v * H).astype(int), 0, H - 1), np.clip((u * W).astype(int), 0, W - 1)], 0).astype('uint8'))
 
 
 def gambar(tulis, slit_v, slit_w):
@@ -133,7 +126,7 @@ def gambar(tulis, slit_v, slit_w):
         if not tulis: mark(n, 11)
     # persegi di keempat rusuk: surah Al-Ikhlas melingkar
     n = 'persegi'; fill(n, K, 90, 185, 0); bidang(n, kotak(.02, .02, .98, .98), 42, 2.6, 6); bidang(n, oval(.5, .5, .44, .44), 0, 0, 4)
-    if tulis: sulam(n, cincin(topeng('ikhlas'), 700, .50), .5, .5, 176, 176, BENANG); lingkar(n, oval(.5, .5, .20, .20), 1.8); sulam(n, topeng('basmalah'), .5, .5, 62, 46, BENANG)
+    if tulis: sulam(n, topeng('ikhlas'), .5, .5, 176, 176, BENANG); lingkar(n, oval(.5, .5, .245, .245), 1.8); sulam(n, topeng('basmalah'), .5, .5, 82, 74, BENANG)
     else: sulur(n, (.12, .12, .88, .88), 40, 2.6); mark(n, 9)
     for n in ('q_akbar',) + MEDALI:
         fill(n, K, 90, 185, 0); bidang(n, lamp_pts(.5, .5, 1, 1, .94), 0 if tulis else 40, 2.8, 7)
@@ -163,9 +156,9 @@ def gambar(tulis, slit_v, slit_w):
     for sd, k in ((1, 's_ikhlas'), (-1, 's_fath')):
         q = lambda v0, v1, l=.352: [(.5 + sd * l, v0), (.5 + sd * dalam(v0), v0), (.5 + sd * dalam(v1), v1), (.5 + sd * l, v1)]
         bidang(n, q(.532, .680), 26, 2, 2.4, PERAKB, BENANG); u = .5 + sd * .226; bidang(n, oval(u, .606, .118, .118 * W / H), 0, 0, 2.6)
-        if tulis: sulam(n, cincin(topeng(k), 640, .46), u, .606, 122, 122, PERAKB)
+        if tulis: sulam(n, topeng(k), u, .606, 124, 124, PERAKB)
         else: sulur(n, (u - .10, .606 - .055, u + .10, .606 + .055), 26, 2, PERAKB)
-        bidang(n, oval(u, .606, .046, .046 * W / H), 0, 0, 2); isi(n, 'basmalah', u, .606, 38, 30, 22)
+        bidang(n, oval(u, .606, .060, .060 * W / H), 0, 0, 2); isi(n, 'basmalah', u, .606, 50, 46, 22)
         for v0, v1, c in ((.685, .724, 7), (.728, .767, 8), (.771, .809, 9)):
             a, b_ = .5 + sd * (dalam(v1) + .012), .5 + sd * .350; bidang(n, kapsul(n, min(a, b_), v0, max(a, b_), v1), 0, 0, 2.2, PERAKB); isi(n, f's_{c}' + ('k' if sd > 0 else 'l'), (a + b_) / 2, (v0 + v1) / 2, abs(b_ - a) * W - 22, 31, 20)
         a, b_ = .5 + sd * (dalam(.865) + .012), .5 + sd * .350; bidang(n, kapsul(n, min(a, b_), .814, max(a, b_), .862), 0, 0, 2.4, PERAKB); isi(n, 's_10' + ('k' if sd > 0 else 'l'), (a + b_) / 2, .838, abs(b_ - a) * W - 26, 40, 24)
