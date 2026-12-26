@@ -837,23 +837,23 @@ def bangun(p):
         """tiang lantai dasar menurut bangunannya (foto haram-00 dan 01 untuk gaya 1, haram-03 dan 05 untuk gaya 2). Kapitalnya modul `kepala_tiang`"""
         BT = BATU[1]
         if p['pilar'] > .5:                                       # persegi: marmer kelabu beralas hitam, atau marmer putih berlubang hawa di bawah kapital
-            if gaya == 1: segi('alas', 'gelap', [(B, 0), (B, hb - .04), (k, hb)], [(1, 2), (1, 2), None]); segi('badan', 'marmer_pilar', [(k, hb), (k, yk)], K2, 'uv')
+            if gaya == 1: segi('alas', 'hitam', [(B, 0), (B, hb - .015), (k, hb)], [(1, 2), (1, 2), None]); segi('badan', 'marmer_pilar', [(k, hb), (k, yk)], K2, 'uv')
             else:
-                segi('alas', BT, [(B, 0), (B, hb - .1), (B - .05, hb - .04), (k + .02, hb), (k, hb + .06)], [(1, 4), (1, 2), None]); segi('badan', 'pilar_putih', [(k, hb + .06), (k, yk - .34)], K2, 'uv')
+                segi('alas', BT, [(B, 0), (B, hb), (k + .025, hb + .03), (k + .025, hb + .22), (k, hb + .26)], [(1, 4), (1, 2), None]); segi('badan', 'pilar_putih', [(k, hb + .26), (k, yk - .34)], K2, 'uv')
                 segi('kisi_hawa', 'hawa', [(k + .004, yk - .34), (k + .004, yk)], K2, 'uv')
             segi('badan', 'marmer_pilar' if gaya == 1 else BT, [(k, 0), (k, yk)], [None, None, (1, 1)])
-        elif gaya == 1:                                           # bulat krem: papan hitam persegi, kaki melebar halus, gelang tipis
-            segi('alas', 'gelap', [(B, 0), (B, .15), (k, .152)], [(1, 2), (1, 2), None])
-            putar('kaki', OR, BT, [(B - .02, .152), (B, .21), (B - .02, .27), (k + .07, .34), (k + .05, .44), (k + .055, .49), (k + .01, hb)], [(12, 6), None, None], n=12, halus=False); putar('kaki', OR, BT, [(B - .02, .152), (k + .05, .4), (k, hb)], [None, (6, 2), None], n=6, halus=False)
-            putar('gelang', OR, BT, [(k, hb + .55), (k + .02, hb + .57), (k + .02, hb + .61), (k, hb + .63)], [(12, 3), None, None], n=12, halus=False)
+        elif gaya == 1:                                           # bulat krem: alas hitam, gelung dan leher yang melebar halus, dua garis tipis (foto haram-01)
+            segi('alas', 'hitam', [(B, 0), (B, .19), (k, .192)], [(1, 2), (1, 2), None])
+            putar('kaki', OR, BT, [(k + .075, .192), (k + .09, .23), (k + .07, .27), (k + .05, .30), (k + .055, .35), (k + .075, .385), (k + .05, .42), (k + .022, .50), (k, hb)], [(12, 8), None, None], n=12); putar('kaki', OR, BT, [(k + .085, .192), (k + .055, .42), (k, hb)], [None, (6, 2), None], n=6)
+            [putar('garis', OR, BT, [(k, y), (k + .014, y + .012), (k, y + .024)], [(12, 2), None, None], n=12, halus=False) for y in (hb + .06, hb + .17)]
             putar('badan', OR, BT, [(k + .005, hb - .02), (k, hb + 1.2), (k * .95, yk)], [(12, 2), (6, 1), None], n=12); segi('badan', BT, [(k * .92, 0), (k * .88, yk)], [None, None, (1, 1)])
-        else:                                                     # bulat putih: umpak segi delapan miring berlubang hawa segitiga, dua gelung, badan polos
+        else:                                                     # bulat putih (foto haram-05): pita tegak segi delapan berpelat emas, panel lubang hawa segitiga yang miring 45 derajat, satu gelung besar, badan polos
             V8 = [(math.cos(t * math.pi / 4) * 1.0824, math.sin(t * math.pi / 4) * 1.0824) for t in range(3)]      # segi delapan: jarak antarmuka 2 x batu
-            def okta(nama, uv, pr, kisi, peta='p'):
-                for a, b in zip(V8, V8[1:]): tambah(nama, OR, uv, lambda i, j, a=a, b=b: ((a[0] + (b[0] - a[0]) * i) * pr[j][0], pr[j][1], (a[1] + (b[1] - a[1]) * i) * pr[j][0]), 1, len(pr) - 1, kisi, ('r', 0, 0), peta)
-            okta('umpak', BT, [(B, 0), (B, .07)], K2); okta('kisi_hawa', 'hawa_f', [(B, .07), (B - .05, hb - .12)], K2, 'uv'); okta('umpak', BT, [(B - .05, hb - .12), (B - .06, hb - .06), (k + .08, hb)], [(1, 2), (1, 2), None])
-            putar('gelung', OR, BT, [(k + .10, hb - .01), (k + .13, hb + .05), (k + .10, hb + .11), (k + .04, hb + .14), (k + .05, hb + .20), (k, hb + .25)], [(12, 5), None, None], n=12, halus=False); putar('gelung', OR, BT, [(k + .12, hb), (k, hb + .25)], [None, (6, 1), None], n=6, halus=False)
-            putar('badan', OR, BT, [(k, hb + .2), (k * 1.004, hb + 1.3), (k * .97, yk)], [(12, 2), (6, 1), None], n=12); segi('badan', BT, [(k * .92, 0), (k * .9, yk)], [None, None, (1, 1)])
+            def okta(nama, uv, pr, kisi, peta='p', n=1):                # n lajur per sisi: gambar pada trapesium terpelintir kalau hanya dua segitiga
+                for a, b in zip(V8, V8[1:]): tambah(nama, OR, uv, lambda i, j, a=a, b=b: ((a[0] + (b[0] - a[0]) * i / n) * pr[j][0], pr[j][1], (a[1] + (b[1] - a[1]) * i / n) * pr[j][0]), n, len(pr) - 1, kisi, ('r', 0, 0), peta)
+            yg = hb - .195; okta('pelat', 'pelat_f', [(B, 0), (B, .17)], K2, 'uv'); okta('kisi_hawa', 'hawa_f', [(B - (B - k - .06) * t / 3, .17 + (yg - .19) * t / 3) for t in range(4)], [(8, 3), (1, 1), None], 'uv', 8); okta('umpak', BT, [(k + .06, yg - .02), (k + .045, yg), (k - .02, yg + .004)], [(1, 2), None, None])
+            putar('gelung', OR, BT, [(k + .005, yg), (k + .05, yg + .02), (k + .075, yg + .07), (k + .055, yg + .12), (k + .012, yg + .14), (k + .022, yg + .165), (k, hb)], [(14, 6), None, None], n=14); putar('gelung', OR, BT, [(k + .02, yg - .01), (k + .075, yg + .07), (k, hb)], [None, (6, 2), None], n=6)
+            putar('badan', OR, BT, [(k, hb - .005), (k * 1.004, hb + 1.3), (k * .97, yk)], [(12, 2), (6, 1), None], n=12); segi('badan', BT, [(k * .92, 0), (k * .9, yk)], [None, None, (1, 1)])
         # batang polos sampai plafon, tertutup `kepala_tiang` begitu interior dimuat
         segi('batang', BT, [(k * .9, yk), (q + .1, yk + .4), (q, yk + .8), (q, H)], [(1, 3), (1, 3), None]); segi('batang', BT, [(q, yk), (q, H)], [None, None, (1, 1)])
 

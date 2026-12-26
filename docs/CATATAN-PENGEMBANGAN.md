@@ -1425,3 +1425,10 @@ Cabang `claude/dua-gaya-lantai-dasar`, dari `claude/lantai-dasar`. Usulan nomor 
 - **Perkiraan**: selang-seling lengkungan dan balok, letak tiang bulat dan persegi, tebal tiang cincin, ukuran petak lantai. Bentuk lampu gantung belum dibedakan. Lengkung lorong gerbang masih satu gaya di kedua bangunan.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+### Perbaikan kaki tiang (2026-12-26, permintaan pemilik)
+
+- **Sayap Raja Fahd** (haram-05 diperbesar): pita tegak segi delapan dengan satu pelat emas per sisi, panel miring berkisi segitiga putih, lalu satu gelung besar. Sebelumnya pita dan pelatnya tidak ada, panelnya terlalu tegak, dan gelungnya dua.
+- **Perluasan pertama** (haram-01 diperbesar): alas hitam pekat (dulu kebiruan) dan lebih ramping; kaki bulat melebar halus; dua garis tipis di atasnya.
+- **Kisi terpelintir**: panel berbentuk trapesium yang hanya dua segitiga membuat gambarnya tertarik ke satu arah. Panel dibagi 8 × 3 di tingkat detail terdekat (`okta(..., n=8)` di `tools/rhino/interior.py`).
+- Segitiga tiang terdekat: cincin 1.424, sayap 1.344 (tingkat menengah tetap 224).

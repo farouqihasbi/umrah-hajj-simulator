@@ -38,7 +38,7 @@ A.region('kubah_putih', 0, 650, 512, 120); A.region('krem', 520, 430, 180, 300);
 A.region('marmer_abu', 0, 780, 512, 240); A.region('marmer_pilar', 950, 430, 70, 290); A.region('hawa', 800, 930, 160, 36); A.region('girih', 520, 740, 180, 180); A.region('lengkung_pasir', 520, 926, 256, 40); A.region('pasir_muda', 966, 926, 24, 38); A.region('emas_tua', 994, 926, 24, 38); A.region('tambur', 520, 970, 500, 50)
 A.region('jendela_hijau', 710, 430, 145, 300); A.region('kaca_biru', 710, 740, 150, 180); A.region('gerigi', 870, 740, 150, 60); A.region('roset', 870, 810, 110, 110); A.region('genteng', 865, 430, 80, 300)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap')): A.region(n, 950, i * 60, 52, 52)
-A.region('pilar_putih', 868, 0, 72, 200); A.region('hawa_f', 868, 210, 72, 30); A.region('gading', 868, 250, 40, 40)
+A.region('pilar_putih', 868, 0, 72, 200); A.region('hawa_f', 868, 210, 72, 30); A.region('gading', 868, 250, 30, 38); A.region('hitam', 908, 250, 32, 38); A.region('pelat_f', 868, 292, 72, 16)
 
 
 def fill(n, col, h, r, m): A.poly(A.pen(n)([(-.004, -.004), (1.004, -.004), (1.004, 1.004), (-.004, 1.004)]), col, h, r, m)
@@ -136,10 +136,11 @@ for k in range(26):
     for _ in range(7): x += rng.uniform(-7, 9); y += rng.uniform(3, 12); L.append((min(71, max(1, x)), y))
     A.line(px('pilar_putih', L), float(rng.uniform(.5, 1.1)), (222, 224, 221), 128, 62, 0)
 for y in (66, 133): A.line(px('pilar_putih', [(0, y), (72, y)]), 1, (206, 206, 200), 90, 100, 0)
-fill('hawa_f', (242, 240, 234), 150, 80, 0)
-for i in range(4):
-    x = 3 + i * 16.5; A.poly(px('hawa_f', [(x, 26), (x + 14, 26), (x + 7, 5)]), (58, 46, 34), 50, 130, 0); A.line(px('hawa_f', [(x, 26), (x + 14, 26), (x + 7, 5), (x, 26)]), 1.1, GM, 190, 80, LG)
-    if i < 3: A.poly(px('hawa_f', [(x + 9.2, 4), (x + 21.3, 4), (x + 15.2, 22)]), (66, 54, 42), 50, 130, 0)
+fill('hawa_f', (242, 240, 234), 150, 80, 0); fill('hitam', (30, 30, 31), 128, 70, 0); fill('pelat_f', (242, 240, 234), 150, 80, 0)
+# lubang hawa: bidang gelap berkisi segitiga putih; di bawahnya pita tegak dengan satu pelat emas per sisi (foto haram-05)
+A.poly(px('hawa_f', [(5, 3), (67, 3), (69, 27), (3, 27)]), (62, 48, 36), 50, 130, 0)
+A.line(px('hawa_f', [(5 + i * 7.75, 27 if i % 2 == 0 else 3) for i in range(9)]), 2.4, (246, 244, 238), 170, 80, 0)
+A.poly(px('pelat_f', [(14, 5), (58, 5), (58, 13), (14, 13)]), GM, 110, 80, LG); A.line(px('pelat_f', [(14, 5), (58, 5), (58, 13), (14, 13), (14, 5)]), 1, (120, 92, 40), 90, 120, LG)
 fill('hawa', (226, 222, 210), 140, 90, 0); A.poly(px('hawa', [(8, 5), (152, 5), (152, 31), (8, 31)]), (74, 74, 70), 60, 130, 0)
 for i in range(13): A.line(px('hawa', [(14 + i * 11, 5), (14 + i * 11, 31)]), 2.6, (214, 210, 196), 170, 90, 0)
 for y in (13, 22): A.line(px('hawa', [(8, y), (152, y)]), 2.2, (214, 210, 196), 170, 90, 0)
