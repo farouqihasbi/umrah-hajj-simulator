@@ -22,12 +22,14 @@ export function browserFamily(ua: string): string {
 }
 /** menyamarkan surel, tautan, dan deretan angka panjang (nomor HP, paspor, KTP) yang terlanjur ditulis */
 export function cleanNote(s: string): string {
-  return s
+  const bersih = s
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[surel disembunyikan]')
     .replace(/https?:\/\/\S+/gi, '[tautan disembunyikan]')
     .replace(/\b[A-Za-z]{1,2}\s?\d{6,}\b/g, '[nomor disembunyikan]')
     .replace(/\+?\d(?:[\s.()-]{0,2}\d){6,}/g, '[nomor disembunyikan]')
-    .replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_NOTE)
+    .replace(/\n{3,}/g, '\n\n').trim()
+  // dipotong per huruf utuh: emoji yang terbelah membuat tautan WhatsApp gagal disusun
+  return [...bersih].slice(0, MAX_NOTE).join('')
 }
 export function buildReport(kind: ReportKind, note: string, f: ReportFacts): string {
   const n = cleanNote(note)

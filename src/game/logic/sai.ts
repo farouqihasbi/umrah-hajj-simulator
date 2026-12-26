@@ -45,7 +45,7 @@ export function stepSai(prev: SaiState, x: number, z: number, dt: number, cfg: S
   if (prev.done) return { state: prev, event: null }
   if (!inCorridor(x, z, cfg)) {
     // di luar lintasan: hitungan dijeda, lintasan berjalan harus melewati titik tengah lagi
-    return { state: prev.lastT === null ? prev : { ...prev, lastT: null }, event: 'outside' }
+    return { state: prev.lastT === null ? prev : { ...prev, lastT: null, mid: false }, event: 'outside' }
   }
   const t = Math.max(0, Math.min(1, saiT(z, cfg)))
   if (prev.lastT === null) return { state: { ...prev, lastT: t }, event: null }

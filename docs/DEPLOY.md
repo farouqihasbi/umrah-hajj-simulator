@@ -5,7 +5,7 @@ Situs berupa berkas statis di `out/`, tanpa server dan tanpa basis data.
 ## Vercel (dipakai sekarang)
 
 - Proyek `umrah-hajj-simulator`. Kiriman ke branch lain membuat pratinjau, kiriman ke `main` menayangkan ke manasik.kloterin.id.
-- `bun run build` menjalankan `next build`, lalu menulis `out/sw.js`.
+- `bun run build` menjalankan `bun test`, `next build`, lalu menulis `out/sw.js`. Tes yang gagal menghentikan penayangan; versi yang sudah tayang tetap dipakai.
 - `vercel.json` mengatur penyimpanan peramban: `sw.js` selalu diperiksa ulang; model 3D dengan `?v=` disimpan setahun karena alamatnya berganti bila isinya berubah.
 
 ## Urutan menayangkan

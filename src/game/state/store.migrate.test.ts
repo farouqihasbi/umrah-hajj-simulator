@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { stepsFor } from '../data/madinahMission'
+import { ZONES, stepsFor } from '../data/madinahMission'
 import { ihramSummary, partyForChapter, partyForJourney, ritual } from '../logic/group'
 import { migrateSave, newLearning, nextChapter, type Journey } from '../logic/journey'
 
@@ -17,10 +17,10 @@ const raw = (f: string) => readFileSync(f.includes('/') ? join(ROOT, f) : join(D
 /** simpanan asli versi 2 dan 3 (folder/berkas) */
 const NEWER = ['saves-v2', 'saves-v3'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.json')).sort().map((f) => `${d}/${f}`))
 
-let useGame: typeof import('./store').useGame
+let useGame: typeof import('./store').useGame, MODES: typeof import('./store').MODES
 
 beforeAll(async () => {
-  useGame = (await import('./store')).useGame
+  ({ useGame, MODES } = await import('./store'))
 })
 const hydrate = async (f: string) => { localStorage.setItem(KEY, raw(f)); await useGame.persist.rehydrate(); return JSON.parse(raw(f)).state as Record<string, unknown> }
 
@@ -152,6 +152,23 @@ describe('store membaca simpanan versi 1 yang asli', () => {
     await useGame.persist.rehydrate()
     const s = useGame.getState()
     expect(s.mode).toBe('madinah'); expect(s.mission.index).toBe(3); expect(s.journey).toEqual({ active: true, current: 'c3', done: ['c1', 'c2'] })
+  })
+  test('simpanan rusak tidak mengunci permainan: tempat, mode, dompet dan hitungan yang tidak sah kembali ke nilai bawaan', async () => {
+    await hydrate('menu-baru.json')
+    const file = JSON.parse(localStorage.getItem(KEY)!)
+    localStorage.setItem(KEY, JSON.stringify({ version: 4, state: { ...file.state, zone: 'xyz', mode: 'ngawur', wallet: null, tawaf: null, avatar: 7, notes: 'tetap ada' } }))
+    await useGame.persist.rehydrate()
+    const s = useGame.getState()
+    expect(Object.keys(ZONES)).toContain(s.zone); expect(MODES).toContain(s.mode)
+    expect(typeof s.wallet.balance).toBe('number'); expect(typeof s.tawaf.laps).toBe('number'); expect(typeof s.avatar).toBe('object')
+    expect(s.notes).toBe('tetap ada')
+  })
+  test('tombol interaksi tidak menembus buku doa atau percakapan yang sedang terbuka', () => {
+    for (const p of [{ bookOpen: true }, { talk: 'npc:J07' }]) {
+      useGame.getState().newGame('umrah'); useGame.setState({ screen: 'playing', phase: 'maqam', near: true, ...p })
+      useGame.getState().interact(); expect(useGame.getState().phase).toBe('maqam')
+    }
+    useGame.setState({ bookOpen: false, talk: null }); useGame.getState().interact(); expect(useGame.getState().phase).toBe('zamzam')
   })
   test('lewati eksplorasi interior: layar pilihan lanjutan terbuka, progres misi TIDAK dicatat selesai, dan misi baru menghapus tanda lewati', async () => {
     localStorage.clear(); await useGame.persist.rehydrate()

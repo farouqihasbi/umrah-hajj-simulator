@@ -1314,3 +1314,15 @@ Cabang `claude/interior-haram-nurbs`, atas permintaan pemilik proyek (lanjutan i
 - **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, siang), build produksi baru dibanding situs yang tayang, dua putaran: ruang salat selatan 61 dan 54 (lama 63 dan 52), sayap Raja Fahd 50 dan 37 (lama 55 dan 43), lantai atasnya 45 dan 39 (lama 57 dan 45), Safa 89 dan 90 (lama 86 dan 96), lampu hijau 76 dan 74 (lama 70 dan 80), Marwah 50 dan 56 (lama 59 dan 57). Lantai atas sayap Raja Fahd paling dekat ke batas 30. Segitiga per layar paling banyak 275 ribu.
 - **Batasan**: denah tiang bulat dan persegi, motif cangkang kubah, serta ukuran jendela, gelang Safa dan dinding Marwah adalah perkiraan atau penataan simulasi. Lengkungan serambi Mataf masih model lama bergaris merah putih. Bukit masih datar di depan, tanpa tanjakan.
 - **Belum diuji**: HP sungguhan untuk versi ini; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.
+
+## Perbaikan hasil audit (2026-12-26)
+
+Cabang `claude/perbaiki-audit`, temuan 1 sampai 7 dari audit seluruh repo.
+
+- **Simpanan rusak** tidak lagi mengunci permainan: `safeSave` di `store.ts` menyaring isi setiap kali dimuat. Kesalahan lain menampilkan `app/error.tsx` dengan tombol buka lagi dan mulai baru.
+- **Tautan alat uji** memakai simpanan `umrah-hajj-sim-uji` (`config/alatUji.ts`), jadi progres dan jurnal pemain tidak tertimpa. Kunci alat uji baru wajib didaftarkan di sana; tesnya memeriksa.
+- **Tawaf** selesai tepat di garis Hajar Aswad sesudah "Lanjutkan" atau sesudah keluar-masuk pelataran. Bagian yang ditempuh di luar pelataran ikut dihitung menurut sudutnya: **perlu ditinjau pembimbing**.
+- **Sa'i**: keluar dari Mas'a berarti titik tengah lintasan harus dilewati lagi.
+- **Lainnya**: tombol E dan Enter tidak menembus buku doa atau percakapan; emoji di batas potongan tidak menjatuhkan layar Lapor masalah; `bun run build` menjalankan tes lebih dulu.
+- **Uji**: tiap tes baru dipastikan gagal pada kode lama; `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API); `tools/browser-test/run.sh` sesudah `capture.html` diubah.

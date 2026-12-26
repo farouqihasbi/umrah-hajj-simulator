@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node tools/pwa/build-sw.mjs",
+    "build": "bun test && next build && node tools/pwa/build-sw.mjs",
     "start": "next start",
     "test": "bun test",
     "tinjauan": "bun tools/tinjauan/build.ts"

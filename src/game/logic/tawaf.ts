@@ -71,7 +71,8 @@ export function stepTawaf(prev: TawafState, x: number, z: number, dt: number, cf
     return { state: prev.lastAngle === null ? prev : { ...prev, lastAngle: null }, event: 'outside' }
   }
   const a = relAngle(x, z, cfg.startAngle)
-  if (prev.lastAngle === null) return { state: { ...prev, lastAngle: a }, event: null }
+  // sampel pertama (mulai, dilanjutkan, atau masuk pelataran lagi): kemajuan disamakan dengan sudut sebenarnya, supaya putaran selalu selesai di garis Hajar Aswad
+  if (prev.lastAngle === null) return { state: { ...prev, lastAngle: a, lapAngle: prev.lapAngle + normAngle(a - prev.lapAngle) }, event: null }
   const d = normAngle(a - prev.lastAngle)
   if (Math.abs(d) > MAX_STEP) return { state: { ...prev, lastAngle: a }, event: null }
 

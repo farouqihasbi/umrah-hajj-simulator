@@ -10,8 +10,8 @@ import { ManagerScreen } from './ui/Manager'
 import { HaramNavScreen } from './ui/HaramNav'
 import { GameCanvas } from './render/GameCanvas'
 import { AUTOPILOT } from './render/Player'
-import { QUALITY, isMadinah, readDevice, useGame, type Mode, type Quality, type TimeOfDay } from './state/store'
-import type { ZoneId } from './data/madinahMission'
+import { MODES, QUALITY, isMadinah, readDevice, useGame, type Mode, type Quality, type TimeOfDay } from './state/store'
+import { TOOL_SAVE, isToolLink } from './config/alatUji'
 import { BusMenu, InfoScreen, IntercityScreen, MadinahHud, MapScreen, TravelOverlay } from './ui/MadinahUi'
 import { BagScreen, ShopScreen, SuitcaseScreen } from './ui/ShopUi'
 import { CheckInScreen, LiftPanel } from './ui/HotelUi'
@@ -29,7 +29,7 @@ import { storyProgress } from './logic/story'
 import { askAvailable } from './logic/ask'
 import { nextChapter } from './logic/journey'
 import { BaggageScreen } from './ui/ArrivalUi'
-import { isTransit } from './data/madinahMission'
+import { ZONES, isTransit, type ZoneId } from './data/madinahMission'
 import { Controls } from './ui/Controls'
 import { Hud } from './ui/Hud'
 import { CertificateScreen } from './ui/Certificate'
@@ -41,6 +41,9 @@ import { SpecScreen, Unsupported } from './ui/Spec'
 import { LangkahScreen } from './ui/Langkah'
 import { startOffline } from './ui/Offline'
 import { HaidScreen, LearnMenu, MistakeScreen, PanduanScreen } from './ui/Learn'
+
+/** zona dari alamat alat uji; yang tidak dikenal diabaikan */
+const zoneOf = (z: string | null): ZoneId => (z && Object.keys(ZONES).includes(z) ? (z as ZoneId) : useGame.getState().zone)
 
 export default function Game() {
   const screen = useGame((s) => s.screen)
@@ -78,6 +81,8 @@ export default function Game() {
 
   useEffect(() => {
     setReady(true)
+    // tautan alat uji memakai simpanan sendiri: catatan dan progres pemain tidak tertimpa
+    if (isToolLink(window.location.search)) useGame.persist.setOptions({ name: TOOL_SAVE })
     const st = useGame.getState()
     // selalu buka di menu; sesi sebelumnya dilanjutkan lewat tombol "Lanjutkan"
     st.set({ screen: 'menu', wrongWay: false, outside: false, inGreen: false, near: false, bookOpen: false, certOpen: false, goal: null, goalDist: -1, busMenu: false, travel: null, prompt: null, card: null, mapOpen: false, infoId: null, nav: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false, mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false })
@@ -121,16 +126,15 @@ export default function Game() {
     const q = new URLSearchParams(window.location.search), sp = q.get('spawn')?.split(',').map(Number)
     if (sp && sp.length === 2 && sp.every(Number.isFinite)) {
       const m = q.get('mode')
-      const modes: Mode[] = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah', 'nabawi', 'jelajah', 'kereta', 'ziarahMk', 'ziarahMd']
-      st.newGame(modes.includes(m as Mode) ? (m as Mode) : 'free')
-      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone, tod: (q.get('tod') as TimeOfDay) ?? 'siang', todAuto: false, ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
+      st.newGame(MODES.includes(m as Mode) ? (m as Mode) : 'free')
+      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: zoneOf(q.get('zone')), tod: (q.get('tod') as TimeOfDay) ?? 'siang', todAuto: false, ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
     }
     // alat uji: ?bab=7 memulai bab ke-7 perjalanan berbab (bab sebelumnya ditandai selesai); bersama ?spawn=x,z pemain diletakkan di titik itu
     const babNo = Number(q.get('bab')), babIds = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
     if (babNo >= 1 && babNo <= babIds.length) {
       useGame.setState({ journey: { active: false, current: null, done: babIds.slice(0, babNo - 1) } })
       useGame.getState().startChapter(babIds[babNo - 1])
-      if (sp && sp.length === 2 && sp.every(Number.isFinite)) useGame.setState({ savedPos: [sp[0], sp[1]], zone: (q.get('zone') as ZoneId) ?? useGame.getState().zone })
+      if (sp && sp.length === 2 && sp.every(Number.isFinite)) useGame.setState({ savedPos: [sp[0], sp[1]], zone: zoneOf(q.get('zone')) })
     }
     // alat uji: ?langkah=5 melompat ke langkah misi ke-5 (mulai dari 0); ?open=bus membuka menu halte
     const lk = Number(q.get('langkah'))

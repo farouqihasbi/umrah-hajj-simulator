@@ -4,3 +4,5 @@ const HASHES: Record<string, string> = (() => { try { return JSON.parse(process.
 export const assetUrl = (path: string): string => (HASHES[path] ? `${path}?v=${HASHES[path]}` : path)
 /** versi kode yang sedang berjalan (tujuh huruf pertama commit), dipakai di laporan masalah */
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || 'lokal'
+/** nama simpanan pemain di localStorage */
+export const SAVE_KEY = 'umrah-hajj-sim-v4'
