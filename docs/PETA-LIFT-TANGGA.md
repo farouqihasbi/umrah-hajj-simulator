@@ -1,6 +1,6 @@
 # Peta lift, tangga dan eskalator Masjidil Haram
 
-Tahap "Lift dan tangga" (2026-12-26), cabang `claude/lift-tangga`; tingkat atap ditambahkan di cabang `claude/lantai-atap`.
+Tahap "Lift dan tangga" (2026-12-26), cabang `claude/lift-tangga`; tingkat atap ditambahkan di cabang `claude/lantai-atap`, jalan turun ke Mataf di cabang `claude/lantai-mataf`.
 
 ![Peta](peta/lift-tangga.svg)
 
@@ -29,9 +29,12 @@ Koordinat dalam meter dari Ka'bah (x ke timur, z ke selatan). "Selisih" = jarak 
 | 1 | Gerbang Raja Fahd, tangga dan eskalator ke atap | bertumpuk di atas yang di bawahnya, dari lantai atas (9,8 m) ke atap (21 m) | sama dengan dua baris di atas | sama | peta mencatat ruas tingkat 1 ke 2 di tempat yang sama; tinggi bordes 15,4 m **perkiraan** |
 | 1 | Gerbang Raja Fahd, lift | satu lift, lantai dasar, lantai atas dan atap | (−195; 134) | tidak ada titik | **perkiraan**: ditaruh dekat tangga supaya kursi roda punya jalan naik di gerbang yang sama |
 | 2 | Bangunan eskalator selatan dan utara | empat lajur per bangunan | (−85; 185) dan (−208; −1) | selatan 0,6 sampai 3,7; utara tanpa titik eskalator | tapak bangunan dari peta |
-| 3 | Lift barat, tangga teras | satu lift, satu tangga ke teras | (−90; 23) dan (−77; 29) | tidak ada pasangan | **penempatan simulasi** |
+| 3 | Lift barat, tangga teras | satu lift (lantai Mataf, dasar, atas), satu tangga ke teras | (−90; 23) dan (−77; 29) | tidak ada pasangan | **penempatan simulasi** |
 | 4 | Gerbang 16 Al-Arqam | sepasang eskalator dan satu lift ke lantai satu Mas'a | eskalator (154; 3), lift (157; −7) | lift 2,5; eskalator 23 | titik gerbang dari sumber gerbang |
 | 5 | Marwah, Gerbang 25 | tangga dan satu lift ke lantai satu Mas'a | tangga (120; −290), lift (126; −281) | lift 19,5 | sumber **berbeda**, lihat bawah |
+| 8 | Lima lorong gerbang (Umrah, Al-Quds, Al-Fath, Raja Fahd, Raja Abdulaziz), tangga ke lantai Mataf | satu tangga lurus per lorong, selebar 5 m | di sumbu tiap lorong, 6 sampai 20 m dari tepi Mataf | 0 (garisnya disalin dari peta) | letak dan panjang dari peta; tinggi 4,9 m dan lebar **perkiraan** |
+| 8 | Lingkar luar Mataf | 16 tangga dan 8 eskalator ke lantai Mataf | kakinya 13 m di luar garis serambi | 0 untuk tangga; eskalator dipusatkan di garis peta | letak dari peta; arah jalan eskalator dan kemiringan 30° **perkiraan** |
+| 8 | Lorong timur ke arah Mas'a | satu tangga, dua eskalator, satu lift | (77; 0) dan (75; 13) | tidak ada titik | **penempatan simulasi**: peta tidak menggambar apa pun di sisi ini |
 
 Ramp kursi roda di ruang salat barat tetap ada dan tetap penempatan simulasi.
 
@@ -41,7 +44,7 @@ Ramp kursi roda di ruang salat barat tetap ada dan tetap penempatan simulasi.
 |---|---|---|
 | 6 | Delapan lift di halaman luar sisi barat dan utara | menuju tingkat bawah tanah atau jembatan yang belum ada di permainan |
 | 7 | Eskalator dan tangga di dalam Perluasan Raja Abdullah | bagian dalam gedung itu masih tertutup di permainan |
-| 8 | Tangga dan eskalator melingkar di sekeliling Mataf | menghubungkan Mataf dengan lantai dasar yang lebih tinggi; di permainan keduanya masih satu tingkat |
+| tanpa nomor | Sepuluh ruas −1 ke 0 lain: dua di gerbang Raja Fahd (`w948830311`, `w948830313`), tiga di luar lingkar Mataf (`w949057281`, `w949057283`, `w949057303`), lima di halaman luar dan timur Mas'a (`w671032959`, `w671032960`, `w671033503`, `w671033504`, `w671039892`) | turun ke basemen di luar lorong lantai Mataf; bagian basemen itu belum dibuat |
 | tanpa nomor | Lift, tangga dan eskalator lain di sisi timur Mas'a, jembatan, dan ruas ke lantai dua serta atap Mas'a | tingkat tujuannya belum ada |
 | tanpa nomor | Jalan naik ke atap dari Ajyad, Gerbang Raja Abdulaziz dan Gerbang Umrah | disebut sumber berita, tetapi letak tepatnya belum ditemukan |
 

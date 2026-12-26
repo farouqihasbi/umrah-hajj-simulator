@@ -1,3 +1,4 @@
+import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
 import { GATES, MATAF_POLY, RING_ROOF, distPoly, inPoly, toFahd } from '../config/haram'
 import { INNER_RIDES } from '../config/haramEscalators'
@@ -25,15 +26,15 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
     expect(inPoly(x, z, MATAF_POLY)).toBe(true)
     expect(Math.hypot(x, z)).toBeGreaterThan(MATAF.outer + 1)
     expect(Math.hypot(x, z)).toBeGreaterThan(TAWAF_MAX_R + 1)
-    expect(blockedAt(x, 0, z)).toBe(null)
+    expect(blockedAt(x, MATAF_Y, z)).toBe(null)
   })
 
   test('langkah "temui mutawwif": pemain berdiri di dekat mutawwif tetapi tidak menembusnya, dan penjelasannya ditandai belum ditinjau', () => {
     const st = INTERIOR_STEPS.at(-1)!
-    expect(st.id).toBe('mutawwif'); expect(st.kind).toBe('interact'); expect(st.level).toBe(0)
+    expect(st.id).toBe('mutawwif'); expect(st.kind).toBe('interact'); expect(st.level).toBe(-1)
     const [px, pz] = st.route.at(-1)!, d = Math.hypot(px - INTERIOR.mutawwif[0], pz - INTERIOR.mutawwif[1])
     expect(d).toBeGreaterThan(1.2); expect(d).toBeLessThan(st.radius ?? 3)
-    expect(blockedAt(px, 0, pz)).toBe(null)
+    expect(blockedAt(px, MATAF_Y, pz)).toBe(null)
     expect(st.card!.body).toContain(INTERIOR_NOTE)
     expect(st.card!.body).toContain('tawaf'); expect(st.card!.body).toContain("sa'i")
   })
@@ -57,7 +58,7 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
   test('tanpa menekan tombol, langkah "temui mutawwif" tidak selesai sendiri', () => {
     const st = INTERIOR_STEPS.at(-1)!, [px, pz] = st.route.at(-1)!
     let m = { ...newMission(), index: INTERIOR_STEPS.length - 1 }
-    for (let i = 0; i < 200; i++) m = stepMission(m, INTERIOR_STEPS, 'makkah', px, pz, 0.1, false, {}, { level: 0 }).state
+    for (let i = 0; i < 200; i++) m = stepMission(m, INTERIOR_STEPS, 'makkah', px, pz, 0.1, false, {}, { level: -1 }).state
     expect(m.done).toBe(false); expect(m.index).toBe(INTERIOR_STEPS.length - 1)
   })
 
@@ -84,24 +85,24 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
   })
 
   test('rute misi bebas benda padat: tiap ruas jalan kaki (di luar eskalator dan tangga) tidak menembus dinding, tiang, pagar atau lubang lantai', () => {
-    const tangga = incline('tangga'), bad: string[] = []
+    const tangga = incline('tangga'), turun = incline('turun_fahd'), bad: string[] = []
     let prev = INTERIOR.start, floor = 0
     for (const st of INTERIOR_STEPS) st.route.forEach((p, i) => {
       // ruas terakhir langkah "naik" adalah eskalator; ruas puncak ke kaki tangga di langkah "turun" adalah tangga
-      const ride = st.id === 'naik' && i === st.route.length - 1, stairs = st.id === 'turun' && p === tangga.bottom
+      const ride = st.id === 'naik' && i === st.route.length - 1, stairs = st.id === 'turun' && p === tangga.bottom || p === turun.bottom
       if (!ride && !stairs) {
         const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]), n = Math.max(1, Math.ceil(d / 0.5))
         // titik puncak tangga sendiri adalah tepi lubang tangga, jadi ruas menuju ke sana diperiksa sampai setengah meter sebelumnya
         for (let k = 0; k <= (p === tangga.top ? n - 1 : n); k++) {
-          const x = prev[0] + ((p[0] - prev[0]) * k) / n, z = prev[1] + ((p[1] - prev[1]) * k) / n, why = blockedAt(x, floor ? UPPER_Y : 0, z)
+          const x = prev[0] + ((p[0] - prev[0]) * k) / n, z = prev[1] + ((p[1] - prev[1]) * k) / n, why = blockedAt(x, floor < 0 ? MATAF_Y : floor ? UPPER_Y : 0, z)
           if (why) { bad.push(`${st.id}[${i}] ${why} di ${x.toFixed(1)}, ${z.toFixed(1)} (lantai ${floor})`); break }
         }
       }
       if (ride) floor = 1
-      if (stairs) floor = 0
+      if (stairs) floor = p === turun.bottom ? -1 : 0
       prev = p
     })
     expect(bad).toEqual([])
-    expect(floor).toBe(0)
+    expect(floor).toBe(-1)
   })
 })

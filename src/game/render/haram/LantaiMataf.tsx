@@ -1,0 +1,71 @@
+'use client'
+import { Suspense, useMemo } from 'react'
+import * as THREE from 'three'
+import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
+import { MAIN_OUTER, MATAF_POLY, type Pt } from '../../config/haram'
+import { SLAB_T } from '../../config/haramStairs'
+import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, basementPiers, groundHoles } from '../../config/lantaiMataf'
+import { MATAF_Y } from '../../config/turunMataf'
+import { WORLD } from '../../config/world'
+import { edgeArches, edgeRail, lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
+import { FLOOR } from '../stoneStyle'
+import { useCeilingMaterial } from './Decor'
+import { capGeo, closedRuns, runBox } from './geo'
+import { InstLod } from './InstLod'
+
+const STONE = '#f6f3ea'
+
+/** lantai dasar seluruh kawasan: pelat berlubang (pelataran Mataf, jalan turun, poros lift). Gambar dan tabrakannya dari daftar lubang yang sama */
+function GroundSlab() {
+  const g = useMemo(() => {
+    const path = (p: Pt[]) => p.map(([x, z]) => new THREE.Vector2(x, -z)), shape = new THREE.Shape(path(WORLD_RECT)), holes = groundHoles()
+    for (const h of holes) shape.holes.push(new THREE.Path(path(h)))
+    const v = new Float32Array(new THREE.ExtrudeGeometry(shape, { depth: SLAB_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -SLAB_T, 0).toNonIndexed().attributes.position.array)
+    return { top: capGeo(WORLD_RECT, holes, 0), slab: [v, new Uint32Array(v.length / 3).map((_, i) => i)] as [Float32Array, Uint32Array] }
+  }, [])
+  return (
+    <>
+      <TrimeshCollider args={g.slab} />
+      {/* alas lantai Mataf, sekaligus penahan di bawah seluruh kawasan */}
+      <CuboidCollider args={[(WORLD.maxX - WORLD.minX) / 2, 0.5, (WORLD.maxZ - WORLD.minZ) / 2]} position={[(WORLD.minX + WORLD.maxX) / 2, MATAF_Y - 0.5, (WORLD.minZ + WORLD.maxZ) / 2]} />
+      <mesh geometry={g.top} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'pelataran' }} /></mesh>
+    </>
+  )
+}
+
+/** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, tiang, dan deret lengkung di tepi Mataf */
+function Corridor({ night }: { night: boolean }) {
+  const g = useMemo(() => {
+    // plafonnya sampai batas bangunan: sebagian lubang tangga melewati dinding lorong, dan lubang harus utuh di dalam bidangnya
+    const sides = wellSides(), pos = sides.flatMap(({ a, b, y0, ya, yb }) => [a[0], y0, a[1], b[0], y0, b[1], b[0], yb, b[1], a[0], y0, a[1], b[0], yb, b[1], a[0], ya, a[1]])
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); geo.computeVertexNormals()
+    const rim = closedRuns(MATAF_POLY)
+    return {
+      geo, ceil: capGeo(MAIN_OUTER, groundHoles(), BASEMENT_CEIL, false), rim: rim.map(runBox),
+      full: sides.filter((s) => s.ya > -0.1).map(({ a, b }) => runBox([a, b])), cols: lorongColumns(), arches: edgeArches(), rail: edgeRail(), bays: wallBays(), piers: basementPiers(),
+    }
+  }, [])
+  const ceilMat = useCeilingMaterial(night), H = BASEMENT_H / 2, cy = MATAF_Y + H
+  return (
+    <>
+      <RigidBody type="fixed" colliders={false}>
+        {g.full.map((b, i) => <CuboidCollider key={`w${i}`} args={[b.half, -MATAF_Y / 2, 0.1]} position={[b.x, MATAF_Y / 2, b.z]} rotation={[0, b.ry, 0]} />)}
+        {g.bays.map((m, i) => <CuboidCollider key={`d${i}`} args={[2.45 * (m.s?.[0] ?? 1), H, 0.2]} position={[m.p[0], cy, m.p[2]]} rotation={[0, m.ry ?? 0, 0]} />)}
+        {g.cols.map((m, i) => <CylinderCollider key={`t${i}`} args={[H, 0.6]} position={[m.p[0], cy, m.p[2]]} />)}
+        {g.piers.map(([x, z], i) => <CylinderCollider key={`p${i}`} args={[H, 0.5]} position={[x, cy, z]} />)}
+        {g.rim.map((b, i) => <CuboidCollider key={`r${i}`} args={[b.half, 0.6, 0.2]} position={[b.x, 0.6, b.z]} rotation={[0, b.ry, 0]} />)}
+      </RigidBody>
+      {/* menghadap ke bawah, jadi dari arah matahari terlihat sisi belakangnya: inilah yang menaungi lorong */}
+      <mesh geometry={g.ceil} material={ceilMat} castShadow />
+      <mesh geometry={g.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
+      <InstLod name="pagar" items={g.rail} />
+      <Suspense fallback={null}><InstLod name="lm_lengkung" items={g.arches} /><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense>
+    </>
+  )
+}
+
+/** Lantai dasar yang berlubang dan lantai Mataf di bawahnya (config/lantaiMataf.ts). Pelataran, Ka'bah dan serambinya digambar komponen lain setinggi MATAF_Y */
+export function HaramLantaiMataf({ night }: { night: boolean }) {
+  return <><RigidBody type="fixed" colliders={false}><GroundSlab /></RigidBody><Corridor night={night} /></>
+}

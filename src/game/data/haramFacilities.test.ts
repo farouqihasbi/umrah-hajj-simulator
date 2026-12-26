@@ -13,7 +13,7 @@ import { partsFor } from '../render/people/parts'
 import { DUAS } from './duas'
 import { HARAM_NAV_OPEN } from './haramAccess'
 import { boardCard, boardLines, boardRows, turnWord } from './haramBoard'
-import { FACILITIES, FACILITY_SIZE, FACILITY_TITLES, facilityAction, facilityById, facilityNear, facilityPrompt, type Facility } from './haramFacilities'
+import { FACILITIES, FACILITY_SIZE, FACILITY_TITLES, facilityAction, facilityById, facilityLevel, facilityNear, facilityPrompt, type Facility } from './haramFacilities'
 import { HARAM_NAV, NAV_PLACES } from './haramNav'
 import { INTERIOR_STEPS } from './interior'
 
@@ -68,7 +68,7 @@ describe('letak fasilitas Masjidil Haram', () => {
       if (f.kind === 'rest') expect(f.stand).toEqual(f.pos)
       for (const o of placed) if (!(f.kind === 'rest' && o === f)) expect({ id: f.id, o: o.id, free: gap(o, f.stand[0], f.stand[1]) > 0.5 }).toEqual({ id: f.id, o: o.id, free: true })
       if (!f.drawn && f.kind !== 'rest') { const [, lz] = local(f, f.stand[0], f.stand[1]); expect({ id: f.id, front: lz > 0.8 && lz < 3.5 }).toEqual({ id: f.id, front: true }) }
-      expect(facilityNear(f.stand[0], f.stand[1])?.id).toBe(f.id)
+      expect(facilityNear(f.stand[0], f.stand[1], facilityLevel(f))?.id).toBe(f.id)
       expect(facilityNear(f.stand[0], f.stand[1], 1)).toBeNull()
     }
     expect(facilityNear(0, 40)).toBeNull()
@@ -166,7 +166,7 @@ describe('papan arah', () => {
     // papan di tengah lorong Gerbang Umrah: rak sandal dan tempat minum sudah terlewati
     const umrah = boardRows(facilityById('papan_umrah')!)
     expect(umrah.find((r) => r.label === 'Air Zamzam')!.turn).toBe('balik arah')
-    expect(umrah.find((r) => r.label === 'Lift')!.turn).toBe('kanan')
+    expect(umrah.find((r) => r.label === 'Lift')!.turn).toBe('lurus')
     // papan di dalam Gerbang Raja Fahd: eskalator dalam terdekat ada di samping papan, beberapa langkah saja
     const fahd = boardRows(facilityById('papan_fahd')!).find((r) => r.label === 'Eskalator')!
     expect(fahd.to.startsWith('esd_')).toBe(true); expect(fahd.dist).toBeLessThan(55)

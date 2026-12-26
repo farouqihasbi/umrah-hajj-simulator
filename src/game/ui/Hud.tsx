@@ -86,7 +86,7 @@ export function Hud() {
   const pause = useGame((s) => s.pause)
   const interact = useGame((s) => s.interact)
   const spot = useGame((s) => s.spot)
-  const [liftPhase, liftFloor, liftInd, liftId] = useGame((s) => s.liftView).split('|') as [string, string, string, LiftId]
+  const [liftPhase, liftFloor, liftInd, liftId, liftHere] = useGame((s) => s.liftView).split('|') as [string, string, string, LiftId, string]
   const fac = spot?.startsWith('f:') ? facilityById(spot.slice(2)) : undefined
   const fast = useGame((s) => s.fast), autoWalk = useGame((s) => s.autoWalk), autoJog = useGame((s) => s.autoJog), duaPin = useGame((s) => s.duaPin), male = useGame((s) => s.gender !== 'wanita')
   const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => levelAt(s.savedY)), navFloorNow = useGame((s) => navFloor(s.savedY))
@@ -100,7 +100,7 @@ export function Hud() {
   const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && (s.mode === 'umrah' || s.mode === 'sai'))
   const hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint), startHere = useGame((s) => s.startHere), finishHere = useGame((s) => s.finishHere)
   // tombol "mulai dari sini": di pelataran tawaf untuk tawaf, di Mas'a untuk sa'i (Mode Latihan, dan sukarela di jelajah bebas)
-  const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); const fl = navFloor(s.savedY); return fl === 1 || fl === 3 ? '' : fl === 0 && r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })
+  const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); const fl = navFloor(s.savedY); return fl === 1 || fl === 3 ? '' : fl === 4 && r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })
   const atLine = useGame((s) => Math.abs(relAngle(s.mm[0], s.mm[1], START_ANGLE)) < 0.11), atSafa = useGame((s) => toMasaa(s.mm[0], s.mm[1])[1] > MASAA.safaZ - 12)
   const free = mode === 'free' && p === 'done'
   const canStart = (practice && p === 'toStart' && place === 'mataf') || (free && place === 'mataf' && atLine) ? 'tawaf' : (practice && (p === 'toSafa' || p === 'zamzam') && place === 'masaa') || (free && place === 'masaa' && atSafa) ? 'sai' : null
@@ -263,10 +263,10 @@ export function Hud() {
         <button className="interact" onClick={interact}>{p === 'maqam' ? 'Shalat dua rakaat' : 'Minum air Zamzam'} <kbd>E</kbd></button>
       )}
 
-      {spot === 'lift' && !(Number(liftFloor) === floorNow && liftPhase === 'open') && (
-        <button className="interact" onClick={interact}>{liftPhase === 'moving' || (Number(liftFloor) !== floorNow && liftPhase !== 'closed') ? `Lift sedang menuju · ${liftInd}` : 'Panggil lift'} <kbd>E</kbd></button>
+      {spot === 'lift' && !(liftFloor === liftHere && liftPhase === 'open') && (
+        <button className="interact" onClick={interact}>{liftPhase === 'moving' || (liftFloor !== liftHere && liftPhase !== 'closed') ? `Lift sedang menuju · ${liftInd}` : 'Panggil lift'} <kbd>E</kbd></button>
       )}
-      {spot === 'lift' && Number(liftFloor) === floorNow && liftPhase === 'open' && <div className="interact lift-hint" role="status">Pintu lift terbuka. Masuk ke kabin.</div>}
+      {spot === 'lift' && liftFloor === liftHere && liftPhase === 'open' && <div className="interact lift-hint" role="status">Pintu lift terbuka. Masuk ke kabin.</div>}
       {spot === 'liftIn' && (
         <div className="lift-panel" role="group" aria-label="Panel lift">
           <span className="lift-ind" aria-live="polite">{liftInd}</span>

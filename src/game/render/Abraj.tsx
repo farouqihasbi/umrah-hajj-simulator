@@ -6,7 +6,8 @@ import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { ABRAJ_DOOR, ARCADE, CLOCK, PORTAL, arcadeRuns, cityWalls, northFace, runsOf, tower } from '../config/abraj'
 import { ABRAJ_BODY, bays, clockHead, gateway } from './abrajModules'
 import { hotelsGeo } from './hotelGeo'
-import { runBox } from './haram/geo'
+import { WORLD_RECT } from '../config/lantaiMataf'
+import { capGeo, runBox } from './haram/geo'
 import { ABRAJ_URL, InstLod, partsOf, useAbrajLight } from './haram/InstLod'
 import { Plaque, Sign } from './madinah/parts'
 import { facadeLights, facadeTexture } from './textures'
@@ -37,7 +38,8 @@ function Model({ night }: { night: boolean }) {
  */
 export function Abraj({ night = false }: { night?: boolean }) {
   const g = useMemo(() => ({
-    h: hotelsGeo(), walls: cityWalls().map((r) => ({ ...runBox(r), t: 0.5 })),
+    // berlubang di bawah pelat lantai dasar, yang sendiri berlubang di Mataf dan di jalan turunnya
+    tanah: capGeo([[-2060, -1940], [1940, -1940], [1940, 2060], [-2060, 2060]], [WORLD_RECT], -0.12), h: hotelsGeo(), walls: cityWalls().map((r) => ({ ...runBox(r), t: 0.5 })),
     // petak dan gapura menonjol dari garis dinding, jadi tabrakannya lebih tebal
     front: [...arcadeRuns().map((r) => ({ ...runBox(r), t: ARCADE.depth })), ...runsOf(PORTAL.p).filter(([a, b]) => Math.max(a[1], b[1]) < 317).map((r) => ({ ...runBox(r), t: 1.5 }))],
   }), [])
@@ -51,7 +53,7 @@ export function Abraj({ night = false }: { night?: boolean }) {
         {[...g.walls, ...g.front].map((b, i) => <CuboidCollider key={i} args={[b.half, 10, b.t]} position={[b.x, 10, b.z]} rotation={[0, b.ry, 0]} />)}
       </RigidBody>
       {/* tanah di luar pelataran marmer, tempat hotel-hotel berdiri */}
-      <mesh position={[-60, -0.12, 60]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4000, 4000]} /><meshStandardMaterial color="#cbbfa6" roughness={0.95} userData={{ noBrick: true }} /></mesh>
+      <mesh geometry={g.tanah}><meshStandardMaterial color="#cbbfa6" roughness={0.95} userData={{ noBrick: true }} /></mesh>
       <Suspense fallback={null}><Model night={night} /></Suspense>
       <mesh geometry={g.h.wall} material={hotel} castShadow receiveShadow />
       <mesh geometry={g.h.roof} receiveShadow><meshStandardMaterial vertexColors roughness={0.6} userData={{ noBrick: true }} /></mesh>

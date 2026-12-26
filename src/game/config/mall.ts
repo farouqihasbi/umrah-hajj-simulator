@@ -1,3 +1,5 @@
+import { MATAF_Y } from './turunMataf'
+
 // Abraj Al-Bait Mall (interior). Tata ruang ini REKONSTRUKSI INTERPRETATIF, bukan denah resmi:
 // satu atrium dua lantai, dua toko, food court, eskalator naik dan turun, satu lift kaca.
 export const MALL = { hx: 30, hz: 20, floor: 6, top: 12, hole: { x0: -18.5, x1: 10, z0: -6.5, z1: 8 } } as const
@@ -19,4 +21,6 @@ export const RIDES: Ride[] = [
 ]
 /** tinggi lantai atas tiap zona bertingkat (meter) */
 export const floorH = (zone: string) => (zone === 'makkah' ? 9.8 : 6)
-export const levelOf = (y: number) => (y > 3 ? 1 : 0)
+/** tinggi sebuah lantai; −1 hanya ada di Masjidil Haram (Mataf) */
+export const levelY = (zone: string, level: number) => (level < 0 ? MATAF_Y : level * floorH(zone))
+export const levelOf = (y: number) => (y > 3 ? 1 : y < MATAF_Y / 2 ? -1 : 0)

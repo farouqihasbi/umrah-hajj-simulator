@@ -17,7 +17,7 @@ export interface TripLeg {
   kind: LegKind; a: P3; b: P3
   /** detik mulai (dalam satu putaran) dan lamanya */ t0: number; dur: number
   /** arah hadap selama diam */ ry: number
-  /** leg tunggu di depan pintu lift di lantai ini: kabin dipanggil ke sini; leg `hidden` sesudahnya = sedang di dalam lift menuju `to` */ lift?: number; to?: number
+  /** leg tunggu di depan pintu lift di lantai ini (nomor lantai lift barat: 0 Mataf, 1 dasar, 2 atas): kabin dipanggil ke sini; leg `hidden` sesudahnya = sedang di dalam lift menuju `to` */ lift?: number; to?: number
 }
 export interface Trip { legs: TripLeg[]; /** lama satu putaran (detik) */ len: number; /** selisih waktu mulai */ off: number; /** jarak ke kanan dari garis jalur saat berjalan */ side: number }
 export interface Stop {
@@ -36,7 +36,7 @@ export function buildTrip(stops: Stop[], v: number, off = 0, side = 0): Trip {
   for (let i = 0; i < stops.length; i++) {
     const s = stops[i], n = stops[(i + 1) % stops.length], a = at(s), b = at(n)
     if (s.pause) { legs.push({ kind: 'wait', a, b: a, t0: t, dur: s.pause, ry: s.face ?? ry, lift: s.hide ? s.lift : undefined }); t += s.pause }
-    if (s.hide) { legs.push({ kind: 'hidden', a, b, t0: t, dur: s.hide, ry, to: n.y > 3 ? 1 : 0 }); t += s.hide; ry = s.face ?? ry; continue }
+    if (s.hide) { legs.push({ kind: 'hidden', a, b, t0: t, dur: s.hide, ry, to: n.y > 3 ? 2 : 1 }); t += s.hide; ry = s.face ?? ry; continue }
     const d = Math.hypot(b[0] - a[0], b[2] - a[2])
     if (d < 1e-6) continue
     ry = yaw(a, b)
@@ -122,7 +122,7 @@ export const WHEEL_TRIP: Trip = buildTrip([
   { p: node('lane_n'), y: 0, pause: 6 },
   { p: node('lane_s'), y: 0 },
   { p: node('lane_e'), y: 0 },
-  { p: node('lift_0'), y: 0, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 0 },
+  { p: node('lift_0'), y: 0, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 1 },
   { p: node('lift_1'), y: UPPER_Y, pause: 1.5, face: Math.PI / 2 },
   { p: node('teras'), y: UPPER_Y },
   { p: node('teras_n'), y: UPPER_Y },
@@ -131,7 +131,7 @@ export const WHEEL_TRIP: Trip = buildTrip([
   { p: node('teras_b'), y: UPPER_Y },
   { p: node('teras_n'), y: UPPER_Y },
   { p: node('teras'), y: UPPER_Y },
-  { p: node('lift_1'), y: UPPER_Y, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 1 },
+  { p: node('lift_1'), y: UPPER_Y, pause: 4, face: -Math.PI / 2, hide: LIFT_RIDE, lift: 2 },
   { p: node('lift_0'), y: 0, pause: 1.5, face: Math.PI / 2 },
   { p: node('lane_e'), y: 0 },
   { p: node('lane_s'), y: 0 },

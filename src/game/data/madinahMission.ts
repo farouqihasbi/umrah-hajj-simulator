@@ -18,7 +18,8 @@ import { MD_HISTORY, ziarahMdSteps } from './ziarahMd'
 import { MAKKAH_DESTINATIONS, MK_SITES, ZIARAH_MK_STEPS, isMakkahSite } from './ziarahMk'
 import { boardCard } from './haramBoard'
 import { SALAT_LEN } from './salat'
-import { FACILITIES, facilityAction, facilityPrompt } from './haramFacilities'
+import { LIFT_TIMUR } from '../config/turunMataf'
+import { FACILITIES, facilityAction, facilityLevel, facilityPrompt } from './haramFacilities'
 import { HARAM_SPOTS } from './haramInfo'
 import { INTERIOR, INTERIOR_STEPS } from './interior'
 import { TL_STEPS } from './tl'
@@ -173,11 +174,15 @@ export const HOTSPOTS: Hotspot[] = [
   shop('qb-suvenir', 'city', [612, 3005], 'Belanja di toko suvenir (bisa menawar)'),
   shop('qb-resto', 'city', [640, 3005], 'Pesan di Restoran Quba'),
   // Makkah: titik informasi di sekitar Ka'bah, pintu, mal, hotel
-  ...HARAM_SPOTS.map((s): Hotspot => ({ id: `info-${s.id}`, zone: 'makkah', pos: s.pos, label: `Baca: ${s.label}`, action: { type: 'info', title: s.title, body: s.body } })),
+  ...HARAM_SPOTS.map((s): Hotspot => ({ id: `info-${s.id}`, zone: 'makkah', pos: s.pos, level: -1, label: `Baca: ${s.label}`, action: { type: 'info', title: s.title, body: s.body } })),
   // fasilitas Masjidil Haram: di mesin zona ini hanya keterangan (simpan sandal dan klip minum ada di mode Masjidil Haram)
-  ...FACILITIES.map((f): Hotspot => ({ id: `fas-${f.id}`, zone: 'makkah', pos: f.stand, level: 0, label: facilityPrompt(f, 'lain'), action: { type: 'info', title: f.name, body: f.kind === 'board' ? boardCard(f).body : f.kind === 'shoes' ? `Rak sandal nomor ${f.code} (nomor simulasi). Ingat gerbang dan nomor rak tempat Anda menyimpan sandal, karena masjid ini punya banyak pintu.` : facilityAction(f, null).card.body } })),
+  ...FACILITIES.map((f): Hotspot => ({ id: `fas-${f.id}`, zone: 'makkah', pos: f.stand, level: facilityLevel(f), label: facilityPrompt(f, 'lain'), action: { type: 'info', title: f.name, body: f.kind === 'board' ? boardCard(f).body : f.kind === 'shoes' ? `Rak sandal nomor ${f.code} (nomor simulasi). Ingat gerbang dan nomor rak tempat Anda menyimpan sandal, karena masjid ini punya banyak pintu.` : facilityAction(f, null).card.body } })),
   ...Object.values(MAKKAH_DOORS),
   { id: 'haram-lift0', zone: 'makkah', pos: INTERIOR.liftDoor, level: 0, label: 'Lift: naik ke lantai atas', action: { type: 'warp', level: 1 } },
+  { id: 'haram-lift0b', zone: 'makkah', pos: [INTERIOR.liftDoor[0] + 1.2, INTERIOR.liftDoor[1] + 2], level: 0, label: 'Lift: turun ke lantai Mataf', action: { type: 'warp', level: -1 } },
+  { id: 'haram-liftm', zone: 'makkah', pos: INTERIOR.liftDoor, level: -1, label: 'Lift: naik ke lantai dasar', action: { type: 'warp', level: 0 } },
+  { id: 'haram-liftt0', zone: 'makkah', pos: LIFT_TIMUR.stand, level: 0, label: 'Lift: turun ke lantai Mataf', action: { type: 'warp', level: -1 } },
+  { id: 'haram-lifttm', zone: 'makkah', pos: LIFT_TIMUR.stand, level: -1, label: 'Lift: naik ke lantai dasar', action: { type: 'warp', level: 0 } },
   { id: 'haram-lift1', zone: 'makkah', pos: INTERIOR.liftDoor, level: 1, label: 'Lift: turun ke lantai dasar', action: { type: 'warp', level: 0 } },
   shop('mk-kurma', 'mall', [0, -11.5], 'Belanja di Toko Kurma & Oleh-oleh', 1),
   shop('mk-parfum', 'mall', [0, 11.5], 'Belanja parfum dan perlengkapan ibadah', 1),

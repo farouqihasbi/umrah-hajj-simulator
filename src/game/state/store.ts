@@ -10,6 +10,7 @@ import { facilityAction, facilityById } from '../data/haramFacilities'
 import { HARAM_SPOTS } from '../data/haramInfo'
 import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
+import { groundY } from '../config/haram'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from '../config/world'
@@ -337,7 +338,7 @@ function hasWebgl2() {
 const DEVICE = readDevice()
 const transient = {
   goal: null, goalDist: -1, goalDir: 0, near: false, outside: false, wrongWay: false, inGreen: false, bookOpen: false, certOpen: false,
-  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|0|D|barat', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, fast: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
+  prompt: null, viaBus: false, card: null, talk: null, group: { near: 0, total: 0 }, nearNpc: null, busNote: null, spot: null, liftView: 'closed|1|D|barat|1', drinkN: 0, sitN: 0, prayWarnN: 0, skipped: false, autoWalk: false, fast: false, duaPin: null, navOpen: false, hnav: null, navHint: '', busMenu: false, travel: null, nav: null, mapOpen: false, infoId: null, shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false, checkOpen: false, liftOpen: false, miqatOpen: false, journeyOpen: false, sub: null, askOpen: false, journalOpen: false, practiceOpen: false,
   mistake: null, hintOn: false, guideOpen: null, learnOpen: false, reportOpen: false, stepsOpen: false, specOpen: false,
 }
 
@@ -350,6 +351,8 @@ const CHECKPOINT_POS: Record<CheckpointId, [number, number]> = {
 const TAHAP_POS: Record<Exclude<LangkahId, 'ihram'>, [number, number]> = {
   tawaf: [Math.cos(START_ANGLE - 0.4) * 24, -Math.sin(START_ANGLE - 0.4) * 24], maqam: CHECKPOINT_POS.hajar, zamzam: CHECKPOINT_POS.maqam, sai: CHECKPOINT_POS.safa, tahallul: CHECKPOINT_POS.marwah,
 }
+/** tinggi lantai di titik mulai: pelataran Mataf lebih rendah daripada lantai dasar (hanya di Masjidil Haram) */
+const lantaiY = (mode: Mode, zone: ZoneId, pos: [number, number] | null) => (isMadinah(mode) && zone !== 'makkah' ? 0 : groundY(...(pos ?? SPAWN)))
 /** petunjuk boleh tampil: selalu di Mode Belajar, dan hanya sementara (tombol "Butuh petunjuk") di Mode Latihan */
 export const isGuided = (s: { run: Run; mode: string; hintOn: boolean; mission: MissionState }): boolean => guided(s.run, s.mode, s.hintOn, s.mode === 'miqat' ? MIQAT_STEPS[s.mission.index]?.id : undefined)
 
@@ -453,16 +456,17 @@ export const useGame = create<GameState>()(
       backToCheckpoint: () => {
         const s = get(), id = isMadinah(s.mode) ? null : checkpointOf(s.phase, s.sai)
         const base = { ...transient, screen: 'playing' as Screen, savedY: 0, runId: s.runId + 1 }
-        if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
+        if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], savedY: groundY(...CHECKPOINT_POS[id]), tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
         // misi berlangkah: tujuan langkah sebelumnya bila di tempat yang sama, selain itu titik masuk tempat itu
         const steps = stepsFor(s.mode, s.gender === 'wanita'), prev = steps?.slice(0, s.mission.index).reverse().find((q) => q.zone === s.zone && q.route.length > 0)
-        set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: prev ? prev.route[prev.route.length - 1] : isMadinah(s.mode) ? ZONES[s.zone].spawn : SPAWN })
+        const pos = prev ? prev.route[prev.route.length - 1] : isMadinah(s.mode) ? ZONES[s.zone].spawn : SPAWN
+        set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: pos, savedY: lantaiY(s.mode, s.zone, pos) })
       },
       pindahTahap: (id) => {
         const s = get()
         if (id === 'ihram' || !bisaPindah(s.mode, s.run.learn, id)) return
         const a = awalTahap(id, s.tawaf, s.sai)
-        set({ ...transient, ...a, screen: id === 'tahallul' ? 'tahallul' : 'playing', savedY: 0, runId: s.runId + 1, savedPos: TAHAP_POS[id] })
+        set({ ...transient, ...a, screen: id === 'tahallul' ? 'tahallul' : 'playing', savedY: groundY(...TAHAP_POS[id]), runId: s.runId + 1, savedPos: TAHAP_POS[id] })
       },
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
@@ -492,12 +496,14 @@ export const useGame = create<GameState>()(
         return (s.mode === 'umrah' || s.mode === 'sai') && s.phase !== 'done'
       },
       newGame: (mode) =>
-        set((s) => ({
+        set((s) => {
+          const savedPos: [number, number] | null = mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'ziarahMk' ? ZAMZAM_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? INTERIOR.start : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? fromMasaa(MASAA_MID_X, MASAA.safaZ - 22) : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null
+          return {
           ...transient, screen: 'playing', mode, run: newRun(),
           // misi yang dimulai dari daftar misi biasa berada di luar perjalanan berbab (startChapter mengaktifkannya kembali)
           journey: { ...s.journey, active: false },
           phase: mode === 'umrah' ? 'toStart' : mode === 'sai' ? 'toSafa' : mode === 'jelajah' ? 'explore' : 'done',
-          tawaf: newTawaf(), sai: newSai(), mission: newMission(), savedY: 0, shoes: null, incidentsDone: [],
+          tawaf: newTawaf(), sai: newSai(), mission: newMission(), shoes: null, incidentsDone: [],
           // misi rombongan: jamaah dan Tour Leader sudah berkumpul di lobi (logic/boarding.ts menggerakkannya selama misi)
           ...(mode === 'miqat' ? { party: miqatParty() } : GROUP_MODES.includes(mode) ? { party: excursionParty() } : mode === 'keMakkah' ? { party: partyForChapter('c5') } : mode === 'zamzam' ? { party: partyForChapter('c6') } : mode === 'tibaMed' ? { party: partyForChapter('c1') } : {}),
           // status ritual dimulai ulang tiap permainan baru; umrah dan latihan sa'i dimulai dalam keadaan sudah berihram
@@ -513,9 +519,10 @@ export const useGame = create<GameState>()(
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' || mode === 'ziarahMd' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
-          savedPos: mode === 'jelajah' ? JELAJAH_START : mode === 'kereta' ? ZONES.stmk.spawn : mode === 'ziarahMk' ? ZAMZAM_START : mode === 'keMakkah' ? [BUS.spawn[0], BUS.spawn[1]] : mode === 'zamzam' ? ZAMZAM_START : mode === 'mwHaram' ? [34, 4] : mode === 'tlQuba' ? [-13, 229] : mode === 'interior' ? INTERIOR.start : mode === 'hari1' || mode === 'madinah' ? [-1.6, 0.6] : mode === 'haji' ? ZONES.mina.spawn : isArrival(mode) ? AP_SPAWN : mode === 'sai' ? fromMasaa(MASAA_MID_X, MASAA.safaZ - 22) : mode === 'belanja' ? ZONES.zroom.spawn : mode === 'makkahFree' ? ZONES.makkah.spawn : isMadinah(mode) ? HOTEL_START : null,
+          savedPos,
+          savedY: ['umrah', 'mwHaram', 'free'].includes(mode) ? groundY(...(savedPos ?? SPAWN)) : 0,
           runId: s.runId + 1,
-        })),
+        } }),
       resume: () => {
         // alur utuh yang ditutup tepat di antara dua bagian: langsung ke bagian berikutnya
         if (betweenParts(get())) { get().flowNext(); return }
@@ -599,10 +606,10 @@ export const useGame = create<GameState>()(
           // bab perjalanan ke Makkah: rombongan turun dan berkumpul di depan hotel Tower Zamzam
           const party = s.mode === 'keMakkah' && to === 'makkah' ? { party: arriveAt(s.party, { region: 'makkah', name: MEET.zamzam }) }
             : GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && !drawnZone(s.mode, to === 'quba' ? 'city' : to) ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
-          return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
+          return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: to === 'makkah' ? groundY(...pos) : 0, runId: s.runId + 1 }
         }),
       rest: () => set((s) => ({ todAuto: false, tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
-      teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
+      teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: zone === 'makkah' ? groundY(...pos) : 0, runId: s.runId + 1 })),
       skipMission: () => set((s) => ({ screen: 'complete', skipped: true, ...chapterEnd(s) })),
       missionDone: () => get().run.flow && (get().mode === 'miqat' || get().mode === 'keMakkah') ? (set((s) => ({ progress: mark(s.progress, 'jamaah', s.mode) })),
         // sesudah frame berjalan selesai, supaya komponen dunia yang lama tidak sempat menulis ke bagian yang baru

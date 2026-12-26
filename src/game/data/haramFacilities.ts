@@ -1,4 +1,4 @@
-import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, hallColumns, type Pt } from '../config/haram'
+import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, groundY, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -91,7 +91,7 @@ const GATE_INFO = (id: string, d: number, side: 1 | -1): Facility => {
     fungsi: `${g.name} adalah salah satu gerbang utama. Dari sini lorong lurus menuju Mataf. Ingat nama dan nomor gerbang tempat Anda masuk, karena masjid ini punya banyak pintu dan rombongan biasanya berkumpul lagi di gerbang yang sama.`,
     adab: 'Masuk dengan tenang tanpa berdesakan, dan beri jalan kepada lansia serta pengguna kursi roda. Banyak pembimbing mengajarkan masuk masjid dengan mendahulukan kaki kanan sambil membaca doa masuk masjid. Sandal disimpan di rak atau dibawa dalam kantong.', dua: 'masuk' } }
 }
-const RIWAQ_INFO = (id: string, side: 1 | -1): Facility => ({ id: `info_riwaq_${id}`, kind: 'info', name: 'Riwaq (serambi berpilar)', ...beside(id, nearMataf(id, 15), side), node: '', link: [], info: {
+const RIWAQ_INFO = (id: string, side: 1 | -1): Facility => ({ id: `info_riwaq_${id}`, kind: 'info', name: 'Riwaq (serambi berpilar)', ...beside(id, nearMataf(id, 25), side), node: '', link: [], info: {
   fungsi: "Deretan pilar dan lengkungan yang mengelilingi Mataf. Dari bawah lengkungan inilah Ka'bah pertama kali terlihat oleh jamaah yang datang dari lorong gerbang.",
   adab: "Saat pertama kali melihat Ka'bah, banyak jamaah berhenti sejenak untuk berdoa. Menepilah supaya tidak menghalangi arus orang di belakang, dan jangan memotret sambil berjalan." } })
 const MUSALA_INFO = (s: (typeof PRAYER_SECTORS)[number], d: number): Facility => ({ id: `info_musala_${s.id}`, kind: 'info', name: `Ruang salat berkarpet (${s.name.replace('Area shalat ', '')})`, ...beside(s.gate, d, s.side), node: '', link: [], info: {
@@ -162,11 +162,12 @@ export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: numb
 }
 
 export const FACILITY_R = 2.4
-/** fasilitas terdekat yang bisa dipakai dari posisi pemain; hanya di lantai dasar */
+/** lantai sebuah fasilitas: −1 untuk yang di pelataran Mataf (tempat minum Zamzam), selain itu lantai dasar */
+export const facilityLevel = (f: Facility) => (groundY(...f.stand) ? -1 : 0)
+/** fasilitas terdekat yang bisa dipakai dari posisi pemain, di lantai yang sama */
 export function facilityNear(x: number, z: number, level = 0): Facility | null {
-  if (level !== 0) return null
   let best: Facility | null = null, bd = FACILITY_R
-  for (const f of FACILITIES) { const d = Math.hypot(f.stand[0] - x, f.stand[1] - z); if (d < bd) { bd = d; best = f } }
+  for (const f of FACILITIES) { if (facilityLevel(f) !== level) continue; const d = Math.hypot(f.stand[0] - x, f.stand[1] - z); if (d < bd) { bd = d; best = f } }
   return best
 }
 

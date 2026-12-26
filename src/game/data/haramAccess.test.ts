@@ -6,7 +6,7 @@ import { HARAM_NAV, NAV_PLACES } from './haramNav'
 const node = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
 
 test('zona simpul: lantai dasar, teras, dan ruang shalat lantai 2 dibedakan dari letaknya', () => {
-  expect(zoneOfNode(node('mataf_w'))).toBe('dasar')
+  expect(zoneOfNode(node('mataf_w'))).toBe('mataf'); expect(zoneOfNode(node('abdulaziz_a'))).toBe('dasar')
   expect(zoneOfNode(node('balkon'))).toBe('teras')
   expect(zoneOfNode(node('tangga_1'))).toBe('teras')
   expect(zoneOfNode(node('ramp_1'))).toBe('lantai2')
@@ -28,8 +28,9 @@ test('menutup satu zona: tujuannya tidak lagi terjangkau, zona lain tetap; rute 
   const p = findPath(g, 'hotel', 'balkon')!
   expect(p).toBeTruthy()
   for (const id of p) expect(zoneOfNode(node(id))).not.toBe('lantai2')
-  // teras ditutup: ruang shalat lantai 2 masih bisa dicapai lewat ramp
+  // teras ditutup: ruang shalat lantai 2 masih bisa dicapai tanpa melewati teras
   const g2 = openGraph(HARAM_NAV, HARAM_ACCESS.map((z) => (z.id === 'teras' ? { ...z, open: false } : z)))
   expect(findPath(g2, 'hotel', 'balkon')).toBeNull()
-  expect(findPath(g2, 'hotel', 'lt2_barat')).toContain('ramp_1')
+  const p2 = findPath(g2, 'hotel', 'lt2_barat')!
+  expect(p2).toBeTruthy(); for (const id of p2) expect(zoneOfNode(node(id))).not.toBe('teras')
 })

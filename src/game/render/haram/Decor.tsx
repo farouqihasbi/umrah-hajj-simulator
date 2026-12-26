@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { MAIN_OUTER, MATAF_POLY } from '../../config/haram'
+import { MAIN_OUTER } from '../../config/haram'
+import { groundHoles } from '../../config/lantaiMataf'
 import { DECOR } from '../../data/haramDecor'
 import { playerPos } from '../../input/input'
 import { hallCeilingTexture, hallTileTexture } from '../textures'
@@ -35,7 +36,7 @@ export function ShowWhen({ when, children }: { when: (y: number) => boolean; chi
  */
 export function HaramHallFloor({ baked }: { baked?: THREE.Material }) {
   // lantai sayap Raja Fahd digambar tipis di atas lantai bangunan lama, dengan pola yang searah kisi 5 m sayap
-  const geo = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY], 0.015), []), wing = useMemo(() => fahdCapGeo(0.022), [])
+  const geo = useMemo(() => capGeo(MAIN_OUTER, groundHoles(), 0.015), []), wing = useMemo(() => fahdCapGeo(0.022), [])
   const tex = useMemo(() => (baked ? null : hallTileTexture()), [baked])
   const plain = useMemo(() => (tex ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.03 }) : null), [tex])
   useEffect(() => () => plain?.dispose(), [plain])

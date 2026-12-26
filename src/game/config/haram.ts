@@ -3,7 +3,8 @@
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
 import { FAHD, fromFahd, nearFahdClimb, toFahd } from './fahd'
-import { INCLINES, rect } from './haramStairs'
+import { DOWN, INCLINES, rect } from './haramStairs'
+import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 
 export type Pt = [number, number]
 
@@ -91,6 +92,8 @@ export function distSeg(x: number, z: number, a: Pt, b: Pt): number {
   return Math.hypot(x - a[0] - t * vx, z - a[1] - t * vz)
 }
 export const distPoly = (x: number, z: number, poly: Pt[]) => poly.reduce((m, a, i) => Math.min(m, distSeg(x, z, a, poly[(i + 1) % poly.length])), Infinity)
+/** tinggi lantai terbawah yang dipijak di titik ini: Mataf di dalam pelatarannya, selain itu lantai dasar */
+export const groundY = (x: number, z: number) => (inPoly(x, z, MATAF_POLY) ? MATAF_Y : 0)
 /** pemain berada di bawah atap bangunan utama (bukan di pelataran Mataf) */
 export const underRoof = (x: number, z: number) => inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY)
 
@@ -144,7 +147,7 @@ export const PORTICO_FRONT: Pt[] = PORTICO_BACK.map((p, i, all) => {
 })
 export const PORTICO_POLY: Pt[] = [...PORTICO_BACK, ...[...PORTICO_FRONT].reverse()]
 /** titik tempat rute jalan kaki (data/haramNav.ts) menembus serambi; uji jalur NPC gagal bila ada rute baru yang belum tercatat di sini */
-export const PORTICO_DOORS: Pt[] = [[14.2, -72.4], [-38.1, -57.9], [-64.6, -40.2], [-72.4, -15.8], [-68.9, 12.9], [-56.4, 32.3], [-15.3, 66.8], [8.8, 66.9], [27.9, 54.1]]
+export const PORTICO_DOORS: Pt[] = [[12.8, -72.7], [-38.1, -57.8], [-61, -42.6], [-72.3, -16.1], [-68.6, 13.3], [-56.8, 31.8], [-16, 66.6], [-10.5, 67.8], [27.7, 54.2]]
 /**
  * Batas petak satu sisi serambi sepanjang `L` (m dari ujungnya): di tiap jalan masuk satu lengkung utuh dengan tiang sedikitnya 2,2 m dari tengah jalan,
  * sisanya dibagi rata. Dari semua letak yang mungkin dipilih yang lebar petaknya paling mendekati PORTICO.bay.
@@ -227,7 +230,7 @@ export function ringMitre(k: number, j: number): Pt {
  * Tempat yang harus bebas tiang karena ditempati sarana PENEMPATAN SIMULASI (letak aslinya belum bersumber): [x, z, jari-jari].
  * Lift lantai atas dan lajur di depan pintunya (data/interior.ts, data/haramNav.ts).
  */
-export const KEEP_CLEAR: [number, number, number][] = [[-90, 22.5, 3.4], [-86.6, 17.6, 2.4]]
+export const KEEP_CLEAR: [number, number, number][] = [[-90, 22.5, 3.4], [-86.6, 17.6, 2.4], [...LIFT_TIMUR.at, 3.4], [...LIFT_TIMUR.stand, 2.4]]
 /** lajur jalan penempatan simulasi yang juga harus bebas tiang: lajur ke ramp di sisi barat (lantai dasar) dan lajur barat lantai atas */
 export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
   { floor: 0, run: [[-166.5, -36.4], [-166.46, -6.47]], half: 1.7 },
@@ -236,7 +239,9 @@ export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
 const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.floor === floor && distSeg(x, z, l.run[0], l.run[1]) < l.half)
 /** kaki tangga dan ramp di lantai dasar: tempat orang naik, bebas tiang */
 const nearFoot = (x: number, z: number) => INCLINES.some((i) => i.h0 === 0 && Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
-const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, 3)
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, 3)
+/** lubang jalan turun ke Mataf dan jalan di kedua sisinya; tiang lantai atas di atasnya tetap berdiri */
+export const nearDown = (x: number, z: number) => DOWN.some((i) => inPoly(x, z, rect(i, -0.05, 1.12, i.width > 4 ? 4 : 1.6)))
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */
 const ROWS: [number, number] = [-3, 13]
 /**
@@ -279,17 +284,19 @@ function ringLattice(ok: (x: number, z: number) => boolean): HallCol[] {
   }
   return [...reg.values(), ...mit.values()]
 }
-let CELLS: HallCol[] | null = null
+let CELLS: HallCol[] | null = null, OLD_ALL: HallCol[] | null = null
+/** tiang bangunan lama sebelum dikurangi jalan turun ke Mataf: dasar tiang lantai atas */
+const oldOk = (x: number, z: number) => underRoof(x, z) && !nearAisle(x, z, 5) && distPoly(x, z, MATAF_POLY) >= 4.5 && distPoly(x, z, MAIN_OUTER) >= 3.5
+  && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) >= 3 && !nearClimb(x, z) && !nearFoot(x, z) && !nearLane(x, z, 0) && !KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)
 /**
  * Tiang ruang salat lantai dasar.
  *  - Sayap Raja Fahd: kisi 5 m searah sayap (lihat FAHD), tanpa tiang di lorong tengah, di tangga dan eskalator, dan 2,2 m dari dindingnya.
  *  - Bangunan lama: deret sejajar tiap sisi cincin (lihat RING), berhenti 3 m sebelum batas sayap.
- * Di keduanya tidak ada tiang di lorong gerbang (AISLES), di tepi Mataf, di tangga, ramp dan eskalator.
+ * Di keduanya tidak ada tiang di lorong gerbang (AISLES), di tepi Mataf, di tangga, ramp dan eskalator, termasuk jalan turun ke Mataf.
  */
 export function hallCells(): HallCol[] {
   if (CELLS) return CELLS
-  const out = ringLattice((x, z) => underRoof(x, z) && !nearAisle(x, z, 5) && distPoly(x, z, MATAF_POLY) >= 4.5 && distPoly(x, z, MAIN_OUTER) >= 3.5
-    && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) >= 3 && !nearClimb(x, z) && !nearFoot(x, z) && !nearLane(x, z, 0) && !KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r))
+  const out = ringLattice((x, z) => oldOk(x, z) && !nearDown(x, z))
   const S = FAHD.step
   for (let i = -26; i <= 26; i++) for (let j = -18; j <= 9; j++) {
     const p = fromFahd((i + 0.5) * S, FAHD.row0 + j * S), [x, z] = p
@@ -337,7 +344,7 @@ let UPPER_OLD: HallCol[] | null = null
  */
 export function upperOldCells(): HallCol[] {
   if (UPPER_OLD) return UPPER_OLD
-  const base = hallCells().filter((c) => !c.g && c.j >= 2 && c.j % 2 === 0 && inMainHall(c.p[0], c.p[1]) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 && distPoly(c.p[0], c.p[1], MAIN_OUTER) > 5 && !nearLane(c.p[0], c.p[1], 1))
+  const base = (OLD_ALL ??= ringLattice(oldOk)).filter((c) => c.j >= 2 && c.j % 2 === 0 && inMainHall(c.p[0], c.p[1]) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 && distPoly(c.p[0], c.p[1], MAIN_OUTER) > 5 && !nearLane(c.p[0], c.p[1], 1))
   const mit = base.filter((c) => c.m)
   return (UPPER_OLD = base.filter((c) => c.m || (c.i % 2 === 0 && !mit.some((q) => q.j === c.j && Math.hypot(q.p[0] - c.p[0], q.p[1] - c.p[1]) < 0.46 * RING.module))))
 }

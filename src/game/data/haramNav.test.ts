@@ -2,12 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
 import { onEscUpper } from '../config/haramEscalators'
 import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
+import { basementColumns } from '../config/lantaiMataf'
 import { HIJR, KAABA } from '../config/world'
 import { findPath, guide, nearestNode } from '../logic/navgraph'
 import { HARAM_NAV, HOTEL_NODE, NAV_PLACES } from './haramNav'
 
 const G = HARAM_NAV, byId = new Map(G.nodes.map((n) => [n.id, n]))
-const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
+const cols = [...arcadeColumns(), ...hallColumns()]
 
 describe('graf navigasi Masjidil Haram', () => {
   test('setiap ruas menghubungkan simpul yang ada; pindah lantai hanya lewat eskalator atau lift', () => {
@@ -103,25 +104,27 @@ describe('graf navigasi Masjidil Haram', () => {
       for (let k = 0; k <= 60; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 60, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 60
         // di bawah bagian yang tingginya lebih dari 2,4 m orang masih bisa lewat
-        for (const i of INCLINES) { const h = inclineHeight(i, x, z); if (h !== null && h < 2.4) bad.push(`${e.a}-${e.b} (${i.id})`) }
+        for (const i of INCLINES) { const h = inclineHeight(i, x, z), turun = i.slab === 'dasar'; if (h !== null && (turun ? h < -0.05 && along(i, x, z).t >= holeStart(i) : h < 2.4)) bad.push(`${e.a}-${e.b} (${i.id})`) }
       }
     }
     expect([...new Set(bad)]).toEqual([])
   })
   test('tangga dan ramp: tapak bebas tiang, lubang berada di pelatnya, tinggi bebas cukup, kemiringan sesuai catatan', () => {
-    const ground = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()], up = [...floor2Columns(), ...ringPiers()]
+    const ground = [...arcadeColumns(), ...hallColumns()], lorong = [...basementColumns(), ...arcadeColumns(), ...porticoColumns()], up = [...floor2Columns(), ...ringPiers()]
     for (const i of INCLINES) {
       const run = runOf(i)
       for (let t = 0; t <= 1.0001; t += 0.02) for (const s of [-1, 0, 1]) {
         const ux = (i.top[0] - i.bottom[0]) / run, uz = (i.top[1] - i.bottom[1]) / run
         const x = i.bottom[0] + ux * run * t - uz * s * (i.width / 2), z = i.bottom[1] + uz * run * t + ux * s * (i.width / 2)
-        expect(Math.min(...ground.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang dasar`).toBeGreaterThan(1.5)
-        if (t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
+        // jalan turun: tiang lorong di bawah, dan tiang lantai dasar hanya di sekitar lubangnya
+        const down = i.slab === 'dasar', near = down ? [...lorong, ...(t >= holeStart(i) ? ground : [])] : ground
+        expect(Math.min(...near.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang dasar`).toBeGreaterThan(down ? 1 : 1.5)
+        if (!down && t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
         expect(inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
         if (t < holeStart(i)) expect(slabY(i) - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
-      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inMainHall(x, z), `${i.id} lubang di pelat`).toBe(true)
+      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} lubang di pelat`).toBe(true)
       expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(i.h0)
       expect(inclineHeight(i, i.top[0], i.top[1])).toBeCloseTo(i.h1)
       expect(along(i, (i.bottom[0] + i.top[0]) / 2, (i.bottom[1] + i.top[1]) / 2).t).toBeCloseTo(0.5)
@@ -149,9 +152,11 @@ describe('graf navigasi Masjidil Haram', () => {
     // setiap tujuan di peta tetap terjangkau dengan rute kursi roda, dan tidak ada yang memakai ramp selama lift tersedia
     for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: true }); if (!r) continue; const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
     // dari teras selatan turun ke Mataf: tangga lebih dekat daripada eskalator
-    expect(findPath(G, 'teras_s', 'mataf_w')).toContain('tangga_0')
+    expect(findPath(liftOff, 'teras_s', 'mataf_w')).toContain('tangga_0')
     const noMachines = { ...G, edges: G.edges.map((e) => (e.kind === 'escalator' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
     expect(findPath(noMachines, 'mataf_w', 'balkon')).toContain('tangga_1')
-    expect(findPath(noMachines, 'mataf_w', 'balkon', { accessible: true })).toContain('ramp_1')
+    expect(findPath(noMachines, 'umrah_b', 'balkon', { accessible: true })).toContain('ramp_1')
+    // Mataf 4,9 m di bawah lantai dasar dan tidak punya ramp: tanpa lift, kursi roda memang tidak bisa turun ke sana
+    expect(findPath(noMachines, 'umrah_b', 'mataf_w', { accessible: true })).toBeNull(); expect(findPath(G, 'umrah_b', 'mataf_w', { accessible: true })).toContain('lift_m')
   })
 })

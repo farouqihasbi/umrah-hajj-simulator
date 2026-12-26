@@ -14,13 +14,13 @@ describe('misi Menjelajahi Masjidil Haram', () => {
     expect(ids).toEqual(['hotel', 'gerbang', 'koridor', 'mataf', 'arahan', 'tawaf', 'sai', 'tahallul', 'keluar', 'pulang'])
   })
 
-  test('mulai di depan hotel dan berakhir di hotel; semua titik rute adalah simpul graf navigasi lantai dasar', () => {
+  test('mulai di depan hotel dan berakhir di hotel; semua titik rute adalah simpul graf navigasi lantai dasar atau lantai Mataf', () => {
     const hotel = HARAM_NAV.nodes.find((n) => n.id === 'hotel')!.pos
     expect(Math.hypot(JELAJAH_START[0] - hotel[0], JELAJAH_START[1] - hotel[1])).toBeLessThan(5)
     expect(JELAJAH_STEPS[JELAJAH_STEPS.length - 1].route.at(-1)).toEqual(hotel)
     for (const st of JELAJAH_STEPS) {
       expect(st.route.length, st.id).toBeGreaterThan(0)
-      for (const p of st.route) expect(HARAM_NAV.nodes.some((n) => n.floor === 0 && n.pos[0] === p[0] && n.pos[1] === p[1]), `${st.id} ${p}`).toBe(true)
+      for (const p of st.route) expect(HARAM_NAV.nodes.some((n) => (n.floor === 0 || n.floor === 4) && n.pos[0] === p[0] && n.pos[1] === p[1]), `${st.id} ${p}`).toBe(true)
     }
     // rute pulang dari Marwah tidak memakai eskalator atau lift
     expect(navRoute('marwah', 'abdulaziz').length).toBeGreaterThan(2)

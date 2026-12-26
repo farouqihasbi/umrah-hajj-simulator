@@ -290,13 +290,24 @@ Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), 
 Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang di dalam riwaq Saudi pertama (sekarang setengah modul, perkiraan), ukuran lengkung dan
 tiang, serta letak tiap pintu sayap Raja Fahd. Tanpa itu bagian-bagian tersebut tetap berstatus perkiraan.
 
-## Lantai Mataf (−1): temuan awal (2026-12-26)
+## Lantai Mataf (−1) (2026-12-26)
 
-Belum dibangun. Dicatat supaya tahap berikutnya tidak mulai dari nol.
+**Dibangun** di cabang `claude/lantai-mataf` sesudah pemilik proyek menyetujui penurunannya. Dasarnya:
 
 - **Tingkat −1 adalah pelataran Mataf itu sendiri beserta serambi di sekelilingnya**, bukan ruang terpisah di bawah Mataf. Dua jalur data saling mendukung:
   - Rencana perluasan (dibaca langsung): serambi lama diturunkan sampai sejajar pelataran dan disambung dengan basemen, sehingga halaman luar terhubung ke pelataran tanpa memotong jamaah di lantai dasar. Kedalaman bagian dalamnya sampai 27 m. Sumber: Makkah Newspaper, 22 September 2014 (`https://makkahnewspaper.com/article/62399`) dan Al-Watan, 20 November 2012 (`https://www.alwatan.com.sa/article/159795`; tanpa angka 27 m). Keduanya terbit **sebelum proyek selesai**, jadi berisi rencana, bukan hasil ukur.
   - OpenStreetMap: sebagian besar tangga dan eskalator −1 ke 0 berada 33 sampai 48 m dari tepi pelataran, panjang datar 14,3 m. Lima tangga lain (`w948830354` sampai `w948830357`, `w949057311`) lebih dekat, 6 sampai 21 m. Titiknya di `docs/peta/lift-tangga-osm.json`. Urutan titik tidak menjamin ujung mana yang lebih rendah.
 - `https://www.alriyadh.com/953486` sudah tidak bisa dibuka (404); jangan dipakai sebagai sumber. `https://argaam.com/ar/article/articledetail/id/1058054` baru dibaca dari ringkasan hasil pencarian.
-- **Selisih tinggi pelataran dan lantai dasar dalam meter tidak ditemukan.** Kalau dipakai, harus ditulis perkiraan.
-- **Di permainan** pelataran, ruang salat lantai dasar dan Mas'a masih satu ketinggian (y = 0) di atas satu lantai fisika datar (`render/Haram.tsx`). Menurunkan Mataf berarti melubangi lantai itu dan memberi ketinggian baru pada Ka'bah, Maqam, garis saf, jamaah, tawaf, peta, dan jalur dari tawaf ke sa'i. Caranya diputuskan pemilik proyek lebih dulu.
+- **Selisih tinggi pelataran dan lantai dasar dalam meter tidak ditemukan.** Di permainan 4,9 m, **perkiraan**: tinggi basemen sayap Raja Fahd 4,30 m ditambah pelat 0,6 m. Dengan panjang datar tangga di peta (14,3 m), kemiringannya 19°, wajar untuk tangga umum. Mengubah satu angka (`MATAF_DROP` di `config/turunMataf.ts`) menggeser semuanya.
+
+Yang dibangun:
+
+| Bagian | Di permainan | Keyakinan |
+|---|---|---|
+| Pelataran, Ka'bah, Hijir Ismail, Maqam Ibrahim, serambi Utsmani, garis saf | turun bersama ke y = −4,9; bentuk dan ukurannya tidak berubah | tingkatnya bersumber; angkanya **perkiraan** |
+| Lorong beratap di sekeliling pelataran | dari tepi Mataf sampai 18 m di luar garis serambi, tinggi bersih 4,3 m, terbuka ke pelataran lewat deret lengkung | keberadaannya bersumber; batas luar **perkiraan** (basemen aslinya menerus lebih jauh) |
+| Tiang lorong | menerus dari tiang ruang salat di atasnya | **perkiraan** |
+| Dinding berelung, lengkung tepi, ragam hias | tiga modul `lm_*` | **rancangan simulasi**, bukan salinan foto |
+| Jalan turun | lihat `docs/PETA-LIFT-TANGGA.md` nomor 8 | letak dari peta, kecuali sisi timur |
+
+Akibat di permainan: gerbang masuk tetap di lantai dasar, lalu jamaah turun; dari tawaf ke sa'i naik lewat lorong timur. Kursi roda hanya bisa ke Mataf dengan lift (barat dan timur), karena tidak ada ramp yang bersumber. Dua sektor salat di lantai dasar (barat dan selatan) digeser supaya tidak menutup jalan turun.

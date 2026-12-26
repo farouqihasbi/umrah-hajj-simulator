@@ -17,7 +17,7 @@
 #            (dirakit build_tahap1.py), 42 sampai 45 serambi Utsmani di tepi Mataf: dinding lengkung batu pasir, kubahnya, tiang marmer, pilar batu
 #            (dirakit build_tahap2.py), 46 sampai 56 lift, tangga dan eskalator Masjidil Haram: anak tangga, badan dan ujung eskalator, anak tangga marmer, pagar,
 #            tiang ujung, muka pintu lift, daun pintu, dinding poros, mahkota, kabin (dirakit build_vertikal_haram.py), 57 sampai 59 atap Masjidil Haram:
-#            penaungan, kereta golf, loket (dirakit build_atap_haram.py); arti ukurannya ditulis di fungsi masing-masing
+#            penaungan, kereta golf, loket (dirakit build_atap_haram.py), 60 dinding lorong lantai Mataf (dirakit build_lantai_mataf.py); arti ukurannya ditulis di fungsi masing-masing
 #   bentang  jarak antar-as tiang (lengkungan, plafon)      tinggi   tinggi plafon dari lantai
 #   tebal    tebal dinding lengkungan                      kaki     setengah lebar kaki lengkung (dengan pilar: setengah lebar pilar);
 #                                                                   kapital: jari-jari tiang di tempat kapital
@@ -109,7 +109,8 @@ def bangun(p):
         lurus('pita', 'ornamen', 'pita', [(.025, yp + .11), (.025, yp + .33)], [(1, 1), None, None], 'xv', [-w, w])
         lurus('pita', 'ornamen', 'pita', [(0, yp), (.02, yp + .33)], [None, (1, 1), None], 'xv', [-w, w])
         cy = lambda f: yp + .33 + (yb - yp - .33) * f
-        lurus('balok', 'marmer', '', [(.025, yp + .33), (.07, cy(.10)), (.10, cy(.32)), (S * .50, cy(.58)), (S * .86, cy(.80)), (S - .03, cy(.94)), (S, yb)], [(1, 6), None, None])
+        BALOK = [(.025, yp + .33), (.07, cy(.10)), (.10, cy(.32)), (S * .50, cy(.58)), (S * .86, cy(.80)), (S - .03, cy(.94)), (S, yb)]
+        lurus('balok', 'marmer', '', BALOK, [(1, 6), None, None])
         lurus('balok', 'marmer', '', [(.02, yp + .33), (S * .5, cy(.58)), (S, yb)], [None, (1, 2), None])
         lurus('balok', 'marmer', '', [(0, yp), (S, yb)], [None, None, (1, 1)])
         lurus('sisi', 'marmer', '', [(S, yb), (S, h)], [(1, 1), (1, 1), (1, 1)])
@@ -132,7 +133,9 @@ def bangun(p):
         keliling('kapital', 'marmer', '', [(0, yk), (.10, yk + .20), (.22, yk + .48), (.22, y0), (-.06, y0)], [None, (1, 4), None])
         tambah('ujung', 'marmer', '', lambda i, j: (w, y0 + (yp - y0) * j, d * i), 1, 1, [(1, 1), (1, 1), (1, 1)], (1, 0, 0))
         tambah('ujung', 'marmer', '', lambda i, j: (w, yp + (h - yp) * j, d * i), 1, 1, [(1, 1), (1, 1), (1, 1)], (1, 0, 0))
-        tambah('ujung', 'marmer', '', lambda i, j: (w, (yp, yb, h)[j], d + (0, S, S)[j] * i), 1, 2, [(1, 2), (1, 2), (1, 2)], (1, 0, 0))
+        # tutup ujung balok mengikuti profilnya; bidang lurus akan menonjol di depan profil yang cekung
+        for l, prof in enumerate(([(0, yp), (.025, yp + .33), *BALOK[1:], (S, h)], [(0, yp), (.02, yp + .33), (S * .5, cy(.58)), (S, yb), (S, h)], [(0, yp), (S, yb), (S, h)])):
+            K = [None] * 3; K[l] = (1, len(prof) - 1); tambah('ujung', 'marmer', '', lambda i, j, prof=prof: (w, prof[j][1], d + prof[j][0] * i), 1, len(prof) - 1, K, (1, 0, 0))
 
     def kapital():
         """kapital marmer putih: leher bundar mekar menjadi bujur sangkar, pita zigzag, pita relung kecil, papan atas, dan tetes di keempat sudut; di atasnya empat
@@ -1300,12 +1303,31 @@ def bangun(p):
         tambah('tepi', OR, 'emas', lambda i, j: (X, h + .16 * j, Z * (2 * i - 1)), 1, 1, K3, (1, 0, 0)); tambah('langit', OR, 'putih', lambda i, j: (X * i, h, Z * (2 * j - 1)), 1, 1, K2, (0, -1, 0))
         tambah('atap', OR, 'kain', lambda i, j: (X * i / 6, h + .16 + .34 * (1 - (i / 6) ** 2) * (1 - (j / 4 - 1) ** 2), Z * (j / 4 - 1)), 6, 8, [(6, 8), (3, 4), (1, 2)], (0, 1, 0), halus=True)
 
+    def dinding_lorong():
+        """satu petak dinding lorong lantai Mataf: lambri gelap, relung lancip berkisi bintang dalam bingkai batu kuning, pita, dan pelipit dengan garis cahaya. +z ke dalam lorong.
+        garis = lebar relung, awal = awal lengkung, puncak = puncak relung, batu = lebar bingkai, pelipit = tinggi pita, dalam = tinggi lambri"""
+        w, H, r, ys, ya, b, yp, yl = p['bentang'] / 2, p['tinggi'], p['garis'] / 2, p['awal'], p['puncak'], p['batu'], p['pelipit'], p['dalam']; f = lancip(r, ya - ys, ys, w); N = 12
+        if r + b > w - .2 or ya + b * 1.25 > yp - .05: raise ValueError('relung terlalu besar untuk petak dinding')
+        rel('lambri', 'gelap', 0, w, [(.10, 0), (.10, yl - .05), (.03, yl)], K2); bid('lambri', 'gelap', 0, w, 0, yl, .03, [None, None, (1, 1)])
+        KJ = [-r, r, yl, yl + 2 * r]
+        for l, n in enumerate((12, 6, 3)):
+            K = [None] * 3; K[l] = (n, 1); q = b if l < 2 else 0
+            orn('relung', 'kisi', lambda i, j, l=l: (lambda c: (c[0], ys if j == 0 else c[1], -.10 if l < 2 else 0))(f(i / N)), N, 1, K, ZP, 'xy', KJ); orn('muka', 'marmer', lambda i, j, q=q: (lambda c: (c[0], c[1] if j == 0 else yp, 0))(f(i / N, q)), N, 1, K, ZP, 'xy', [-w, w, 0, 2 * w])
+            K = [None] * 3; K[l] = (1, 1); bid('dinding', 'marmer', r + q, w, yl, ys, 0, K, 'xy', [-w, w, 0, 2 * w]); bid('muka', 'marmer', r + q, w, ys, yp, 0, K, 'xy', [-w, w, 0, 2 * w])
+            bid('relung', 'kisi', 0, r, yl, ys, -.10 if l < 2 else 0, K, 'xy', KJ)
+        pr = [(0, -.10), (0, .05), (b * .2, .08), (b * .6, .08), (b * .75, .03), (b, .03), (b, 0)]; pk = [(0, -.10), (0, .06), (b, 0)]
+        for prof, kis in ((pr, [(12, 6), None, None]), (pk, [None, (6, 2), None])):
+            orn('bingkai', 'kuning', lambda i, j, prof=prof: (*f(i / N, prof[j][0]), prof[j][1]), N, len(prof) - 1, kis, (-.4, -.4, 1))
+            orn('bingkai', 'kuning', lambda i, j, prof=prof: (r + prof[j][0], yl + (ys - yl) * i, prof[j][1]), 1, len(prof) - 1, [None if k is None else (1, k[1]) for k in kis], (-.4, 0, 1))
+        rel('lis', 'emas', 0, w, [(0, yp), (.03, yp + .01), (.03, yp + .04), (.01, yp + .05)], [(1, 3), None, None]); bid('pita', 'pita', 0, w, yp + .05, yp + .30, .01, K3, 'xv', [-w, w])
+        rel('pelipit', 'putih', 0, w, [(.01, yp + .30), (.05, yp + .33), (.05, yp + .38), (.16, yp + .46), (.16, yp + .50)], [(1, 4), (1, [0, 1]), None]); rel('cahaya', '', 0, w, [(.16, yp + .50), (.10, yp + .53)], K2, bahan='cahaya', arah=(0, 1, .3)); bid('atas', 'putih', 0, w, yp + .30, H, 0, K3)
+
     JENIS = (lengkungan, plafon, lampu, kapital, kubah, sekat, tiang_batu, lengkung_polos, kubah_pendentif, kubah_luar, mihrab, mimbar, lampu_cincin, mahkota, tenda,
              tiang_nabawi, lengkung_belang, plafon_petak, lampu_nabawi, kubah_geser_dalam, kisi_kamar, mihrab_nabawi, mimbar_nabawi, mukabbariyah, lampu_utsmani, dinding_kiblat, dakka, balok_lentera,
              tiang_haram, masaa_dinding, masaa_tiang, masaa_plafon, masaa_lampu, masaa_hijau, bukit, cincin_safa, pintu_marwah, ambang,
              maqam, lentera_hijr, gerbang_hijr, serambi, serambi_kubah, serambi_tiang, serambi_pilar,
              esk_anak, esk_badan, esk_ujung, tangga_anak, tangga_pagar, tangga_tiang, lift_portal, lift_daun, lift_dinding, lift_mahkota, lift_kabin,
-             atap_kanopi, atap_kereta, atap_loket); j = int(round(p['jenis']))
+             atap_kanopi, atap_kereta, atap_loket, dinding_lorong); j = int(round(p['jenis']))
     if not 1 <= j <= len(JENIS): raise ValueError('jenis tidak dikenal: %s' % j)
     JENIS[j - 1]()
     return surf, json.dumps({'param': p, 'lod': lod}, separators=(',', ':'))

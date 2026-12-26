@@ -3,7 +3,7 @@ import type { Pt } from './haram'
 /**
  * Zona shalat di ruang shalat lantai dasar (master prompt V3 bagian 9). Tiap zona adalah juring cincin yang berpusat di Ka'bah,
  * jadi garis safnya busur yang menghadap Ka'bah dari mana pun. LETAK, LUAS DAN JUMLAH SAF ADALAH PENEMPATAN SIMULASI,
- * bukan denah area shalat yang sebenarnya; di lokasi, area shalat pria dan wanita diatur petugas.
+ * bukan denah area shalat yang sebenarnya (letaknya dipilih di luar lingkar jalan turun ke Mataf, config/turunMataf.ts); di lokasi, area shalat pria dan wanita diatur petugas.
  * Berkas ini hanya berisi bentuk zona (tanpa ketergantungan), supaya bisa dipakai data fasilitas dan graf navigasi.
  */
 export interface PrayerSector {
@@ -24,8 +24,8 @@ export const STAND_BACK = 0.45
 export const MEN_ROWS = 8, WOMEN_FROM = 10
 
 export const PRAYER_SECTORS: PrayerSector[] = [
-  { id: 'selatan', name: 'Area shalat selatan', gate: 'abdulaziz', side: 1, signD: 23, centre: [-5.8, 124], r0: 110, rows: 14, half: 12 },
-  { id: 'barat', name: 'Area shalat barat', gate: 'umrah', side: 1, signD: 44, centre: [-134, -2], r0: 112, rows: 14, half: 13 },
+  { id: 'selatan', name: 'Area shalat selatan', gate: 'abdulaziz', side: 1, signD: 23, centre: [-3, 144], r0: 134, rows: 14, half: 12 },
+  { id: 'barat', name: 'Area shalat barat', gate: 'umrah', side: 1, signD: 44, centre: [-140, -2.1], r0: 130, rows: 14, half: 13 },
   { id: 'baratdaya', name: 'Area shalat perluasan Raja Fahd', gate: 'fahd', side: 1, signD: 104, centre: [-112, 118], r0: 150, rows: 14, half: 12 },
 ]
 export const sectorAngle = (s: PrayerSector) => Math.atan2(-s.centre[1], s.centre[0])

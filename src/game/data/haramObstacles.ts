@@ -1,6 +1,8 @@
-import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
+import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
+import { MATAF_Y } from '../config/turunMataf'
+import { GATES, KA_EXT, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
 import { INNER_FOOT, escBlockAt, inInnerWell, innerEscHeight, onRoofEsc } from '../config/haramEscalators'
-import { INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
+import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
 import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
@@ -37,7 +39,8 @@ function grid(pts: Pt[], cell = 10) {
     return false
   }
 }
-const nearCol = grid([...hallColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
+const BASE_WALLS = basementWalls()
+const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number) {
   return SOLID.some((f) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
@@ -65,24 +68,39 @@ const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], r
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
-export const inShaft = (x: number, z: number) => MAIN_LIFTS.some((l) => { const dx = x - l.at[0], dz = z - l.at[1]; return Math.abs(dx * l.door[0] + dz * l.door[1]) < LIFT.half + 0.2 && Math.abs(dz * l.door[0] - dx * l.door[1]) < LIFT.half + 0.2 })
+export const inShaft = (x: number, z: number, y = 0) => MAIN_LIFTS.some((l) => { if (y > l.ys[l.ys.length - 1] + 1 || y < l.ys[0] - 1) return false; const dx = x - l.at[0], dz = z - l.at[1]; return Math.abs(dx * l.door[0] + dz * l.door[1]) < LIFT.half + 0.2 && Math.abs(dz * l.door[0] - dx * l.door[1]) < LIFT.half + 0.2 })
 /** bukaan eskalator dalam di pelat lantai atas, di kedua sisi Gerbang Raja Fahd (render/haram/InnerEscalators.tsx), termasuk pagarnya */
 export const inEscalatorWell = (x: number, z: number) => inInnerWell(x, z, 0.3)
 /** tinggi anak tangga eskalator dalam di titik (x, z), atau null bila bukan di atas eskalator */
 export const escalatorHeight = (x: number, z: number): number | null => innerEscHeight(x, z, CLEAR.ride)
 
 /**
- * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: 0 lantai dasar, 9,5 lantai atas,
- * di antaranya hanya sah di atas eskalator.
+ * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: −4,9 lantai Mataf, 0 lantai dasar, 9,8 lantai atas;
+ * di antaranya hanya sah di atas jalan turun ke Mataf atau eskalator.
  */
 export function blockedAt(x: number, y: number, z: number): string | null {
   if (y > 0.5 && y < UPPER_Y - 0.5) {
     const h = escalatorHeight(x, z)
     return h === null ? 'melayang di luar eskalator' : Math.abs(h - y) > 0.5 ? 'tidak di permukaan eskalator' : null
   }
-  if (inShaft(x, z)) return 'poros lift'
-  if (y <= 0.5) {
+  if (y < -0.3 && y > MATAF_Y + 0.3) {
+    const h = downHeight(x, z)
+    return h === null ? 'melayang di luar jalan turun' : Math.abs(h - y) > 0.5 ? 'tidak di permukaan jalan turun' : null
+  }
+  if (inShaft(x, z, y)) return 'poros lift'
+  if (y <= MATAF_Y + 0.3) {
     if (inKaabaOrHijr(x, z, 0.5)) return "Ka'bah atau Hijir Ismail"
+    if (!inBasement(x, z)) return 'di luar lorong Mataf'
+    if (BASE_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding lorong Mataf'
+    if (nearColB(x, z, CLEAR.col)) return 'tiang'
+    if (DOWN.some((i) => inPoly(x, z, rect(i, 0.08, 1, 0.3)))) return 'jalan turun'
+    return null
+  }
+  if (y <= 0.5) {
+    if (inPoly(x, z, MATAF_POLY)) return 'tidak ada lantai (Mataf di bawahnya)'
+    // anak tangga paling atas masih setinggi lantai
+    if (inHole(x, z, 0) && Math.abs((downHeight(x, z) ?? 9) - y) > 0.35) return 'lubang jalan turun'
+    if (distPoly(x, z, MATAF_POLY) < CLEAR.rail) return 'pagar tepi Mataf'
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
     if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
@@ -92,7 +110,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inScreen(x, z, CLEAR.screen)) return 'sekat area salat'
     if (inCart(x, z, CLEAR.screen)) return 'kereta wadah Zamzam'
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
-    if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
+    // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
+    if (INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
     if (innerEscHeight(x, z, 1.1) !== null && Math.abs(toFahd(x, z)[0]) > INNER_FOOT + 1) return 'badan eskalator'
     return null

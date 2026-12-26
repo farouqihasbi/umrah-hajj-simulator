@@ -7,6 +7,7 @@ import { Figures, type FiguresHandle } from './people/Figures'
 import { WheelchairPilgrim } from './people/Wheelchair'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { HH } from '../config/haram'
+import { MATAF_Y } from '../config/turunMataf'
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../config/world'
 import { lodEvery, sidestep } from '../data/haramCrowd'
 import { KACA, TONGGAK, hillGlass, wheelPosts } from '../data/haramInterior'
@@ -162,9 +163,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       </group>
       <RigidBody type="fixed" colliders={false}>
         {/* dua meja Zamzam di pelataran timur */}
-        <CuboidCollider args={[4.2, 1.05, 0.5]} position={[ZAMZAM[0] + 0.35, 1.05, ZAMZAM[1]]} />
+        <CuboidCollider args={[4.2, 1.05, 0.5]} position={[ZAMZAM[0] + 0.35, MATAF_Y + 1.05, ZAMZAM[1]]} />
       </RigidBody>
-      {[-2.1, 2.05].map((x) => <Plaque key={x} lines={['ZAMZAM', 'زمزم']} position={[ZAMZAM[0] + x, 2.605, ZAMZAM[1] - 0.335]} width={2.4} />)}
+      {[-2.1, 2.05].map((x) => <Plaque key={x} lines={['ZAMZAM', 'زمزم']} position={[ZAMZAM[0] + x, MATAF_Y + 2.605, ZAMZAM[1] - 0.335]} width={2.4} />)}
       <InstLod name="bukit_safa" items={g.safa} />
       <InstLod name="bukit_marwah" items={g.marwah} />
       <InstLod name="tiang_masaa" items={g.tiang} />

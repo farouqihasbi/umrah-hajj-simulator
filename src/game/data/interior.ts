@@ -37,7 +37,9 @@ export const INTERIOR = {
 export const INTERIOR_NOTE = 'Penjelasan ini ringkas dan belum ditinjau pembimbing manasik.'
 
 /** misi memakai kelompok eskalator sisi utara (yang terdekat dari papan arah) dan turun lewat tangga teras */
-const ESC_N = innerEsc('utara'), NAV_N = innerNav(ESC_N), TANGGA = incline('tangga')
+const ESC_N = innerEsc('utara'), NAV_N = innerNav(ESC_N), TANGGA = incline('tangga'), TURUN = incline('turun_fahd')
+/** titik antara di lajur lantai atas: titik jalan dianggap tercapai beberapa meter sebelumnya, jadi tanpa ini pemain memotong ke deret tiang */
+const LAJUR = [0.2, 0.4, 0.6, 0.8].map((u): [number, number] => [NAV_N.lane1[0] + (NAV_N.nave1[0] - NAV_N.lane1[0]) * u, NAV_N.lane1[1] + (NAV_N.nave1[1] - NAV_N.lane1[1]) * u])
 export const INTERIOR_STEPS: Step[] = [
   { id: 'gerbang', zone: 'makkah', kind: 'reach', level: 0, text: 'Masuk lewat Gerbang Raja Fahd (nomor 79) di sisi barat', route: [FAHD_GATE, fromFahd(0, 2)],
     card: { title: 'Gerbang Raja Fahd', body: 'Pintu utama Perluasan Raja Fahd di sisi barat. Lorong tengah di depan Anda lurus menuju Mataf, dan di kiri-kanannya ada eskalator ke lantai atas. Nomor gerbang di permainan mengikuti data peta terbuka dan perlu dicocokkan dengan papan gerbang terbaru.', dua: 'masuk' } },
@@ -45,14 +47,14 @@ export const INTERIOR_STEPS: Step[] = [
     card: { title: 'Papan petunjuk', body: 'Lurus: Mataf dan Ka\'bah. Kiri dan kanan: eskalator ke lantai atas. Lantai atas di simulasi ini meliputi ruang salat lantai atas dan teras di atas serambi Mataf.' } },
   { id: 'naik', zone: 'makkah', kind: 'reach', level: 1, text: 'Naik eskalator ke lantai atas', route: [NAV_N.nave, NAV_N.side, NAV_N.front, NAV_N.up0, innerAt(ESC_N, INNER_TOP + 2, innerLane(ESC_N, true))],
     card: { title: 'Lantai atas', body: 'Anda berada di ruang salat lantai atas Perluasan Raja Fahd. Lorong tengahnya lurus menuju teras di atas serambi, yang memandang Mataf.' } },
-  { id: 'balkon', zone: 'makkah', kind: 'reach', level: 1, text: 'Ikuti lorong tengah sampai pagar teras dan lihat Ka\'bah dari atas', route: [NAV_N.lane1, NAV_N.nave1, FAHD_NAVE_END, INTERIOR.view],
+  { id: 'balkon', zone: 'makkah', kind: 'reach', level: 1, text: 'Ikuti lorong tengah sampai pagar teras dan lihat Ka\'bah dari atas', route: [NAV_N.land, [NAV_N.lane1[0] - 2.5, NAV_N.lane1[1]], NAV_N.lane1, ...LAJUR, NAV_N.nave1, FAHD_NAVE_END, INTERIOR.view],
     card: { title: 'Pemandangan Mataf', body: 'Dari sini terlihat Ka\'bah, Hijir Ismail di sisi barat lautnya, dan arus tawaf yang berlawanan arah jarum jam. Tawaf dari lantai atas menempuh lingkaran yang jauh lebih panjang daripada di pelataran.' } },
   { id: 'turun', zone: 'makkah', kind: 'reach', level: 0, text: 'Turun ke lantai dasar lewat tangga teras', 
     // tiga titik pertama di garis sumbu tangga, supaya tangga dimasuki lurus dari depan dan tidak menyerempet ujung dinding tepinya
     route: [[TANGGA.top[0], TANGGA.top[1] + 9], [TANGGA.top[0], TANGGA.top[1] + 5.5], [TANGGA.top[0], TANGGA.top[1] + 3], TANGGA.top, TANGGA.bottom, [TANGGA.bottom[0], TANGGA.bottom[1] - 1.5]] },
-  { id: 'mataf', zone: 'makkah', kind: 'reach', level: 0, text: 'Keluar ke pelataran Mataf lewat lengkung serambi', route: [[-76.2, 17.5], [-68.6, 12.65], [-60, 8]],
+  { id: 'mataf', zone: 'makkah', kind: 'reach', level: -1, text: 'Turun ke pelataran Mataf lewat tangga di ujung lorong Gerbang Raja Fahd', route: [[TANGGA.bottom[0], TANGGA.bottom[1] - 5], [-81, 16], [-81, 34], [-83, 40], [-80, 48.1], TURUN.top, TURUN.bottom, [-52, 28], [-60, 8]],
     card: { title: 'Mataf', body: 'Anda sudah di pelataran tawaf. Mutawwif menunggu di tepi pelataran, tidak jauh dari Anda.' } },
-  { id: 'mutawwif', zone: 'makkah', kind: 'interact', level: 0, text: 'Temui mutawwif di tepi pelataran Mataf', route: [[INTERIOR.mutawwif[0] + 1.6, INTERIOR.mutawwif[1] - 1.2]], prompt: 'Temui mutawwif', radius: 3.5,
+  { id: 'mutawwif', zone: 'makkah', kind: 'interact', level: -1, text: 'Temui mutawwif di tepi pelataran Mataf', route: [[INTERIOR.mutawwif[0] + 1.6, INTERIOR.mutawwif[1] - 1.2]], prompt: 'Temui mutawwif', radius: 3.5,
     card: { title: 'Mutawwif', body: `Tutorial navigasi selesai: Anda sudah mengenal gerbang, lorong, eskalator, balkon, tangga dan jalan ke Mataf. Dari pelataran ini tawaf dimulai sejajar Hajar Aswad, di sudut timur Ka'bah; sa'i dimulai dari Safa di sisi timur masjid. Setelah ini Anda bisa memilih berlatih tawaf atau sa'i. ${INTERIOR_NOTE}` } },
 ]
 

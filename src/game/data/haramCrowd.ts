@@ -3,6 +3,8 @@ import { safStand } from '../config/saf'
 import { HIJR, KAABA, MATAF } from '../config/world'
 import { findPath } from '../logic/navgraph'
 import { GUARD_VEST, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
+import { MATAF_Y } from '../config/turunMataf'
+import { FLOOR_Y } from '../config/masaaUpper'
 import { HARAM_NAV } from './haramNav'
 import { BALCONY_STANDS, UPPER_WALKS, escalatorTrip, tripPose, type Trip, type TripPose } from './haramUpper'
 import { UPPER_Y } from './interior'
@@ -29,11 +31,11 @@ export interface CrowdNpc {
   /** tampilan khusus; kosong = tampilan jamaah acak menurut nomor urut (render/people/Figures.tsx) */ look?: Look
   /** selisih fase langkah, supaya tidak semua orang melangkah serempak */ bob: number
   /** mengelilingi Ka'bah berlawanan arah jarum jam: jari-jari, sudut awal, kecepatan sudut (rad/detik, selalu positif) */ ring?: { r: number; a0: number; w: number }
-  /** tinggi lantai tempat orang ini berada (kosong = lantai dasar); perjalanan antarlantai memakai `trip` */ y?: number
+  /** tinggi lantai tempat orang ini berada (kosong = lantai dasar; Mataf = MATAF_Y); perjalanan antarlantai memakai `trip` */ y?: number
   /** perjalanan antarlantai lewat eskalator, fungsi murni dari waktu (data/haramUpper.ts) */ trip?: Trip
   /** berdiri di tempat */ stand?: { pos: Pt; ry: number }
   /** di saf zona shalat (selalu bersama `stand`): irama gerakan shalatnya, lihat data/haramPrayer.ts */ pray?: PrayTiming
-  /** bolak-balik di jalur: titik-titik jalur, panjang kumulatif, kecepatan, posisi awal, jarak ke kanan dari garis jalur */ path?: { pts: Pt[]; cum: number[]; len: number; v: number; s0: number; side: number }
+  /** bolak-balik di jalur: titik-titik jalur, panjang kumulatif, kecepatan, posisi awal, jarak ke kanan dari garis jalur, dan tinggi tiap titik (kosong = `y`) */ path?: { pts: Pt[]; cum: number[]; len: number; v: number; s0: number; side: number; ys?: number[] }
 }
 
 /** titik terjauh Hijir Ismail (sisi luar dindingnya) dari pusat Ka'bah, dan jari-jari tawaf terdekat yang dipakai kerumunan */
@@ -74,24 +76,24 @@ export const GROUP_SIZE = 5
 const GROUP_R = [30, 44]
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
-const nodePos = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!.pos
-/** jalur pengunjung: dari luar tiap gerbang sampai tepi Mataf, mengikuti rute peta (lorong bebas tiang) */
-export const GATE_ROUTES: Pt[][] = ([['plaza', 'mataf_s'], ['umrah_out', 'mataf_nw'], ['g_fahd', 'mataf_w']] as [string, string][]).map(([a, b]) => (findPath(HARAM_NAV, a, b) ?? [a, b]).filter((id) => !id.startsWith('f_')).map(nodePos))
+const navNode = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
+/** jalur pengunjung: dari luar tiap gerbang, turun lewat tangga lorongnya, sampai tepi Mataf, mengikuti rute peta. Simpul tangganya tepat di kaki dan puncak, jadi tingginya lurus di antaranya */
+export const GATE_ROUTES: { pts: Pt[]; ys: number[] }[] = ([['plaza', 'mataf_s'], ['umrah_out', 'mataf_nw'], ['g_fahd', 'mataf_w']] as [string, string][]).map(([a, b]) => (findPath(HARAM_NAV, a, b) ?? [a, b]).filter((id) => !id.startsWith('f_')).map(navNode)).map((r) => ({ pts: r.map((n) => n.pos), ys: r.map((n) => FLOOR_Y[n.floor]) }))
 /** jalur petugas kebersihan: busur di tepi luar pelataran tawaf */
 const sweepArc = (a0: number): Pt[] => Array.from({ length: 13 }, (_, k) => { const a = a0 + (k * Math.PI) / 36; return [Math.cos(a) * (MATAF.outer - 2.5), -Math.sin(a) * (MATAF.outer - 2.5)] as Pt })
-function pathOf(pts: Pt[], v: number, s0: number, side: number) {
+function pathOf(pts: Pt[], v: number, s0: number, side: number, ys?: number[]) {
   const cum = [0]
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
-  return { pts, cum, len: cum[cum.length - 1], v, s0, side }
+  return { pts, cum, len: cum[cum.length - 1], v, s0, side, ys }
 }
 /** pos jaga petugas keamanan: dua di sisi dalam tiap gerbang yang punya lorong, lalu empat di tepi pelataran tawaf */
-export const GUARD_POSTS: { pos: Pt; ry: number }[] = [
+export const GUARD_POSTS: { pos: Pt; ry: number; y?: number }[] = [
   ...['abdulaziz', 'umrah', 'fahd'].flatMap((id) => {
     const g = gate(id).pos, l = Math.hypot(g[0], g[1]), u: Pt = [-g[0] / l, -g[1] / l], p: Pt = [-u[1], u[0]]
     // menghadap ke arah gerbang (orang yang masuk)
     return [-1, 1].map((s) => ({ pos: [g[0] + u[0] * 5 + p[0] * s * 3.4, g[1] + u[1] * 5 + p[1] * s * 3.4] as Pt, ry: Math.atan2(-u[0], -u[1]) }))
   }),
-  ...[0.5, 2.1, 3.7, 5.2].map((a) => { const x = Math.cos(a) * (MATAF.outer + 1), z = -Math.sin(a) * (MATAF.outer + 1); return { pos: [x, z] as Pt, ry: Math.atan2(-x, -z) } }),
+  ...[0.5, 2.1, 3.7, 5.2].map((a) => { const x = Math.cos(a) * (MATAF.outer + 1), z = -Math.sin(a) * (MATAF.outer + 1); return { pos: [x, z] as Pt, ry: Math.atan2(-x, -z), y: MATAF_Y } }),
 ]
 const GUARD: Partial<Look> = { female: false, age: 1, outfit: 'staff', vest: GUARD_VEST, cloth: '#5b6b4a', cloth2: '#2b2f38', idCard: true, sling: false, beard: 0 }
 const CLEANER: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '#2f8f6b', cloth2: '#2f8f6b', idCard: true, sling: false }
@@ -100,43 +102,43 @@ const CLEANER: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '
 export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc[] {
   const share = crowdShare(count, pray), r = rng(seed * 977 + count), out: CrowdNpc[] = []
   const ringAt = (lo: number, hi: number, vLo: number, vHi: number) => { const rad = lo + Math.pow(r(), 0.8) * (hi - lo); return { r: rad, a0: r() * Math.PI * 2, w: (vLo + r() * (vHi - vLo)) / rad } }
-  for (let i = 0; i < share.tawaf; i++) out.push({ role: 'tawaf', bob: r() * 6, ring: ringAt(TAWAF_MIN_R, TAWAF_MAX_R, 0.9, 1.4) })
+  for (let i = 0; i < share.tawaf; i++) out.push({ role: 'tawaf', y: MATAF_Y, bob: r() * 6, ring: ringAt(TAWAF_MIN_R, TAWAF_MAX_R, 0.9, 1.4) })
   // lanjut usia: lebih pelan dan di lingkar luar yang lebih lengang
-  for (let i = 0; i < share.lansia; i++) out.push({ role: 'lansia', bob: r() * 6, look: makeLook(seed * 131 + i, 'haram', { age: 2, hair: '#6b6b6b' }), ring: ringAt(38, TAWAF_MAX_R, 0.5, 0.75) })
+  for (let i = 0; i < share.lansia; i++) out.push({ role: 'lansia', y: MATAF_Y, bob: r() * 6, look: makeLook(seed * 131 + i, 'haram', { age: 2, hair: '#6b6b6b' }), ring: ringAt(38, TAWAF_MAX_R, 0.5, 0.75) })
   // rombongan: pemimpin di depan, anggota dua baris di belakangnya dengan kecepatan sudut yang sama
   const leaders: [CrowdRole, Look, number][] = [['pemimpin', TOURLEADER_LOOK, share.pemimpin], ['mutawwif', MUTAWWIF_LOOK, share.mutawwif]]
   leaders.forEach(([role, look, n], g) => {
     if (!n) return
     const R = GROUP_R[g], a0 = r() * Math.PI * 2, w = 0.8 / R
-    out.push({ role, look, bob: r() * 6, ring: { r: R, a0, w } })
-    for (let k = 0; k < GROUP_SIZE; k++) { const row = 1 + Math.floor(k / 3), col = (k % 3) - 1; out.push({ role: 'rombongan', bob: r() * 6, ring: { r: R + col * 0.9, a0: a0 - (row * 1.3) / R, w } }) }
+    out.push({ role, look, y: MATAF_Y, bob: r() * 6, ring: { r: R, a0, w } })
+    for (let k = 0; k < GROUP_SIZE; k++) { const row = 1 + Math.floor(k / 3), col = (k % 3) - 1; out.push({ role: 'rombongan', y: MATAF_Y, bob: r() * 6, ring: { r: R + col * 0.9, a0: a0 - (row * 1.3) / R, w } }) }
   })
   // berdiri berdoa di tepi luar pelataran, di garis saf, menghadap Ka'bah
-  for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'berdoa', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+  for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'berdoa', y: MATAF_Y, bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   // jamaah di zona shalat: tiap orang punya saf dan tempatnya sendiri; pria di saf depan, wanita di saf belakang. Satu dari empat hanya duduk.
   // Bila tempat habis (tidak terjadi pada jumlah yang dipakai permainan), sisanya berdiri berdoa di tepi pelataran.
   const slots = praySlots(share.shalat)
   for (let i = 0; i < share.shalat; i++) {
     const s = slots[i]
     if (s) out.push({ role: 'shalat', bob: 0, look: makeLook(seed * 419 + i, 'haram', { female: s.female, elder: false, cane: false }), stand: { pos: s.pos, ry: s.ry }, pray: { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: i % 4 === 3 } })
-    else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'shalat', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+    else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'shalat', y: MATAF_Y, bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   }
-  for (let i = 0; i < share.gerbang; i++) { const pts = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4) }) }
-  for (let i = 0; i < share.keamanan; i++) out.push({ role: 'keamanan', bob: 0, look: makeLook(seed * 211 + i, 'city', GUARD), stand: GUARD_POSTS[i % GUARD_POSTS.length] })
-  for (let i = 0; i < share.kebersihan; i++) out.push({ role: 'kebersihan', bob: r() * 6, look: makeLook(seed * 307 + i, 'city', CLEANER), path: pathOf(sweepArc(0.3 + i * 1.57), 0.7, r() * 2, 0) })
+  for (let i = 0; i < share.gerbang; i++) { const { pts, ys } = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4, ys) }) }
+  for (let i = 0; i < share.keamanan; i++) out.push({ role: 'keamanan', bob: 0, look: makeLook(seed * 211 + i, 'city', GUARD), y: GUARD_POSTS[i % GUARD_POSTS.length].y, stand: GUARD_POSTS[i % GUARD_POSTS.length] })
+  for (let i = 0; i < share.kebersihan; i++) out.push({ role: 'kebersihan', y: MATAF_Y, bob: r() * 6, look: makeLook(seed * 307 + i, 'city', CLEANER), path: pathOf(sweepArc(0.3 + i * 1.57), 0.7, r() * 2, 0) })
   for (let i = 0; i < share.eskalator; i++) { const trip = escalatorTrip(i, 0, 1 + r() * 0.25); trip.off = ((i + r() * 0.5) / share.eskalator) * trip.len; out.push({ role: 'eskalator', bob: r() * 6, trip }) }
   for (let i = 0; i < share.lantai2; i++) out.push({ role: 'lantai2', bob: r() * 6, y: UPPER_Y, path: pathOf(UPPER_WALKS[i % UPPER_WALKS.length], 0.8 + r() * 0.4, r() * 2, 0.5 + r() * 0.3) })
   for (let i = 0; i < share.balkon; i++) out.push({ role: 'balkon', bob: 0, y: UPPER_Y, stand: BALCONY_STANDS[i % BALCONY_STANDS.length] })
   return out
 }
 
-/** titik pada garis jalur pada jarak `d` dari awalnya */
-function centre(p: NonNullable<CrowdNpc['path']>, d: number): Pt {
+/** titik pada garis jalur pada jarak `d` dari awalnya, dan tingginya bila jalurnya berpindah lantai */
+function centre(p: NonNullable<CrowdNpc['path']>, d: number): [number, number, number?] {
   const q = Math.max(0, Math.min(p.len, d))
   let i = 1
   while (i < p.cum.length - 1 && p.cum[i] < q) i++
   const a = p.pts[i - 1], b = p.pts[i], k = (q - p.cum[i - 1]) / (p.cum[i] - p.cum[i - 1] || 1)
-  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, p.ys && p.ys[i - 1] + (p.ys[i] - p.ys[i - 1]) * k]
 }
 export interface CrowdPose { x: number; z: number; ry: number; moving: boolean; /** tinggi pijakan */ y: number; /** tidak digambar (sedang di dalam lift) */ hidden?: boolean }
 const TP = { x: 0, y: 0, z: 0, ry: 0, moving: false, hidden: false } as TripPose
@@ -155,6 +157,7 @@ export function crowdPose(n: CrowdNpc, t: number, out: CrowdPose): CrowdPose {
     // arah jalan diambil dari dua titik 1,5 m di belakang dan di depan pada garis jalur, supaya belokan jalur dilalui mulus
     const c = centre(p, d), a = centre(p, d - 1.5), b = centre(p, d + 1.5), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
     const dx = ((b[0] - a[0]) / l) * (fwd ? 1 : -1), dz = ((b[1] - a[1]) / l) * (fwd ? 1 : -1)
+    out.y = c[2] ?? out.y
     const off = p.side * Math.min(1, Math.min(d, L - d) / 2)
     // kanan arah jalan (+X timur, +Z selatan): (-dz, dx)
     out.x = c[0] - dz * off; out.z = c[1] + dx * off; out.ry = Math.atan2(dx, dz); out.moving = true

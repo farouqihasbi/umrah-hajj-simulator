@@ -134,7 +134,7 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
       return m
     }
     expect(GATE_ROUTES.length).toBe(3)
-    for (const r of GATE_ROUTES) expect(r.length).toBeGreaterThanOrEqual(3)
+    for (const r of GATE_ROUTES) expect(r.pts.length).toBeGreaterThanOrEqual(3)
     const placed = FACILITIES.filter((f) => !f.drawn)
     for (const npc of buildCrowd(260).filter((n) => n.role === 'gerbang')) {
       let px = NaN, pz = NaN

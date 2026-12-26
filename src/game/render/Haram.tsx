@@ -1,7 +1,8 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { MATAF_POLY } from '../config/haram'
+import { BASEMENT } from '../config/lantaiMataf'
+import { MATAF_Y } from '../config/turunMataf'
 import { MAQAM, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
 import { Maqam, TawafLamp } from './Kaaba'
@@ -17,12 +18,13 @@ import { HaramFloor2 } from './haram/Floor2'
 import { HaramInclines } from './haram/Inclines'
 import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramInnerEscalators } from './haram/InnerEscalators'
+import { HaramLantaiMataf } from './haram/LantaiMataf'
 import { HaramAtap } from './haram/Atap'
 import { HaramVertikal } from './haram/Vertikal'
 
-/** pelataran Mataf (poligon OSM) dengan garis saf melingkar (config/saf.ts, digambar render/stoneStyle.ts), lampu awal tawaf, Maqam Ibrahim */
+/** lantai Mataf: pelataran dan lorong beratap di sekelilingnya, satu bidang, dengan garis saf melingkar (config/saf.ts, digambar render/stoneStyle.ts), lampu awal tawaf, Maqam Ibrahim */
 export function Mataf() {
-  const floor = useMemo(() => capGeo(MATAF_POLY, [], 0.02), [])
+  const floor = useMemo(() => capGeo(BASEMENT, [], 0.02), [])
   return (
     <>
       <mesh geometry={floor} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
@@ -43,19 +45,15 @@ export function Haram({ night = false }: { night?: boolean }) {
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[W.w / 2, 0.5, W.d / 2]} position={[W.cx, -0.5, W.cz]} />
         <CuboidCollider args={[W.w / 2, 10, 1]} position={[W.cx, 10, WORLD.minZ - 1]} />
         <CuboidCollider args={[W.w / 2, 10, 1]} position={[W.cx, 10, WORLD.maxZ + 1]} />
         <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.minX - 1, 10, W.cz]} />
         <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.maxX + 1, 10, W.cz]} />
-        <mesh position={[W.cx, 0, W.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[W.w, W.d]} /><meshStandardMaterial {...FLOOR} userData={{ lantai: 'pelataran' }} />
-        </mesh>
       </RigidBody>
-      <Mataf />
+      <HaramLantaiMataf night={night} />
+      <group position={[0, MATAF_Y, 0]}><Mataf /><HaramPortico /></group>
       <MasjidilHaramMainBuilding night={night} />
       <HaramArches night={night} />
-      <HaramPortico />
       <HaramUpper />
       <HaramFloor2 night={night} />
       <HaramInterior night={night} />

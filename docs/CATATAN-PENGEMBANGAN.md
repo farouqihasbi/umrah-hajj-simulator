@@ -1371,3 +1371,18 @@ Cabang `claude/lantai-atap`. Lantai pertama dari urutan yang disepakati: atap, l
 - **Batasan**: kereta belum bisa dinaiki dan putaran tawaf di atap belum dihitung; jam layanan kereta tidak ditiru; jalan naik dari Ajyad, Gerbang Raja Abdulaziz, Gerbang Umrah, dan kedua bangunan eskalator belum ada; atap Mas'a belum dibuka; belum ada jamaah lain di atap selain penumpang kereta.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak lajur, loket dan nama benda belum ditinjau pembimbing.
 - **Status**: pemilik proyek meminta lanjut dulu ("sementara lanjut dulu", 2026-12-26); persetujuan penuh untuk lantai atap belum diberikan.
+
+## Lantai Mataf Masjidil Haram (−1) (2026-12-26)
+
+Cabang `claude/lantai-mataf`. Lantai kedua dari urutan yang disepakati (atap, lantai Mataf, Perluasan Raja Abdullah). Penurunannya disetujui pemilik proyek ("ya, turunkan Mataf dan serambinya", 2026-12-26).
+
+- **Tingkat**: pelataran, Ka'bah, Hijir Ismail, Maqam Ibrahim, Zamzam, garis saf dan serambi Utsmani turun bersama 4,9 m. Angka itu **perkiraan** dan hanya ada di satu tempat (`MATAF_DROP`, `config/turunMataf.ts`). Pelat lantai dasar kini berlubang sungguhan; gambar dan tabrakannya dari daftar lubang yang sama (`config/lantaiMataf.ts`).
+- **Jalan turun**: 22 tangga dan 10 eskalator, letaknya dari OpenStreetMap kecuali kelompok timur ke arah Mas'a (**penempatan simulasi**), lift barat berhenti di tiga lantai, lift timur baru (`docs/PETA-LIFT-TANGGA.md`, nomor 8).
+- **Yang ikut berubah**: tawaf, jamaah, saf, peta dan navigasi, simpanan permainan, jalan dari tawaf ke sa'i, misi pengenalan interior, misi mutawwif. Sektor salat barat dan selatan di lantai dasar digeser karena letak lamanya menutup jalan turun.
+- **Bentuk**: modul `lm_*` (Rhino 9 lewat Grasshopper; jenis 1 dan 29 dengan ukuran baru, dan jenis 60 untuk dinding), dirakit di Blender menjadi `lantai_mataf.glb` (171 KB).
+- **Perbaikan yang ditemukan waktu uji**: tanah kota dan plafon lorong sempat menutup Mataf dari atas; misi interior macet di lantai atas dan di tangga teras (titik jalan terlalu dekat atau memotong deret tiang), dan eskalator Masjidil Haram kini juga membawa pemain di misi; tombol lantai di peta melebar keluar panel pada 360 px; tutup ujung balok lengkung menonjol di sambungan (diperbaiki di `interior.py`; `interior_haram.glb` belum dirakit ulang, jadi modul `lorong` di sana masih bentuk lama).
+- **Uji**: 953 tes lulus, build produksi lulus. Pemain otomatis menempuh semua jalan turun: tangga naik dan turun, eskalator searah jalannya, dan lima perjalanan lift (59 rute, semuanya sampai). `?autopilot=umrah`, `sai`, `latihan`, `interior` dan `mw` berakhir `screen=complete`. `?autopilot=auto` (jalan otomatis berkecepatan biasa) menyelesaikan tawaf dan sampai lintasan sa'i kedua ketika batas waktu uji 230 detik habis. Peta dan tombol lift dilihat pada lebar 360 px.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi, siang): pelataran 68, lorong Mataf 73 sampai 89, lantai dasar 54, lantai atas 55 sampai 57, atap 57, Gerbang Raja Fahd 62. Segitiga per layar paling banyak sekitar 245 ribu di titik yang diukur. Tidak dibandingkan berdampingan dengan versi sebelumnya.
+- **Muatan**: berkas inti 5,1 MB; semua model 14,2 MB.
+- **Batasan**: tinggi 4,9 m dan batas luar lorong perkiraan; basemen di luar lorong (sepuluh ruas tangga di peta) belum dibuat; kursi roda ke Mataf hanya lewat lift; lorongnya belum berisi jamaah salat; pengikut di rombongan LED melompat setinggi lantai di tepi Mataf, tidak menapaki anak tangga.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, arah eskalator dan nama benda belum ditinjau pembimbing.

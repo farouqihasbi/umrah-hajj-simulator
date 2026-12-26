@@ -1,3 +1,4 @@
+import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
 import { RING_ROOF, inMainHall, inPoly } from '../config/haram'
 import { FAHD_ESC, fromFahd } from '../config/haram'
@@ -26,7 +27,7 @@ describe('benda padat sebagai data', () => {
   test('dikenali: dinding, tiang, Ka\'bah, poros lift, bukaan eskalator, udara kosong; lantai dan eskalator sah', () => {
     const [a, b] = GROUND_WALLS[0]
     expect(blockedAt((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2)).toBe('dinding luar')
-    expect(blockedAt(0, 0, 0)).toBe("Ka'bah atau Hijir Ismail")
+    expect(blockedAt(0, MATAF_Y, 0)).toBe("Ka'bah atau Hijir Ismail"); expect(blockedAt(0, 0, 0)).toContain('tidak ada lantai')
     expect(blockedAt(INTERIOR.lift[0], 0, INTERIOR.lift[1])).toBe('poros lift'); expect(blockedAt(INTERIOR.lift[0], UPPER_Y, INTERIOR.lift[1])).toBe('poros lift')
     expect(blockedAt(0, UPPER_Y, 30)).toBe('tidak ada lantai')
     // bukaan eskalator dalam di lantai atas (di antara kedua lajur), dan badan eskalator di lantai dasar
@@ -34,7 +35,7 @@ describe('benda padat sebagai data', () => {
     expect(blockedAt(well[0], UPPER_Y, well[1])).toBe('bukaan eskalator')
     expect(blockedAt(-60, 4, 10)).toBe('melayang di luar eskalator')
     expect(blockedAt(body[0], 0, body[1])).toBe('badan eskalator')
-    expect(blockedAt(-62, 0, 10)).toBeNull(); expect(blockedAt(-89.5, UPPER_Y, 8)).toBeNull()
+    expect(blockedAt(-62, MATAF_Y, 10)).toBeNull(); expect(blockedAt(-89.5, UPPER_Y, 8)).toBeNull()
     const up = INNER_RIDES.find((r) => r.up)!
     expect(blockedAt((up.from[0] + up.to[0]) / 2, (up.from[1] + up.to[1]) / 2, (up.from[2] + up.to[2]) / 2)).toBeNull()
     expect(blockedAt((up.from[0] + up.to[0]) / 2, 1, (up.from[2] + up.to[2]) / 2)).toBe('tidak di permukaan eskalator')
@@ -74,10 +75,10 @@ describe('UJI SELURUH JALUR NPC terhadap dinding, tiang, pagar dan lubang lantai
     expect(hidden).toBeGreaterThan(0); expect(up).toBeGreaterThan(100)
     expect(WHEEL_TRIP.legs.some((l) => l.kind === 'ride')).toBe(false)
     const rides = WHEEL_TRIP.legs.filter((l) => l.kind === 'hidden')
-    expect(rides.length).toBe(2); expect(rides.map((l) => l.to)).toEqual([1, 0])
+    expect(rides.length).toBe(2); expect(rides.map((l) => l.to)).toEqual([2, 1])
     for (const l of rides) { expect(l.dur).toBe(LIFT_RIDE); expect(Math.hypot(l.a[0] - INTERIOR.liftDoor[0], l.a[2] - INTERIOR.liftDoor[1])).toBeLessThan(0.01); expect(Math.hypot(l.b[0] - INTERIOR.liftDoor[0], l.b[2] - INTERIOR.liftDoor[1])).toBeLessThan(0.01) }
     // sebelum masuk lift selalu menunggu di depan pintu, dan kabin dipanggil ke lantai itu
-    expect(WHEEL_TRIP.legs.filter((l) => l.kind === 'wait' && l.lift !== undefined).map((l) => l.lift)).toEqual([0, 1])
+    expect(WHEEL_TRIP.legs.filter((l) => l.kind === 'wait' && l.lift !== undefined).map((l) => l.lift)).toEqual([1, 2])
     expect(WHEEL_MIN_CROWD).toBeLessThanOrEqual(QUALITY.low.crowd)
   })
 })

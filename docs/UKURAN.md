@@ -460,3 +460,17 @@ Tidak ditemukan denah atau luas atap yang bisa dirujuk. Yang bersumber hanya keb
 
 - Kereta golf tawaf di atap (50 kereta, 10 orang per kereta, pukul 16.00 sampai 04.00, tiket di atap): https://www.saudigazette.com.sa/article/641504 dan https://www.okaz.com.sa/ampArticle/2158099, dibuka 2026-12-26
 - Atap disiapkan untuk jamaah dengan eskalator dan lift: https://saudigazette.com.sa/article/619456, dibuka 2026-12-26
+
+## Lantai Mataf Masjidil Haram (2026-12-26)
+
+Tingkat dan hubungannya bersumber (`docs/ARSITEKTUR-HARAM.md`, bagian "Lantai Mataf"); **tidak ada sumber yang menyebut tingginya dalam meter**.
+
+| Benda | Ukuran di model | Keyakinan |
+|---|---|---|
+| Beda tinggi pelataran dan lantai dasar | 4,9 m (`MATAF_DROP`) | **perkiraan**: basemen sayap Raja Fahd 4,30 m ditambah pelat 0,6 m |
+| Lorong di sekeliling pelataran | tinggi bersih 4,3 m, batas luar 18 m di luar garis serambi | **perkiraan** |
+| Tangga lorong gerbang | lebar 5 m, naik 4,9 m, panjang datar 13,7 sampai 14,6 m | panjang dan letak dari peta; lebar **perkiraan** |
+| Tangga dan eskalator lingkar luar | tangga 3,2 m; eskalator 30° | letak dari peta; lebar, kemiringan dan arah eskalator **perkiraan** |
+| Tiang `lm_tiang` | 0,84 m persegi, umpak 1,1 m, tinggi 4,3 m | **perkiraan** |
+| Lengkung tepi `lm_lengkung` | petak 5,6 m, puncak 3,15 m, tinggi seluruhnya 4,9 m | mengikuti petak serambi di atasnya; bentuk **rancangan simulasi** |
+| Dinding `lm_dinding` | petak 4,9 m, relung 2,9 × 3,2 m | **rancangan simulasi** |

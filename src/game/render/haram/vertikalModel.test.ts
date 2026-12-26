@@ -78,7 +78,7 @@ test('lift: satu muka pintu per lantai tiap lift, menghadap arah pintunya, dan k
     const mine = (m: { p: number[] }) => Math.hypot(m.p[0] - l.at[0], m.p[2] - l.at[1]) < 2, H = l.ys[l.ys.length - 1] + VT.panel
     for (const p of g.portal.filter(mine)) expect((p.p[0] - l.at[0]) * l.door[0] + (p.p[2] - l.at[1]) * l.door[1]).toBeCloseTo(VT.shaft, 6)
     const tall = (turn: number) => [...g.wall, ...g.portal].filter((m) => mine(m) && Math.abs(Math.cos(m.ry! - Math.atan2(l.door[0], l.door[1]) - turn) - 1) < 1e-6).reduce((n, m) => n + m.s![1] * VT.panel, 0)
-    for (const t of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) expect(tall(t)).toBeCloseTo(H, 6)
+    for (const t of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) expect(tall(t)).toBeCloseTo(H - l.ys[0], 6)
     expect(g.crown.find(mine)!.p[1]).toBe(H)
   }
 })

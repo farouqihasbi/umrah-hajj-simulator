@@ -39,7 +39,7 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     const t = state.clock.elapsedTime, cam = state.camera.position, P = s.pose
     // lantai atas disembunyikan selama pemain di lantai dasar di bawah atap (render/haram/Building.tsx: HideWhenInside); orangnya ikut disembunyikan.
     // dari atap, orang di bawah pelatnya tertutup dan tidak perlu digambar
-    const hideUp = playerPos.y < 5 && underRoof(playerPos.x, playerPos.z), roof = levelAt(playerPos.y) === 2
+    const hideUp = levelAt(playerPos.y) === 0 && underRoof(playerPos.x, playerPos.z), roof = levelAt(playerPos.y) === 2
     for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i]
       crowdPose(n, t, P)

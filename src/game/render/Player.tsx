@@ -8,7 +8,7 @@ import { FLOOR_Y, floorAt, saiAimUpper } from '../config/masaaUpper'
 import { MAKKAH_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
-import { LIFTS, callLift, inCabin, inDoorway, liftIndicator, liftRigs, liftStart, liftStep, liftTravel, liftY, nearestLift, type LiftId } from '../logic/haramLift'
+import { LIFTS, callLift, inCabin, inDoorway, liftFloor, liftIndicator, liftRigs, liftStart, liftStep, liftTravel, liftY, nearestLift, type LiftId } from '../logic/haramLift'
 import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
 import { stepMission } from '../logic/mission'
@@ -56,7 +56,7 @@ function routeFor(phase: Phase, sai: SaiState): Pt[] | null {
 /** titik rute pertama yang masih relevan bila pemain sudah berada di tengah jalan menuju Safa */
 function safaRouteStart(x: number, z: number): number {
   if (toMasaa(x, z)[0] > MASAA.x0 - 2) return ROUTE_TO_SAFA.length - 1
-  if (x > 54 && Math.abs(z) < 4) return x > 100 ? 4 : x > 70 ? 3 : 2
+  if (x > 54 && Math.abs(z) < 4) return x > 100 ? 5 : x > 86 ? 4 : x > 69 ? 3 : 2
   return 0
 }
 
@@ -92,7 +92,7 @@ export function Player() {
   // kabin lift mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin lantai atas tidak terkurung
   /** lift yang sedang membawa pemain */
   const liftRide = useRef<LiftId | null>(null)
-  useMemo(() => { for (const l of LIFTS) liftRigs[l.id].s = liftStart(Math.min(levelAt(startY), l.ys.length - 1)); if (LIFT_TEST) callLift(LIFT_TEST[0], nearestLift(...(useGame.getState().savedPos ?? SPAWN)).id) }, [startY])
+  useMemo(() => { for (const l of LIFTS) liftRigs[l.id].s = liftStart(liftFloor(l, startY)); if (LIFT_TEST) callLift(LIFT_TEST[0], nearestLift(...(useGame.getState().savedPos ?? SPAWN)).id) }, [startY])
   const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
   const live = useRef<RitualLive>({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai, atMarwah: false })
@@ -189,13 +189,13 @@ export function Player() {
     // yang sudah terbawa kabin tetap dianggap di dalamnya, walau tertinggal tingginya karena bingkai lambat
     const riding = liftRide.current === lift.id
     const inLift = !ritual && inCabin(pos.x, pos.z, lift) && (riding || Math.abs(pos.y - liftY(rig.s, lift.ys)) < 1.2)
-    const atLift = !ritual && !inLift && Math.hypot(lift.stand[0] - pos.x, lift.stand[1] - pos.z) < 3.5
+    const here = liftFloor(lift, pos.y), atLift = !ritual && !inLift && Math.abs(lift.ys[here] - pos.y) < 2 && Math.hypot(lift.stand[0] - pos.x, lift.stand[1] - pos.z) < 3.5
     if (playing) {
       if (tapped && inLift) callLift((rig.s.floor + 1) % lift.ys.length, lift.id)
       else if (LIFT_TEST && LIFT_TEST.length > 1 && inLift && rig.s.phase === 'open' && rig.s.floor !== LIFT_TEST[1]) callLift(LIFT_TEST[1], lift.id)
-      else if (tapped && atLift && !ride.current) callLift(level, lift.id)
+      else if (tapped && atLift && !ride.current) callLift(here, lift.id)
       // semua kabin maju tiap frame; hanya lift terdekat yang bisa berisi atau terhalang pemain
-      for (const l of LIFTS) { const r = liftRigs[l.id], here = l === lift; r.s = liftStep(r.s, dt, { inside: here && inLift, blocking: here && inDoorway(pos.x, pos.z, l) && Math.abs(pos.y - l.ys[r.s.floor]) < 1.2 }, liftTravel(l, r.s.floor, r.s.target)) }
+      for (const l of LIFTS) { const r = liftRigs[l.id], mine = l === lift; r.s = liftStep(r.s, dt, { inside: mine && inLift, blocking: mine && inDoorway(pos.x, pos.z, l) && Math.abs(pos.y - l.ys[r.s.floor]) < 1.2 }, liftTravel(l, r.s.floor, r.s.target)) }
     }
     const carried = inLift && rig.s.phase === 'moving'
     if (playing) liftRide.current = carried ? lift.id : null
@@ -355,9 +355,9 @@ export function Player() {
       if (cur.savedY !== FLOOR_Y[floor]) patch.savedY = FLOOR_Y[floor]
       // titik informasi edukatif; tidak ditawarkan selama tawaf dan sa'i supaya tidak mengganggu
       const fac = ritual || near || atLift || inLift ? null : facilityNear(pos.x, pos.z, level)
-      const spot = ritual || near ? null : inLift ? 'liftIn' : atLift ? 'lift' : fac ? `f:${fac.id}` : spotNear(pos.x, pos.z)?.id ?? null
+      const spot = ritual || near ? null : inLift ? 'liftIn' : atLift ? 'lift' : fac ? `f:${fac.id}` : level === -1 ? spotNear(pos.x, pos.z)?.id ?? null : null
       if (cur.spot !== spot) patch.spot = spot
-      const liftView = `${rig.s.phase}|${rig.s.floor}|${liftIndicator(rig.s)}|${lift.id}`
+      const liftView = `${rig.s.phase}|${rig.s.floor}|${liftIndicator(rig.s, lift.ys)}|${lift.id}|${here}`
       if (cur.liftView !== liftView) patch.liftView = liftView
       // kartu titik informasi ditutup saat pemain menjauh; kartu lain (mis. tiba di tujuan) dibiarkan
       if (!spot && !near && cur.card && (HARAM_SPOTS.some((x) => x.title === cur.card!.title) || FACILITY_TITLES.has(cur.card.title))) patch.card = null

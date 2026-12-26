@@ -19,6 +19,8 @@ import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest
 const STONE = '#f6f3ea'
 const ARCH = 4.5
 
+/** pemain di lantai dasar di bawah atap. Lorong lantai Mataf tidak termasuk: plafonnya sendiri menahan kamera, jadi gedung di seberang tetap utuh */
+export const hallBelow = (x: number, z: number) => levelAt(playerPos.y) === 0 && underRoof(x, z)
 /** isi (atap, fasad atas) disembunyikan selama pemain berada di bawah atap, supaya kamera orang ketiga tetap melihat ke dalam */
 export function HideWhenInside({ inside, insideUpper, onRoof = false, children }: { inside: (x: number, z: number) => boolean; /** bila diisi: juga sembunyikan saat pemain di lantai atas dan berada di area ini (atap di atas ruang lantai 2) */ insideUpper?: (x: number, z: number) => boolean; onRoof?: boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
@@ -70,7 +72,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
       <mesh geometry={ceil} material={ceilMat} />
       <mesh geometry={ceilWing} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
-      <HideWhenInside inside={underRoof} insideUpper={upperIndoors}>
+      <HideWhenInside inside={hallBelow} insideUpper={upperIndoors}>
         <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
         {/* teras ini lantai atas yang bisa dipijak; garis safnya melanjutkan lingkaran di pelataran */}
         <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
@@ -93,7 +95,7 @@ export function HaramArches({ night = false }: { night?: boolean }) {
     <>
       <InstLod name="lengkung" items={g.arch} shadow />
       <InstLod name="lentera" items={g.lamps} />
-      <HideWhenInside inside={underRoof}>
+      <HideWhenInside inside={hallBelow}>
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="bola" items={g.bola} />
       </HideWhenInside>

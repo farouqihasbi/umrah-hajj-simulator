@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, FAHD_HALL, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2OldColumns, hallCells, inFahd, inMainHall, ringDepth, ringMitre, ringPiers, ringSide, underRoof, upperOldCells } from './haram'
+import { AISLES, FAHD_HALL, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2OldColumns, hallCells, inFahd, inMainHall, nearDown, ringDepth, ringMitre, ringPiers, ringSide, underRoof, upperOldCells } from './haram'
 
 /** selisih dua arah garis (tanpa memandang ujung mana awalnya), dalam derajat */
 const off = (a: number, b: number) => { const d = Math.abs(((a - b) % 180 + 180) % 180); return Math.min(d, 180 - d) }
@@ -98,10 +98,10 @@ describe('tata tiang bangunan lama: deret sejajar tiap sisi cincin', () => {
 
 describe('tiang lantai atas bangunan lama', () => {
   test('menerus dari tiang lantai dasar, hanya di garis modul fasad (tiap ±15 m), di ruang salat lantai atas', () => {
-    const up = upperOldCells(), ground = new Set(hallCells())
+    const up = upperOldCells(), ground = new Set(hallCells().map((c) => String(c.p)))
     expect(up.length).toBeGreaterThan(120); expect(up.length).toBeLessThan(220); expect(floor2OldColumns().length).toBe(up.length)
     for (const c of up) {
-      expect(ground.has(c)).toBe(true); expect(c.j % 2).toBe(0); expect(c.j).toBeGreaterThanOrEqual(2)
+      expect(ground.has(String(c.p)) || nearDown(...c.p)).toBe(true); expect(c.j % 2).toBe(0); expect(c.j).toBeGreaterThanOrEqual(2)
       if (!c.m) expect(Math.abs(c.i % 2)).toBe(0)
       expect(inMainHall(c.p[0], c.p[1])).toBe(true); expect(distPoly(c.p[0], c.p[1], RING_OUTER)).toBeGreaterThan(5)
     }

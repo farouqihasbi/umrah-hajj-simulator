@@ -7,7 +7,10 @@ import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
 import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F, qubaFloor } from '../../config/madinah'
-import { RIDES, floorH, levelOf, type Ride } from '../../config/mall'
+import { levelAt } from '../../config/fahd'
+import { MAKKAH_RIDES } from '../../config/haramEscalators'
+import { FLOOR_Y, navFloor } from '../../config/masaaUpper'
+import { RIDES, levelOf, levelY, type Ride } from '../../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
 import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
 import { MW_GROUP_STEPS } from '../../data/mw'
@@ -150,7 +153,9 @@ export function MadinahPlayer() {
       return
     }
     if (playing) {
-      const r = RIDES.find((q) => q.zone === g.zone && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      // Masjidil Haram punya empat lantai (levelAt), mal hanya dua
+      const lantai = g.zone === 'makkah' ? levelAt(pos.y) : level
+      const r = (g.zone === 'makkah' ? MAKKAH_RIDES : RIDES).find((q) => q.zone === g.zone && q.level === lantai && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) { ride.current = { r, t: 0 }; return }
     }
 
@@ -252,7 +257,7 @@ export function MadinahPlayer() {
       else if (a.type === 'checkin') { g.checkInAt(g.zone); g.set({ checkOpen: true }) }
       else if (a.type === 'light') g.set({ roomLight: !g.roomLight })
       else if (a.type === 'info') g.set({ card: { title: a.title, body: a.body } })
-      else if (a.type === 'warp') { b.setTranslation({ x: hot.pos[0], y: a.level * floorH(g.zone) + 0.05, z: hot.pos[1] }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true) }
+      else if (a.type === 'warp') { b.setTranslation({ x: hot.pos[0], y: levelY(g.zone, a.level) + 0.05, z: hot.pos[1] }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true) }
       else if (a.type === 'table') {
         if (g.meal) { g.eat(); g.set({ card: { title: 'Selamat makan', body: `Pesanan Anda: ${g.meal.join(', ')}. Bismillah.` } }) }
         else g.set({ card: { title: 'Meja kosong', body: 'Pesan dulu di konter food court, lalu kembali ke meja ini.' } })
@@ -268,13 +273,13 @@ export function MadinahPlayer() {
 
     // navigasi Masjidil Haram: rute graf dua lantai dari peta (di luar langkah misi)
     if (!goal && g.hnav && g.zone === 'makkah') {
-      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, level, g.hnav.to, { accessible: g.navAccess })
+      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, navFloor(pos.y), g.hnav.to, { accessible: g.navAccess })
       const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
       if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
       else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
       else {
         goal = r.guidance.next.pos; gd = r.guidance.remaining
-        const up = r.guidance.next.floor > level, hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${up ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
+        const up = FLOOR_Y[r.guidance.next.floor] > pos.y + 1, hint = `${place}${r.guidance.via === 'walk' ? '' : ` · ${up ? 'naik' : 'turun'} ${VIA_HINT[r.guidance.via]}`}`
         if (g.navHint !== hint) useGame.setState({ navHint: hint })
       }
     }
@@ -326,7 +331,7 @@ export function MadinahPlayer() {
     if (!playing) return
 
     // tinggi lantai yang disimpan: lantai bangunan, atau tinggi jalur daki dan teras di bukit sejarah (supaya saat dilanjutkan pemain tidak muncul di dalam bukit)
-    const floorY = isMakkahSite(g.zone) ? Math.round(hillHeight(pos.x, pos.z) * 10) / 10 : level * floorH(g.zone)
+    const floorY = isMakkahSite(g.zone) ? Math.round(hillHeight(pos.x, pos.z) * 10) / 10 : levelY(g.zone, level)
     // ---------- salin ke store 4x per detik ----------
     const tm = t.current
     tm.sync += dt; tm.save += dt

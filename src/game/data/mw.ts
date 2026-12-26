@@ -37,13 +37,13 @@ export function legTo(from: Pt, to: Pt): Pt[] {
 export const MW_GROUP_STEPS = MW_ORDER.map((s) => `ke_${s.id}`)
 
 const legs: Step[] = MW_ORDER.flatMap((s, i): Step[] => [
-  { id: `ke_${s.id}`, zone: 'makkah', kind: 'task', level: 0, text: `Pimpin rombongan ke titik ${s.label}; tunggu sampai semua berkumpul`, route: legTo(i === 0 ? MW_START : MW_ORDER[i - 1].pos, s.pos) },
-  { id: `jl_${s.id}`, zone: 'makkah', kind: 'interact', level: 0, text: `Sampaikan penjelasan: ${s.label}`, route: [s.pos], prompt: `Jelaskan: ${s.label}`, card: { title: s.title, body: s.body, dua: s.dua } },
+  { id: `ke_${s.id}`, zone: 'makkah', kind: 'task', level: -1, text: `Pimpin rombongan ke titik ${s.label}; tunggu sampai semua berkumpul`, route: legTo(i === 0 ? MW_START : MW_ORDER[i - 1].pos, s.pos) },
+  { id: `jl_${s.id}`, zone: 'makkah', kind: 'interact', level: -1, text: `Sampaikan penjelasan: ${s.label}`, route: [s.pos], prompt: `Jelaskan: ${s.label}`, card: { title: s.title, body: s.body, dua: s.dua } },
 ])
 export const MW_STEPS: Step[] = [
-  { id: 'mwbuka', zone: 'makkah', kind: 'interact', level: 0, text: 'Kumpulkan rombongan di tepi Mataf dan buka sesi bimbingan', route: [MW_START], prompt: 'Buka sesi bimbingan' },
+  { id: 'mwbuka', zone: 'makkah', kind: 'interact', level: -1, text: 'Kumpulkan rombongan di tepi Mataf dan buka sesi bimbingan', route: [MW_START], prompt: 'Buka sesi bimbingan' },
   ...legs,
-  { id: 'mwtutup', zone: 'makkah', kind: 'interact', level: 0, text: 'Tutup sesi bimbingan', route: [MW_ORDER[MW_ORDER.length - 1].pos], prompt: 'Tutup sesi',
+  { id: 'mwtutup', zone: 'makkah', kind: 'interact', level: -1, text: 'Tutup sesi bimbingan', route: [MW_ORDER[MW_ORDER.length - 1].pos], prompt: 'Tutup sesi',
     card: { title: 'Sesi selesai', body: 'Rombongan sudah mengenal titik-titik di sekitar Ka\'bah. Penjelasan di simulator ini ringkas dan belum ditinjau pembimbing manasik; materi lengkap dan dalilnya disampaikan oleh pembimbing rombongan yang sebenarnya.' } },
 ]
 

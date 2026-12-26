@@ -35,7 +35,7 @@ export function laneMods(l: Lane) {
 export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean }
 /** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, dan tangga Marwah */
 export const flights = (): Flight[] => [
-  ...INCLINES.map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga' })),
+  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga' })),
   ...ANNEXES.filter((k) => k.kind === 'tangga').map((k): Flight => ({ bottom: fromMasaa(ANNEX.mid, k.foot), top: fromMasaa(ANNEX.mid, annexTop(k)), h0: 0, h1: MASAA_UP.y, width: ANNEX_DECK - 0.4, steps: true })),
 ]
 /** anak tangga satu ruas; permukaan rata-ratanya berimpit dengan bidang tabrakan yang miring */
@@ -79,7 +79,7 @@ export function liftMods(): { portal: Mod[]; wall: Mod[]; crown: Mod[] } {
     const face = (turn: number, y: number, sy: number): Mod => ({ p: [l.at[0] + Math.sin(front + turn) * VT.shaft, y, l.at[1] + Math.cos(front + turn) * VT.shaft], ry: front + turn, s: [1, sy, 1] })
     const fill = (turn: number, y0: number, y1: number) => { const n = Math.round((y1 - y0) / P); for (let i = 0; i < n; i++) wall.push(face(turn, y0 + ((y1 - y0) * i) / n, (y1 - y0) / n / P)) }
     l.ys.forEach((y, i) => { portal.push(face(0, y, 1)); if (i) fill(0, l.ys[i - 1] + P, y) })
-    for (const turn of [Math.PI / 2, Math.PI, -Math.PI / 2]) fill(turn, 0, H)
+    for (const turn of [Math.PI / 2, Math.PI, -Math.PI / 2]) fill(turn, l.ys[0], H)
     crown.push({ p: [l.at[0], H, l.at[1]], ry: front })
   }
   return { portal, wall, crown }

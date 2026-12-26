@@ -20,6 +20,9 @@ import { Crowd } from './Crowd'
 import { LINEUP, Lineup } from './people/Lineup'
 import { Companion } from './haram/Companion'
 import { Haram } from './Haram'
+import { MATAF_Y } from '../config/turunMataf'
+import { groundY } from '../config/haram'
+import { inBasement } from '../config/lantaiMataf'
 import { Kaaba } from './Kaaba'
 import { Masaa } from './Masaa'
 import { AUTOPILOT, Player } from './Player'
@@ -37,10 +40,12 @@ function GoalMarker() {
   const slim = useGame((s) => !!s.hnav)
   // selama simulasi shalat pemain sudah di tempatnya dan tidak bergeser: tiangnya hanya menutupi gerakannya
   const praying = useGame((s) => s.mission.waited > 0 && stepsFor(s.mode)?.[s.mission.index]?.id === 'shalat')
+  // Masjidil Haram: tiang berdiri di lantai tempat tujuannya berada (Mataf dan lorongnya 4,9 m di bawah lantai dasar)
+  const y = useGame((s) => (!s.goal || (isMadinah(s.mode) && s.zone !== 'makkah') ? 0 : s.savedY < 0 && inBasement(...s.goal) ? MATAF_Y : groundY(...s.goal)))
   if (!goal || !show || praying) return null
   // saat navigasi peta aktif jalurnya digambar di lantai, jadi tiang dibuat ramping supaya tidak menutupi pandangan
   return (
-    <group position={[goal[0], 0, goal[1]]} scale={slim ? [0.3, 1, 0.3] : [1, 1, 1]}>
+    <group position={[goal[0], y, goal[1]]} scale={slim ? [0.3, 1, 0.3] : [1, 1, 1]}>
       <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[1.6, 2, 40]} /><meshBasicMaterial color="#35e06f" /></mesh>
       <mesh position={[0, 9, 0]}><cylinderGeometry args={[1.8, 1.8, 18, 32, 1, true]} /><meshBasicMaterial color="#35e06f" transparent opacity={0.16} side={2} depthWrite={false} /></mesh>
     </group>
@@ -145,7 +150,7 @@ export function GameCanvas() {
           <Suspense fallback={null}>
             <Physics gravity={[0, -20, 0]} paused={paused} timeStep="vary">
               <Haram night={lamps} />
-              <Kaaba />
+              <group position={[0, MATAF_Y, 0]}><Kaaba /></group>
               <Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} />
               <Player key={runId} />
             </Physics>

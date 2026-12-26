@@ -5,14 +5,14 @@ import { innerWells, roofWells } from '../../config/haramEscalators'
 import { levelAt } from '../../config/fahd'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
-import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, domeBays, floor2OldColumns, ringPiers, ringRuns, underRoof, upperWingCells } from '../../config/haram'
+import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, domeBays, floor2OldColumns, ringPiers, ringRuns, upperWingCells } from '../../config/haram'
 import { UPPER_Y } from '../../data/interior'
 import { Plaque } from '../madinah/parts'
 import { DECOR } from '../../data/haramDecor'
 import { SAF_GAP, SLOT_GAP } from '../../config/haramPrayer'
 import { KARPET } from '../../data/haramKarpet'
 import { carpetTexture } from '../textures'
-import { HideWhenInside } from './Building'
+import { HideWhenInside, hallBelow } from './Building'
 import { ShowWhen, useCeilingMaterial } from './Decor'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
@@ -84,7 +84,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <CuboidCollider args={[east.half, (HH.main - UPPER_Y) / 2, 0.4]} position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]} />
       </RigidBody>
       {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam */}
-      <HideWhenInside inside={underRoof}>
+      <HideWhenInside inside={hallBelow}>
         <mesh geometry={g.top} material={carpet} receiveShadow />
         <InstLod name="lengkung2" items={g.arches} shadow />
         <InstLod name="pagar" items={g.rail} />

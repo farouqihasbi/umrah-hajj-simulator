@@ -10,6 +10,7 @@ import { ManagerScreen } from './ui/Manager'
 import { HaramNavScreen } from './ui/HaramNav'
 import { GameCanvas } from './render/GameCanvas'
 import { AUTOPILOT } from './render/Player'
+import { groundY } from './config/haram'
 import { MODES, QUALITY, isMadinah, readDevice, useGame, type Mode, type Quality, type TimeOfDay } from './state/store'
 import { TOOL_SAVE, isToolLink } from './config/alatUji'
 import { BusMenu, InfoScreen, IntercityScreen, MadinahHud, MapScreen, TravelOverlay } from './ui/MadinahUi'
@@ -127,7 +128,7 @@ export default function Game() {
     if (sp && sp.length === 2 && sp.every(Number.isFinite)) {
       const m = q.get('mode')
       st.newGame(MODES.includes(m as Mode) ? (m as Mode) : 'free')
-      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: Number(q.get('y')) || 0, zone: zoneOf(q.get('zone')), tod: (q.get('tod') as TimeOfDay) ?? 'siang', todAuto: q.has('jam'), ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
+      useGame.setState({ savedPos: [sp[0], sp[1]], savedY: q.has('y') ? Number(q.get('y')) || 0 : !isMadinah(useGame.getState().mode) || q.get('zone') === 'makkah' ? groundY(sp[0], sp[1]) : 0, zone: zoneOf(q.get('zone')), tod: (q.get('tod') as TimeOfDay) ?? 'siang', todAuto: q.has('jam'), ...(q.get('prep') ? { prepIhram: true } : {}), ...(q.get('open') === 'bagasi' ? { claimOpen: true } : q.get('open') === 'lemari' ? { wardOpen: true } : q.get('open') === 'checkin' ? { checkOpen: true } : q.get('open') === 'miqat' ? { miqatOpen: true } : q.get('open') === 'lift' ? { liftOpen: true } : q.get('open') ? { shopOpen: q.get('open') } : {}), ...(q.get('gender') === 'wanita' ? { gender: 'wanita' as const } : q.get('gender') === 'pria' ? { gender: 'pria' as const } : {}), ...(q.get('wear') ? { wear: q.get('wear') as string } : {}), ...(q.get('phase') ? { phase: q.get('phase') as 'tawaf' } : {}), ...(q.get('koper') ? { stamped: true, luggage: true } : {}), ...(q.get('nav') ? { hnav: { to: q.get('nav') as string } } : {}), ...(q.get('peta') ? { navOpen: true } : {}) })
     }
     // alat uji: ?bab=7 memulai bab ke-7 perjalanan berbab (bab sebelumnya ditandai selesai); bersama ?spawn=x,z pemain diletakkan di titik itu
     const babNo = Number(q.get('bab')), babIds = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']

@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { playerPos } from '../../input/input'
 import { GROUP, countNear, pushTrail, stepToward, trailPoint } from '../../logic/follow'
+import { groundY } from '../../config/haram'
 import type { Pt } from '../../logic/mission'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
@@ -46,13 +47,13 @@ export function LedGroup({ names, ids, late, ctx = 'city' }: { names: string[]; 
         k++
       }
     }
-    for (let i = 0; i < N; i++) refs.current[i]?.position.set(s.pos[i][0], 0, s.pos[i][1])
+    for (let i = 0; i < N; i++) refs.current[i]?.position.set(s.pos[i][0], ctx === 'haram' ? groundY(...s.pos[i]) : 0, s.pos[i][1])
     const members = s.pos.filter((_, i) => joined || i !== LATE), near = countNear(members, leader)
     if (g.group.near !== near || g.group.total !== members.length) useGame.setState({ group: { near, total: members.length } })
   })
   return (
     <>
-      {looks.map((L, i) => <group key={i} ref={(el) => { refs.current[i] = el }} position={[playerPos.x, 0, playerPos.z + 2]}><Character speed={speeds[i]} look={L} pose="Wait" /></group>)}
+      {looks.map((L, i) => <group key={i} ref={(el) => { refs.current[i] = el }} position={[playerPos.x, playerPos.y, playerPos.z + 2]}><Character speed={speeds[i]} look={L} pose="Wait" /></group>)}
     </>
   )
 }

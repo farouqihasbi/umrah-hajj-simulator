@@ -105,5 +105,5 @@ export const MAQAM_PRAY: [number, number] = [MAQAM[0] * (1 + 5 / maqamLen), MAQA
 export const ZAMZAM: [number, number] = [50, 16]
 export const ZAMZAM_STAND: [number, number] = [50, 21]
 
-/** rute dari pelataran ke Bukit Safa: lorong timur di bawah bangunan, celah Mas'a, lalu ke selatan */
-export const ROUTE_TO_SAFA: [number, number][] = [[58, 19], [58, 0], [72, 0], [102, 0], [113, 0], fromMasaa(MASAA_MID_X, MASAA.safaZ - 4)]
+/** rute dari pelataran ke Bukit Safa: tangga di lorong timur (config/turunMataf.ts) naik ke lantai dasar, celah Mas'a, lalu ke selatan */
+export const ROUTE_TO_SAFA: [number, number][] = [[58, 19], [58, 0], [69, 0], [86, 0], [102, 0], [113, 0], fromMasaa(MASAA_MID_X, MASAA.safaZ - 4)]

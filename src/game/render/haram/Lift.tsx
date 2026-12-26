@@ -32,11 +32,11 @@ function Part({ name }: { name: 'vt_kabin' | 'vt_daun' }) {
  * Pijakan itu hilang selama kabin bergerak, supaya pemain di dalamnya tidak terdorong keluar.
  */
 export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; landing?: boolean }) {
-  const def = liftDef(id), rig = liftRigs[id], lx = 0, lz = 0, { ys } = def, H = ys[ys.length - 1] + VT.panel
+  const def = liftDef(id), rig = liftRigs[id], lx = 0, lz = 0, { ys } = def, y0 = ys[0], H = ys[ys.length - 1] + VT.panel - y0, cy = y0 + H / 2
   const cabin = useRef<THREE.Group>(null)
   const panels = useRef<(THREE.Group | null)[]>([])
   // yang memengaruhi tabrakan dan tulisan disimpan sebagai state, dan hanya diubah saat nilainya berganti
-  const [view, setView] = useState({ pass: -1, stand: cabinStands(rig.s), ind: liftIndicator(rig.s) })
+  const [view, setView] = useState({ pass: -1, stand: cabinStands(rig.s), ind: liftIndicator(rig.s, ys) })
   useFrame(() => {
     const s = rig.s
     if (cabin.current) cabin.current.position.y = liftY(s, ys)
@@ -49,7 +49,7 @@ export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; land
         m.scale.z = 1 - d * 0.7
       }
     })
-    const pass = doorAt(s, s.floor) > 0.55 ? s.floor : -1, ind = liftIndicator(s), stand = cabinStands(s)
+    const pass = doorAt(s, s.floor) > 0.55 ? s.floor : -1, ind = liftIndicator(s, ys), stand = cabinStands(s)
     if (pass !== view.pass || ind !== view.ind || stand !== view.stand) setView({ pass, ind, stand })
   })
   const jambHalf = (OUT - LIFT.doorHalf) / 2, jambZ = LIFT.doorHalf + jambHalf, ex = lx + OUT - WALL / 2
@@ -57,9 +57,9 @@ export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; land
     <group position={[def.at[0], 0, def.at[1]]} rotation={[0, Math.atan2(-def.door[1], def.door[0]), 0]}>
       <RigidBody type="fixed" colliders={false}>
         {landing && view.stand && ys.slice(1).map((y) => <CuboidCollider key={`l${y}`} args={[OUT - WALL, 0.3, OUT - WALL / 2]} position={[lx + WALL / 2, y - 0.3, lz]} />)}
-        <CuboidCollider args={[WALL / 2, H / 2, OUT]} position={[lx - OUT + WALL / 2, H / 2, lz]} />
-        {[-1, 1].map((k) => <CuboidCollider key={k} args={[OUT, H / 2, WALL / 2]} position={[lx, H / 2, lz + k * (OUT - WALL / 2)]} />)}
-        {[-1, 1].map((k) => <CuboidCollider key={`j${k}`} args={[WALL / 2, H / 2, jambHalf]} position={[ex, H / 2, lz + k * jambZ]} />)}
+        <CuboidCollider args={[WALL / 2, H / 2, OUT]} position={[lx - OUT + WALL / 2, cy, lz]} />
+        {[-1, 1].map((k) => <CuboidCollider key={k} args={[OUT, H / 2, WALL / 2]} position={[lx, cy, lz + k * (OUT - WALL / 2)]} />)}
+        {[-1, 1].map((k) => <CuboidCollider key={`j${k}`} args={[WALL / 2, H / 2, jambHalf]} position={[ex, cy, lz + k * jambZ]} />)}
         {/* `pass`: lantai yang pintunya sudah bisa dilewati (-1 = tidak ada) */}
         {ys.map((y, f) => view.pass !== f && <CuboidCollider key={`p${f}`} args={[WALL / 2, DOOR_H / 2, LIFT.doorHalf]} position={[ex, y + DOOR_H / 2, lz]} />)}
       </RigidBody>

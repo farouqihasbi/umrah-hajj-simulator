@@ -14,6 +14,7 @@ import { playerPos } from '../../input/input'
 import { useGame, type TimeOfDay } from '../../state/store'
 import { Crowd } from '../Crowd'
 import { Haram } from '../Haram'
+import { MATAF_Y } from '../../config/turunMataf'
 import { Kaaba } from '../Kaaba'
 import { AUTOPILOT } from '../Player'
 import { SkyLight } from '../SkyLight'
@@ -118,7 +119,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           ? <><City night={night} crowd={crowd} /><Nabawi night={night} open={tod === 'pagi' || tod === 'siang'} crowd={crowd} /></>
           : zone === 'kamar' ? <Kamar night={night} />
           : zone === 'koridor' ? <Koridor />
-          : zone === 'makkah' ? <><Haram night={haramNight} /><Kaaba /><Masaa crowd={crowdAt(Math.round(crowd / 3), tod)} night={haramNight} /></>
+          : zone === 'makkah' ? <><Haram night={haramNight} /><group position={[0, MATAF_Y, 0]}><Kaaba /></group><Masaa crowd={crowdAt(Math.round(crowd / 3), tod)} night={haramNight} /></>
           : zone === 'mall' ? <Mall crowd={crowd} />
           : zone === 'zlobby' ? <ZLobby group={party} />
           : zone === 'zkor' ? <Koridor base={1205} mine={HOTELS.zamzam.roomNo} />
@@ -134,7 +135,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {led && zone === 'city' && <LedGroup key={`l${runId}`} names={TL_MEMBERS} ids={LED_MEMBER_IDS} late={atQuba ? undefined : TL_LATE} />}
         {led && zone === 'city' && <group position={[H1.mutawwif[0], 0, H1.mutawwif[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {/* misi eksplorasi interior: mutawwif menunggu di tepi pelataran Mataf (data/interior.ts) */}
-        {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], 0, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
+        {interior && zone === 'makkah' && <group position={[INTERIOR.mutawwif[0], MATAF_Y, INTERIOR.mutawwif[1]]} rotation={[0, Math.PI / 2 + 0.6, 0]}><Character speed={STILL} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>}
         {taught && zone === 'makkah' && <LedGroup key={`m${runId}`} names={MW_MEMBERS} ids={LED_MEMBER_IDS} ctx="haram" />}
         {zone === 'makkah' && <MakkahBusStop />}
         {/* misi ziarah sejarah: mutawwif memberi pengantar di awal misi (depan hotel Makkah, lobi hotel Madinah) */}

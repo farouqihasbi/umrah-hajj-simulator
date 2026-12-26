@@ -26,7 +26,9 @@ function InclinePart({ i }: { i: Incline }) {
         {i.kind === 'ramp' && <mesh position={mid} rotation={[-th, 0, 0]} castShadow receiveShadow><boxGeometry args={[i.width, T, L]} /><meshStandardMaterial color={STONE} roughness={0.55} /></mesh>}
         {/* ramp: tiang penyangga dari lantai sampai sisi bawah bidang */}
         {posts.map((z) => { const y = (z / run) * h - T; return <mesh key={z} position={[0, y / 2, z]} castShadow><boxGeometry args={[0.8, y, 0.8]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
-        {(i.h0 === 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind === 'ramp' ? 'RAMP' : 'TANGGA'} · ${i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
+        {(i.h0 <= 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
+        {/* di puncak jalan turun: terbaca dari lantai dasar oleh orang yang datang dari gerbang */}
+        {i.h0 < 0 && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
       </group>
       {/* pagar di sekeliling lubang pada lantai atas (sisi puncak terbuka) */}
       {i.slab && holeRails(i).map((r, k) => <RailWall key={k} r={r} y={slabY(i)} />)}

@@ -19,7 +19,7 @@ export const companionStats = { seen: false, breach: false, maxGap: 0 }
 export function Companion() {
   const on = useGame((s) => hasCompanion(s.mode, s.role) && s.phase !== 'done')
   const group = useRef<THREE.Group>(null), speed = useRef(0)
-  const st = useRef<{ pos: Pt | null; last: Pt | null; heading: number; ground: number }>({ pos: null, last: null, heading: 0, ground: Infinity })
+  const st = useRef<{ pos: Pt | null; last: Pt | null; heading: number }>({ pos: null, last: null, heading: 0 })
   useFrame((_, dt) => {
     const g = group.current, s = st.current
     if (!on || !g) { s.pos = null; return }
@@ -30,8 +30,7 @@ export function Companion() {
     const r = s.pos ? companionStep(s.pos, target, Math.min(dt, 0.1)) : { pos: target, moving: false }
     const from = s.pos ?? r.pos
     s.pos = r.pos
-    s.ground = Math.min(s.ground, playerPos.y)
-    g.position.set(r.pos[0], Math.max(0, playerPos.y - s.ground), r.pos[1])
+    g.position.set(r.pos[0], playerPos.y, r.pos[1])
     g.rotation.y = r.moving ? Math.atan2(r.pos[0] - from[0], r.pos[1] - from[1]) : Math.atan2(p[0] - r.pos[0], p[1] - r.pos[1])
     speed.current = r.moving ? Math.min(6.4, Math.hypot(r.pos[0] - from[0], r.pos[1] - from[1]) / Math.max(dt, 1e-3)) : 0
     companionStats.seen = true
@@ -39,5 +38,5 @@ export function Companion() {
     companionStats.maxGap = Math.max(companionStats.maxGap, Math.hypot(p[0] - r.pos[0], p[1] - r.pos[1]))
   })
   if (!on) return null
-  return <group ref={group} position={[playerPos.x + 1.5, 0, playerPos.z]}><Character speed={speed} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>
+  return <group ref={group} position={[playerPos.x + 1.5, playerPos.y, playerPos.z]}><Character speed={speed} outfit="staff" look={MUTAWWIF_LOOK} hero pose="Talk" /></group>
 }

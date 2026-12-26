@@ -1,11 +1,12 @@
 import type { Pt } from './haram'
+import { MATAF_Y } from './turunMataf'
 
 /** tinggi lantai atas: 9,80 m menurut Saudipedia (tinggi lantai dasar sayap Raja Fahd); lantai atas dan teras dibuat satu ketinggian */
 export const UPPER_H = 9.8
 /** tinggi atap bangunan utama yang bisa dipijak: 21 m menurut peta (tinggi bangunan utama, config/haram.ts `HH.main`) */
 export const ROOF_H = 21
-/** tingkat tempat orang berdiri di bangunan utama: 0 dasar, 1 lantai atas (juga lantai satu Mas'a), 2 atap */
-export const levelAt = (y: number): 0 | 1 | 2 => (y > ROOF_H - 2 ? 2 : y > 3 ? 1 : 0)
+/** tingkat tempat orang berdiri di bangunan utama: −1 Mataf dan lorongnya, 0 dasar, 1 lantai atas (juga lantai satu Mas'a), 2 atap */
+export const levelAt = (y: number): -1 | 0 | 1 | 2 => (y > ROOF_H - 2 ? 2 : y > 3 ? 1 : y > MATAF_Y / 2 ? 0 : -1)
 
 /**
  * Kerangka sayap. Titik asal di tengah Gerbang Raja Fahd, di antara dua menaranya; `a` sepanjang fasad (sumbu panjang sayap, 55,84° dari

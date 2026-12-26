@@ -82,6 +82,9 @@
     "vt_kabin": { "jenis": 56, "bentang": 2.5, "tinggi": 2.7, "kaki": 0.85 },
     "at_kanopi": { "jenis": 57, "bentang": 5, "garis": 9, "awal": 2.9, "tinggi": 3.9, "kaki": 0.1 },
     "at_kereta": { "jenis": 58, "bentang": 1.5, "garis": 5.2, "tinggi": 2.05, "lengan": 5 },
-    "at_loket": { "jenis": 59, "bentang": 3, "garis": 2.4, "tinggi": 2.9 }
+    "at_loket": { "jenis": 59, "bentang": 3, "garis": 2.4, "tinggi": 2.9 },
+    "lm_tiang": { "jenis": 29, "pilar": 1, "kaki": 0.42, "batu": 0.48, "garis": 0.4, "awal": 3.75, "dalam": 0.5, "sayap": 0.62, "tinggi": 4.3, "tebal": 0.42 },
+    "lm_lengkung": { "jenis": 1, "bentang": 5.6, "tinggi": 4.9, "tebal": 0.7, "kaki": 0.4, "awal": 2.3, "puncak": 3.15, "batu": 0.2, "pelipit": 3.7, "sayap": 0.5, "dalam": 0.6, "pilar": 1 },
+    "lm_dinding": { "jenis": 60, "bentang": 4.9, "tinggi": 4.3, "garis": 2.9, "awal": 2.05, "puncak": 3.2, "batu": 0.2, "pelipit": 3.55, "dalam": 0.45 }
   }
 }

@@ -1,5 +1,6 @@
 import { FASAD_H, GATES, HH, type Pt } from '../../config/haram'
 import { ANNEX, ANNEXES, MASAA_UP, MASAA_UP_CEIL, UP_BOX } from '../../config/masaaUpper'
+import { MATAF_Y } from '../../config/turunMataf'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITIES } from '../../data/haramFacilities'
 import { FASAD_W, along, type Mod, type ModSpec } from './modules'
@@ -157,6 +158,6 @@ export const marwahHill = (): Mod[] => [{ p: [MASAA_MID_X, 0, MASAA.marwahZ - HI
 
 /** semua tempat minum Zamzam: dua meja di pelataran timur, dan tiap titik di data/haramFacilities.ts */
 export const zamzamTables = (): Mod[] => [
-  { p: [ZAMZAM[0] - 2.1, 0, ZAMZAM[1]] }, { p: [ZAMZAM[0] + 2.05, 0, ZAMZAM[1]] },
+  { p: [ZAMZAM[0] - 2.1, MATAF_Y, ZAMZAM[1]] }, { p: [ZAMZAM[0] + 2.05, MATAF_Y, ZAMZAM[1]] },
   ...FACILITIES.filter((f) => f.kind === 'zamzam' && !f.drawn).map((f): Mod => ({ p: [f.pos[0], 0, f.pos[1]], ry: f.ry })),
 ]
