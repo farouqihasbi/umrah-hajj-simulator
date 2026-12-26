@@ -1,7 +1,8 @@
 import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
+import { MEZ_Y, bordesLuar, inMezanin, mezanin } from '../config/fahd'
 import { MATAF_Y } from '../config/turunMataf'
-import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
-import { INNER_FOOT, escBlockAt, inInnerWell, innerEscHeight, onRoofEsc } from '../config/haramEscalators'
+import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { escBlockAt, inInnerWell, innerEscHeight, onEscBody } from '../config/haramEscalators'
 import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
 import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
@@ -40,6 +41,8 @@ function grid(pts: Pt[], cell = 10) {
     return false
   }
 }
+/** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar (juga penyangga bordes tangga luar) */
+const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => [...mezanin(s).posts, ...bordesLuar(s).posts])
 const BASE_WALLS = basementWalls()
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
@@ -76,11 +79,12 @@ export const inEscalatorWell = (x: number, z: number) => inInnerWell(x, z, 0.3)
 export const escalatorHeight = (x: number, z: number): number | null => innerEscHeight(x, z, CLEAR.ride)
 
 /**
- * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: −4,9 lantai Mataf, 0 lantai dasar, 9,8 lantai atas;
+ * Alasan titik (x, y, z) TIDAK boleh ditempati NPC, atau null bila boleh. `y` = tinggi pijakan: −4,9 lantai Mataf, 0 lantai dasar, 5,25 mezanin, 10,5 lantai atas;
  * di antaranya hanya sah di atas jalan turun ke Mataf atau eskalator.
  */
 export function blockedAt(x: number, y: number, z: number): string | null {
   if (y > 0.5 && y < UPPER_Y - 0.5) {
+    if (Math.abs(y - MEZ_Y) < 0.3 && inMezanin(x, z)) return MEZ_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail) ? 'pagar mezanin' : null
     const h = escalatorHeight(x, z)
     return h === null ? 'melayang di luar eskalator' : Math.abs(h - y) > 0.5 ? 'tidak di permukaan eskalator' : null
   }
@@ -114,15 +118,15 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
     if (INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2)))) return 'tangga atau ramp'
-    // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
-    if (innerEscHeight(x, z, 1.1) !== null && Math.abs(toFahd(x, z)[0]) > INNER_FOOT + 1) return 'badan eskalator'
+    if (onEscBody(x, z, 0.1)) return 'badan eskalator'
+    if (MEZ_POSTS.some((p) => Math.hypot(p[0] - x, p[1] - z) < CLEAR.col)) return 'tiang mezanin'
     return null
   }
   if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return kaBlocked(x, z, 1)
   if (inHole(x, z)) return 'lubang tangga atau ramp'
   if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
   if (INCLINES.some((i) => i.h0 === UPPER_H && inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga ke atap'
-  if (onRoofEsc(x, z, 0.3)) return 'badan eskalator ke atap'
+  if (onEscBody(x, z, 0.1)) return 'badan eskalator ke atap'
   if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
   if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
   if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'

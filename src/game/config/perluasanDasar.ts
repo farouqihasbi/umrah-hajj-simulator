@@ -27,7 +27,7 @@ export function terhadap(a: number, x: number, z: number): { r: number; s: numbe
 }
 
 /** tinggi (m): lantai atas = lantai atas masjid lama (jembatannya datar), plafonnya, lantai atap luar dan atap tingkat atas */
-export const KA_Y = { upper: UPPER_H, ceil: 9.2, ceil2: 19.4, step: 35.5, top: 42 } as const
+export const KA_Y = { upper: UPPER_H, ceil: UPPER_H - 0.6, ceil2: 20.1, step: 35.5, top: 42 } as const
 
 export interface Court { a: number; r: number }
 /** dua belas halaman dalam berkubah kaca geser: enam arah, dua cincin (peta; Al-Watan 1123402: 28,5 × 17 m, dua belas buah) */
@@ -42,11 +42,11 @@ export const KA_SMALL: Court[] = [-28.95, -20.7, 20.7, 28.95].map((a) => ({ a, r
 /** ruang kosong lorong kehormatan: setengah lebar, dan jarak ujung-ujungnya dari Ka'bah */
 export const NAVE = { half: 9, r0: 216, r1: 382, col: 11 } as const
 
-/** delapan kelompok eskalator lantai dasar ⇄ lantai atas. Letak, arah dan panjang mendatar 14,3 m dari peta; naik dan turunnya ditentukan simulasi (lajur kanan) */
+/** delapan kelompok eskalator lantai dasar ⇄ lantai atas. Letak, arah dan panjang mendatar 14,3 m dari peta; di permainan 15 m (`KA_ESC_RUN`) karena lantainya naik ke 10,5 m. Naik dan turunnya ditentukan simulasi (lajur kanan) */
 export const KA_ESC: { id: string; name: string; a: number; r: number }[] = [
   ...[-34.9, -14.9, 14.9, 34.9].flatMap((a, i) => [235.4, 315].map((r, j) => ({ id: `${['tt', 't', 'b', 'bb'][i]}${j + 1}`, name: `Eskalator perluasan utara, sisi ${i < 2 ? 'timur' : 'barat'} ${j ? '(luar)' : '(dalam)'}`, a, r }))),
 ]
-export const KA_ESC_RUN = 14.3
+export const KA_ESC_RUN = 15
 const LANE = { off: 1.3, w: 2.1 } as const
 export interface KaLane { id: `ka_${string}`; name: string; foot: Pt; top: Pt; width: number; arah: 'naik' | 'turun' }
 export const KA_LANES: KaLane[] = KA_ESC.flatMap((g) => (['naik', 'turun'] as const).map((arah): KaLane => {

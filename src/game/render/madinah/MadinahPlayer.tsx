@@ -157,7 +157,7 @@ export function MadinahPlayer() {
       return
     }
     if (playing) {
-      const r = (haram ? MAKKAH_RIDES : RIDES).find((q) => q.zone === g.zone && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      const r = (haram ? MAKKAH_RIDES : RIDES).find((q) => q.zone === g.zone && Math.abs(pos.y - q.from[1]) < 1.5 && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) { ride.current = { r, t: 0 }; return }
     }
     if (haram) {

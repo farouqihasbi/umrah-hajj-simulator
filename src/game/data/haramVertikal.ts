@@ -1,6 +1,7 @@
-import { ESC, ESC_BLOCKS, INNER_ESC, MAKKAH_RIDES, ROOF_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
+import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
+import { FAHD_ESC, MEZ_Y, bordesLuar, mezanin } from '../config/fahd'
 import { fromFahd, type Pt } from '../config/haram'
-import { FAHD_RISES, INCLINES, UPPER_H, fahdLanding, holeRails, slabY } from '../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { fromMasaa } from '../config/world'
 import { LIFTS } from '../logic/haramLift'
@@ -19,7 +20,7 @@ export const ESC_LIFT = 0.012
 export interface Lane { foot: Pt; top: Pt; y0: number; y1: number; up: boolean; /** skala lebar */ w: number }
 export const escLanes = (): Lane[] => MAKKAH_RIDES.map((r) => {
   const up = r.to[1] > r.from[1], [lo, hi] = up ? [r.from, r.to] : [r.to, r.from]
-  return { foot: [lo[0], lo[2]], top: [hi[0], hi[2]], y0: lo[1], y1: hi[1], up, w: 'annex' in r ? ANNEX.half / VT.half : 1 }
+  return { foot: [lo[0], lo[2]], top: [hi[0], hi[2]], y0: lo[1], y1: hi[1], up, w: 'annex' in r ? ANNEX.half / VT.half : 'group' in r ? FAHD_ESC.half / VT.half : 1 }
 })
 /** anak tangga, badan, dan kedua ujung satu lajur. Anak tangga ke-0 (satu di bawah kaki) muncul dari pelat sisir saat bergerak */
 export function laneMods(l: Lane) {
@@ -53,9 +54,10 @@ export function rails(): Rail[] {
     const run = Math.hypot(f.top[0] - f.bottom[0], f.top[1] - f.bottom[1]), nx = -(f.top[1] - f.bottom[1]) / run, nz = (f.top[0] - f.bottom[0]) / run, e = f.width / 2 + 0.1
     for (const s of [-1, 1]) out.push({ a: [f.bottom[0] + nx * s * e, f.bottom[1] + nz * s * e], b: [f.top[0] + nx * s * e, f.top[1] + nz * s * e], ya: f.h0, yb: f.h1 })
   }
-  for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) fahdLanding(s).rails.forEach(flat(mid))
+  for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) mezanin(s).rails.forEach(flat(mid))
+  for (const s of [1, -1] as const) bordesLuar(s).rails.forEach(flat(MEZ_Y))
   for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
-  for (const g of [...INNER_ESC, ...ROOF_ESC]) innerRails(g).forEach(flat(g.y1))
+  for (const g of [...MID_ESC, ...ROOF2_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   kaRails().forEach(flat(UPPER_H))
   for (const k of ANNEXES) annexRails().forEach(([p, q]) => flat(MASAA_UP.y)([fromMasaa(p, annexTop(k)), fromMasaa(q, annexTop(k))]))

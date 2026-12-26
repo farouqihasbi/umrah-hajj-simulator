@@ -1,5 +1,5 @@
 import { BAY, GOLF, LANE, LOKET, ROOF_Y, laneAt } from '../config/atap'
-import { ROOF_ESC, innerWell } from '../config/haramEscalators'
+import { ROOF2_ESC, innerWell } from '../config/haramEscalators'
 import { FAHD, HH, type Pt } from '../config/haram'
 import { INCLINES, holeOf } from '../config/haramStairs'
 import { ROOF_DOMES, roofLamps, roofVents, type Mod } from '../render/haram/modules'
@@ -8,8 +8,8 @@ import { ROOF_DOMES, roofLamps, roofVents, type Mod } from '../render/haram/modu
 
 /** penaungan `at_kanopi` (tools/rhino/interior.json): lebar, panjang, tinggi lengkungnya, dan setengah jarak antartiangnya */
 export const KANOPI = { w: 5, d: 9, h: 3.9, px: 2.3, pz: 4.1 } as const
-/** satu penaungan di tiap puncak tangga dan eskalator; +z modul = arah naik. Bentuknya perkiraan: sumber hanya menyebut jalan naiknya */
-export const canopies = (): Mod[] => [...INCLINES.filter((i) => i.slab === 'atap').map(holeOf), ...ROOF_ESC.map((g): Pt[] => { const [a, b, c, d] = innerWell(g); return [a, d, c, b] })].map(([a, b, c, d]) => {
+/** satu penaungan di tiap puncak tangga dan eskalator; +z modul = arah naik. Bentuknya perkiraan: sumber hanya menyebut jalan naiknya. Di atas eskalator digeser 0,45 m ke dalam supaya tiang luarnya tetap di pelat */
+export const canopies = (): Mod[] => [...INCLINES.filter((i) => i.slab === 'atap').map(holeOf), ...ROOF2_ESC.map((g): Pt[] => { const [a, b, c, d] = innerWell({ ...g, b: g.b + 0.45 }); return [a, d, c, b] })].map(([a, b, c, d]) => {
   const at = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], lo = at(a, d), hi = at(b, c), l = Math.hypot(hi[0] - lo[0], hi[1] - lo[1])
   // digeser 0,6 m ke arah puncak supaya orang yang melangkah keluar masih ternaungi
   return { p: [(lo[0] + hi[0]) / 2 + ((hi[0] - lo[0]) / l) * 0.6, ROOF_Y, (lo[1] + hi[1]) / 2 + ((hi[1] - lo[1]) / l) * 0.6], ry: Math.atan2(hi[0] - lo[0], hi[1] - lo[1]) }

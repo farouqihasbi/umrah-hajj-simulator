@@ -2,8 +2,10 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
-import { FAHD, type Pt } from '../../config/haram'
-import { FAHD_RISES, INCLINES, UPPER_H, fahdLanding, holeRails, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
+import type { Pt } from '../../config/haram'
+import { FAHD, MEZ, MEZ_Y, bordesLuar, mezanin } from '../../config/fahd'
+import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
+import { FAHD_RISES, INCLINES, UPPER_H, holeRails, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
 import { runBox } from './geo'
 
@@ -26,7 +28,7 @@ function InclinePart({ i }: { i: Incline }) {
         {i.kind === 'ramp' && <mesh position={mid} rotation={[-th, 0, 0]} castShadow receiveShadow><boxGeometry args={[i.width, T, L]} /><meshStandardMaterial color={STONE} roughness={0.55} /></mesh>}
         {/* ramp: tiang penyangga dari lantai sampai sisi bawah bidang */}
         {posts.map((z) => { const y = (z / run) * h - T; return <mesh key={z} position={[0, y / 2, z]} castShadow><boxGeometry args={[0.8, y, 0.8]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
-        {(i.h0 <= 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
+        {(i.h0 <= 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : i.id.startsWith('luar') ? `PINTU ${MEZ.no[i.id === 'luar_s' ? 1 : -1]}` : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
         {/* di puncak jalan turun: terbaca dari lantai dasar oleh orang yang datang dari gerbang */}
         {i.h0 < 0 && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
       </group>
@@ -38,19 +40,28 @@ function InclinePart({ i }: { i: Incline }) {
 /** tabrakan pagar datar setinggi pinggang; gambarnya di Vertikal.tsx */
 export function RailWall({ r, y }: { r: [Pt, Pt]; y: number }) { const b = runBox(r); return <CuboidCollider args={[b.half, 0.6, 0.12]} position={[b.x, y + 0.6, b.z]} rotation={[0, b.ry, 0]} /> }
 
-/** bordes setengah tinggi ruang tangga Raja Fahd: pelat marmer segi lima, dua penyangga dari lantai di bawahnya (`h0`), dan pagarnya */
-function Landing({ s, h0, mid }: { s: 1 | -1; h0: number; mid: number }) {
-  const { poly, rails } = fahdLanding(s), H = mid - LAND_T - h0
+/** pelat marmer dari bidang-bidang cembung setinggi `y`, penyangganya dari lantai di bawahnya (`h0`), dan tabrakan pagarnya */
+function Pelat({ polys, rails, posts, y, h0 }: ReturnType<typeof mezanin> & { y: number; h0: number }) {
+  const H = y - LAND_T - h0
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const g = useMemo(() => new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: LAND_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, mid - LAND_T, 0), [s, mid])
-  const hull = useMemo(() => new Float32Array(poly.flatMap(([x, z]) => [x, mid, z, x, mid - LAND_T, z])), [s, mid]) // eslint-disable-line react-hooks/exhaustive-deps
+  const g = useMemo(() => polys.map((poly) => ({ hull: new Float32Array(poly.flatMap(([x, z]) => [x, y, z, x, y - LAND_T, z])), geo: new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: LAND_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y - LAND_T, 0) })), [y])
   return (
     <>
-      <ConvexHullCollider args={[hull]} />
-      <mesh geometry={g} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} /></mesh>
-      {[1, 2].map((k) => { const [x, z] = [poly[k + 1][0] * 0.86 + (poly[0][0] + poly[4][0]) * 0.07, poly[k + 1][1] * 0.86 + (poly[0][1] + poly[4][1]) * 0.07]; return <mesh key={k} position={[x, h0 + H / 2, z]} rotation={[0, -FAHD.ang, 0]}><boxGeometry args={[0.45, H, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
-      {rails.map((r, k) => <RailWall key={k} r={r} y={mid} />)}
+      {g.map(({ hull, geo }, k) => <group key={k}><ConvexHullCollider args={[hull]} /><mesh geometry={geo} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} /></mesh></group>)}
+      {posts.map(([x, z], k) => <group key={k} position={[x, h0 + H / 2, z]} rotation={[0, -FAHD.ang, 0]}><CuboidCollider args={[0.23, H / 2, 0.23]} /><mesh><boxGeometry args={[0.45, H, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh></group>)}
+      {rails.map((r, k) => <RailWall key={k} r={r} y={y} />)}
     </>
+  )
+}
+/** kusen dan papan nomor Pintu 78 dan 80 di mezanin (config/fahd.ts `MEZ`), terbaca dari dalam dan dari bordes tangga luar */
+function PintuMezanin({ s }: { s: 1 | -1 }) {
+  const [a, b] = doorRuns(MEZ_DOORS)[s > 0 ? 0 : 1], q = runBox([a, b]), h = MEZ.doorH
+  return (
+    <group position={[q.x, MEZ_Y, q.z]} rotation={[0, q.ry, 0]}>
+      {[-1, 1].map((k) => <mesh key={k} position={[k * (q.half - 0.12), h / 2, 0]}><boxGeometry args={[0.24, h, 1.34]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>)}
+      <mesh position={[0, h - 0.12, 0]}><boxGeometry args={[q.half * 2, 0.24, 1.34]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>
+      {[0, Math.PI].map((ry) => <Plaque key={ry} lines={[`PINTU ${MEZ.no[s]}`, `باب ${MEZ.no[s]}`]} position={[0, h + 0.75, ry ? -0.72 : 0.72]} ry={ry} width={2.6} />)}
+    </group>
   )
 }
 
@@ -59,5 +70,5 @@ function Landing({ s, h0, mid }: { s: 1 | -1; h0: number; mid: number }) {
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{FAHD_RISES.flatMap((r) => ([1, -1] as const).map((s) => <Landing key={`${s}${r.h0}`} s={s} h0={r.h0} mid={r.mid} />))}</RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<Pelat {...bordesLuar(s)} y={MEZ_Y} h0={0} /><PintuMezanin s={s} /></group>)}</RigidBody>
 }

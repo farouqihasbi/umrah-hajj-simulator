@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { GATES, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
-import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
+import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { MASAA, fromMasaa } from '../../config/world'
 import { levelAt } from '../../config/fahd'
 import { playerPos } from '../../input/input'
@@ -26,7 +26,7 @@ export function HideWhenInside({ inside, insideUpper, onRoof = false, children }
   const ref = useRef<THREE.Group>(null)
   // di atap tidak ada yang menutupi pemain; `onRoof` menyembunyikan benda yang di sana tertutup pelat atap
   // pemain di lantai atas (teras) berdiri di atas atap ini, jadi atap tetap ditampilkan
-  useFrame(() => { if (ref.current) ref.current.visible = !(levelAt(playerPos.y) === 2 ? onRoof : playerPos.y < 5 ? inside(playerPos.x, playerPos.z) : !!insideUpper && insideUpper(playerPos.x, playerPos.z)) })
+  useFrame(() => { if (ref.current) ref.current.visible = !(levelAt(playerPos.y) === 2 ? onRoof : levelAt(playerPos.y) < 1 ? inside(playerPos.x, playerPos.z) : !!insideUpper && insideUpper(playerPos.x, playerPos.z)) })
   return <group ref={ref}>{children}</group>
 }
 
@@ -44,11 +44,11 @@ const never = () => false
 /** dinding luar bangunan utama (dua lantai, 21 m) dengan bukaan di tiap gerbang, plafon lantai dasar, atap, dan fasad atas yang menghadap Mataf */
 export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }) {
   // sisi timur berbatasan dengan Mas'a dan tidak berdinding
-  // di kedua dinding ujung sayap Raja Fahd ada pintu lantai atas ke jembatan bangunan eskalator (config/haramEscalators.ts)
-  const runs = useMemo(() => cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), ESC_DOORS, ESC.door), [])
+  // di kedua dinding ujung sayap Raja Fahd ada pintu lantai atas ke jembatan bangunan eskalator, dan di kiri-kanan Gerbang Raja Fahd ada pintu mezanin (config/haramEscalators.ts)
+  const runs = useMemo(() => cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), [...ESC_DOORS, ...MEZ_DOORS], ESC.door), [])
   const wall = useMemo(() => runsGeo(runs, 0, HH.main, ARCH, 2), [runs])
   // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
-  const fill = useMemo(() => ({ runs: doorRuns(), geo: mergeGeometries(ESC_DOOR_FILL.map(([y0, y1]) => runsGeo(doorRuns(), y0, y1, ARCH, 1)))! }), [])
+  const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
@@ -62,7 +62,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
     <>
       <RigidBody type="fixed" colliders={false}>
         {runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.main / 2, 0.6]} position={[b.x, HH.main / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
-        {fill.runs.flatMap((r, i) => { const b = runBox(r); return ESC_DOOR_FILL.map(([y0, y1], j) => <CuboidCollider key={`d${i}${j}`} args={[b.half, (y1 - y0) / 2, 0.6]} position={[b.x, (y0 + y1) / 2, b.z]} rotation={[0, b.ry, 0]} />) })}
+        {fill.list.flatMap(({ runs, y0, y1 }, j) => runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={`d${i}${j}`} args={[b.half, (y1 - y0) / 2, 0.6]} position={[b.x, (y0 + y1) / 2, b.z]} rotation={[0, b.ry, 0]} /> }))}
       </RigidBody>
       <mesh geometry={wall} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
       <mesh geometry={fill.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
@@ -133,8 +133,9 @@ export function HaramColumns() {
       </RigidBody>
       {/* tertutup pelat lantai bagi pemain yang berada di ruang lantai 2 atau di atap */}
       <HideWhenInside inside={never} insideUpper={upperIndoors} onRoof>
-        <InstLod name="tiang" items={g.round} />
-        <InstLod name="tiang_kotak" items={g.square} />
+        {/* sejauh lengkung lorong (`ih_lorong`): lewat jarak itu lengkung dan plafon di atas tiang juga tidak digambar */}
+        <InstLod name="tiang" items={g.round} far={130} />
+        <InstLod name="tiang_kotak" items={g.square} far={130} />
       </HideWhenInside>
     </>
   )

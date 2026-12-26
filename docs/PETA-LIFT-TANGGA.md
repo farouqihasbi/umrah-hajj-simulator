@@ -24,9 +24,10 @@ Koordinat dalam meter dari Ka'bah (x ke timur, z ke selatan). "Selisih" = jarak 
 
 | No. | Tempat | Isi di permainan | Letak | Selisih | Keyakinan |
 |---|---|---|---|---|---|
-| 1 | Gerbang Raja Fahd, tangga selatan (No. 80 di peta) dan utara | dua ruas berbalik arah dengan bordes di tengah, lantai dasar ke lantai atas | (−198; 149) dan (−222; 114) | 0,4 sampai 0,8 | letak dari peta; lebar 3,2 m **perkiraan** |
-| 1 | Gerbang Raja Fahd, eskalator dalam selatan dan utara | sepasang lajur naik dan turun per sisi, satu bentang lurus | (−183; 166) dan (−231; 93) | 1,3 sampai 2,0 | letak dari peta; aslinya mungkin dua ruas |
-| 1 | Gerbang Raja Fahd, tangga dan eskalator ke atap | bertumpuk di atas yang di bawahnya, dari lantai atas (9,8 m) ke atap (21 m) | sama dengan dua baris di atas | sama | peta mencatat ruas tingkat 1 ke 2 di tempat yang sama; tinggi bordes 15,4 m **perkiraan** |
+| 1 | Gerbang Raja Fahd, tangga selatan dan utara | dua ruas berbalik di mezanin (5,25 m, perkiraan), lantai dasar ke lantai atas | (−198; 149) dan (−222; 114) | 0,4 sampai 0,8 | letak dari peta; lebar 3,2 m **perkiraan** |
+| 1 | Gerbang Raja Fahd, eskalator dalam selatan dan utara | dua ruas per sisi lewat mezanin, tiap ruas sepasang lajur naik dan turun | (−183; 166) dan (−231; 93) | ujung di mezanin di bawah 1,1; kaki 6 | sumbu, arah dan jumlah ruas dari peta; di peta kakinya 50 m dari sumbu gerbang, di permainan 44 m |
+| 1 | Pintu 78 dan 80 dengan tangga luarnya | satu tangga di tiap sisi, dari pelataran ke mezanin | 30 m di utara dan selatan sumbu gerbang | pintu di bawah 2; tangga 5 | digeser karena kaki menara di permainan; lebar dan panjang **perkiraan** |
+| 1 | Gerbang Raja Fahd, tangga dan eskalator ke atap | bertumpuk di atas yang di bawahnya, dari lantai atas (10,5 m) ke atap (21 m) | sama dengan dua baris di atas | sama | peta mencatat ruas tingkat 1 ke 2 di tempat yang sama; tinggi mezanin atas 15,75 m **perkiraan** |
 | 1 | Gerbang Raja Fahd, lift | satu lift, lantai dasar, lantai atas dan atap | (−195; 134) | tidak ada titik | **perkiraan**: ditaruh dekat tangga supaya kursi roda punya jalan naik di gerbang yang sama |
 | 2 | Bangunan eskalator selatan dan utara | empat lajur per bangunan | (−85; 185) dan (−208; −1) | selatan 0,6 sampai 3,7; utara tanpa titik eskalator | tapak bangunan dari peta |
 | 3 | Lift barat, tangga teras | satu lift (lantai Mataf, dasar, atas), satu tangga ke teras | (−90; 23) dan (−77; 29) | tidak ada pasangan | **penempatan simulasi** |
@@ -61,7 +62,7 @@ Dua belas modul NURBS dihitung Rhino 9 lewat Grasshopper (`tools/rhino/interior.
 
 | Ukuran | Nilai | Dasar |
 |---|---|---|
-| Anak tangga | pijakan 0,30 sampai 0,39; tinggi 0,16 sampai 0,20 | tinggi dibagi rata dari 9,80 m; **perkiraan** ukuran lazim |
+| Anak tangga | pijakan 0,30 sampai 0,39; tinggi 0,16 sampai 0,20 | tinggi dibagi rata dari 10,5 m; **perkiraan** ukuran lazim |
 | Eskalator | miring 30°, lajur 1,5 m antar-as, pegangan karet setinggi 1 m | kemiringan baku; ukuran lain **perkiraan** |
 | Poros lift | 3,0 × 3,0 m, pintu geser dua daun setinggi 2,3 m | **perkiraan** |
 | Ragam hias pintu lift, pagar kuningan, tiang marmer | bintang delapan, baluster puntir, bola kuningan | **rancangan simulasi**, bukan salinan foto |

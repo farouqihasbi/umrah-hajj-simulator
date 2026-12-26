@@ -46,7 +46,7 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Bagian | Aslinya | Di permainan | Tindakan |
 |---|---|---|---|
 | Tata tiang sayap Raja Fahd | kisi 5 m, searah sayap (55,8°) [A1][P1] | **sudah diubah**: lantai dasar 714 tiang (langkah 1a), lantai atas 706 tiang di kisi yang sama (langkah 1b); jumlahnya 1.420, sumber menyebut 1.453 | selesai; geseran kisi tetap perkiraan |
-| Tinggi lantai dasar | 9,80 [S1] | **sudah diubah (langkah 1b)**: lantai atas dan teras di 9,80; plafon lantai dasar 9,20 (pelat 0,6) | selesai; tebal pelat perkiraan |
+| Tinggi lantai dasar | 9,80 [S1]; bangunan lama 10,5 [N1] | **diubah lagi 2026-12-26**: lantai atas dan teras di 10,5; plafon lantai dasar 9,90 (pelat 0,6) | selesai; tebal pelat perkiraan |
 | Basemen sayap Raja Fahd | ada, tinggi 4,30 [S1] | tidak ada | belum; dicatat sebagai kekurangan |
 | Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela, di atas squinch muqarnas [A1] | letak dan garis tengah mengikuti peta (langkah 1a); **sisi dalam sudah dibangun (langkah 1b)**: petak 15 × 15 bebas tiang, tambur 32 jendela lengkung, puncak 10 m di atas plafon | squinch muqarnas belum (peralihan persegi ke lingkaran masih ceruk polos); tinggi tambur dan bentuk cangkang perkiraan |
 | Eskalator | Perluasan Raja Fahd: "satu bangunan eskalator di utara dan satu lagi di sisi selatan, serta dua eskalator di dalam", sehingga seluruh masjid waktu itu punya sembilan eskalator [S4]; sekarang 56 unit [S1]. Blok selatan "tangga listrik" 307 m², 25 m, tiga lantai, pusat (−85, 182); blok utara tampak sebagai tonjolan garis luar sayap [P1] | dua bangunan eskalator di letak peta, masing-masing empat lajur ke lantai atas; sepasang eskalator dalam di sisi barat (penempatan simulasi) | **sesuai letak dan tapak** sejak langkah 1c; susunan di dalam blok perkiraan, letak dua eskalator dalam belum bersumber |
@@ -81,6 +81,8 @@ Catatan tentang kubah: di catatan awal tertulis "tiga modul di sumbu gerbang ke 
 sejajar fasad, bukan berderet ke arah Ka'bah, dan garis tengah tiap kubah ±15 m, yaitu tiga modul. Letak di permainan mengikuti peta.
 
 ## Langkah 1b: yang dibangun dan dasarnya (2026-12-24)
+
+Tinggi di bagian ini sudah diganti pada 2026-12-26 (9,80 menjadi 10,5): lihat "Lantai dasar" di akhir berkas.
 
 | Hal | Nilai di permainan | Dasar |
 |---|---|---|
@@ -142,12 +144,12 @@ sepasang eskalator dalam waktu itu masih di sisi barat cincin lama (dipindah di 
 | Balok plafon | turun 0,6 dari bidang plafon, sisi bawah 11,15; satu balok tiap 8 m | **perkiraan**; sumber hanya memberi tinggi ruang |
 | Tiang tepi | badan sampai 9,75, kepala tiang 9,75 sampai 11,15; jarak 8 m, penampang tidak diubah | tinggi mengikuti ruang; bentuk dan jarak tetap **perkiraan** |
 | Dinding dalam | panel marmer seperti sebelumnya sampai 9,6; di atasnya jalur polos sampai plafon; pita emas 10,45 sampai 10,90, setinggi kepala tiang | **perkiraan** dari foto |
-| Ambang di sisi barat | bidang putih berpita emas dari plafon ruang masjid (9,20) sampai plafon Mas'a (11,75), sepanjang sisi yang terbuka ke ruang masjid | akibat dua angka sumber: lantai dasar masjid 9,80 [S1], ruang Mas'a 11,75 [S2]. Bentuk ambangnya **perkiraan** |
+| Ambang di sisi barat | bidang putih berpita emas dari plafon ruang masjid (9,90) sampai plafon Mas'a (11,75), sepanjang sisi yang terbuka ke ruang masjid | akibat dua angka sumber: lantai dasar masjid 10,5 [N1], ruang Mas'a 11,75 [S2]. Bentuk ambangnya **perkiraan** |
 | Lampu hijau dan papan lajur | lampu hijau 0,85 di bawah plafon (10,90); papan lajur tetap 7,4 dari lantai, sekarang bergantung pada dua batang | **penataan simulasi**, supaya papan tetap terbaca dari lantai |
 | Yang tidak diubah | panjang 393 (sumber 394), lebar 40, kemiringan 6,6°, lajur, jalur kursi roda, bukit Safa dan Marwah, gerbang, tabrakan | sudah mengikuti peta sejak tahap sebelumnya (`docs/UKURAN.md`, "Tahap 3: Mas'a") |
 
 Yang belum (catatan saat langkah 3; lantai satu sudah dibangun kemudian, lihat "Mas'a lantai satu"): lantai atas Mas'a (8,5 [S2]) dan lantai di atasnya; sebelas pintu timur dan lima pintu barat [S2] (di permainan baru dua gerbang timur dan satu celah barat);
-tanjakan ke bukit Safa dan Marwah; balkon bundar dan persegi di ujung lantai atas [S2]. Tinggi lantai atas masjid (9,80) dan lantai atas Mas'a (di atas 11,75) memang berbeda,
+tanjakan ke bukit Safa dan Marwah; balkon bundar dan persegi di ujung lantai atas [S2]. Tinggi lantai atas masjid (10,5) dan lantai atas Mas'a (di atas 11,75) memang berbeda,
 jadi sambungan kedua lantai atas itu perlu jembatan atau tangga yang belum bersumber.
 
 ## Langkah 4: yang dibangun dan dasarnya (2026-12-24)
@@ -189,6 +191,8 @@ diputus), archnet.org (429).
 
 ### Yang dibangun di tahap ini
 
+Eskalator dalam di bagian ini sudah diganti dua ruas lewat mezanin (2026-12-26): lihat "Lantai dasar" di akhir berkas.
+
 | Hal | Nilai di permainan | Dasar |
 |---|---|---|
 | Letak dua kelompok eskalator dalam | di kedua sisi Gerbang Raja Fahd, tepat di dalam pintu utama: satu di selatan dan satu di utara lorong tengah | [W1] dan [W2] (kalimatnya dicocokkan lagi 2026-12-24): "مجموعتين من السلالم المتحركة داخل حدود المبنى على جانبي المدخل الرئيسي للتوسعة" (dua kelompok eskalator di dalam bangunan, di kedua sisi pintu utama perluasan); [S4]: "وسلمان داخليان" (dan dua eskalator dalam) |
@@ -207,9 +211,9 @@ diputus), archnet.org (429).
 | Gerbang 3 Bab Ajyad | pintu lantai dasar di (21; 159) | pintu **lantai satu**, ramah kursi roda, di (20,3; 160,9) [G1]; salah satu jembatan ke lantai satu adalah "Jembatan Ajyad" [M3] | perlu jembatan dari tanah yang lebih tinggi; medan permainan masih datar |
 | Gerbang 16 Al-Arqam | bangunan eskalator ke lantai satu Mas'a di titik gerbang | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | **dibangun 2026-12-24**: eskalator dan satu lift (bentuk dan letak persis lift perkiraan) |
 | Marwah, Gerbang 25 | tangga ke lantai satu Mas'a, 6 m dari titik gerbang | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | **sebagian dibangun 2026-12-24**: tangga, satu lift dan pintu lantai satu; pintu lantai dasar dan jembatan belum |
-| Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (9,80) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | atap masjid sudah ada (2026-12-26), tetapi sambungan dari kedua bangunan ini belum dibuat |
+| Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (10,5) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | atap masjid sudah ada (2026-12-26), tetapi sambungan dari kedua bangunan ini belum dibuat |
 | Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
-| Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level dan mezanin di kiri-kanan Gerbang 79 [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
+| Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level di kiri-kanan Gerbang 79 (pintu mezaninnya, 78 dan 80, sudah dibangun 2026-12-26) [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
 
 ## Ka'bah: bentuk mengikuti gambar acuan (2026-12-24)
 
@@ -254,7 +258,7 @@ Yang belum, dan alasannya:
 - **Jamaah lain dan jalur kursi roda** belum ada di lantai satu.
 - **Eskalator Al-Arqam berhenti di lantai satu**; aslinya sampai atap [M4]. Lantai dua, mezanin dan atap Mas'a belum ada; atap bangunan utama sudah (2026-12-26).
 - **Tangga Marwah** aslinya bersambung dengan jembatan dari tanah yang lebih tinggi di utara [M3]; di medan datar permainan ia tangga dari tanah. Gerbang 25 di lantai dasar belum dibuat sebagai pintu ke dalam Mas'a.
-- **Sambungan ke lantai atas masjid (9,80)** belum ada: kedua lantai atas tidak sebidang dan sambungannya belum bersumber.
+- **Sambungan ke lantai atas masjid (10,5)** belum ada: kedua lantai atas tidak sebidang dan sambungannya belum bersumber.
 - Sebelas pintu timur dan lima pintu barat [S2], dan tanjakan ke bukit, tetap belum dibuat.
 
 ## Abraj Al-Bait dan hotel sekitar (langkah 5, 2026-12-24)
@@ -311,3 +315,29 @@ Yang dibangun:
 | Jalan turun | lihat `docs/PETA-LIFT-TANGGA.md` nomor 8 | letak dari peta, kecuali sisi timur |
 
 Akibat di permainan: gerbang masuk tetap di lantai dasar, lalu jamaah turun; dari tawaf ke sa'i naik lewat lorong timur. Kursi roda hanya bisa ke Mataf dengan lift (barat dan timur), karena tidak ada ramp yang bersumber. Dua sektor salat di lantai dasar (barat dan selatan) digeser supaya tidak menutup jalan turun.
+
+## Lantai dasar: tinggi, tiang dan mezanin (2026-12-26)
+
+Riset lanjutan (jarak dan gaya tiang tiap bangunan, pintu, basemen): `docs/RISET-INTERIOR-HARAM.md`.
+
+Diminta pemilik proyek: "Saya merasa tinggi lantai 1 nya kok rendah ya". Keputusannya: lantai dasar 10,5 m, dan mezanin mengikuti peta.
+
+| Kode | Sumber | Cara dibaca |
+|---|---|---|
+| N1 | Dunia al-Watan, 12-12-2008 https://www.alwatanvoice.com/arabic/news/2008/12/12/133780.html | halaman dibuka langsung 2026-12-26. Bangunan perluasan Saudi pertama: lantai dasar 10,5 m, lantai atas 9 m, basemen 3,5 m, tiang 5 m |
+| N2 | kingsaud.org https://kingsaud.org/?p=817 | halaman dibuka langsung 2026-12-26: "sekitar dua belas meter" untuk bangunan yang sama |
+| N3 | Darul Uloom Deoband https://darululoom-deoband.com/arabicarticles/archives/414 | halaman dibuka langsung 2026-12-26. Sayap Raja Fahd: basemen 4,30, lantai dasar 9,80, lantai atas 9,64 m |
+| N4 | Al-Eqtisadiah, 23-09-2014 https://www.aleqt.com/2014/09/23/article_889669.html | halaman dibuka langsung 2026-12-26. Tiang sayap: bulat 81 cm, persegi 93 cm; sampai atas kapital 4,30 m (dasar) dan 4,70 m (atas); 530 per lantai |
+
+| Hal | Nilai di permainan | Dasar |
+|---|---|---|
+| Tinggi lantai dasar | 10,5; plafon 9,9 | bangunan lama 10,5 [N1]. Sayap Raja Fahd aslinya 9,80 [N3]: di permainan disamakan supaya lantai atas satu ketinggian |
+| Tiang | batang sampai 5,0; kapital dua tingkat sampai 7,3; awal lengkung 5,9 | tinggi tiang 5 m [N1]; tingkat kedua (badan berceruk dan konsol) dari foto rujukan. Tiang sayap aslinya 4,30 [N4], jadi di sayap lebih tinggi 0,7 m daripada sumber |
+| Mezanin bawah | 5,25, di kiri dan kanan Gerbang 79 | OpenStreetMap `level=0.5`: letak dan tepinya dari peta. **Tingginya perkiraan** (setengah lantai) |
+| Mezanin atas | 15,75, di tempat yang sama | OpenStreetMap `level=1.5`; tinggi perkiraan |
+| Pintu 78 (utara) dan 80 (selatan) | di mezanin, dicapai lewat tangga luar | node 8783651802 dan 6286957781, keduanya `level=0.5`; penunjuk di peta: "سلم الملك فهد رقم 80" |
+| Tangga dan eskalator | dari lantai dasar ke mezanin, berbalik, lalu ke lantai atas; sama dari lantai atas ke atap | arah dan sumbunya dari peta. Kaki eskalator 44 m dari sumbu gerbang, di peta 50 m |
+| Tangga teras barat, ramp barat | tangga tetap; ramp 73,5 m supaya tetap 1:7 | penempatan simulasi |
+
+Basemen (4,30 m di sayap Raja Fahd [N3], 3,5 m di bangunan lama [N1]) **belum dibuat**. Mezanin Mas'a dan mezanin Perluasan Raja Abdullah juga belum.
+Kursi roda tidak bisa ke mezanin: di peta hanya ada tangga dan eskalator di sana.

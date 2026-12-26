@@ -1,8 +1,9 @@
 import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
 import { RING_ROOF, inMainHall, inPoly } from '../config/haram'
-import { FAHD_ESC, fromFahd } from '../config/haram'
-import { INNER_ESC, INNER_FOOT, INNER_RIDES, INNER_WELL, innerAt, innerLane } from '../config/haramEscalators'
+import { fromFahd } from '../config/haram'
+import { MEZ_Y } from '../config/fahd'
+import { INNER_ESC, INNER_FOOT, INNER_RIDES, INNER_WELL, MID_ESC, innerAt, innerLane } from '../config/haramEscalators'
 import { crowdFor, TIMES, timeInfo } from '../config/timeOfDay'
 import { QUALITY } from '../state/store'
 import { buildCrowd, crowdPose, crowdShare, type CrowdNpc, type CrowdPose } from './haramCrowd'
@@ -31,14 +32,16 @@ describe('benda padat sebagai data', () => {
     expect(blockedAt(INTERIOR.lift[0], 0, INTERIOR.lift[1])).toBe('poros lift'); expect(blockedAt(INTERIOR.lift[0], UPPER_Y, INTERIOR.lift[1])).toBe('poros lift')
     expect(blockedAt(0, UPPER_Y, 30)).toBe('tidak ada lantai')
     // bukaan eskalator dalam di lantai atas (di antara kedua lajur), dan badan eskalator di lantai dasar
-    const well = innerAt(INNER_ESC[0], INNER_WELL.u0 + 2, FAHD_ESC.b[1]), body = innerAt(INNER_ESC[0], INNER_FOOT + 6, innerLane(INNER_ESC[0], true))
+    const well = innerAt(MID_ESC[0], INNER_WELL.u0 + 2, MID_ESC[0].b), body = innerAt(INNER_ESC[0], INNER_FOOT - 3, innerLane(INNER_ESC[0], true))
     expect(blockedAt(well[0], UPPER_Y, well[1])).toBe('bukaan eskalator')
     expect(blockedAt(-60, 4, 10)).toBe('melayang di luar eskalator')
     expect(blockedAt(body[0], 0, body[1])).toBe('badan eskalator')
+    // mezanin: lantainya sah, di sebelahnya udara
+    const lantaiMez = fromFahd(31, 14), udara = fromFahd(24, 16); expect(blockedAt(lantaiMez[0], MEZ_Y, lantaiMez[1])).toBeNull(); expect(blockedAt(udara[0], MEZ_Y, udara[1])).toBe('melayang di luar eskalator')
     expect(blockedAt(-62, MATAF_Y, 10)).toBeNull(); expect(blockedAt(-89.5, UPPER_Y, 8)).toBeNull()
     const up = INNER_RIDES.find((r) => r.up)!
     expect(blockedAt((up.from[0] + up.to[0]) / 2, (up.from[1] + up.to[1]) / 2, (up.from[2] + up.to[2]) / 2)).toBeNull()
-    expect(blockedAt((up.from[0] + up.to[0]) / 2, 1, (up.from[2] + up.to[2]) / 2)).toBe('tidak di permukaan eskalator')
+    expect(blockedAt((up.from[0] + up.to[0]) / 2, 1.2, (up.from[2] + up.to[2]) / 2)).toBe('tidak di permukaan eskalator')
     expect(escalatorHeight(up.to[0], up.to[2])).toBeCloseTo(up.to[1], 6)
     expect(UPPER_RAILS.length).toBeGreaterThan(8); expect(inShaft(...INTERIOR.lift)).toBe(true); expect(inEscalatorWell(well[0], well[1])).toBe(true); expect(inEscalatorWell(-84, -4)).toBe(false)
   })
@@ -87,11 +90,10 @@ describe('perjalanan antarlantai', () => {
   test('naik-turun eskalator: naik hanya di eskalator naik, turun hanya di eskalator turun, selama itu berdiri diam, lama sama dengan eskalator pemain', () => {
     for (let k = 0; k < 4; k++) {
       // orang bernomor genap memakai kelompok selatan, yang ganjil kelompok utara
-      const g = INNER_ESC[k % 2], up = INNER_RIDES.find((r) => r.group === g.id && r.up)!, down = INNER_RIDES.find((r) => r.group === g.id && !r.up)!
+      const s = INNER_ESC[k % 2].id, ruas = (['', '2'] as const).map((e) => INNER_RIDES.filter((r) => r.group === `${s}${e}`)), urut = [ruas[0][0], ruas[1][0], ruas[1][1], ruas[0][1]]
       const trip = escalatorTrip(k, 0, 1.1), rides = trip.legs.filter((l) => l.kind === 'ride')
-      expect(rides.length).toBe(2)
-      expect(rides[0].a[1]).toBe(0); expect(rides[0].b[1]).toBe(UPPER_Y); expect(rides[0].a[0]).toBe(up.from[0]); expect(rides[0].dur).toBe(up.seconds)
-      expect(rides[1].a[1]).toBe(UPPER_Y); expect(rides[1].b[1]).toBe(0); expect(rides[1].a[0]).toBe(down.from[0]); expect(rides[1].dur).toBe(down.seconds)
+      expect(rides.map((l) => [l.a[1], l.b[1]])).toEqual([[0, MEZ_Y], [MEZ_Y, UPPER_Y], [UPPER_Y, MEZ_Y], [MEZ_Y, 0]])
+      rides.forEach((l, i) => { expect(l.a[0]).toBe(urut[i].from[0]); expect(l.dur).toBe(urut[i].seconds) })
       let prev = { ...tripPose(trip, 0, T) }
       for (let t = 0.1; t <= trip.len * 2; t += 0.1) {
         const p = tripPose(trip, t, T)

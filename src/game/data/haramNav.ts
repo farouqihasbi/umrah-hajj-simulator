@@ -1,10 +1,10 @@
 import { DOWN, incline, runOf } from '../config/haramStairs'
 import { LIFT_TIMUR } from '../config/turunMataf'
-import { ESC, ESC_BLOCKS, INNER_ESC, ROOF_ESC, ROOF_LANE, escNav, innerNav, stairNav } from '../config/haramEscalators'
+import { ESC, ESC_BLOCKS, INNER_ESC, ROOF_ESC, ROOF_LANE, escNav, innerEsc, innerNav, luarNav, pijak, stairNav, type InnerEsc } from '../config/haramEscalators'
 import { BAY, LANE, WALK_OFF, laneAt, offsetRing, ringToward } from '../config/atap'
 import { FAHD, FAHD_NAVE_END, GATES, fromFahd, toFahd } from '../config/haram'
 import { BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
-import { ANNEX, ANNEXES, ANNEX_LIFT, MASAA_UP, MATAF_FLOOR, annex, annexMouth, annexNav } from '../config/masaaUpper'
+import { ANNEX, ANNEXES, ANNEX_LIFT, MASAA_UP, MATAF_FLOOR, MEZ2_FLOOR, MEZ_FLOOR, annex, annexMouth, annexNav } from '../config/masaaUpper'
 import { ABRAJ_DOOR } from '../config/abraj'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
@@ -148,35 +148,46 @@ escEdges.push({ a: 'esk_selatan_pintu', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt
   { a: 'esk_selatan_sudut_b', b: 'plaza', kind: 'walk' }, { a: 'esk_utara_sudut_b', b: 'umrah_out', kind: 'walk' })
 
 /**
- * Dua kelompok eskalator dalam di kedua sisi Gerbang Raja Fahd (config/haramEscalators.ts `INNER_ESC`): dari lorong tengah ke kaki eskalator,
- * naik ke lantai atas, lalu kembali ke lorong tengah lantai atas. Lorong tengah lantai atas menerus ke bawah kubah tengah (`lt2_kubah`),
+ * Eskalator dalam dan mezanin di kedua sisi Gerbang Raja Fahd (config/haramEscalators.ts, config/fahd.ts `MEZ`): dari lorong tengah ke kaki ruas pertama, naik ke mezanin (lantai
+ * navigasi 5), berbalik, naik ke lantai atas, lalu kembali ke lorong tengah lantai atas. Lorong tengah lantai atas menerus ke bawah kubah tengah (`lt2_kubah`),
  * ke batas dalam sayap (`lt2_ujung`), dan ke titik pandang di teras (`pandang`) pada garis yang sama dengan lorong lantai dasar.
  */
 const inNodes: NavNode[] = [], inEdges: NavEdge[] = []
-for (const g of INNER_ESC) {
-  const id = `esd_${g.id}`, p = innerNav(g), w = (a: string, b: string): NavEdge => ({ a: a.startsWith('g_') || a.startsWith('lt2_') ? a : `${id}_${a}`, b: b.startsWith('g_') || b.startsWith('lt2_') ? b : `${id}_${b}`, kind: 'walk' })
-  if (g.side > 0) inNodes.push(n('esd_lorong', ...p.nave)) // kedua kelompok bercabang dari titik yang sama di lorong tengah
-  inNodes.push(n(`${id}_depan`, ...p.front), n(`${id}_naik_0`, ...p.up0), n(`${id}_turun_0`, ...p.dn0),
-    n(`${id}_naik_1`, ...p.up1, 1), n(`${id}_turun_1`, ...p.dn1, 1), n(`${id}_bordes`, ...p.land, 1), n(`${id}_sisi`, ...p.side), n(`${id}_lajur1`, ...p.lane1, 1), n(`${id}_lorong1`, ...p.nave1, 1))
-  inEdges.push(w('depan', 'naik_0'), w('depan', 'turun_0'), w('naik_1', 'bordes'), w('turun_1', 'bordes'), w('bordes', 'lajur1'), w('lajur1', 'lorong1'), { a: 'esd_lorong', b: `${id}_sisi`, kind: 'walk' }, w('sisi', 'depan'),
-    { a: `${id}_naik_0`, b: `${id}_naik_1`, kind: 'escalator', oneWay: true }, { a: `${id}_turun_1`, b: `${id}_turun_0`, kind: 'escalator', oneWay: true })
+const jalan = (list: NavEdge[]) => (...ids: string[]) => { for (let i = 1; i < ids.length; i++) list.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
+/** kedua lajur satu ruas eskalator antara lantai `f0` dan `f1`; `low` dan `high`: simpul di depan kaki dan di depan puncaknya */
+function ruasNav(id: InnerEsc['id'], f0: number, f1: number, low: string, high: string, nodes: NavNode[], edges: NavEdge[]) {
+  const q = pijak(innerEsc(id)), e = `esd_${id}`, w = jalan(edges)
+  nodes.push(n(`${e}_naik_0`, ...q.up0, f0), n(`${e}_turun_0`, ...q.dn0, f0), n(`${e}_naik_1`, ...q.up1, f1), n(`${e}_turun_1`, ...q.dn1, f1))
+  edges.push({ a: `${e}_naik_0`, b: `${e}_naik_1`, kind: 'escalator', oneWay: true }, { a: `${e}_turun_1`, b: `${e}_turun_0`, kind: 'escalator', oneWay: true })
+  w(low, `${e}_naik_0`); w(low, `${e}_turun_0`); w(high, `${e}_naik_1`); w(high, `${e}_turun_1`)
 }
-/**
- * Kedua ruang tangga Raja Fahd (config/haramStairs.ts `FAHD_STAIR`) dan lift di sebelahnya. Tangga berbentuk U: simpul `tgf_*_0` di kaki dan
- * `tgf_*_1` di puncak; di antaranya pemain berjalan sendiri lewat bordes.
- */
-for (const s of [1, -1] as const) {
-  const id = s > 0 ? 'tgf_selatan' : 'tgf_utara', p = stairNav(s), w = (a: string, b: string): NavEdge => ({ a, b, kind: 'walk' })
-  inNodes.push(n(`${id}_lorong`, ...p.nave), n(`${id}_sisi`, ...p.side), n(`${id}_0`, ...p.foot), n(`${id}_1`, ...p.top, 1), n(`${id}_sisi1`, ...p.side1, 1))
-  inEdges.push(w(`${id}_lorong`, `${id}_sisi`), w(`${id}_sisi`, `${id}_0`), { a: `${id}_0`, b: `${id}_1`, kind: 'stairs' }, w(`${id}_1`, `${id}_sisi1`), w(`${id}_sisi1`, 'lt2_depan'))
+/** satu mezanin (`mz`, lantai navigasi `f`): depan kedua ruas eskalator dan ujung kedua ruas tangga */
+function mezNav(mz: string, side: 1 | -1, f: number, nodes: NavNode[], edges: NavEdge[]) {
+  const p = innerNav(side), t = stairNav(side)
+  nodes.push(n(`${mz}_a`, ...p.mzA, f), n(`${mz}_b`, ...p.mzB, f), n(`${mz}_t1`, ...t.mid0, f), n(`${mz}_t2`, ...t.mid1, f)); jalan(edges)(`${mz}_a`, `${mz}_b`, `${mz}_t2`, `${mz}_t1`)
+}
+const SISI = [['selatan', 1], ['utara', -1]] as const
+inNodes.push(n('esd_lorong', ...innerNav(1).nave), n('esd_lorong1', ...innerNav(1).nave, 1))
+for (const [s, side] of SISI) {
+  const id = `esd_${s}`, mz = `mz_${s}`, tg = `tgf_${s}`, p = innerNav(side), t = stairNav(side), l = luarNav(side), w = jalan(inEdges)
+  inNodes.push(n(`${id}_sisi`, ...p.lane), n(`${id}_depan`, ...p.front), n(`${id}2_bordes`, ...p.land, 1), n(`${id}2_lajur1`, ...p.lane, 1))
+  w('esd_lorong', `${id}_sisi`, `${id}_depan`); w(`${id}2_bordes`, `${id}2_lajur1`, 'esd_lorong1')
+  mezNav(mz, side, MEZ_FLOOR, inNodes, inEdges)
+  ruasNav(s, 0, MEZ_FLOOR, `${id}_depan`, `${mz}_a`, inNodes, inEdges); ruasNav(`${s}2`, MEZ_FLOOR, 1, `${mz}_b`, `${id}2_bordes`, inNodes, inEdges)
+  // ruang tangga berbentuk U (config/fahd.ts `FAHD_STAIR`): `tgf_*_0` di kaki, `mz_*_t1` dan `mz_*_t2` di mezanin, `tgf_*_1` di puncak
+  inNodes.push(n(`${tg}_lorong`, ...t.nave), n(`${tg}_sisi`, ...t.side), n(`${tg}_0`, ...t.foot), n(`${tg}_1`, ...t.top, 1), n(`${tg}_sisi1`, ...t.side1, 1))
+  w(`${tg}_lorong`, `${tg}_sisi`, `${tg}_0`); w(`${tg}_1`, `${tg}_sisi1`, 'lt2_depan'); inEdges.push({ a: `${tg}_0`, b: `${mz}_t1`, kind: 'stairs' }, { a: `${mz}_t2`, b: `${tg}_1`, kind: 'stairs' })
+  // tangga luar: pelataran → bordes → Pintu 78 atau 80 → mezanin
+  inNodes.push(n(`luar_${s}_sisi`, ...l.sisi), n(`luar_${s}_0`, ...l.foot), n(`luar_${s}_1`, ...l.top, MEZ_FLOOR), n(`luar_${s}_sudut`, ...l.sudut, MEZ_FLOOR), n(`luar_${s}_pintu`, ...l.luar, MEZ_FLOOR), n(`${mz}_pintu`, ...l.dalam, MEZ_FLOOR))
+  w('fahd_out', `luar_${s}_sisi`, `luar_${s}_0`); w(`luar_${s}_1`, `luar_${s}_sudut`, `luar_${s}_pintu`, `${mz}_pintu`, `${mz}_t1`); inEdges.push({ a: `luar_${s}_0`, b: `luar_${s}_1`, kind: 'stairs' })
 }
 {
-  const l = liftDef('fahd').stand, lorong = ['g_fahd', 'tgf_utara_lorong', 'tgf_selatan_lorong', 'esd_lorong', 'lift_fahd_lorong', 'g_fahd_nave']
+  const l = liftDef('fahd').stand, lorong = ['g_fahd', 'tgf_utara_lorong', 'tgf_selatan_lorong', 'lift_fahd_lorong', 'esd_lorong', 'g_fahd_nave']
   // lorong tengah lantai dasar: satu garis dari gerbang ke batas dalam sayap, dengan simpul di tiap persimpangan lajur
   for (let i = 1; i < lorong.length; i++) inEdges.push({ a: lorong[i - 1], b: lorong[i], kind: 'walk' })
   inNodes.push(n('lift_fahd_0', ...l), n('lift_fahd_1', ...l, 1), n('lift_fahd_lorong', ...fromFahd(0, FAHD_LIFT.b)), n('lt2_depan', ...stairNav(1).nave1, 1))
   inEdges.push({ a: 'lift_fahd_lorong', b: 'lift_fahd_0', kind: 'walk' }, { a: 'lift_fahd_0', b: 'lift_fahd_1', kind: 'lift' },
-    { a: 'lift_fahd_1', b: 'esd_utara_lorong1', kind: 'walk' }, { a: 'lt2_depan', b: 'esd_selatan_lorong1', kind: 'walk' }, { a: 'esd_selatan_lorong1', b: 'esd_utara_lorong1', kind: 'walk' })
+    { a: 'lift_fahd_1', b: 'esd_lorong1', kind: 'walk' }, { a: 'lt2_depan', b: 'esd_lorong1', kind: 'walk' })
 }
 /**
  * Lantai atap (lantai navigasi 3, config/atap.ts): tangga, eskalator dan lift Raja Fahd muncul di belakang gerbang, lalu jalur lewat sela dua kubah ke
@@ -188,17 +199,15 @@ const roofNodes: NavNode[] = [], roofEdges: NavEdge[] = []
   roofNodes.push(n('atap_gerbang', ...stairNav(1).roof, 3), n('atap_lorong', ...fromFahd(0, ROOF_LANE), 3), n('atap_sayap', ...fromFahd(10, 62), 3), n('atap_kubah', ...fromFahd(10, 103), 3), n('lift_fahd_2', ...liftDef('fahd').stand, 3))
   w('atap_gerbang', 'atap_lorong'); w('atap_lorong', 'atap_sayap'); w('atap_sayap', 'atap_kubah'); w('lift_fahd_2', 'atap_lorong')
   roofEdges.push({ a: 'lift_fahd_1', b: 'lift_fahd_2', kind: 'lift' })
-  for (const s of [1, -1] as const) {
-    const id = s > 0 ? 'tgf_selatan' : 'tgf_utara', p = stairNav(s)
-    roofNodes.push(n(`${id}_2`, ...p.foot, 1), n(`${id}_3`, ...p.top, 3))
-    w(`${id}_1`, `${id}_2`); w(`${id}_3`, 'atap_gerbang'); roofEdges.push({ a: `${id}_2`, b: `${id}_3`, kind: 'stairs' })
-  }
-  for (const g of ROOF_ESC) {
-    const id = `esd_${g.id}`, low = `esd_${g.side > 0 ? 'selatan' : 'utara'}`, p = innerNav(g)
-    roofNodes.push(n(`${id}_sisi`, ...p.side, 1), n(`${id}_depan`, ...p.front, 1), n(`${id}_naik_0`, ...p.up0, 1), n(`${id}_turun_0`, ...p.dn0, 1), n(`${id}_naik_1`, ...p.up1, 3), n(`${id}_turun_1`, ...p.dn1, 3), n(`${id}_bordes`, ...p.land, 3), n(`${id}_lajur1`, ...p.lane1, 3))
-    w(`${low}_lajur1`, `${id}_sisi`); w(`${id}_sisi`, `${low}_lorong1`); w(`${id}_sisi`, `${id}_depan`); w(`${id}_depan`, `${id}_naik_0`); w(`${id}_turun_0`, `${id}_depan`)
-    w(`${id}_naik_1`, `${id}_bordes`); w(`${id}_bordes`, `${id}_turun_1`); w(`${id}_bordes`, `${id}_lajur1`); w(`${id}_lajur1`, 'atap_lorong')
-    roofEdges.push({ a: `${id}_naik_0`, b: `${id}_naik_1`, kind: 'escalator', oneWay: true }, { a: `${id}_turun_1`, b: `${id}_turun_0`, kind: 'escalator', oneWay: true })
+  // dari lantai atas: lorong di depan ruang tangga dan lajur eskalator, mezanin atas (lantai navigasi 6), lalu atap
+  for (const [s, side] of SISI) {
+    const id = `esd_${s}_atap`, mz = `mz_${s}_atap`, tg = `tgf_${s}`, t = stairNav(side), p = innerNav(side)
+    mezNav(mz, side, MEZ2_FLOOR, roofNodes, roofEdges)
+    roofNodes.push(n(`${tg}_2`, ...t.foot, 1), n(`${tg}_3`, ...t.top, 3)); w(`${tg}_1`, `${tg}_2`); w(`${tg}_3`, 'atap_gerbang')
+    roofEdges.push({ a: `${tg}_2`, b: `${mz}_t1`, kind: 'stairs' }, { a: `${mz}_t2`, b: `${tg}_3`, kind: 'stairs' })
+    roofNodes.push(n(`${id}_depan`, ...p.front, 1), n(`${id}2_bordes`, ...p.land3, 3), n(`${id}2_lajur1`, ...p.lane3, 3))
+    w(`esd_${s}2_lajur1`, `${id}_depan`); w(`${id}_depan`, `esd_${s}2_bordes`); w(`${id}2_bordes`, `${id}2_lajur1`); w(`${id}2_lajur1`, 'atap_lorong')
+    ruasNav(`${s}_atap`, 1, MEZ2_FLOOR, `${id}_depan`, `${mz}_a`, roofNodes, roofEdges); ruasNav(`${s}_atap2`, MEZ2_FLOOR, 3, `${mz}_b`, `${id}2_bordes`, roofNodes, roofEdges)
   }
   // jalur keliling: sudut-sudutnya, disisipi titik temu dengan jalur dari sayap dan titik di depan loket
   const ring = offsetRing(WALK_OFF), gate = ringToward(ring, fromFahd(10, 140)), kios = ringToward(ring, laneAt(BAY - 16, LANE.half).p)
@@ -208,7 +217,7 @@ const roofNodes: NavNode[] = [], roofEdges: NavEdge[] = []
   roofNodes.push(n('atap_pandang', ...view, 3)); w('atap_kubah', 'atap_simpang'); w('atap_simpang', 'atap_pandang')
 }
 inNodes.push(n('fahd_out', INTERIOR.start[0], INTERIOR.start[1]), n('lt2_ujung', FAHD_NAVE_END[0], FAHD_NAVE_END[1], 1), n('pandang', INTERIOR.view[0], INTERIOR.view[1], 1))
-inEdges.push({ a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_utara_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
+inEdges.push({ a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
 
 /**
  * Perluasan Raja Abdullah (config/perluasan.ts): poros kehormatan dari Gerbang Al-Quds sampai Gerbang Raja Abdullah, lintasan di depan pintu-pintu sisi Ka'bah, dua dari delapan
@@ -314,12 +323,14 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'tangga_0', name: 'Tangga teras barat', cat: 'Akses lantai', note: 'penempatan simulasi' },
   { id: 'ramp_0', name: 'Ramp ruang shalat barat (kemiringan 1:7)', cat: 'Akses lantai', note: 'penempatan simulasi; lebih curam daripada ramp kursi roda yang lazim, untuk kursi roda pakai lift' },
   { id: 'lt2_barat', name: 'Ruang shalat lantai 2 (barat)', cat: 'Ibadah', note: 'tata ruang interpretatif' },
-  ...INNER_ESC.map((g): NavPlace => ({ id: `esd_${g.id}_depan`, name: g.name, cat: 'Akses lantai', note: 'letak dari peta terbuka; lajurnya disederhanakan' })),
+  ...INNER_ESC.map((g): NavPlace => ({ id: `esd_${g.id}_depan`, name: g.name, cat: 'Akses lantai', note: 'letak dari peta terbuka; kemiringannya 30° (baku)' })),
   ...(['selatan', 'utara'] as const).map((k): NavPlace => ({ id: `tgf_${k}_0`, name: `Tangga Gerbang Raja Fahd (sisi ${k})`, cat: 'Akses lantai', note: 'letak dan bentuk dari peta terbuka' })),
+  { id: 'mz_selatan_pintu', name: 'Mezanin selatan (Pintu 80)', cat: 'Akses lantai', note: 'letak dari peta terbuka; tingginya perkiraan' },
+  { id: 'mz_utara_pintu', name: 'Mezanin utara (Pintu 78)', cat: 'Akses lantai', note: 'letak dari peta terbuka; tingginya perkiraan' },
   { id: 'lift_fahd_0', name: 'Lift Gerbang Raja Fahd (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda; keberadaannya dari sumber, letak persisnya perkiraan', access: true },
   { id: 'lift_fahd_1', name: 'Lift Gerbang Raja Fahd (lantai atas)', cat: 'Akses lantai', note: 'akses kursi roda', access: true },
   { id: 'lift_fahd_2', name: 'Lift Gerbang Raja Fahd (atap)', cat: 'Akses lantai', note: 'akses kursi roda; keberadaannya dari sumber, letak persisnya perkiraan', access: true },
-  ...ROOF_ESC.map((g): NavPlace => ({ id: `esd_${g.id}_depan`, name: g.name, cat: 'Akses lantai', note: 'letak dari peta terbuka; lajurnya disederhanakan' })),
+  ...ROOF_ESC.map((g): NavPlace => ({ id: `esd_${g.id}_depan`, name: g.name, cat: 'Akses lantai', note: 'letak dari peta terbuka; kemiringannya 30° (baku)' })),
   ...(['selatan', 'utara'] as const).map((k): NavPlace => ({ id: `tgf_${k}_2`, name: `Tangga ke atap (sisi ${k})`, cat: 'Akses lantai', note: 'letak dan bentuk dari peta terbuka' })),
   { id: 'atap_pandang', name: "Atap · tepi dalam (pandangan ke Ka'bah)", cat: 'Pandangan', note: 'menyeberangi lajur kereta golf' },
   { id: 'atap_loket', name: 'Atap · loket dan parkir kereta golf tawaf', cat: 'Fasilitas', note: 'layanannya dari sumber; letaknya perkiraan' },
@@ -340,6 +351,6 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
 ]
 export const HOTEL_NODE = 'hotel'
-export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas', "Lantai satu Mas'a", 'Atap masjid', 'Lantai Mataf']
+export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas', "Lantai satu Mas'a", 'Atap masjid', 'Lantai Mataf', 'Mezanin Gerbang Fahd', 'Mezanin atas']
 /** teks petunjuk untuk sambungan berikutnya */
 export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)', stairs: 'lewat tangga', ramp: 'lewat ramp' }

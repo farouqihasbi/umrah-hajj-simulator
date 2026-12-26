@@ -41,7 +41,7 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
   expect(p.max[0] - p.min[0]).toBeCloseTo(DECOR.grid - 2 * param.plafon.sayap - 0.04, 2); expect(p.max[1]).toBeLessThanOrEqual(param.plafon.tinggi); expect(p.min[1]).toBeGreaterThan(param.plafon.tinggi - param.plafon.dalam - 0.5)
   // modul sayap Raja Fahd: bentang 5 m, awal lengkung dan tinggi sama dengan modul 9 m supaya kapital dan plafon datarnya bertemu
   const r5 = box('ih_riwaq5_lod0'), p5 = box('ih_plafon5_lod0')
-  expect(param.riwaq5.bentang).toBe(FAHD.step); expect(param.plafon5.bentang).toBe(FAHD.step); expect(param.riwaq5.awal).toBe(param.kapital.awal); expect(param.riwaq5.tinggi).toBe(param.riwaq.tinggi)
+  expect(param.riwaq5.bentang).toBe(FAHD.step); expect(param.plafon5.bentang).toBe(FAHD.step); expect(param.riwaq5.awal).toBe(param.kapital.puncak); expect(param.riwaq5.tinggi).toBe(param.riwaq.tinggi)
   expect(r5.max[0] - r5.min[0]).toBeCloseTo(FAHD.step, 2); expect(r5.min[1]).toBeCloseTo(param.riwaq5.awal, 2); expect(r5.max[1]).toBeCloseTo(param.riwaq5.tinggi, 2); expect(r5.max[2]).toBeCloseTo(param.riwaq5.sayap, 2)
   expect(p5.max[0] - p5.min[0]).toBeCloseTo(FAHD.step - 2 * param.plafon5.sayap - 0.04, 2); expect(p5.max[1]).toBeLessThanOrEqual(param.plafon5.tinggi)
   // lengkung lorong berdiri dari lantai sampai plafon; pilarnya selebar LORONG.pier
@@ -54,7 +54,7 @@ test('ukuran modul cocok dengan kisi tiang 9 m, tinggi plafon, dan ukuran di too
 test('lantai atas sayap Raja Fahd: lengkung setinggi ruangnya, dan sisi dalam kubah muat di petak tiga modul dengan tambur 32 jendela', () => {
   const a = box('ih_riwaq5a_lod0'), k = box('ih_kubah_lod0'), h = DECOR.ceil2 - UPPER_Y
   expect(ATAS.h).toBeCloseTo(h, 6); expect(param.riwaq5a.tinggi).toBeCloseTo(h, 6); expect(param.riwaq5a.bentang).toBe(FAHD.step)
-  expect(param.riwaq5a.awal).toBe(ATAS.spring); expect(param.kapital.awal).toBe(ATAS.spring0); expect(param.riwaq5a.kaki).toBe(param.riwaq5.kaki)
+  expect(param.riwaq5a.awal).toBe(ATAS.spring); expect(param.kapital.puncak).toBe(ATAS.spring0); expect(param.riwaq5a.kaki).toBe(param.riwaq5.kaki)
   expect(a.max[0] - a.min[0]).toBeCloseTo(FAHD.step, 2); expect(a.min[1]).toBeCloseTo(ATAS.spring, 2); expect(a.max[1]).toBeCloseTo(h, 2)
   // kubah: bukaan persegi selebar petak kubah, berdiri di plafon (y = 0), puncak 10 m di atasnya
   expect(param.kubah.bentang).toBe(2 * DOME_BAY); expect(param.kubah.lengan).toBe(ATAS.domeWindows); expect(param.kubah.awal).toBe(ATAS.domeDrum); expect(param.kubah.puncak).toBe(ATAS.domeTop)

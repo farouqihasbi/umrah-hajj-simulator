@@ -23,7 +23,7 @@ describe('lantai Mataf (−1)', () => {
     // tinggi tersimpan 0 (permainan baru, atau simpanan dari sebelum Mataf diturunkan) di atas Mataf = berdiri di Mataf; tinggi lain tidak diubah
     expect(startHeight(0, ...ZONES.makkah.spawn)).toBe(MATAF_Y); expect(startHeight(0, 0, 120)).toBe(0); expect(startHeight(UPPER_H, -70, 10)).toBe(UPPER_H); expect(startHeight(MATAF_Y, -66, 30)).toBe(MATAF_Y)
     // lantai yang dikenali navigasi dan misi dari tinggi pemain
-    expect(navFloor(MATAF_Y)).toBe(MATAF_FLOOR); expect(navFloor(0)).toBe(0); expect([MATAF_Y, 0, 9.8].map(levelOf)).toEqual([-1, 0, 1]); expect(levelY('makkah', -1)).toBe(MATAF_Y)
+    expect(navFloor(MATAF_Y)).toBe(MATAF_FLOOR); expect(navFloor(0)).toBe(0); expect([MATAF_Y, 0, 10.5].map(levelOf)).toEqual([-1, 0, 1]); expect(levelY('makkah', -1)).toBe(MATAF_Y)
   })
   test('lubang jalan turun dan lift tidak saling tumpang tindih, di dalam bangunan, dan tidak memotong tepi Mataf', () => {
     const w = groundWells()

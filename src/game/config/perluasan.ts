@@ -79,14 +79,14 @@ export function rayHit(poly: Pt[], a: number, far = false): { p: Pt; r: number }
 }
 export interface KaOpening { id: string; p: Pt; a: number; r: number; half: number; y0: number; y1: number }
 /** setengah lebar dinding yang dibuka di pintu biasa; bingkai lengkungnya (modul `ra_pintu`) selebar 10 m menutup tepinya */
-export const DOOR = { half: 4.4, h: 9.2, clear: 3.7 } as const
+export const DOOR = { half: 4.4, h: 9.9, clear: 3.7 } as const
 const door = (id: string, a: number, far: boolean, y0 = 0): KaOpening => { const { p, r } = rayHit(KA_EXT, a, far); return { id, p, a, r, half: DOOR.half, y0, y1: y0 + DOOR.h } }
 /** pintu lantai dasar di ujung poros: lima di sisi Ka'bah, dua di sisi luar (peta memuat 79 pintu bernomor, 101 sampai 179). Poros -24 berakhir di bawah jembatan, jadi pintunya di -22 */
 export const KA_DOORS: KaOpening[] = [...[0, -22, -18, 18, 24].map((k) => door(`s${k}`, k * KA_U, false)), door('u-18', -18 * KA_U, true), door('u18', 18 * KA_U, true)]
 /** Gerbang Raja Abdullah: tiga pintu bersebelahan, tinggi 13 m dan lebar 7 m tiap pintu (Al-Madina 933973; tiga pintu: Al Jazeera 2026-05-25) */
 export const KA_GATE = { half: 11.5, h: 13, leaf: 7, pier: 1 } as const
 /** tiga jembatan ke lantai atas masjid lama (peta: way 620454092, 620454084, 620454089, mulai 9,5 m); lebarnya di permainan 10 m dari ±14 m */
-export const BRIDGE = { half: 5, h: 9.2 } as const
+export const BRIDGE = { half: 5, h: 9.6 } as const
 export interface Bridge { id: string; a: number; r0: number; r1: number; main: Pt; ka: Pt }
 export const KA_BRIDGES: Bridge[] = ([['timur', -34.6], ['tengah', -15], ['barat', 14.6]] as const).map(([id, a]) => {
   const m = rayHit(MAIN_OUTER, a, true), k = rayHit(KA_EXT, a)

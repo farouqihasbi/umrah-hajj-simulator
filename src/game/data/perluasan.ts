@@ -8,7 +8,7 @@ import { FASAD_W, along, facade, type Mod } from '../render/haram/modules'
 const loop = (p: Pt[]) => p.map((a, i): [Pt, Pt] => [a, p[(i + 1) % p.length]])
 export const KA_WALLS = cutWalls(kaOpenings(GATES.find((g) => g.id === 'abdullah')!.pos))
 /** ukuran modul (tools/rhino/interior.json): petak persegi 10 m, tinggi ruang 9,2 m, dinding halaman 5 × 11,3 m */
-export const RA = { bay: 10, h: KA_Y.ceil, h2: KA_Y.ceil2 - KA_Y.upper, wall: 5, layar: 11.3 } as const
+export const RA = { bay: 10, h: KA_Y.ceil, h2: KA_Y.ceil2 - KA_Y.upper, wall: 5, layar: 10.95 } as const
 const S2 = RA.h2 / RA.h
 /** modul lantai dasar dipakai lagi di lantai atas, sedikit lebih tinggi */
 const lift = (m: Mod): Mod => ({ ...m, p: [m.p[0], KA_Y.upper, m.p[2]], s: [m.s?.[0] ?? 1, S2, m.s?.[2] ?? 1] })

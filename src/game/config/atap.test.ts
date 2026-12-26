@@ -88,7 +88,7 @@ describe('lantai atap Masjidil Haram', () => {
     for (const p of roof) {
       expect(findPath(HARAM_NAV_OPEN, 'hotel', p.id), p.id).toBeTruthy()
       const w = findPath(HARAM_NAV_OPEN, 'hotel', p.id, { accessible: true })!
-      expect(w, p.id).toContain('lift_fahd_2'); expect(w.some((id) => /^tgf_|^esd_/.test(id))).toBe(false)
+      expect(w, p.id).toContain('lift_fahd_2'); expect(w.some((id) => /^tgf_|^esd_.*_(naik|turun)_/.test(id))).toBe(false)
     }
   })
 

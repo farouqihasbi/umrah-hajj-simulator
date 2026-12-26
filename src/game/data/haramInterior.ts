@@ -87,7 +87,7 @@ export const hallCoffers = (): Placed[] => coffersOf(CELLS, hallArches(), 0)
  * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
  * (koran Al-Jazirah, docs/UKURAN.md) ditambah kapital 0,6; sisanya PERKIRAAN.
  */
-export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 5.3, spring0: 4.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
+export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 5.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
 let UP_ARCHES: HallArch[] | null = null
 /** lengkungan lantai atas sayap: di antara tiang kisi 5 m yang bersebelahan; di petak kubah hanya tepi petaknya yang berlengkung */
 export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))
@@ -188,7 +188,7 @@ export type Arrow = 'lurus' | 'kiri' | 'kanan'
 export interface SignText { ar: string; en: string; id: string; arrow?: Arrow }
 /** papan gantung dua muka: `front` terbaca dari arah +z lokal (setelah diputar `ry`), `back` dari arah sebaliknya */
 export interface HangSign { id: string; p: [number, number, number]; ry: number; front: SignText; back?: SignText }
-export const SIGN = { w: 3.6, h: 1, y: 4.3, yMasaa: 4.9 } as const
+export const SIGN = { w: 3.6, h: 1, y: 5, yMasaa: 4.9 } as const
 export const GATE_EN: Record<string, string> = {
   abdulaziz: 'King Abdulaziz Gate', ajyad3: 'Ajyad Gate', ajyad5: 'Ajyad Gate', fahd: 'King Fahd Gate', umrah: 'Umrah Gate',
   hudaybiyah: 'Al-Hudaybiyah Gate', quds: 'Al-Quds Gate', fath: 'Al-Fath Gate',
@@ -220,7 +220,7 @@ export function hangSigns(): HangSign[] {
   }
   // eskalator dalam di kedua sisi Gerbang Raja Fahd: papan di depan kaki tiap kelompok, terbaca oleh orang yang datang dari arah gerbang
   for (const g of INNER_ESC) {
-    const [x, z] = innerAt(g, INNER_FOOT - 2.8, FAHD_ESC.b[g.side]), v: Pt = [g.side * Math.cos(FAHD.ang), g.side * Math.sin(FAHD.ang)]
+    const [x, z] = innerAt(g, INNER_FOOT + 3.4, g.b), v: Pt = [g.side * Math.cos(FAHD.ang), g.side * Math.sin(FAHD.ang)]
     out.push({ id: g.side < 0 ? 'eskalator' : 'eskalator_selatan', p: [x, SIGN.y, z], ry: facing([-v[0], -v[1]]), front: { ar: 'السلالم المتحركة', en: 'Escalators · Upper Floors', id: 'Eskalator · Lantai Atas', arrow: 'lurus' } })
   }
   // lorong timur: ke Mas'a bagi yang berjalan ke timur, ke Mataf bagi yang kembali

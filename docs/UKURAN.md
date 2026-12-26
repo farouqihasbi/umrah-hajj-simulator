@@ -63,8 +63,8 @@ Skrip: `tools/blender/build_tahap2.py`. Letak dan garis luar bangunan dari `src/
 |---|---|---|---|
 | Garis luar pelataran Mataf, serambi, bangunan utama, perluasan Raja Abdullah | poligon | terverifikasi | OpenStreetMap, diunduh 2026-11-14; disederhanakan ±2,5 m (perluasan utara ±7 m) |
 | Tinggi bangunan utama 21, perluasan utara 35,5 | sama | terverifikasi | Tag tinggi OpenStreetMap |
-| Tinggi lantai atas dan teras serambi | 9,80 | dari sumber | Tinggi lantai dasar sayap Raja Fahd 9,80 [41]; tag peta untuk serambi 9,5. Di permainan kedua lantai dibuat satu ketinggian |
-| Plafon lantai dasar | 9,20 | perkiraan | 9,80 dikurangi pelat 0,6; tebal pelat belum bersumber |
+| Tinggi lantai atas dan teras serambi | 10,5 | dari sumber | Tinggi lantai dasar bangunan lama 10,5 [66]; sayap Raja Fahd 9,80 [41][67]. Di permainan seluruhnya satu ketinggian, dipilih 10,5 (keputusan pemilik proyek 2026-12-26; sebelumnya 9,80) |
+| Plafon lantai dasar | 9,90 | perkiraan | 10,5 dikurangi pelat 0,6; tebal pelat belum bersumber |
 | Jumlah menara | 13 | terverifikasi | Saudipedia [15]; enam menara lagi disebut masih dibangun |
 | Tinggi menara | 89 (9 buah) dan 137,5 (4 buah) | estimasi | Tag OpenStreetMap. Saudipedia [15] menyebut 89 untuk semuanya, Wikipedia 139 |
 | Lantai Mataf: marmer putih | sama | terverifikasi | Marmer Thassos, Arab News [16] |
@@ -130,10 +130,10 @@ Skrip: `tools/blender/build_tahap3.py`; pilar, dinding, plafon, lampu, batu, gel
 | Lampu gantung Mas'a | 136 buah, tergantung 1,7 di bawah plafon | estimasi | Lampu gantung kecil terlihat di foto [38]; jumlah dan jaraknya penataan simulasi |
 | Gelang di atas batu Safa | garis tengah luar 12,4; sisi bawah 8,7, sisi atas 11,7; empat tiang bulat 1,2; dua deret pelengkung mengapit pita kosong | bentuk dari foto [38] (haram-14), ukuran estimasi | Pita itu aslinya bertulisan ayat: dibiarkan kosong bertanda "perlu aset kaligrafi" |
 | Dinding di belakang batu Marwah | 24,6 lebar; tiga pintu (yang tengah 3,4 × 4), jendela setengah lingkaran, panel batu kuning bertingkat | bentuk dari foto [38] (haram-15), ukuran estimasi | Pintunya hiasan, tidak bisa dibuka |
-| Ambang di atas bukaan ke ruang masjid | dari plafon ruang masjid 9,20 sampai plafon Mas'a 11,75 | akibat ukuran | Lantai dasar masjid 9,80 [41] lebih rendah daripada ruang Mas'a 11,75 [15] |
+| Ambang di atas bukaan ke ruang masjid | dari plafon ruang masjid 9,90 sampai plafon Mas'a 11,75 | akibat ukuran | Lantai dasar masjid 10,5 [66] lebih rendah daripada ruang Mas'a 11,75 [15] |
 | Jarak tiang Mas'a | 8,0 | estimasi | |
 | Lantai satu Mas'a: tinggi ruang | 8,5 dari lantai sampai plafon | terverifikasi | Saudipedia [15] dan Wikipedia Arab [60]: lantai di atas lantai dasar 8,5 |
-| Lantai satu Mas'a: muka lantai | 12,75 di atas lantai dasar | estimasi | Plafon lantai dasar 11,75 [15] ditambah 1,0 struktur (perkiraan; tebal sebenarnya tidak bersumber). Lantai atas masjid 9,80 [41], jadi kedua lantai atas tidak sebidang |
+| Lantai satu Mas'a: muka lantai | 12,75 di atas lantai dasar | estimasi | Plafon lantai dasar 11,75 [15] ditambah 1,0 struktur (perkiraan; tebal sebenarnya tidak bersumber). Lantai atas masjid 10,5 [66], jadi kedua lantai atas tidak sebidang |
 | Bukaan bundar di atas Safa | garis tengah 15,0; pusat 2,5 di belakang titik Safa; pagar kaca 1,1 | terverifikasi (ada, bundar, besar), estimasi (ukuran dan letak) | [60]: balkon bundar besar di ujung Safa supaya jamaah lantai satu melihat bukit |
 | Bukaan di atas Marwah | bundar, garis tengah 10,0; pusat 4,0 di belakang titik Marwah | terverifikasi (ada, lebih kecil), estimasi (bentuk, ukuran, letak) | [60]: "yang lain, lebih kecil" di ujung Marwah; bentuknya tidak disebut |
 | Tiang, dinding, plafon, lampu hijau lantai satu | modul lantai dasar dipendekkan ke tinggi ruang 8,5; tiang segaris tiang lantai dasar tiap 8,0 | estimasi | Lapis marmer dan plafon berhias lantai satu disebut di [60]; rupa persisnya belum bersumber |
@@ -262,7 +262,7 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 | Tiang ruang salat bangunan lama | 775 tiang (113 di antaranya tiang sudut) dalam deret sejajar tiap sisi cincin; jarak sepanjang deret 7,39 sampai 7,88, antarderet 7,55; berhenti 3 m sebelum batas sayap | arah dari peta; jarak tiang perkiraan | Arah sisi cincin [42]. Jarak tiang di dalam belum bersumber; diambil setengah modul fasad. Rincian di `docs/ARSITEKTUR-HARAM.md` "Langkah 2" |
 | Lengkung besar lantai atas yang menghadap Mataf (`lengkung2`) | 38 buah; bentang antar-as 15,1; kaki 1,05 × 1,4; awal lengkung 3,6 dan puncak 9,6 di atas lantai atas; tinggi modul 11,2 | jumlah dan bentang dari peta dan foto; tinggi perkiraan | [42][45]. Sebelumnya bentang 9,0 |
 | Tiang lantai atas bangunan lama | 164 tiang, menerus dari tiang lantai dasar, hanya di garis modul (tiap ±15 m ke dua arah) | perkiraan | Lantai atas diasumsikan berbentang dua kali lantai dasar; belum bersumber |
-| Lengkungan bentang 5 m (sayap Raja Fahd) | bentang 5,0; awal lengkung 4,9; puncak 7,1; tebal dinding 0,84; batu lengkung 0,36; balok plafon selebar 1,4; plafon 9,2 | bentang dari sumber, sisanya perkiraan | Bentang dari [43]. Tinggi lantai dasar aslinya 9,80 [41]; di model masih 9,0 |
+| Lengkungan bentang 5 m (sayap Raja Fahd) | bentang 5,0; awal lengkung 5,9; puncak 8,15; tebal dinding 0,84; batu lengkung 0,36; balok plafon selebar 1,4; plafon 9,9 | bentang dari sumber, sisanya perkiraan | Bentang dari [43]. Batang tiang sampai 5,0 di atas lantai [66], lalu kapital dan tingkat keduanya sampai awal lengkung |
 | Plafon berpanel 5 m | bukaan 3,56 × 3,56 di antara balok selebar 1,4; dalam 0,5 | perkiraan | Bentuknya sama dengan plafon 9 m |
 | Lorong tengah sayap Raja Fahd | bebas tiang selebar 15 (tiga modul) di sumbu gerbang, sepanjang ±121; lampu gantung besar tiap 15 | perkiraan | Lebar aslinya belum bersumber |
 | Lentera di sayap Raja Fahd | di tengah petak, tiap 15 (tiga petak) | penataan simulasi | |
@@ -271,13 +271,16 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 | Lengkungan lantai atas sayap (`riwaq5a`) | bentang 5,0; awal lengkung 5,3; puncak 8,2; plafon 11,15 di atas lantai atas | bentang dari sumber; awal lengkung = tinggi tiang 4,70 [46] ditambah kapital 0,6; sisanya perkiraan | 1.280 lengkungan, plafon berpanel bentang 5 m |
 | Petak kubah sayap Raja Fahd | tiga petak 15 × 15 (tiga modul) yang terbuka ke atas, bertiang dan berlengkung di tepinya | dari peta dan sumber | Garis tengah kubah ±15 di peta [42]; tiga modul ditutup kubah [43] |
 | Sisi dalam kubah | tambur jari-jari 7,1, tinggi 3,0, dengan 32 jendela lengkung; peralihan bermuqarnas empat tingkat setinggi 1,9; puncak 10,0 di atas plafon lantai atas | jumlah jendela dari sumber, sisanya perkiraan | Tambur 32 jendela dan peralihan bermuqarnas [43]. Petak 15 × 15 dan tinggi kubah ±13 [46]. Motif bintang di cangkangnya karangan sendiri: foto berlisensi bebas dari bawah kubah tidak ditemukan |
-| Eskalator dalam: letak | dua kelompok di kedua sisi Gerbang Raja Fahd, sumbunya 10,0 dari sumbu gerbang (petak antara deret tiang 7,5 dan 12,5), kaki 12 m dari garis asal sayap (17,4 m dari pintu) | letak dari sumber tertulis, jarak perkiraan | "Dua eskalator dalam" [44]; "di kedua sisi pintu utama perluasan" [47]. Sumber tidak memberi jarak. Sebelumnya sepasang eskalator di sisi barat cincin lama (penempatan simulasi), sekarang dihapus |
-| Eskalator dalam: isi | tiap kelompok sepasang lajur selebar 1,5 (naik di kanan orang yang masuk, turun di sebelahnya), sumbu lajur berjarak 1,8; miring 30°, panjang datar 16,97, naik 9,80; 9 detik | perkiraan | Jumlah lajur tidak disebut sumber; 30° kemiringan baku eskalator |
-| Eskalator dalam: bukaan lantai atas | 3,9 × 6,04 per kelompok, mulai dari titik tinggi bebas di bawah pelat tinggal 2,6; pagar setinggi 1,1 di tiga sisi | perkiraan | mengikuti bentuk eskalatornya; 16 tiang lantai dasar dan 16 tiang lantai atas dalam 3 m dari lajur ditiadakan |
+| Eskalator dalam: letak | dua sisi Gerbang Raja Fahd, tiap sisi dua ruas lewat mezanin. Tepi mezanin 35 m dari sumbu gerbang; sumbu ruas pertama 15,1 (selatan) dan 16,5 (utara), ruas kedua 10,8 dan 12,4 m di dalam garis asal sayap | letak dari peta | OpenStreetMap way 948830322 sampai 948830338. Kakinya 44 m dari sumbu gerbang; di peta 50 m, karena kemiringan di permainan 30° |
+| Eskalator dalam: isi | tiap ruas sepasang lajur selebar 1,3 (naik di kanan), sumbu lajur berjarak 1,6; miring 30°, panjang datar 9,1, naik 5,25; 4,5 detik | jumlah lajur dari peta, sisanya perkiraan | `lanes=2` di peta; 30° kemiringan baku eskalator |
+| Eskalator dalam: bukaan lantai atas | 3,5 × 6,0 di atas ruas kedua, mulai dari titik tinggi bebas di bawah pelat tinggal 2,6; pagar setinggi 1,1 di tiga sisi | perkiraan | mengikuti bentuk eskalatornya; tiang dalam 1,35 m dari sumbu lajur ditiadakan |
+| Mezanin Gerbang Raja Fahd | dua buah, di 5,25 dan 15,75; dari 27,1 sampai 35 m dari sumbu gerbang, dari dinding luar sampai 16,8 (selatan) dan 18,15 (utara) | letak dan tepi dari peta, tinggi **perkiraan** | `level=0.5` dan `1.5` di peta; tidak ada sumber yang menyebut tingginya, jadi dipakai tepat setengah lantai |
+| Pintu 78 dan 80, tangga luarnya | pintu 4,0 × 3,6 di mezanin, 29,8 m dari sumbu gerbang; tangga 2,6 m, 10,2 m datar | letak pintu dari peta (selisih di bawah 2 m), ukuran perkiraan | node 6286957781 dan 8783651802; tangga way 671342218 dan 948830408, digeser 5 m karena kaki menara |
+| Tiang dan kapital lantai dasar | batang sampai 5,0; kapital sampai 7,3 dalam dua tingkat; garis tengah 0,81 (bulat), 0,93 (persegi) | tinggi dan tebal dari sumber, bentuk tingkat kedua dari foto | tinggi tiang bangunan lama 5 m [66]; tebal [46] |
 | Bangunan eskalator selatan | tapak 13,3 × 24,6 di luar dinding ujung selatan sayap, pusat (−84,7; 182,7); tinggi 25 | dari peta | Bagian bangunan "tangga listrik" 307 m², 25 m, tiga lantai [42]; di permainan kotak pembungkusnya (327 m²) |
 | Bangunan eskalator utara | tapak 12,25 × 24,3 di luar dinding ujung utara sayap, pusat (−205,5; 0,0); tinggi 25 | dari peta | Tonjolan garis luar sayap di ujung utara [42]; "satu bangunan eskalator di utara dan satu di selatan" [44] |
-| Jembatan bangunan eskalator | di lantai atas (9,80), panjang 7,3 (selatan) dan 5,8 (utara), lebar bersih 4,0, pintu 4,0 × 4,6 di sumbu tiga kubah | letak dari peta, dibulatkan | Leher ±6,5 m di peta [42], 2,3 m dari sumbu kubah; dibulatkan ke sumbu |
-| Isi bangunan eskalator | empat lajur selebar 1,5 (dua naik, dua turun), miring 30°, panjang datar 16,97, naik 9,80; bordes 4,6; galeri 4,3 | perkiraan | Jumlah lajur dan susunannya tidak disebut sumber; 30° kemiringan baku eskalator. Aslinya tiga lantai (sampai atap) |
+| Jembatan bangunan eskalator | di lantai atas (10,5), panjang 7,3 (selatan) dan 5,8 (utara), lebar bersih 4,0, pintu 4,0 × 4,6 di sumbu tiga kubah | letak dari peta, dibulatkan | Leher ±6,5 m di peta [42], 2,3 m dari sumbu kubah; dibulatkan ke sumbu |
+| Isi bangunan eskalator | empat lajur selebar 1,5 (dua naik, dua turun), miring 30°, panjang datar 18,2, naik 10,5; bordes 3,7; galeri 4,3 | perkiraan | Jumlah lajur dan susunannya tidak disebut sumber; 30° kemiringan baku eskalator. Aslinya tiga lantai (sampai atap) |
 | Lantai ruang salat | papan catur 2,25: bidang gading (222, 200, 150) berisi 3 × 3 ubin, selang-seling dengan marmer putih berurat berbingkai kelabu kehijauan (110, 120, 112) dan bujur sangkar kecil di tengahnya | perkiraan | Susunan dan warna dari foto [38] (haram-00); ukuran petaknya perkiraan |
 | Karpet | lembar 4 × 1,2 dan 3 × 1,2, tebal 0,016; satu deret per saf, celah antarsaf 0,2 | ukuran lembar bersumber [63]; susunan dari foto 38 (haram-05), motif perkiraan | Akrilik 100%, tinggi bulu 14 mm, tebal 16 mm [39]. Warna: merah 1402–1434 H, hijau sejak 1434 H [39][40][64]. Model memakai hijau |
 | Jarak saf dan lebar tempat salat | 1,4 dan 0,75 | perkiraan | Sudah dipakai sejak penataan area salat |
@@ -362,6 +365,8 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 63. https://sabq.org/article/-VVDKx4 (33.000 karpet buatan Saudi di Masjidil Haram; lembar 1,2 × 4 m dan 1,2 × 3 m, tebal 1,6 cm); dibaca lewat kutipan hasil pencarian 2026-12-25
 64. https://www.almowaten.net/2017/07/ (berita 2017 berisi keterangan kepala bagian kebersihan dan karpet Masjidil Haram: empat tahap karpet merah 1402–1434 H, tahap kelima hijau sejak 1434 H); dibaca lewat kutipan hasil pencarian 2026-12-25
 65. https://aawsat.com/node/4407911 (lengkung lancip berpusat dua, jarak tiang 5 m); halaman dibuka 2026-12-26. Jarak tiang bangunan lama di permainan (±7,55) belum diubah: sumbernya tidak menyebut bagian bangunan yang mana
+66. https://www.alwatanvoice.com/arabic/news/2008/12/12/133780.html (perluasan Saudi pertama: lantai dasar 10,5 m, lantai atas 9 m, basemen 3,5 m, tiang 5 m); halaman dibuka 2026-12-26
+67. https://darululoom-deoband.com/arabicarticles/archives/414 (sayap Raja Fahd: basemen 4,30, lantai dasar 9,80, lantai atas 9,64 m); halaman dibuka 2026-12-26
 
 ## Interior Masjid Quba (dibaca 2026-12-26)
 
@@ -441,8 +446,8 @@ Letak dan selisihnya terhadap OpenStreetMap ada di `docs/PETA-LIFT-TANGGA.md`.
 
 | Benda | Ukuran di model | Keyakinan |
 |---|---|---|
-| Tangga Gerbang Raja Fahd | dua ruas 11,7 m datar, naik 4,9 m per ruas, 26 anak tangga per ruas, lebar 3,2 m, bordes di 4,9 m | panjang dan letak dari peta; lebar, jumlah anak tangga dan tinggi bordes perkiraan |
-| Eskalator | miring 30°, naik 9,8 m, lajur 1,5 m antar-as | kemiringan baku; lainnya perkiraan |
+| Tangga Gerbang Raja Fahd | dua ruas 11,7 m datar, naik 5,25 m per ruas, lebar 3,2 m, berbalik di mezanin | panjang dan letak dari peta; lebar, jumlah anak tangga dan tinggi mezanin perkiraan |
+| Eskalator | miring 30°, lajur 1,5 m antar-as (dalam Gerbang Raja Fahd 1,6) | kemiringan baku; lainnya perkiraan |
 | Lift | poros 3 × 3 m, pintu dua daun setinggi 2,3 m, kabin 2,5 × 2,5 × 2,7 m | perkiraan |
 
 ## Lantai atap Masjidil Haram (2026-12-26)

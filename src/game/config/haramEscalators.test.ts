@@ -1,8 +1,9 @@
 import { MASAA_RIDES } from './masaaUpper'
 import { describe, expect, test } from 'bun:test'
-import { FAHD, FAHD_ESC, FAHD_HALL, GATES, HH, MAIN_OUTER, RING_OUTER, distPoly, floor2Columns, fromFahd, hallColumns, inPoly, nearFahdEsc, toFahd, type Pt } from './haram'
-import { DOWN_RIDES, KA_RIDES, ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, INNER_ESC, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_TOP, INNER_WELL, MAKKAH_RIDES, innerAt, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
-import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
+import { FAHD, FAHD_ESC, FAHD_HALL, TIANG_ESC, GATES, HH, MAIN_OUTER, RING_OUTER, distPoly, floor2Columns, fromFahd, hallColumns, inPoly, nearFahdEsc, toFahd, type Pt } from './haram'
+import { DOWN_RIDES, KA_RIDES, ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, ALL_ESC, INNER_ESC, MID_ESC, MEZ_DOORS, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_WELL, MAKKAH_RIDES, innerAt, innerFoot, innerTop, luarNav, pijak, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
+import { HEADROOM, INCLINES, SLAB_T, UPPER_H, rect } from './haramStairs'
+import { MEZ, MEZ2_Y, MEZ_Y, bordesLuar, climbFloor, inBordesLuar, inMezanin, mezanin } from './fahd'
 import { RIDES, levelOf } from './mall'
 import { findPath } from '../logic/navgraph'
 import { HARAM_NAV } from '../data/haramNav'
@@ -72,8 +73,8 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
       expect(ESC.lanes[0] - ESC.lane / 2).toBeGreaterThan(ESC.gallery + 0.2); expect(ESC.lanes[3] + ESC.lane / 2).toBeLessThan(k.width - ESC.wallT + 0.01)
       for (let i = 1; i < ESC.lanes.length; i++) expect(ESC.lanes[i] - ESC.lanes[i - 1]).toBeGreaterThan(ESC.lane + 0.29)
     }
-    // empat lajur eskalator dalam (dua kelompok di Gerbang Raja Fahd) bersama delapan lajur kedua blok; daftar mal tidak lagi memuat eskalator Makkah
-    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + ROOF_RIDES.length + 8 + MASAA_RIDES.length + DOWN_RIDES.length + KA_RIDES.length); expect(KA_RIDES).toHaveLength(16); expect(DOWN_RIDES).toHaveLength(10); expect(ROOF_RIDES).toHaveLength(4); expect(INNER_RIDES).toHaveLength(4); expect(MASAA_RIDES).toHaveLength(2)
+    // delapan lajur eskalator dalam (dua ruas di tiap sisi Gerbang Raja Fahd) bersama delapan lajur kedua blok; daftar mal tidak lagi memuat eskalator Makkah
+    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + ROOF_RIDES.length + 8 + MASAA_RIDES.length + DOWN_RIDES.length + KA_RIDES.length); expect(KA_RIDES).toHaveLength(16); expect(DOWN_RIDES).toHaveLength(10); expect(ROOF_RIDES).toHaveLength(8); expect(INNER_RIDES).toHaveLength(8); expect(MASAA_RIDES).toHaveLength(2)
     expect(RIDES.some((r) => r.zone === 'makkah')).toBe(false)
   })
   test('tapak blok dikenali, lantai atasnya hanya bordes, galeri dan jembatan; NPC tidak boleh menempati tapak blok', () => {
@@ -99,83 +100,105 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
   })
 })
 
-describe('dua kelompok eskalator dalam di kedua sisi Gerbang Raja Fahd', () => {
-  const gate = toFahd(...GATES.find((g) => g.id === 'fahd')!.pos)
-  test('satu kelompok di selatan dan satu di utara Gerbang Raja Fahd, sejajar fasad, di letak yang digambar peta', () => {
-    expect(INNER_ESC.map((g) => g.id)).toEqual(['selatan', 'utara']); expect(INNER_ESC.map((g) => g.side)).toEqual([1, -1])
-    expect(Math.abs(gate[0])).toBeLessThan(1)
-    for (const g of INNER_ESC) {
-      const c = FAHD_ESC.b[g.side]
-      // kaki dan puncaknya paling jauh 1 m dari ujung lajur di peta (way 948830322, 948830338), dan sumbunya di tengah kedua lajur peta
-      expect(Math.abs(INNER_FOOT - 35.6)).toBeLessThan(1); expect(Math.abs(INNER_TOP - 51.5)).toBeLessThan(1)
-      const peta = g.side > 0 ? [10.4, 14.7] : [12.1, 16.5]; expect(Math.abs(c - (peta[0] + peta[1]) / 2)).toBeLessThan(0.1)
-      for (const u of [INNER_FOOT - 2, INNER_FOOT, (INNER_FOOT + INNER_TOP) / 2, INNER_TOP, INNER_TOP + 3]) expect(inPoly(...innerAt(g, u, c), FAHD_HALL)).toBe(true)
+describe('eskalator dalam di kedua sisi Gerbang Raja Fahd: dua ruas lewat mezanin', () => {
+  const gate = toFahd(...GATES.find((g) => g.id === 'fahd')!.pos), LANTAI = [...INNER_ESC, ...MID_ESC]
+  test('ruas pertama naik ke arah gerbang, ruas kedua berbalik; sumbu dan ujungnya di mezanin menurut peta, kemiringan 30°, bertumpuk sampai atap', () => {
+    expect(ALL_ESC).toHaveLength(8); expect(Math.abs(gate[0])).toBeLessThan(1)
+    for (const s of [1, -1] as const) {
+      const [a, b, a2, b2] = ALL_ESC.filter((g) => g.side === s)
+      // way 948830323, 948830326 (selatan) dan 948830338, 948830322 (utara)
+      const peta = s > 0 ? { b: [15.1, 10.8], u: 34 } : { b: [16.7, 12.4], u: 35.9 }
+      expect(Math.abs(a.b - peta.b[0])).toBeLessThan(0.25); expect(Math.abs(b.b - peta.b[1])).toBeLessThan(0.25); expect(Math.abs(FAHD_ESC.edge - peta.u)).toBeLessThan(1.1)
+      expect([a.dir, b.dir, a2.dir, b2.dir]).toEqual([-1, 1, -1, 1]); expect([a2.b, b2.b]).toEqual([a.b, b.b])
+      expect([a.y0, a.y1, b.y0, b.y1, a2.y0, a2.y1, b2.y0, b2.y1]).toEqual([0, MEZ_Y, MEZ_Y, UPPER_H, UPPER_H, MEZ2_Y, MEZ2_Y, HH.main])
+      // badan kedua ruas tidak bersentuhan
+      expect(a.b - b.b).toBeGreaterThan(2 * (FAHD_ESC.half + FAHD_ESC.lane / 2) + 0.4)
+      for (const g of [a, b]) for (const u of [innerFoot(g), innerTop(g), INNER_FOOT + 3]) expect(inPoly(...innerAt(g, u, g.b), FAHD_HALL)).toBe(true)
     }
-    // jarak mendatar dan kemiringan: 30° dari lantai dasar ke lantai atas
-    expect(Math.atan2(UPPER_H, INNER_TOP - INNER_FOOT)).toBeCloseTo(Math.PI / 6, 9)
+    expect(Math.atan2(FAHD_ESC.rise, FAHD_ESC.run)).toBeCloseTo(Math.PI / 6, 9)
   })
-  test('tiap kelompok sepasang lajur: lajur naik di kanan arah naik, lajur turun di sebelahnya', () => {
-    expect(INNER_RIDES).toHaveLength(4)
-    for (const g of INNER_ESC) {
-      const up = INNER_RIDES.find((r) => r.group === g.id && r.up)!, down = INNER_RIDES.find((r) => r.group === g.id && !r.up)!
-      expect(g.side * (innerLane(g, false) - innerLane(g, true))).toBeCloseTo(2 * FAHD_ESC.half, 9); expect(2 * FAHD_ESC.half).toBeGreaterThan(FAHD_ESC.lane + 0.29)
-      expect(up.level).toBe(0); expect(levelOf(up.from[1])).toBe(0); expect(levelOf(up.to[1])).toBe(1)
-      expect(down.level).toBe(1); expect(levelOf(down.from[1])).toBe(1); expect(levelOf(down.to[1])).toBe(0)
+  test('tiap ruas sepasang lajur: lajur naik di kanan arah naik; pijakannya tidak menangkap orang yang baru turun dari lajur lain', () => {
+    expect(INNER_RIDES).toHaveLength(8); expect(ROOF_RIDES).toHaveLength(8)
+    for (const g of ALL_ESC) {
+      const [up, down] = [...INNER_RIDES, ...ROOF_RIDES].filter((r) => r.group === g.id); expect([up.up, down.up]).toEqual([true, false])
+      expect(g.side * g.dir * (innerLane(g, false) - innerLane(g, true))).toBeCloseTo(2 * FAHD_ESC.half, 9); expect(2 * FAHD_ESC.half).toBeGreaterThan(FAHD_ESC.lane + 0.29)
       for (const r of [up, down]) {
         const a = toFahd(r.from[0], r.from[2]), b = toFahd(r.to[0], r.to[2])
         expect(a[1]).toBeCloseTo(innerLane(g, r.up), 6); expect(b[1]).toBeCloseTo(innerLane(g, r.up), 6)
-        expect(Math.abs(b[0] - a[0])).toBeCloseTo(FAHD_ESC.run, 6); expect(Math.abs(r.to[1] - r.from[1])).toBeCloseTo(UPPER_H, 6)
-        // area pijakan setengah meter sebelum ujung tempat naik, dan ujung eskalator lain tidak jatuh di dalamnya (tidak terbawa bolak-balik)
+        expect(Math.abs(b[0] - a[0])).toBeCloseTo(FAHD_ESC.run, 6); expect(Math.abs(r.to[1] - r.from[1])).toBeCloseTo(FAHD_ESC.rise, 6)
         const on: Pt = [(r.on[0] + r.on[1]) / 2, (r.on[2] + r.on[3]) / 2]
         expect(Math.hypot(on[0] - r.from[0], on[1] - r.from[2])).toBeCloseTo(0.5, 6)
-        for (const o of MAKKAH_RIDES.filter((q) => q !== r)) expect(o.to[0] > r.on[0] && o.to[0] < r.on[1] && o.to[2] > r.on[2] && o.to[2] < r.on[3]).toBe(false)
+        // orang yang berbelok 1,4 m di depan ujung lajur tidak ikut terbawa
+        for (const x of [r.on[0], r.on[1]]) for (const z of [r.on[2], r.on[3]]) expect(Math.abs(toFahd(x, z)[0] - a[0])).toBeLessThan(1.4)
+        // dalam selisih tinggi yang memicu naik (1,5 m, render/Player.tsx) tidak ada ujung lajur lain di atas pijakan ini
+        for (const o of MAKKAH_RIDES.filter((q) => q !== r && Math.abs(q.to[1] - r.from[1]) < 1.5)) expect(o.to[0] > r.on[0] && o.to[0] < r.on[1] && o.to[2] > r.on[2] && o.to[2] < r.on[3]).toBe(false)
       }
     }
   })
-  test('tidak ada tiang lantai dasar maupun lantai atas dalam 3 m dari lajur, dan fasilitas di tepi lorong tidak menyentuh eskalator', () => {
-    for (const [x, z] of [...hallColumns(), ...floor2Columns()]) expect(nearFahdEsc(x, z, 2.99)).toBe(false)
-    // deret tiang di sisi dalam lajur jalan (b = 18,7) tetap berdiri: yang ditiadakan hanya tiang di samping badan eskalator
+  test('tiang tidak menembus eskalator dan mezanin, deret di sebelahnya tetap berdiri, dan fasilitas tidak menyentuhnya', () => {
+    for (const [x, z] of [...hallColumns(), ...floor2Columns()]) { expect(nearFahdEsc(x, z, TIANG_ESC - 0.01)).toBe(false); expect(inMezanin(x, z, 0.5)).toBe(false) }
     const wing = hallColumns().map((p) => toFahd(p[0], p[1]))
-    for (const s of [1, -1]) for (const a of [27.5, 32.5]) expect(wing.some(([ca, cb]) => Math.abs(ca - s * a) < 0.01 && Math.abs(cb - 18.7) < 0.01)).toBe(true)
-    for (const f of FACILITIES.filter((q) => !q.masaa)) expect({ id: f.id, near: nearFahdEsc(f.pos[0], f.pos[1], FAHD_ESC.lane / 2 + 0.3 + Math.max(FACILITY_SIZE[f.kind].w, FACILITY_SIZE[f.kind].d) / 2) }).toEqual({ id: f.id, near: false })
+    for (const s of [1, -1]) for (const a of [27.5, 32.5, 37.5, 42.5]) expect(wing.some(([ca, cb]) => Math.abs(ca - s * a) < 0.01 && Math.abs(cb - 18.7) < 0.01)).toBe(true)
+    for (const f of FACILITIES.filter((q) => !q.masaa)) { const r = Math.max(FACILITY_SIZE[f.kind].w, FACILITY_SIZE[f.kind].d) / 2; expect({ id: f.id, near: nearFahdEsc(f.pos[0], f.pos[1], FAHD_ESC.lane / 2 + 0.3 + r) || inMezanin(f.pos[0], f.pos[1], r) }).toEqual({ id: f.id, near: false }) }
   })
-  test('bukaan di pelat lantai atas: mulai dari titik tempat tinggi bebas di bawah pelat habis, selebar kedua lajur, berpagar di tiga sisi', () => {
-    const h = (b: number) => (UPPER_H * (b - INNER_FOOT)) / FAHD_ESC.run
-    // sebelum bukaan, orang yang berdiri di eskalator masih punya tinggi bebas penuh di bawah pelat
+  test('bukaan pelat hanya untuk ruas kedua: tinggi bebas penuh sampai tepinya, berpagar di tiga sisi, simpul di sekitarnya bebas', () => {
+    const h = (u: number) => MEZ_Y + (FAHD_ESC.rise * (u - FAHD_ESC.edge)) / FAHD_ESC.run
     expect(UPPER_H - SLAB_T - h(INNER_WELL.u0)).toBeGreaterThanOrEqual(HEADROOM); expect(UPPER_H - SLAB_T - h(INNER_WELL.u0 + 1)).toBeLessThan(HEADROOM + 0.4)
-    expect(INNER_WELL.u1).toBe(INNER_TOP); expect(INNER_WELL.half).toBeGreaterThanOrEqual(FAHD_ESC.half + FAHD_ESC.lane / 2 + 0.25)
-    for (const g of INNER_ESC) {
-      const poly = innerWell(g), rails = innerRails(g), nav = innerNav(g)
-      expect(poly).toHaveLength(4)
-      // bukaan seluruhnya di pelat lantai 2 (di dalam bangunan utama, di luar cincin teras)
+    // puncak ruas pertama jauh di bawah pelat, jadi tidak perlu bukaan
+    expect(UPPER_H - SLAB_T - MEZ_Y).toBeGreaterThan(HEADROOM + 1)
+    for (const g of MID_ESC) {
+      const poly = innerWell(g), rails = innerRails(g), nav = innerNav(g.side), q = pijak(g), q0 = pijak(INNER_ESC.find((k) => k.side === g.side)!)
       for (const p of poly) { expect(inPoly(p[0], p[1], MAIN_OUTER)).toBe(true); expect(inPoly(p[0], p[1], RING_OUTER)).toBe(false) }
-      const mid = innerAt(g, (INNER_WELL.u0 + INNER_WELL.u1) / 2, FAHD_ESC.b[g.side])
-      expect(inInnerWell(mid[0], mid[1])).toBe(true); expect(inPoly(mid[0], mid[1], poly)).toBe(true)
-      // tiga pagar: dua sisi panjang dan ujung bawah; sisi puncak terbuka, jadi puncak naik dan pijakan turun bebas pagar
+      const mid = innerAt(g, (INNER_WELL.u0 + INNER_WELL.u1) / 2, g.b); expect(inInnerWell(mid[0], mid[1])).toBe(true); expect(inPoly(mid[0], mid[1], poly)).toBe(true)
       expect(rails).toHaveLength(3)
-      for (const p of [nav.up1, nav.dn1, nav.land, nav.lane1, nav.nave1]) { for (const [a, b] of rails) expect(distSegPt(p, a, b)).toBeGreaterThan(0.4); expect(inInnerWell(p[0], p[1])).toBe(false); expect(blockedAt(p[0], UPPER_H, p[1])).toBeNull() }
-      // di lantai dasar: simpul di depan kaki eskalator bebas benda padat
-      for (const p of [nav.nave, nav.side, nav.front, nav.up0, nav.dn0]) expect(blockedAt(p[0], 0, p[1])).toBeNull()
+      for (const p of [q.up1, q.dn1, nav.land, nav.lane, nav.nave]) { for (const [a, b] of rails) expect(distSegPt(p, a, b)).toBeGreaterThan(0.4); expect(inInnerWell(p[0], p[1])).toBe(false); expect(blockedAt(p[0], UPPER_H, p[1])).toBeNull() }
+      for (const p of [nav.nave, nav.lane, nav.front, q0.up0, q0.dn0]) expect(blockedAt(p[0], 0, p[1])).toBeNull()
+      for (const p of [nav.mzA, nav.mzB, q0.up1, q0.dn1, q.up0, q.dn0]) expect(blockedAt(p[0], MEZ_Y, p[1])).toBeNull()
     }
   })
-  test('tinggi permukaan eskalator: nol di kaki, tinggi lantai atas di puncak, dan tidak ada di luar lajur', () => {
+  test('tinggi permukaan eskalator bersambung di mezanin, dan tidak ada di luar lajur', () => {
     for (const r of INNER_RIDES) {
-      const lo = r.up ? r.from : r.to, hi = r.up ? r.to : r.from
+      const [lo, hi] = r.up ? [r.from, r.to] : [r.to, r.from]
       expect(innerEscHeight(lo[0], lo[2])).toBeCloseTo(lo[1], 6); expect(innerEscHeight(hi[0], hi[2])).toBeCloseTo(hi[1], 6)
-      expect(innerEscHeight((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2)).toBeCloseTo((lo[1] + hi[1]) / 2, 6)
       expect(blockedAt((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)).toBeNull()
     }
-    expect(innerEscHeight(...fromFahd((INNER_FOOT + INNER_TOP) / 2, 25))).toBeNull(); expect(innerEscHeight(...innerAt(INNER_ESC[0], INNER_FOOT - 3, FAHD_ESC.b[1]))).toBeNull()
+    expect(innerEscHeight(...fromFahd(40, 25))).toBeNull(); for (const g of LANTAI) expect(innerEscHeight(...innerAt(g, 30, g.b))).toBeNull()
   })
-  test('graf navigasi: tiap kelompok dicapai dari Gerbang Raja Fahd dengan berjalan, naik dan turun hanya lewat lajurnya sendiri', () => {
+  test('graf navigasi: dari Gerbang Raja Fahd ke mezanin lalu ke lantai atas, naik dan turun hanya lewat lajurnya sendiri; Pintu 78 dan 80 dari pelataran', () => {
     const kind = (path: string[]) => path.slice(1).map((id, i) => HARAM_NAV.edges.find((e) => (e.a === path[i] && e.b === id) || (!e.oneWay && e.b === path[i] && e.a === id))!.kind)
-    for (const g of INNER_ESC) {
-      const id = `esd_${g.id}`
+    const G = { ...HARAM_NAV, edges: HARAM_NAV.edges.map((e) => (e.kind === 'stairs' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
+    for (const s of ['selatan', 'utara']) {
+      const id = `esd_${s}`
       expect(kind(findPath(HARAM_NAV, 'g_fahd', `${id}_depan`)!).every((x) => x === 'walk')).toBe(true)
-      expect(kind(findPath(HARAM_NAV, `${id}_depan`, `${id}_bordes`)!)).toEqual(['walk', 'escalator', 'walk'])
-      expect(kind(findPath(HARAM_NAV, `${id}_bordes`, `${id}_depan`)!)).toEqual(['walk', 'escalator', 'walk'])
+      const up = findPath(G, `${id}_depan`, `${id}2_bordes`)!, down = findPath(G, `${id}2_bordes`, `${id}_depan`)!
+      for (const p of [up, down]) { expect(kind(p).filter((x) => x === 'escalator')).toHaveLength(2); expect(p).toContain(`mz_${s}_a`); expect(p).toContain(`mz_${s}_b`) }
+      expect(up.some((x) => x.includes('_turun_'))).toBe(false); expect(down.some((x) => x.includes('_naik_'))).toBe(false)
+      const luar = findPath(HARAM_NAV, `luar_${s}_sisi`, `mz_${s}_pintu`)!; expect(luar).toContain(`luar_${s}_pintu`); expect(kind(luar).filter((x) => x !== 'walk')).toEqual(['stairs'])
     }
-    // lorong tengah lantai atas menerus sampai titik pandang di teras
     expect(kind(findPath(HARAM_NAV, 'lt2_depan', 'pandang')!).every((x) => x === 'walk')).toBe(true)
+  })
+})
+
+describe('mezanin di Gerbang Raja Fahd', () => {
+  test('dinding, pintu 78 dan 80, dan tangga luar menurut peta', () => {
+    for (const s of [1, -1] as const) {
+      for (const [u, b] of MEZ.wall[s]) expect(distPoly(...fromFahd(s * u, b), MAIN_OUTER)).toBeLessThan(0.15)
+      const door = toFahd(...MEZ_DOORS[s > 0 ? 0 : 1]), peta = s > 0 ? [28.2, 5.9] : [-30.4, 6.5]
+      expect(Math.hypot(door[0] - peta[0], door[1] - peta[1])).toBeLessThan(2)
+      const t = INCLINES.find((i) => i.id === (s > 0 ? 'luar_s' : 'luar_u'))!; expect([t.h0, t.h1]).toEqual([0, MEZ_Y])
+      // tangga luar seluruhnya di pelataran, di luar dinding; bordesnya bertemu dinding di depan pintu
+      for (const p of rect(t, 0, 1)) { expect(inPoly(...p, MAIN_OUTER)).toBe(false); expect(distPoly(...p, MAIN_OUTER)).toBeGreaterThan(0.6) }
+      const n = luarNav(s); for (const p of [n.top, n.sudut, n.luar]) { expect(inBordesLuar(...p)).toBe(true); expect(bordesLuar(s).rails.every(([a, b]) => distSegPt(p, a, b) > 0.5)).toBe(true) }
+      expect(inMezanin(...n.dalam)).toBe(true); for (const p of [n.sisi, n.foot]) expect(blockedAt(p[0], 0, p[1])).toBeNull()
+    }
+  })
+  test('lantainya memuat ujung tangga dan eskalator, tingginya di tengah, orang di bawahnya bisa lewat, dan lantai navigasinya dikenali di tengah tangga', () => {
+    expect(MEZ_Y).toBe(UPPER_H / 2); expect(MEZ_Y - 0.35).toBeGreaterThan(HEADROOM + 1)
+    for (const s of [1, -1] as const) {
+      const { polys } = mezanin(s), di = (p: Pt) => polys.some((q) => inPoly(...p, q))
+      for (const u of [27.3, 31, 34.8]) for (const b of [12.6, 15]) expect(di(fromFahd(s * u, b))).toBe(true)
+      for (const [y, f] of [[0, 0], [2, 0], [3.4, 5], [MEZ_Y, 5], [7.4, 5], [8.4, 1], [UPPER_H, 1], [MEZ2_Y, 6], [HH.main, 3]] as const) expect(climbFloor(...fromFahd(s * 24, 8), y)).toBe(f)
+    }
+    expect(climbFloor(0, 80, 3)).toBeNull()
   })
 })

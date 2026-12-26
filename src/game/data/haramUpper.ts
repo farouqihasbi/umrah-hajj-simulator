@@ -1,5 +1,6 @@
 import { fromFahd, type Pt } from '../config/haram'
-import { INNER_ESC, INNER_RIDES, INNER_TOP } from '../config/haramEscalators'
+import { MEZ_Y } from '../config/fahd'
+import { INNER_ESC, INNER_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV } from './haramNav'
 import { INTERIOR, UPPER_Y } from './interior'
 
@@ -75,30 +76,32 @@ const RAIL_U: Pt = [-8.2 / Math.hypot(8.2, 43.8), 43.8 / Math.hypot(8.2, 43.8)]
 export const balconySpot = (d: number, east = 0): Pt => [INTERIOR.balcony[0] + RAIL_U[0] * d + RAIL_U[1] * east, INTERIOR.balcony[1] + RAIL_U[1] * d - RAIL_U[0] * east]
 
 /**
- * Perjalanan naik-turun eskalator dalam: lorong tengah di dalam Gerbang Raja Fahd → eskalator naik → lorong tengah lantai atas (berhenti
+ * Perjalanan naik-turun eskalator dalam: lorong tengah di dalam Gerbang Raja Fahd → eskalator ke mezanin → eskalator ke lantai atas → lorong tengah lantai atas (berhenti
  * menghadap kiblat) → eskalator turun → kembali. Orang bernomor genap memakai kelompok selatan, yang ganjil kelompok utara.
  */
 export function escalatorTrip(k: number, off: number, v: number): Trip {
-  const g = INNER_ESC[k % 2], id = `esd_${g.id}`, up = INNER_RIDES.find((r) => r.group === g.id && r.up)!, down = INNER_RIDES.find((r) => r.group === g.id && !r.up)!
-  const rest = fromFahd(g.side * (1.5 + (k % 3)), 35 + (k % 4) * 2.5)
+  const s = INNER_ESC[k % 2], id = `esd_${s.id}`, mz = `mz_${s.id}`, lorong = node('esd_lorong1')
+  const lajur = (group: string, up: boolean, y0: number, y1: number): Stop[] => { const r = INNER_RIDES.find((q) => q.group === group && q.up === up)!; return [{ p: [r.from[0], r.from[2]], y: y0 }, { p: [r.to[0], r.to[2]], y: y1, ride: r.seconds }] }
+  const rest = fromFahd(s.side * (1.5 + (k % 3)), 35 + (k % 4) * 2.5)
   return buildTrip([
     { p: node('esd_lorong'), y: 0, pause: 3 + (k % 4) * 2 },
     { p: node(`${id}_sisi`), y: 0 },
     { p: node(`${id}_depan`), y: 0 },
-    { p: [up.from[0], up.from[2]], y: 0 },
-    { p: [up.to[0], up.to[2]], y: UPPER_Y, ride: up.seconds },
-    { p: node(`${id}_naik_1`), y: UPPER_Y },
-    { p: node(`${id}_bordes`), y: UPPER_Y },
-    { p: node(`${id}_lajur1`), y: UPPER_Y },
-    { p: node(`${id}_lorong1`), y: UPPER_Y },
+    ...lajur(s.id, true, 0, MEZ_Y),
+    { p: node(`${mz}_a`), y: MEZ_Y },
+    { p: node(`${mz}_b`), y: MEZ_Y },
+    ...lajur(`${s.id}2`, true, MEZ_Y, UPPER_Y),
+    { p: node(`${id}2_bordes`), y: UPPER_Y },
+    { p: node(`${id}2_lajur1`), y: UPPER_Y },
+    { p: lorong, y: UPPER_Y },
     { p: rest, y: UPPER_Y, pause: 7 + (k % 3) * 4, face: qibla(rest) },
-    { p: node(`${id}_lorong1`), y: UPPER_Y },
-    { p: node(`${id}_lajur1`), y: UPPER_Y },
-    { p: node(`${id}_bordes`), y: UPPER_Y },
-    { p: node(`${id}_turun_1`), y: UPPER_Y },
-    { p: [down.from[0], down.from[2]], y: UPPER_Y },
-    { p: [down.to[0], down.to[2]], y: 0, ride: down.seconds },
-    { p: node(`${id}_turun_0`), y: 0 },
+    { p: lorong, y: UPPER_Y },
+    { p: node(`${id}2_lajur1`), y: UPPER_Y },
+    { p: node(`${id}2_bordes`), y: UPPER_Y },
+    ...lajur(`${s.id}2`, false, UPPER_Y, MEZ_Y),
+    { p: node(`${mz}_b`), y: MEZ_Y },
+    { p: node(`${mz}_a`), y: MEZ_Y },
+    ...lajur(s.id, false, MEZ_Y, 0),
     { p: node(`${id}_depan`), y: 0 },
     { p: node(`${id}_sisi`), y: 0 },
   ], v, off, 0.45)

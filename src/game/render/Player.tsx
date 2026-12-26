@@ -175,7 +175,7 @@ export function Player() {
 
     // ---------- eskalator dan lift (lantai dasar ⇄ lantai atas ⇄ atap) ----------
     if (playing && !ride.current && !ritual) {
-      const r = MAKKAH_RIDES.find((q) => q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      const r = MAKKAH_RIDES.find((q) => Math.abs(pos.y - q.from[1]) < 1.5 && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) ride.current = { r, t: 0 }
     }
     const { lift, rig, inLift, carried, spot: liftSpot, view: liftView } = stepLift({ b, dt, playing, tapped, ritual, riding: !!ride.current })

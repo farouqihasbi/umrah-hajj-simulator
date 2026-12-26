@@ -112,7 +112,7 @@ test("ruang Mas'a setinggi 11,75 m: dinding, plafon, lampu hijau dan ambang ke r
   expect(panel.min[1]).toBeCloseTo(CEIL_H, 3); expect(panel.max[1]).toBeLessThanOrEqual(CEIL_H + 0.36)
   // lampu hijau tergantung di bawah balok, jauh di atas kepala
   expect(lamp.max[1]).toBeLessThan(CEIL_H - 0.6); expect(lamp.min[1]).toBeGreaterThan(CEIL_H - 1.2)
-  // lebih tinggi dari lantai dasar masjid (9,80) dan tetap di bawah atap bangunan utama dan atap Mas'a
+  // lebih tinggi dari lantai dasar masjid (10,5) dan tetap di bawah atap bangunan utama dan atap Mas'a
   expect(CEIL_H).toBeGreaterThan(HH.ring); expect(CEIL_H).toBeLessThan(HH.main); expect(HH.masaa).toBeGreaterThan(CEIL_H)
   // ambang menutup dari plafon ruang masjid sampai plafon Mas'a, sepanjang sisi yang terbuka ke ruang masjid
   const [[a, b]] = fasciaRuns()

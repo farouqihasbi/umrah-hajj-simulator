@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
 import { FAHD_HALL, inPoly } from '../../config/haram'
-import { FAHD_RISES, FAHD_STAIR, INCLINES, fahdLanding, inclineHeight } from '../../config/haramStairs'
+import { FAHD_RISES, FAHD_STAIR, INCLINES, inclineHeight } from '../../config/haramStairs'
 import { LIFT, LIFTS } from '../../logic/haramLift'
 import { ESC_LIFT, VT, escLanes, flightSteps, flights, laneMods, liftMods, postMods, railMods, rails } from '../../data/haramVertikal'
 import { VERTIKAL_MODULES, type VertikalModName } from './vertikalModules'
+import { mezanin } from '../../config/fahd'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/vertikal_haram.glb')), gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
 type Prim = { indices: number; material: number; attributes: Record<string, number> }
@@ -41,10 +42,10 @@ test('eskalator: satu lajur gambar per lajur yang membawa pemain, badannya menya
     // setelah bergeser satu anak tangga penuh, yang teratas tepat di lantai puncak; pada fase 0 yang terbawah tersembunyi di bawah lantai
     const top = g.steps[g.steps.length - 1], r = h / Math.round(h / VT.rise)
     expect(top.p[1] + r).toBeCloseTo(l.y1 + ESC_LIFT, 6); expect(g.steps[0].p[1]).toBeCloseTo(l.y0 - r + ESC_LIFT, 6)
-    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah (badan eskalator ke atap: 3,9% karena tingginya 11,2 m);
-    // di Perluasan Raja Abdullah panjang datarnya 14,3 m menurut peta, jadi untuk naik 9,8 m badannya dipendekkan 16% (kemiringan 34,4°)
-    const ka = inKa(...l.foot) ? 0.16 : 0
-    for (const [m, tol] of [[first, ka || 0.04], [top, ka || 0.01]] as const) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(tol); expect(Math.abs(m.s![2] - 1)).toBeLessThan(tol) }
+    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah (badan ruas setengah lantai: 7,1% karena jumlah anak tangganya dibulatkan);
+    // di Perluasan Raja Abdullah panjang datarnya 14,3 m di peta dan 15 m di sini, jadi untuk naik 10,5 m badannya dipendekkan 20% (kemiringan 35°)
+    const ka = inKa(...l.foot) ? 0.2 : 0
+    for (const [m, tol] of [[first, ka || 0.08], [top, ka || 0.03]] as const) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(tol); expect(Math.abs(m.s![2] - 1)).toBeLessThan(tol) }
   }
 })
 
@@ -63,14 +64,13 @@ test('tangga: pijakannya di sekitar bidang yang diinjak pemain, tinggi satu anak
   const posts = postMods(rails()); for (const [i, a] of posts.entries()) for (const b of posts.slice(i + 1)) expect(Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2])).toBeGreaterThanOrEqual(0.3)
 })
 
-test('bordes tangga Raja Fahd: di tengah tinggi, di dalam dinding sayap, dan menyentuh ujung kedua ruas', () => {
+test('mezanin Gerbang Raja Fahd: di tengah tinggi, di dalam dinding sayap, dan menyentuh ujung kedua ruas tangga', () => {
   for (const s of [1, -1] as const) for (const [r, { h0, mid, h1 }] of FAHD_RISES.entries()) {
-    const l = fahdLanding(s); expect(mid).toBeCloseTo((h0 + h1) / 2, 6)
-    for (const [x, z] of l.poly) expect({ s, x, on: inPoly(x, z, FAHD_HALL) }).toEqual({ s, x, on: true })
+    const { polys } = mezanin(s); expect(mid).toBeCloseTo((h0 + h1) / 2, 6)
     const [f1, f2] = INCLINES.filter((i) => i.id.startsWith(s > 0 ? 'fahd_s' : 'fahd_u')).slice(r * 2)
     expect([f1.h0, f1.h1, f2.h0, f2.h1]).toEqual([h0, mid, mid, h1])
-    // selangkah melewati ujung ruas pertama dan sebelum kaki ruas kedua, orang berdiri di bordes
-    for (const [p, q] of [[f1.bottom, f1.top], [f2.top, f2.bottom]]) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); expect(inPoly(q[0] + ((q[0] - p[0]) / L) * 0.7, q[1] + ((q[1] - p[1]) / L) * 0.7, l.poly)).toBe(true) }
+    // selangkah melewati ujung ruas pertama dan sebelum kaki ruas kedua, orang berdiri di mezanin
+    for (const [p, q] of [[f1.bottom, f1.top], [f2.top, f2.bottom]]) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); expect(polys.some((o) => inPoly(q[0] + ((q[0] - p[0]) / L) * 0.7, q[1] + ((q[1] - p[1]) / L) * 0.7, o))).toBe(true) }
   }
   expect(FAHD_STAIR.b2 - FAHD_STAIR.b1).toBeGreaterThan(FAHD_STAIR.width)
 })

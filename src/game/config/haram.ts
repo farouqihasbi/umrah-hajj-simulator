@@ -27,12 +27,12 @@ export const MAIN_OUTER: Pt[] = [...MAIN_EAST, [75.9, -151.3], [74.9, -158.1], [
 export const KA_EXT: Pt[] = [[32, -368], [21, -200], [-46, -196], [-98, -176], [-159, -124], [-193, -58], [-353, -115], [-373, -131], [-363, -157], [-344, -150], [-291, -239], [-305, -251], [-290, -268], [-277, -261], [-231, -291], [-236, -306], [-193, -333], [-180, -325], [-134, -355], [-139, -368], [-114, -377], [-109, -359], [-5, -373], [-5, -394], [24, -393]]
 
 /**
- * tinggi (m). Bangunan utama 21 dari tag OSM. Lantai atas dan teras serambi 9,80: tinggi lantai dasar sayap Raja Fahd menurut Saudipedia
- * (tag OSM untuk serambi 9,5; di permainan kedua lantai dibuat satu ketinggian). Plafon lantai dasar = 9,80 dikurangi pelat 0,6.
+ * tinggi (m). Bangunan utama 21 dari tag OSM. Lantai atas dan teras serambi 10,5: lihat config/fahd.ts `UPPER_H`.
+ * Plafon lantai dasar = 10,5 dikurangi pelat 0,6.
  */
 /** tinggi satu petak modul dinding luar di masjid.glb (dibuat setinggi satu lantai bangunan utama) */
 export const FASAD_H = 10.5
-export const HH = { ring: 9.8, main: 21, masaa: 30, ka: 35.5, ceil: 9.2 } as const
+export const HH = { ring: 10.5, main: 21, masaa: 30, ka: 35.5, ceil: 9.9 } as const
 
 /** menara (way OSM man_made=tower, tower:type=minaret). Tinggi: 89 m menara lama, 137,5 m menara perluasan Raja Abdullah */
 export const MINARETS: { x: number; z: number; h: number }[] = [
@@ -241,7 +241,9 @@ export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
 const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.floor === floor && distSeg(x, z, l.run[0], l.run[1]) < l.half)
 /** kaki tangga dan ramp di lantai dasar: tempat orang naik, bebas tiang */
 const nearFoot = (x: number, z: number) => INCLINES.some((i) => i.h0 === 0 && Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
-const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, 3)
+/** jarak tiang ke sumbu lajur eskalator: setengah lajur, dinding tepinya, dan umpak tiang; deret tiang di sampingnya tetap berdiri */
+export const TIANG_ESC = 1.35
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, TIANG_ESC)
 /** lubang jalan turun ke Mataf dan jalan di kedua sisinya; tiang lantai atas di atasnya tetap berdiri */
 export const nearDown = (x: number, z: number) => DOWN.some((i) => inPoly(x, z, rect(i, -0.05, 1.12, i.width > 4 ? 4 : 1.6)))
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */

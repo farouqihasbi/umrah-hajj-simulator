@@ -47,7 +47,7 @@ export function HaramPerlengkapan({ zones, night = false }: { zones: ZoneId[]; n
   useMemo(() => spinning(materials.bilah), [materials])
   useFrame((_, dt) => {
     if (group.current) group.current.visible = playerPos.y < 8.6
-    if (upper.current) upper.current.visible = playerPos.y > 3 && levelAt(playerPos.y) < 2
+    if (upper.current) upper.current.visible = levelAt(playerPos.y) === 1
     // Sangat ringan: kipas diam
     if (useGame.getState().quality !== 'lite') spin.value = (spin.value + Math.min(dt, 0.1) * SPEED) % (2 * Math.PI)
   })

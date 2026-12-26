@@ -11,6 +11,7 @@ import { edgeArches, edgeRail, lorongColumns, wallBays, wellSides } from '../../
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, runBox } from './geo'
+import { ShowIf } from './MasaaUpper'
 import { InstLod } from './InstLod'
 
 const STONE = '#f6f3ea'
@@ -33,6 +34,8 @@ function GroundSlab() {
   )
 }
 
+/** isi lorong Mataf digambar bila pemain di bawah, atau cukup dekat untuk melihatnya lewat tepi Mataf dan lubang tangga; dari sayap yang jauh lantainya menutupi semuanya */
+export const lorongTampak = (x: number, y: number, z: number) => y < -1 || Math.hypot(x, z) < 150
 /** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, tiang, dan deret lengkung di tepi Mataf */
 function Corridor({ night }: { night: boolean }) {
   const g = useMemo(() => {
@@ -60,7 +63,7 @@ function Corridor({ night }: { night: boolean }) {
       <mesh geometry={g.ceil} material={ceilMat} castShadow />
       <mesh geometry={g.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
       <InstLod name="pagar" items={g.rail} />
-      <Suspense fallback={null}><InstLod name="lm_lengkung" items={g.arches} /><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense>
+      <ShowIf when={lorongTampak}><Suspense fallback={null}><InstLod name="lm_lengkung" items={g.arches} /><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense></ShowIf>
     </>
   )
 }

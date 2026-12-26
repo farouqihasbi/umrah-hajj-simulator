@@ -30,7 +30,7 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 ORN = json.load(open(os.path.join(HERE, '../rhino/ornamen.json'), encoding='utf8'))
 # ukuran modul dari Rhino (tools/rhino/interior.json), dipakai untuk susunan bake
 PARAM = json.load(open(os.path.join(HERE, '../rhino/interior.json'), encoding='utf8'))['modul']
-BAY, H = 9.0, 9.2
+BAY, H = 9.0, 9.9
 
 # ---------------------------------------------------------------- atlas
 GD, GM, GL = (142, 102, 34), (222, 174, 74), (250, 222, 140); LG = 150
@@ -346,7 +346,7 @@ for o in B5.values(): o.location = (0, 0, 0); o.hide_render = True
 for o in B.values(): o.hide_render = False
 
 # lantai atas sayap Raja Fahd: kisi 5 m yang sama, ruangnya lebih tinggi (HA), lengkungan `riwaq5a`, kapital dan plafon digeser ke atas
-HA = PARAM['riwaq5a']['tinggi']; NAIK = PARAM['riwaq5a']['awal'] - PARAM['kapital']['awal']
+HA = PARAM['riwaq5a']['tinggi']; NAIK = PARAM['riwaq5a']['awal'] - PARAM['kapital']['puncak']
 for i in range(-3, 5):
     for j in range(-3, 5):
         x, z = i * BAY5, j * BAY5

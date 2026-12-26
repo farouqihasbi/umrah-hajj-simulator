@@ -3,7 +3,7 @@
 import { FAHD_HALL, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, RING_OUTER } from '../../src/game/config/haram'
 import { ESC_BLOCKS, escFootprint } from '../../src/game/config/haramEscalators'
 import { KAABA_CORNERS, MASAA, fromMasaa } from '../../src/game/config/world'
-import { fahdLanding } from '../../src/game/config/haramStairs'
+import { bordesLuar, mezanin } from '../../src/game/config/fahd'
 import { escLanes, flights } from '../../src/game/data/haramVertikal'
 import { LIFTS } from '../../src/game/logic/haramLift'
 import osm from '../../docs/peta/lift-tangga-osm.json'
@@ -23,7 +23,7 @@ function isi(m: number, tulisan: [number, number, string, string?][], nomor: [nu
   return [denah,
     ...escLanes().map((l) => garis([l.foot, l.top], WARNA.eskalator, 5)),
     ...flights().filter((f) => f.steps).map((f) => garis([f.bottom, f.top], WARNA.tangga, 7)),
-    ...([1, -1] as const).map((s) => poly(fahdLanding(s).poly, WARNA.tangga, WARNA.tangga)),
+    ...([1, -1] as const).flatMap((s) => [...mezanin(s).polys, ...bordesLuar(s).polys]).map((p) => poly(p, '#cfe0d2', '#cfe0d2')),
     ...LIFTS.map((l) => petak(l.at, Math.max(1.5, 5 * m), `fill="${WARNA.lift}"`)),
     // titik peta di atasnya, bertepi gelap: jaraknya dari benda permainan terbaca langsung
     ...osm.benda.map((b) => b.jenis === 'lift' ? petak(b.titik[0], 5 * m, `fill="none" stroke="${WARNA.lift}" stroke-width="${2 * m}"`) : garis(b.titik, b.jenis === 'eskalator' ? '#7d3300' : '#0c4526', 1.8, '5 3')),

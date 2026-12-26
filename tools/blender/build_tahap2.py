@@ -24,8 +24,8 @@ CFG = open(os.path.join(HERE, '../../src/game/config/haram.ts'), encoding='utf8'
 
 # kurva ornamen dari Rhino (tools/rhino/ornamen.py)
 ORN = json.load(open(os.path.join(HERE, '../rhino/ornamen.json'), encoding='utf8'))
-BAY, H1 = 5.6, 9.8                # serambi Mataf (HH.ring)
-BAY2, H2 = 15.1, 11.2             # deret lengkung besar lantai 2: satu modul fasad (RING.module, HH.main - HH.ring)
+BAY, H1 = 5.6, 10.5               # serambi Mataf (HH.ring)
+BAY2, H2 = 15.1, 10.5             # deret lengkung besar lantai 2: satu modul fasad (RING.module, HH.main - HH.ring)
 FASAD = (4.5, 10.5)               # satu petak dinding luar, satu lantai
 
 # ---------------------------------------------------------------- atlas
@@ -120,14 +120,14 @@ for y0, y1, y2 in ((385, 170, 78),):
     for j in range(15): A.line(px('fasad', [(47, y0 - j * 15), (133, y0 - j * 15)]), 2.4, (138, 104, 62), 150, 150, 0)
 
 # ---- tambahan: marmer abu-abu kebiruan, girih, terakota, tambur, jendela hijau, kaca atap, genteng hijau
-# tiang persegi: satu lempeng marmer kelabu tua berawan putih, sambungan mendatar saja; dan kisi hawa dingin di umpak tiang bulat
-fill('marmer_pilar', (104, 110, 112), 128, 60, 0); rng = np.random.default_rng(17)
-for k in range(150): x, y, r = rng.uniform(0, 70), rng.uniform(0, 290), rng.uniform(3, 11); g = float(rng.uniform(-22, 34)); A.poly(px('marmer_pilar', [(x + r * math.cos(t) * .8, y + r * math.sin(t) * 1.3) for t in np.linspace(0, 6.28, 14)]), tuple(int(c + g) for c in (108, 114, 114)), 128, 60, 0)
+# tiang persegi: satu lempeng marmer kelabu muda berurat gelap (foto haram-00 dan haram-01), sambungan mendatar saja; dan kisi hawa dingin di umpak tiang bulat
+fill('marmer_pilar', (170, 172, 168), 128, 60, 0); rng = np.random.default_rng(17)
+for k in range(150): x, y, r = rng.uniform(0, 70), rng.uniform(0, 290), rng.uniform(3, 11); g = float(rng.uniform(-24, 26)); A.poly(px('marmer_pilar', [(x + r * math.cos(t) * .8, y + r * math.sin(t) * 1.3) for t in np.linspace(0, 6.28, 14)]), tuple(int(c + g) for c in (172, 174, 169)), 128, 60, 0)
 for k in range(30):
     x, y = rng.uniform(0, 70), rng.uniform(0, 290); L = [(x, y)]
     for _ in range(6): x, y = min(69, max(1, x + rng.uniform(-6, 9))), min(289, max(1, y + rng.uniform(-3, 13))); L.append((x, y))
-    A.line(px('marmer_pilar', L), float(rng.uniform(.5, 1.2)), (154, 160, 157) if rng.random() < .7 else (74, 80, 83), 128, 60, 0)
-for y in (72, 145, 218): A.line(px('marmer_pilar', [(0, y), (70, y)]), 1.2, (70, 74, 78), 80, 110, 0)
+    A.line(px('marmer_pilar', L), float(rng.uniform(.5, 1.2)), (206, 207, 201) if rng.random() < .45 else (112, 116, 115), 128, 60, 0)
+for y in (72, 145, 218): A.line(px('marmer_pilar', [(0, y), (70, y)]), 1.2, (128, 130, 127), 80, 110, 0)
 fill('hawa', (226, 222, 210), 140, 90, 0); A.poly(px('hawa', [(8, 5), (152, 5), (152, 31), (8, 31)]), (74, 74, 70), 60, 130, 0)
 for i in range(13): A.line(px('hawa', [(14 + i * 11, 5), (14 + i * 11, 31)]), 2.6, (214, 210, 196), 170, 90, 0)
 for y in (13, 22): A.line(px('hawa', [(8, y), (152, y)]), 2.2, (214, 210, 196), 170, 90, 0)
@@ -463,7 +463,7 @@ def kubah(reg, lod):
 
 MOD = {
     'tiang': lambda l: tiang('tiang', l), 'tiang_kotak': lambda l: tiang('tiang_kotak', l), 'tiang2': lambda l: tiang('tiang_atas', l),
-    'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, 1.05, 1.4, 3.6, 9.6, l),
+    'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, 1.05, 1.4, 3.5, 8.9, l),
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
     'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
     'fasad_krem': fasad_krem, 'mercon': mercon, 'serambi': lambda l: utsmani('serambi', l), 'kubah_serambi': lambda l: utsmani('kubah', l), 'tiang_serambi': lambda l: utsmani('tiang', l), 'pilar_serambi': lambda l: utsmani('pilar', l), 'lampu_atap': lampu_atap, 'ventilasi': ventilasi, 'atap_kaca': atap_kaca,

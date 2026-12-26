@@ -19,10 +19,10 @@ describe("lantai satu Mas'a", () => {
   test('tinggi: di atas plafon lantai dasar 11,75 m, ruang setinggi 8,5 m, masih di bawah atap; berbeda dari lantai atas masjid', () => {
     expect(MASAA_UP.y).toBeGreaterThan(CEIL_H + 0.36 + MASAA_UP.slab); expect(MASAA_UP.y - CEIL_H).toBeCloseTo(1, 5)
     expect(MASAA_UP.h).toBe(8.5); expect(MASAA_UP_CEIL).toBeLessThan(HH.masaa); expect(MASAA_UP.y).toBeGreaterThan(UPPER_H + 2)
-    expect(FLOOR_Y).toEqual([0, UPPER_H, MASAA_UP.y, HH.main, MATAF_Y])
+    expect(FLOOR_Y).toEqual([0, UPPER_H, MASAA_UP.y, HH.main, MATAF_Y, UPPER_H / 2, (UPPER_H + HH.main) / 2])
     // lantai navigasi dari ketinggian: pemain berdiri 0,05 m di atas tiap lantai
-    expect([0.05, UPPER_H + 0.05, MASAA_UP.y + 0.05].map(navFloor)).toEqual([0, 1, 2]); expect(navFloor(UPPER_H + 1.1)).toBe(1)
-    expect(FLOOR_Y.map(navFloor)).toEqual([0, 1, 2, 3, 4]); expect(levelOf(MASAA_UP.y)).toBe(1)
+    expect([0.05, UPPER_H + 0.05, MASAA_UP.y + 0.05].map(navFloor)).toEqual([0, 1, 2]); expect(navFloor(UPPER_H + 0.8)).toBe(1)
+    expect(FLOOR_Y.map(navFloor)).toEqual([0, 1, 2, 3, 4, 5, 6]); expect(levelOf(MASAA_UP.y)).toBe(1)
   })
   test('pelat menutup seluruh Mas\'a sampai dindingnya, dengan bukaan bundar di atas Safa (besar) dan Marwah (lebih kecil)', () => {
     expect([UP_BOX.z0, UP_BOX.z1]).toEqual([Z_NORTH - 0.5, Z_SOUTH + 0.5]); expect([UP_BOX.x0, UP_BOX.x1]).toEqual([MASAA.x0 - 0.5, MASAA.x1 + 0.5])

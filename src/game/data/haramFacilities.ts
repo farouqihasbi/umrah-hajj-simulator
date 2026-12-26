@@ -135,7 +135,7 @@ export const FACILITIES: Facility[] = [
   RIWAQ_INFO('abdulaziz', -1), RIWAQ_INFO('umrah', -1), RIWAQ_INFO('fath', 1),
   // di depan kelompok eskalator dalam sisi selatan Gerbang Raja Fahd, menghadap orang yang datang dari gerbang
   { id: 'info_eskalator', kind: 'info', name: 'Eskalator ke lantai atas', pos: fromFahd(5.6, 13.6), ry: yaw([-FAHD_V[0], -FAHD_V[1]]), stand: fromFahd(5.6, 11.6), node: '', link: [], info: {
-    fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Dua kelompok eskalator ini berdiri di kiri dan kanan Gerbang Raja Fahd; dua bangunan eskalator lain ada di ujung utara dan selatan perluasan. Pengguna kursi roda memakai lift.',
+    fungsi: 'Eskalator, tangga, dan lift menghubungkan lantai dasar dengan lantai atas, tempat salat dan tawaf saat lantai dasar penuh. Dua kelompok eskalator ini berdiri di kiri dan kanan Gerbang Raja Fahd dan berbalik di mezanin, lantai antara yang punya pintu sendiri ke pelataran (78 dan 80); dua bangunan eskalator lain ada di ujung utara dan selatan perluasan. Pengguna kursi roda memakai lift.',
     adab: 'Berdiri tenang dan berpegangan, rapikan kain ihram atau gamis supaya tidak terjepit, dan dahulukan lansia. Jangan berhenti tepat di ujung eskalator.' } },
   { id: 'info_ke_masaa', kind: 'info', name: "Jalan ke Mas'a", pos: [92, -4.3], ry: 0, stand: [92, -2.3], node: '', link: [], info: {
     fungsi: "Lorong timur ini menghubungkan Mataf dengan Mas'a, tempat sa'i. Sa'i dimulai dari Safa, di ujung selatan Mas'a.",

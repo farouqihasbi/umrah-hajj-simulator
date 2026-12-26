@@ -17,8 +17,8 @@ export const DECOR = {
   lampStep: RING.module,
   /** jarak antarlentera di sayap Raja Fahd (tiga petak kisi 5 m) */
   wingStep: 15,
-  /** lampu lantai dasar: tergantung dari plafon (9,2 m), badan lentera di sekitar `lampY` */
-  lampY: 7.15, lampDrop: HH.ceil - 7.15,
+  /** lampu lantai dasar: tergantung dari plafon (9,9 m), badan lentera di sekitar `lampY` */
+  lampY: 7.85, lampDrop: HH.ceil - 7.85,
   /** plafon lantai 2 tepat di bawah atap, dan pembesaran lampu gantung (tinggi 2,9 m) di ruang yang tinggi itu */
   ceil2: HH.main - 0.05, chandelierS: 1.3,
   /** jarak bebas lampu dari tiang, dinding, tangga dan eskalator (meter) */

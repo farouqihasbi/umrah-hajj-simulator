@@ -140,7 +140,8 @@ def bangun(p):
 
     def kapital():
         """kapital marmer putih: leher bundar mekar menjadi bujur sangkar, pita zigzag, pita relung kecil, papan atas, dan tetes di keempat sudut; di atasnya empat
-        tiang kecil berulir di sudut pertemuan lengkung. kaki = jari-jari tiang, awal = puncak papan atas, sayap = setengah papan, dalam = tinggi kapital, tinggi = puncak tiang kecil"""
+        tiang kecil berulir di sudut pertemuan lengkung. kaki = jari-jari tiang, awal = puncak papan atas, sayap = setengah papan, dalam = tinggi kapital, tinggi = puncak tiang kecil,
+        puncak = tinggi ruas kedua (tempat lengkung bertumpu)"""
         k, y0, A, hb, yt = p['kaki'], p['awal'], p['sayap'], p['dalam'], p['tinggi']; yk = y0 - hb; B = A - .08; f = lambda q: yk + hb * q
         if A <= k + .15: raise ValueError('papan atas kapital harus lebih lebar daripada tiang')
         if yt < y0 + .8: raise ValueError('tiang kecil di atas kapital terlalu pendek')
@@ -151,6 +152,13 @@ def bangun(p):
         segi('papan', '', [(B - .02, f(.49)), (B - .05, f(.485))], K1, bahan='marmer'); segi('papan', '', [(B, f(.80)), (A, f(.84)), (A, y0 - .03), (A - .03, y0), (.001, y0)], [(1, 4), (1, 4), None], bahan='marmer')
         segi('kapital', '', [(k, yk), (A, f(.7)), (A, y0)], [None, None, (1, 2)], bahan='marmer')
         putar('tetes', 'marmer', '', [(.0001, f(.36)), (.035, f(.44)), (.055, f(.60)), (.035, f(.72)), (.065, f(.80))], [(6, 4), None, None], pusat=(A - .07, A - .07), sudut=PUTAR, n=6, halus=False)
+        yr = p['puncak']                                          # ruas kedua di atas kapital (0 = tanpa ruas): badan persegi berceruk, lalu konsol tempat lengkung bertumpu
+        if yr > 0:
+            c = A - .14
+            if not y0 + .5 < yr < yt: raise ValueError('ruas di atas kapital harus berakhir di antara papan kapital dan puncak tiang kecil')
+            segi('ruas', '', [(c + .03, y0), (c + .03, y0 + .09), (c, y0 + .12)], [(1, 2), None, None], bahan='marmer'); segi('ceruk', 'relung', [(c, y0 + .12), (c, yr - .22)], [(1, 1), None, None], 'uv')
+            segi('konsol', '', [(c, yr - .22), (c + .02, yr - .18), (c + .09, yr - .06), (c + .09, yr), (.001, yr)], [(1, 4), None, None], bahan='marmer'); segi('ceruk', 'relung', [(c, y0), (c, yr)], [None, (1, 1), None], 'uv')
+            segi('ruas', '', [(c, y0), (c, yr)], [None, None, (1, 1)], bahan='marmer')
         q, r, a, b = A - .15, .075, y0 + .16, yt - .16
         putar('kecil', 'marmer', '', [(r + .05, y0), (r + .05, y0 + .08), (r + .01, a)], [(6, 2), None, None], pusat=(q, q), sudut=PUTAR, n=6, halus=False)
         putar('kecil', 'marmer', '', [(r, b), (r + .06, b + .09), (r + .06, yt), (.0001, yt)], [(6, 3), None, None], pusat=(q, q), sudut=PUTAR, n=6, halus=False)

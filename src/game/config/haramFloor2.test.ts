@@ -11,8 +11,8 @@ describe('lantai 2 Masjidil Haram', () => {
     for (const [x, z] of cols) { expect(inFahd(x, z)).toBe(false); expect(distPoly(x, z, FAHD_HALL)).toBeGreaterThan(3) }
     expect(floor2Columns().length).toBe(cols.length + upperWingCells().length)
   })
-  test('tinggi lantai atas 9,80 m (Saudipedia: tinggi lantai dasar sayap Raja Fahd), teras serambi di ketinggian yang sama', () => {
-    expect(UPPER_H).toBe(9.8); expect(HH.ring).toBe(UPPER_H)
+  test('tinggi lantai atas 10,5 m (tinggi lantai dasar bangunan lama: Dunia al-Watan 133780), teras serambi di ketinggian yang sama', () => {
+    expect(UPPER_H).toBe(10.5); expect(HH.ring).toBe(UPPER_H)
     // plafon lantai dasar = lantai atas dikurangi pelat 0,6 m
     expect(HH.ceil).toBeCloseTo(UPPER_H - 0.6, 6)
   })

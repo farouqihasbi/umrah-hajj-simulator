@@ -1392,3 +1392,19 @@ Cabang `claude/lantai-mataf`. Lantai kedua dari urutan yang disepakati (atap, la
   - Tinggi awal pemain dihitung di satu tempat (`startHeight`, `config/haram.ts`), jadi simpanan lama di pelataran mulai di lantai Mataf.
   - Lantai yang tercatat di atap dan di Mataf mengikuti tinggi pemain; label atap kini "Atap masjid".
   - Uji: 953 tes lulus, build lulus; `?autopilot=umrah`, `interior`, `mw`, `zamzam` dan `sai` berakhir `screen=complete`; lift dicoba di browser pada mode bebas dan umrah; simpanan lama dimuat ulang dan mulai di -4,9 m.
+
+## Lantai dasar Masjidil Haram: tinggi, tiang dan mezanin (2026-12-26)
+
+Cabang `claude/lantai-dasar`, dimulai dari kerja Perluasan Raja Abdullah yang belum selesai (`9107013`). Diminta pemilik proyek: "Saya merasa tinggi lantai 1 nya kok rendah ya", lalu "Lantai dasar", "Ada mezanin".
+
+- **Tingkat**: lantai dasar 10,5 m (dulu 9,8), lantai atas ikut naik ke 10,5 dan atap ke 21. Dua mezanin di kiri dan kanan Gerbang 79 (5,25 dan 15,75), dengan pintu 78 dan 80 dan tangga luar. Dasar angkanya di `docs/ARSITEKTUR-HARAM.md` "Lantai dasar"; tinggi mezanin **perkiraan**.
+- **Eskalator** gerbang Fahd kini dua ruas lewat mezanin; bantalan naiknya dipersempit dan sisinya berdinding supaya pemain tidak tersangkut.
+- **Perbaikan waktu uji**: dua titik jalan misi interior digeser karena pemain memotong sudut ke rak mushaf dan eskalator. Lorong bawah tidak digambar dari jauh dan tiang digambar sampai 130 m, supaya segitiga per layar kembali di bawah 300.000.
+- **Uji**: 963 tes lulus, build produksi lulus. Pemain otomatis menempuh 24 rute tangga dan eskalator; `?autopilot=umrah`, `interior`, `mw`, `zamzam` dan `sai` berakhir `screen=complete`; lift jalan di mode bebas dan umrah; simpanan lama dimuat ulang. Peta tujuh lantai muat di layar 360 px.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi, siang; laptop sedang dipakai program lain): lantai atas 43, Gerbang Raja Fahd 40, eskalator 34, mezanin 35, lantai dasar 37 sampai 48, Mataf 49 sampai 54, pelataran 30 sampai 39. Satu pengukuran di pelataran 11,9 karena jeda 7,9 detik. Tahap sebelumnya mencatat 62 di Gerbang Raja Fahd; penurunannya **belum dipastikan** karena beban laptop atau karena perubahan ini.
+- **Segitiga per layar**: paling banyak 294.618 (lantai atas), batas 300.000.
+- **Muatan**: berkas inti 5,1 MB; semua model 14,8 MB.
+- **Batasan**: basemen belum dibuat; kursi roda tidak bisa ke mezanin; tiang di sayap 0,7 m lebih tinggi daripada sumber.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.
+- **Riset interior** (diminta sebelum pembangunan dilanjutkan): `docs/RISET-INTERIOR-HARAM.md`, dengan peta 145 pintu `docs/peta/gerbang.svg` (dibuat ulang dengan `bun tools/peta/gerbang.ts`).
