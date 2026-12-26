@@ -156,7 +156,7 @@ export const FACILITIES: Facility[] = [
   { id: 'info_ke_masaa', kind: 'info', name: "Jalan ke Mas'a", pos: [92, -4.3], ry: 0, stand: [92, -2.3], node: '', link: [], info: {
     fungsi: "Lorong timur ini menghubungkan Mataf dengan Mas'a, tempat sa'i. Sa'i dimulai dari Safa, di ujung selatan Mas'a.",
     adab: "Sa'i dikerjakan setelah tawaf. Ikuti papan arah dan arus orang, dan jangan memotong barisan rombongan lain." } },
-  { id: 'info_safa', kind: 'info', name: 'Bukit Safa', ...masaaSide(64, 1), node: '', link: [], info: {
+  { id: 'info_safa', kind: 'info', name: 'Bukit Safa', ...masaaSide(56, 1), node: '', link: [], info: {
     fungsi: "Titik awal sa'i. Batu Bukit Safa yang tersisa kini dilindungi pagar kaca; jamaah tidak perlu memanjat atau menyentuhnya. Perjalanan dari Safa ke Marwah dihitung satu, dan sa'i selesai di Marwah pada hitungan ketujuh.",
     adab: "Di Safa jamaah menghadap Ka'bah, berzikir dan berdoa; bacaannya ada di buku doa. Jangan berhenti lama di tengah arus orang.", dua: 'safa' } },
   { id: 'info_kursi_roda', kind: 'info', name: 'Jalur kursi roda', ...masaaSide(16, -1), node: '', link: [], info: {

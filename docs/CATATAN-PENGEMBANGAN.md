@@ -1503,3 +1503,16 @@ Langkah 4 riset interior, cabang `claude/ruang-wanita-kereta-wudu`. Sumber dan y
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): ruang 88 38, ruang 65 40, tempat wudu 35, kereta Pintu 5 43. Segitiga tertinggi dari kamera uji 269.432.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Mezanin dan pintu Mas'a (2026-12-27)
+
+Langkah 5 riset interior, bagian pertama; cabang `claude/mezanin-pintu-masaa`, dari `main` (`54e7b68`). Rincian letak dan sumber di `docs/ARSITEKTUR-HARAM.md`.
+
+- **Enam pintu timur** bisa dilewati: 13, 17 (Bab Ali), 20, 21 (Jembatan Bani Syaibah), 22 (Bab Bani Syaibah), 23.
+- **Pintu 15**: tangga luar ke mezanin setinggi 5,25 m di atas tepi lintasan sa'i. Tinggi, ukuran dan bentuknya **perkiraan**.
+- **Bangunan Al-Arqam (Pintu 16) digeser 16 m ke utara**; muka masuknya sekarang cocok dengan peta, liftnya jadi ±16 m dari titik lift di peta.
+- **Papan arah di Safa** digeser 8 m karena menutup Pintu 13. Kereta listrik Pintu 16 ikut pindah.
+- **Uji**: test dan build lulus. Pemain otomatis keluar masuk di keenam pintu, naik turun tangga Pintu 15, tertahan pagar mezanin, naik turun eskalator Pintu 16, dan naik liftnya; semuanya sampai. Misi umrah dan sai selesai. Siang dan malam sudah dilihat. Peta di layar 360 px tidak melebar.
+- **Segitiga** tertinggi dari kamera uji 285.069 (batas 300.000).
+- **Belum diuji**: FPS di laptop dan HP sungguhan (mesin uji tanpa kartu grafis); HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.

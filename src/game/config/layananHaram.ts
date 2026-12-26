@@ -48,7 +48,7 @@ export const DEPAN_5 = di5(0, 7.5)
 export const TITIK_KERETA: TitikKereta[] = [
   { id: 'listrik_ajyad', name: 'Jembatan Ajyad (Pintu 5)', pos: di5(15.5, 3), ry: Math.atan2(N5[0], N5[1]), simpul: 'ajyad5_depan' },
   { id: 'listrik_ajyad_esk', name: 'Eskalator Ajyad (Pintu 5)', pos: di5(22, 3), ry: Math.atan2(N5[0], N5[1]), simpul: 'f_listrik_ajyad' },
-  { id: 'listrik_arqam', name: 'Tangga Al-Arqam (Pintu 16)', pos: [168, 19], ry: -Math.PI / 2, simpul: 'arqam' },
+  { id: 'listrik_arqam', name: 'Tangga Al-Arqam (Pintu 16)', pos: [166.1, 3.1], ry: -Math.PI / 2, simpul: 'arqam' },
   { id: 'listrik_marwah', name: 'Jembatan Marwah (Pintu 25)', pos: [122, -317], ry: 0, simpul: 'tangga_marwah' },
   { id: 'listrik_shubaikah', name: 'Jembatan Shubaikah (Pintu 66)', pos: [-231, -1], ry: Math.PI / 2, simpul: 'esk_utara_depan' },
 ]

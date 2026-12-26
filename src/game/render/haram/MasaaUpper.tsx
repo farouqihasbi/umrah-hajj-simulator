@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CuboidCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { GATES, HH, type Pt } from '../../config/haram'
 import { ANNEX, ANNEXES, ANNEX_DECK, ANNEX_LIFT, MASAA_UP, MASAA_UP_CEIL, UP_BOX, annexEnd, annexMouth, annexRails, annexTop, annexZ, holeRails, navFloor, upHoles, type MasaaAnnex } from '../../config/masaaUpper'
+import { diMezanin15 } from '../../config/pintuMasaa'
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, toMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { Plaque } from '../madinah/parts'
@@ -32,7 +33,7 @@ export function ShowIf({ when, children }: { when: (x: number, y: number, z: num
 /** isi lantai satu digambar bila pemain di atasnya, sedang naik di dalam Mas'a, atau berada di dalam atau di dekat sebuah bangunan naik */
 export function upperShown(wx: number, y: number, wz: number): boolean {
   const [x, z] = toMasaa(wx, wz)
-  if (y > 4 && inBox(x, z)) return true
+  if (y > 4 && inBox(x, z) && !(y < MASAA_UP.y / 2 + 1 && diMezanin15(wx, wz))) return true
   return x > ANNEX.x0 - 0.5 && x < ANNEX.x1 + NEAR && ANNEXES.some((k) => { const [a, b] = annexZ(k); return z > a - NEAR && z < b + NEAR })
 }
 /** lift sebuah bangunan naik hanya digambar bila pemain di dekat bangunannya */

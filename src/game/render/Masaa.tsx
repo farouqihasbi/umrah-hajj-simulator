@@ -16,6 +16,7 @@ import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
+import { MasaaPintu } from './haram/MasaaPintu'
 import { MasaaUpper, ShowIf, groundCeilShown } from './haram/MasaaUpper'
 import { CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, outerWalls, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
@@ -177,6 +178,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       <InstLod name="fasad" items={g.outer} />
       <InstLod name="tanda_hijau" items={g.marks} />
       <MasaaUpper />
+      <MasaaPintu />
       <SaiCrowd count={crowd} />
     </>
   )

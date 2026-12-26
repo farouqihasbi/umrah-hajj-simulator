@@ -152,8 +152,8 @@ describe('graf navigasi Masjidil Haram', () => {
     // lift ditutup: rute kursi roda beralih ke ramp sebagai alternatif
     const liftOff = { ...G, edges: G.edges.map((e) => (e.kind === 'lift' ? { ...e, closed: true } : e)) }
     expect(findPath(liftOff, 'umrah', 'lt2_barat', { accessible: true })).toContain('ramp_1')
-    // setiap tujuan di peta tetap terjangkau dengan rute kursi roda (kecuali mezanin dan basemen sayap Raja Fahd: di peta hanya tangga dan eskalator yang sampai ke sana), dan tidak ada yang memakai ramp selama lift tersedia
-    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); const mez = p.id.startsWith('mz_') || p.id.startsWith('bf_') || PINTU_BAWAH.some((q) => p.id === `pt_${q.no}`); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: !mez }); if (!r) continue; const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
+    // setiap tujuan di peta tetap terjangkau dengan rute kursi roda (kecuali mezanin Pintu 15 Mas'a, mezanin dan basemen sayap Raja Fahd: di peta hanya tangga dan eskalator yang sampai ke sana), dan tidak ada yang memakai ramp selama lift tersedia
+    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); const mez = p.id.startsWith('mz_') || p.id === 'pm_15_dalam' || p.id.startsWith('bf_') || PINTU_BAWAH.some((q) => p.id === `pt_${q.no}`); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: !mez }); if (!r) continue; const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
     // dari teras selatan turun ke Mataf: tangga lebih dekat daripada eskalator
     expect(findPath(liftOff, 'teras_s', 'mataf_w')).toContain('tangga_0')
     const noMachines = { ...G, edges: G.edges.map((e) => (e.kind === 'escalator' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
