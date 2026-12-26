@@ -19,6 +19,9 @@ describe('laporan masalah', () => {
       { const c = cleanNote(`hubungi ${x} ya`); expect(c).not.toContain(x); expect(c).toContain('disembunyikan') }
   })
   test('angka biasa dalam cerita tidak diubah', () => { for (const x of ['putaran 3 dari 7', 'sudah 15 menit, lantai 2', 'QS. Al-Baqarah: 201', 'HR. Muslim no. 1218']) expect(cleanNote(x)).toBe(x) })
+  test('emoji di batas potongan tidak terbelah, jadi tautan WhatsApp tetap bisa disusun', () => {
+    for (let n = 440; n < 500; n++) expect(() => encodeURIComponent(cleanNote(`081234567890 ${'a'.repeat(n)} 🕋🕋🕋🕋🕋🕋🕋🕋🕋🕋🕋🕋🕋`))).not.toThrow()
+  })
   test('cerita dibatasi panjangnya', () => expect(cleanNote('a '.repeat(900)).length).toBeLessThanOrEqual(MAX_NOTE))
   test('peramban hanya disebut jenisnya, tanpa model perangkat', () => {
     const b = browserFamily('Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36')

@@ -78,4 +78,14 @@ describe('tawaf', () => {
     s = walk(out.state, TAU * 2.5, TAU * 3.1)
     expect(s.laps).toBe(3)
   })
+
+  test('sesudah dilanjutkan atau masuk pelataran lagi, putaran tetap selesai di garis Hajar Aswad', () => {
+    // posisi tersimpan bisa tertinggal dari hitungan (0,3 rad), dan pemain bisa masuk lagi lebih maju atau mundur dari tempat ia keluar
+    for (const back of [1 - 0.3, 1, 2, 0.2]) {
+      let s = walk(newTawaf(), 0, 1), a = back
+      s = { ...s, lastAngle: null }
+      for (; s.laps < 1 && a < TAU * 1.5; a += 0.01) s = stepTawaf(s, Math.cos(a) * 20, -Math.sin(a) * 20, 0.016, cfg).state
+      expect(s.laps).toBe(1); expect(Math.abs(a - TAU)).toBeLessThan(0.03)
+    }
+  })
 })

@@ -1,6 +1,7 @@
 import { startQuality, type DeviceFacts } from '../logic/device'
 import { awalTahap, belumLengkap, bisaPindah, type LangkahId } from '../logic/langkah'
 import { arahanCard } from '../data/arahan'
+import { SAVE_KEY } from '../config/build'
 import { TIMES, type TimeOfDay } from '../config/timeOfDay'
 import type { OutfitPreset } from '../logic/outfit'
 import { DEFAULT_AVATAR, type Avatar } from '../render/people/look'
@@ -42,7 +43,8 @@ import { relAngle } from '../logic/tawaf'
 /** `haid` = latihan mengambil keputusan saat haid, di antara tiba di Makkah dan umrah (hanya bila dipilih di menu) */
 export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity' | 'haid'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
-export type Mode = 'umrah' | 'sai' | 'free' | 'madinah' | 'madinahFree' | 'quba' | 'belanja' | 'makkahFree' | 'tibaJed' | 'tibaMed' | 'haji' | 'hari1' | 'interior' | 'tlQuba' | 'mwHaram' | 'zamzam' | 'miqat' | 'keMakkah' | 'kereta' | 'ziarahMk' | 'ziarahMd' | 'nabawi' | 'jelajah'
+export const MODES = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah', 'kereta', 'ziarahMk', 'ziarahMd', 'nabawi', 'jelajah'] as const
+export type Mode = (typeof MODES)[number]
 /** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
 export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
 /** `lite` = Sangat ringan, untuk HP yang masih tersendat di Rendah */
@@ -350,6 +352,18 @@ const TAHAP_POS: Record<Exclude<LangkahId, 'ihram'>, [number, number]> = {
 /** petunjuk boleh tampil: selalu di Mode Belajar, dan hanya sementara (tombol "Butuh petunjuk") di Mode Latihan */
 export const isGuided = (s: { run: Run; mode: string; hintOn: boolean; mission: MissionState }): boolean => guided(s.run, s.mode, s.hintOn, s.mode === 'miqat' ? MIQAT_STEPS[s.mission.index]?.id : undefined)
 
+/** simpanan rusak tidak boleh mengunci permainan: field yang jenisnya keliru, tempat dan mode yang tidak dikenal kembali ke nilai bawaan */
+function safeSave<T extends { mode: Mode; phase: Phase; zone: ZoneId; savedPos: [number, number] | null }>(saved: unknown, now: T, first: T): T {
+  const kind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v)
+  const base = first as Record<string, unknown>
+  const s = { ...now, ...Object.fromEntries(Object.entries(saved ?? {}).filter(([k, v]) => base[k] == null || kind(v) === kind(base[k]))) } as T
+  if (!MODES.includes(s.mode)) { s.mode = first.mode; s.phase = first.phase }
+  if (!Object.keys(ZONES).includes(s.zone)) { s.zone = first.zone; s.savedPos = null }
+  return s
+}
+
+/** keadaan bawaan, dicatat saat simpanan pertama kali dimuat */
+let defaults: GameState | undefined
 export const useGame = create<GameState>()(
   persist(
     (set, get) => ({
@@ -519,7 +533,7 @@ export const useGame = create<GameState>()(
       continueAfterTawaf: () => set({ screen: 'playing', phase: 'maqam' }),
       interact: () => {
         const s = get()
-        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen || s.mistake || s.guideOpen || s.reportOpen || s.stepsOpen) return
+        if (s.screen !== 'playing' || s.travel || s.busMenu || s.mapOpen || s.navOpen || s.infoId || s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen || s.checkOpen || s.liftOpen || s.miqatOpen || s.askOpen || s.journalOpen || s.mistake || s.guideOpen || s.reportOpen || s.stepsOpen || s.bookOpen || s.talk) return
         if (isMadinah(s.mode)) { if (s.prompt) set({ tap: s.tap + 1 }); return }
         // misi jelajah: tombol interaksi di titik langkah (mis. arahan mutawwif) dibaca pengendali pemain lewat hitungan `tap`
         if (s.near && s.phase === 'explore') { set({ tap: s.tap + 1 }); return }
@@ -602,10 +616,12 @@ export const useGame = create<GameState>()(
       set: (p) => set(p),
     }),
     {
-      name: 'umrah-hajj-sim-v4',
+      name: SAVE_KEY,
       // skema simpanan berversi: simpanan lama dimigrasikan, bukan dihapus
       version: SAVE_VERSION,
       migrate: (state, from) => migrateParty(migrateSave(state as Record<string, unknown>, from)) as never,
+      // `migrate` hanya berjalan bila versinya berbeda, jadi isi yang rusak disaring di sini setiap kali dimuat
+      merge: (saved, now) => safeSave(saved, now, (defaults ??= now)),
       // hanya ini yang disimpan ke localStorage
       partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, todAuto: s.todAuto, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },

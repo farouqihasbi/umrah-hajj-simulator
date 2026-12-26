@@ -75,7 +75,7 @@ export function Player() {
   const speed = useRef(0)
   const heading = useRef(Math.PI)
   // sync dimulai di atas ambang supaya HUD (jarak tujuan, titik informasi) terisi sejak frame pertama
-  const timers = useRef({ sync: 1, save: 0 })
+  const timers = useRef({ sync: 1 })
   const snap = useRef(true)
   // eskalator yang sedang dinaiki, dan hitungan tombol interaksi terakhir (untuk lift)
   const ride = useRef<{ r: Ride; t: number } | null>(null)
@@ -98,6 +98,7 @@ export function Player() {
   const { camera } = useThree()
   const camClip = useCamClip()
   const tmp = useMemo(() => ({ target: new THREE.Vector3(), look: new THREE.Vector3() }), [])
+  const run = useMemo(() => useGame.getState().runId, [])
   const start = useMemo<Pt>(() => outOfBuildings(useGame.getState().savedPos ?? SPAWN), [])
   const cam = useGame((s) => s.cam)
   const female = useGame((s) => s.gender === 'wanita')
@@ -124,6 +125,8 @@ export function Player() {
     if (!b) return
     const dt = Math.min(rawDt, 0.05)
     const g = useGame.getState()
+    // permainan baru sudah dimulai: komponen lama tidak menulis lagi ke store
+    if (g.runId !== run) return
     const pos = b.translation()
     const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen && !g.stepsOpen
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
@@ -312,7 +315,7 @@ export function Player() {
 
     // ---------- misi ----------
     const t = timers.current
-    t.sync += dt; t.save += dt
+    t.sync += dt
     const tick = t.sync > 0.25
     let near = false
     switch (g.phase) {
@@ -345,7 +348,7 @@ export function Player() {
         dir = Math.atan2(dx * cy - dz * sy, -dx * sy - dz * cy)
       }
       const cur = useGame.getState()
-      const patch: Record<string, unknown> = { goalDist: gd, goalDir: dir, mm: [pos.x, pos.z, camRig.yaw] }
+      const patch: Record<string, unknown> = { goalDist: gd, goalDir: dir, mm: [pos.x, pos.z, camRig.yaw], savedPos: [pos.x, pos.z] }
       if (cur.near !== near) patch.near = near
       // lantai tempat pemain berdiri langsung dicatat supaya label lift dan peta tidak tertinggal
       if (cur.savedY !== FLOOR_Y[floor]) patch.savedY = FLOOR_Y[floor]
@@ -359,10 +362,6 @@ export function Player() {
       if (!spot && !near && cur.card && (HARAM_SPOTS.some((x) => x.title === cur.card!.title) || FACILITY_TITLES.has(cur.card.title))) patch.card = null
       if ((cur.goal?.[0] ?? null) !== (goal?.[0] ?? null) || (cur.goal?.[1] ?? null) !== (goal?.[1] ?? null)) patch.goal = goal
       useGame.setState(patch)
-    }
-    if (t.save > 2) {
-      t.save = 0
-      useGame.setState({ savedPos: [pos.x, pos.z], savedY: FLOOR_Y[floor] })
     }
   })
 

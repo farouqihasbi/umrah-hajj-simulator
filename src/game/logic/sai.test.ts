@@ -11,6 +11,16 @@ function walk(s: SaiState, z0: number, z1: number, x = 110, step = 1.5): SaiStat
 const SAFA = 68, MARWAH = -168
 
 describe("sa'i", () => {
+  test('lintasan yang sebagian ditempuh di luar Mas\'a tidak dihitung', () => {
+    const z = (t: number) => cfg.safaZ - t * (cfg.safaZ - cfg.marwahZ)
+    let s = walk(newSai(), SAFA, z(0.52))
+    s = stepSai(s, 200, z(0.7), 0.016, cfg).state
+    s = walk(s, z(0.9), MARWAH)
+    expect(s.trips).toBe(0)
+    // kembali melewati titik tengah lalu berjalan lagi ke Marwah: dihitung
+    s = walk(walk(s, MARWAH, z(0.45)), z(0.45), MARWAH)
+    expect(s.trips).toBe(1)
+  })
   test('tujuh lintasan berakhir di Marwah', () => {
     let s = newSai()
     for (let i = 0; i < 7; i++) {

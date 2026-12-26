@@ -1295,3 +1295,15 @@ Cabang `claude/suasana-setempat`, atas permintaan pemilik proyek (siang atau mal
 - **Pengecualian**: latihan haji mengikuti waktu manasik (Arafah siang, Muzdalifah malam), dan bab "Hari pertama" tetap pagi karena pembimbingnya berkata "pagi ini".
 - **Uji**: `suasana.test.ts`; dimainkan lewat menu dengan zona waktu Jakarta (05.30, Subuh), Jayapura (07.31, Pagi), Riyadh (01.31, Larut malam) dan New York (17.32, Magrib), layar 360 px.
 - **Batasan**: batas jamnya tetap dan cocok untuk siang sekitar 12 jam seperti di Indonesia; di negara dengan siang sangat panjang atau pendek bisa meleset. Ini perkiraan suasana, **bukan jadwal shalat**. Cuaca tidak ikut.
+
+## Perbaikan hasil audit (2026-12-26)
+
+Cabang `claude/perbaiki-audit`, temuan 1 sampai 7 dari audit seluruh repo.
+
+- **Simpanan rusak** tidak lagi mengunci permainan: `safeSave` di `store.ts` menyaring isi setiap kali dimuat. Kesalahan lain menampilkan `app/error.tsx` dengan tombol buka lagi dan mulai baru.
+- **Tautan alat uji** memakai simpanan `umrah-hajj-sim-uji` (`config/alatUji.ts`), jadi progres dan jurnal pemain tidak tertimpa. Kunci alat uji baru wajib didaftarkan di sana; tesnya memeriksa.
+- **Tawaf** selesai tepat di garis Hajar Aswad sesudah "Lanjutkan" atau sesudah keluar-masuk pelataran. Bagian yang ditempuh di luar pelataran ikut dihitung menurut sudutnya: **perlu ditinjau pembimbing**.
+- **Sa'i**: keluar dari Mas'a berarti titik tengah lintasan harus dilewati lagi.
+- **Lainnya**: tombol E dan Enter tidak menembus buku doa atau percakapan; emoji di batas potongan tidak menjatuhkan layar Lapor masalah; `bun run build` menjalankan tes lebih dulu.
+- **Uji**: tiap tes baru dipastikan gagal pada kode lama; `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API); `tools/browser-test/run.sh` sesudah `capture.html` diubah.
