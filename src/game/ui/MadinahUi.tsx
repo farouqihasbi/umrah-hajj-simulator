@@ -1,4 +1,5 @@
 'use client'
+import { LiftUi } from './LiftUi'
 import { navFloor } from '../config/masaaUpper'
 import { TIME_INFO } from '../config/timeOfDay'
 import { FLOOR_NAME } from '../data/haramNav'
@@ -104,7 +105,7 @@ export function MadinahHud() {
   const cam = useGame((s) => s.cam)
   const voice = useGame((s) => s.voice)
   const pause = useGame((s) => s.pause)
-  const interact = useGame((s) => s.interact)
+  const interact = useGame((s) => s.interact), spot = useGame((s) => s.spot)
   const rest = useGame((s) => s.rest)
   const set = useGame((s) => s.set)
   const skipMission = useGame((s) => s.skipMission)
@@ -181,7 +182,8 @@ export function MadinahHud() {
       {step?.id === 'perjalanan' && waiting && <div className="banner">Bus sedang berjalan. Waktu tempuh di permainan dipersingkat.</div>}
       {step?.id === 'shalat' && waiting && <div className="subtitle">Ilustrasi gerakan shalat untuk belajar. Ini bukan pengganti shalat yang sesungguhnya.</div>}
       <Subtitle />
-      {prompt && <button className="interact" onClick={interact}>{prompt} <kbd>E</kbd></button>}
+      <LiftUi />
+      {prompt && !spot && <button className="interact" onClick={interact}>{prompt} <kbd>E</kbd></button>}
       {card && (
         <div className="card dua">
           <span className="label">{card.title}</span>

@@ -1386,3 +1386,9 @@ Cabang `claude/lantai-mataf`. Lantai kedua dari urutan yang disepakati (atap, la
 - **Muatan**: berkas inti 5,1 MB; semua model 14,2 MB.
 - **Batasan**: tinggi 4,9 m dan batas luar lorong perkiraan; basemen di luar lorong (sepuluh ruas tangga di peta) belum dibuat; kursi roda ke Mataf hanya lewat lift; lorongnya belum berisi jamaah salat; pengikut di rombongan LED melompat setinggi lantai di tepi Mataf, tidak menapaki anak tangga.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, arah eskalator dan nama benda belum ditinjau pembimbing.
+- **Status**: pemilik proyek meminta lanjut ke Perluasan Raja Abdullah setelah perbaikan di bawah ("Iya, perbaiki dulu lalu lanjut Perluasan Raja Abdullah", 2026-12-26); dicatat sebagai persetujuan lantai Mataf.
+- **Perbaikan sesudah tinjauan kode** (2026-12-26):
+  - Lift Masjidil Haram kini jalan di semua mode Makkah, bukan hanya di misi umrah. Logikanya satu, dipakai kedua pemain (`render/useLift.ts`, `ui/LiftUi.tsx`).
+  - Tinggi awal pemain dihitung di satu tempat (`startHeight`, `config/haram.ts`), jadi simpanan lama di pelataran mulai di lantai Mataf.
+  - Lantai yang tercatat di atap dan di Mataf mengikuti tinggi pemain; label atap kini "Atap masjid".
+  - Uji: 953 tes lulus, build lulus; `?autopilot=umrah`, `interior`, `mw`, `zamzam` dan `sai` berakhir `screen=complete`; lift dicoba di browser pada mode bebas dan umrah; simpanan lama dimuat ulang dan mulai di -4,9 m.

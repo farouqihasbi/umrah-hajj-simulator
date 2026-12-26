@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { blockedAt } from '../data/haramObstacles'
-import { MATAF_POLY, MAIN_OUTER, distPoly, distSeg, groundY, inPoly, porticoColumns, type Pt } from './haram'
+import { MATAF_POLY, MAIN_OUTER, distPoly, distSeg, groundY, inPoly, startHeight, porticoColumns, type Pt } from './haram'
 import { DOWN_RIDES } from './haramEscalators'
-import { DOWN, HEADROOM, SLAB_T, along, holeStart, inHole, runOf, slopeOf } from './haramStairs'
+import { DOWN, HEADROOM, SLAB_T, UPPER_H, along, holeStart, inHole, runOf, slopeOf } from './haramStairs'
 import { capGeo } from '../render/haram/geo'
 import { BASEMENT, BASEMENT_H, WORLD_RECT, groundHoles, basementColumns, basementWalls, downHeight, groundWells, inBasement, inCorridor } from './lantaiMataf'
 import { MATAF_FLOOR, navFloor } from './masaaUpper'
+import { ZONES } from '../data/madinahMission'
 import { levelOf, levelY } from './mall'
 import { MATAF_DROP, MATAF_Y } from './turunMataf'
 
@@ -19,6 +20,8 @@ describe('lantai Mataf (−1)', () => {
   test('pelataran 4,9 m di bawah lantai dasar; lorongnya cukup tinggi untuk orang berjalan', () => {
     expect(MATAF_DROP).toBe(4.9); expect(BASEMENT_H).toBeCloseTo(MATAF_DROP - SLAB_T, 6); expect(BASEMENT_H).toBeGreaterThan(HEADROOM)
     expect(groundY(20, 20)).toBe(MATAF_Y); expect(groundY(0, 120)).toBe(0)
+    // tinggi tersimpan 0 (permainan baru, atau simpanan dari sebelum Mataf diturunkan) di atas Mataf = berdiri di Mataf; tinggi lain tidak diubah
+    expect(startHeight(0, ...ZONES.makkah.spawn)).toBe(MATAF_Y); expect(startHeight(0, 0, 120)).toBe(0); expect(startHeight(UPPER_H, -70, 10)).toBe(UPPER_H); expect(startHeight(MATAF_Y, -66, 30)).toBe(MATAF_Y)
     // lantai yang dikenali navigasi dan misi dari tinggi pemain
     expect(navFloor(MATAF_Y)).toBe(MATAF_FLOOR); expect(navFloor(0)).toBe(0); expect([MATAF_Y, 0, 9.8].map(levelOf)).toEqual([-1, 0, 1]); expect(levelY('makkah', -1)).toBe(MATAF_Y)
   })

@@ -9,7 +9,9 @@ import { BUS } from '../../config/airport'
 import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F, qubaFloor } from '../../config/madinah'
 import { levelAt } from '../../config/fahd'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
-import { FLOOR_Y, navFloor } from '../../config/masaaUpper'
+import { FLOOR_Y, floorAt } from '../../config/masaaUpper'
+import { startHeight } from '../../config/haram'
+import { useLift } from '../useLift'
 import { RIDES, levelOf, levelY, type Ride } from '../../config/mall'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../../data/haramNav'
 import { TL_GROUP_STEPS as TL_ONLY } from '../../data/tl'
@@ -90,7 +92,8 @@ export function MadinahPlayer() {
   const { camera } = useThree()
   const camClip = useCamClip()
   const start = useMemo<[number, number]>(() => useGame.getState().savedPos ?? HOTEL_START, [])
-  const startY = useMemo(() => useGame.getState().savedY, [])
+  const startY = useMemo(() => { const g = useGame.getState(); return g.zone === 'makkah' ? startHeight(g.savedY, ...start) : g.savedY }, [start])
+  const stepLift = useLift(start, startY)
   const cam = useGame((s) => s.cam)
   const zone = useGame((s) => s.zone)
   const bag = useGame((s) => Object.keys(s.wallet.inventory).length > 0)
@@ -135,10 +138,11 @@ export function MadinahPlayer() {
     const pos = b.translation()
     const playing = g.screen === 'playing' && !g.bookOpen && !g.travel && !g.busMenu && !g.mapOpen && !g.infoId && !g.shopOpen && !g.suitOpen && !g.wardOpen && !g.bagOpen && !g.claimOpen && !g.checkOpen && !g.liftOpen && !g.miqatOpen && !g.mistake && !g.guideOpen && !g.reportOpen
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
-    const tapped = g.tap !== t.current.tap
+    let tapped = g.tap !== t.current.tap
     t.current.tap = g.tap
     const steps = stepsFor(g.mode, g.gender === 'wanita')
-    const level = levelOf(pos.y)
+    // Masjidil Haram punya empat lantai, mal hanya dua
+    const haram = g.zone === 'makkah', level = haram ? levelAt(pos.y) : levelOf(pos.y)
 
     // ---------- eskalator: pemain dibawa otomatis ----------
     if (playing && ride.current) {
@@ -153,10 +157,14 @@ export function MadinahPlayer() {
       return
     }
     if (playing) {
-      // Masjidil Haram punya empat lantai (levelAt), mal hanya dua
-      const lantai = g.zone === 'makkah' ? levelAt(pos.y) : level
-      const r = (g.zone === 'makkah' ? MAKKAH_RIDES : RIDES).find((q) => q.zone === g.zone && q.level === lantai && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
+      const r = (haram ? MAKKAH_RIDES : RIDES).find((q) => q.zone === g.zone && q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) { ride.current = { r, t: 0 }; return }
+    }
+    if (haram) {
+      const l = stepLift({ b, dt, playing, tapped })
+      if (g.spot !== l.spot || (l.spot && g.liftView !== l.view)) useGame.setState({ spot: l.spot, liftView: l.view })
+      if (l.spot) tapped = false
+      if (l.carried) { applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip); return }
     }
 
     // ---------- misi ----------
@@ -273,7 +281,7 @@ export function MadinahPlayer() {
 
     // navigasi Masjidil Haram: rute graf dua lantai dari peta (di luar langkah misi)
     if (!goal && g.hnav && g.zone === 'makkah') {
-      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, navFloor(pos.y), g.hnav.to, { accessible: g.navAccess })
+      const r = guide(HARAM_NAV_OPEN, pos.x, pos.z, floorAt(pos.x, pos.z, pos.y), g.hnav.to, { accessible: g.navAccess })
       const place = NAV_PLACES.find((p) => p.id === g.hnav!.to)?.name ?? 'tujuan'
       if (!r) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tidak ada rute', body: `Belum ada jalur yang bisa dilalui ke ${place} dari sini dengan pengaturan rute sekarang.` } })
       else if (r.arrived) useGame.setState({ hnav: null, navHint: '', card: { title: 'Tiba di tujuan', body: place } })
@@ -331,7 +339,7 @@ export function MadinahPlayer() {
     if (!playing) return
 
     // tinggi lantai yang disimpan: lantai bangunan, atau tinggi jalur daki dan teras di bukit sejarah (supaya saat dilanjutkan pemain tidak muncul di dalam bukit)
-    const floorY = isMakkahSite(g.zone) ? Math.round(hillHeight(pos.x, pos.z) * 10) / 10 : levelY(g.zone, level)
+    const floorY = isMakkahSite(g.zone) ? Math.round(hillHeight(pos.x, pos.z) * 10) / 10 : haram ? FLOOR_Y[floorAt(pos.x, pos.z, pos.y)] : levelY(g.zone, level)
     // ---------- salin ke store 4x per detik ----------
     const tm = t.current
     tm.sync += dt; tm.save += dt

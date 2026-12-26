@@ -94,6 +94,8 @@ export function distSeg(x: number, z: number, a: Pt, b: Pt): number {
 export const distPoly = (x: number, z: number, poly: Pt[]) => poly.reduce((m, a, i) => Math.min(m, distSeg(x, z, a, poly[(i + 1) % poly.length])), Infinity)
 /** tinggi lantai terbawah yang dipijak di titik ini: Mataf di dalam pelatarannya, selain itu lantai dasar */
 export const groundY = (x: number, z: number) => (inPoly(x, z, MATAF_POLY) ? MATAF_Y : 0)
+/** tinggi kaki pemain saat mulai di Masjidil Haram dari tinggi yang tersimpan: 0 berarti lantai terbawah di titik itu. Mencakup simpanan dari sebelum Mataf diturunkan */
+export const startHeight = (y: number, x: number, z: number) => (y === 0 ? groundY(x, z) : y)
 /** pemain berada di bawah atap bangunan utama (bukan di pelataran Mataf) */
 export const underRoof = (x: number, z: number) => inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY)
 

@@ -10,7 +10,6 @@ import { facilityAction, facilityById } from '../data/haramFacilities'
 import { HARAM_SPOTS } from '../data/haramInfo'
 import { JELAJAH_START } from '../data/jelajah'
 import { EXPLORER_PLACES, emptyProgress, mark, type RoleId, type RoleProgress } from '../logic/roles'
-import { groundY } from '../config/haram'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from '../config/world'
@@ -351,8 +350,6 @@ const CHECKPOINT_POS: Record<CheckpointId, [number, number]> = {
 const TAHAP_POS: Record<Exclude<LangkahId, 'ihram'>, [number, number]> = {
   tawaf: [Math.cos(START_ANGLE - 0.4) * 24, -Math.sin(START_ANGLE - 0.4) * 24], maqam: CHECKPOINT_POS.hajar, zamzam: CHECKPOINT_POS.maqam, sai: CHECKPOINT_POS.safa, tahallul: CHECKPOINT_POS.marwah,
 }
-/** tinggi lantai di titik mulai: pelataran Mataf lebih rendah daripada lantai dasar (hanya di Masjidil Haram) */
-const lantaiY = (mode: Mode, zone: ZoneId, pos: [number, number] | null) => (isMadinah(mode) && zone !== 'makkah' ? 0 : groundY(...(pos ?? SPAWN)))
 /** petunjuk boleh tampil: selalu di Mode Belajar, dan hanya sementara (tombol "Butuh petunjuk") di Mode Latihan */
 export const isGuided = (s: { run: Run; mode: string; hintOn: boolean; mission: MissionState }): boolean => guided(s.run, s.mode, s.hintOn, s.mode === 'miqat' ? MIQAT_STEPS[s.mission.index]?.id : undefined)
 
@@ -456,17 +453,17 @@ export const useGame = create<GameState>()(
       backToCheckpoint: () => {
         const s = get(), id = isMadinah(s.mode) ? null : checkpointOf(s.phase, s.sai)
         const base = { ...transient, screen: 'playing' as Screen, savedY: 0, runId: s.runId + 1 }
-        if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], savedY: groundY(...CHECKPOINT_POS[id]), tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
+        if (id) { set({ ...base, savedPos: CHECKPOINT_POS[id], tawaf: s.phase === 'tawaf' ? rewindTawaf(s.tawaf) : s.tawaf, sai: s.phase === 'sai' ? rewindSai(s.sai) : s.sai }); return }
         // misi berlangkah: tujuan langkah sebelumnya bila di tempat yang sama, selain itu titik masuk tempat itu
         const steps = stepsFor(s.mode, s.gender === 'wanita'), prev = steps?.slice(0, s.mission.index).reverse().find((q) => q.zone === s.zone && q.route.length > 0)
         const pos = prev ? prev.route[prev.route.length - 1] : isMadinah(s.mode) ? ZONES[s.zone].spawn : SPAWN
-        set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: pos, savedY: lantaiY(s.mode, s.zone, pos) })
+        set({ ...base, mission: { ...s.mission, wp: 0, waited: 0, zone: '' }, savedPos: pos })
       },
       pindahTahap: (id) => {
         const s = get()
         if (id === 'ihram' || !bisaPindah(s.mode, s.run.learn, id)) return
         const a = awalTahap(id, s.tawaf, s.sai)
-        set({ ...transient, ...a, screen: id === 'tahallul' ? 'tahallul' : 'playing', savedY: groundY(...TAHAP_POS[id]), runId: s.runId + 1, savedPos: TAHAP_POS[id] })
+        set({ ...transient, ...a, screen: id === 'tahallul' ? 'tahallul' : 'playing', savedY: 0, runId: s.runId + 1, savedPos: TAHAP_POS[id] })
       },
       startChapter: (id) => {
         const s = get(), c = chapterById(id)
@@ -520,7 +517,7 @@ export const useGame = create<GameState>()(
           ...(mode === 'hari1' || mode === 'madinah' || mode === 'tlQuba' || mode === 'miqat' || mode === 'ziarahMd' ? { tod: 'pagi' as TimeOfDay, keycard: true, stay: stayFor('madinah', s.avatar.name, s.gender === 'wanita') } : {}),
           // latihan sa'i mulai di dalam Mas'a dekat Safa; Madinah mulai di lobi hotel
           savedPos,
-          savedY: ['umrah', 'mwHaram', 'free'].includes(mode) ? groundY(...(savedPos ?? SPAWN)) : 0,
+          savedY: 0,
           runId: s.runId + 1,
         } }),
       resume: () => {
@@ -606,10 +603,10 @@ export const useGame = create<GameState>()(
           // bab perjalanan ke Makkah: rombongan turun dan berkumpul di depan hotel Tower Zamzam
           const party = s.mode === 'keMakkah' && to === 'makkah' ? { party: arriveAt(s.party, { region: 'makkah', name: MEET.zamzam }) }
             : GROUP_MODES.includes(s.mode) && s.travel.by === 'bus' && !drawnZone(s.mode, to === 'quba' ? 'city' : to) ? { party: arriveAt(s.party, { region: to, name: ZONES[to].name }) } : {}
-          return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: to === 'makkah' ? groundY(...pos) : 0, runId: s.runId + 1 }
+          return { ...transient, ...tod, ...party, progress, zone: to === 'quba' ? 'city' : to, savedPos: pos, savedY: 0, runId: s.runId + 1 }
         }),
       rest: () => set((s) => ({ todAuto: false, tod: TIMES[(TIMES.indexOf(s.tod) + 1) % TIMES.length] })),
-      teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: zone === 'makkah' ? groundY(...pos) : 0, runId: s.runId + 1 })),
+      teleport: (zone, pos) => set((s) => ({ ...transient, zone, savedPos: pos, savedY: 0, runId: s.runId + 1 })),
       skipMission: () => set((s) => ({ screen: 'complete', skipped: true, ...chapterEnd(s) })),
       missionDone: () => get().run.flow && (get().mode === 'miqat' || get().mode === 'keMakkah') ? (set((s) => ({ progress: mark(s.progress, 'jamaah', s.mode) })),
         // sesudah frame berjalan selesai, supaya komponen dunia yang lama tidak sempat menulis ke bagian yang baru
