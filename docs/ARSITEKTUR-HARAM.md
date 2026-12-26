@@ -289,3 +289,15 @@ Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), 
 
 Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang di dalam riwaq Saudi pertama (sekarang setengah modul, perkiraan), ukuran lengkung dan
 tiang, serta letak tiap pintu sayap Raja Fahd. Tanpa itu bagian-bagian tersebut tetap berstatus perkiraan.
+
+## Lantai Mataf (−1): temuan awal (2026-12-26)
+
+Belum dibangun. Dicatat supaya tahap berikutnya tidak mulai dari nol.
+
+- **Tingkat −1 di OpenStreetMap adalah pelataran Mataf itu sendiri**, bukan ruang terpisah di bawahnya. Ini tafsiran dari data tangga; belum dicocokkan dengan denah atau foto.
+  - 24 ruas tangga dan eskalator bertanda −1 dan 0 mengelilingi Mataf: ujung dalamnya 100 sampai 114 m dari Ka'bah, ujung luarnya 114 sampai 128 m, panjang datar sekitar 14,3 m.
+  - Lima tangga lain (`w948830354` sampai `w948830357`, `w949057311`) berada lebih dalam: 90 sampai 99 m ke 77 sampai 85 m.
+  - Titiknya ada di `docs/peta/lift-tangga-osm.json`. Urutan titik tidak menjamin ujung mana yang lebih rendah.
+- **Sumber berita sejalan**: rencana perluasan Mataf menurunkan serambi lama ke ketinggian pelataran dan menghubungkannya dengan basemen (`https://makkahnewspaper.com/article/62399`, `https://www.alwatan.com.sa/article/159795`, `https://www.alriyadh.com/953486`, `https://argaam.com/ar/article/articledetail/id/1058054`). Baru dibaca dari ringkasan hasil pencarian; **halamannya belum dibuka**.
+- **Selisih tinggi pelataran dan lantai dasar dalam meter tidak ditemukan.** Kalau dipakai, harus ditulis perkiraan.
+- **Di permainan** pelataran dan ruang salat lantai dasar masih satu ketinggian (y = 0). Menurunkan salah satunya menyentuh tawaf, garis saf, autopilot, navigasi, tabrakan dan tiang, jadi caranya perlu diputuskan pemilik proyek lebih dulu.
