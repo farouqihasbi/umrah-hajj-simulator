@@ -1341,3 +1341,4 @@ Cabang `claude/kaabah-mataf`, atas permintaan pemilik proyek. Kemiripan "99,99 p
 - **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi): pelataran siang 71 dan malam 74, di bawah serambi 64. Segitiga per layar 182 sampai 211 ribu.
 - **Batasan**: serambi asli lebih dalam dan tiangnya lebih banyak baris; papan prasasti putih di dindingnya belum dibuat; muka jam Menara Jam tetap 10.10.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, bacaan dan nama benda belum ditinjau pembimbing.
+- **Disetujui** pemilik proyek 2026-12-26: Ka'bah, lantai, serambi dan waktu Arab Saudi. Kaligrafi **belum** termasuk: teksnya masih menunggu diperiksa, jadi saklarnya tetap mati.
