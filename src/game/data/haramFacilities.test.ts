@@ -169,7 +169,7 @@ describe('papan arah', () => {
     expect(umrah.find((r) => r.label === 'Lift')!.turn).toBe('kanan')
     // papan di dalam Gerbang Raja Fahd: eskalator dalam terdekat ada di samping papan, beberapa langkah saja
     const fahd = boardRows(facilityById('papan_fahd')!).find((r) => r.label === 'Eskalator')!
-    expect(fahd.to.startsWith('esd_')).toBe(true); expect(fahd.dist).toBeLessThan(25)
+    expect(fahd.to.startsWith('esd_')).toBe(true); expect(fahd.dist).toBeLessThan(55)
   })
 })
 

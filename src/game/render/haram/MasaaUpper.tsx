@@ -10,13 +10,13 @@ import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, toMasaa } from '../../config
 import { playerPos } from '../../input/input'
 import { Plaque } from '../madinah/parts'
 import { FLOOR } from '../stoneStyle'
-import { ESC_STEPS, EscSign, stepTexture } from './EscalatorBlocks'
+import { EscSign } from './EscalatorBlocks'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
 import { HaramLift } from './Lift'
 import { placed, upperCeiling, upperEdgeColumns, upperGreenLamps, upperGreenMarks, upperInnerWalls, upperPendants } from './masaaModules'
 
-const WHITE = '#fbf9f3', CREAM = '#f1ede2', DARK = '#3a3d44', GOLD = '#c9a24a', STEEL = '#8d9299', MARBLE = '#e8e2d2'
+const WHITE = '#fbf9f3', CREAM = '#f1ede2', GOLD = '#c9a24a', MARBLE = '#e8e2d2'
 const WIDTH = MASAA.x1 - MASAA.x0, TH = Math.PI / 6, T = 0.4
 const RECT: Pt[] = [[UP_BOX.x0, UP_BOX.z0], [UP_BOX.x1, UP_BOX.z0], [UP_BOX.x1, UP_BOX.z1], [UP_BOX.x0, UP_BOX.z1]]
 const inBox = (x: number, z: number, pad = 1) => x > UP_BOX.x0 - pad && x < UP_BOX.x1 + pad && z > UP_BOX.z0 - pad && z < UP_BOX.z1 + pad
@@ -63,25 +63,12 @@ function build() {
 }
 
 /** bidang miring sebuah bangunan naik dalam kerangkanya sendiri: +z = arah naik, lajur naik di x negatif */
-function deckGeo() {
-  const len = Math.hypot(ANNEX.run, MASAA_UP.y), edge = ANNEX.lane / 2 + 0.04
-  const noUv = (g: THREE.BufferGeometry) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g }
-  const sides = [-ANNEX.half, ANNEX.half].flatMap((x) => [-1, 1].map((s) => x + s * edge))
-  const steps = (x: number) => new THREE.PlaneGeometry(ANNEX.lane - 0.3, len).rotateX(-Math.PI / 2).translate(x, 0.01, len / 2)
-  return {
-    len,
-    deck: mergeGeometries([new THREE.BoxGeometry(ANNEX_DECK, T, len).translate(0, -T / 2 - 0.02, len / 2), ...sides.map((x) => new THREE.BoxGeometry(0.12, 0.08, len).translate(x, 0.99, len / 2))].map(noUv))!,
-    glass: mergeGeometries(sides.map((x) => noUv(new THREE.BoxGeometry(0.08, 0.95, len).translate(x, 0.475, len / 2))))!,
-    up: steps(-ANNEX.half), down: steps(ANNEX.half),
-  }
-}
-
 /**
  * Satu bangunan naik di luar dinding timur Mas'a: ruang depan di lantai dasar, bidang miring 30° (eskalator sepasang lajur, atau tangga),
  * bordes di puncak, dan pintu ke lantai satu Mas'a. Liftnya digambar `MasaaUpper`. Letaknya dari titik gerbang di sumber; bentuk dan ukurannya perkiraan.
  */
-function Annex({ k, up, down }: { k: MasaaAnnex; up: THREE.Texture; down: THREE.Texture }) {
-  const m = useMemo(deckGeo, [])
+function Annex({ k }: { k: MasaaAnnex }) {
+  const slope = Math.hypot(ANNEX.run, MASAA_UP.y)
   const [za, zb] = annexZ(k), zm = (za + zb) / 2, len = zb - za, top = annexTop(k), end = annexEnd(k), mouth = annexMouth(k), d = k.dir
   const w = ANNEX.x1 - ANNEX.x0, xm = (ANNEX.x0 + ANNEX.x1) / 2, h = ANNEX.h, t = ANNEX.wallT, landMid = (top + end) / 2
   const stairs = k.kind === 'tangga', rails = annexRails(), y = MASAA_UP.y
@@ -102,12 +89,6 @@ function Annex({ k, up, down }: { k: MasaaAnnex; up: THREE.Texture; down: THREE.
       <mesh position={[xm, ANNEX.mouthH + 0.2, mouth - d * 0.02]}><boxGeometry args={[w, 0.4, t + 0.1]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>
       <mesh position={[xm, h + 0.15, zm]}><boxGeometry args={[w + 0.4, 0.3, len + 0.4]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
       <mesh position={[xm - 0.3, y - MASAA_UP.slab / 2, landMid]}><boxGeometry args={[w + 0.6, MASAA_UP.slab, ANNEX.land]} /><meshStandardMaterial color={MARBLE} roughness={0.35} /></mesh>
-      {rails.map(([p, q]) => (
-        <group key={p} position={[(p + q) / 2, y + 0.5, top]}>
-          <mesh><boxGeometry args={[q - p, 1, 0.2]} /><meshStandardMaterial color={WHITE} roughness={0.45} /></mesh>
-          <mesh position={[0, 0.55, 0]}><boxGeometry args={[q - p, 0.1, 0.24]} /><meshStandardMaterial color={GOLD} roughness={0.35} metalness={0.4} /></mesh>
-        </group>
-      ))}
       {/* kusen emas pintu ke lantai satu, dan papan nama di atasnya dari sisi bordes */}
       {[-1, 1].map((s) => <mesh key={s} position={[ANNEX.x0, y + ANNEX.doorH / 2, k.door + s * (ANNEX.door + 0.1)]}><boxGeometry args={[1.1, ANNEX.doorH, 0.2]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>)}
       <mesh position={[ANNEX.x0, y + ANNEX.doorH + 0.1, k.door]}><boxGeometry args={[1.1, 0.2, 2 * ANNEX.door + 0.4]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>
@@ -118,15 +99,7 @@ function Annex({ k, up, down }: { k: MasaaAnnex; up: THREE.Texture; down: THREE.
       <EscSign t={{ ar: 'المصعد', en: 'ELEVATOR', id: 'LIFT', arrow: 'lurus' }} position={[ANNEX_LIFT.x, 4.2, k.foot + d * 2.2]} ry={d > 0 ? Math.PI : 0} width={1.7} />
       <group position={[ANNEX.mid, 0, k.foot]} rotation={[0, d > 0 ? 0 : Math.PI, 0]}>
         {/* bidang miring yang bisa dipijak: muka atasnya tepat dari kaki (0) sampai bordes (lantai satu) */}
-        <CuboidCollider args={[ANNEX_DECK / 2, T / 2, m.len / 2]} position={[0, y / 2 - (T / 2) * Math.cos(TH), ANNEX.run / 2 + (T / 2) * Math.sin(TH)]} rotation={[-TH, 0, 0]} />
-        <group rotation={[-TH, 0, 0]}>
-          <mesh geometry={m.deck}><meshStandardMaterial color={stairs ? MARBLE : DARK} roughness={0.6} /></mesh>
-          <mesh geometry={m.glass}><meshStandardMaterial color="#9cc4e0" transparent opacity={0.4} depthWrite={false} /></mesh>
-          <mesh geometry={m.up}><meshStandardMaterial map={up} color={stairs ? '#efe9da' : '#ffffff'} roughness={0.5} /></mesh>
-          <mesh geometry={m.down}><meshStandardMaterial map={down} color={stairs ? '#efe9da' : '#ffffff'} roughness={0.5} /></mesh>
-        </group>
-        {!stairs && <mesh position={[0, 0.015, -0.7]}><boxGeometry args={[ANNEX_DECK, 0.03, 1.4]} /><meshStandardMaterial color={STEEL} roughness={0.4} metalness={0.5} /></mesh>}
-        {!stairs && <mesh position={[0, y + 0.015, ANNEX.run + 0.7]}><boxGeometry args={[ANNEX_DECK, 0.03, 1.4]} /><meshStandardMaterial color={STEEL} roughness={0.4} metalness={0.5} /></mesh>}
+        <CuboidCollider args={[ANNEX_DECK / 2, T / 2, slope / 2]} position={[0, y / 2 - (T / 2) * Math.cos(TH), ANNEX.run / 2 + (T / 2) * Math.sin(TH)]} rotation={[-TH, 0, 0]} />
         {/* penunjuk arah tiga bahasa: naik di lantai dasar, turun di bordes */}
         <EscSign t={{ ar: 'صعود', en: 'UP', id: 'NAIK', arrow: 'lurus' }} position={[stairs ? 0 : -ANNEX.half, 4.2, 2.2]} ry={Math.PI} width={1.7} />
         <EscSign t={{ ar: 'نزول', en: 'DOWN', id: 'TURUN', arrow: 'lurus' }} position={[stairs ? 0 : ANNEX.half, y + 3.4, ANNEX.run - 1.2]} ry={0} width={1.7} />
@@ -143,8 +116,6 @@ function Annex({ k, up, down }: { k: MasaaAnnex; up: THREE.Texture; down: THREE.
  */
 export function MasaaUpper() {
   const g = useMemo(build, [])
-  const tex = useMemo(() => ({ up: stepTexture(), down: stepTexture(), still: stepTexture() }), [])
-  useFrame((_, dt) => { const s = (dt * ESC_STEPS) / ANNEX.seconds; tex.up.offset.y += s; tex.down.offset.y -= s })
   const y = MASAA_UP.y, laneX = WIDTH / 4 + 1, signY = y + 6.6
   return (
     <>
@@ -155,7 +126,7 @@ export function MasaaUpper() {
           {g.cols.map(({ p }, i) => <CuboidCollider key={`c${i}`} args={[0.6, 2, 0.6]} position={[p[0], y + 2, p[2]]} />)}
           {/* di ketinggian lantai satu bukaan gerbang timur tertutup batu portal, jadi diberi tabrakan supaya pemain tidak jatuh keluar */}
           {g.gateZ.map((z) => <CuboidCollider key={`g${z}`} args={[0.5, (HH.masaa - y + 1) / 2, 5]} position={[UP_BOX.x1, (HH.masaa + y - 1) / 2, z]} />)}
-          {ANNEXES.map((k) => <Annex key={k.id} k={k} up={k.kind === 'tangga' ? tex.still : tex.up} down={k.kind === 'tangga' ? tex.still : tex.down} />)}
+          {ANNEXES.map((k) => <Annex key={k.id} k={k} />)}
         </RigidBody>
         <ShowIf when={upperShown}>
           <mesh geometry={g.slabGeo}><meshStandardMaterial color={WHITE} roughness={0.6} /></mesh>

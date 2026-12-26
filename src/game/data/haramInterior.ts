@@ -1,5 +1,5 @@
 import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
-import { INNER_ESC, INNER_FOOT } from '../config/haramEscalators'
+import { INNER_ESC, INNER_FOOT, innerAt } from '../config/haramEscalators'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
@@ -220,7 +220,7 @@ export function hangSigns(): HangSign[] {
   }
   // eskalator dalam di kedua sisi Gerbang Raja Fahd: papan di depan kaki tiap kelompok, terbaca oleh orang yang datang dari arah gerbang
   for (const g of INNER_ESC) {
-    const [x, z] = fromFahd(g.side * FAHD_ESC.a, INNER_FOOT - 2.8), v: Pt = [Math.sin(FAHD.ang), -Math.cos(FAHD.ang)]
+    const [x, z] = innerAt(g, INNER_FOOT - 2.8, FAHD_ESC.b[g.side]), v: Pt = [g.side * Math.cos(FAHD.ang), g.side * Math.sin(FAHD.ang)]
     out.push({ id: g.side < 0 ? 'eskalator' : 'eskalator_selatan', p: [x, SIGN.y, z], ry: facing([-v[0], -v[1]]), front: { ar: 'السلالم المتحركة', en: 'Escalators · Upper Floors', id: 'Eskalator · Lantai Atas', arrow: 'lurus' } })
   }
   // lorong timur: ke Mas'a bagi yang berjalan ke timur, ke Mataf bagi yang kembali

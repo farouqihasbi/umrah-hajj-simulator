@@ -14,6 +14,7 @@ import { NABAWI_DALAM_MODULES, type NabawiDalamModName } from '../madinah/nabawi
 import { QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
 import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
+import { VERTIKAL_MODULES, type VertikalModName } from './vertikalModules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
 import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 
@@ -22,15 +23,17 @@ export const MASJID_URL = assetUrl('/assets/buildings/masjid.glb'), MASAA_URL = 
 export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
 /** lampu gantung, kipas, rak mushaf, kereta wadah Zamzam dan pagar: diunduh bersama interior, tetapi interior tidak menunggunya */
 export const PERLENGKAPAN_URL = assetUrl('/assets/buildings/perlengkapan_haram.glb')
+/** lift, tangga dan eskalator Masjidil Haram: diunduh setelah kawasan Haram tampil, tidak menahan muatan awal (render/haram/Vertikal.tsx) */
+export const VERTIKAL_URL = assetUrl('/assets/buildings/vertikal_haram.glb')
 /** interior dan atap Masjid Quba: baru diunduh saat pemain mendekati kawasannya (render/madinah/Quba.tsx) */
 export const QUBA_URL = assetUrl('/assets/buildings/quba.glb')
 /** interior Masjid Nabawi: baru diunduh saat pemain mendekati masjidnya (render/madinah/NabawiDalam.tsx) */
 export const NABAWI_DALAM_URL = assetUrl('/assets/buildings/nabawi_dalam.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | QubaModName | NabawiDalamModName
-const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
-const urlOf = (name: AnyMod) => (name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | QubaModName | NabawiDalamModName
+const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
+const urlOf = (name: AnyMod) => (name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
@@ -122,7 +125,7 @@ export function InstLod({ name, items, shadow = false, far: farProp }: { name: A
     const mats = new Float32Array(items.length * 16), balls = new Float32Array(items.length * 4)
     items.forEach((it, i) => {
       const s = it.s ?? [1, 1, 1]
-      M.compose(P.set(...it.p), q.setFromAxisAngle(Y, it.ry ?? 0), S.set(...s)); M.toArray(mats, i * 16)
+      M.compose(P.set(...it.p), q.setFromAxisAngle(Y, it.ry ?? 0), S.set(...s)); if (it.k) M.elements[9] += it.k * s[2]; M.toArray(mats, i * 16)
       balls.set([it.p[0], it.p[1] + spec.cy * s[1], it.p[2], spec.r * Math.max(...s) + 1], i * 4)
     })
     const levels = [0, 1, 2].map((l) => partsOf(nodes, `${name}_lod${l}`).map((m) => {

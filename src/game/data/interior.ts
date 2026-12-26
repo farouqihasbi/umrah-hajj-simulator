@@ -1,5 +1,5 @@
 import { FAHD_NAVE_END, GATES, fromFahd } from '../config/haram'
-import { INNER_TOP, innerEsc, innerLane, innerNav } from '../config/haramEscalators'
+import { INNER_TOP, innerAt, innerEsc, innerLane, innerNav } from '../config/haramEscalators'
 import { UPPER_H, incline } from '../config/haramStairs'
 import type { Pt, Step } from '../logic/mission'
 
@@ -43,9 +43,9 @@ export const INTERIOR_STEPS: Step[] = [
     card: { title: 'Gerbang Raja Fahd', body: 'Pintu utama Perluasan Raja Fahd di sisi barat. Lorong tengah di depan Anda lurus menuju Mataf, dan di kiri-kanannya ada eskalator ke lantai atas. Nomor gerbang di permainan mengikuti data peta terbuka dan perlu dicocokkan dengan papan gerbang terbaru.', dua: 'masuk' } },
   { id: 'papan', zone: 'makkah', kind: 'interact', level: 0, text: 'Baca papan petunjuk arah di dekat gerbang', route: [INTERIOR.boardStand], prompt: 'Baca papan petunjuk',
     card: { title: 'Papan petunjuk', body: 'Lurus: Mataf dan Ka\'bah. Kiri dan kanan: eskalator ke lantai atas. Lantai atas di simulasi ini meliputi ruang salat lantai atas dan teras di atas serambi Mataf.' } },
-  { id: 'naik', zone: 'makkah', kind: 'reach', level: 1, text: 'Naik eskalator ke lantai atas', route: [NAV_N.side!, NAV_N.front, NAV_N.up0, fromFahd(innerLane(ESC_N, true), INNER_TOP + 2)],
+  { id: 'naik', zone: 'makkah', kind: 'reach', level: 1, text: 'Naik eskalator ke lantai atas', route: [NAV_N.nave, NAV_N.side, NAV_N.front, NAV_N.up0, innerAt(ESC_N, INNER_TOP + 2, innerLane(ESC_N, true))],
     card: { title: 'Lantai atas', body: 'Anda berada di ruang salat lantai atas Perluasan Raja Fahd. Lorong tengahnya lurus menuju teras di atas serambi, yang memandang Mataf.' } },
-  { id: 'balkon', zone: 'makkah', kind: 'reach', level: 1, text: 'Ikuti lorong tengah sampai pagar teras dan lihat Ka\'bah dari atas', route: [NAV_N.nave1, FAHD_NAVE_END, INTERIOR.view],
+  { id: 'balkon', zone: 'makkah', kind: 'reach', level: 1, text: 'Ikuti lorong tengah sampai pagar teras dan lihat Ka\'bah dari atas', route: [NAV_N.lane1, NAV_N.nave1, FAHD_NAVE_END, INTERIOR.view],
     card: { title: 'Pemandangan Mataf', body: 'Dari sini terlihat Ka\'bah, Hijir Ismail di sisi barat lautnya, dan arus tawaf yang berlawanan arah jarum jam. Tawaf dari lantai atas menempuh lingkaran yang jauh lebih panjang daripada di pelataran.' } },
   { id: 'turun', zone: 'makkah', kind: 'reach', level: 0, text: 'Turun ke lantai dasar lewat tangga teras', 
     // tiga titik pertama di garis sumbu tangga, supaya tangga dimasuki lurus dari depan dan tidak menyerempet ujung dinding tepinya

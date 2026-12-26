@@ -62,3 +62,5 @@ Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2
 Kaligrafi kiswah (2026-12-26): huruf **Layla Thuluth** oleh Mohammed Isam, SIL Open Font License 1.1 (fontlibrary.org; `tools/kaligrafi/LaylaThuluth.ttf`, keterangan di `FONTLOG.txt`). Teks ayat dari **Tanzil** (tanzil.net, CC BY 3.0, tidak diubah), diambil lewat api.alquran.cloud dan dicocokkan huruf demi huruf dengan api.quran.com. Letak tulisan diambil sebagai fakta dari Wikipedia bahasa Arab (كسوة الكعبة), sotor.com, reading.nouracademy.online dan victoriancollections.net.au. Status: **belum diperiksa pemilik proyek**, jadi tidak tampil.
 
 Ka'bah, lantai dan serambi Utsmani (2026-12-26): modul `ka_*` dan `ut_*`, kain, sulaman dan pola lantai dibuat skrip proyek sendiri. Foto Wikimedia Commons hanya dilihat sebagai acuan; tidak ada gambar yang disimpan di repositori.
+
+Lift, tangga dan eskalator (2026-12-26): modul `vt_*` dan `vertikal_haram.glb` dibuat skrip proyek sendiri. `docs/peta/lift-tangga-osm.json` adalah kutipan data OpenStreetMap (ODbL 1.0, © kontributor OpenStreetMap); berkas itu dan peta `docs/peta/lift-tangga.svg` yang dibuat darinya wajib mencantumkan sumbernya.

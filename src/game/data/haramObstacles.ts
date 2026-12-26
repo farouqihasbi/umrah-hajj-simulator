@@ -1,7 +1,7 @@
 import { GATES, KA_EXT, MAIN_OUTER, RING_OUTER, RING_ROOF, arcadeColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
 import { INNER_FOOT, escBlockAt, inInnerWell, innerEscHeight } from '../config/haramEscalators'
 import { INCLINES, inHole, rect } from '../config/haramStairs'
-import { LIFT } from '../logic/haramLift'
+import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { LORONG, SEKAT, aisleArches, prayerScreens } from './haramInterior'
@@ -65,7 +65,7 @@ const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], r
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
-export const inShaft = (x: number, z: number) => Math.abs(x - INTERIOR.lift[0]) < LIFT.half + 0.2 && Math.abs(z - INTERIOR.lift[1]) < LIFT.half + 0.2
+export const inShaft = (x: number, z: number) => MAIN_LIFTS.some((l) => { const dx = x - l.at[0], dz = z - l.at[1]; return Math.abs(dx * l.door[0] + dz * l.door[1]) < LIFT.half + 0.2 && Math.abs(dz * l.door[0] - dx * l.door[1]) < LIFT.half + 0.2 })
 /** bukaan eskalator dalam di pelat lantai atas, di kedua sisi Gerbang Raja Fahd (render/haram/InnerEscalators.tsx), termasuk pagarnya */
 export const inEscalatorWell = (x: number, z: number) => inInnerWell(x, z, 0.3)
 /** tinggi anak tangga eskalator dalam di titik (x, z), atau null bila bukan di atas eskalator */
@@ -94,7 +94,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     if (INCLINES.some((i) => inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga atau ramp'
     // badan eskalator: hanya ujung bawahnya (tempat naik atau turun) yang boleh diinjak di lantai dasar
-    if (innerEscHeight(x, z, 1.1) !== null && toFahd(x, z)[1] > INNER_FOOT + 1) return 'badan eskalator'
+    if (innerEscHeight(x, z, 1.1) !== null && Math.abs(toFahd(x, z)[0]) > INNER_FOOT + 1) return 'badan eskalator'
     return null
   }
   if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return 'tidak ada lantai'

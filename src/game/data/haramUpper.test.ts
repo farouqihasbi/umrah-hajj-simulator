@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { RING_ROOF, inMainHall, inPoly } from '../config/haram'
 import { FAHD_ESC, fromFahd } from '../config/haram'
-import { INNER_ESC, INNER_FOOT, INNER_RIDES, INNER_WELL, innerLane } from '../config/haramEscalators'
+import { INNER_ESC, INNER_FOOT, INNER_RIDES, INNER_WELL, innerAt, innerLane } from '../config/haramEscalators'
 import { crowdFor, TIMES, timeInfo } from '../config/timeOfDay'
 import { QUALITY } from '../state/store'
 import { buildCrowd, crowdPose, crowdShare, type CrowdNpc, type CrowdPose } from './haramCrowd'
@@ -30,7 +30,7 @@ describe('benda padat sebagai data', () => {
     expect(blockedAt(INTERIOR.lift[0], 0, INTERIOR.lift[1])).toBe('poros lift'); expect(blockedAt(INTERIOR.lift[0], UPPER_Y, INTERIOR.lift[1])).toBe('poros lift')
     expect(blockedAt(0, UPPER_Y, 30)).toBe('tidak ada lantai')
     // bukaan eskalator dalam di lantai atas (di antara kedua lajur), dan badan eskalator di lantai dasar
-    const well = fromFahd(FAHD_ESC.a, INNER_WELL.b0 + 2), body = fromFahd(innerLane(INNER_ESC[0], true), INNER_FOOT + 6)
+    const well = innerAt(INNER_ESC[0], INNER_WELL.u0 + 2, FAHD_ESC.b[1]), body = innerAt(INNER_ESC[0], INNER_FOOT + 6, innerLane(INNER_ESC[0], true))
     expect(blockedAt(well[0], UPPER_Y, well[1])).toBe('bukaan eskalator')
     expect(blockedAt(-60, 4, 10)).toBe('melayang di luar eskalator')
     expect(blockedAt(body[0], 0, body[1])).toBe('badan eskalator')

@@ -15,7 +15,7 @@ const SHOE_NODES = FACILITIES.filter((f) => f.kind === 'shoes').map((f) => f.nod
 /** kaki eskalator: dua kelompok eskalator dalam Gerbang Raja Fahd dan pintu masuk dua bangunan eskalator */
 const ESC_NODES = [...INNER_ESC.map((g) => `esd_${g.id}_depan`), ...ESC_BLOCKS.map((k) => `esk_${k.id}_depan`)]
 /** tujuan di papan: nama, lalu satu simpul atau beberapa simpul sejenis (dipilih yang rutenya terpendek) */
-const TARGETS: [string, string[]][] = [['Mataf', ['mataf_w', 'mataf_s', 'mataf_nw']], ["Mas'a (Safa)", ['safa']], ['Air Zamzam', ZAMZAM_NODES], ['Rak sandal', SHOE_NODES], ['Lift', ['lift_0']], ['Eskalator', ESC_NODES]]
+const TARGETS: [string, string[]][] = [['Mataf', ['mataf_w', 'mataf_s', 'mataf_nw']], ["Mas'a (Safa)", ['safa']], ['Air Zamzam', ZAMZAM_NODES], ['Rak sandal', SHOE_NODES], ['Lift', ['lift_0', 'lift_fahd_0']], ['Eskalator', ESC_NODES]]
 
 /** panjang rute dan titik 25 m di depan sepanjang rute (atau ujung rute bila lebih pendek), dari `from` lewat simpul-simpul `ids` */
 function along(g: NavGraph, from: Pt, ids: string[]): { dist: number; ahead: Pt } {

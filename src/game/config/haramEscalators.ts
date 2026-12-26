@@ -1,5 +1,6 @@
-import { FAHD, FAHD_ESC, HH, MAIN_OUTER, distSeg, fromFahd, toFahd, type Pt } from './haram'
-import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
+import { FAHD_ESC, FAHD_LIFT } from './fahd'
+import { FAHD, HH, MAIN_OUTER, distSeg, fromFahd, toFahd, type Pt } from './haram'
+import { FAHD_STAIR, HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
 import type { Ride } from './mall'
 import { MASAA_RIDES } from './masaaUpper'
 
@@ -98,9 +99,9 @@ export const ESC_RIDES: (Ride & { block: EscBlock['id']; lane: number })[] = ESC
 
 // ---------- eskalator dalam di kedua sisi Gerbang Raja Fahd ----------
 /**
- * Dua kelompok eskalator dalam Perluasan Raja Fahd (sumber dan ukurannya di config/haram.ts `FAHD_ESC`): satu di sisi selatan dan satu di
- * sisi utara lorong tengah, tepat di dalam Gerbang Raja Fahd. Tiap kelompok sepasang lajur: orang berjalan di kanan, jadi lajur naik
- * selalu lajur yang `a`-nya lebih besar. Eskalator muncul di lantai atas lewat lubang di pelat lantai 2 (bukaan berpagar di tiga sisi).
+ * Dua kelompok eskalator dalam Perluasan Raja Fahd (sumber, letak dan ukurannya di config/fahd.ts `FAHD_ESC`): satu di sisi selatan dan satu di
+ * sisi utara Gerbang Raja Fahd, di luar ruang tangganya, naik sejajar fasad menjauhi gerbang. Tiap kelompok sepasang lajur; orang berjalan di
+ * kanan, jadi lajur naik selalu di kanan arah naik. Eskalator muncul di lantai atas lewat lubang di pelat lantai 2 (bukaan berpagar di tiga sisi).
  */
 export interface InnerEsc { id: 'selatan' | 'utara'; name: string; side: 1 | -1 }
 export const INNER_ESC: InnerEsc[] = [
@@ -108,57 +109,65 @@ export const INNER_ESC: InnerEsc[] = [
   { id: 'utara', name: 'Eskalator dalam Gerbang Raja Fahd (sisi utara)', side: -1 },
 ]
 export const innerEsc = (id: InnerEsc['id']) => INNER_ESC.find((g) => g.id === id)!
-/** kaki dan puncak eskalator dalam sepanjang `b` */
+/** kaki dan puncak eskalator dalam: jarak dari sumbu gerbang */
 export const INNER_FOOT = FAHD_ESC.foot, INNER_TOP = FAHD_ESC.foot + FAHD_ESC.run
-/** koordinat `a` sumbu lajur naik atau lajur turun sebuah kelompok */
-export const innerLane = (g: InnerEsc, up: boolean) => g.side * FAHD_ESC.a + (up ? FAHD_ESC.half : -FAHD_ESC.half)
+/** koordinat `b` sumbu lajur naik atau lajur turun sebuah kelompok */
+export const innerLane = (g: InnerEsc, up: boolean) => FAHD_ESC.b[g.side] + (up ? -g.side : g.side) * FAHD_ESC.half
+/** titik dunia di sebuah kelompok: `u` = jarak dari sumbu gerbang (ke arah naik), `b` = koordinat sayap */
+export const innerAt = (g: InnerEsc, u: number, b: number): Pt => fromFahd(g.side * u, b)
 export const INNER_RIDES: (Ride & { group: InnerEsc['id']; up: boolean })[] = INNER_ESC.flatMap((g) => [true, false].map((up) => {
-  const a = innerLane(g, up), lo = fromFahd(a, INNER_FOOT), hi = fromFahd(a, INNER_TOP)
+  const b = innerLane(g, up), lo = innerAt(g, INNER_FOOT, b), hi = innerAt(g, INNER_TOP, b)
   return up
-    ? { zone: 'makkah', level: 0, on: pad(fromFahd(a, INNER_FOOT - 0.5)), from: [lo[0], Y0, lo[1]] as [number, number, number], to: [hi[0], Y1, hi[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
-    : { zone: 'makkah', level: 1, on: pad(fromFahd(a, INNER_TOP + 0.5)), from: [hi[0], Y1, hi[1]] as [number, number, number], to: [lo[0], Y0, lo[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
+    ? { zone: 'makkah', level: 0, on: pad(innerAt(g, INNER_FOOT - 0.5, b)), from: [lo[0], Y0, lo[1]] as [number, number, number], to: [hi[0], Y1, hi[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
+    : { zone: 'makkah', level: 1, on: pad(innerAt(g, INNER_TOP + 0.5, b)), from: [hi[0], Y1, hi[1]] as [number, number, number], to: [lo[0], Y0, lo[1]] as [number, number, number], seconds: FAHD_ESC.seconds, group: g.id, up }
 }))
 /**
  * Bukaan di pelat lantai atas tempat tiap kelompok muncul: selebar kedua lajur ditambah 0,3 m di tiap sisi, mulai dari titik tempat
- * tinggi bebas di bawah pelat kurang dari HEADROOM sampai puncak eskalator. `half`: setengah lebarnya; `b0`, `b1`: ujung bawah dan puncak.
+ * tinggi bebas di bawah pelat kurang dari HEADROOM sampai puncak eskalator. `half`: setengah lebarnya; `u0`, `u1`: ujung bawah dan puncak.
  */
-export const INNER_WELL = { half: FAHD_ESC.half + FAHD_ESC.lane / 2 + 0.3, b0: INNER_FOOT + (FAHD_ESC.run * (UPPER_H - SLAB_T - HEADROOM)) / UPPER_H - 0.5, b1: INNER_TOP } as const
-const wellRect = (g: InnerEsc, padA: number, b0: number, b1: number): Pt[] => {
-  const c = g.side * FAHD_ESC.a, h = INNER_WELL.half + padA
-  return [fromFahd(c - h, b0), fromFahd(c + h, b0), fromFahd(c + h, b1), fromFahd(c - h, b1)]
+export const INNER_WELL = { half: FAHD_ESC.half + FAHD_ESC.lane / 2 + 0.3, u0: INNER_FOOT + (FAHD_ESC.run * (UPPER_H - SLAB_T - HEADROOM)) / UPPER_H - 0.5, u1: INNER_TOP } as const
+const wellRect = (g: InnerEsc, padB: number, u0: number, u1: number): Pt[] => {
+  const c = FAHD_ESC.b[g.side], h = INNER_WELL.half + padB
+  return [innerAt(g, u0, c - h), innerAt(g, u0, c + h), innerAt(g, u1, c + h), innerAt(g, u1, c - h)]
 }
 /** empat sudut bukaan sebuah kelompok di dunia */
-export const innerWell = (g: InnerEsc): Pt[] => wellRect(g, 0, INNER_WELL.b0, INNER_WELL.b1)
-export const innerWells = (): Pt[][] => INNER_ESC.map(innerWell)
+export const innerWell = (g: InnerEsc): Pt[] => wellRect(g, 0, INNER_WELL.u0, INNER_WELL.u1)
+/** poros lift Gerbang Raja Fahd: setengah sisi luarnya, dan bukaannya di pelat lantai atas (sampai muka dalam dinding porosnya) */
+const SHAFT = 1.4, shaftRect = (h: number): Pt[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => fromFahd(FAHD_LIFT.a + u * h, FAHD_LIFT.b + v * h))
+/** bukaan pelat lantai 2 di Gerbang Raja Fahd selain tangga: kedua kelompok eskalator dan poros lift */
+export const innerWells = (): Pt[][] => [...INNER_ESC.map(innerWell), shaftRect(SHAFT)]
 /** titik di lantai atas berada di dalam bukaan salah satu kelompok (dengan kelonggaran `pad`) */
 export function inInnerWell(x: number, z: number, pad = 0): boolean {
-  const [a, b] = toFahd(x, z)
-  return Math.abs(Math.abs(a) - FAHD_ESC.a) < INNER_WELL.half + pad && b > INNER_WELL.b0 - pad && b < INNER_WELL.b1 + pad
+  const [a, b] = toFahd(x, z), u = Math.abs(a)
+  return Math.abs(b - FAHD_ESC.b[a < 0 ? -1 : 1]) < INNER_WELL.half + pad && u > INNER_WELL.u0 - pad && u < INNER_WELL.u1 + pad
 }
 /** pagar bukaan di lantai atas: dua sisi panjang dan sisi ujung bawah; sisi puncak terbuka (tempat orang melangkah keluar dan masuk) */
 export function innerRails(g: InnerEsc): [Pt, Pt][] {
-  const [p, q, r, s] = wellRect(g, 0.15, INNER_WELL.b0 - 0.15, INNER_WELL.b1)
+  const [p, q, r, s] = wellRect(g, 0.15, INNER_WELL.u0 - 0.15, INNER_WELL.u1)
   return [[p, s], [q, r], [p, q]]
 }
 /** tinggi permukaan eskalator dalam di titik (x, z), atau null bila titik itu di luar lajurnya (`half`: setengah lebar yang masih dihitung lajur) */
 export function innerEscHeight(x: number, z: number, half = 0.7): number | null {
-  const [a, b] = toFahd(x, z), k = (b - INNER_FOOT) / FAHD_ESC.run
+  const [a, b] = toFahd(x, z), k = (Math.abs(a) - INNER_FOOT) / FAHD_ESC.run, g = INNER_ESC[a < 0 ? 1 : 0]
   if (k < -0.02 || k > 1.02) return null
-  return INNER_ESC.some((g) => Math.abs(a - innerLane(g, true)) < half || Math.abs(a - innerLane(g, false)) < half) ? Y0 + (Y1 - Y0) * Math.max(0, Math.min(1, k)) : null
+  return Math.abs(b - innerLane(g, true)) < half || Math.abs(b - innerLane(g, false)) < half ? Y0 + (Y1 - Y0) * Math.max(0, Math.min(1, k)) : null
 }
 /**
- * Simpul navigasi tiap kelompok. Lantai dasar: `nave` di lorong tengah, `front` di depan kaki eskalator, pijakan naik dan kaki turun.
- * Lantai atas: puncak naik, pijakan turun, bordes di depan bukaan, dan `nave1` di lorong tengah lantai atas.
- * Kelompok selatan didekati lewat lajur b = 11,6 dan kelompok utara lewat lajur b = 6,2, supaya tidak menabrak rak sandal (selatan) dan
- * papan arah (utara) yang berdiri di tepi lorong tengah.
+ * Simpul navigasi tiap kelompok, lewat lajur di antara dua deret tiang. Lantai dasar: `nave` di lorong tengah, `side` di ujung lajur, `front` di depan
+ * kaki eskalator, pijakan naik dan kaki turun. Lantai atas: puncak naik, pijakan turun, bordes di depan bukaan, `lane1` di lajur, dan `nave1` di lorong tengah.
  */
 export function innerNav(g: InnerEsc) {
-  const c = g.side * FAHD_ESC.a, up = innerLane(g, true), dn = innerLane(g, false), land = INNER_TOP + 2.6
+  const c = FAHD_ESC.b[g.side], up = innerLane(g, true), dn = innerLane(g, false), row = FAHD.row0 + FAHD.step / 2 - 65, lane1 = g.side > 0 ? row : row + FAHD.step, at = (u: number, b: number) => innerAt(g, u, b)
   return {
-    nave: g.side > 0 ? fromFahd(0, 11.6) : fromFahd(0, 6.2), side: g.side > 0 ? null : fromFahd(c, 6.2), front: fromFahd(c, 10.2),
-    up0: fromFahd(up, INNER_FOOT - 0.5), dn0: fromFahd(dn, INNER_FOOT - 1.2),
-    up1: fromFahd(up, INNER_TOP + 1.6), dn1: fromFahd(dn, INNER_TOP + 0.5), land: fromFahd(c, land), nave1: fromFahd(0, land),
+    nave: fromFahd(0, row), side: at(INNER_FOOT - 2.2, row), front: at(INNER_FOOT - 2.2, c),
+    up0: at(INNER_FOOT - 0.5, up), dn0: at(INNER_FOOT - 1.2, dn), up1: at(INNER_TOP + 1.6, up), dn1: at(INNER_TOP + 0.5, dn),
+    land: at(INNER_TOP + 2.8, c), lane1: at(INNER_TOP + 2.8, lane1), nave1: fromFahd(0, lane1),
   }
+}
+/** simpul navigasi ruang tangga Raja Fahd: lorong tengah, ujung lajur di depan kaki tangga, kaki, puncak, lalu lajur dan lorong tengah lantai atas */
+export function stairNav(side: 1 | -1) {
+  const F = FAHD_STAIR, lane = side > 0 ? 11.2 : 6.2, at = (u: number, b: number) => fromFahd(side * u, b)
+  return { nave: fromFahd(0, lane), side: at(10, lane), foot: at(F.a0 - 1.8, F.b1), mid0: at(F.a1 + F.land / 2, F.b1), mid1: at(F.a1 + F.land / 2, F.b2), top: at(F.a0 - 0.9, F.b2), side1: at(13.5, 11.2), nave1: fromFahd(0, 11.2) }
 }
 /** semua eskalator kawasan Makkah yang bisa dinaiki pemain: dua kelompok eskalator dalam, dua bangunan eskalator, dan eskalator Al-Arqam ke lantai satu Mas'a */
 export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ESC_RIDES, ...MASAA_RIDES]

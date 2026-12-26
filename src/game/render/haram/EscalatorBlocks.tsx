@@ -10,15 +10,12 @@ import { UPPER_H } from '../../config/haramStairs'
 import { playerPos } from '../../input/input'
 import { triTexture } from '../textures'
 
-const STONE = '#f6f3ea', WHITE = '#fbf9f3', FLOOR = '#e4dfd2', DARK = '#3a3d44', GOLD = '#D4A646'
+const STONE = '#f6f3ea', WHITE = '#fbf9f3', FLOOR = '#e4dfd2'
 /** arah hadap kerangka lokal blok: +z lokal = arah `b` (naik ke puncak eskalator), +x lokal = arah `a` berkurang */
 const YAW = Math.PI - FAHD.ang
 const SLAB = 0.6, RAIL = 1.1, TH = Math.PI / 6
 /** tinggi bukaan pintu masuk lantai dasar, tinggi leher di atas lantai atas, dan tebal bidang miring */
 const PORTAL = 6.5, NECK_H = ESC.doorH + 0.6, T = 0.4
-/** jumlah ulangan tekstur anak tangga sepanjang eskalator (satu anak tangga ±0,4 m) */
-export const ESC_STEPS = 48
-const STEPS = ESC_STEPS
 /** jarak pemain ke blok (m) sampai isi blok masih digambar */
 const FAR = 150
 
@@ -89,35 +86,12 @@ function innerGeo(k: EscBlock) {
   ])
 }
 
-/** lantai atas (bordes, galeri, jembatan) dan pagar galeri */
+/** lantai atas (bordes, galeri, jembatan); pagar galerinya digambar Vertikal.tsx */
 function floorGeo(k: EscBlock) {
   const { W, L, zTop, neck, core, n0, n1 } = dims(k)
   return merged([
     box(k, 0, W, UPPER_H - SLAB, UPPER_H, zTop, L), box(k, 0, core, UPPER_H - SLAB, UPPER_H, n0, zTop), box(k, -neck - 0.6, 0, UPPER_H - SLAB, UPPER_H, n0, n1),
-    box(k, core - 0.08, core + 0.08, UPPER_H, UPPER_H + RAIL, n0, zTop),
   ])
-}
-
-/** badan eskalator: dek miring gelap dan dinding kaca tiap lajur, dalam kerangka kaki eskalator (z naik sepanjang bidang miring) */
-function trussGeo(k: EscBlock) {
-  const { W, core } = dims(k), len = Math.hypot(ESC.run, UPPER_H), d0 = core + 0.1, d1 = W - 0.3
-  const deck = new THREE.BoxGeometry(d1 - d0, T, len).translate(-k.side * (d0 + d1) / 2, -T / 2 - 0.02, len / 2)
-  const glass = ESC.lanes.flatMap((d) => [-1, 1].map((s) => new THREE.BoxGeometry(0.08, 0.95, len).translate(-k.side * (d + s * (ESC.lane / 2 + 0.04)), 0.475, len / 2)))
-  const rails = ESC.lanes.flatMap((d) => [-1, 1].map((s) => new THREE.BoxGeometry(0.12, 0.08, len).translate(-k.side * (d + s * (ESC.lane / 2 + 0.04)), 0.99, len / 2)))
-  for (const g of [deck, ...glass, ...rails]) g.deleteAttribute('uv')
-  return { deck: merged([deck, ...rails]), glass: merged(glass), len }
-}
-/** bidang anak tangga lajur `lanes` (UV memanjang supaya tekstur anak tangga bisa digerakkan) */
-function stepsGeo(k: EscBlock, lanes: readonly number[], len: number) {
-  return mergeGeometries(lanes.map((d) => new THREE.PlaneGeometry(ESC.lane - 0.3, len).rotateX(-Math.PI / 2).translate(-k.side * d, 0.01, len / 2)))!
-}
-
-export function stepTexture() {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 32
-  const g = c.getContext('2d')!
-  g.fillStyle = '#5a5d64'; g.fillRect(0, 0, 16, 32); g.fillStyle = '#c9ccd1'; g.fillRect(0, 0, 16, 5)
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, STEPS); t.colorSpace = THREE.SRGBColorSpace
-  return t
 }
 
 export function EscSign({ t, position, ry, width }: { t: Parameters<typeof triTexture>[0]; position: [number, number, number]; ry: number; width: number }) {
@@ -133,18 +107,11 @@ function InRange({ at, children }: { at: [number, number]; children: ReactNode }
   return <group ref={ref}>{children}</group>
 }
 
-function Block({ k, up, down }: { k: EscBlock; up: THREE.Texture; down: THREE.Texture }) {
-  const d = dims(k), origin = fromFahd(k.a0, k.b0), outer = useRef<THREE.Group>(null), inside = useRef<THREE.Group>(null)
+function Block({ k }: { k: EscBlock }) {
+  const d = dims(k), origin = fromFahd(k.a0, k.b0), outer = useRef<THREE.Group>(null)
   const mid = useMemo(() => fromFahd(k.a0 + (k.side * k.width) / 2, (k.b0 + k.b1) / 2), [k])
-  const g = useMemo(() => {
-    const truss = trussGeo(k)
-    return { shell: shellGeo(k), inner: innerGeo(k), floor: floorGeo(k), ...truss, up: stepsGeo(k, ESC.lanes.slice(0, ESC.up), truss.len), down: stepsGeo(k, ESC.lanes.slice(ESC.up), truss.len) }
-  }, [k])
-  useFrame(() => {
-    if (outer.current) outer.current.visible = escBlockAt(playerPos.x, playerPos.z, 0.6) !== k
-    // isi blok (kulit dalam, lantai atas, eskalator, papan) tidak digambar dari jauh
-    if (inside.current) inside.current.visible = Math.hypot(playerPos.x - mid[0], playerPos.z - mid[1]) < FAR
-  })
+  const g = useMemo(() => ({ shell: shellGeo(k), inner: innerGeo(k), floor: floorGeo(k), len: Math.hypot(ESC.run, UPPER_H) }), [k])
+  useFrame(() => { if (outer.current) outer.current.visible = escBlockAt(playerPos.x, playerPos.z, 0.6) !== k })
   const x = (dd: number) => -k.side * dd
   /** penghalang kotak d0..d1 × y0..y1 × z0..z1 */
   const solid = (key: string, d0: number, d1: number, y0: number, y1: number, z0: number, z1: number) =>
@@ -164,12 +131,6 @@ function Block({ k, up, down }: { k: EscBlock; up: THREE.Texture; down: THREE.Te
       {/* bidang miring eskalator: permukaan atasnya tepat dari kaki (0) ke puncak (lantai atas) */}
       <group position={[0, 0, d.zFoot]}>
         <CuboidCollider args={[slopeW / 2, T / 2, g.len / 2]} position={[x(d.core + 0.1 + slopeW / 2), UPPER_H / 2 - (T / 2) * Math.cos(TH), ESC.run / 2 + (T / 2) * Math.sin(TH)]} rotation={[-TH, 0, 0]} />
-        <group ref={inside} rotation={[-TH, 0, 0]}>
-          <mesh geometry={g.deck} castShadow><meshStandardMaterial color={DARK} roughness={0.6} /></mesh>
-          <mesh geometry={g.glass}><meshStandardMaterial color="#9cc4e0" transparent opacity={0.4} depthWrite={false} /></mesh>
-          <mesh geometry={g.up}><meshStandardMaterial map={up} roughness={0.5} /></mesh>
-          <mesh geometry={g.down}><meshStandardMaterial map={down} roughness={0.5} /></mesh>
-        </group>
       </group>
       <group ref={outer}>
         <mesh geometry={g.shell} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} /></mesh>
@@ -179,7 +140,6 @@ function Block({ k, up, down }: { k: EscBlock; up: THREE.Texture; down: THREE.Te
       <InRange at={mid}>
       <mesh geometry={g.inner}><meshStandardMaterial color={WHITE} roughness={0.55} /></mesh>
       <mesh geometry={g.floor} receiveShadow><meshStandardMaterial color={FLOOR} roughness={0.4} /></mesh>
-      <mesh position={[x(d.core), UPPER_H + RAIL + 0.04, (d.n0 + d.zTop) / 2]}><boxGeometry args={[0.2, 0.08, d.zTop - d.n0]} /><meshStandardMaterial color={GOLD} roughness={0.35} metalness={0.4} /></mesh>
       {/* penunjuk arah tiga bahasa: naik di lantai dasar, turun di bordes, dan arah ke ruang salat di ujung galeri */}
       <EscSign t={{ ar: 'صعود', en: 'UP', id: 'NAIK', arrow: 'lurus' }} position={[x((ESC.lanes[0] + ESC.lanes[1]) / 2), 4.4, d.zFoot + 2.2]} ry={Math.PI} width={3.4} />
       <EscSign t={{ ar: 'نزول', en: 'DOWN', id: 'TURUN', arrow: 'lurus' }} position={[x((ESC.lanes[2] + ESC.lanes[3]) / 2), UPPER_H + 3.4, d.zTop - 1.2]} ry={0} width={3.4} />
@@ -192,15 +152,12 @@ function Block({ k, up, down }: { k: EscBlock; up: THREE.Texture; down: THREE.Te
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd (config/haramEscalators.ts): berdiri di luar kedua dinding ujung sayap, masuk dari pelataran,
  * empat lajur eskalator naik ke lantai atas, lalu galeri dan jembatan ke ruang salat lantai atas di sumbu tiga kubah.
- * Tapak dan tinggi dari peta; susunan di dalamnya perkiraan.
+ * Badan dan anak tangga eskalatornya digambar Vertikal.tsx. Tapak dan tinggi dari peta; susunan di dalamnya perkiraan.
  */
 export function HaramEscalatorBlocks() {
-  const tex = useMemo(() => ({ up: stepTexture(), down: stepTexture() }), [])
-  // anak tangga bergerak secepat pemain terbawa: seluruh panjang eskalator dalam ESC.seconds
-  useFrame((_, dt) => { const v = (dt * STEPS) / ESC.seconds; tex.up.offset.y += v; tex.down.offset.y -= v })
   return (
     <>
-      {ESC_BLOCKS.map((k) => <Block key={k.id} k={k} up={tex.up} down={tex.down} />)}
+      {ESC_BLOCKS.map((k) => <Block key={k.id} k={k} />)}
       {/* papan di dalam ruang salat lantai atas, di atas tiap pintu jembatan */}
       {ESC_BLOCKS.map((k, i) => {
         const p = ESC_DOORS[i], inward = fromFahd(k.wall - k.side * 0.7, ESC.axis)

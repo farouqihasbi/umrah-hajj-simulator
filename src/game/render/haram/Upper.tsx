@@ -36,6 +36,7 @@ export function HaramUpper() {
       {/* pagar di tepi Mataf digambar HaramArches (render/haram/Building.tsx); di sini hanya kedua ujung teras */}
       <InstLod name="pagar" items={rail} />
       <HaramLift />
+      <HaramLift id="fahd" landing />
       {/* papan arah di lorong Gerbang Umrah digambar render/haram/Facilities.tsx bersama papan arah lainnya */}
     </>
   )

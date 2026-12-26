@@ -80,25 +80,27 @@ export const balconySpot = (d: number, east = 0): Pt => [INTERIOR.balcony[0] + R
  */
 export function escalatorTrip(k: number, off: number, v: number): Trip {
   const g = INNER_ESC[k % 2], id = `esd_${g.id}`, up = INNER_RIDES.find((r) => r.group === g.id && r.up)!, down = INNER_RIDES.find((r) => r.group === g.id && !r.up)!
-  const rest = fromFahd(g.side * (1.5 + (k % 3)), INNER_TOP + 6 + (k % 4) * 2.5), side = HARAM_NAV.nodes.find((n) => n.id === `${id}_sisi`)
+  const rest = fromFahd(g.side * (1.5 + (k % 3)), 35 + (k % 4) * 2.5)
   return buildTrip([
-    { p: node(`${id}_lorong`), y: 0, pause: 3 + (k % 4) * 2 },
-    ...(side ? [{ p: side.pos as Pt, y: 0 }] : []),
+    { p: node('esd_lorong'), y: 0, pause: 3 + (k % 4) * 2 },
+    { p: node(`${id}_sisi`), y: 0 },
     { p: node(`${id}_depan`), y: 0 },
     { p: [up.from[0], up.from[2]], y: 0 },
     { p: [up.to[0], up.to[2]], y: UPPER_Y, ride: up.seconds },
     { p: node(`${id}_naik_1`), y: UPPER_Y },
     { p: node(`${id}_bordes`), y: UPPER_Y },
-    { p: node('lt2_lorong'), y: UPPER_Y },
+    { p: node(`${id}_lajur1`), y: UPPER_Y },
+    { p: node(`${id}_lorong1`), y: UPPER_Y },
     { p: rest, y: UPPER_Y, pause: 7 + (k % 3) * 4, face: qibla(rest) },
-    { p: node('lt2_lorong'), y: UPPER_Y },
+    { p: node(`${id}_lorong1`), y: UPPER_Y },
+    { p: node(`${id}_lajur1`), y: UPPER_Y },
     { p: node(`${id}_bordes`), y: UPPER_Y },
     { p: node(`${id}_turun_1`), y: UPPER_Y },
     { p: [down.from[0], down.from[2]], y: UPPER_Y },
     { p: [down.to[0], down.to[2]], y: 0, ride: down.seconds },
     { p: node(`${id}_turun_0`), y: 0 },
     { p: node(`${id}_depan`), y: 0 },
-    ...(side ? [{ p: side.pos as Pt, y: 0 }] : []),
+    { p: node(`${id}_sisi`), y: 0 },
   ], v, off, 0.45)
 }
 /** jalur jalan-jalan di lantai atas (bolak-balik): teras barat, dan ruang shalat lantai 2 lewat pintu selatan teras */

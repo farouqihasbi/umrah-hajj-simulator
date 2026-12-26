@@ -2,7 +2,8 @@
 // Titik asal = Ka'bah (21.4225 LU, 39.8262 BT). Satuan meter, +X timur, +Z selatan, 1 unit = 1 m.
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
-import { INCLINES, UPPER_H, rect } from './haramStairs'
+import { FAHD, fromFahd, nearFahdClimb, toFahd } from './fahd'
+import { INCLINES, rect } from './haramStairs'
 
 export type Pt = [number, number]
 
@@ -69,41 +70,12 @@ export const GATE_HALF = 7
 export const FAHD_WING: Pt[] = [[-89.4, 168.9], [-63.4, 152.5], [-172, -7.6], [-195.3, 7.6], [-197.7, 3.9], [-192.1, -1.8], [-198.3, -9.6], [-200.9, -10.3], [-217.4, 0.6], [-218, 3.2], [-212.2, 11.7], [-203.1, 7.5], [-200.9, 11.2], [-231.8, 31.4], [-242.8, 82.8], [-228.2, 104], [-230, 114.2], [-228.2, 116.8], [-233.2, 119.6], [-234.1, 124.6], [-212.5, 157.2], [-207.4, 158.1], [-203.1, 154.8], [-201.2, 157.9], [-192.4, 159.8], [-177.7, 182.4], [-126.3, 193.2], [-95.3, 172.8], [-92.6, 177.1], [-98.9, 181.3], [-99.2, 183.8], [-94.7, 191.1], [-91.6, 191.8], [-74.6, 180.9], [-74.1, 177.6], [-78.9, 170.7], [-81.6, 169.9], [-86.5, 173.2]]
 /** bagian sayap yang berada di dalam garis luar bangunan permainan (FAHD_WING ∩ MAIN_OUTER, dihitung sekali; 20.566 m²): di sinilah kisi 5 m berlaku */
 export const FAHD_HALL: Pt[] = [[-126.3, 193], [-63.5, 152.4], [-172, -7.6], [-231.8, 31.4], [-242.8, 82.7], [-228.2, 103.9], [-230, 114.2], [-228.2, 116.8], [-231.8, 118.8], [-232.6, 122.1], [-215.2, 152.2], [-204.3, 152.7], [-192.4, 159.6], [-177.7, 182.2]]
-/**
- * Kerangka sayap. Titik asal di tengah Gerbang Raja Fahd, di antara dua menaranya; `a` sepanjang fasad (sumbu panjang sayap, 55,84° dari
- * timur menurut kotak pembungkus garis luarnya), `b` masuk ke arah Ka'bah. Ruang salatnya disusun pada kisi 5 m (Archnet); tiga kubahnya
- * ada di peta: berderet sejajar fasad, garis tengah ±15 m (tiga modul), berjarak 20 m, yang tengah di sumbu gerbang. Letak kubah di sini
- * dibulatkan ke kisi (selisih dari peta paling besar 2,1 m). Kubah berada di atap, di atas lantai atas; tiang lantai dasar di bawahnya
- * dibiarkan teratur karena belum ada sumber yang menyebut ruang bebas tiang di lantai dasar.
- *  - step: jarak tiang; row0: baris tiang yang dilewati `b = row0 + k·step`
- *  - nave: setengah lebar lorong tengah bebas tiang dari gerbang ke batas dalam sayap (tiga modul, PERKIRAAN: lebar aslinya belum bersumber)
- *  - domes: pusat tiga kubah (a, b); domeR: jari-jari kubah di atap
- *  - depth: jarak batas dalam sayap (bekas fasad barat bangunan lama) dari titik asal
- */
-export const FAHD = { at: [-218.2, 137.4] as Pt, ang: (55.84 * Math.PI) / 180, step: 5, row0: 78.7, nave: 7.5, domes: [[-20, 86.2], [0, 86.2], [20, 86.2]] as Pt[], domeR: 7.3, depth: 119.6 } as const
-const FU: Pt = [Math.cos(FAHD.ang), Math.sin(FAHD.ang)], FV: Pt = [Math.sin(FAHD.ang), -Math.cos(FAHD.ang)]
-export const fromFahd = (a: number, b: number): Pt => [FAHD.at[0] + a * FU[0] + b * FV[0], FAHD.at[1] + a * FU[1] + b * FV[1]]
-export const toFahd = (x: number, z: number): Pt => { const dx = x - FAHD.at[0], dz = z - FAHD.at[1]; return [dx * FU[0] + dz * FU[1], dx * FV[0] + dz * FV[1]] }
+// kerangka sayap Raja Fahd (sumbu, kisi tiang, kubah) ada di config/fahd.ts, supaya tangga dan eskalator bisa memakainya tanpa lingkaran impor
+export { FAHD, FAHD_ESC, fromFahd, nearFahdEsc, toFahd } from './fahd'
 /** di dalam ruang salat sayap Raja Fahd */
 export const inFahd = (x: number, z: number) => inPoly(x, z, FAHD_HALL)
 /** ujung lorong tengah sayap, sedikit di luar batas dalamnya */
 export const FAHD_NAVE_END: Pt = fromFahd(0, FAHD.depth + 1.4)
-/**
- * Dua kelompok eskalator dalam Perluasan Raja Fahd, di kedua sisi pintu utamanya (Gerbang Raja Fahd).
- *  - Wikipedia Arab "المسجد الحرام": dua kelompok eskalator dalam "على جانبي المدخل الرئيسي للتوسعة" (di kedua sisi pintu utama perluasan).
- *  - Kantor Berita Saudi (SPA 819824): dua bangunan eskalator "وسلمان داخليان" (dan dua eskalator dalam).
- * Sumber hanya menyebut letaknya terhadap pintu utama. UKURAN DI SINI PERKIRAAN, dalam kerangka sayap: tiap kelompok sepasang lajur (naik dan
- * turun) di petak antara deret tiang a = 7,5 dan a = 12,5, kakinya 12 m dari garis asal (sekitar 17 m dari pintu), naik menjauhi pintu
- * dengan kemiringan 30° (kemiringan baku eskalator) sampai lantai atas.
- *  - a: jarak sumbu kelompok dari sumbu gerbang; half: setengah jarak antara dua lajur; lane: lebar lajur; foot: letak kaki sepanjang `b`
- */
-export const FAHD_ESC = { a: 10, half: 0.9, lane: 1.5, foot: 12, run: UPPER_H / Math.tan(Math.PI / 6), seconds: 9 } as const
-/** jarak titik (x, z) ke sumbu lajur eskalator dalam yang terdekat kurang dari `r` */
-export function nearFahdEsc(x: number, z: number, r: number): boolean {
-  const [a, b] = toFahd(x, z), da = Math.max(0, Math.abs(Math.abs(a) - FAHD_ESC.a) - FAHD_ESC.half), db = Math.max(0, FAHD_ESC.foot - b, b - FAHD_ESC.foot - FAHD_ESC.run)
-  return Math.hypot(da, db) < r
-}
-
 // ---------- geometri bantu ----------
 export function inPoly(x: number, z: number, poly: Pt[]): boolean {
   let inside = false
@@ -263,8 +235,8 @@ export const LANES: { floor: 0 | 1; run: [Pt, Pt]; half: number }[] = [
 ]
 const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.floor === floor && distSeg(x, z, l.run[0], l.run[1]) < l.half)
 /** kaki tangga dan ramp di lantai dasar: tempat orang naik, bebas tiang */
-const nearFoot = (x: number, z: number) => INCLINES.some((i) => Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
-const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdEsc(x, z, 3)
+const nearFoot = (x: number, z: number) => INCLINES.some((i) => i.h0 === 0 && Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, 3)
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */
 const ROWS: [number, number] = [-3, 13]
 /**
@@ -321,7 +293,7 @@ export function hallCells(): HallCol[] {
   const S = FAHD.step
   for (let i = -26; i <= 26; i++) for (let j = -18; j <= 9; j++) {
     const p = fromFahd((i + 0.5) * S, FAHD.row0 + j * S), [x, z] = p
-    if (!inFahd(x, z) || distPoly(x, z, FAHD_HALL) < 2.2 || nearAisle(x, z, 5) || nearClimb(x, z)) continue
+    if (!inFahd(x, z) || distPoly(x, z, FAHD_HALL) < 2.2 || nearAisle(x, z, 5) || nearClimb(x, z) || nearFoot(x, z)) continue
     out.push({ p, g: 1, i, j })
   }
   return (CELLS = out)

@@ -434,3 +434,13 @@ Diukur dari foto di Wikimedia Commons (dilihat saja, tidak disalin); **bukan uku
 | Pilar serambi | satu tiap tiga lengkung, tiga garis hitam | dari foto |
 
 - Foto: "Courtyard of the Great Mosque of Mecca, Saudi Arabia (1)", "Kaaba Door", "The Door of the Holy Kaaba", "Kaaba at night in 2024", dan lainnya di https://commons.wikimedia.org/wiki/Category:Kaaba
+
+## Lift, tangga dan eskalator Masjidil Haram (2026-12-26)
+
+Letak dan selisihnya terhadap OpenStreetMap ada di `docs/PETA-LIFT-TANGGA.md`.
+
+| Benda | Ukuran di model | Keyakinan |
+|---|---|---|
+| Tangga Gerbang Raja Fahd | dua ruas 11,7 m datar, naik 4,9 m per ruas, 26 anak tangga per ruas, lebar 3,2 m, bordes di 4,9 m | panjang dan letak dari peta; lebar, jumlah anak tangga dan tinggi bordes perkiraan |
+| Eskalator | miring 30°, naik 9,8 m, lajur 1,5 m antar-as | kemiringan baku; lainnya perkiraan |
+| Lift | poros 3 × 3 m, pintu dua daun setinggi 2,3 m, kabin 2,5 × 2,5 × 2,7 m | perkiraan |

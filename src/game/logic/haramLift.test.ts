@@ -103,8 +103,8 @@ describe('lift Masjidil Haram', () => {
     expect(inDoorway(lx + LIFT.half + 0.3, lz + 1.4)).toBe(false)
   })
 
-  test("tiga lift: barat, Al-Arqam dan Marwah; keadaannya terpisah, kecepatan kabinnya sama", () => {
-    expect(LIFTS.map((l) => l.id)).toEqual(['barat', 'arqam', 'marwah'])
+  test("empat lift: barat, Gerbang Raja Fahd, Al-Arqam dan Marwah; keadaannya terpisah, kecepatan kabinnya sama", () => {
+    expect(LIFTS.map((l) => l.id)).toEqual(['barat', 'fahd', 'arqam', 'marwah'])
     callLift(1, 'arqam')
     expect(liftRigs.arqam.s.target).toBe(1); expect(liftRigs.marwah.s.target).toBe(0); expect(liftRigs.barat.s.target).toBe(0)
     liftRigs.arqam.s = liftStart(0)

@@ -17,6 +17,7 @@ import { HaramFloor2 } from './haram/Floor2'
 import { HaramInclines } from './haram/Inclines'
 import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramInnerEscalators } from './haram/InnerEscalators'
+import { HaramVertikal } from './haram/Vertikal'
 
 /** pelataran Mataf (poligon OSM) dengan garis saf melingkar (config/saf.ts, digambar render/stoneStyle.ts), lampu awal tawaf, Maqam Ibrahim */
 export function Mataf() {
@@ -62,6 +63,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramInclines />
       <HaramEscalatorBlocks />
       <HaramInnerEscalators />
+      <HaramVertikal />
       <HaramColumns />
       <HaramGates />
       <HaramFacilities />

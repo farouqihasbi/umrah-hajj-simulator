@@ -1,10 +1,11 @@
 import { AISLES, MAIN_OUTER, RING_OUTER, distPoly, distSeg, hallColumns, inMainHall, inPoly, type Pt } from '../config/haram'
 import { MEN_ROWS, PRAYER_NOTE, PRAYER_SECTORS, SAF_GAP, SLOT_GAP, STAND_BACK, WOMEN_FROM, qiblaYaw, safPoint, sectorSlots, type PrayerSector } from '../config/haramPrayer'
+import { nearFahdClimb } from '../config/fahd'
 import { INCLINES, rect } from '../config/haramStairs'
+import { MAIN_LIFTS } from '../logic/haramLift'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { KARPET, onCarpet } from './haramKarpet'
 import { HARAM_NAV } from './haramNav'
-import { INTERIOR } from './interior'
 
 /**
  * Tempat berdiri di saf dan siklus gerakan shalat jamaah NPC (master prompt V3 bagian 9).
@@ -35,7 +36,7 @@ export function prayOk(x: number, z: number): boolean {
   if (AISLES.some(([a, b]) => distSeg(x, z, a, b) < PRAY_CLEAR.aisle) || WALKS.some(([a, b]) => distSeg(x, z, a, b) < PRAY_CLEAR.walk)) return false
   if (COLS.some(([cx, cz]) => Math.hypot(cx - x, cz - z) < PRAY_CLEAR.col) || PLACED.some((f) => footGap(f, x, z) < PRAY_CLEAR.facility)) return false
   if (INCLINES.some((i) => inPoly(x, z, rect(i, -0.1, 1.1, 3)))) return false
-  return Math.hypot(x - INTERIOR.liftDoor[0], z - INTERIOR.liftDoor[1]) >= PRAY_CLEAR.lift
+  return !nearFahdClimb(x, z, 3) && MAIN_LIFTS.every((l) => Math.hypot(x - l.stand[0], z - l.stand[1]) >= PRAY_CLEAR.lift)
 }
 
 /** bagian lantai yang dipakai badan selama shalat, dari titik berdiri (meter): tumit, dahi saat sujud, dan setengah lebar bahu */

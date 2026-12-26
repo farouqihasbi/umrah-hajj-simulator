@@ -1,15 +1,28 @@
 'use client'
-import { useRef, useState } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type * as THREE from 'three'
+import { useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { LIFT, doorAt, floorY, cabinStands, liftDef, liftIndicator, liftRigs, liftY, type LiftId } from '../../logic/haramLift'
+import { VT } from '../../data/haramVertikal'
 import { Plaque } from '../madinah/parts'
+import { VERTIKAL_URL, partsOf } from './InstLod'
 
-const WHITE = '#fbf9f3', GOLD = '#D4A646', STEEL = '#aeb3b8', DARK = '#3a3f44'
-/** setengah sisi luar poros, tebal dinding, tinggi bukaan pintu, tinggi dalam kabin */
-const OUT = 1.5, WALL = 0.2, DOOR_H = 2.3, CABIN_H = 2.7
+const GOLD = '#D4A646', DARK = '#3a3f44'
+/** setengah sisi luar poros, tebal dinding, tinggi bukaan pintu */
+const OUT = 1.5, WALL = 0.2, DOOR_H = 2.3
 const FLOORS = [0, 1]
+/** jarak kamera (m) sampai kabin dan daun pintu masih digambar */
+const NEAR = 70
+
+/** satu modul lift yang bergerak (kabin atau daun pintu), hanya digambar dari dekat */
+function Part({ name }: { name: 'vt_kabin' | 'vt_daun' }) {
+  const { nodes } = useGLTF(VERTIKAL_URL), ref = useRef<THREE.Group>(null), at = useRef(new THREE.Vector3())
+  const parts = useMemo(() => partsOf(nodes, `${name}_lod0`), [nodes, name])
+  useFrame(({ camera }) => { if (ref.current) ref.current.visible = ref.current.getWorldPosition(at.current).distanceTo(camera.position) < NEAR })
+  return <group ref={ref}>{parts.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={m.material} />)}</group>
+}
 
 /**
  * Sebuah lift Masjidil Haram (`LIFTS` di logic/haramLift.ts), digambar dalam kerangkanya sendiri dengan +x ke arah pintu: poros berongga dengan dinding di tiga sisi, pintu geser otomatis di tiap lantai,
@@ -20,9 +33,9 @@ const FLOORS = [0, 1]
  * Pijakan itu hilang selama kabin bergerak, supaya pemain di dalamnya tidak terdorong keluar.
  */
 export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; landing?: boolean }) {
-  const def = liftDef(id), rig = liftRigs[id], lx = 0, lz = 0, UPPER_Y = def.top, H = UPPER_Y + 3.2
+  const def = liftDef(id), rig = liftRigs[id], lx = 0, lz = 0, UPPER_Y = def.top, H = UPPER_Y + VT.panel
   const cabin = useRef<THREE.Group>(null)
-  const panels = useRef<(THREE.Mesh | null)[]>([])
+  const panels = useRef<(THREE.Group | null)[]>([])
   // yang memengaruhi tabrakan dan tulisan disimpan sebagai state, dan hanya diubah saat nilainya berganti
   const [view, setView] = useState({ pass0: false, pass1: false, stand: cabinStands(rig.s), ind: liftIndicator(rig.s) })
   useFrame(() => {
@@ -52,24 +65,16 @@ export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; land
         {!view.pass1 && <CuboidCollider args={[WALL / 2, DOOR_H / 2, LIFT.doorHalf]} position={[ex, UPPER_Y + DOOR_H / 2, lz]} />}
       </RigidBody>
 
-      {/* dinding poros: barat, utara, selatan, dan kusen di sisi pintu (timur) */}
-      <mesh position={[lx - OUT + WALL / 2, H / 2, lz]} castShadow><boxGeometry args={[WALL, H, OUT * 2]} /><meshStandardMaterial color={WHITE} roughness={0.45} /></mesh>
-      {[-1, 1].map((k) => <mesh key={k} position={[lx, H / 2, lz + k * (OUT - WALL / 2)]} castShadow><boxGeometry args={[OUT * 2, H, WALL]} /><meshStandardMaterial color={WHITE} roughness={0.45} /></mesh>)}
-      {[-1, 1].map((k) => <mesh key={`j${k}`} position={[ex, H / 2, lz + k * jambZ]}><boxGeometry args={[WALL, H, jambHalf * 2]} /><meshStandardMaterial color={WHITE} roughness={0.45} /></mesh>)}
-      <mesh position={[lx, H + 0.2, lz]}><boxGeometry args={[OUT * 2 + 0.3, 0.4, OUT * 2 + 0.3]} /><meshStandardMaterial color={GOLD} roughness={0.4} /></mesh>
-
+      {/* dinding, muka pintu dan mahkota porosnya digambar Vertikal.tsx */}
       {FLOORS.map((f) => {
-        const y = floorY(f, def.top), top = f === 0 ? UPPER_Y - 0.6 : H
+        const y = floorY(f, def.top)
         return (
           <group key={f}>
-            {/* dinding di atas bukaan pintu */}
-            <mesh position={[ex, (y + DOOR_H + top) / 2, lz]}><boxGeometry args={[WALL, top - y - DOOR_H, LIFT.doorHalf * 2]} /><meshStandardMaterial color={WHITE} roughness={0.45} /></mesh>
-            <mesh position={[ex + 0.02, y + DOOR_H + 0.06, lz]}><boxGeometry args={[WALL, 0.12, LIFT.doorHalf * 2 + 0.3]} /><meshStandardMaterial color={GOLD} roughness={0.4} /></mesh>
             {/* dua daun pintu geser */}
             {[0, 1].map((side) => (
-              <mesh key={side} ref={(m) => { panels.current[f * 2 + side] = m }} position={[ex - 0.03, y + DOOR_H / 2, lz + (side ? 1 : -1) * (LIFT.doorHalf / 2)]}>
-                <boxGeometry args={[0.08, DOOR_H, LIFT.doorHalf]} /><meshStandardMaterial color={STEEL} roughness={0.35} metalness={0.4} userData={{ noBrick: true }} />
-              </mesh>
+              <group key={side} ref={(m) => { panels.current[f * 2 + side] = m }} position={[ex - 0.03, y, lz + (side ? 1 : -1) * (LIFT.doorHalf / 2)]}>
+                <group rotation={[0, Math.PI / 2, 0]}><Suspense fallback={null}><Part name="vt_daun" /></Suspense></group>
+              </group>
             ))}
             <Plaque lines={[`LIFT  ${view.ind}`]} position={[lx + OUT + 0.02, y + 2.85, lz]} ry={Math.PI / 2} width={1.7} />
             {/* tombol panggil di kusen */}
@@ -81,13 +86,10 @@ export function HaramLift({ id = 'barat', landing = false }: { id?: LiftId; land
 
       {/* kabin: lantai, plafon berlampu, pegangan, panel tombol dan indikator di dinding belakang */}
       <group ref={cabin}>
-        <mesh position={[lx, 0.03, lz]}><boxGeometry args={[OUT * 2 - WALL * 2, 0.05, OUT * 2 - WALL * 2]} /><meshStandardMaterial color="#c9c2b2" roughness={0.6} /></mesh>
-        <mesh position={[lx, CABIN_H, lz]}><boxGeometry args={[OUT * 2 - WALL * 2, 0.1, OUT * 2 - WALL * 2]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh>
-        <mesh position={[lx, CABIN_H - 0.07, lz]}><boxGeometry args={[1.5, 0.04, 1.5]} /><meshStandardMaterial color="#fff6dc" emissive="#fff1c4" emissiveIntensity={1.1} userData={{ noBrick: true }} /></mesh>
-        {[-1, 1].map((k) => <mesh key={k} position={[lx, 1.0, lz + k * (OUT - WALL - 0.08)]}><boxGeometry args={[2.0, 0.06, 0.06]} /><meshStandardMaterial color={STEEL} roughness={0.3} metalness={0.5} userData={{ noBrick: true }} /></mesh>)}
-        <Plaque lines={[view.ind]} position={[lx - OUT + WALL + 0.02, 2.2, lz]} ry={Math.PI / 2} width={0.9} />
-        <mesh position={[lx - OUT + WALL + 0.03, 1.25, lz + 0.75]}><boxGeometry args={[0.04, 0.6, 0.3]} /><meshStandardMaterial color={DARK} roughness={0.5} userData={{ noBrick: true }} /></mesh>
-        {FLOORS.map((f) => <mesh key={f} position={[lx - OUT + WALL + 0.06, 1.12 + f * 0.26, lz + 0.75]}><boxGeometry args={[0.02, 0.14, 0.14]} /><meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.5} userData={{ noBrick: true }} /></mesh>)}
+        <group rotation={[0, Math.PI / 2, 0]}><Suspense fallback={null}><Part name="vt_kabin" /></Suspense></group>
+        <Plaque lines={[view.ind]} position={[lx - OUT + WALL + 0.07, 2.2, lz]} ry={Math.PI / 2} width={0.9} />
+        <mesh position={[lx - OUT + WALL + 0.08, 1.25, lz + 0.75]}><boxGeometry args={[0.04, 0.6, 0.3]} /><meshStandardMaterial color={DARK} roughness={0.5} userData={{ noBrick: true }} /></mesh>
+        {FLOORS.map((f) => <mesh key={f} position={[lx - OUT + WALL + 0.11, 1.12 + f * 0.26, lz + 0.75]}><boxGeometry args={[0.02, 0.14, 0.14]} /><meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.5} userData={{ noBrick: true }} /></mesh>)}
       </group>
     </group>
   )

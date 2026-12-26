@@ -150,6 +150,11 @@ Letak modul, dinding, tabrakan, tes dan bake memakai satu daftar yang sama, jadi
 Langkahnya sama dengan Masjid Quba: `bun tools/blender/nabawi_tata.ts`, lalu `build_nabawi_dalam.py -- <OUT>` (`--cepat` untuk mencoba), salin `nabawi_dalam.glb`, jalankan
 `bun tools/assets/compress_minifig.mjs buildings/nabawi_dalam.glb` dan `bun test src/game/render/madinah/nabawiDalam.test.ts`. Cahaya dihitung di seluruh bagian Utsmani dan satu contoh petak kubah geser.
 
+## Lift, tangga dan eskalator Masjidil Haram: `build_vertikal_haram.py`
+
+`blender --background --python tools/blender/build_vertikal_haram.py -- <OUT>` membaca `tools/rhino/out/interior_vt_*.json` dan menulis `vertikal_haram.glb`. Salin ke `public/assets/buildings/`,
+`bun tools/assets/compress_minifig.mjs buildings/vertikal_haram.glb --ringkas`, lalu `bun test src/game/render/haram/vertikalModel.test.ts`. Penataannya di `src/game/data/haramVertikal.ts`.
+
 ## Ornamen dari Rhino: `tools/rhino/ornamen.py`
 
 `pip install rhino3dm && python tools/rhino/ornamen.py` menulis `ornamen.3dm` dan `ornamen.json`. Rhino tidak perlu terpasang. Untuk mengubah ornamen di Rhino atau Grasshopper: buka `ornamen.3dm`, ubah kurvanya tanpa mengganti nama lapisan (`girih`, `roset`, `lengkung`, `pucuk`, `kubah`), simpan, jalankan `python tools/rhino/ornamen.py --baca`, lalu buat ulang `masjid.glb` dengan `build_tahap2.py`.

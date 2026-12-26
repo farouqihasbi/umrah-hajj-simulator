@@ -67,6 +67,18 @@
     "ut_serambi": { "jenis": 42, "bentang": 4.9, "tinggi": 8.5, "tebal": 0.7, "kaki": 0.45, "awal": 4.7, "puncak": 7.15, "batu": 0.36, "pelipit": 0.8, "sel": 8 },
     "ut_kubah": { "jenis": 43, "bentang": 4.9, "tinggi": 8.5, "dalam": 4.6, "sayap": 1.95, "awal": 7.55, "puncak": 10.1 },
     "ut_tiang": { "jenis": 44, "tinggi": 4.7, "kaki": 0.24, "awal": 0.55 },
-    "ut_pilar": { "jenis": 45, "tinggi": 8.5, "kaki": 0.5, "awal": 0.6, "gantung": 5.15, "puncak": 8.0 }
+    "ut_pilar": { "jenis": 45, "tinggi": 8.5, "kaki": 0.5, "awal": 0.6, "gantung": 5.15, "puncak": 8.0 },
+    "vt_langkah": { "jenis": 46, "tinggi": 9.8, "lengan": 40 },
+    "vt_badan": { "jenis": 47, "tinggi": 9.8, "lengan": 10 },
+    "vt_kaki": { "jenis": 48, "pilar": 0, "dalam": 1.4 },
+    "vt_puncak": { "jenis": 48, "pilar": 1, "dalam": 1.4 },
+    "vt_anak": { "jenis": 49, "bentang": 3.2, "tinggi": 4.9, "garis": 11.7, "lengan": 26, "tebal": 0.2 },
+    "vt_pagar": { "jenis": 50, "tinggi": 1.0, "kaki": 0.1, "awal": 0.16, "dalam": 0.42 },
+    "vt_tiang": { "jenis": 51, "tinggi": 1.32, "kaki": 0.11, "dalam": 0.42 },
+    "vt_portal": { "jenis": 52, "bentang": 3.0, "tinggi": 3.25, "kaki": 0.85, "awal": 2.3, "tebal": 0.2 },
+    "vt_daun": { "jenis": 53, "bentang": 0.85, "tinggi": 2.3, "tebal": 0.05 },
+    "vt_dinding": { "jenis": 54, "bentang": 3.0, "tinggi": 3.25 },
+    "vt_mahkota": { "jenis": 55, "bentang": 3.0 },
+    "vt_kabin": { "jenis": 56, "bentang": 2.5, "tinggi": 2.7, "kaki": 0.85 }
   }
 }

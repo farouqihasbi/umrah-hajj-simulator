@@ -1,0 +1,62 @@
+# Peta lift, tangga dan eskalator Masjidil Haram
+
+Tahap "Lift dan tangga" (2026-12-26), cabang `claude/lift-tangga`.
+
+![Peta](peta/lift-tangga.svg)
+
+Gambar dibuat dari angka, bukan digambar tangan: `bun tools/peta/lift_tangga.ts` membaca tata letak permainan (`src/game/config/`) dan
+titik OpenStreetMap di `docs/peta/lift-tangga-osm.json`. Jalankan lagi sesudah tata letak berubah.
+
+**Alat belajar**, bukan peta evakuasi atau petunjuk resmi pengelola masjid.
+
+## Sumber
+
+| Sumber | Isi | Cara dibaca |
+|---|---|---|
+| © kontributor OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright | 10 lift, 69 ruas tangga, 44 lajur eskalator di masjid dan sekitarnya | diunduh lewat Overpass 2026-12-26; hanya letak, jenis, nama dan tingkat yang disimpan |
+| Sumber letak gerbang dan bangunan | lihat `docs/ARSITEKTUR-HARAM.md`, bagian "Lift dan eskalator" | dibaca 2026-12-24 |
+
+OpenStreetMap diisi sukarelawan. Titiknya **belum dicocokkan dengan denah resmi atau foto lapangan**, dan tidak ada titik lift di dalam bangunan utama.
+
+## Yang dibangun
+
+Koordinat dalam meter dari Ka'bah (x ke timur, z ke selatan). "Selisih" = jarak titik tengah benda di permainan ke titik tengah pasangannya di OpenStreetMap.
+
+| No. | Tempat | Isi di permainan | Letak | Selisih | Keyakinan |
+|---|---|---|---|---|---|
+| 1 | Gerbang Raja Fahd, tangga selatan (No. 80 di peta) dan utara | dua ruas berbalik arah dengan bordes di tengah, lantai dasar ke lantai atas | (−198; 149) dan (−222; 114) | 0,4 sampai 0,8 | letak dari peta; lebar 3,2 m **perkiraan** |
+| 1 | Gerbang Raja Fahd, eskalator dalam selatan dan utara | sepasang lajur naik dan turun per sisi, satu bentang lurus | (−183; 166) dan (−231; 93) | 1,3 sampai 2,0 | letak dari peta; aslinya mungkin dua ruas |
+| 1 | Gerbang Raja Fahd, lift | satu lift, lantai dasar dan lantai atas | (−195; 134) | tidak ada titik | **perkiraan**: ditaruh dekat tangga supaya kursi roda punya jalan naik di gerbang yang sama |
+| 2 | Bangunan eskalator selatan dan utara | empat lajur per bangunan | (−85; 185) dan (−208; −1) | selatan 0,6 sampai 3,7; utara tanpa titik eskalator | tapak bangunan dari peta |
+| 3 | Lift barat, tangga teras | satu lift, satu tangga ke teras | (−90; 23) dan (−77; 29) | tidak ada pasangan | **penempatan simulasi** |
+| 4 | Gerbang 16 Al-Arqam | sepasang eskalator dan satu lift ke lantai satu Mas'a | eskalator (154; 3), lift (157; −7) | lift 2,5; eskalator 23 | titik gerbang dari sumber gerbang |
+| 5 | Marwah, Gerbang 25 | tangga dan satu lift ke lantai satu Mas'a | tangga (120; −290), lift (126; −281) | lift 19,5 | sumber **berbeda**, lihat bawah |
+
+Ramp kursi roda di ruang salat barat tetap ada dan tetap penempatan simulasi.
+
+## Yang ada di peta tetapi belum dibangun
+
+| No. | Tempat | Kenapa belum |
+|---|---|---|
+| 6 | Delapan lift di halaman luar sisi barat dan utara | menuju tingkat bawah tanah atau jembatan yang belum ada di permainan |
+| 7 | Eskalator dan tangga di dalam Perluasan Raja Abdullah | bagian dalam gedung itu masih tertutup di permainan |
+| 8 | Tangga dan eskalator melingkar di sekeliling Mataf | menghubungkan Mataf dengan lantai dasar yang lebih tinggi; di permainan keduanya masih satu tingkat |
+| tanpa nomor | Lift, tangga dan eskalator lain di sisi timur Mas'a, jembatan, dan tingkat atap | tingkat tujuannya belum ada |
+
+## Perbedaan sumber: Marwah
+
+Titik lift Marwah di OpenStreetMap berada 19,5 m di selatan lift permainan. Bangunannya sempat digeser mengikuti titik itu, tetapi pintunya jadi terpotong
+tiang dan titik Gerbang 25 dari sumber gerbang tertinggal jauh di luar pintu masuk. Bangunan dikembalikan ke letak semula. Foto lapangan atau denah resmi
+diperlukan untuk memutuskan.
+
+## Bentuk
+
+Dua belas modul NURBS dihitung Rhino 9 lewat Grasshopper (`tools/rhino/interior.py`, jenis 46 sampai 56, angka di `interior.json` dengan awalan `vt_`), dirakit
+`tools/blender/build_vertikal_haram.py` menjadi `vertikal_haram.glb` (188 KB, tiga tingkat detail). `src/game/data/haramVertikal.ts` menata modulnya.
+
+| Ukuran | Nilai | Dasar |
+|---|---|---|
+| Anak tangga | pijakan 0,30 sampai 0,39; tinggi 0,16 sampai 0,20 | tinggi dibagi rata dari 9,80 m; **perkiraan** ukuran lazim |
+| Eskalator | miring 30°, lajur 1,5 m antar-as, pegangan karet setinggi 1 m | kemiringan baku; ukuran lain **perkiraan** |
+| Poros lift | 3,0 × 3,0 m, pintu geser dua daun setinggi 2,3 m | **perkiraan** |
+| Ragam hias pintu lift, pagar kuningan, tiang marmer | bintang delapan, baluster puntir, bola kuningan | **rancangan simulasi**, bukan salinan foto |

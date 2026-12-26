@@ -8,7 +8,7 @@ import { UPPER_Y } from '../../data/interior'
  * Penataan modul masjid (public/assets/buildings/masjid.glb, tools/blender/build_tahap2.py) di sepanjang poligon OpenStreetMap.
  * Data murni tanpa React, supaya bisa diuji. Tabrakan TIDAK berasal dari sini, tetapi tetap dari config/haram.ts.
  */
-export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number] }
+export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number]; /** kemiringan: tiap meter ke +z modul naik sekian meter (pagar tangga) */ k?: number }
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
 export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lewat jarak ini tidak digambar */ far?: number }
 export type ModName = 'tiang' | 'tiang_kotak' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'kubah_serambi' | 'tiang_serambi' | 'pilar_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'

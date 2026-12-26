@@ -1,4 +1,6 @@
-import { FAHD, FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2Columns, fromFahd, hallCells, inFahd, inMainHall, inPoly, nearFahdEsc, ringSide, type HallCol, type Pt } from '../config/haram'
+import { nearFahdClimb } from '../config/fahd'
+import { MAIN_LIFTS } from '../logic/haramLift'
+import { FAHD, FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2Columns, fromFahd, hallCells, inFahd, inMainHall, inPoly, ringSide, type HallCol, type Pt } from '../config/haram'
 import { INCLINES, rect } from '../config/haramStairs'
 import { MASAA, toMasaa } from '../config/world'
 import { INTERIOR } from './interior'
@@ -24,9 +26,9 @@ export const DECOR = {
 } as const
 
 /** dekat lajur eskalator dalam (di kedua sisi Gerbang Raja Fahd) */
-export const nearRide = (x: number, z: number, r: number) => nearFahdEsc(x, z, r)
+export const nearRide = (x: number, z: number, r: number) => nearFahdClimb(x, z, r)
 export const nearIncline = (x: number, z: number, pad: number) => INCLINES.some((i) => inPoly(x, z, rect(i, -0.05, 1.05, pad)))
-export const nearLift = (x: number, z: number, r: number) => Math.hypot(x - INTERIOR.lift[0], z - INTERIOR.lift[1]) < r
+export const nearLift = (x: number, z: number, r: number) => MAIN_LIFTS.some((l) => Math.hypot(x - l.at[0], z - l.at[1]) < r)
 
 /** tengah petak tiang bangunan lama yang berawal di tiang `c` (ke tiang berikutnya di deret dan ke deret berikutnya), bila petaknya utuh dan siku */
 function bayCentre(c: HallCol): Pt | null {

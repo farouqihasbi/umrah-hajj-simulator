@@ -167,6 +167,9 @@ Yang belum: tebal pintu 0,5 [S2]; tinggi Ka'bah tetap 13,1 dari sumber lama; ara
 
 ## Lift dan eskalator: letak menurut sumber (2026-12-24)
 
+> Diperbarui 2026-12-26: OpenStreetMap ternyata memuat titik lift, tangga dan eskalator (lewat Overpass, bukan Overture). Peta, selisih letak dan daftar terbaru
+> ada di `docs/PETA-LIFT-TANGGA.md`. Letak eskalator dalam pada tabel di bawah sudah digantikan.
+
 Permintaan pemilik proyek: letak lift dan eskalator disesuaikan dengan keadaan di lapangan. Yang dicari: peta berkoordinat, lalu teks yang
 menyebut gerbang atau sisi bangunan. Hasil pencarian lengkap ada di bawah; **tidak satu pun sumber memberi koordinat lift**, dan peta
 [P1] hanya memuat satu bangunan bernama eskalator (blok selatan).

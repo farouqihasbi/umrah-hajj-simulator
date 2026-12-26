@@ -1343,3 +1343,16 @@ Cabang `claude/kaabah-mataf`, atas permintaan pemilik proyek. Kemiripan "99,99 p
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, bacaan dan nama benda belum ditinjau pembimbing.
 - **Disetujui** pemilik proyek 2026-12-26: Ka'bah, lantai, serambi dan waktu Arab Saudi. Kaligrafi **belum** termasuk: teksnya masih menunggu diperiksa, jadi saklarnya tetap mati.
 - **Teks kaligrafi diperbaiki** 2026-12-26 atas permintaan pemilik proyek (`tools/kaligrafi/topeng.ts` ditulis ulang): harakat tidak lagi bersentuhan antarbaris, huruf tidak dimampatkan, dan tulisan melingkar memakai kata utuh yang diputar. Susunan zigzag bertumpuk seperti Tsuluts jali sempat dicoba lalu dibatalkan karena urutan ayatnya bisa salah dibaca. Status tetap **belum diperiksa**.
+
+## Lift, tangga dan eskalator Masjidil Haram (2026-12-26)
+
+Cabang `claude/lift-tangga`, atas permintaan pemilik proyek: letaknya dipetakan dulu, lalu bentuknya dibuat dengan NURBS.
+
+- **Peta**: `docs/PETA-LIFT-TANGGA.md` dan `docs/peta/lift-tangga.svg`, digambar dari titik OpenStreetMap dan tata letak permainan (`bun tools/peta/lift_tangga.ts`). Selisih letak, keyakinan, dan yang belum dibangun ada di sana.
+- **Gerbang Raja Fahd**: dua tangga berbordes baru (`FAHD_STAIR` di `config/haramStairs.ts`) dan satu lift baru (`FAHD_LIFT` di `config/fahd.ts`, letaknya perkiraan); eskalator dalam dipindah dan diputar mengikuti peta. Navigasi, papan arah, tiang dan karpet ikut disesuaikan.
+- **Bentuk**: dua belas modul `vt_*` (Rhino 9 lewat Grasshopper, jenis 46 sampai 56), dirakit di Blender menjadi `vertikal_haram.glb` (188 KB), dipakai semua lift, tangga dan eskalator Masjidil Haram. Anak tangga eskalator bergerak di shader; pada kualitas "Sangat ringan" diam.
+- **Bug yang ditemukan waktu uji jalan**: dinding tepi tangga berupa kotak miring menjorok 0,4 m ke bordes, sehingga orang yang turun tertahan. Diganti badan cembung berujung tegak (`Inclines.tsx`).
+- **Uji**: 932 tes lulus, build produksi lulus. Pemain otomatis naik dan turun lewat kedua tangga gerbang, kedua eskalator dalam, lift baru, tangga teras, ramp, eskalator Al-Arqam dan tangga Marwah (18 rute, semuanya sampai). `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`. Kedua bangunan eskalator luar dan tiga lift lama tidak dijalani ulang; hanya gambarnya yang diganti.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi): pelataran 65 sampai 68, Gerbang Raja Fahd 53, eskalator dalam 50 sampai 53, Al-Arqam 48 sampai 50, lantai atas 37 sampai 41. Dengan modul baru dimatikan angkanya sama.
+- **Batasan**: lantai atas menggambar sekitar 350 ribu segitiga, melewati batas 300 ribu; hampir semuanya tiang marmer yang sudah ada, modul baru sekitar 5 ribu. Eskalator dalam satu bentang lurus. Letak lift Marwah berbeda 19,5 m antarsumber.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.

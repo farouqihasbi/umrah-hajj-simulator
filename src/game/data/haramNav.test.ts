@@ -49,11 +49,14 @@ describe('graf navigasi Masjidil Haram', () => {
   })
   test('di dalam Gerbang Raja Fahd: turun dan naik lewat eskalator dalam yang searah; mode aksesibilitas memakai lift', () => {
     const esd = (p: string[]) => p.filter((id) => id.startsWith('esd_'))
-    const down = findPath(G, 'lt2_lorong', 'g_fahd')!, access = findPath(G, 'lt2_lorong', 'g_fahd', { accessible: true })!
+    // tangga dan lift di samping gerbang lebih dekat; bila ditutup, rute memakai eskalator
+    const jalan = findPath(G, 'g_fahd', 'lt2_depan')!; expect(jalan.some((id) => id === 'tgf_selatan_1' || id === 'tgf_utara_1' || id === 'lift_fahd_1')).toBe(true)
+    const E = { ...G, edges: G.edges.map((e) => (e.kind === 'stairs' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
+    const down = findPath(E, 'lt2_depan', 'g_fahd')!, access = findPath(G, 'lt2_depan', 'g_fahd', { accessible: true })!
     expect(esd(down).some((id) => id.endsWith('_turun_1'))).toBe(true); expect(esd(down).some((id) => id.includes('_naik_'))).toBe(false); expect(down).not.toContain('lift_0')
-    expect(access).toContain('lift_1'); expect(access).toContain('lift_0'); expect(access.some((id) => id.endsWith('_turun_1') || id.endsWith('_turun_0') || id === 'tangga_0')).toBe(false)
+    expect(access).toContain('lift_fahd_1'); expect(access).toContain('lift_fahd_0'); expect(access.some((id) => id.endsWith('_turun_1') || id.endsWith('_turun_0') || id === 'tangga_0')).toBe(false)
     // eskalator searah: naik tidak bisa lewat eskalator turun
-    const up = findPath(G, 'g_fahd', 'lt2_lorong')!, i0 = up.findIndex((id) => id.endsWith('_naik_0')), i1 = up.findIndex((id) => id.endsWith('_naik_1'))
+    const up = findPath(E, 'g_fahd', 'lt2_depan')!, i0 = up.findIndex((id) => id.endsWith('_naik_0')), i1 = up.findIndex((id) => id.endsWith('_naik_1'))
     expect(i0).toBeGreaterThan(-1); expect(i1).toBe(i0 + 1); expect(up.some((id) => id.includes('_turun_'))).toBe(false)
     // dari balkon teras barat ke Ka'bah: sarana turun terdekat adalah lift atau tangga teras, bukan eskalator; pengguna kursi roda lewat lift
     const west = findPath(G, 'balkon', 'hajar')!
@@ -62,7 +65,7 @@ describe('graf navigasi Masjidil Haram', () => {
   })
   test('pengalihan rute: eskalator dalam turun ditutup, rute beralih ke sarana lain; semua akses ditutup, tidak ada rute', () => {
     const closeDown = { ...G, edges: G.edges.map((e) => (e.a.startsWith('esd_') && e.a.endsWith('_turun_1') && e.kind === 'escalator' ? { ...e, closed: true } : e)) }
-    const alt = findPath(closeDown, 'lt2_lorong', 'g_fahd')!
+    const alt = findPath(closeDown, 'lt2_depan', 'g_fahd')!
     expect(alt).toBeTruthy(); expect(alt.some((id) => id.startsWith('esd_') && id.endsWith('_turun_0'))).toBe(false)
     const closeAll = { ...G, edges: G.edges.map((e) => (e.kind !== 'walk' ? { ...e, closed: true } : e)) }
     expect(findPath(closeAll, 'balkon', 'hajar')).toBeNull()
@@ -116,11 +119,11 @@ describe('graf navigasi Masjidil Haram', () => {
         if (t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
         expect(inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
-        if (t < holeStart(i)) expect(UPPER_H - SLAB_T - t * UPPER_H).toBeGreaterThanOrEqual(HEADROOM - 0.2)
+        if (t < holeStart(i)) expect(UPPER_H - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
-      for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inMainHall(x, z), `${i.id} lubang di pelat`).toBe(true)
-      expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(0)
-      expect(inclineHeight(i, i.top[0], i.top[1])).toBeCloseTo(UPPER_H)
+      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inMainHall(x, z), `${i.id} lubang di pelat`).toBe(true)
+      expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(i.h0)
+      expect(inclineHeight(i, i.top[0], i.top[1])).toBeCloseTo(i.h1)
       expect(along(i, (i.bottom[0] + i.top[0]) / 2, (i.bottom[1] + i.top[1]) / 2).t).toBeCloseTo(0.5)
     }
     const deg = (id: string) => (slopeOf(INCLINES.find((i) => i.id === id)!) * 180) / Math.PI

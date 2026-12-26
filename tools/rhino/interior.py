@@ -15,7 +15,8 @@
 #            29 tiang ruang salat Masjidil Haram, 30 sampai 38 Mas'a: dinding berjendela, pilar, plafon, lampu gantung, rangka lampu hijau, batu
 #            bukit, gelang di atas Safa, dinding pintu di belakang Marwah, balok sisi barat; 39 kurungan Maqam Ibrahim, 40 lentera dan 41 gerbang Hijir Ismail
 #            (dirakit build_tahap1.py), 42 sampai 45 serambi Utsmani di tepi Mataf: dinding lengkung batu pasir, kubahnya, tiang marmer, pilar batu
-#            (dirakit build_tahap2.py); arti ukurannya ditulis di fungsi masing-masing
+#            (dirakit build_tahap2.py), 46 sampai 56 lift, tangga dan eskalator Masjidil Haram: anak tangga, badan dan ujung eskalator, anak tangga marmer, pagar,
+#            tiang ujung, muka pintu lift, daun pintu, dinding poros, mahkota, kabin (dirakit build_vertikal_haram.py); arti ukurannya ditulis di fungsi masing-masing
 #   bentang  jarak antar-as tiang (lengkungan, plafon)      tinggi   tinggi plafon dari lantai
 #   tebal    tebal dinding lengkungan                      kaki     setengah lebar kaki lengkung (dengan pilar: setengah lebar pilar);
 #                                                                   kapital: jari-jari tiang di tempat kapital
@@ -1114,10 +1115,128 @@ def bangun(p):
             putar('tempel', OR, 'gelap', [(.09, p['gantung']), (.09, p['puncak'])], [(8 if x else 4, 1), (2, 1), None], pusat=(x, a), sudut=(s0, s1), n=8, halus=False)
             tambah('tempel', OR, 'gelap', lambda i, j, x=x: ((x + .09 * (2 * i - 1)) if x else .09 * i, p['gantung'] + (p['puncak'] - p['gantung']) * j, a + .015), 1, 1, [None, None, (1, 1)], (0, 0, 1))
 
+    # ---------- lift, tangga dan eskalator Masjidil Haram (dirakit build_vertikal_haram.py). Sumbu: +z = arah naik (eskalator, anak tangga) atau muka luar (lift)
+    T30 = math.tan(math.pi / 6); LB = .6                          # kemiringan eskalator, dan setengah lebar anak tangganya
+    PROFIL_ESK = [(LB + .01, -.28), (LB + .01, .19), (LB + .04, .22), (.86, .22), (.90, .18), (.90, -.62)]      # penampang badan: plat sisi dalam, papan atas, selubung luar
+    KARET = [(.0, -.022), (.034, -.022), (.046, .012), (.028, .038), (0, .042), (-.028, .038), (-.046, .012), (-.034, -.022), (0, -.022)]; XR, YR = LB + .11, .98
+
+    def esk_anak():
+        """satu anak tangga eskalator: pijakan beralur bertepi kuning dan muka depan melengkung. Garis tepi depannya tepat di garis naik. tinggi = tinggi antarlantai, lengan = jumlah anak tangga"""
+        r = p['tinggi'] / p['lengan']; t = r / T30; K = [-LB, LB, 0, t]
+        tambah('pijakan', 'langkah', 'alur', lambda i, j: (LB * i, 0, t * j), 1, 1, K2, (0, 1, 0), 'xz', K)
+        tambah('muka', 'langkah', 'alur_tegak', lambda i, j: (LB * i, -r * (1 - j / 4), .035 * math.sin(math.pi * j / 8)), 1, 4, [(1, 4), (1, 1), None], (0, 0, -1), 'xy', [-LB, LB, -r, 0], True)
+        tambah('jauh', 'langkah', 'alur', lambda i, j: (LB * i, r * (j - 1), t * j), 1, 1, [None, None, (1, 1)], (0, 1, -1), 'xz', K)
+
+    def esk_badan():
+        """satu ruas badan eskalator miring 30 derajat: pagar kaca, pegangan karet, plat sisi, dan selubung bawah. tinggi = tinggi antarlantai, lengan = jumlah ruas"""
+        r = p['tinggi'] / p['lengan']; t = r / T30
+        def ruas(nama, bahan, uv, a, b, kisi, arah): q = PROFIL_ESK[a:b + 1]; tambah(nama, bahan, uv, lambda i, j: (q[j][0], q[j][1] + r * i, t * i), 1, len(q) - 1, kisi, arah)
+        ruas('sisi', OR, 'baja_gelap', 0, 1, K2, (-1, 0, 0)); ruas('papan', OR, 'baja', 1, 4, [(1, 3), (1, [0, 1]), (1, [0, 1])], (0, 1, 0)); ruas('selubung', OR, 'putih', 4, 5, K3, (1, 0, 0))
+        tambah('bawah', OR, 'putih', lambda i, j: (.9 * j, -.62 + r * i, t * i), 1, 1, K3, (0, -1, 0))
+        tambah('kaca', 'kaca_esk', '', lambda i, j: (XR, .22 + (YR - .24) * j + r * i, t * i), 1, 1, K3, (1, 0, 0))
+        tambah('pegangan', OR, 'karet', lambda i, j: (XR + KARET[j][0], YR + KARET[j][1] + r * i, t * i), 1, 8, [(1, 8), (1, [0, .25, .5, .75, 1]), (1, [0, .5, 1])], (0, 1, 0))
+        for s in (-1, 1): tambah('jepit', OR, 'baja', lambda i, j, s=s: (XR + .006 * s, .22 + (YR - .24) * j + .03 * T30 * i, .03 * i), 1, 1, K1, (s, 0, 0))
+
+    def esk_ujung():
+        """ujung eskalator: pilar = 0 kaki, 1 puncak. Dari garis miring melandai ke datar, pegangan karet berbalik setengah lingkaran, lalu pelat sisir dan pelat lantai. dalam = panjang bagian datar pelat"""
+        s, b, L = 1 if p['pilar'] > .5 else -1, .42, .72; naik = lambda q: s * T30 * (min(q, b) - min(q, b) ** 2 / (2 * b)); Q = [b * i / 5 for i in range(6)] + [L]; n = len(Q) - 1
+        def ruas(nama, uv, a, k, kisi, arah): q = PROFIL_ESK[a:k + 1]; tambah(nama, OR, uv, lambda i, j: (q[j][0], max(0, q[j][1] + naik(Q[i])), s * Q[i]), n, len(q) - 1, kisi, arah)
+        ruas('sisi', 'baja_gelap', 0, 1, [(n, 1), (2, 1), None], (-1, 0, 0)); ruas('papan', 'baja', 1, 4, [(n, 3), (2, [0, 1]), (1, [0, 1])], (0, 1, 0)); ruas('selubung', 'putih', 4, 5, [(n, 1), (2, 1), (1, 1)], (1, 0, 0))
+        hd, hr = .22 + naik(b), YR + naik(b); R = (hr - hd - .05) / 2; yc = hr - R
+        tambah('tutup', OR, 'baja', lambda i, j: (LB + .01 + (.29) * i, hd * j, s * L), 1, 1, K2, (0, 0, s))
+        jalur = [(q, YR + naik(q)) for q in Q] + [(L + R * math.sin(a), yc + R * math.cos(a)) for a in (math.pi * k / 10 for k in range(1, 11))] + [(L - .55, hd + .05) if s < 0 else (L - .35, hd - .05)]; m = len(jalur) - 1
+        def arah2(i): (a0, b0), (a1, b1) = jalur[max(0, i - 1)], jalur[min(m, i + 1)]; d = math.hypot(a1 - a0, b1 - b0); return (a1 - a0) / d, (b1 - b0) / d
+        def pegangan(i, j): q, y = jalur[i]; dq, dy = arah2(i); x, k = KARET[j]; return (XR + x, y + k * dq, s * (q - k * dy))
+        # muka karet: separuh atas (menjauhi sumbu lengkung) dan separuh bawah dibuat terpisah supaya arah mukanya pasti
+        for nama, js in (('atas', (2, 3, 4, 5, 6)), ('bawah', (6, 7, 8, 1, 2))):
+            for a0, a1, ar in ((0, 6, (0, 1, 0)), (6, 11, (0, .7, s)), (11, m, (0, -.7, s))):
+                ar2 = ar if nama == 'atas' else tuple(-v for v in ar); k = a1 - a0
+                tambah('pegangan_' + nama, OR, 'karet', lambda i, j, a0=a0, js=js: pegangan(a0 + i, js[j]), k, len(js) - 1, [(k, 4), (min(3, k), 2) if nama == 'atas' else (min(3, k), 1), (1, 1) if nama == 'atas' and a0 == 0 else None], ar2)
+        tambah('kaca', 'kaca_esk', '', lambda i, j: (XR, (.22 + (YR - .24) * j) + naik(Q[i]), s * Q[i]), n, 1, [(n, 1), (2, 1), (1, 1)], (1, 0, 0))
+        tambah('kaca', 'kaca_esk', '', lambda i, j: (XR, yc + (R - .02) * math.cos(math.pi * i / 10) * j, s * (L + (R - .02) * math.sin(math.pi * i / 10) * j)), 10, 1, [(10, 1), (5, 1), None], (1, 0, 0))
+        D = p['dalam']; e = .014
+        tambah('sisir', OR, 'sisir', lambda i, j: (LB * i, e, s * .22 * j), 1, 1, K2, (0, 1, 0), 'xz', [-LB, LB, 0, s * .22])
+        tambah('pelat', OR, 'pelat', lambda i, j: (.9 * i, e, s * (.22 + (D - .22) * j)), 1, 1, K3, (0, 1, 0), 'xz', [-.9, .9, .22 * s, D * s])
+        tambah('bibir', OR, 'baja', lambda i, j: (.9 * i, e * (1 - j), s * (D + .02 * j)), 1, 1, K1, (0, 1, s))
+
+    def tangga_anak():
+        """satu anak tangga marmer dengan hidung membulat, dua garis antiselip dan sisi bawah miring. y = 0 di pijakan. bentang = lebar, tinggi dan garis = tinggi dan panjang mendatar satu ruas, lengan = jumlah anak tangga, tebal = tebal pelat di bawahnya"""
+        w, r, t, tb = p['bentang'] / 2, p['tinggi'] / p['lengan'], p['garis'] / p['lengan'], p['tebal']; K = [-w, w, 0, t]
+        tambah('pijakan', OR, 'marmer', lambda i, j: (w * i, 0, t * j), 1, 1, K2, (0, 1, 0), 'xz', K)
+        hidung = [(0, 0), (-.018, -.003), (-.028, -.014), (-.028, -.026), (-.018, -.037), (0, -.042)]
+        tambah('hidung', OR, 'marmer_muda', lambda i, j: (w * i, hidung[j][1], hidung[j][0]), 1, 5, [(1, 5), None, None], (0, 0, -1), halus=True)
+        tambah('tegak', OR, 'tegak', lambda i, j: (w * i, -r + (r - .04) * j, 0), 1, 1, K1, (0, 0, -1), 'uv'); tambah('tegak', OR, 'tegak', lambda i, j: (w * i, -r * (1 - j), 0), 1, 1, [None, (1, 1), None], (0, 0, -1), 'uv')
+        for a in (.035, .075): tambah('antiselip', OR, 'gelap', lambda i, j, a=a: ((w - .08) * i, .0025, a + .022 * j), 1, 1, K1, (0, 1, 0))
+        tambah('jauh', OR, 'tegak', lambda i, j: (w * i, r * (j - 1), t * j), 1, 1, [None, None, (1, 1)], (0, 1, -1), 'uv')
+        tambah('bawah', OR, 'putih', lambda i, j: (w * i, -r - tb + r * j, t * j), 1, 1, K3, (0, -1, 0))
+
+    def tangga_pagar():
+        """satu meter pagar: induk marmer berpelipit, empat jeruji kuningan bubutan, dan pegangan membulat. Digambar datar; di tangga dimiringkan permainan. tinggi = sisi atas pegangan, kaki = setengah tebal induk, awal = tinggi induk, dalam = dalamnya di bawah garis"""
+        H, k, a, d = p['tinggi'], p['kaki'], p['awal'], p['dalam']; h = .5
+        induk = [(k, -d), (k, a - .06), (k + .015, a - .05), (k + .015, a - .015), (k - .01, a), (0, a)]
+        tambah('induk', OR, 'marmer_muda', lambda i, j: (induk[j][0], induk[j][1], h * i), 1, 5, [(1, 5), (1, [0, .8, 1]), (1, [0, .8, 1])], (1, .3, 0)); tambah('induk', OR, 'putih', lambda i, j: (k * j, -d, h * i), 1, 1, K2, (0, -1, 0))
+        gagang = [(0, H - .062), (.022, H - .060), (.036, H - .04), (.036, H - .018), (.022, H - .003), (0, H)]
+        tambah('pegangan', OR, 'emas', lambda i, j: (gagang[j][0], gagang[j][1], h * i), 1, 5, [(1, 7), (1, 3), (1, [0, .5, 1])], (1, .2, 0), halus=True)
+        b, g = a, H - .062; prof = [(.020, b), (.020, b + .025), (.010, b + .05), (.010, b + .16), (.020, b + .22), (.024, b + .27), (.012, b + .34), (.010, g - .14), (.016, g - .10), (.010, g - .06), (.010, g)]
+        for z in (.125, .375):
+            putar('jeruji', OR, 'emas', prof, [(3, 9), None, None], pusat=(0, z), sudut=(-math.pi / 2, math.pi / 2), n=4); putar('jeruji', OR, 'emas', [(.013, b), (.013, g)], [None, (2, 1), None], pusat=(0, z), sudut=(-math.pi / 2, math.pi / 2), n=2, halus=False)
+        tambah('jauh', OR, 'emas_tua', lambda i, j: (.006, g - .02 + .02 * j, h * i), 1, 1, [None, None, (1, 1)], (1, 0, 0))
+
+    def tangga_tiang():
+        """tiang ujung pagar: alas dan badan marmer persegi berbingkai, papan atas, dan bola kuningan. tinggi = puncak bola, kaki = setengah sisi badan, dalam = dalamnya di bawah garis"""
+        H, k, d = p['tinggi'], p['kaki'], p['dalam']; y = H - .20
+        segi('badan', 'marmer_muda', [(k + .02, -d), (k + .02, .16), (k, .19), (k, y - .10), (k + .03, y - .06), (k + .03, y - .01), (k, y), (.0001, y)], [(1, 7), (1, [0, 4 / 7, 5 / 7, 1]), (1, [0, 5 / 7, 1])])
+        segi('garis', 'emas', [(k + .003, y - .16), (k + .003, y - .13)], K1)
+        putar('bola', OR, 'emas', [(.05, y), (.03, y + .025), (.035, y + .04)] + [(max(.0001, .078 * math.cos(q)), y + .115 + .078 * math.sin(q)) for q in (math.pi * (i / 8 - .5) for i in range(1, 9))], [(5, 14), (3, 5), None], n=6)
+
+    def lift_portal():
+        """muka pintu lift: bidang marmer dengan kusen kuningan bertingkat dan ambang baja; z = 0 di muka luar poros. bentang = lebar poros, tinggi = tinggi bidang, kaki = setengah lebar bukaan, awal = tinggi bukaan, tebal = tebal dinding"""
+        w, H, o, h, d = p['bentang'] / 2, p['tinggi'], p['kaki'], p['awal'], p['tebal']; K = [-w, w, 0, H]
+        pr = [(0, -d), (0, .02), (.02, .04), (.055, .04), (.065, .025), (.10, .025), (.115, .055), (.15, .055), (.165, 0)]; e = pr[-1][0]; ki = [(1, 8), (1, [0, .25, 1]), (1, [0, 1])]
+        tambah('kusen', OR, 'emas', lambda i, j: (o + pr[j][0], (h + pr[j][0]) * i, pr[j][1]), 1, 8, ki, (-1, 0, 2)); tambah('kusen', OR, 'emas', lambda i, j: ((o + pr[j][0]) * i, h + pr[j][0], pr[j][1]), 1, 8, ki, (0, -1, 2))
+        for x0, x1, y0, y1 in ((o + e, w, 0, H), (0, o + e, h + e, H)): tambah('bidang', OR, 'marmer', lambda i, j, q=(x0, x1, y0, y1): (q[0] + (q[1] - q[0]) * i, q[2] + (q[3] - q[2]) * j, 0), 1, 1, K3, ZP, 'xy', K)
+        tambah('ambang', OR, 'pelat', lambda i, j: (o * i, .012, -d + (d + .06) * j), 1, 1, K2, (0, 1, 0), 'xz', [-o, o, -d, .06])
+        tambah('kaki', OR, 'gelap', lambda i, j: (o + e + (w - o - e) * i, .14 * (1 - max(0, j - 1)) if j else 0, .02 if j < 2 else 0), 1, 2, [(1, 2), None, None], ZP)
+
+    def lift_daun():
+        """satu daun pintu geser: baja sikat dengan ukiran bintang dan tepi kuningan. bentang dan tinggi = ukuran daun, tebal = tebalnya"""
+        w, H, d = p['bentang'] / 2, p['tinggi'], p['tebal'] / 2
+        tambah('daun', OR, 'pintu', lambda i, j: (w * i, H * j, d), 1, 1, K3, ZP, 'xy', [-w, w, 0, H]); tambah('tepi', OR, 'emas_tua', lambda i, j: (w, H * j, d * i), 1, 1, K2, (1, 0, 0))
+
+    def lift_dinding():
+        """satu petak dinding poros: bingkai marmer, pelipit miring, garis kuningan, bidang dalam. bentang dan tinggi = ukuran petak"""
+        w, H = p['bentang'] / 2, p['tinggi']; pr = [(0, 0), (.20, 0), (.215, .018), (.235, .018), (.26, -.035)]; gr = [(.26, -.035), (.285, -.035)]; K = [-w, w, 0, H]
+        for nama, uv, q, ki in (('bingkai', 'marmer_muda', pr, [(1, 4), (1, [0, .25, 1]), None]), ('garis', 'emas', gr, K1)):
+            n = len(q) - 1; tambah(nama, OR, uv, lambda i, j, q=q: (w - q[j][0], q[j][0] + (H - 2 * q[j][0]) * i, q[j][1]), 1, n, ki, ZP)
+            for a in (0, 1): tambah(nama, OR, uv, lambda i, j, q=q, a=a: ((w - q[j][0]) * i, H - q[j][0] if a else q[j][0], q[j][1]), 1, n, ki, ZP)
+        tambah('dalam', OR, 'marmer', lambda i, j: ((w - .285) * i, .285 + (H - .57) * j, -.035), 1, 1, K1, ZP, 'xy', K); tambah('dalam', OR, 'marmer', lambda i, j: ((w - .26) * i, .26 + (H - .52) * j, -.035), 1, 1, [None, (1, 1), None], ZP, 'xy', K)
+        tambah('jauh', OR, 'marmer', lambda i, j: (w * i, H * j, 0), 1, 1, [None, None, (1, 1)], ZP, 'xy', K)
+
+    def lift_mahkota():
+        """mahkota poros lift: pelipit bertingkat, pita jalinan, dan atap datar. bentang = lebar poros"""
+        w = p['bentang'] / 2
+        segi('pelipit', 'marmer_muda', [(w, 0), (w + .05, .03), (w + .05, .08), (w + .02, .10)], [(1, 3), (1, [0, 1]), None]); segi('pita', 'pita', [(w + .02, .10), (w + .02, .30)], K2, 'uv')
+        segi('atas', 'emas', [(w + .02, .30), (w + .07, .32), (w + .12, .38), (w + .12, .43), (w + .08, .45)], [(1, 4), (1, [0, .5, 1]), None]); segi('jauh', 'emas', [(w, 0), (w + .1, .45)], [None, None, (1, 1)])
+        tambah('atap', OR, 'putih', lambda i, j: ((w + .1) * i, .45, (w + .1) * j), 1, 1, K3, (0, 1, 0))
+
+    def lift_kabin():
+        """bagian dalam kabin: lantai marmer berbintang, dinding panel kayu dan cermin, pegangan bulat, plafon dengan lampu; terbuka ke +z. bentang = lebar dalam, tinggi = tinggi plafon, kaki = setengah lebar bukaan"""
+        w, H, o = p['bentang'] / 2, p['tinggi'], p['kaki']; Y = ((0, .12, 'gelap'), (.12, 1.05, 'kayu'), (1.05, 1.13, 'emas'), (1.13, H - .25, 'cermin'), (H - .25, H, 'baja'))
+        tambah('lantai', OR, 'bintang', lambda i, j: (w * i, .03, w * (2 * j - 1)), 1, 1, K3, (0, 1, 0), 'xz', [-w, w, -w, w]); tambah('plafon', OR, 'putih', lambda i, j: (w * i, H, w * (2 * j - 1)), 1, 1, K3, (0, -1, 0))
+        for y0, y1, uv in Y:
+            tambah('belakang', OR, uv, lambda i, j, q=(y0, y1): (w * i, q[0] + (q[1] - q[0]) * j, -w), 1, 1, K2, ZP, 'xy', [-w, w, y0, y1]); tambah('samping', OR, uv, lambda i, j, q=(y0, y1): (w, q[0] + (q[1] - q[0]) * j, w * (2 * i - 1)), 1, 1, K2, (-1, 0, 0), 'zy', [-w, w, y0, y1])
+        tambah('muka', OR, 'baja', lambda i, j: (o + (w - o) * i, H * j, w), 1, 1, K2, (0, 0, -1)); tambah('muka', OR, 'baja', lambda i, j: (o * i, 2.3 + (H - 2.3) * j, w), 1, 1, K2, (0, 0, -1))
+        g = [(.022 * math.cos(a), .022 * math.sin(a)) for a in (math.pi * k / 4 for k in range(9))]
+        for s, ar in ((0, (0, 1, 0)), (1, (0, -1, 0))):
+            f = -1 if s else 1; tambah('pegangan', OR, 'baja', lambda i, j, f=f: ((w - .1) * i, .92 + f * g[j][1] , -w + .07 + g[j][0]), 1, 8, [(1, 4), None, None], ar, halus=True); tambah('pegangan', OR, 'baja', lambda i, j, f=f: (w - .07 + g[j][0], .92 + f * g[j][1], (w - .1) * (2 * i - 1)), 1, 8, [(1, 4), None, None], ar, halus=True)
+        q = w - .42; tambah('lampu', 'cahaya', '', lambda i, j: (q * i, H - .06, q * (2 * j - 1)), 1, 1, K2, (0, -1, 0)); tambah('bingkai', OR, 'emas', lambda i, j: (q + .05 * j, H - .06 + .06 * j, (q + .05 * j) * (2 * i - 1)), 1, 1, K1, (1, -1, 0))
+        for z in (-1, 1): tambah('bingkai', OR, 'emas', lambda i, j, z=z: ((q + .05 * j) * i, H - .06 + .06 * j, z * (q + .05 * j)), 1, 1, K1, (0, -1, z))
+
     JENIS = (lengkungan, plafon, lampu, kapital, kubah, sekat, tiang_batu, lengkung_polos, kubah_pendentif, kubah_luar, mihrab, mimbar, lampu_cincin, mahkota, tenda,
              tiang_nabawi, lengkung_belang, plafon_petak, lampu_nabawi, kubah_geser_dalam, kisi_kamar, mihrab_nabawi, mimbar_nabawi, mukabbariyah, lampu_utsmani, dinding_kiblat, dakka, balok_lentera,
              tiang_haram, masaa_dinding, masaa_tiang, masaa_plafon, masaa_lampu, masaa_hijau, bukit, cincin_safa, pintu_marwah, ambang,
-             maqam, lentera_hijr, gerbang_hijr, serambi, serambi_kubah, serambi_tiang, serambi_pilar); j = int(round(p['jenis']))
+             maqam, lentera_hijr, gerbang_hijr, serambi, serambi_kubah, serambi_tiang, serambi_pilar,
+             esk_anak, esk_badan, esk_ujung, tangga_anak, tangga_pagar, tangga_tiang, lift_portal, lift_daun, lift_dinding, lift_mahkota, lift_kabin); j = int(round(p['jenis']))
     if not 1 <= j <= len(JENIS): raise ValueError('jenis tidak dikenal: %s' % j)
     JENIS[j - 1]()
     return surf, json.dumps({'param': p, 'lod': lod}, separators=(',', ':'))
