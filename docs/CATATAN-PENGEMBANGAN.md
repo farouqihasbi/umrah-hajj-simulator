@@ -1465,3 +1465,12 @@ Cabang `claude/basemen-sayap-fahd`, dari `claude/pintu-sayap-fahd`. Langkah 3 di
 - **Muatan**: `lantai_mataf.glb` 209 KB (gzip 148 KB), tidak ikut muatan awal.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Terbit ke manasik.kloterin.id (2026-12-26, permintaan pemilik)
+
+Semua tahap Masjidil Haram sejak `76a78b4` digabung ke `main`, dari garis saf sampai basemen sayap Raja Fahd.
+
+- **Ikut terbit sebelum selesai**: interior Perluasan Raja Abdullah (`9107013`). Sebelum terbit diuji: jalan dari Gerbang Al-Quds sampai Gerbang Raja Abdullah, balkon, tiga jembatan, 16 jalur eskalator, dan liftnya; semuanya sampai. Gambar lengkap dan tinjauan belum.
+- **Segitiga**: satu sudut kamera uji di Gerbang Raja Abdullah mencapai 307.742, di atas batas 300.000. Dari posisi pemain di depan gerbang paling banyak 220.469.
+- **Kaligrafi**: `KALIGRAFI_DIPERIKSA` tetap `false`, jadi teksnya tidak tampil.
+- **Kembali ke versi lama**: `main` sebelumnya di `76a78b4`.
