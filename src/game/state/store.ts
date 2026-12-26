@@ -168,7 +168,8 @@ interface GameState {
   zone: ZoneId
   mission: MissionState
   tod: TimeOfDay
-  /** suasana mengikuti jam setempat pemain (logic/suasana.ts); mati bila pemain memilih waktu sendiri, menyala lagi di permainan baru */ todAuto: boolean
+  /** suasana mengikuti jam Arab Saudi (logic/suasana.ts); mati bila pemain memilih waktu sendiri, menyala lagi di permainan baru */ todAuto: boolean
+  /** saat (ms) yang sedang digambar bila mengikuti jam Arab Saudi; null = suasana pilihan pemain atau waktu cerita */ jam: number | null
   /** teks tombol interaksi (misi atau titik interaksi bebas) */
   prompt: string | null
   /** tujuan saat ini adalah halte bus */
@@ -404,7 +405,7 @@ export const useGame = create<GameState>()(
       runId: 0,
       zone: 'city',
       mission: newMission(),
-      tod: 'siang', todAuto: true,
+      tod: 'siang', todAuto: true, jam: null,
       tap: 0,
       mm: [0, 0, 0],
       wallet: newWallet(),
@@ -506,7 +507,7 @@ export const useGame = create<GameState>()(
           // misi Tower Zamzam: baru tiba di depan hotel sambil membawa koper, belum check-in
           ...(mode === 'zamzam' ? { wallet: newWallet(), keycard: false, stay: null, luggage: true, meal: null, fed: false, roomLight: true } : {}),
           ...(mode === 'belanja' ? { wallet: newWallet(), keycard: true, stay: stayFor('zamzam', s.avatar.name, s.gender === 'wanita'), luggage: false, meal: null, fed: false } : {}),
-          // nilai awal; Game.tsx menggantinya dengan jam setempat pemain, kecuali haji dan hari1
+          // nilai awal; Game.tsx menggantinya dengan jam Arab Saudi, kecuali haji dan hari1
           todAuto: true,
           ...(!isMadinah(mode) ? { tod: 'siang' as TimeOfDay } : {}),
           ...(mode === 'haji' ? { tod: 'sore' as TimeOfDay } : {}),

@@ -1,6 +1,7 @@
 'use client'
+import { langitHaram } from '../config/langit'
 import { crowdFor, SEPI, haramAtmos, timeInfo } from '../config/timeOfDay'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
 import { perf } from '../logic/perf'
@@ -112,10 +113,10 @@ export function GameCanvas() {
   const paused = useGame((s) => s.screen !== 'playing' || s.bookOpen || s.navOpen)
   const q = QUALITY[quality], sepi = useGame((s) => s.sepi)
   const madinah = useGame((s) => isMadinah(s.mode))
-  const tod = useGame((s) => s.tod)
+  const tod = useGame((s) => s.tod), jam = useGame((s) => s.jam)
   const env = !isThrifty(quality) && !AUTOPILOT, cap = useGame((s) => s.cap30) && !AUTOPILOT
   setLite(quality === 'lite')
-  const atmos = haramAtmos(tod), lamps = timeInfo(tod).lamps
+  const atmos = useMemo(() => (jam === null ? haramAtmos(tod) : langitHaram(new Date(jam))), [tod, jam]), lamps = timeInfo(tod).lamps
   return (
     <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
@@ -131,7 +132,7 @@ export function GameCanvas() {
         </Suspense>
       ) : (
         <>
-          {/* langit, kabut dan cahaya mengikuti waktu yang dipilih (config/timeOfDay.ts); Zuhur sama dengan tampilan semula */}
+          {/* langit, kabut dan cahaya mengikuti waktu yang dipilih (config/timeOfDay.ts) atau jam Arab Saudi (config/langit.ts); Zuhur pilihan sama dengan tampilan semula */}
           <color attach="background" args={[atmos.bg]} />
           <fog attach="fog" args={[atmos.fog, 220, 1500]} />
           {atmos.sky && <Sky distance={4000} sunPosition={atmos.sky} turbidity={2.2} rayleigh={0.9} mieCoefficient={0.004} />}

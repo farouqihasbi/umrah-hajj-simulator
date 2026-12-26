@@ -1,7 +1,8 @@
 'use client'
 import { isThrifty } from '../../logic/device'
+import { langitMadinah } from '../../config/langit'
 import { TIME_INFO, crowdAt, timeInfo } from '../../config/timeOfDay'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { MK_STOP } from '../../config/makkahSites'
@@ -65,7 +66,7 @@ function MakkahBusStop() {
 /** langit, matahari yang mengikuti pemain, dan cahaya lingkungan sesuai waktu */
 function Atmosphere({ tod, shadows }: { tod: TimeOfDay; shadows: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null), lamp = useRef<THREE.PointLight>(null)
-  const k = SKY[tod], env = useGame((s) => !isThrifty(s.quality)) && !AUTOPILOT
+  const jam = useGame((s) => s.jam), k = useMemo(() => (jam === null ? SKY[tod] : langitMadinah(new Date(jam))), [tod, jam]), env = useGame((s) => !isThrifty(s.quality)) && !AUTOPILOT
   useFrame(({ camera: c }) => {
     const l = sun.current
     if (l) { l.position.set(playerPos.x + k.dir[0], k.dir[1], playerPos.z + k.dir[2]); l.target.position.set(playerPos.x, 0, playerPos.z); l.target.updateMatrixWorld() }
