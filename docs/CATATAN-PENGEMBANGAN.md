@@ -1474,3 +1474,17 @@ Semua tahap Masjidil Haram sejak `76a78b4` digabung ke `main`, dari garis saf sa
 - **Segitiga**: satu sudut kamera uji di Gerbang Raja Abdullah mencapai 307.742, di atas batas 300.000. Dari posisi pemain di depan gerbang paling banyak 220.469.
 - **Kaligrafi**: `KALIGRAFI_DIPERIKSA` tetap `false`, jadi teksnya tidak tampil.
 - **Kembali ke versi lama**: `main` sebelumnya di `76a78b4`.
+
+## Perbaikan tangga Pintu 75 sampai 78 dan 80 sampai 83 (2026-12-26, permintaan pemilik)
+
+Cabang `claude/ruang-wanita-kereta-wudu`, dari `main` (`4a7da37`).
+
+- **Tangga Pintu 78 dan 80 berbentuk siku** seperti di peta (`LUAR` dan `tanggaLuar` di `config/fahd.ts`): ruas pendek, bordes belok, ruas panjang sejajar dinding. Sebelumnya satu ruas lurus yang digeser 5 m, sehingga bordes atasnya menutupi lubang tangga basemen. Sekarang semua bagiannya paling sedikit 0,3 m di luar lubang itu; dijaga test.
+- **Pagar ruas panjang** tidak lagi menembus lantai bordes atas; dijaga test.
+- **Lubang tangga basemen dari jauh tidak lagi berisi langit**: lantai, plafon, dinding belakang dan pintu basemen selalu digambar. Tiang dan perabotnya tetap menunggu pemain mendekat, jadi dari jauh ruangnya tampak tanpa tiang.
+- **Garis tepi anak tangga** tetap ada di ketiga tingkat detail modul `vt_anak`, jadi semua tangga tidak lagi tampak seperti ramp dari jarak lebih dari 11 m.
+- **Papan TANGGA** di pelataran sekarang bertiang.
+- **`postcss.config.json`** berisi pengaturan CSS bawaan Next.js. Tanpa berkas ini Next.js memakai pengaturan di folder induk bila ada, dan build gagal bila folder induk itu milik proyek lain yang memakai Tailwind.
+- **Uji**: 981 test dan build lulus. Pemain otomatis naik dan turun di Pintu 78 dan 80, turun lewat keenam pintu basemen, dan naik lewat 75 dan 83; semuanya sampai. Siang dan malam sudah dilihat.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): di depan tangga selatan 28 sampai 34, di depan tangga utara 30; saat yang sama di pelataran jauh 28 sampai 39. Angkanya naik turun antar pengukuran, jadi tidak bisa dibandingkan dengan catatan sebelumnya. Segitiga di depan tangga 268.514 dan 268.701; sudut kamera uji tertinggi 272.232.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API); layar 360 px.

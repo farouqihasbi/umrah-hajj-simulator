@@ -190,9 +190,9 @@ for (const [s, side] of SISI) {
   // ruang tangga berbentuk U (config/fahd.ts `FAHD_STAIR`): `tgf_*_0` di kaki, `mz_*_t1` dan `mz_*_t2` di mezanin, `tgf_*_1` di puncak
   inNodes.push(n(`${tg}_lorong`, ...t.nave), n(`${tg}_sisi`, ...t.side), n(`${tg}_0`, ...t.foot), n(`${tg}_1`, ...t.top, 1), n(`${tg}_sisi1`, ...t.side1, 1))
   w(`${tg}_lorong`, `${tg}_sisi`, `${tg}_0`); w(`${tg}_1`, `${tg}_sisi1`, 'lt2_depan'); inEdges.push({ a: `${tg}_0`, b: `${mz}_t1`, kind: 'stairs' }, { a: `${mz}_t2`, b: `${tg}_1`, kind: 'stairs' })
-  // tangga luar: pelataran → bordes → Pintu 78 atau 80 → mezanin
-  inNodes.push(n(`luar_${s}_sisi`, ...l.sisi), n(`luar_${s}_0`, ...l.foot), n(`luar_${s}_1`, ...l.top, MEZ_FLOOR), n(`luar_${s}_sudut`, ...l.sudut, MEZ_FLOOR), n(`luar_${s}_pintu`, ...l.luar, MEZ_FLOOR), n(`${mz}_pintu`, ...l.dalam, MEZ_FLOOR))
-  w('fahd_out', `luar_${s}_sisi`, `luar_${s}_0`); w(`luar_${s}_1`, `luar_${s}_sudut`, `luar_${s}_pintu`, `${mz}_pintu`, `${mz}_t1`); inEdges.push({ a: `luar_${s}_0`, b: `luar_${s}_1`, kind: 'stairs' })
+  // tangga luar: pelataran → bordes belok → bordes atas → Pintu 78 atau 80 → mezanin
+  inNodes.push(n(`luar_${s}_sisi`, ...l.sisi), n(`luar_${s}_0`, ...l.foot), n(`luar_${s}_belok`, ...l.belok), n(`luar_${s}_1`, ...l.top, MEZ_FLOOR), n(`luar_${s}_sudut`, ...l.sudut, MEZ_FLOOR), n(`luar_${s}_pintu`, ...l.luar, MEZ_FLOOR), n(`${mz}_pintu`, ...l.dalam, MEZ_FLOOR))
+  w('fahd_out', `luar_${s}_sisi`, `luar_${s}_0`); w(`luar_${s}_1`, `luar_${s}_sudut`, `luar_${s}_pintu`, `${mz}_pintu`, `${mz}_t1`); inEdges.push({ a: `luar_${s}_0`, b: `luar_${s}_belok`, kind: 'stairs' }, { a: `luar_${s}_belok`, b: `luar_${s}_1`, kind: 'stairs' })
 }
 {
   const l = liftDef('fahd').stand, lorong = ['g_fahd', 'tgf_utara_lorong', 'tgf_selatan_lorong', 'lift_fahd_lorong', 'esd_lorong', ...SILANG.map((b) => `pt_silang_${b}`), 'g_fahd_nave']

@@ -1,5 +1,5 @@
 import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
-import { FAHD_ESC, MEZ_Y, bordesLuar, mezanin } from '../config/fahd'
+import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fahd'
 import { fromFahd, type Pt } from '../config/haram'
 import { FAHD_RISES, INCLINES, UPPER_H, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
@@ -55,7 +55,7 @@ export function rails(): Rail[] {
     for (const s of [-1, 1]) out.push({ a: [f.bottom[0] + nx * s * e, f.bottom[1] + nz * s * e], b: [f.top[0] + nx * s * e, f.top[1] + nz * s * e], ya: f.h0, yb: f.h1 })
   }
   for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) mezanin(s).rails.forEach(flat(mid))
-  for (const s of [1, -1] as const) bordesLuar(s).rails.forEach(flat(MEZ_Y))
+  for (const s of [1, -1] as const) { bordesLuar(s).rails.forEach(flat(MEZ_Y)); bordesBelok(s).rails.forEach(flat(bordesBelok(s).h)) }
   for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
   for (const g of [...MID_ESC, ...ROOF2_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])

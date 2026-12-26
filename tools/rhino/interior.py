@@ -1244,7 +1244,8 @@ def bangun(p):
         hidung = [(0, 0), (-.018, -.003), (-.028, -.014), (-.028, -.026), (-.018, -.037), (0, -.042)]
         tambah('hidung', OR, 'marmer_muda', lambda i, j: (w * i, hidung[j][1], hidung[j][0]), 1, 5, [(1, 5), None, None], (0, 0, -1), halus=True)
         tambah('tegak', OR, 'tegak', lambda i, j: (w * i, -r + (r - .04) * j, 0), 1, 1, K1, (0, 0, -1), 'uv'); tambah('tegak', OR, 'tegak', lambda i, j: (w * i, -r * (1 - j), 0), 1, 1, [None, (1, 1), None], (0, 0, -1), 'uv')
-        for a in (.035, .075): tambah('antiselip', OR, 'gelap', lambda i, j, a=a: ((w - .08) * i, .0025, a + .022 * j), 1, 1, K1, (0, 1, 0))
+        for a in (.035, .075): tambah('antiselip', OR, 'gelap', lambda i, j, a=a: ((w - .08) * i, .0025, a + .022 * j), 1, 1, K2, (0, 1, 0))
+        tambah('antiselip', OR, 'gelap', lambda i, j: ((w - .08) * i, r * (.08 + .13 * j - 1) + .012, t * (.08 + .13 * j)), 1, 1, [None, None, (1, 1)], (0, 1, -1))
         tambah('jauh', OR, 'tegak', lambda i, j: (w * i, r * (j - 1), t * j), 1, 1, [None, None, (1, 1)], (0, 1, -1), 'uv')
         tambah('bawah', OR, 'putih', lambda i, j: (w * i, -r - tb + r * j, t * j), 1, 1, K3, (0, -1, 0))
 

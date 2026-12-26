@@ -19,7 +19,8 @@ describe('graf navigasi Masjidil Haram', () => {
       const a = byId.get(e.a), b = byId.get(e.b)
       expect(a && b).toBeTruthy()
       if (e.kind === 'walk') expect(a!.floor).toBe(b!.floor)
-      else expect(a!.floor).not.toBe(b!.floor)
+      // bordes belok tangga luar ada di tengah ruas, belum di lantai berikutnya
+      else if (!e.b.endsWith('_belok')) expect(a!.floor).not.toBe(b!.floor)
     }
   })
   test('ruas jalan kaki di lantai dasar tidak menabrak tiang, Ka\'bah, atau Hijir Ismail', () => {

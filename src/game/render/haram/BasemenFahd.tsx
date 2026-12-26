@@ -52,15 +52,17 @@ export function HaramBasemenFahd({ night }: { night: boolean }) {
       </RigidBody>
       <mesh geometry={g.batu} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
       {g.plafon.map((p, i) => <mesh key={i} geometry={p} material={ceilMat} castShadow />)}
+      {/* kulit ruang selalu digambar: dari jauh pun lubang tangga di pelataran memperlihatkannya, dan tanpa ini yang tampak langit */}
+      {g.lantai.map((p, i) => <mesh key={i} geometry={p} material={ubin} receiveShadow />)}
+      <mesh geometry={g.langit} material={ceilMat} />
+      <mesh geometry={g.belakang}><meshStandardMaterial color={STONE} roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
+      <Suspense fallback={null}><InstLod name="bf_pintu" items={g.pintu} /></Suspense>
       <ShowIf when={basemenTampak}>
-        {g.lantai.map((p, i) => <mesh key={i} geometry={p} material={ubin} receiveShadow />)}
-        <mesh geometry={g.langit} material={ceilMat} />
-        <mesh geometry={g.belakang}><meshStandardMaterial color={STONE} roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
         {g.karpet.map((p, i) => <mesh key={i} geometry={p} receiveShadow><meshStandardMaterial color="#2f6b4f" roughness={0.95} userData={{ noBrick: true }} /></mesh>)}
         {g.tepi.map((p, i) => <mesh key={i} geometry={p}><meshStandardMaterial color="#d8b765" roughness={0.9} userData={{ noBrick: true }} /></mesh>)}
         {g.papan.map(([x, z], i) => <group key={i} position={[x, MATAF_Y + 3.1, z]} rotation={[0, RY, 0]}><Plaque lines={['LINGKARAN TAHFIZ', 'حلقات التحفيظ']} position={[0, 0, 0]} width={2.6} /></group>)}
         <Suspense fallback={null}>
-          <InstLod name="lm_tiang" items={g.tiang} far={90} /><InstLod name="lm_dinding" items={g.dinding} far={90} /><InstLod name="bf_pintu" items={g.pintu} /><InstLod name="bf_saluran" items={g.saluran} />
+          <InstLod name="lm_tiang" items={g.tiang} far={90} /><InstLod name="lm_dinding" items={g.dinding} far={90} /><InstLod name="bf_saluran" items={g.saluran} />
           <InstLod name="bf_rehal" items={g.rehal} /><InstLod name="pl_kereta" items={g.air} />
         </Suspense>
       </ShowIf>

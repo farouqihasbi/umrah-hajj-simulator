@@ -1,6 +1,6 @@
 import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
 import { basemenBlocked, inBasemenFahd } from '../config/basemenFahd'
-import { MEZ_Y, bordesLuar, inMezanin, mezanin } from '../config/fahd'
+import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fahd'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
@@ -45,7 +45,7 @@ function grid(pts: Pt[], cell = 10) {
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar (juga penyangga bordes tangga luar) */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => [...mezanin(s).posts, ...bordesLuar(s).posts])
-const BASE_WALLS = basementWalls()
+const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).map((s) => bordesBelok(s).poly)
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number) {
@@ -120,7 +120,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inCart(x, z, CLEAR.screen)) return 'kereta wadah Zamzam'
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
-    if (INCLINES.some((i) => i.h0 >= 0 && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2)))) return 'tangga atau ramp'
+    if (INCLINES.some((i) => i.h0 >= 0 && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2))) || BELOK.some((q) => inPoly(x, z, q))) return 'tangga atau ramp'
     if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator'
     if (MEZ_POSTS.some((p) => Math.hypot(p[0] - x, p[1] - z) < CLEAR.col)) return 'tiang mezanin'
     return null

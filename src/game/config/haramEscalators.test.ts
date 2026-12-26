@@ -2,8 +2,8 @@ import { MASAA_RIDES } from './masaaUpper'
 import { describe, expect, test } from 'bun:test'
 import { FAHD, FAHD_ESC, FAHD_HALL, TIANG_ESC, GATES, HH, MAIN_OUTER, RING_OUTER, distPoly, floor2Columns, fromFahd, hallColumns, inPoly, nearFahdEsc, toFahd, type Pt } from './haram'
 import { DOWN_RIDES, KA_RIDES, ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, ALL_ESC, INNER_ESC, MID_ESC, MEZ_DOORS, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_WELL, MAKKAH_RIDES, innerAt, innerFoot, innerTop, luarNav, pijak, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
-import { HEADROOM, INCLINES, SLAB_T, UPPER_H, rect } from './haramStairs'
-import { MEZ, MEZ2_Y, MEZ_Y, bordesLuar, climbFloor, inBordesLuar, inMezanin, mezanin } from './fahd'
+import { HEADROOM, INCLINES, SLAB_T, TURUN_BASEMEN, UPPER_H, holeRails, rect, slopeOf } from './haramStairs'
+import { MEZ, MEZ2_Y, MEZ_Y, bordesBelok, bordesLuar, climbFloor, inBordesLuar, inMezanin, mezanin, tanggaLuar } from './fahd'
 import { RIDES, levelOf } from './mall'
 import { findPath } from '../logic/navgraph'
 import { HARAM_NAV } from '../data/haramNav'
@@ -173,7 +173,7 @@ describe('eskalator dalam di kedua sisi Gerbang Raja Fahd: dua ruas lewat mezani
       const up = findPath(G, `${id}_depan`, `${id}2_bordes`)!, down = findPath(G, `${id}2_bordes`, `${id}_depan`)!
       for (const p of [up, down]) { expect(kind(p).filter((x) => x === 'escalator')).toHaveLength(2); expect(p).toContain(`mz_${s}_a`); expect(p).toContain(`mz_${s}_b`) }
       expect(up.some((x) => x.includes('_turun_'))).toBe(false); expect(down.some((x) => x.includes('_naik_'))).toBe(false)
-      const luar = findPath(HARAM_NAV, `luar_${s}_sisi`, `mz_${s}_pintu`)!; expect(luar).toContain(`luar_${s}_pintu`); expect(kind(luar).filter((x) => x !== 'walk')).toEqual(['stairs'])
+      const luar = findPath(HARAM_NAV, `luar_${s}_sisi`, `mz_${s}_pintu`)!; expect(luar).toContain(`luar_${s}_pintu`); expect(kind(luar).filter((x) => x !== 'walk')).toEqual(['stairs', 'stairs'])
     }
     expect(kind(findPath(HARAM_NAV, 'lt2_depan', 'pandang')!).every((x) => x === 'walk')).toBe(true)
   })
@@ -185,9 +185,16 @@ describe('mezanin di Gerbang Raja Fahd', () => {
       for (const [u, b] of MEZ.wall[s]) expect(distPoly(...fromFahd(s * u, b), MAIN_OUTER)).toBeLessThan(0.15)
       const door = toFahd(...MEZ_DOORS[s > 0 ? 0 : 1]), peta = s > 0 ? [28.2, 5.9] : [-30.4, 6.5]
       expect(Math.hypot(door[0] - peta[0], door[1] - peta[1])).toBeLessThan(2)
-      const t = INCLINES.find((i) => i.id === (s > 0 ? 'luar_s' : 'luar_u'))!; expect([t.h0, t.h1]).toEqual([0, MEZ_Y])
+      const ruas = INCLINES.filter((i) => i.id.startsWith(s > 0 ? 'luar_s' : 'luar_u')), belok = bordesBelok(s); expect(ruas.map((t) => [t.h0, t.h1])).toEqual([[0, belok.h], [belok.h, MEZ_Y]])
+      expect(slopeOf(ruas[0])).toBeCloseTo(slopeOf(ruas[1]), 6)
+      // bentuk siku seperti di peta: puncaknya di u = 34,6 dan 32,1, dan tidak ada bagiannya yang menutupi lubang tangga basemen
+      const { u1 } = tanggaLuar(s); expect(Math.abs(u1 - (s > 0 ? 34.6 : 32.1))).toBeLessThan(2)
+      const lubang = Math.min(...holeRails(TURUN_BASEMEN[s > 0 ? 0 : 1]).flat().map((p) => Math.abs(toFahd(...p)[0])))
+      for (const p of [...bordesLuar(s).polys.flat(), ...bordesLuar(s).posts, ...ruas.flatMap((t) => rect(t, 0, 1))]) expect(Math.abs(toFahd(...p)[0])).toBeLessThan(lubang - 0.3)
+      // pagar ruas panjang tidak menembus lantai bordes atas
+      for (const p of rect(ruas[1], 0, 0.95, 0.2)) expect(bordesLuar(s).polys.some((q) => inPoly(...p, q))).toBe(false)
       // tangga luar seluruhnya di pelataran, di luar dinding; bordesnya bertemu dinding di depan pintu
-      for (const p of rect(t, 0, 1)) { expect(inPoly(...p, MAIN_OUTER)).toBe(false); expect(distPoly(...p, MAIN_OUTER)).toBeGreaterThan(0.6) }
+      for (const p of ruas.flatMap((t) => rect(t, 0, 1))) { expect(inPoly(...p, MAIN_OUTER)).toBe(false); expect(distPoly(...p, MAIN_OUTER)).toBeGreaterThan(0.6) }
       const n = luarNav(s); for (const p of [n.top, n.sudut, n.luar]) { expect(inBordesLuar(...p)).toBe(true); expect(bordesLuar(s).rails.every(([a, b]) => distSegPt(p, a, b) > 0.5)).toBe(true) }
       expect(inMezanin(...n.dalam)).toBe(true); for (const p of [n.sisi, n.foot]) expect(blockedAt(p[0], 0, p[1])).toBeNull()
     }
