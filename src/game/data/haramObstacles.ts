@@ -2,7 +2,8 @@ import { basementColumns, basementWalls, downHeight, inBasement } from '../confi
 import { MEZ_Y, bordesLuar, inMezanin, mezanin } from '../config/fahd'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
-import { escBlockAt, inInnerWell, innerEscHeight, onEscBody } from '../config/haramEscalators'
+import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
+import { PINTU, PINTU_DINDING } from '../config/pintuFahd'
 import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
 import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
@@ -21,9 +22,9 @@ import { kaBlocked } from './perluasan'
 /** jarak bebas badan NPC (meter) dari tiap jenis benda */
 export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2, col2: 1, ride: 0.7, screen: 0.35 } as const
 
-/** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang, sisi timur terbuka ke Mas'a */
+/** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang dan pintu bernomor sayap Raja Fahd, sisi timur terbuka ke Mas'a */
 export const GROUND_WALLS: [Pt, Pt][] = [
-  ...wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)),
+  ...cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), PINTU_DINDING.map((p) => p.at), PINTU.half),
 ]
 const onOuter = (p: Pt) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
 /** pagar lantai atas: tepi teras (kecuali sisi yang terbuka ke ruang lantai 2) dan balkon timur lantai 2 */
@@ -118,7 +119,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
     if (INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2)))) return 'tangga atau ramp'
-    if (onEscBody(x, z, 0.1)) return 'badan eskalator'
+    if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator'
     if (MEZ_POSTS.some((p) => Math.hypot(p[0] - x, p[1] - z) < CLEAR.col)) return 'tiang mezanin'
     return null
   }
@@ -126,7 +127,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
   if (inHole(x, z)) return 'lubang tangga atau ramp'
   if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
   if (INCLINES.some((i) => i.h0 === UPPER_H && inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga ke atap'
-  if (onEscBody(x, z, 0.1)) return 'badan eskalator ke atap'
+  if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator ke atap'
   if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
   if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
   if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'

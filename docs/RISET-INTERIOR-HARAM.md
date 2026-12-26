@@ -45,10 +45,10 @@ Foto berasal dari 2010 dan 2011; karpet, lampu, dan perabot bisa sudah berubah. 
 
 ## Temuan 2: pintu
 
-Permainan punya 13 pintu bernomor atau bernama yang ada di peta: 1, 3, 5, 14, 30, 35, 39, 40, 78, 79, 80, 100, dan As-Salam. Letaknya cocok dalam 1 sampai 3 m.
+Sebelum tahap pintu, permainan punya 13 pintu bernomor atau bernama yang ada di peta: 1, 3, 5, 14, 30, 35, 39, 40, 78, 79, 80, 100, dan As-Salam. Letaknya cocok dalam 1 sampai 3 m.
 Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda pintu bernomor di OpenStreetMap.
 
-- **Sayap Raja Fahd: 28 dari 31 nomor (64 sampai 94) belum ada.** Yang ada hanya 78, 79, 80.
+- **Sayap Raja Fahd: 31 nomor, 64 sampai 94.** Dulu hanya 78, 79, 80. Sekarang 25 ada; enam pintu basemen menunggu tahap basemen.
 - **Pintu ke basemen: 75, 76, 77 dan 81, 82, 83, kuat** [O1 `level=-1`][R1]. R1 menyebut lingkaran tahfiz untuk pelajar laki-laki di basemen, masuk lewat keenam pintu ini.
 - **Pintu landai: 68, 74, 79, 84, 89, 90, 93, 94** [R2]. Persis sama dengan daftar kursi roda di G1 untuk sayap ini.
 - Tangga dan eskalator bernomor di sayap: 65 dan 66 (Shubaikah), 74, 84, 91 dan 92 [R3].
@@ -77,7 +77,8 @@ Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda 
 
 1. **Tiang, lengkung, lantai dan plafon dua gaya di lantai dasar** (sudah dibangun). Paling terlihat, sumbernya paling lengkap, dan sesuai urutan yang diminta pemilik.
    Risiko: jarak 5 m menaikkan tiang cincin dari 761 menjadi sekitar 1.700, sementara batas 300.000 segitiga per layar hampir terpakai (295.000 di lantai atas). Detail jauh harus dibuat lebih ringan dulu.
-2. **28 pintu sayap Raja Fahd**, termasuk pintu landai dan tangga 74, 84, 91, 92.
+2. **Pintu sayap Raja Fahd** (sudah dibangun: 22 pintu di lantai dasar; enam pintu basemen ikut langkah 3).
+   Tangga bernomor 74 dan 84 [R3] belum dibuat: peta tidak memuat tangga di sana, hanya titik pintunya.
 3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya; tata dalam ditandai perkiraan.
 4. **Ruang salat wanita di 88 dan 65**, tempat kereta listrik, tempat wudu di atap.
 5. Mezanin dan pintu Mas'a, lalu interior Perluasan Raja Abdullah.

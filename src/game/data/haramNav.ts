@@ -1,6 +1,6 @@
 import { DOWN, incline, runOf } from '../config/haramStairs'
 import { LIFT_TIMUR } from '../config/turunMataf'
-import { ESC, ESC_BLOCKS, INNER_ESC, ROOF_ESC, ROOF_LANE, escNav, innerEsc, innerNav, luarNav, pijak, stairNav, type InnerEsc } from '../config/haramEscalators'
+import { ESC, ESC_BLOCKS, INNER_ESC, ROOF_ESC, ROOF_LANE, escA, escNav, innerEsc, innerNav, luarNav, pijak, stairNav, type InnerEsc } from '../config/haramEscalators'
 import { BAY, LANE, WALK_OFF, laneAt, offsetRing, ringToward } from '../config/atap'
 import { FAHD, FAHD_NAVE_END, GATES, fromFahd, toFahd } from '../config/haram'
 import { BLACK_STONE, MAQAM_PRAY, MASAA, MASAA_MID_X, ZAMZAM_STAND, fromMasaa, toMasaa } from '../config/world'
@@ -13,6 +13,7 @@ import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
+import { PINTU_BLOK, PINTU_DINDING, PINTU_SAYAP, depanPintu, lorongBlok } from '../config/pintuFahd'
 import { liftDef } from '../logic/haramLift'
 
 /**
@@ -169,6 +170,14 @@ function mezNav(mz: string, side: 1 | -1, f: number, nodes: NavNode[], edges: Na
   const p = innerNav(side), t = stairNav(side)
   nodes.push(n(`${mz}_a`, ...p.mzA, f), n(`${mz}_b`, ...p.mzB, f), n(`${mz}_t1`, ...t.mid0, f), n(`${mz}_t2`, ...t.mid1, f)); jalan(edges)(`${mz}_a`, `${mz}_b`, `${mz}_t2`, `${mz}_t1`)
 }
+/** lajur tiap pintu dinding dalam kerangka sayap: [b lajur, a titik beloknya]; dicari di atas `blockedAt` dengan jarak samping 0,3 m */
+const LAJUR_PINTU: Record<string, [number, number]> = {
+  64: [101.2, -88.4], 67: [96.2, -79.3], 68: [76.2, -79.7], 69: [56.2, -90], 70: [41.2, -73.1], 71: [36.2, -69.3], 72: [26.2, -65.2], 73: [26.2, -56.4], 74: [26.2, -44],
+  84: [26.2, 38.1], 85: [26.2, 56.6], 86: [26.2, 67.1], 87: [36.2, 71.7], 88: [36.2, 86.4], 89: [56.2, 82.6], 90: [76.2, 83.1], 93: [91.2, 91], 94: [116.2, 84],
+}
+/** persilangan lajur-lajur itu dengan lorong tengah (26,2 sudah ada: `esd_lorong`) */
+const SILANG = [...new Set(Object.values(LAJUR_PINTU).map(([b]) => b))].filter((b) => b > 26.2).sort((p, q) => p - q)
+const distBlok = (k: (typeof ESC_BLOCKS)[number], [x, z]: Pt) => (toFahd(x, z)[0] - k.a0) * k.side > 0
 const SISI = [['selatan', 1], ['utara', -1]] as const
 inNodes.push(n('esd_lorong', ...innerNav(1).nave), n('esd_lorong1', ...innerNav(1).nave, 1))
 for (const [s, side] of SISI) {
@@ -185,12 +194,40 @@ for (const [s, side] of SISI) {
   w('fahd_out', `luar_${s}_sisi`, `luar_${s}_0`); w(`luar_${s}_1`, `luar_${s}_sudut`, `luar_${s}_pintu`, `${mz}_pintu`, `${mz}_t1`); inEdges.push({ a: `luar_${s}_0`, b: `luar_${s}_1`, kind: 'stairs' })
 }
 {
-  const l = liftDef('fahd').stand, lorong = ['g_fahd', 'tgf_utara_lorong', 'tgf_selatan_lorong', 'lift_fahd_lorong', 'esd_lorong', 'g_fahd_nave']
+  const l = liftDef('fahd').stand, lorong = ['g_fahd', 'tgf_utara_lorong', 'tgf_selatan_lorong', 'lift_fahd_lorong', 'esd_lorong', ...SILANG.map((b) => `pt_silang_${b}`), 'g_fahd_nave']
   // lorong tengah lantai dasar: satu garis dari gerbang ke batas dalam sayap, dengan simpul di tiap persimpangan lajur
   for (let i = 1; i < lorong.length; i++) inEdges.push({ a: lorong[i - 1], b: lorong[i], kind: 'walk' })
   inNodes.push(n('lift_fahd_0', ...l), n('lift_fahd_1', ...l, 1), n('lift_fahd_lorong', ...fromFahd(0, FAHD_LIFT.b)), n('lt2_depan', ...stairNav(1).nave1, 1))
   inEdges.push({ a: 'lift_fahd_lorong', b: 'lift_fahd_0', kind: 'walk' }, { a: 'lift_fahd_0', b: 'lift_fahd_1', kind: 'lift' },
     { a: 'lift_fahd_1', b: 'esd_lorong1', kind: 'walk' }, { a: 'lt2_depan', b: 'esd_lorong1', kind: 'walk' })
+}
+/**
+ * Pintu bernomor sayap Raja Fahd (config/pintuFahd.ts). Tiap pintu punya simpul di ambang (`pt_NN`), 4 m di luar (`_luar`), dan 1,2 m di dalam (`_dalam`); dari sana satu titik belok ke lajur di
+ * antara dua deret tiang (b tetap) yang lurus ke lorong tengah. Di luar, pintu-pintu dirangkai mengikuti dinding. `haramPintu.test.ts` memeriksa tiap ruasnya terhadap benda padat.
+ */
+{
+  const w = jalan(inEdges), titik = (id: string, a: number, b: number) => inNodes.push(n(id, ...fromFahd(a, b)))
+  for (const b of SILANG) titik(`pt_silang_${b}`, 0, b)
+  for (const p of PINTU_DINDING) {
+    const id = `pt_${p.no}`, [b, a] = LAJUR_PINTU[p.no]
+    inNodes.push(n(id, ...p.at), n(`${id}_luar`, ...depanPintu(p, 4)), n(`${id}_dalam`, ...depanPintu(p, -1.2))); titik(`${id}_lajur`, a, b)
+    // dari Pintu 74 garis lurus ke lajurnya menyerempet kaki eskalator dalam: belok dulu di depannya
+    if (p.no === '74') titik('pt_74_belok', -45.5, 19.5)
+    w(`${id}_luar`, id, `${id}_dalam`, ...(p.no === '74' ? ['pt_74_belok'] : []), `${id}_lajur`, b === 26.2 ? 'esd_lorong' : `pt_silang_${b}`)
+  }
+  for (const p of PINTU_BLOK) {
+    const id = `pt_${p.no}`, k = ESC_BLOCKS.find((q) => distBlok(q, p.at))!, esk = `esk_${k.id}`, c = lorongBlok(k).c
+    inNodes.push(n(id, ...p.at))
+    if (p.jenis === 'depan') { w(`${esk}_depan`, id, `${esk}_naik_0`); continue }
+    inNodes.push(n(`${id}_luar`, ...depanPintu(p, 4))); titik(`${id}_dalam`, escA(k, c), k.b1 - 1.5); titik(`${id}_lorong`, escA(k, c), k.b0 + 1.2)
+    w(`${id}_luar`, id, `${id}_dalam`, `${id}_lorong`, `${esk}_naik_0`)
+  }
+  titik('pt_belok_68', -99, 71.5); titik('pt_belok_90', 102.5, 69); titik('pt_belok_74', -46, -8)
+  inNodes.push(n('pt_belok_69', -233.5, 29.5), n('pt_belok_73', -247.5, 83.5), n('pt_belok_84', -176.5, 186.5), n('pt_belok_88', -125.5, 197.5))
+  w('umrah_out', 'pt_64_luar', 'pt_67_luar'); w('pt_64_luar', 'pt_65_luar', 'esk_utara_sudut_b')
+  w('esk_utara_depan', 'pt_belok_68', 'pt_68_luar', 'pt_69_luar', 'pt_belok_69', 'pt_70_luar', 'pt_71_luar', 'pt_72_luar', 'pt_73_luar', 'pt_belok_73', 'pt_74_luar', 'pt_belok_74', 'fahd_out')
+  w('fahd_out', 'pt_84_luar', 'pt_belok_84', 'pt_85_luar', 'pt_86_luar', 'pt_87_luar', 'pt_88_luar', 'pt_belok_88', 'pt_89_luar', 'pt_90_luar', 'pt_belok_90', 'esk_selatan_depan')
+  w('esk_selatan_sudut_b', 'pt_92_luar', 'pt_93_luar', 'pt_94_luar', 'plaza')
 }
 /**
  * Lantai atap (lantai navigasi 3, config/atap.ts): tangga, eskalator dan lift Raja Fahd muncul di belakang gerbang, lalu jalur lewat sela dua kubah ke
@@ -316,6 +353,7 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },
+  ...PINTU_SAYAP.map((p): NavPlace => ({ id: `pt_${p.no}`, name: `Pintu ${p.no}${p.landai ? ' (landai)' : ''} · sayap Raja Fahd`, cat: 'Gerbang', note: p.jenis === 'dinding' ? 'letak dari peta terbuka; bentuknya dari foto' : 'di bangunan eskalator; letak dari peta terbuka', ...(p.landai ? { access: true } : {}) })),
   { id: 'lift_m', name: 'Lift sisi barat (lantai Mataf)', cat: 'Akses lantai', note: 'akses kursi roda; penempatan simulasi', access: true },
   { id: 'lift_t_m', name: 'Lift sisi timur (lantai Mataf)', cat: 'Akses lantai', note: "akses kursi roda ke Mas'a; penempatan simulasi", access: true },
   { id: 'lift_t_0', name: 'Lift sisi timur (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda ke Mataf; penempatan simulasi', access: true },

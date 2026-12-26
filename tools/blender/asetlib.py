@@ -81,6 +81,7 @@ def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True):
                 c = T[j * nu + i]; mode = q.get('m', 'p')
                 if mode == 'lipat' or mode == 'xy' and K[0] > 0: c = P[j * nu + i]      # proyeksi ikut dicerminkan bersama modulnya; juga untuk bidang yang seluruhnya di satu sisi (pintu samping)
                 if mode == 'xy': a, b = (c.x - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
+                elif mode == 'yx': a, b = (c.y - K[2]) / (K[3] - K[2]), (c.x - K[0]) / (K[1] - K[0])      # gambar yang digambar rebah di atlas
                 elif mode in ('xz', 'lipat'): a, b = (c.x - K[0]) / (K[1] - K[0]), (c.z - K[2]) / (K[3] - K[2])
                 elif mode == 'zy': a, b = (c.z - K[0]) / (K[1] - K[0]), (c.y - K[2]) / (K[3] - K[2])
                 elif mode == 'uv': a, b = q['us'][i], q['vs'][j]

@@ -176,6 +176,8 @@ export function innerEscHeight(x: number, z: number, half = 0.7): number | null 
 }
 /** badan ruas pertama yang berdiri di lantai dasar atau di lantai atas (dengan kelonggaran `pad`): dari ujung kakinya sampai ruang bebas di bawahnya cukup untuk orang berdiri */
 export const onEscBody = (x: number, z: number, pad = 0) => INNER_ESC.some((g) => inPoly(x, z, wellRect(g, pad, INNER_FOOT - (HEADROOM + 1) / Math.tan(Math.PI / 6), INNER_FOOT - 1)))
+/** dinding sisi dan sekat eskalator dalam di kakinya: menjorok 0,5 m melewati kaki (dindingnya tegak lurus bidang miring) sampai satu meter pertama, yang tidak termasuk `onEscBody` karena orang boleh naik di antara dindingnya (tabrakannya: render/haram/InnerEscalators.tsx) */
+export const nearEscSide = (x: number, z: number, pad: number) => INNER_ESC.some((g) => [-1, 0, 1].some((k) => { const b = g.b + k * (FAHD_ESC.half + FAHD_ESC.lane / 2 + 0.05); return distSeg(x, z, innerAt(g, INNER_FOOT + 0.5, b), innerAt(g, INNER_FOOT - 1, b)) < pad }))
 /** lajur jalan ke kaki eskalator (di antara deret tiang, di belakang poros lift), dan lajur di atap di belakang rumah lift */
 const LAJUR_B = FAHD.row0 + FAHD.step / 2 - 55
 export const ROOF_LANE = 26
@@ -218,12 +220,12 @@ export const ESC_DOOR_FILL: [number, number][] = [[0, UPPER_H], [UPPER_H + ESC.d
 /** sama untuk pintu mezanin */
 export const MEZ_DOOR_FILL: [number, number][] = [[0, MEZ_Y], [MEZ_Y + MEZ.doorH, HH.main]]
 /** ruas dinding selebar pintu di tiap pintu jembatan (untuk menutup bagian bawah dan ambangnya) */
-export function doorRuns(doors = ESC_DOORS): [Pt, Pt][] {
+export function doorRuns(doors = ESC_DOORS, half: number = ESC.door): [Pt, Pt][] {
   return doors.map((o): [Pt, Pt] => {
     let best: [Pt, Pt] = [MAIN_OUTER[0], MAIN_OUTER[1]], bd = Infinity
     MAIN_OUTER.forEach((a, i) => { const b = MAIN_OUTER[(i + 1) % MAIN_OUTER.length], d = distSeg(o[0], o[1], a, b); if (d < bd) { bd = d; best = [a, b] } })
     const [a, b] = best, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len
-    return [[o[0] - ux * ESC.door, o[1] - uz * ESC.door], [o[0] + ux * ESC.door, o[1] + uz * ESC.door]]
+    return [[o[0] - ux * half, o[1] - uz * half], [o[0] + ux * half, o[1] + uz * half]]
   })
 }
 

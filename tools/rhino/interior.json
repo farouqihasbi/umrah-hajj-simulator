@@ -17,6 +17,8 @@
     "tiang_kotak": { "jenis": 29, "gaya": 1, "pilar": 1, "kaki": 0.35, "batu": 0.37, "garis": 0.45, "awal": 5.0, "dalam": 0.72, "sayap": 0.62, "tinggi": 9.9, "tebal": 0.4 },
     "tiang5": { "jenis": 29, "gaya": 2, "kaki": 0.41, "batu": 0.62, "garis": 0.56, "awal": 4.3, "dalam": 0.83, "sayap": 0.7, "tinggi": 9.9, "tebal": 0.4 },
     "tiang5_kotak": { "jenis": 29, "gaya": 2, "pilar": 1, "kaki": 0.46, "batu": 0.51, "garis": 0.5, "awal": 4.3, "dalam": 0.83, "sayap": 0.7, "tinggi": 9.9, "tebal": 0.4 },
+    "pintu5": { "jenis": 68, "bentang": 4.5, "tinggi": 10.5, "dalam": 0.32, "garis": 2.8, "awal": 4.2, "pelipit": 5.0, "kaki": 1.2, "puncak": 6.75, "batu": 0.32 },
+    "kanopi5": { "jenis": 69, "bentang": 5.0, "tinggi": 10.5, "dalam": 0.32, "awal": 7.5, "sayap": 1.6 },
     "tiang_atas": { "jenis": 29, "kaki": 0.4, "batu": 0.48, "garis": 0.54, "awal": 5.3, "dalam": 0.6, "sayap": 0.7, "tinggi": 10.45, "tebal": 0.4 },
     "masaa_dinding": { "jenis": 30, "bentang": 8.0, "tinggi": 11.75, "garis": 5.2, "awal": 5.0, "puncak": 8.7, "batu": 0.52, "pelipit": 9.8, "dalam": 0.8 },
     "masaa_tiang": { "jenis": 31, "kaki": 0.58, "sayap": 0.72, "dalam": 0.8, "awal": 1.3, "puncak": 9.4, "tinggi": 11.15 },

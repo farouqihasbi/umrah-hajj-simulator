@@ -5,7 +5,7 @@ Aturan: hanya aset buatan sendiri atau berlisensi bebas. Tambahkan baris di sini
 | Aset | Asal | Lisensi |
 |---|---|---|
 | `public/assets/buildings/kaaba.glb` beserta teksturnya | dibuat `tools/blender/build_tahap1.py`; tekstur digambar oleh skrip, tanpa foto atau berkas luar | milik proyek |
-| `public/assets/buildings/masjid.glb` beserta teksturnya | dibuat `tools/blender/build_tahap2.py`, tiang ruang salatnya dari keluaran Rhino di bawah; tekstur digambar oleh skrip | milik proyek; lantai Mataf memakai poligon OpenStreetMap (ODbL) |
+| `public/assets/buildings/masjid.glb` beserta teksturnya | dibuat `tools/blender/build_tahap2.py`, tiang ruang salat, pintu bernomor sayap Raja Fahd dan kanopinya dari keluaran Rhino di bawah; tekstur digambar oleh skrip | milik proyek; lantai Mataf memakai poligon OpenStreetMap (ODbL) |
 | `tools/rhino/ornamen.3dm`, `ornamen.json` (pola bintang, medali, profil lengkung dan kubah) | dihitung `tools/rhino/ornamen.py` dengan rhino3dm (MIT) | milik proyek |
 | `tools/rhino/lengkungan.*`, `tools/rhino/out/*` | dihitung `lengkungan.py` lewat Grasshopper 1 di Rhino 9 milik pemilik proyek | milik proyek |
 | `tools/rhino/interior.*`, `tools/rhino/out/interior_*` (lengkungan, kepala tiang, tiang dan plafon dua gaya lantai dasar, balok datar, lengkungan dan kapital lantai atas sayap Raja Fahd, lengkung lorong, sisi dalam kubah, tiang, lampu gantung, sepuluh modul Mas'a, sekat area shalat, dan 17 modul Masjid Quba `qb_*`) | dihitung `interior.py` lewat Grasshopper 1 di Rhino 9 milik pemilik proyek | milik proyek |

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { fitCanvas, texAniso } from './hemat'
 import { SAF_GAP, SLOT_GAP } from '../config/haramPrayer'
 
-function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat = false) {
+export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat = false) {
   const c = document.createElement('canvas')
   c.width = w; c.height = h
   draw(c.getContext('2d')!, w, h)
@@ -17,7 +17,7 @@ function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number
   for (let i = 0; i < p.length; i += 4) { const n = (Math.random() - 0.5) * amount; p[i] += n; p[i + 1] += n; p[i + 2] += n }
   g.putImageData(d, 0, 0)
 }
-const AR = "'Amiri','Traditional Arabic','Scheherazade New',serif"
+export const AR = "'Amiri','Traditional Arabic','Scheherazade New',serif"
 
 /** kain kiswah: hitam dengan sabuk kaligrafi emas (hizam) */
 export function kiswahTexture() {

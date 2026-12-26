@@ -1,6 +1,7 @@
 import { FAHD, FASAD_H, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
-import { ESC, ESC_BLOCKS, escFootprint, roofWells } from '../../config/haramEscalators'
+import { ESC, ESC_BLOCKS, cutRuns, escFootprint, roofWells } from '../../config/haramEscalators'
+import { PINTU, PINTU_DINDING, PINTU_SAYAP, lebarKanopi } from '../../config/pintuFahd'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { hallShafts, ryOf } from '../../data/haramInterior'
 import { UPPER_Y } from '../../data/interior'
@@ -12,13 +13,14 @@ import { UPPER_Y } from '../../data/interior'
 export interface Mod { p: [number, number, number]; ry?: number; s?: [number, number, number]; /** kemiringan: tiap meter ke +z modul naik sekian meter (pagar tangga) */ k?: number }
 /** jarak kamera (m) mulai memakai tingkat detail 1 dan 2, dan jari-jari pembungkus modul dari titik tengahnya beserta tinggi titik itu */
 export interface ModSpec { lod: [number, number]; r: number; cy: number; /** lewat jarak ini tidak digambar */ far?: number }
-export type ModName = 'tiang' | 'tiang_kotak' | 'tiang5' | 'tiang5_kotak' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'mercon' | 'serambi' | 'kubah_serambi' | 'tiang_serambi' | 'pilar_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
+export type ModName = 'tiang' | 'tiang_kotak' | 'tiang5' | 'tiang5_kotak' | 'tiang2' | 'lengkung' | 'lengkung2' | 'pagar' | 'bola' | 'lentera' | 'fasad' | 'menara89' | 'menara137' | 'kubah' | 'kubah_putih' | 'fasad_krem' | 'pintu5' | 'kanopi5' | 'mercon' | 'serambi' | 'kubah_serambi' | 'tiang_serambi' | 'pilar_serambi' | 'lampu_atap' | 'ventilasi' | 'atap_kaca'
 export const MODULES: Record<ModName, ModSpec> = {
   // tiang lantai dasar: gaya perluasan Saudi pertama, dan gaya sayap Raja Fahd (akhiran 5)
   tiang: { lod: [10, 26], r: 5, cy: 4.95 }, tiang_kotak: { lod: [10, 26], r: 5, cy: 4.95 }, tiang5: { lod: [10, 26], r: 5, cy: 4.95 }, tiang5_kotak: { lod: [10, 26], r: 5, cy: 4.95 }, tiang2: { lod: [13, 34], r: 6, cy: 5.7 },
   lengkung: { lod: [34, 85], r: 5.8, cy: 4.75 }, lengkung2: { lod: [40, 95], r: 9.6, cy: 5.75 },
   pagar: { lod: [22, 60], r: 3.2, cy: 0.8 }, bola: { lod: [18, 50], r: 0.7, cy: 0.5 }, lentera: { lod: [13, 32], r: 1.6, cy: 0.5 },
   fasad: { lod: [30, 100], r: 6, cy: 5.25 }, menara89: { lod: [70, 190], r: 47, cy: 45 }, menara137: { lod: [90, 240], r: 72, cy: 69 },
+  pintu5: { lod: [30, 100], r: 6, cy: 5.25 }, kanopi5: { lod: [30, 100], r: 6, cy: 5.25 },
   fasad_krem: { lod: [30, 100], r: 6, cy: 5.25 }, mercon: { lod: [24, 70], r: 2.6, cy: 0.7 }, serambi: { lod: [30, 80], r: 3.7, cy: 7 }, kubah_serambi: { lod: [30, 80], r: 4.8, cy: 8.5 }, tiang_serambi: { lod: [14, 40], r: 2.6, cy: 2.35 }, pilar_serambi: { lod: [30, 80], r: 4.4, cy: 4.25 },
   lampu_atap: { lod: [30, 90], r: 4.2, cy: 3.8 }, ventilasi: { lod: [40, 110], r: 5.2, cy: 0.9 }, atap_kaca: { lod: [70, 200], r: 16, cy: 3.8 },
   kubah: { lod: [6, 16], r: 1.8, cy: 0.8 }, kubah_putih: { lod: [6, 16], r: 1.8, cy: 0.8 },
@@ -74,7 +76,11 @@ export function facade(runs: [Pt, Pt][], poly: Pt[], height: number, tiers: numb
   const h = height / tiers, long = runs.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5)
   return Array.from({ length: tiers }, (_, t) => along(long, FASAD_W, t * h, h / FASAD_H, poly)).flat()
 }
-export const mainFacade = (runs: [Pt, Pt][]) => facade(runs, MAIN_OUTER, HH.main, 2)
+/** petak lantai dasar memberi tempat selebar satu petak untuk tiap pintu bernomor sayap Raja Fahd; petak lantai atas di atasnya menerus. Sela di antara dua pintu berdekatan terlalu sempit untuk jendela: ditutup lajur marmer modul `kanopi5` */
+export const mainFacade = (runs: [Pt, Pt][]) => [...facade(cutRuns(runs, PINTU_DINDING.map((p) => p.at), FASAD_W / 2).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > FASAD_W / 2), MAIN_OUTER, HH.main / 2, 1), ...facade(runs, MAIN_OUTER, HH.main, 2).filter((m) => m.p[1] > 0)]
+/** pintu bernomor sayap Raja Fahd: di dinding, dan di muka belakang bangunan eskalator (pintu depannya bukaan besar yang sudah ada) */
+export const pintuMods = (): Mod[] => PINTU_SAYAP.filter((p) => p.jenis !== 'depan').map((p) => ({ p: [p.at[0], 0, p.at[1]], ry: p.ry, s: [p.jenis === 'dinding' ? 1 : (p.no === '92' ? ESC_BLOCKS[0] : ESC_BLOCKS[1]).width / 3 / FASAD_W, 1, 1] }))
+export const kanopiMods = (): Mod[] => PINTU_DINDING.map((p) => ({ p: [p.at[0], 0, p.at[1]], ry: p.ry, s: [lebarKanopi(p) / PINTU.kanopi, 1, 1] }))
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd (config/haramEscalators.ts): fasadnya memakai modul yang sama dengan bangunan utama
  * ("serasi sepenuhnya dengan perluasan pertama", SPA), dua tingkat sampai 21 m; di atasnya dinding polos rumah tangga atap sampai 25 m.
@@ -86,6 +92,7 @@ export function escFacade(): Mod[] {
     return facade(loop(fp), fp, HH.main, 2).filter(({ p: [x, y, z] }) => {
       const [a, b] = toFahd(x, z), d = (a - k.a0) * k.side
       if (y === 0 && Math.abs(b - k.b0) < 0.5 && d > ESC.gallery) return false
+      if (y === 0 && PINTU_SAYAP.some((q) => q.jenis === 'belakang' && Math.hypot(x - q.at[0], z - q.at[1]) < 1)) return false
       return !(y > 0 && Math.hypot(x - neckAt[0], z - neckAt[1]) < FASAD_W / 2 + ESC.door)
     })
   })

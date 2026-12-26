@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { FAHD, fromFahd } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, escBlockAt, escFoot, escTop, type EscBlock } from '../../config/haramEscalators'
+import { LORONG_BLOK, PINTU, lorongBlok } from '../../config/pintuFahd'
 import { UPPER_H } from '../../config/haramStairs'
 import { playerPos } from '../../input/input'
 import { triTexture } from '../textures'
@@ -22,7 +23,7 @@ const FAR = 150
 /** ukuran satu blok dalam kerangka lokalnya (titik asal di sudut muka dalam–depan; x = −side·d, z = b − b0) */
 function dims(k: EscBlock) {
   const W = k.width, L = k.b1 - k.b0, zFoot = escFoot(k) - k.b0, zTop = escTop(k) - k.b0, zAxis = ESC.axis - k.b0, neck = (k.a0 - k.wall) * k.side
-  return { W, L, zFoot, zTop, zAxis, neck, core: ESC.gallery + 0.1, n0: zAxis - ESC.door - 0.4, n1: zAxis + ESC.door + 0.4, open0: ESC.gallery + 0.15, open1: W - 0.5 }
+  return { W, L, zFoot, zTop, zAxis, neck, core: ESC.gallery + 0.1, /** pintu belakang (65, 92): kedua tepi bukaannya, dan ujung bukaan lorongnya ke kaki eskalator */ p0: lorongBlok(k).c - lorongBlok(k).half, p1: lorongBlok(k).c + lorongBlok(k).half, zl: zFoot - 0.1, n0: zAxis - ESC.door - 0.4, n1: zAxis + ESC.door + 0.4, open0: ESC.gallery + 0.15, open1: W - 0.5 }
 }
 
 /** bidang tegak dari (d0, z0) ke (d1, z1) setinggi y0..y1 yang menghadap ke titik (td, tz) */
@@ -52,11 +53,11 @@ const merged = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) 
 
 /** kulit luar: hanya terlihat dari luar (satu sisi), disembunyikan selama pemain berada di dalam blok supaya kamera tetap melihat ke dalam */
 function shellGeo(k: EscBlock) {
-  const { W, L, neck, n0, n1, open0, open1 } = dims(k), H = ESC.h, far = 1e4, yb = UPPER_H - SLAB, yt = UPPER_H + NECK_H
+  const { W, L, neck, n0, n1, open0, open1, p0, p1 } = dims(k), H = ESC.h, far = 1e4, yb = UPPER_H - SLAB, yt = UPPER_H + NECK_H
   return merged([
     // muka depan dengan bukaan pintu masuk
     wall(k, 0, 0, open0, 0, 0, H, 0, -far), wall(k, open1, 0, W, 0, 0, H, 0, -far), wall(k, open0, 0, open1, 0, PORTAL, H, 0, -far),
-    wall(k, 0, L, W, L, 0, H, 0, far), wall(k, W, 0, W, L, 0, H, far, 0),
+    wall(k, 0, L, p0, L, 0, H, 0, far), wall(k, p1, L, W, L, 0, H, 0, far), wall(k, p0, L, p1, L, PINTU.h, H, 0, far), wall(k, W, 0, W, L, 0, H, far, 0),
     // muka dalam (menghadap sayap), terpotong leher jembatan
     wall(k, 0, 0, 0, n0, 0, H, -far, 0), wall(k, 0, n1, 0, L, 0, H, -far, 0), wall(k, 0, n0, 0, n1, 0, yb, -far, 0), wall(k, 0, n0, 0, n1, yt, H, -far, 0),
     flat(k, 0, W, 0, L, H, true),
@@ -71,12 +72,15 @@ function shellGeo(k: EscBlock) {
 
 /** kulit dalam: bidang yang menghadap ke dalam, selalu digambar */
 function innerGeo(k: EscBlock) {
-  const { W, L, zTop, zAxis, neck, core, n0, n1, open0, open1 } = dims(k), H = ESC.h, e = 0.02, mid = W / 2, yt = UPPER_H + ESC.doorH
+  const { W, L, zTop, zAxis, neck, core, n0, n1, open0, open1, p0, p1, zl } = dims(k), H = ESC.h, e = 0.02, { h: hl, bukaan, tepi } = LORONG_BLOK, mid = W / 2, yt = UPPER_H + ESC.doorH
   return merged([
     wall(k, open1, e, W, e, 0, H, mid, L), wall(k, open0, e, open1, e, PORTAL, H, mid, L), wall(k, core, e, open0, e, 0, H, mid, L),
     wall(k, core, L - e, W, L - e, 0, H, mid, 0), wall(k, 0, L - e, core, L - e, UPPER_H, H, mid, 0), wall(k, W - e, 0, W - e, L, 0, H, 0, zAxis),
     // inti tertutup di sisi dalam: dinding setinggi bangunan sampai ujung galeri, lalu dinding di bawah galeri
-    wall(k, core, 0, core, n0, 0, H, W, zAxis), wall(k, core, n0, core, zTop, 0, UPPER_H - SLAB, W, zAxis), wall(k, 0, n0, core, n0, UPPER_H, H, 0, L),
+    wall(k, core, 0, core, n0, bukaan, H, W, zAxis), wall(k, core, 0, core, tepi, 0, bukaan, W, zAxis), wall(k, core, zl, core, n0, 0, bukaan, W, zAxis), wall(k, core, n0, core, zTop, 0, UPPER_H - SLAB, W, zAxis),
+    // lorong lantai dasar di bawah galeri: dari pintu belakang ke kaki eskalator
+    wall(k, e, 0, e, L, 0, hl, W, zAxis), wall(k, core - e, zl, core - e, L, 0, hl, 0, zAxis), wall(k, core - e, 0, core - e, zl, bukaan, hl, 0, zAxis), wall(k, core - e, 0, core - e, tepi, 0, bukaan, 0, zAxis), wall(k, e, e, core, e, 0, hl, 0, L),
+    wall(k, 0, L - e, p0, L - e, 0, hl, 0, 0), wall(k, p1, L - e, core, L - e, 0, hl, 0, 0), wall(k, p0, L - e, p1, L - e, PINTU.h, hl, 0, 0), flat(k, 0, core, 0, L, hl, false), wall(k, 0, n0, core, n0, UPPER_H, H, 0, L),
     // muka dalam di lantai atas, dengan pintu jembatan
     wall(k, e, n1 - 0.4, e, L, UPPER_H, H, W, zAxis), wall(k, e, n0 + 0.4, e, n1 - 0.4, yt, H, W, zAxis), wall(k, e, n0, e, n0 + 0.4, UPPER_H, H, W, zAxis),
     // leher jembatan: dua sisi dan plafon
@@ -121,10 +125,10 @@ function Block({ k }: { k: EscBlock }) {
     <RigidBody type="fixed" colliders={false} position={[origin[0], 0, origin[1]]} rotation={[0, YAW, 0]}>
       {/* dinding luar: muka depan (dua kaki pintu masuk), belakang, sisi luar, sisi dalam dengan pintu jembatan di lantai atas */}
       {solid('f0', 0, d.open0, 0, top, -0.15, 0.15)}{solid('f1', d.open1, d.W, 0, top, -0.15, 0.15)}
-      {solid('bk', 0, d.W, 0, top, d.L - 0.15, d.L + 0.15)}{solid('os', d.W - 0.15, d.W + 0.15, 0, top, 0, d.L)}
+      {solid('bk', 0, d.p0, 0, top, d.L - 0.15, d.L + 0.15)}{solid('bk1', d.p1, d.W, 0, top, d.L - 0.15, d.L + 0.15)}{solid('bk2', d.p0, d.p1, PINTU.h, top, d.L - 0.15, d.L + 0.15)}{solid('os', d.W - 0.15, d.W + 0.15, 0, top, 0, d.L)}
       {solid('i0', -0.15, 0.15, 0, top, 0, d.zAxis - ESC.door)}{solid('i1', -0.15, 0.15, 0, top, d.zAxis + ESC.door, d.L)}{solid('i2', -0.15, 0.15, 0, ys, d.zAxis - ESC.door, d.zAxis + ESC.door)}
       {/* inti tertutup, pagar galeri dan ujung galeri */}
-      {solid('core', d.core - 0.1, d.core + 0.1, 0, UPPER_H + RAIL, 0, d.zTop)}{solid('ge', 0, d.core, UPPER_H, top, d.n0 - 0.2, d.n0)}
+      {solid('core', d.core - 0.1, d.core + 0.1, 0, UPPER_H + RAIL, d.zl, d.zTop)}{solid('core0', d.core - 0.1, d.core + 0.1, 0, UPPER_H + RAIL, 0, LORONG_BLOK.tepi)}{solid('core1', d.core - 0.1, d.core + 0.1, LORONG_BLOK.bukaan, UPPER_H + RAIL, 0, d.zl)}{solid('lr', d.core - 0.1, d.core + 0.1, 0, LORONG_BLOK.h, d.zTop, d.L)}{solid('ge', 0, d.core, UPPER_H, top, d.n0 - 0.2, d.n0)}
       {/* pelat lantai atas: bordes, galeri dan jembatan; dinding sisi jembatan */}
       {solid('s0', 0, d.W, ys, UPPER_H, d.zTop, d.L)}{solid('s1', 0, d.core, ys, UPPER_H, d.n0, d.zTop)}{solid('s2', -d.neck - 0.6, 0, ys, UPPER_H, d.n0, d.n1)}
       {solid('n0', -d.neck, 0, UPPER_H, top, d.n0, d.n0 + 0.4)}{solid('n1', -d.neck, 0, UPPER_H, top, d.n1 - 0.4, d.n1)}

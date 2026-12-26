@@ -1432,3 +1432,17 @@ Cabang `claude/dua-gaya-lantai-dasar`, dari `claude/lantai-dasar`. Usulan nomor 
 - **Perluasan pertama** (haram-01 diperbesar): alas hitam pekat (dulu kebiruan) dan lebih ramping; kaki bulat melebar halus; dua garis tipis di atasnya.
 - **Kisi terpelintir**: panel berbentuk trapesium yang hanya dua segitiga membuat gambarnya tertarik ke satu arah. Panel dibagi 8 × 3 di tingkat detail terdekat (`okta(..., n=8)` di `tools/rhino/interior.py`).
 - Segitiga tiang terdekat: cincin 1.424, sayap 1.344 (tingkat menengah tetap 224).
+
+## Pintu bernomor sayap Raja Fahd (2026-12-26)
+
+Dinding luar sayap Raja Fahd dulu hanya berisi jendela, selain Gerbang 79 dan dua pintu mezanin (78 dan 80). Sekarang 22 pintu bernomor lantai dasar ada: 64 sampai 74 dan 84 sampai 94.
+
+- **Letak** (`config/pintuFahd.ts`): titik OpenStreetMap diproyeksikan ke dinding permainan. 18 pintu di dinding sayap; 66 dan 91 di muka depan dua bangunan eskalator (bukaannya sudah ada, sekarang bernomor); 65 dan 92 di muka belakangnya, dengan lorong baru di bawah galeri sampai kaki eskalator (lorongnya perkiraan).
+- **Bentuk**: foto haram-26 (luar) dan haram-23 (dalam). Modul NURBS `pintu5` menggantikan tepat satu petak jendela; `kanopi5` melebar supaya pintu yang berdekatan (70–71, 72–73, 85–86, 87–88) berbagi satu kanopi genting hijau, seperti di foto. Ukurannya perkiraan.
+- **Dua ukuran lubang**: dinding dan tabrakan dipotong selebar bukaan (2,8 m), hiasan jendela dipotong selebar satu petak (4,5 m).
+- **Papan nomor** (`render/haram/PintuSayap.tsx`): semua papan satu tekstur dan satu bidang gabungan, jadi hanya satu panggilan gambar. Pintu landai (68, 74, 84, 89, 90, 93, 94) berlambang kursi roda. Lantai sayap di permainan setinggi pelataran, jadi semua pintunya tanpa anak tangga dan tidak ada bidang landai yang dibuat-buat.
+- **Jalan**: tiap pintu menjadi tujuan di peta navigasi, tersambung ke lorong tengah lewat lajur di antara tiang dan ke pelataran mengikuti dinding.
+- **Belum**: enam pintu basemen (75 sampai 77, 81 sampai 83; di peta bertanda lantai −1) ikut tahap basemen. Tangga bernomor 74 dan 84 disebut sumber, tetapi letaknya tidak ada di peta, jadi tidak dibuat.
+- **Cacat lama yang ditemukan**: dinding sisi eskalator dalam punya tabrakan sampai 0,5 m melewati kakinya, tetapi peta rintangan mengabaikannya. Pemain otomatis tersangkut di sana saat masuk lewat Pintu 74, padahal semua test lulus. `nearEscSide` sekarang menghitungnya, dan jalan Pintu 74 dibelokkan dengan jarak samping 1 m.
+- **Uji**: 972 test dan build lulus. Pemain otomatis berjalan masuk lewat 18 pintu dinding, dua arah di Pintu 74 dan 88 dan di lorong 65 dan 92; semuanya sampai. Pintu 66 dan 91 hanya diberi nomor, jalannya tidak diuji ulang. Misi umrah, interior, Mataf, Zamzam, dan sa'i selesai. Uji lift tidak tuntas diulang. HP, layar 360 px, dan tampilan malam **belum diuji**.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): aplikasi lain sedang memakai sekitar 94% chip grafis, jadi angka mutlaknya tidak sebanding dengan catatan sebelumnya. Diukur berselang-seling di dalam sayap, lima pasang: sebelum perbaikan kaki tiang (`d05b4e7`) 17 sampai 33, nilai tengah 25; sekarang 17 sampai 44, nilai tengah 27. Tidak terlihat penurunan. Segitiga terbanyak yang terukur 280.249 (dalam sayap), sebelumnya 274.669; lantai atas di (−150, 60) 231.188.
