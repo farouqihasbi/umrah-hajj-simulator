@@ -6,6 +6,7 @@ import { MASAA, MASAA_ANGLE, MASAA_AT } from '../../config/world'
 import { Plaque } from '../madinah/parts'
 import { RailWall } from './Inclines'
 import { InstLod } from './InstLod'
+import { pantul } from './MasaaUpper'
 import { pintuTimurMods, placed } from './masaaModules'
 import { PapanNomor, type PapanPintu } from './PintuSayap'
 
@@ -16,8 +17,8 @@ const PAPAN: PapanPintu[] = PINTU_TIMUR.map((p) => ({ no: p.no, at: p.at, ry: p.
 const KONSOL = [M.z0 + 0.4, 12, 20, M.z1 - 0.4]
 
 /** Pintu 15 di mezanin: pelat di dalam Mas'a, bordes dan tangga luarnya. Anak tangga dan pagarnya digambar Vertikal.tsx */
-function Mezanin15() {
-  const batu = <meshStandardMaterial color={STONE} roughness={0.4} />, emas = <meshStandardMaterial color={EMAS} roughness={0.35} metalness={0.5} />
+function Mezanin15({ night }: { night: boolean }) {
+  const batu = <meshStandardMaterial color={STONE} {...pantul(night)} roughness={0.4} />, emas = <meshStandardMaterial color={EMAS} roughness={0.35} metalness={0.5} />
   return (
     <>
       {PELAT_15.map(([a, b, c, d]) => (
@@ -51,11 +52,11 @@ function Mezanin15() {
 }
 
 /** pintu bernomor di dinding timur Mas'a dan mezanin Pintu 15 (config/pintuMasaa.ts). Lubang dinding dan tabrakannya ada di `shellBoxes` */
-export function MasaaPintu() {
+export function MasaaPintu({ night }: { night: boolean }) {
   const mods = useMemo(() => placed(pintuTimurMods()), [])
   return (
     <>
-      <group position={[MASAA_AT[0], 0, MASAA_AT[1]]} rotation={[0, MASAA_ANGLE, 0]}><RigidBody type="fixed" colliders={false}><Mezanin15 /></RigidBody></group>
+      <group position={[MASAA_AT[0], 0, MASAA_AT[1]]} rotation={[0, MASAA_ANGLE, 0]}><RigidBody type="fixed" colliders={false}><Mezanin15 night={night} /></RigidBody></group>
       <InstLod name="pintu5" items={mods} />
       <PapanNomor daftar={PAPAN} />
     </>

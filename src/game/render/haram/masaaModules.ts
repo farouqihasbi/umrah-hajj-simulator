@@ -15,6 +15,8 @@ export const MASAA_MODULES: Record<MasaaModName, ModSpec> = {
   dinding_marwah: { lod: [34, 90], r: 13.5, cy: 5.9 }, ambang: { lod: [20, 56], r: 4.3, cy: 10.45 }, cincin_safa: { lod: [36, 90], r: 11.3, cy: 5.9 }, lampu_masaa: { lod: [12, 30], r: 1, cy: -0.85, far: 110 },
   pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 8.6, cy: 11.1 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
 }
+/** bahan `masaa.glb` yang menerima pantulan cahaya hangat dari deretan lampu Mas'a ke batu dan lantainya di malam hari (sama dengan interior Perluasan Raja Abdullah); siang mati */
+export const PANTUL = ['marmer', 'ornamen', 'batu', 'batu_basah', 'lantai', 'lajur_roda']
 /** modul dari kerangka lokal Mas'a ke dunia; `InstLod` menghitung jarak dan pandangan dalam koordinat dunia */
 export const placed = (mods: Mod[]): Mod[] => mods.map((m) => { const [x, z] = fromMasaa(m.p[0], m.p[2]); return { ...m, p: [x, m.p[1], z], ry: (m.ry ?? 0) + MASAA_ANGLE } })
 /** dinding ujung 10 m di belakang titik Safa dan Marwah */

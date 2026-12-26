@@ -24,6 +24,11 @@ const inBox = (x: number, z: number, pad = 1) => x > UP_BOX.x0 - pad && x < UP_B
 /** jarak (m) dari bangunan naik sampai isi lantai satu ikut digambar, supaya pintunya tidak tampak kosong dari pelataran timur */
 const NEAR = 45
 
+/** kuat pantulan cahaya lampu di dalam Mas'a pada malam hari */
+export const PANTUL_MALAM = 0.4
+/** pantulan cahaya lampu malam untuk bidang polos di dalam Mas'a, seterang bahan modulnya (`useMasaaLight` di Masaa.tsx) */
+export const pantul = (night: boolean) => ({ emissive: '#ece0c6', emissiveIntensity: night ? PANTUL_MALAM : 0 })
+
 /** anak-anaknya hanya digambar selama `when(x, y, z)` posisi pemain terpenuhi */
 export function ShowIf({ when, children }: { when: (x: number, y: number, z: number) => boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
@@ -115,7 +120,7 @@ function Annex({ k }: { k: MasaaAnnex }) {
  * Dicapai lewat eskalator Gerbang 16 Al-Arqam dan tangga Marwah di luar dinding timur, atau lewat lift di dalam
  * kedua bangunan itu. Belum ada jamaah lain dan jalur khusus kursi roda di sini.
  */
-export function MasaaUpper() {
+export function MasaaUpper({ night }: { night: boolean }) {
   const g = useMemo(build, [])
   const y = MASAA_UP.y, laneX = WIDTH / 4 + 1, signY = y + 6.6
   return (
@@ -130,8 +135,8 @@ export function MasaaUpper() {
           {ANNEXES.map((k) => <Annex key={k.id} k={k} />)}
         </RigidBody>
         <ShowIf when={upperShown}>
-          <mesh geometry={g.slabGeo}><meshStandardMaterial color={WHITE} roughness={0.6} /></mesh>
-          <mesh geometry={g.top}><meshStandardMaterial {...FLOOR} /></mesh>
+          <mesh geometry={g.slabGeo}><meshStandardMaterial color={WHITE} {...pantul(night)} roughness={0.6} /></mesh>
+          <mesh geometry={g.top}><meshStandardMaterial {...FLOOR} {...pantul(night)} /></mesh>
           <mesh geometry={g.glass}><meshStandardMaterial color="#9cc4e0" transparent opacity={0.35} depthWrite={false} side={THREE.DoubleSide} /></mesh>
           <mesh geometry={g.rail}><meshStandardMaterial color={GOLD} roughness={0.35} metalness={0.4} /></mesh>
           {/* dua garis pemisah arah dan pantulan hijau area lari kecil */}
