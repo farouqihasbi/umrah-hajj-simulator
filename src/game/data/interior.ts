@@ -56,7 +56,9 @@ export const INTERIOR_STEPS: Step[] = [
   { id: 'turun', zone: 'makkah', kind: 'reach', level: 0, text: 'Turun ke lantai dasar lewat tangga teras', 
     // tiga titik pertama di garis sumbu tangga, supaya tangga dimasuki lurus dari depan dan tidak menyerempet ujung dinding tepinya
     route: [[TANGGA.top[0], TANGGA.top[1] + 9], [TANGGA.top[0], TANGGA.top[1] + 5.5], [TANGGA.top[0], TANGGA.top[1] + 3], TANGGA.top, TANGGA.bottom, [TANGGA.bottom[0], TANGGA.bottom[1] - 1.5]] },
-  { id: 'mataf', zone: 'makkah', kind: 'reach', level: -1, text: 'Turun ke pelataran Mataf lewat tangga di ujung lorong Gerbang Raja Fahd', route: [[TANGGA.bottom[0], TANGGA.bottom[1] - 5], [-81, 16], [-81, 34], [-83, 40], [-80, 48.1], TURUN.top, TURUN.bottom, [-52, 28], [-60, 8]],
+  { id: 'mataf', zone: 'makkah', kind: 'reach', level: -1, text: 'Turun ke pelataran Mataf lewat tangga di ujung lorong Gerbang Raja Fahd',
+    // titik-titiknya berjauhan (lebih dari WAYPOINT_R): yang rapat terlewat sekaligus, lalu pemain berbelok naik lagi ke tangga yang baru dituruninya
+    route: [[TANGGA.bottom[0], 16.5], [-80.5, 17], [-79, 24], [-82, 35], [-84, 42], [-80, 48.1], TURUN.top, TURUN.bottom, [-52, 28], [-60, 8]],
     card: { title: 'Mataf', body: 'Anda sudah di pelataran tawaf. Mutawwif menunggu di tepi pelataran, tidak jauh dari Anda.' } },
   { id: 'mutawwif', zone: 'makkah', kind: 'interact', level: -1, text: 'Temui mutawwif di tepi pelataran Mataf', route: [[INTERIOR.mutawwif[0] + 1.6, INTERIOR.mutawwif[1] - 1.2]], prompt: 'Temui mutawwif', radius: 3.5,
     card: { title: 'Mutawwif', body: `Tutorial navigasi selesai: Anda sudah mengenal gerbang, lorong, eskalator, balkon, tangga dan jalan ke Mataf. Dari pelataran ini tawaf dimulai sejajar Hajar Aswad, di sudut timur Ka'bah; sa'i dimulai dari Safa di sisi timur masjid. Setelah ini Anda bisa memilih berlatih tawaf atau sa'i. ${INTERIOR_NOTE}` } },

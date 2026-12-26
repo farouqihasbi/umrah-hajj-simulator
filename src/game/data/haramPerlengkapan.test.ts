@@ -70,7 +70,7 @@ test('pagar kuningan: deret utuh di antara dua tiang, di luar saf dan lorong, be
     expect(blockedAt(x, 0, z)).toBe('pagar kuningan')
     for (const t of [-1, 0, 1]) {
       const px = x + Math.cos(ry) * t * PAGAR.w / 2, pz = z - Math.sin(ry) * t * PAGAR.w / 2
-      expect(colGap(px, pz)).toBeGreaterThan(0.8); expect(PRAYER_SECTORS.some((s) => inSector(s, px, pz))).toBe(false)
+      expect(colGap(px, pz)).toBeGreaterThan(0.59); /* kaki tiang selebar 0,5 m dari sumbunya */ expect(PRAYER_SECTORS.some((s) => inSector(s, px, pz))).toBe(false)
       for (const [a, b] of AISLES) expect(distSeg(px, pz, a, b)).toBeGreaterThan(5)
     }
     // dua meter di depan dan di belakang pagar bebas untuk berjalan

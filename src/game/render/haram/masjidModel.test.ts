@@ -17,7 +17,9 @@ const names = Object.keys(MODULES) as ModName[]
 test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pembungkusnya', () => {
   for (const n of names) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`))
-    expect(t[0]).toBeLessThanOrEqual(30000); expect(t[1], n).toBeLessThan(t[0] * 0.5); expect(t[2], n).toBeLessThan(t[1] * 0.6)
+    expect(t[0]).toBeLessThanOrEqual(30000); expect(t[2], n).toBeLessThan(t[1] * 0.6)
+    // tiang persegi sudah ringan (paling banyak 150 segitiga) di tingkat terdekat
+    if (t[0] > 150) expect(t[1], n).toBeLessThan(t[0] * 0.5)
     const b = box(`${n}_lod0`), far = Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - MODULES[n].cy, MODULES[n].cy - b.min[1]), Math.max(-b.min[2], b.max[2]))
     expect(far, n).toBeLessThanOrEqual(MODULES[n].r + 1)
     expect(MODULES[n].lod[0]).toBeLessThan(MODULES[n].lod[1])

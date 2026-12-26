@@ -50,7 +50,7 @@ Denah perbandingan tata tiang: `referensi/denah/haram-tata-tiang.png`.
 | Basemen sayap Raja Fahd | ada, tinggi 4,30 [S1] | tidak ada | belum; dicatat sebagai kekurangan |
 | Kubah sayap Raja Fahd | tiga, berderet sejajar fasad, yang tengah di sumbu gerbang; garis tengah ±15 (tiga modul), berjarak ±20; alas 21, puncak 33 [P1]; tambur 32 jendela, di atas squinch muqarnas [A1] | letak dan garis tengah mengikuti peta (langkah 1a); **sisi dalam sudah dibangun (langkah 1b)**: petak 15 × 15 bebas tiang, tambur 32 jendela lengkung, puncak 10 m di atas plafon | squinch muqarnas belum (peralihan persegi ke lingkaran masih ceruk polos); tinggi tambur dan bentuk cangkang perkiraan |
 | Eskalator | Perluasan Raja Fahd: "satu bangunan eskalator di utara dan satu lagi di sisi selatan, serta dua eskalator di dalam", sehingga seluruh masjid waktu itu punya sembilan eskalator [S4]; sekarang 56 unit [S1]. Blok selatan "tangga listrik" 307 m², 25 m, tiga lantai, pusat (−85, 182); blok utara tampak sebagai tonjolan garis luar sayap [P1] | dua bangunan eskalator di letak peta, masing-masing empat lajur ke lantai atas; sepasang eskalator dalam di sisi barat (penempatan simulasi) | **sesuai letak dan tapak** sejak langkah 1c; susunan di dalam blok perkiraan, letak dua eskalator dalam belum bersumber |
-| Tata tiang cincin perluasan Saudi pertama | sisi cincin berarah dua sistem siku berputar 45°, modul fasad ±15,1 m [P1][F1]; jarak tiang di dalam belum bersumber | **sudah diubah (langkah 2)**: 775 tiang dalam deret sejajar tiap sisi cincin, tiap setengah modul (±7,5 m), bertemu di tiang sudut pada garis bagi; lantai atas 164 tiang di garis modul dan 38 lengkung besar selebar satu modul | arah dan modul fasad dari sumber; jarak tiang di dalam tetap "perkiraan" sampai ada denah |
+| Tata tiang cincin perluasan Saudi pertama | sisi cincin berarah dua sistem siku berputar 45°, modul fasad ±15,1 m [P1][F1]; jarak tiang di dalam belum bersumber | **sudah diubah (langkah 2)**: 1.649 tiang dalam deret sejajar tiap sisi cincin, tiap sepertiga modul (±5 m; sebelum 2026-12-26 setengah modul), bertemu di tiang sudut pada garis bagi; lantai atas 164 tiang di garis modul dan 38 lengkung besar selebar satu modul | arah dan modul fasad dari sumber; jarak tiang di dalam dari ukuran foto (±4,7 m), tetap "perkiraan" sampai ada denah |
 | Ukuran lengkung, kapital, garis tengah tiang, pola lantai | belum ada sumber terukur | perkiraan dari foto | tetap "perkiraan" |
 | Dinding Ka'bah | 11,68; 12,04; 10,18; 9,90 [S2] | **sudah diubah (langkah 4)**: segi empat dengan empat sisi itu; model, tabrakan dan peta kecil mengikutinya | selesai; sudut-sudutnya perkiraan (paling mendekati siku) |
 | Pintu Ka'bah | 3,18 × 1,71; ambang 2,22 [S2] | **sudah diubah (langkah 4)**: 3,18 × 1,71; ambang 2,22 | selesai; jarak pintu ke sudut Hajar Aswad (2,0) perkiraan |
@@ -124,13 +124,13 @@ Akibat rancangan: kedua bangunan eskalator, kedua pintu jembatan dan tiga kubah 
 |---|---|---|
 | Arah deret tiang | sejajar sisi cincin tempat tiang itu berada; wilayah tiap sisi dibatasi garis bagi sudut dengan sisi tetangganya | arah empat belas sisi dari [P1]. Garis cincin di permainan (`RING_OUTER`) sudah mengikuti peta: arah sisinya 101,5; 123,9; 146,6; 169,4; 11,7; 57,4; 83,2; 105,5; 147,1; 167,1; 12,0; 33,4; 56,7; 78,1 derajat |
 | Modul fasad | 15,1 m; tiap sisi dibagi rata menjadi 3, 1, 5, 1, 3, 2, 6, 3, 3, 1, 3, 1, 5, 1 modul (38 seluruhnya), lebar modul per sisi 14,8 sampai 15,8 | panjang sisi di [P1] kelipatan ±15,1; satu lengkung besar per modul terhitung di [F1] |
-| Jarak tiang sepanjang deret | setengah modul: 7,39 sampai 7,88 | **perkiraan**. Tidak ada sumber tertulis; setengah modul dipilih supaya tiap kaki lengkung besar fasad bertumpu pada tiang dan bentangnya wajar untuk beton bertulang masa itu |
-| Jarak antarderet | 7,55 (setengah modul), dari tiga deret di sisi Mataf sampai dinding luar | **perkiraan**, alasan sama |
-| Tiang sudut | satu per deret, tepat di garis bagi dua sisi, sama jauh dari kedua garis sisi (113 tiang) | akibat geometri: deret dua sisi yang bertetangga bertemu di garis bagi |
-| Jumlah tiang lantai dasar bangunan lama | 775 (sebelumnya 538 pada kisi 9 m) | hasil aturan di atas. Kutipan pencarian yang belum dibuka menyebut "530 tiang per lantai" untuk perluasan Raja Saud dan "±1.500 tiang" riwaq Saudi; belum bisa dipakai menguji |
-| Lengkungan dan plafon | modul bentang 9 m yang ada (`ih_riwaq`, `ih_plafon`) **diregangkan** ke jarak tiang: 1.306 lengkungan berbentang 3,8 sampai 11,0; 363 plafon berpanel hanya di petak persegi | bentuk lengkung tetap perkiraan dari foto; modul khusus bentang 7,5 belum dibuat |
+| Jarak tiang sepanjang deret | sepertiga modul: 4,93 sampai 5,26 | **ukuran foto** haram-00: ±4,7 m, galat ±10% (`docs/RISET-INTERIOR-HARAM.md`); sepertiga modul supaya tiap kaki lengkung besar fasad tetap bertumpu pada tiang |
+| Jarak antarderet | 5,03 (sepertiga modul), dari sisi Mataf sampai dinding luar | **perkiraan**, disamakan dengan jarak sepanjang deret |
+| Tiang sudut | satu per deret, tepat di garis bagi dua sisi, sama jauh dari kedua garis sisi (175 tiang) | akibat geometri: deret dua sisi yang bertetangga bertemu di garis bagi |
+| Jumlah tiang lantai dasar bangunan lama | 1.649 (sebelumnya 761 pada setengah modul) | hasil aturan di atas. Kutipan pencarian yang belum dibuka menyebut "530 tiang per lantai" untuk perluasan Raja Saud dan "±1.500 tiang" riwaq Saudi; belum bisa dipakai menguji |
+| Lengkungan dan plafon | modul bergaya sendiri berbentang 5,03 (`ih_riwaq`, `ih_plafon`) diregangkan ke jarak tiang: 2.171 lengkungan dan 713 balok datar; 948 plafon berpanel hanya di petak persegi | bentuk dari foto; selang-seling lengkungan dan balok **perkiraan** |
 | Lengkung besar lantai atas | 38 buah, satu per modul; bentang antar-as 15,1; kaki 1,05; awal lengkung 3,6 dan puncak 9,6 di atas lantai atas; hampir setengah lingkaran | jumlah dan letak dari [P1][F1]; tinggi awal dan puncak **perkiraan** dari foto |
-| Tiang lantai atas bangunan lama | 164, menerus dari tiang lantai dasar, hanya di garis modul (tiap ±15 m ke dua arah) | **perkiraan**: lantai atas diasumsikan berbentang dua kali lantai dasar |
+| Tiang lantai atas bangunan lama | 164, menerus dari tiang lantai dasar, hanya di garis modul (tiap ±15 m ke dua arah) | **perkiraan**: lantai atas diasumsikan berbentang tiga kali lantai dasar |
 | Yang dikosongkan dari tiang | lorong gerbang (5 m dari sumbu), tepi Mataf 4,5 m, 3,5 m dari dinding luar, kaki tangga dan eskalator, dua lajur jalan simulasi (lajur ke ramp di barat laut, lajur lantai atas di barat) | **penataan simulasi** supaya jalur orang dan kursi roda tetap lewat |
 
 Temuan yang belum dibangun: dua kelompok eskalator dalam ternyata disebut berada **di kedua sisi pintu utama Gerbang Raja Fahd** [W1]; di permainan
@@ -291,7 +291,7 @@ Tiap langkah ditutup dengan test, tangkapan layar (depan, atas, setinggi mata), 
 
 ## Yang masih perlu dari pemilik proyek
 
-Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang di dalam riwaq Saudi pertama (sekarang setengah modul, perkiraan), ukuran lengkung dan
+Denah atau gambar potongan berskala (dari buku, laporan proyek, atau brosur resmi) untuk: jarak tiang di dalam riwaq Saudi pertama (sekarang sepertiga modul, dari ukuran foto), ukuran lengkung dan
 tiang, serta letak tiap pintu sayap Raja Fahd. Tanpa itu bagian-bagian tersebut tetap berstatus perkiraan.
 
 ## Lantai Mataf (−1) (2026-12-26)

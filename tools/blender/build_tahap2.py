@@ -38,6 +38,7 @@ A.region('kubah_putih', 0, 650, 512, 120); A.region('krem', 520, 430, 180, 300);
 A.region('marmer_abu', 0, 780, 512, 240); A.region('marmer_pilar', 950, 430, 70, 290); A.region('hawa', 800, 930, 160, 36); A.region('girih', 520, 740, 180, 180); A.region('lengkung_pasir', 520, 926, 256, 40); A.region('pasir_muda', 966, 926, 24, 38); A.region('emas_tua', 994, 926, 24, 38); A.region('tambur', 520, 970, 500, 50)
 A.region('jendela_hijau', 710, 430, 145, 300); A.region('kaca_biru', 710, 740, 150, 180); A.region('gerigi', 870, 740, 150, 60); A.region('roset', 870, 810, 110, 110); A.region('genteng', 865, 430, 80, 300)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap')): A.region(n, 950, i * 60, 52, 52)
+A.region('pilar_putih', 868, 0, 72, 200); A.region('hawa_f', 868, 210, 72, 30); A.region('gading', 868, 250, 40, 40)
 
 
 def fill(n, col, h, r, m): A.poly(A.pen(n)([(-.004, -.004), (1.004, -.004), (1.004, 1.004), (-.004, 1.004)]), col, h, r, m)
@@ -128,6 +129,17 @@ for k in range(30):
     for _ in range(6): x, y = min(69, max(1, x + rng.uniform(-6, 9))), min(289, max(1, y + rng.uniform(-3, 13))); L.append((x, y))
     A.line(px('marmer_pilar', L), float(rng.uniform(.5, 1.2)), (206, 207, 201) if rng.random() < .45 else (112, 116, 115), 128, 60, 0)
 for y in (72, 145, 218): A.line(px('marmer_pilar', [(0, y), (70, y)]), 1.2, (128, 130, 127), 80, 110, 0)
+# sayap Raja Fahd: marmer putih berurat halus, dan lubang hawa segitiga bertepi emas di umpak segi delapannya; bangunan pertama: marmer krem polos
+fill('gading', (238, 229, 206), 128, 95, 0); fill('pilar_putih', (240, 240, 236), 128, 62, 0)
+for k in range(26):
+    x, y = rng.uniform(0, 72), rng.uniform(-20, 190); L = [(x, y)]
+    for _ in range(7): x += rng.uniform(-7, 9); y += rng.uniform(3, 12); L.append((min(71, max(1, x)), y))
+    A.line(px('pilar_putih', L), float(rng.uniform(.5, 1.1)), (222, 224, 221), 128, 62, 0)
+for y in (66, 133): A.line(px('pilar_putih', [(0, y), (72, y)]), 1, (206, 206, 200), 90, 100, 0)
+fill('hawa_f', (242, 240, 234), 150, 80, 0)
+for i in range(4):
+    x = 3 + i * 16.5; A.poly(px('hawa_f', [(x, 26), (x + 14, 26), (x + 7, 5)]), (58, 46, 34), 50, 130, 0); A.line(px('hawa_f', [(x, 26), (x + 14, 26), (x + 7, 5), (x, 26)]), 1.1, GM, 190, 80, LG)
+    if i < 3: A.poly(px('hawa_f', [(x + 9.2, 4), (x + 21.3, 4), (x + 15.2, 22)]), (66, 54, 42), 50, 130, 0)
 fill('hawa', (226, 222, 210), 140, 90, 0); A.poly(px('hawa', [(8, 5), (152, 5), (152, 31), (8, 31)]), (74, 74, 70), 60, 130, 0)
 for i in range(13): A.line(px('hawa', [(14 + i * 11, 5), (14 + i * 11, 31)]), 2.6, (214, 210, 196), 170, 90, 0)
 for y in (13, 22): A.line(px('hawa', [(8, y), (152, y)]), 2.2, (214, 210, 196), 170, 90, 0)
@@ -209,8 +221,8 @@ def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 
 def tiang(modul, lod):
-    """tiang ruang salat (NURBS dari Grasshopper, tools/rhino/interior.py jenis 29): bulat berumpak segi enam, atau persegi marmer kelabu"""
-    return baca_rhino(os.path.join(HERE, f'../rhino/out/interior_{modul}.json'), lod, uv)
+    """tiang ruang salat (NURBS dari Grasshopper, tools/rhino/interior.py jenis 29): dua gaya lantai dasar dan tiang lantai atas"""
+    return baca_rhino(os.path.join(HERE, f'../rhino/out/interior_{modul}.json'), lod, lambda n: uv('gading' if n == 'krem' else n))      # 'krem' di atlas ini milik dinding luar
 
 
 def lengkung(w, h, pier, depth, y0, y1, lod):
@@ -462,7 +474,7 @@ def kubah(reg, lod):
 
 
 MOD = {
-    'tiang': lambda l: tiang('tiang', l), 'tiang_kotak': lambda l: tiang('tiang_kotak', l), 'tiang2': lambda l: tiang('tiang_atas', l),
+    'tiang': lambda l: tiang('tiang', l), 'tiang_kotak': lambda l: tiang('tiang_kotak', l), 'tiang5': lambda l: tiang('tiang5', l), 'tiang5_kotak': lambda l: tiang('tiang5_kotak', l), 'tiang2': lambda l: tiang('tiang_atas', l),
     'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, 1.05, 1.4, 3.5, 8.9, l),
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
     'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
@@ -471,7 +483,7 @@ MOD = {
 }
 objs = [to_object(f'{n}_lod{i}', f(i), M) for n, f in MOD.items() for i in range(3)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
-export(os.path.join(OUT, 'masjid.glb'), objs, export_image_quality=84)
+export(os.path.join(OUT, 'masjid.glb'), objs, export_image_quality=76)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'masjid.blend'))
 if '--uji' in sys.argv:                                        # modul pembanding berukuran lain; hanya untuk melihat bahwa parameter bekerja, tidak ikut GLB
     for i in range(3): o = to_object(f'lengkungan_uji_lod{i}', dari_rhino('lengkungan_uji', i), M); print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])

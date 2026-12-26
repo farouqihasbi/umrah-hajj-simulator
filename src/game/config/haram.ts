@@ -202,17 +202,18 @@ export interface HallCol { p: Pt; g: 0 | 1; i: number; j: number; k?: number; m?
  * 15,4; 29,6; 44,8 sampai 45,9; 74,7 dan 74,9; 90,7 → 1, 2, 3, 5 dan 6 modul. Foto dari menara jam (Wikimedia Commons,
  * "Great Mosque of Mecca1.jpg") memperlihatkan satu lengkung besar per modul di fasad yang menghadap Mataf.
  *  - module: lebar modul fasad itu (dari peta dan foto)
- *  - row: jarak antarderet dan antartiang di dalam bangunan, setengah modul. PERKIRAAN: belum ada denah yang menyebut jarak tiang dalamnya
+ *  - n: petak tiang per modul; row: jarak antarderet dan antartiang di dalam bangunan. Dihitung dari foto 2010: ±4,7 m, galat ±10% (docs/RISET-INTERIOR-HARAM.md);
+ *    sepertiga modul (5,03 m) dipilih supaya tiang segaris dengan kaki lengkung fasad
  */
-export const RING = { module: 15.1, row: 7.55 } as const
-/** satu sisi cincin: ujungnya, arah deret `u`, arah keluar `n`, jumlah modul fasad dan jarak tiang sepanjang sisi (setengah modul) */
+export const RING = { module: 15.1, n: 3, row: 15.1 / 3 } as const
+/** satu sisi cincin: ujungnya, arah deret `u`, arah keluar `n`, jumlah modul fasad dan jarak tiang sepanjang sisi (sepertiga modul) */
 export interface RingSide { k: number; a: Pt; b: Pt; len: number; u: Pt; n: Pt; bays: number; step: number; ang: number }
 export const RING_SIDES: RingSide[] = RING_OUTER.map((a, k, all): RingSide => {
   const b = all[(k + 1) % all.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Pt = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]
   const cx = all.reduce((t, q) => t + q[0], 0) / all.length, cz = all.reduce((t, q) => t + q[1], 0) / all.length
   const out = -u[1] * ((a[0] + b[0]) / 2 - cx) + u[0] * ((a[1] + b[1]) / 2 - cz) > 0, n: Pt = out ? [-u[1], u[0]] : [u[1], -u[0]]
   const bays = Math.max(1, Math.round(len / RING.module))
-  return { k, a, b, len, u, n, bays, step: len / (2 * bays), ang: Math.atan2(u[1], u[0]) }
+  return { k, a, b, len, u, n, bays, step: len / (RING.n * bays), ang: Math.atan2(u[1], u[0]) }
 })
 /** jarak bertanda titik dari garis sisi `k` (positif = di luar cincin, ke arah dinding luar) */
 export const ringDepth = (k: number, x: number, z: number) => { const s = RING_SIDES[k]; return (x - s.a[0]) * s.n[0] + (z - s.a[1]) * s.n[1] }
@@ -247,9 +248,9 @@ const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.slab !== 'das
 /** lubang jalan turun ke Mataf dan jalan di kedua sisinya; tiang lantai atas di atasnya tetap berdiri */
 export const nearDown = (x: number, z: number) => DOWN.some((i) => inPoly(x, z, rect(i, -0.05, 1.12, i.width > 4 ? 4 : 1.6)))
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */
-const ROWS: [number, number] = [-3, 13]
+const ROWS: [number, number] = [-5, 20]
 /**
- * Tiang bangunan lama sebelum disaring: di tiap sisi cincin, deret ke-j sejajar sisi itu pada jarak j·row, tiang tiap setengah modul
+ * Tiang bangunan lama sebelum disaring: di tiap sisi cincin, deret ke-j sejajar sisi itu pada jarak j·row, tiang tiap sepertiga modul
  * dihitung dari titik sudut sisi (jadi tiang deret dalam segaris dengan kaki lengkung fasad). Di garis bagi antara dua sisi berdiri
  * satu tiang sudut per deret; tiang biasa yang terlalu dekat dengannya ditiadakan.
  */
@@ -259,10 +260,10 @@ function ringLattice(ok: (x: number, z: number) => boolean): HallCol[] {
   const at = (s: RingSide, i: number, j: number): Pt => [s.a[0] + s.u[0] * i * s.step + s.n[0] * j * RING.row, s.a[1] + s.u[1] * i * s.step + s.n[1] * j * RING.row]
   const close = (p: Pt, q: Pt, r: number) => Math.hypot(p[0] - q[0], p[1] - q[1]) < r
   for (const s of RING_SIDES) for (let j = ROWS[0]; j <= ROWS[1]; j++) {
-    if (j === 0) { for (let i = 0; i < 2 * s.bays; i++) { const p = at(s, i, 0); if (ok(p[0], p[1])) reg.set(key(s.k, i, 0), { p, g: 0, i, j: 0, k: s.k }) } continue }
+    if (j === 0) { for (let i = 0; i < RING.n * s.bays; i++) { const p = at(s, i, 0); if (ok(p[0], p[1])) reg.set(key(s.k, i, 0), { p, g: 0, i, j: 0, k: s.k }) } continue }
     const m0 = ringMitre((s.k + N - 1) % N, j), m1 = ringMitre(s.k, j)
     if (ok(m1[0], m1[1])) mit.set(`${s.k}:${j}`, { p: m1, g: 0, i: 0, j, k: s.k, m: true })
-    for (let i = -12; i <= 2 * s.bays + 12; i++) {
+    for (let i = -18; i <= RING.n * s.bays + 18; i++) {
       const p = at(s, i, j)
       if (ringSide(p[0], p[1]) !== s.k || close(p, m0, near * s.step) || close(p, m1, near * s.step) || !ok(p[0], p[1])) continue
       reg.set(key(s.k, i, j), { p, g: 0, i, j, k: s.k })
@@ -342,15 +343,15 @@ export function upperWingCells(): HallCol[] {
 }
 let UPPER_OLD: HallCol[] | null = null
 /**
- * Tiang lantai atas bangunan lama: menerus dari tiang lantai dasar, tetapi hanya di garis modul fasad (tiap 15 m, deret genap), sesuai
+ * Tiang lantai atas bangunan lama: menerus dari tiang lantai dasar, tetapi hanya di garis modul fasad (tiap 15 m, setiap deret ketiga), sesuai
  * lengkung besar selebar satu modul yang terlihat di lantai atas pada foto. Menjauh dari deret lengkung, dinding luar dan sayap Raja Fahd.
- * Tiang sudut ikut bila deretnya genap. PERKIRAAN: jarak tiang dalam lantai atas belum bersumber.
+ * Tiang sudut ikut di deret yang sama. PERKIRAAN: jarak tiang dalam lantai atas belum bersumber.
  */
 export function upperOldCells(): HallCol[] {
   if (UPPER_OLD) return UPPER_OLD
-  const base = (OLD_ALL ??= ringLattice(oldOk)).filter((c) => c.j >= 2 && c.j % 2 === 0 && inMainHall(c.p[0], c.p[1]) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 && distPoly(c.p[0], c.p[1], MAIN_OUTER) > 5 && !nearLane(c.p[0], c.p[1], 1))
+  const base = (OLD_ALL ??= ringLattice(oldOk)).filter((c) => c.j >= RING.n && c.j % RING.n === 0 && inMainHall(c.p[0], c.p[1]) && distPoly(c.p[0], c.p[1], RING_OUTER) > 5 && distPoly(c.p[0], c.p[1], MAIN_OUTER) > 5 && !nearLane(c.p[0], c.p[1], 1))
   const mit = base.filter((c) => c.m)
-  return (UPPER_OLD = base.filter((c) => c.m || (c.i % 2 === 0 && !mit.some((q) => q.j === c.j && Math.hypot(q.p[0] - c.p[0], q.p[1] - c.p[1]) < 0.46 * RING.module))))
+  return (UPPER_OLD = base.filter((c) => c.m || (c.i % RING.n === 0 && !mit.some((q) => q.j === c.j && Math.hypot(q.p[0] - c.p[0], q.p[1] - c.p[1]) < 0.46 * RING.module))))
 }
 export const floor2OldColumns = (): Pt[] => upperOldCells().map((c) => c.p)
 /** semua tiang lantai 2: garis modul 15 m di bangunan lama, kisi 5 m di sayap Raja Fahd */

@@ -1408,3 +1408,20 @@ Cabang `claude/lantai-dasar`, dimulai dari kerja Perluasan Raja Abdullah yang be
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
 - **Riset interior** (diminta sebelum pembangunan dilanjutkan): `docs/RISET-INTERIOR-HARAM.md`, dengan peta 145 pintu `docs/peta/gerbang.svg` (dibuat ulang dengan `bun tools/peta/gerbang.ts`).
+
+## Dua gaya bangunan di lantai dasar Masjidil Haram (2026-12-26)
+
+Cabang `claude/dua-gaya-lantai-dasar`, dari `claude/lantai-dasar`. Usulan nomor 1 di `docs/RISET-INTERIOR-HARAM.md`, disetujui pemilik proyek ("Setuju, mulai").
+
+- **Kisi tiang cincin** dirapatkan dari setengah menjadi sepertiga modul fasad (±7,5 menjadi ±5 m, dari ukuran foto): 761 menjadi 1.649 tiang. Tiang lantai atas (164) tidak berubah. Titik jalan navigasi, zona salat selatan, lampu, rak dan pagar kuningan ikut disesuaikan.
+- **Perluasan Saudi pertama**: lengkungan lancip krem bergaris emas, balok datar cokelat, tiang bulat krem dan persegi kelabu beralas hitam, plafon bercelah lampu, lantai krem dan kelabu.
+- **Sayap Raja Fahd**: lengkungan putih hampir setengah lingkaran, tiang marmer putih beralas segi delapan berbukaan, kapital di 4,30 m, plafon ukir tanpa celah lampu, lantai marmer putih.
+- **Cara dibuat**: `gaya` di `tools/rhino/interior.json` (1 cincin, 2 sayap), modul baru `kepala`, `kepala5`, `balok`, `tiang5`, `tiang5_kotak`; tekstur dan cahaya di `build_interior_haram.py`, batang tiang di `build_tahap2.py`. Medali di lengkungan tetap kosong sesuai aturan kaligrafi.
+- **Perbaikan waktu uji**: panel plafon sayap setinggi bidang langit-langitnya sehingga bergaris-garis; titik jalan misi interior di kaki tangga teras terlalu rapat sehingga pemain diarahkan naik lagi ke tangga (kini dijaga tes yang menirukan aturan titik jalan).
+- **Batas tes yang diubah**: `interior_haram.glb` dari 700 KB menjadi 1 MB (isinya 18 modul lebih banyak; tidak ikut muatan awal), jarak pagar kuningan ke sumbu tiang dari 0,8 menjadi 0,59 m.
+- **Uji**: 965 tes lulus, build produksi lulus. `?autopilot=umrah`, `interior`, `mw`, `zamzam` dan `sai` berakhir `screen=complete`; lift jalan di mode bebas dan umrah; pemain otomatis menempuh 36 ruas lorong bangunan lama, semuanya sampai.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi, siang): lantai atas 41, Gerbang Raja Fahd 41, dalam sayap 44, cincin utara 44, cincin barat 43, Mataf 43, pelataran 37 sampai 40. Sekali tercatat jeda 10 detik di lantai atas pada pemuatan pertama; tidak terulang pada tiga pengukuran berikutnya, sebabnya belum dipastikan.
+- **Segitiga per layar**: paling banyak 295.742 (lantai atas), batas 300.000.
+- **Perkiraan**: selang-seling lengkungan dan balok, letak tiang bulat dan persegi, tebal tiang cincin, ukuran petak lantai. Bentuk lampu gantung belum dibedakan. Lengkung lorong gerbang masih satu gaya di kedua bangunan.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.

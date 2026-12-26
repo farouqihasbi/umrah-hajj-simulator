@@ -3,7 +3,7 @@
 #
 #   & "C:\Program Files\Rhino 9\System\RhinoCode.exe" script "<repo>\tools\rhino\jalankan_interior.py"
 #
-# Langkahnya: baca ukuran dari interior.json, buat definisi Grasshopper (tujuh belas slider -> satu komponen Python 3), hitung tiap modul,
+# Langkahnya: baca ukuran dari interior.json, buat definisi Grasshopper (delapan belas slider -> satu komponen Python 3), hitung tiap modul,
 # lalu tulis out/interior_<modul>.json (dibaca tools/blender/build_interior_haram.py), out/interior_<modul>.3dm (untuk dilihat) dan
 # interior.gh (bisa dibuka dan digeser slidernya). Ukuran yang tidak ditulis di interior.json untuk sebuah modul dianggap 0.
 # Hasil atau pesan galat ditulis ke out/laporan_interior.txt, karena RhinoCode tidak meneruskannya ke PowerShell.
@@ -12,8 +12,8 @@ import os
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True); lap = []
-BATAS = {'jenis': (1, 65, 0), 'bentang': (0, 40, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 4, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 26, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
-         'sayap': (0, 3, 2), 'dalam': (0, 8, 2), 'pilar': (0, 1, 0), 'sel': (0, 8, 0), 'tingkat': (0, 5, 0), 'garis': (0, 16, 2), 'gantung': (0, 16, 2), 'lengan': (0, 40, 0)}
+BATAS = {'jenis': (1, 67, 0), 'bentang': (0, 40, 2), 'tinggi': (0, 20, 2), 'tebal': (0, 4, 2), 'kaki': (0, 2, 2), 'awal': (0, 12, 2), 'puncak': (0, 26, 2), 'batu': (0, 1, 2), 'pelipit': (0, 18, 2),
+         'sayap': (0, 3, 2), 'dalam': (0, 8, 2), 'pilar': (0, 1, 0), 'sel': (0, 8, 0), 'tingkat': (0, 5, 0), 'garis': (0, 16, 2), 'gantung': (0, 16, 2), 'lengan': (0, 40, 0), 'gaya': (0, 2, 0)}
 
 
 def main():

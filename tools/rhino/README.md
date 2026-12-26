@@ -27,7 +27,7 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-23. Grasshopper 2 belum dicob
 
 ## Mengubah modul interior Masjidil Haram
 
-1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 kubah, 6 sekat, 7 tiang batu, 8 lengkung polos, 9 kubah berpendentif, 10 kubah luar, 11 mihrab, 12 mimbar, 13 lampu cincin, 14 mahkota tembok, 15 tenda, 46 sampai 56 lift, tangga dan eskalator dengan awalan `vt_`, 57 sampai 59 atap Masjidil Haram dengan awalan `at_`); ukuran yang tidak ditulis dianggap 0.
+1. Ubah angka di `interior.json`. Tiap modul punya `jenis` (1 lengkungan, 2 plafon, 3 lampu gantung, 4 kapital, 5 kubah, 6 sekat, 7 tiang batu, 8 lengkung polos, 9 kubah berpendentif, 10 kubah luar, 11 mihrab, 12 mimbar, 13 lampu cincin, 14 mahkota tembok, 15 tenda, 46 sampai 56 lift, tangga dan eskalator dengan awalan `vt_`, 57 sampai 59 atap Masjidil Haram dengan awalan `at_`, 66 kepala tiang, 67 balok datar) dan, untuk lantai dasar Masjidil Haram, `gaya` (1 perluasan Saudi pertama, 2 sayap Raja Fahd); ukuran yang tidak ditulis dianggap 0.
    Angka yang mustahil (lengkung menabrak pelipit, panel plafon terlalu kecil) ditolak dengan pesan galat.
 2. Buka Rhino 9 di Windows dan jalankan perintah `StartScriptServer` di Rhino (atau buka Rhino dengan `/runscript="_StartScriptServer"`), lalu di PowerShell:
    `& "C:\Program Files\Rhino 9\System\RhinoCode.exe" script "<folder repo>\tools\rhino\jalankan_interior.py"`

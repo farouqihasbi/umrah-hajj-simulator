@@ -1,6 +1,6 @@
 import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
-import { GATES, MATAF_POLY, RING_ROOF, distPoly, inPoly, toFahd } from '../config/haram'
+import { GATES, MATAF_POLY, RING_ROOF, arcadeColumns, hallColumns, distPoly, inPoly, toFahd } from '../config/haram'
 import { INNER_RIDES } from '../config/haramEscalators'
 import { incline } from '../config/haramStairs'
 import { MATAF } from '../config/world'
@@ -55,6 +55,20 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
     expect(Math.hypot(x - INTERIOR.mutawwif[0], z - INTERIOR.mutawwif[1])).toBeLessThan(4)
   })
 
+  test('dari kaki tangga teras ke tangga Mataf: mengikuti aturan titik jalan pun pemain tidak menabrak tiang atau naik lagi ke tangga', () => {
+    const at = ids.indexOf('mataf'), cols = [...hallColumns(), ...arcadeColumns()]
+    for (const x0 of [-77.2, -76.5, -75.8]) {
+      let m = { ...newMission(), index: at, zone: 'makkah' }, x = x0, z = 19.5
+      for (let i = 0; i < 2000 && m.wp < 6; i++) {
+        const [gx, gz] = INTERIOR_STEPS[at].route[m.wp], l = Math.hypot(gx - x, gz - z)
+        x += ((gx - x) / l) * 0.1; z += ((gz - z) / l) * 0.1
+        m = stepMission(m, INTERIOR_STEPS, 'makkah', x, z, 0.05, false, {}, { level: 0 }).state
+        expect(blockedAt(x, 0, z), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBeNull()
+        for (const [a, b] of cols) if (Math.abs(a - x) < 2) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(1.4)
+      }
+      expect(m.wp).toBeGreaterThanOrEqual(6)
+    }
+  })
   test('tanpa menekan tombol, langkah "temui mutawwif" tidak selesai sendiri', () => {
     const st = INTERIOR_STEPS.at(-1)!, [px, pz] = st.route.at(-1)!
     let m = { ...newMission(), index: INTERIOR_STEPS.length - 1 }

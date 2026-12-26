@@ -32,16 +32,15 @@ export function ShowWhen({ when, children }: { when: (y: number) => boolean; chi
 
 /**
  * lantai ruang shalat lantai dasar dengan pola ubin yang sejajar kisi tiang (satu draw call, di atas lantai dunia).
- * `baked` = bahan lantai dari interior_haram.glb yang cahayanya sudah di-bake; tanpa itu dipakai tekstur ubin sederhana.
+ * `baked` = bahan lantai kedua bangunan dari interior_haram.glb yang cahayanya sudah di-bake; tanpa itu dipakai tekstur ubin sederhana.
  */
-export function HaramHallFloor({ baked }: { baked?: THREE.Material }) {
+export function HaramHallFloor({ baked }: { baked?: { floor: THREE.Material; wing: THREE.Material } }) {
   // lantai sayap Raja Fahd digambar tipis di atas lantai bangunan lama, dengan pola yang searah kisi 5 m sayap
   const geo = useMemo(() => capGeo(MAIN_OUTER, groundHoles(), 0.015), []), wing = useMemo(() => fahdCapGeo(0.022), [])
   const tex = useMemo(() => (baked ? null : hallTileTexture()), [baked])
   const plain = useMemo(() => (tex ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.03 }) : null), [tex])
   useEffect(() => () => plain?.dispose(), [plain])
-  const mat = baked ?? plain!
-  return <><mesh geometry={geo} material={mat} receiveShadow /><mesh geometry={wing} material={mat} receiveShadow /></>
+  return <><mesh geometry={geo} material={baked?.floor ?? plain!} receiveShadow /><mesh geometry={wing} material={baked?.wing ?? plain!} receiveShadow /></>
 }
 
 /** lentera gantung ruang shalat lantai dasar */

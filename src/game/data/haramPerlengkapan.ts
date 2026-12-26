@@ -1,4 +1,4 @@
-import { AISLES, FAHD, HH, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, hallCells, toFahd, type Pt } from '../config/haram'
+import { AISLES, HH, MAIN_OUTER, MATAF_POLY, distPoly, distSeg, hallCells, type Pt } from '../config/haram'
 import { PRAYER_SECTORS, SAF_GAP, inSector, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
@@ -18,20 +18,18 @@ export const RAK = { d: 0.82, half: 0.31 } as const
 /** kereta wadah: ukuran, jumlah terbanyak, dan jarak bebas (m) */
 export const KERETA = { w: 2.54, d: 0.66, h: 1.02, max: 12, spread: 14, walk: 2.4, aisle: 6.6 } as const
 /** pagar kuningan: lebar satu panel, jumlah panel per deret, jumlah deret terbanyak, dan jarak antarderet */
-export const PAGAR = { w: 1.85, d: 0.05, h: 1.35, n: 3, max: 10, spread: 16 } as const
+export const PAGAR = { w: 1.85, d: 0.05, h: 1.35, n: 2, max: 10, spread: 16 } as const
 
 const even = (n: number) => ((n % 2) + 2) % 2 === 0
 /** lampu gantung cincin: tinggi dari plafon sampai dasar lentera tengah, dan jari-jari terluar (lentera) */
 export const LAMPU = { h: 2.72, r: 1.86 } as const
 /** lampu gantung lantai atas bangunan lama, tergantung dari plafonnya dan sedikit lebih besar daripada yang di lorong */
 export const upperLamps = (): Placed[] => hallChandeliers().map(([x, z]) => ({ p: [x, DECOR.ceil2, z], s: [DECOR.chandelierS, DECOR.chandelierS, DECOR.chandelierS] }))
-/** kipas di tengah petak plafon yang tidak berlampu; di sayap Raja Fahd (petak 5 m) berselang-seling seperti papan catur */
+/** kipas di tengah petak plafon yang tidak berlampu, berselang-seling seperti papan catur (petaknya ±5 m) */
 export function ceilingFans(): Placed[] {
   const lamps: Pt[] = [...hallLamps(), ...aisleLamps().map(({ p }): Pt => [p[0], p[2]])]
-  return hallCoffers().filter(({ p: [x, , z], g }) => {
-    if (g) { const [a, b] = toFahd(x, z); if (!even(Math.round(a / FAHD.step) + Math.round((b - FAHD.row0 - FAHD.step / 2) / FAHD.step))) return false }
-    return lamps.every((l) => Math.hypot(l[0] - x, l[1] - z) > KIPAS.lamp)
-  }).map(({ p: [x, , z], ry }) => ({ p: [x, HH.ceil, z], ry }))
+  return hallCoffers().filter(({ p: [x, , z], bay: [i, j] }) => even(i + j) && lamps.every((l) => Math.hypot(l[0] - x, l[1] - z) > KIPAS.lamp))
+    .map(({ p: [x, , z], ry }) => ({ p: [x, HH.ceil, z], ry }))
 }
 
 /** titik di zona salat atau paling jauh `pad` meter dari tepinya */
@@ -89,7 +87,7 @@ let fences: Placed[] | null = null
 export function brassFences(): Placed[] {
   if (fences) return fences
   const runs: Pt[] = [], out: Placed[] = []
-  for (const { x, z, u, ry } of bays((PAGAR.n * PAGAR.w) / 2, PAGAR.n * PAGAR.w + 1.8)) {
+  for (const { x, z, u, ry } of bays((PAGAR.n * PAGAR.w) / 2, PAGAR.n * PAGAR.w + 1.2)) {
     if (runs.length >= PAGAR.max) break
     if (runs.some(([a, b]) => Math.hypot(a - x, b - z) < PAGAR.spread) || zamzamCarts().some(({ p }) => Math.hypot(p[0] - x, p[2] - z) < 5)) continue
     runs.push([x, z])

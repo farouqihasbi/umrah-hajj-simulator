@@ -29,8 +29,8 @@ describe('lengkungan, kapital dan plafon ruang salat', () => {
         // sayap: kedua tiang bersebelahan di satu arah kisi, berjarak tepat satu bentang, dan modulnya tidak diskalakan
         expect([b.i - a.i, b.j - a.j]).toEqual(dir ? [0, 1] : [1, 0]); expect(len).toBeCloseTo(SPAN[1], 6); expect(s).toBeUndefined()
       } else {
-        // bangunan lama: tiang kedua adalah tetangga tiang pertama (di deretnya, atau di deret berikutnya); bentangnya di sekitar setengah modul
-        // fasad, dan modul 9 m diskalakan tepat ke bentang itu
+        // bangunan lama: tiang kedua adalah tetangga tiang pertama (di deretnya, atau di deret berikutnya); bentangnya di sekitar sepertiga modul
+        // fasad, dan modul 5,03 m diskalakan tepat ke bentang itu
         expect(a.nx![dir]).toBe(b); expect(len).toBeGreaterThan(0.45 * SPAN[0]); expect(len).toBeLessThan(1.55 * SPAN[0])
         expect(s![0] * DECOR.grid).toBeCloseTo(len, 6); expect(s![1]).toBe(1); expect(s![2]).toBe(1)
         if (!a.m && !b.m && a.k === b.k) expect(len).toBeCloseTo(dir ? RING.row : RING_SIDES[a.k!].step, 6)
@@ -42,6 +42,12 @@ describe('lengkungan, kapital dan plafon ruang salat', () => {
       expect(underRoof(p[0], p[2])).toBe(true)
       const k = `${p[0].toFixed(3)},${p[2].toFixed(3)}`; expect(seen.has(k)).toBe(false); seen.add(k)
     }
+  })
+  test('balok datar hanya di bangunan lama, hanya ke arah Ka\'bah, dan berselang-seling dengan lengkungan', () => {
+    const beams = arches.filter((k) => k.balok), depth = arches.filter((k) => !k.g && k.dir === 1)
+    for (const k of beams) { expect(k.g).toBe(0); expect(k.dir).toBe(1); expect(Math.abs(k.ends[0].j % 2)).toBe(1) }
+    for (const k of depth.filter((q) => !q.balok)) expect(Math.abs(k.ends[0].j % 2)).toBe(0)
+    expect(beams.length / depth.length).toBeGreaterThan(0.4); expect(beams.length / depth.length).toBeLessThan(0.6)
   })
   test('kapital hanya di tiang yang menumpu lengkungan; plafon berpanel hanya di petak yang keempat sisinya berlengkung', () => {
     const at = (x: number, z: number) => `${x.toFixed(3)},${z.toFixed(3)}`, arch = new Set(arches.map(({ p }) => at(p[0], p[2]))), col = new Set(COLS.map(([x, z]) => at(x, z)))
@@ -106,8 +112,8 @@ describe('pemisah area salat pria dan wanita', () => {
     expect(WOMEN_FROM - MEN_ROWS).toBeGreaterThanOrEqual(2)
     for (const s of PRAYER_SECTORS) {
       const r = screenRadius(s), mine = screens.filter(({ p }) => Math.abs(Math.hypot(p[0], p[2]) - r) < 0.01)
-      // di sayap Raja Fahd tiang berdiri tiap 5 m, jadi lebih banyak sekat yang dilewati supaya tidak menabrak tiang
-      expect(mine.length, s.id).toBeGreaterThanOrEqual(inFahd(s.centre[0], s.centre[1]) ? 4 : 6)
+      // tiang berdiri tiap ±5 m, jadi sebagian sekat dilewati supaya tidak menabrak tiang
+      expect(mine.length, s.id).toBeGreaterThanOrEqual(4)
       expect(r).toBeGreaterThan(s.r0 + (MEN_ROWS - 1) * SAF_GAP + 0.6); expect(r).toBeLessThan(s.r0 + WOMEN_FROM * SAF_GAP - 0.6)
       // tidak ada titik saf yang tertutup sekat
       for (let row = 0; row < s.rows; row++) for (let j = -sectorSlots(s); j <= sectorSlots(s); j++) { const [x, z] = safPoint(s, row, j); expect(Math.abs(Math.hypot(x, z) - r)).toBeGreaterThan(SEKAT.d / 2 + 0.5) }
@@ -193,12 +199,12 @@ describe("Mas'a: pagar kaca bukit dan tonggak jalur kursi roda", () => {
 })
 
 test('pengelompokan per zona tidak menghilangkan atau menggandakan satu modul pun', () => {
-  const sum = (k: 'arches' | 'arches5' | 'capitals' | 'coffers' | 'coffers5' | 'aisle' | 'lamps' | 'screens' | 'signs') => HARAM_ZONES.reduce((s, z) => s + zoneSet(z.id)[k].length, 0)
-  expect(sum('arches') + sum('arches5')).toBe(hallArches().length); expect(sum('capitals')).toBe(hallCapitals().length); expect(sum('coffers') + sum('coffers5')).toBe(hallCoffers().length)
+  const sum = (k: 'arches' | 'beams' | 'arches5' | 'capitals' | 'capitals5' | 'coffers' | 'coffers5' | 'aisle' | 'lamps' | 'screens' | 'signs') => HARAM_ZONES.reduce((s, z) => s + zoneSet(z.id)[k].length, 0)
+  expect(sum('arches') + sum('beams') + sum('arches5')).toBe(hallArches().length); expect(sum('capitals') + sum('capitals5')).toBe(hallCapitals().length); expect(sum('coffers') + sum('coffers5')).toBe(hallCoffers().length)
   for (const z of HARAM_ZONES) { for (const k of zoneSet(z.id).arches5) expect(k.g).toBe(1); for (const k of zoneSet(z.id).arches) expect(k.g).toBe(0) }
   expect(sum('aisle')).toBe(aisleArches().length); expect(sum('lamps')).toBe(aisleLamps().length); expect(sum('screens')).toBe(prayerScreens().length); expect(sum('signs')).toBe(hangSigns().length)
   // anggaran gambar: modul terbanyak di satu zona tetap wajar untuk instancing
-  for (const z of HARAM_ZONES) { expect(zoneSet(z.id).arches.length).toBeLessThan(700); expect(zoneSet(z.id).arches5.length).toBeLessThan(1400) }
+  for (const z of HARAM_ZONES) { expect(zoneSet(z.id).arches.length).toBeLessThan(1400); expect(zoneSet(z.id).arches5.length).toBeLessThan(1400) }
 })
 
 describe("jalan melewati deret tonggak jalur kursi roda", () => {
@@ -291,6 +297,8 @@ test('batang tiang: satu di tiap titik kisi, searah kisinya; yang persegi hanya 
   for (const { ends } of hallArches()) for (const c of ends) n.set(k(...c.p), (n.get(k(...c.p)) ?? 0) + 1)
   expect(s.length).toBe(hallCells().length)
   for (const c of s) { const m = n.get(k(c.p[0], c.p[2])) ?? 0; expect(m).toBeLessThanOrEqual(4); expect(c.kotak).toBe(m < 4) }
+  // tiang tahu bangunannya: gaya sayap Raja Fahd hanya di dalam sayap
+  for (const c of s) expect(c.g === 1).toBe(inFahd(c.p[0], c.p[2]))
   // kapital persegi harus searah tiangnya
   const at = new Map(s.map((c) => [k(c.p[0], c.p[2]), c.ry]))
   for (const c of hallCapitals()) expect(at.get(k(c.p[0], c.p[2]))).toBeCloseTo(c.ry!, 9)

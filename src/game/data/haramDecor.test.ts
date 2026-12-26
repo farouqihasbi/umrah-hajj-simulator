@@ -11,7 +11,7 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
   const lamps = hallLamps(), chand = hallChandeliers()
   const cols = [...hallColumns(), ...arcadeColumns()]
 
-  test('tiang sayap Raja Fahd tiap 5 m searah sayap; tiang bangunan lama di luar sayap; modul lengkung dan plafon lama berbentang asal 9 m', () => {
+  test('tiang sayap Raja Fahd tiap 5 m searah sayap; tiang bangunan lama di luar sayap; modul lengkung dan plafon lama berbentang asal 5,03 m', () => {
     for (const c of hallCells()) {
       const [x, z] = c.p
       if (c.g === 0) expect(inFahd(x, z)).toBe(false)
@@ -21,8 +21,8 @@ describe('hiasan interior Masjidil Haram (fase E)', () => {
         expect(a / FAHD.step - 0.5).toBeCloseTo(c.i, 6); expect((b - FAHD.row0) / FAHD.step).toBeCloseTo(c.j, 6); expect(inFahd(x, z)).toBe(true)
       }
     }
-    // modul `ih_riwaq` dan `ih_plafon` dibuat berbentang 9 m (tools/rhino/interior.json) dan diskalakan ke jarak tiang bangunan lama
-    expect(DECOR.grid).toBe(9); expect(DECOR.lampStep).toBe(RING.module)
+    // modul `ih_riwaq` dan `ih_plafon` dibuat berbentang 5,03 m (tools/rhino/interior.json) dan diskalakan ke jarak tiang bangunan lama
+    expect(Math.abs(DECOR.grid - RING.row)).toBeLessThan(0.01); expect(DECOR.lampStep).toBe(RING.module)
   })
 
   test('lentera lantai dasar: cukup banyak, di bawah atap, jauh dari tiang, dinding, tangga, eskalator dan lift', () => {

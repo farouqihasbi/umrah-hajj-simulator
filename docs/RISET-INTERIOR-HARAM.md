@@ -1,7 +1,7 @@
 # Riset interior Masjidil Haram (2026-12-26)
 
 Diminta pemilik proyek sebelum interior dibangun lagi: "riset dulu sebelum membuat bagian interior nya, ini sangat penting".
-Dokumen ini berisi yang diketahui, yang belum, dan selisihnya dengan permainan. Belum ada interior baru yang dibuat dari sini.
+Dokumen ini berisi yang diketahui, yang belum, dan selisihnya dengan permainan. Usulan nomor 1 sudah dibangun (2026-12-26, cabang `claude/dua-gaya-lantai-dasar`); yang lain belum.
 
 Tanda: **kuat** = dua sumber yang tidak saling menyalin; **satu sumber**; **ukuran foto** = dihitung dari foto, galat ±10%; **perkiraan**.
 
@@ -22,9 +22,11 @@ Tanda: **kuat** = dua sumber yang tidak saling menyalin; **satu sumber**; **ukur
 G1 dan O1 **bukan dua bukti terpisah**: selisih letaknya tetap ±4 m di hampir semua nomor dan tingkatnya sama, jadi kemungkinan besar satu berasal dari yang lain.
 Situs resmi alharamain.gov.sa tidak bisa dihubungi dari sini. Denah resmi per lantai tidak ditemukan.
 
-## Temuan 1: ada dua gaya bangunan, permainan memakai satu
+## Temuan 1: ada dua gaya bangunan
 
-| Hal | Perluasan pertama (cincin) [F2] | Sayap Raja Fahd [F3] | Permainan sekarang |
+Kolom terakhir adalah keadaan **sebelum** kedua gaya dibangun. Yang masih berbeda sesudahnya: bentuk lampu gantung belum dibedakan.
+
+| Hal | Perluasan pertama (cincin) [F2] | Sayap Raja Fahd [F3] | Permainan sebelumnya |
 |---|---|---|---|
 | Jarak tiang | **±4,7 m**, ukuran foto (skala: tinggi tiang 5 m [N1]) | **5 m, kuat**: kisi 5 m [A1], ukuran foto 4,97 | cincin **7,5** (perkiraan lama), sayap 5 |
 | Tinggi tiang sampai atas kapital | 5 m [N1], satu sumber | **4,30, kuat** [N4][J1]; ukuran foto 4,35 | batang 5,0 di keduanya |
@@ -73,7 +75,7 @@ Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda 
 
 ## Usulan urutan
 
-1. **Tiang, lengkung, lantai dan plafon dua gaya di lantai dasar.** Paling terlihat, sumbernya paling lengkap, dan sesuai urutan yang diminta pemilik.
+1. **Tiang, lengkung, lantai dan plafon dua gaya di lantai dasar** (sudah dibangun). Paling terlihat, sumbernya paling lengkap, dan sesuai urutan yang diminta pemilik.
    Risiko: jarak 5 m menaikkan tiang cincin dari 761 menjadi sekitar 1.700, sementara batas 300.000 segitiga per layar hampir terpakai (295.000 di lantai atas). Detail jauh harus dibuat lebih ringan dulu.
 2. **28 pintu sayap Raja Fahd**, termasuk pintu landai dan tangga 74, 84, 91, 92.
 3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya; tata dalam ditandai perkiraan.

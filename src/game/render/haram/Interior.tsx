@@ -32,7 +32,7 @@ function SignFaces({ s }: { s: HangSign }) {
   )
 }
 
-/** isi satu zona: lengkungan riwaq, kapital, plafon berpanel, lengkung lorong, sekat area wanita, papan tiga bahasa */
+/** isi satu zona: lengkungan riwaq, balok, kepala tiang, plafon berpanel, lengkung lorong, sekat area wanita, papan tiga bahasa */
 function Zone({ id }: { id: ZoneId }) {
   const g = useMemo(() => {
     const z = zoneSet(id)
@@ -42,7 +42,9 @@ function Zone({ id }: { id: ZoneId }) {
     <>
       {g.arches.length > 0 && <InstLod name="ih_riwaq" items={g.arches} />}
       {g.arches5.length > 0 && <InstLod name="ih_riwaq5" items={g.arches5} />}
-      {g.capitals.length > 0 && <InstLod name="ih_kapital" items={g.capitals} />}
+      {g.beams.length > 0 && <InstLod name="ih_balok" items={g.beams} />}
+      {g.capitals.length > 0 && <InstLod name="ih_kepala" items={g.capitals} />}
+      {g.capitals5.length > 0 && <InstLod name="ih_kepala5" items={g.capitals5} />}
       {g.coffers.length > 0 && <InstLod name="ih_plafon" items={g.coffers} />}
       {g.coffers5.length > 0 && <InstLod name="ih_plafon5" items={g.coffers5} />}
       {g.aisle.length > 0 && <InstLod name="ih_lorong" items={g.aisle} />}
@@ -72,12 +74,15 @@ function UpperZone({ id }: { id: ZoneId }) {
 function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   const { nodes, materials } = useGLTF(INTERIOR_URL)
   const mats = useMemo(() => {
-    const floor = partsOf(nodes, 'ih_lantai')[0].material as THREE.MeshStandardMaterial
-    // tekstur lantai diulang tiap petak tiang (9 m): UV lantai ruang salat adalah koordinat dunia
-    for (const t of [floor.map, floor.normalMap, floor.roughnessMap, floor.metalnessMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / DECOR.grid, 1 / DECOR.grid); t.needsUpdate = true }
-    // lantai permainan tidak membawa warna titik (cahaya lantai sudah ada di teksturnya)
-    floor.vertexColors = false; floor.needsUpdate = true
-    return { floor }
+    const lantai = (nama: string, petak: number) => {
+      const m = partsOf(nodes, nama)[0].material as THREE.MeshStandardMaterial
+      for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / petak, 1 / petak); t.needsUpdate = true }
+      // lantai permainan tidak membawa warna titik (cahaya lantai sudah ada di teksturnya)
+      m.vertexColors = false; m.needsUpdate = true
+      return m
+    }
+    // UV lantai bangunan lama adalah koordinat dunia dan teksturnya memuat dua petak tiang; UV lantai sayap berulang tiap 9 satuan per petak (geo.ts `fahdCapGeo`)
+    return { floor: lantai('ih_lantai', 2 * DECOR.grid), wing: lantai('ih_lantai5', 9) }
   }, [nodes])
   // panel plafon dan bola lampu berpendar; lebih terang pada malam hari
   useEffect(() => {
@@ -89,7 +94,7 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up && levelAt(playerPos.y) < 2 })
   return (
     <>
-      <HaramHallFloor baked={mats.floor} />
+      <HaramHallFloor baked={mats} />
       <HaramPrayerZones woven />
       <group ref={ground}>{zones.map((id) => <Zone key={id} id={id} />)}</group>
       <group ref={upper} visible={false}>{zones.map((id) => <UpperZone key={id} id={id} />)}</group>

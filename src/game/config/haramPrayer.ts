@@ -24,7 +24,7 @@ export const STAND_BACK = 0.45
 export const MEN_ROWS = 8, WOMEN_FROM = 10
 
 export const PRAYER_SECTORS: PrayerSector[] = [
-  { id: 'selatan', name: 'Area shalat selatan', gate: 'abdulaziz', side: 1, signD: 23, centre: [-3, 144], r0: 134, rows: 14, half: 12 },
+  { id: 'selatan', name: 'Area shalat selatan', gate: 'abdulaziz', side: 1, signD: 23, centre: [-12, 143.5], r0: 138.5, rows: 14, half: 12 },
   { id: 'barat', name: 'Area shalat barat', gate: 'umrah', side: 1, signD: 44, centre: [-140, -2.1], r0: 130, rows: 14, half: 13 },
   { id: 'baratdaya', name: 'Area shalat perluasan Raja Fahd', gate: 'fahd', side: 1, signD: 104, centre: [-112, 118], r0: 150, rows: 14, half: 12 },
 ]

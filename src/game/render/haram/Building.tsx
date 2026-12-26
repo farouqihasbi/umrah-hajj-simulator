@@ -14,7 +14,7 @@ import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -52,7 +52,8 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
-  const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.03, false), [])
+  // di antara pelat (HH.ceil) dan panel `ih_plafon5` (HH.ceil - 0,03): setinggi panelnya, keduanya berebut tampil
+  const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.012, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER, ...roofWells()], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
   const bays = useMemo(() => [...mainFacade(runs), ...escFacade()], [runs])
@@ -125,17 +126,19 @@ export function HaramPortico() {
 
 /** tiang serambi Mataf dan ruang shalat lantai dasar; satu tabrakan silinder per tiang */
 export function HaramColumns() {
-  const g = useMemo(() => ({ round: roundColumns(), square: squareColumns() }), [])
+  const g = useMemo(() => ({ all: groundColumns(), round: roundColumns(), square: squareColumns(), round5: wingRound(), square5: wingSquare() }), [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {[...g.round, ...g.square].map(({ p }, i) => <CylinderCollider key={i} args={[4.5, 0.75]} position={[p[0], 4.5, p[2]]} />)}
+        {g.all.map(({ p }, i) => <CylinderCollider key={i} args={[4.5, 0.75]} position={[p[0], 4.5, p[2]]} />)}
       </RigidBody>
       {/* tertutup pelat lantai bagi pemain yang berada di ruang lantai 2 atau di atap */}
       <HideWhenInside inside={never} insideUpper={upperIndoors} onRoof>
         {/* sejauh lengkung lorong (`ih_lorong`): lewat jarak itu lengkung dan plafon di atas tiang juga tidak digambar */}
         <InstLod name="tiang" items={g.round} far={130} />
         <InstLod name="tiang_kotak" items={g.square} far={130} />
+        <InstLod name="tiang5" items={g.round5} far={130} />
+        <InstLod name="tiang5_kotak" items={g.square5} far={130} />
       </HideWhenInside>
     </>
   )
