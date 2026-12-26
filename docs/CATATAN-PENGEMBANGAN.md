@@ -1290,6 +1290,7 @@ Cabang `claude/interior-nabawi`, lanjutan interior Masjid Quba dengan cara yang 
 
 Cabang `claude/suasana-setempat`, atas permintaan pemilik proyek (siang atau malamnya mengikuti lokasi orang yang bermain).
 
+- **Diganti** pada hari yang sama: suasana kini mengikuti jam Arab Saudi (lihat bagian terakhir).
 - **Aturan**: `logic/suasana.ts` memilih satu dari tujuh suasana dari jam perangkat pemain; jam HP mengikuti tempat pemain berada. GPS tidak dibaca dan tidak ada izin yang diminta. Suasana diperiksa tiap menit selama bermain.
 - **Pilihan pemain**: menu Jeda punya "Ikuti waktu saya" (menyala sejak awal). Memilih waktu sendiri, atau beristirahat di kasur, mematikannya sampai permainan baru dimulai.
 - **Pengecualian**: latihan haji mengikuti waktu manasik (Arafah siang, Muzdalifah malam), dan bab "Hari pertama" tetap pagi karena pembimbingnya berkata "pagi ini".
@@ -1326,3 +1327,17 @@ Cabang `claude/perbaiki-audit`, temuan 1 sampai 7 dari audit seluruh repo.
 - **Lainnya**: tombol E dan Enter tidak menembus buku doa atau percakapan; emoji di batas potongan tidak menjatuhkan layar Lapor masalah; `bun run build` menjalankan tes lebih dulu.
 - **Uji**: tiap tes baru dipastikan gagal pada kode lama; `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API); `tools/browser-test/run.sh` sesudah `capture.html` diubah.
+
+## Ka'bah, pelataran, serambi Utsmani, dan waktu Arab Saudi (2026-12-26)
+
+Cabang `claude/kaabah-mataf`, atas permintaan pemilik proyek. Kemiripan "99,99 persen" tidak bisa diukur; yang dilakukan adalah membandingkan gambar permainan dengan foto berlisensi bebas dari sudut yang sama, dan mencatat yang cocok dan yang belum.
+
+- **Lantai**: garis saf melingkar di pelataran (jarak 1,24 m, `config/saf.ts`), dan garis saf yang sama di lantai ruang salat, atap, perluasan dan lantai atas Mas'a. Polanya dihitung di shader (`stoneStyle.ts`), jadi tidak menambah berkas atau segitiga.
+- **Ka'bah**: kain bertenun, sabuk, medali, tirai pintu 3,2 m, lentera dan Maqam Ibrahim (`tools/blender/build_tahap1.py`, `kiswah.py`; modul Rhino `ka_*`).
+- **Kaligrafi**: 54 teks di `tools/kaligrafi/teks.json`, semuanya berstatus "belum diperiksa". Tampilan biasa tetap bidang kosong; tulisannya dilihat lewat `?kaligrafi=1`. Sesudah diperiksa, ubah `KALIGRAFI_DIPERIKSA` di `config/kaligrafi.ts`. Yang **perlu dipastikan**: isi medali, urutan kotak Al-Fatihah di tirai, dan panel panjang di dinding pintu (dibiarkan motif sulur karena tidak ada sumbernya). Susunan hurufnya bukan Tsuluts jali bertumpuk seperti aslinya.
+- **Serambi Utsmani**: lengkung batu pasir, tiang marmer, pilar bergaris hitam tiap tiga lengkung, batang pengikat dan kubah putih rendah; NURBS dari Rhino dan Grasshopper (modul `ut_*`, jenis 42 sampai 45), dirakit di Blender. Lorong jalan kaki tetap bebas minimal 2,2 m di kiri dan kanan garisnya.
+- **Waktu**: suasana mengikuti jam Arab Saudi (UTC+3), menggantikan jam perangkat. Letak matahari Makkah dihitung di perangkat tanpa internet (`logic/matahari.ts`); cahaya, warna langit dan arah bayangan berganti perlahan tiap dua menit (`config/langit.ts`). Dunia Madinah memakai matahari Makkah. Memilih waktu sendiri tetap bisa; latihan haji dan "Hari pertama" tetap memakai waktu ceritanya. Ini perkiraan suasana, **bukan jadwal shalat**. Alat uji: `?spawn=20,20&jam=17.45`.
+- **Uji**: 927 tes lulus, build produksi lulus. Hitungan matahari dicocokkan dengan rashdul kiblat (28 Mei 12.18 dan 16 Juli 12.27, matahari di atas 89,6°). `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi): pelataran siang 71 dan malam 74, di bawah serambi 64. Segitiga per layar 182 sampai 211 ribu.
+- **Batasan**: serambi asli lebih dalam dan tiangnya lebih banyak baris; papan prasasti putih di dindingnya belum dibuat; muka jam Menara Jam tetap 10.10.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak, bacaan dan nama benda belum ditinjau pembimbing.

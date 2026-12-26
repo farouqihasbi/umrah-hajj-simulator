@@ -420,3 +420,17 @@ Tidak ada gambar kerja arsitek yang terbaca. Yang bersumber ditulis sebagai bers
 - [M11] Al-Watan, mukabbariyah: https://www.alwatan.com.sa/article/1105127
 - [M12] Sabq, Dakkat al-Aghawat: https://sabq.org/article/9dvonPu
 - [M13] Madain Project, mimbar: https://madainproject.com/minbar_of_the_prophet_%28masjid_al_nabawi%29
+
+## Ka'bah, pelataran dan serambi Utsmani (2026-12-26)
+
+Diukur dari foto di Wikimedia Commons (dilihat saja, tidak disalin); **bukan ukuran bangunan sebenarnya**. Ketelitian serambi sekitar 10 persen.
+
+| Benda | Ukuran di model | Keyakinan |
+|---|---|---|
+| Garis saf pelataran | jarak 1,24 m, sekitar 34 lingkaran dari jari-jari 10,1 sampai 50,6 m, pusat (-0,15; -1,45) | diukur dari foto |
+| Papan lantai pelataran | 0,54 sampai 0,58 × 1,24 m; pita saf 4,5 sampai 5 cm; nat lebar tiap enam papan | diukur dari foto |
+| Tirai pintu Ka'bah | lebar 3,2 m | diukur dari foto; **sumber tertulis berbeda**: 3,5 dan 4 m |
+| Serambi Utsmani | petak rata-rata 4,9 m, tiang 4,7 m, dinding 8,5 m, puncak mahkota 9,4 m, dalam 4,6 m | diukur dari foto; atap serambi lama 9,5 m di OpenStreetMap; dalamnya perkiraan |
+| Pilar serambi | satu tiap tiga lengkung, tiga garis hitam | dari foto |
+
+- Foto: "Courtyard of the Great Mosque of Mecca, Saudi Arabia (1)", "Kaaba Door", "The Door of the Holy Kaaba", "Kaaba at night in 2024", dan lainnya di https://commons.wikimedia.org/wiki/Category:Kaaba

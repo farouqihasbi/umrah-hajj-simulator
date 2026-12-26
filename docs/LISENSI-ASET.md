@@ -58,3 +58,7 @@ Ka'bah mengikuti gambar acuan (2026-12-24): pemilik proyek mengirim tangkapan la
 
 Model "Masjid Nabawi" di TurboSquid (nomor 717820), tautan dari pemilik proyek 2026-12-24: model berbayar. Halamannya belum terbaca dari lingkungan kerja; tidak ada mesh, tekstur atau gambar darinya di repositori ini. Bila nanti dipakai, hanya sebagai acuan bentuk, kecuali pemilik proyek membelinya dan lisensinya mengizinkan pemakaian di permainan web.
 - Empat belas gambar model pria bergamis dan berihram kiriman pemilik proyek (2026-12-25; tampak seperti model berbayar): hanya acuan bentuk busana. Tidak ada mesh, tekstur, atau gambar yang disalin, dan gambarnya tidak disimpan di repo. Wajah pada acuan tidak ditiru.
+
+Kaligrafi kiswah (2026-12-26): huruf **Layla Thuluth** oleh Mohammed Isam, SIL Open Font License 1.1 (fontlibrary.org; `tools/kaligrafi/LaylaThuluth.ttf`, keterangan di `FONTLOG.txt`). Teks ayat dari **Tanzil** (tanzil.net, CC BY 3.0, tidak diubah), diambil lewat api.alquran.cloud dan dicocokkan huruf demi huruf dengan api.quran.com. Letak tulisan diambil sebagai fakta dari Wikipedia bahasa Arab (كسوة الكعبة), sotor.com, reading.nouracademy.online dan victoriancollections.net.au. Status: **belum diperiksa pemilik proyek**, jadi tidak tampil.
+
+Ka'bah, lantai dan serambi Utsmani (2026-12-26): modul `ka_*` dan `ut_*`, kain, sulaman dan pola lantai dibuat skrip proyek sendiri. Foto Wikimedia Commons hanya dilihat sebagai acuan; tidak ada gambar yang disimpan di repositori.
