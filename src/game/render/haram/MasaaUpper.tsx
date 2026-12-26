@@ -9,7 +9,7 @@ import { ANNEX, ANNEXES, ANNEX_DECK, ANNEX_LIFT, MASAA_UP, MASAA_UP_CEIL, UP_BOX
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, toMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
 import { Plaque } from '../madinah/parts'
-import { marbleTexture } from '../textures'
+import { FLOOR } from '../stoneStyle'
 import { ESC_STEPS, EscSign, stepTexture } from './EscalatorBlocks'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
@@ -143,7 +143,6 @@ function Annex({ k, up, down }: { k: MasaaAnnex; up: THREE.Texture; down: THREE.
  */
 export function MasaaUpper() {
   const g = useMemo(build, [])
-  const tile = useMemo(() => { const t = marbleTexture(); t.repeat.set(1 / 2, 1 / 2); return t }, [])
   const tex = useMemo(() => ({ up: stepTexture(), down: stepTexture(), still: stepTexture() }), [])
   useFrame((_, dt) => { const s = (dt * ESC_STEPS) / ANNEX.seconds; tex.up.offset.y += s; tex.down.offset.y -= s })
   const y = MASAA_UP.y, laneX = WIDTH / 4 + 1, signY = y + 6.6
@@ -160,7 +159,7 @@ export function MasaaUpper() {
         </RigidBody>
         <ShowIf when={upperShown}>
           <mesh geometry={g.slabGeo}><meshStandardMaterial color={WHITE} roughness={0.6} /></mesh>
-          <mesh geometry={g.top}><meshStandardMaterial map={tile} roughness={0.35} /></mesh>
+          <mesh geometry={g.top}><meshStandardMaterial {...FLOOR} /></mesh>
           <mesh geometry={g.glass}><meshStandardMaterial color="#9cc4e0" transparent opacity={0.35} depthWrite={false} side={THREE.DoubleSide} /></mesh>
           <mesh geometry={g.rail}><meshStandardMaterial color={GOLD} roughness={0.35} metalness={0.4} /></mesh>
           {/* dua garis pemisah arah dan pantulan hijau area lari kecil */}

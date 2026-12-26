@@ -60,6 +60,13 @@
     "nd_lampu_lama": { "jenis": 25, "garis": 1.5, "gantung": 5.2, "lengan": 8 },
     "nd_kiblat": { "jenis": 26, "bentang": 5.33, "tinggi": 10.4, "kaki": 0.34, "awal": 5.6 },
     "nd_dakka": { "jenis": 27, "bentang": 14.4, "garis": 3.8, "tinggi": 0.5, "pelipit": 0.7, "sel": 6 },
-    "nd_balok": { "jenis": 28, "bentang": 5.0, "kaki": 0.4, "awal": 5.38, "gantung": 0.55 }
+    "nd_balok": { "jenis": 28, "bentang": 5.0, "kaki": 0.4, "awal": 5.38, "gantung": 0.55 },
+    "ka_maqam": { "jenis": 39, "bentang": 1.32, "awal": 0.74, "tinggi": 2.3, "garis": 0.51, "puncak": 3.75 },
+    "ka_lentera": { "jenis": 40, "tinggi": 2.3, "garis": 0.48, "awal": 0.95, "pelipit": 0.95 },
+    "ka_gerbang": { "jenis": 41, "bentang": 2.3, "awal": 1.2, "puncak": 1.6, "tebal": 0.07 },
+    "ut_serambi": { "jenis": 42, "bentang": 4.9, "tinggi": 8.5, "tebal": 0.7, "kaki": 0.45, "awal": 4.7, "puncak": 7.15, "batu": 0.36, "pelipit": 0.8, "sel": 8 },
+    "ut_kubah": { "jenis": 43, "bentang": 4.9, "tinggi": 8.5, "dalam": 4.6, "sayap": 1.95, "awal": 7.55, "puncak": 10.1 },
+    "ut_tiang": { "jenis": 44, "tinggi": 4.7, "kaki": 0.24, "awal": 0.55 },
+    "ut_pilar": { "jenis": 45, "tinggi": 8.5, "kaki": 0.5, "awal": 0.6, "gantung": 5.15, "puncak": 8.0 }
   }
 }

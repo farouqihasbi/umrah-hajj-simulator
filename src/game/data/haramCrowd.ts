@@ -1,4 +1,5 @@
 import { GATES, type Pt } from '../config/haram'
+import { safStand } from '../config/saf'
 import { HIJR, KAABA, MATAF } from '../config/world'
 import { findPath } from '../logic/navgraph'
 import { GUARD_VEST, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, rng, type Look } from '../render/people/look'
@@ -110,15 +111,15 @@ export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc
     out.push({ role, look, bob: r() * 6, ring: { r: R, a0, w } })
     for (let k = 0; k < GROUP_SIZE; k++) { const row = 1 + Math.floor(k / 3), col = (k % 3) - 1; out.push({ role: 'rombongan', bob: r() * 6, ring: { r: R + col * 0.9, a0: a0 - (row * 1.3) / R, w } }) }
   })
-  // berdiri berdoa di tepi luar pelataran, menghadap Ka'bah
-  for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, x = Math.cos(a) * rad, z = -Math.sin(a) * rad; out.push({ role: 'berdoa', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+  // berdiri berdoa di tepi luar pelataran, di garis saf, menghadap Ka'bah
+  for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'berdoa', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   // jamaah di zona shalat: tiap orang punya saf dan tempatnya sendiri; pria di saf depan, wanita di saf belakang. Satu dari empat hanya duduk.
   // Bila tempat habis (tidak terjadi pada jumlah yang dipakai permainan), sisanya berdiri berdoa di tepi pelataran.
   const slots = praySlots(share.shalat)
   for (let i = 0; i < share.shalat; i++) {
     const s = slots[i]
     if (s) out.push({ role: 'shalat', bob: 0, look: makeLook(seed * 419 + i, 'haram', { female: s.female, elder: false, cane: false }), stand: { pos: s.pos, ry: s.ry }, pray: { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: i % 4 === 3 } })
-    else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, x = Math.cos(a) * rad, z = -Math.sin(a) * rad; out.push({ role: 'shalat', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
+    else { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'shalat', bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   }
   for (let i = 0; i < share.gerbang; i++) { const pts = GATE_ROUTES[i % GATE_ROUTES.length]; out.push({ role: 'gerbang', bob: r() * 6, path: pathOf(pts, 1 + r() * 0.4, r() * 2, 0.7 + r() * 0.4) }) }
   for (let i = 0; i < share.keamanan; i++) out.push({ role: 'keamanan', bob: 0, look: makeLook(seed * 211 + i, 'city', GUARD), stand: GUARD_POSTS[i % GUARD_POSTS.length] })

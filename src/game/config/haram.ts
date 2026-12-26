@@ -158,10 +158,11 @@ export function arcadeColumns(): Pt[] {
   return out
 }
 /**
- * Serambi berkubah kecil (gaya Utsmani) di tepi Mataf, di depan deret lengkung, pada enam sisi yang berteras; sisi timur terbuka.
- * PERKIRAAN: lebar, tinggi dan jarak tiangnya mengikuti kesan rujukan, bukan ukuran lapangan.
+ * Serambi Utsmani (batu pasir, tiang marmer, kubah putih kecil) di tepi Mataf, di depan deret lengkung, pada enam sisi yang berteras; sisi timur terbuka.
+ * Jarak tiang ±4,9 m dan tinggi dinding ±8,5 m DIUKUR DARI FOTO (docs/UKURAN.md, ketelitian ±10%); peta menyebut serambi lama setinggi 9,5 m, cocok dengan
+ * puncak merconnya. Lebar 4,6 m (satu petak kubah) PERKIRAAN: serambi aslinya lebih dalam.
  */
-export const PORTICO = { depth: 4.6, slab: 7.2 } as const
+export const PORTICO = { depth: 4.6, slab: 8.5, bay: 4.9 } as const
 const PORTICO_BACK: Pt[] = RING_ROOF.slice(0, 7)
 /** garis tiang depan: garis belakang digeser `depth` ke arah pelataran, bertemu di sudut */
 export const PORTICO_FRONT: Pt[] = PORTICO_BACK.map((p, i, all) => {
@@ -172,22 +173,43 @@ export const PORTICO_FRONT: Pt[] = PORTICO_BACK.map((p, i, all) => {
 export const PORTICO_POLY: Pt[] = [...PORTICO_BACK, ...[...PORTICO_FRONT].reverse()]
 /** titik tempat rute jalan kaki (data/haramNav.ts) menembus serambi; uji jalur NPC gagal bila ada rute baru yang belum tercatat di sini */
 export const PORTICO_DOORS: Pt[] = [[14.2, -72.4], [-38.1, -57.9], [-64.6, -40.2], [-72.4, -15.8], [-68.9, 12.9], [-56.4, 32.3], [-15.3, 66.8], [8.8, 66.9], [27.9, 54.1]]
-/** ruas-ruas depan serambi: di tiap jalan masuk ruasnya dipotong supaya satu lengkung tepat di tengah jalan dan tidak ada tiang yang menghalangi */
-export function porticoRuns(): [Pt, Pt][] {
-  const out: [Pt, Pt][] = [], half = 3.3, stub = 1.5
-  PORTICO_FRONT.slice(1).forEach((b, i) => {
-    const a = PORTICO_FRONT[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L
-    const doors = PORTICO_DOORS.filter((p) => distSeg(p[0], p[1], a, b) < 0.5).map((p) => (p[0] - a[0]) * ux + (p[1] - a[1]) * uz).sort((p, q) => p - q)
-    const cuts = [0, ...doors.flatMap((s) => [s - half < stub ? 0 : s - half, L - s - half < stub ? L : s + half]), L].filter((s, k, all) => !k || s > all[k - 1] + 0.01)
-    const at = (s: number): Pt => (s === 0 ? a : s === L ? b : [a[0] + ux * s, a[1] + uz * s])
-    cuts.slice(1).forEach((s, k) => out.push([at(cuts[k]), at(s)]))
-  })
-  return out
+/**
+ * Batas petak satu sisi serambi sepanjang `L` (m dari ujungnya): di tiap jalan masuk satu lengkung utuh dengan tiang sedikitnya 2,2 m dari tengah jalan,
+ * sisanya dibagi rata. Dari semua letak yang mungkin dipilih yang lebar petaknya paling mendekati PORTICO.bay.
+ */
+function porticoSplit(L: number, doors: number[]): number[] {
+  const near = (s: number) => (s < 2.2 ? 0 : L - s < 2.2 ? L : s), H = [2.2, 2.4, 2.6, 2.8, 3]
+  let best: number[] = [0, L], score = Infinity
+  const visit = (k: number, cuts: number[]) => {
+    if (k < doors.length) { for (const l of H) for (const r of H) visit(k + 1, [...cuts, near(doors[k] - l), near(doors[k] + r)]); return }
+    const at = [...cuts, L].filter((s, i, all) => !i || s > all[i - 1] + 0.01), out = [0]
+    for (const [i, b] of at.entries()) { if (!i) continue; const a = at[i - 1], n = doors.some((d) => d > a && d < b) ? 1 : Math.max(1, Math.round((b - a) / PORTICO.bay)); for (let q = 1; q <= n; q++) out.push(a + ((b - a) * q) / n) }
+    const worst = Math.max(...out.slice(1).map((s, i) => Math.abs(Math.log((s - out[i]) / PORTICO.bay))))
+    if (worst < score) { score = worst; best = out }
+  }
+  visit(0, [0])
+  return best
 }
-/** tiang depan serambi berkubah, satu di tiap batas petak */
-export function porticoColumns(): Pt[] {
-  const out: Pt[] = [PORTICO_FRONT[0]]
-  for (const [a, b] of porticoRuns()) { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / BAY)); for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]) }
+const PORTICO_COLS: Pt[] = [PORTICO_FRONT[0], ...PORTICO_FRONT.slice(1).flatMap((b, i) => {
+  const a = PORTICO_FRONT[i], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const doors = PORTICO_DOORS.filter((p) => distSeg(p[0], p[1], a, b) < 0.5).map((p) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L).sort((p, q) => p - q)
+  return porticoSplit(L, doors).slice(1).map((s): Pt => (s === L ? b : [a[0] + ((b[0] - a[0]) * s) / L, a[1] + ((b[1] - a[1]) * s) / L]))
+})]
+/** tiang depan serambi, satu di tiap batas petak */
+export const porticoColumns = (): Pt[] => PORTICO_COLS
+/** petak-petak serambi: satu lengkung di antara dua tiang yang berurutan */
+export const porticoRuns = (): [Pt, Pt][] => porticoColumns().map((p, i, all): [Pt, Pt] => [p, all[i + 1]]).slice(0, -1)
+/** pilar batu di antara tiang-tiang itu: di tiap sudut dan setiap tiga lengkung (foto), beserta arah hadapnya */
+export function porticoPiers(): { p: Pt; ry: number }[] {
+  const cols = porticoColumns(), corner = (p: Pt) => PORTICO_FRONT.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01), out: { p: Pt; ry: number }[] = []
+  let since = 0
+  cols.forEach((p, i) => {
+    if (!corner(p) && since < 3) { since++; return }
+    since = 1
+    const dir = (a: Pt, b: Pt): Pt => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L] }
+    const u = dir(cols[Math.max(0, i - 1)], cols[Math.max(1, i)]), v = dir(cols[Math.min(cols.length - 2, i)], cols[Math.min(cols.length - 1, i + 1)])
+    out.push({ p, ry: -Math.atan2(u[1] + v[1], u[0] + v[0]) })
+  })
   return out
 }
 /**

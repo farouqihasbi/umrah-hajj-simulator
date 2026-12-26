@@ -73,3 +73,5 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: dua puluh modul Masjid Na
 4. Buat ulang tokohnya: `tools/blender/README.md`, bagian `build_human.py`. Test `crowdModel.test.ts` gagal bila `out/` belum dibuat ulang setelah angka diubah.
 
 Diuji pada Rhino 9.2.26342, 2026-12-25: 12 permukaan (lengan sampai pangkal jari, telapak kaki, sepuluh jari). Hanya sisi kiri; sisi kanan dicerminkan di Blender.
+
+Modul `ka_*` (jenis 39 sampai 41: Maqam Ibrahim, lentera dan gerbang) dirakit ke `kaaba.glb` oleh `tools/blender/build_tahap1.py`. Modul `ut_*` (jenis 42 sampai 45: serambi Utsmani, kubah, tiang dan pilarnya) dirakit ke `masjid.glb` oleh `build_tahap2.py`; ukurannya harus cocok dengan `PORTICO` di `src/game/config/haram.ts`.

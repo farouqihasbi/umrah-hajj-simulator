@@ -9,11 +9,11 @@ import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_R
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper } from '../../config/haramEscalators'
 import { MASAA, fromMasaa } from '../../config/world'
 import { playerPos } from '../../input/input'
-import { hallTileTexture } from '../textures'
+import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -53,7 +53,6 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const bays = useMemo(() => [...mainFacade(runs), ...escFacade()], [runs])
   const top = useMemo(() => ({ crest: [...mainCrest(), ...roofCrest(), ...escCrest()], lamps: roofLamps(), vents: roofVents() }), [])
   const ceilMat = useCeilingMaterial(night)
-  const tile = useMemo(hallTileTexture, [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -68,9 +67,9 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
       <mesh geometry={ceilWing} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
       <HideWhenInside inside={underRoof} insideUpper={upperIndoors}>
-        <mesh geometry={roof} receiveShadow><meshStandardMaterial color="#d6d5cc" roughness={0.45} userData={{ studs: true }} /></mesh>
-        {/* teras ini lantai atas yang bisa dipijak: pola ubin yang sama dengan ruang shalat, tanpa stud */}
-        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial map={tile} roughness={0.35} /></mesh>
+        <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
+        {/* teras ini lantai atas yang bisa dipijak; garis safnya melanjutkan lingkaran di pelataran */}
+        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
         {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Safa, seperti pada rujukan; letaknya pendekatan */}
         <InstLod name="kubah" items={DOMES} shadow />
         {/* mercon, tiang lampu dan bak ventilasi di atap */}
@@ -99,17 +98,19 @@ export function HaramArches({ night = false }: { night?: boolean }) {
 }
 
 const inPortico = (x: number, z: number) => inPoly(x, z, PORTICO_POLY)
-/** serambi berkubah kecil di depan deret lengkung; atap dan kubahnya disembunyikan selama pemain berada di bawahnya */
+/** serambi Utsmani di depan deret lengkung; atap dan kubahnya disembunyikan selama pemain berada di bawahnya */
 export function HaramPortico() {
-  const g = useMemo(() => ({ bays: portico(), cols: porticoStand(), up: capGeo(PORTICO_POLY, [], PORTICO.slab), down: capGeo(PORTICO_POLY, [], PORTICO.slab - 0.02, false) }), [])
+  const g = useMemo(() => ({ bays: portico(), cols: porticoStand(), pilar: porticoPillars(), up: capGeo(PORTICO_POLY, [], PORTICO.slab), down: capGeo(PORTICO_POLY, [], PORTICO.slab - 0.02, false) }), [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {porticoColumns().map(([x, z], i) => <CylinderCollider key={i} args={[2.35, 0.45]} position={[x, 2.35, z]} />)}
+        {porticoColumns().map(([x, z], i) => <CylinderCollider key={i} args={[2.35, 0.5]} position={[x, 2.35, z]} />)}
       </RigidBody>
       <InstLod name="tiang_serambi" items={g.cols} shadow />
+      <InstLod name="pilar_serambi" items={g.pilar} shadow />
+      <InstLod name="serambi" items={g.bays} shadow />
       <HideWhenInside inside={inPortico}>
-        <InstLod name="serambi" items={g.bays} shadow />
+        <InstLod name="kubah_serambi" items={g.bays} shadow />
         <mesh geometry={g.up} receiveShadow><meshStandardMaterial color="#e9e3d4" roughness={0.6} userData={{ noBrick: true }} /></mesh>
         <mesh geometry={g.down}><meshStandardMaterial color="#f1ecdf" roughness={0.7} userData={{ noBrick: true }} /></mesh>
       </HideWhenInside>
@@ -159,7 +160,7 @@ export function HaramEnvironment() {
       <InstLod name="fasad_krem" items={g.up} />
       <InstLod name="mercon" items={g.crest} />
       <InstLod name="atap_kaca" items={g.sky} />
-      <mesh geometry={roof}><meshStandardMaterial color="#e2ddcf" roughness={0.45} userData={{ studs: true }} /></mesh>
+      <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
       <InstLod name="kubah_putih" items={WHITE_DOME} />
     </>
   )

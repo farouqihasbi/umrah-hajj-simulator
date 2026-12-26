@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
+import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, porticoStand, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -48,13 +48,12 @@ test('pagar tidak bertumpuk di sisi yang sama', () => {
   expect(new Set(at).size).toBe(at.length)
 })
 
-test('lantai Mataf berada di dalam pelataran OSM, dan berkasnya terkompresi di bawah 1 MB', () => {
-  const b = box('lantai_mataf'), xs = MATAF_POLY.map((p) => p[0]), zs = MATAF_POLY.map((p) => p[1])
-  expect(b.min[0]).toBeCloseTo(Math.min(...xs), 1); expect(b.max[0]).toBeCloseTo(Math.max(...xs), 1); expect(b.min[2]).toBeCloseTo(Math.min(...zs), 1); expect(b.max[2]).toBeCloseTo(Math.max(...zs), 1)
+test('berkas masjid terkompresi di bawah 1 MB, dan lantai Mataf tidak lagi ikut di dalamnya (digambar shader saf)', () => {
+  expect(gltf.nodes.some((n: { name: string }) => n.name === 'lantai_mataf')).toBe(false)
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1024 * 1024)
 })
 
-test('serambi berkubah: tiangnya di dalam pelataran, lengkungnya menghadap Ka\'bah, dan kaki lengkung tepat di tiang', () => {
+test('serambi Utsmani: tiangnya di dalam pelataran, lengkungnya menghadap Ka\'bah, dan kaki lengkung tepat di tiang', () => {
   const cols = porticoColumns(), bays = portico()
   expect(cols.length).toBe(bays.length + 1)
   for (const [x, z] of cols) { expect(inPoly(x, z, MATAF_POLY)).toBe(true); expect(Math.hypot(x, z)).toBeGreaterThan(45) }
@@ -62,8 +61,17 @@ test('serambi berkubah: tiangnya di dalam pelataran, lengkungnya menghadap Ka\'b
   for (const { p, ry = 0, s } of bays) {
     expect(Math.sin(ry) * -p[0] + Math.cos(ry) * -p[2]).toBeGreaterThan(0)
     expect(inPoly(p[0] - Math.sin(ry) * 2.35, p[2] - Math.cos(ry) * 2.35, PORTICO_POLY)).toBe(true)
-    for (const k of [-1, 1]) { const x = p[0] + (k * Math.cos(ry) * BAY * s![0]) / 2, z = p[2] - (k * Math.sin(ry) * BAY * s![0]) / 2; expect(Math.min(...cols.map((c) => Math.hypot(c[0] - x, c[1] - z)))).toBeLessThan(0.01) }
+    for (const k of [-1, 1]) { const x = p[0] + (k * Math.cos(ry) * PORTICO.bay * s![0]) / 2, z = p[2] - (k * Math.sin(ry) * PORTICO.bay * s![0]) / 2; expect(Math.min(...cols.map((c) => Math.hypot(c[0] - x, c[1] - z)))).toBeLessThan(0.01) }
   }
+})
+
+test('serambi Utsmani: pilar batu di tiap sudut dan paling jauh tiga lengkung dari pilar berikutnya; sisanya tiang marmer', () => {
+  const cols = porticoColumns(), pier = porticoPiers(), at = cols.flatMap((c, i) => (pier.some(({ p }) => p[0] === c[0] && p[1] === c[1]) ? [i] : []))
+  expect(porticoStand().length + pier.length).toBe(cols.length)
+  for (const q of PORTICO_FRONT) expect(pier.some(({ p }) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01)).toBe(true)
+  at.slice(1).forEach((k, i) => expect(k - at[i]).toBeLessThanOrEqual(3))
+  // lebar petak tidak diregangkan berlebihan, supaya lengkung dan kubahnya tetap berbentuk
+  for (const { s } of portico()) { expect(s![0]).toBeGreaterThan(0.7); expect(s![0]).toBeLessThan(1.35) }
 })
 
 test('perlengkapan atap berada di atas atapnya sendiri, tidak melayang di atas Mataf', () => {
