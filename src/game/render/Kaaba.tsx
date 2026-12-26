@@ -5,6 +5,7 @@ import { Detailed, useGLTF } from '@react-three/drei'
 import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
 import { HIJR, KAABA, START_ANGLE, kaabaOutline } from '../config/world'
 import { assetUrl } from '../config/build'
+import { gambarKiswah, tampilKaligrafi } from '../config/kaligrafi'
 import { useGame } from '../state/store'
 import { fitMaterial, fitTexture } from './hemat'
 import { hijrWall } from '../logic/hijr'
@@ -19,11 +20,29 @@ const HULL = new Float32Array(kaabaOutline(KAABA_PAD).flatMap(([x, z]) => [x, 0,
  * Tabrakan TIDAK diambil dari model, tetapi dari config/world.ts, jadi hitungan tawaf tidak bergantung pada bentuk modelnya.
  * Sumbu lokal: +x = dinding timur laut (pintu), +z = dinding tenggara, sudut (+x,+z) = Hajar Aswad,
  * sudut (-x,+z) = Rukun Yamani, -z = dinding barat laut (Mizab dan Hijir Ismail).
- * Bidang kaligrafi kosong bertanda "perlu aset kaligrafi" memakai bahan bernama `kaligrafi`.
+ * Sulaman kiswah (bahan `kaligrafi`, `kaligrafi2`, `kaligrafi3`) digambar di berkas tersendiri: kosong bertanda "perlu aset kaligrafi",
+ * atau berisi tulisan bila sudah diperiksa (config/kaligrafi.ts). Hanya satu perangkat gambar yang diunduh.
  */
 export const KAABA_URL = assetUrl('/assets/buildings/kaaba.glb')
 /** jarak kamera (m) mulai memakai tiap tingkat detail */
 export const KAABA_LOD = [0, 60, 170], MAQAM_LOD = [0, 22, 70]
+
+const SULAM = gambarKiswah(typeof window !== 'undefined' && tampilKaligrafi(window.location.search))
+const dipasang = new WeakSet<THREE.Material>()
+/** pasang gambar sulaman pada bahannya; bila gagal terunduh, bidangnya tetap hitam polos */
+function pasangSulam(mat: THREE.MeshStandardMaterial) {
+  const url = SULAM[mat.name]
+  if (!url || dipasang.has(mat)) return
+  dipasang.add(mat)
+  new THREE.TextureLoader().load(url, (t) => {
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping
+    fitTexture(t, true)
+    mat.map = t; mat.color.set('#fff')
+    if (mat.name === 'kain') { mat.normalMap = mat.roughnessMap = mat.metalnessMap = null; mat.roughness = 0.62; mat.metalness = 0; if (useGame.getState().quality !== 'lite') { mat.bumpMap = t; mat.bumpScale = 2 } }
+    else { mat.metalness = 0.35; if (useGame.getState().quality !== 'lite') { mat.bumpMap = t; mat.bumpScale = 1.5 } }
+    mat.needsUpdate = true
+  })
+}
 
 /** satu simpul model; tiap bahan menjadi satu mesh */
 function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
@@ -37,6 +56,7 @@ function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
       if (mat.name !== 'marmer') mat.userData.noBrick = true
       for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) fitTexture(t, true)
       fitMaterial(mat, useGame.getState().quality === 'lite')
+      pasangSulam(mat)
       if (mat.name === 'kaca') mat.depthWrite = false
     }
     return out

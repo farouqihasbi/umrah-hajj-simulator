@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { KALIGRAFI_DIPERIKSA, gambarKiswah, tampilKaligrafi } from '../config/kaligrafi'
 import { HIJR, KAABA, KAABA_CORNERS, KAABA_SIDES, MATAF, kaabaOutline } from '../config/world'
 
 const root = join(import.meta.dir, '../../..')
 const buf = readFileSync(join(root, 'public/assets/buildings/kaaba.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
-const script = readFileSync(join(root, 'tools/blender/build_tahap1.py'), 'utf8')
+const script = readFileSync(join(root, 'tools/blender/build_tahap1.py'), 'utf8'), sulaman = readFileSync(join(root, 'tools/blender/kiswah.py'), 'utf8')
 type Prim = { indices: number; material: number; attributes: { POSITION: number } }
 const prims = (name: string): Prim[] => gltf.meshes[gltf.nodes.find((n: { name: string }) => n.name === name).mesh].primitives
 const tris = (name: string) => prims(name).reduce((s, p) => s + gltf.accessors[p.indices].count / 3, 0)
@@ -19,12 +20,12 @@ test('ukuran model sama dengan config/world.ts, jadi tabrakan dan hitungan tawaf
   for (const lod of [0, 1, 2]) {
     const k = box(`kaaba_lod${lod}`, 'kain')
     expect(k.max[1]).toBeCloseTo(KAABA.height, 2)
-    // kain mengikuti keempat sudut: kotak pembungkusnya sama dengan kotak pembungkus KAABA_CORNERS (kain boleh menggembung sampai 0,13 m)
+    // kain mengikuti keempat sudut: kotak pembungkusnya sama dengan kotak pembungkus KAABA_CORNERS (kain boleh menggembung sampai 0,25 m di tepi bukaan bawah pintu; tabrakan 0,5 m)
     const cx = KAABA_CORNERS.map((c) => c[0]), cz = KAABA_CORNERS.map((c) => c[1])
-    expect(k.max[0] - Math.max(...cx)).toBeGreaterThan(-0.01); expect(k.max[0] - Math.max(...cx)).toBeLessThan(0.14)
-    expect(Math.min(...cx) - k.min[0]).toBeGreaterThan(-0.01); expect(Math.min(...cx) - k.min[0]).toBeLessThan(0.14)
-    expect(k.max[2] - Math.max(...cz)).toBeGreaterThan(-0.01); expect(k.max[2] - Math.max(...cz)).toBeLessThan(0.14)
-    expect(Math.min(...cz) - k.min[2]).toBeGreaterThan(-0.01); expect(Math.min(...cz) - k.min[2]).toBeLessThan(0.14)
+    expect(k.max[0] - Math.max(...cx)).toBeGreaterThan(-0.01); expect(k.max[0] - Math.max(...cx)).toBeLessThan(0.25)
+    expect(Math.min(...cx) - k.min[0]).toBeGreaterThan(-0.01); expect(Math.min(...cx) - k.min[0]).toBeLessThan(0.25)
+    expect(k.max[2] - Math.max(...cz)).toBeGreaterThan(-0.01); expect(k.max[2] - Math.max(...cz)).toBeLessThan(0.25)
+    expect(Math.min(...cz) - k.min[2]).toBeGreaterThan(-0.01); expect(Math.min(...cz) - k.min[2]).toBeLessThan(0.25)
     // tidak keluar dari kotak tabrakan: bagian terlebar adalah dinding Hijir Ismail (setengah lebar + setengah tebal)
     const all = box(`kaaba_lod${lod}`)
     expect(all.max[0]).toBeLessThanOrEqual(HIJR.halfWidth + HIJR.wallThickness / 2 + 0.01); expect(all.max[2]).toBeLessThan(Math.max(...cz) + 0.6); expect(all.min[1]).toBeGreaterThan(-0.01)
@@ -48,12 +49,23 @@ test('berkas dikompres meshopt, di bawah 1 MB, dan teksturnya paling besar 1024 
   expect(buf.length).toBeLessThan(1024 * 1024)
   expect(script).toContain('Atlas(1024)')
   expect(gltf.images.length).toBe(6)
+  // sulaman kiswah diunduh terpisah: satu perangkat saja, paling banyak 1,2 MB
+  for (const t of [true, false]) expect(Object.values(gambarKiswah(t)).reduce((s, u) => s + statSync(join(root, 'public', u)).size, 0)).toBeLessThan(1.2 * 1024 * 1024)
 })
 
-test('kaligrafi tidak digambar: bidangnya memakai bahan tersendiri yang bertanda, dan skrip tidak memuat huruf Arab', () => {
-  const m = gltf.materials.find((x: { name: string }) => x.name === 'kaligrafi')
-  expect(m.extras.status).toBe('perlu aset kaligrafi')
-  expect(script).not.toMatch(/[\u0600-\u06ff]/)
+test('kaligrafi kosong sampai pemilik proyek memeriksanya: tiga bahan bertanda, tulisannya hanya lewat ?kaligrafi=1', () => {
+  for (const n of ['kaligrafi', 'kaligrafi2', 'kaligrafi3']) expect(gltf.materials.find((x: { name: string }) => x.name === n).extras.status).toBe('perlu aset kaligrafi')
+  expect(script).not.toMatch(/[\u0600-\u06ff]/); expect(sulaman).not.toMatch(/[\u0600-\u06ff]/)
+  expect(tampilKaligrafi('?kaligrafi=1')).toBe(true); expect(tampilKaligrafi('')).toBe(KALIGRAFI_DIPERIKSA)
+  expect(Object.keys(gambarKiswah(false))).not.toContain('kain'); expect(gambarKiswah(false).kaligrafi).toContain('kosong')
+  // saklar hanya boleh menyala bila semua teks sudah ditandai diperiksa; tiap teks bersumber dan dipakai skrip sulaman
+  const teks: Record<string, { arab: string; sumber: string; status: string }> = JSON.parse(readFileSync(join(root, 'tools/kaligrafi/teks.json'), 'utf8'))
+  expect(Object.keys(teks).length).toBeGreaterThan(50)
+  for (const t of Object.values(teks)) {
+    expect(t.arab).toMatch(/[\u0600-\u06ff]/); expect(t.sumber.length).toBeGreaterThan(5)
+    expect(['belum diperiksa', 'diperiksa pemilik']).toContain(t.status)
+    if (KALIGRAFI_DIPERIKSA) expect(t.status).toBe('diperiksa pemilik')
+  }
 })
 
 test("empat dinding Ka'bah sepanjang ukuran sumber, hampir siku, berpusat di titik asal; pintunya 1,71 × 3,18 m dengan ambang 2,22 m", () => {
@@ -82,22 +94,22 @@ test("empat dinding Ka'bah sepanjang ukuran sumber, hampir siku, berpusat di tit
   expect(script).toContain("DOOR = dict(gap=2.0, w=1.71, y=2.22, h=3.18)")
 })
 
-test("bentuk mengikuti sumber: 41 gelang di syadzarwan tiga sisi, tidak ada syadzarwan di bawah pintu, tirai pintu selebar 3,5 m, tiga lentera di dinding Hijir", () => {
+test("bentuk mengikuti sumber: 41 gelang di syadzarwan tiga sisi, tidak ada syadzarwan di bawah pintu, tirai pintu selebar 3,2 m, tiga lentera di dinding Hijir", () => {
   // docs/UKURAN.md: 41 gelang pengikat kain, hanya di tiga sisi yang bersyadzarwan (sisi Hijir tidak)
   const r = script.match(/RINGS = \{'pintu': (\d+), 'tenggara': (\d+), 'barat_daya': (\d+)\}/)!
   expect(Number(r[1]) + Number(r[2]) + Number(r[3])).toBe(41)
   // celah syadzarwan di bawah pintu lebih lebar dari pintunya sendiri
   const gap = Number(script.match(/^GAP = ([\d.]+)/m)![1])
   expect(gap * 2).toBeGreaterThan(1.71); expect(gap * 2).toBeLessThan(4)
-  // tirai pintu: lebar 3,5 m menurut sumber (docs/UKURAN.md mencatat sumber lain yang menyebut 4 m), tergantung di depan pintu (menonjol 0,2 sampai 0,45 m dari dinding pintu, sisi +x)
-  expect(script).toMatch(/CURT = dict\(w=3\.5, /)
+  // tirai pintu: 3,2 m diukur dari foto dinding pintu (docs/UKURAN.md mencatat sumber yang menyebut 3,5 dan 4 m), tergantung di depan pintu (menonjol 0,2 sampai 0,45 m dari dinding pintu, sisi +x)
+  expect(script).toMatch(/CURT = dict\(w=3\.2, /)
   const cx = Math.max(...KAABA_CORNERS.map((c) => c[0]))
   for (const lod of [0, 1, 2]) {
     const out = box(`kaaba_lod${lod}`, 'kaligrafi').max[0] - cx
     expect(out).toBeGreaterThan(0.2); expect(out).toBeLessThan(0.45)
   }
   // tiga lentera di dinding Hijir: kedua ujung dan puncak lengkung
-  expect(script).toContain('for s in (-1, 0, 1):')
-  // bidang tirai, hizam, panel, dan medali tetap bidang kaligrafi kosong
-  for (const n of ['hizam', 'panjang', 'persegi', 'qindil', 'sitarah']) expect(script).toContain(`uv('${n}')`)
+  expect(script).toContain('for sd in (-1, 0, 1):')
+  // hizam dua lembar per sisi, panel, medali, persegi, dan tirai semuanya bidang sulaman
+  for (const n of ["f'hizam_{name}_{n}'", "f'panel_{sisi}_2'", "'panjang'", "'q_akbar'", "uv('persegi')", "uv('sitarah')"]) expect(script).toContain(n)
 })

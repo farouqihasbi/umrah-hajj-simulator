@@ -12,3 +12,6 @@ graphify-out/
 .vercel
 __pycache__/
 tools/rhino/out/laporan*.txt
+
+# topeng kaligrafi: dibuat ulang dengan `bun tools/kaligrafi/topeng.ts`
+tools/kaligrafi/out/
