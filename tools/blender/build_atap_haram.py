@@ -1,4 +1,5 @@
-# Penaungan tangga, kereta golf tawaf, dan loket di lantai atap Masjidil Haram dari permukaan NURBS (tools/rhino/interior.py jenis 57 sampai 59).
+# Penaungan tangga, kereta golf tawaf, dan loket di lantai atap Masjidil Haram (tools/rhino/interior.py jenis 57 sampai 59), serta deret wudu atap,
+# kereta listrik dan kursi salat untuk lansia (jenis 73 sampai 75), dari permukaan NURBS.
 #
 #   python tools/blender/build_atap_haram.py <folder keluaran>      (modul bpy, Pillow, numpy)
 # lalu salin atap_haram.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/atap_haram.glb
@@ -35,10 +36,10 @@ for i in range(10):
 tex = A.bake(OUT, 'atlas_atap', 1.2)
 
 M = {'atap': pbr('atap', tex), 'kaca': pbr('kaca', color=(.72, .84, .88), rough=.08, alpha=.24), 'cahaya': pbr('cahaya', color=(1, .95, .84), rough=.4, emit=(1, .92, .76))}
-def buat(n, l): return baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, A.uv, lambda q: 'atap' if q['b'] == 'ornamen' else q['b'], cermin_z=n == 'at_kanopi')
+def buat(n, l): return baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, A.uv, lambda q: 'atap' if q['b'] == 'ornamen' else q['b'], cermin_z=n in ('at_kanopi', 'at_wudu'))
 
 
-objs = [to_object(f'{n}_lod{l}', buat(n, l), M) for n in ('at_kanopi', 'at_kereta', 'at_loket') for l in range(3)]
+objs = [to_object(f'{n}_lod{l}', buat(n, l), M) for n in ('at_kanopi', 'at_kereta', 'at_loket', 'at_wudu', 'at_listrik', 'at_kursi') for l in range(3)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'atap_haram.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'atap_haram.blend'))

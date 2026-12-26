@@ -86,6 +86,17 @@ Yang dibangun di permainan (`src/game/config/basemenFahd.ts`):
 - **Tempat wudu** sayap Raja Fahd dan Mas'a ada di **atap** [R4], satu sumber.
 - Permainan menaruh saf pria di depan dan saf wanita di belakang di tiap zona, dan sudah menandainya sebagai penempatan simulasi. Kenyataannya ruang tersendiri di tempat tertentu.
 
+Yang dibangun di permainan (`src/game/config/layananHaram.ts`):
+
+| Hal | Di permainan | Dasar |
+|---|---|---|
+| Ruang salat wanita | 15 × 10 m di balik sekat kisi, dekat Pintu 88 (lantai dasar) dan Pintu 65 (lantai atas) | pintu dan lantainya dari sumber [R2]; letak persis, ukuran, sekat **perkiraan** |
+| Isinya | karpet, rak mushaf, kereta Zamzam, 4 kursi salat | sumber menyebut semuanya [R2] kecuali karpet; jumlah dan letak **perkiraan** |
+| Kereta listrik | 5 titik di dekat pintu 5 (dua titik), 16, 25, 66; masing-masing 3 kereta | pintunya dari sumber [R2]; letak dan jumlah **perkiraan** |
+| Tempat wudu atap | satu untuk pria, satu untuk wanita, 12,5 × 10 m, 12 keran | keberadaannya di atap sayap dari sumber [R4]; pembagian, letak dan ukuran **perkiraan** |
+
+Belum dibuat: musala 15 (letak persisnya tidak ditemukan), musala 74, ruang salat pria lansia dan difabel di 91, Shubaikah dan 68, tempat wudu di atap Mas'a (atap itu belum bisa dimasuki), mushaf Braille, pena baca, perlengkapan tayamum, tongkat putih, dan juru bahasa isyarat.
+
 ## Usulan urutan
 
 1. **Tiang, lengkung, lantai dan plafon dua gaya di lantai dasar** (sudah dibangun). Paling terlihat, sumbernya paling lengkap, dan sesuai urutan yang diminta pemilik.
@@ -93,7 +104,7 @@ Yang dibangun di permainan (`src/game/config/basemenFahd.ts`):
 2. **Pintu sayap Raja Fahd** (sudah dibangun: 22 pintu di lantai dasar; enam pintu basemen di langkah 3).
    Tangga bernomor 74 dan 84 [R3] belum dibuat: peta tidak memuat tangga di sana, hanya titik pintunya.
 3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya (sudah dibangun; tata dalam ditandai perkiraan).
-4. **Ruang salat wanita di 88 dan 65**, tempat kereta listrik, tempat wudu di atap.
+4. **Ruang salat wanita di 88 dan 65**, tempat kereta listrik, tempat wudu di atap (sudah dibangun; letak persis dan susunannya perkiraan).
 5. Mezanin dan pintu Mas'a, lalu interior Perluasan Raja Abdullah.
 
 ## Yang masih perlu dari pemilik proyek

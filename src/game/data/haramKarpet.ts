@@ -13,7 +13,7 @@ export const KARPET = { w: 1.2, long: 4, short: 3, h: 0.016, /** celah antarlemb
 
 const COLS = hallCells().map((c) => c.p)
 /** jarak titik (cx, cz) ke lembar karpet berpusat (x, z), panjang `len` ke arah garis singgung pada sudut `t` */
-function rectGap(x: number, z: number, t: number, len: number, [cx, cz]: Pt) {
+export function rectGap(x: number, z: number, t: number, len: number, [cx, cz]: Pt) {
   const dx = cx - x, dz = cz - z, u = Math.abs(-Math.sin(t) * dx - Math.cos(t) * dz), v = Math.abs(Math.cos(t) * dx - Math.sin(t) * dz)
   return Math.hypot(Math.max(0, u - len / 2), Math.max(0, v - KARPET.w / 2))
 }

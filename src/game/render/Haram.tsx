@@ -10,6 +10,7 @@ import { Maqam, TawafLamp } from './Kaaba'
 import { HaramArches, HaramColumns, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
+import { HaramLayanan } from './haram/Layanan'
 import { capGeo } from './haram/geo'
 import { FLOOR } from './stoneStyle'
 import { HaramInterior, HaramInteriorSolids } from './haram/Interior'
@@ -77,6 +78,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <HaramColumns />
         <HaramGates />
         <HaramFacilities />
+        <HaramLayanan />
         <HaramMinarets />
         <HaramPerluasan night={night} />
         <HaramLighting night={night} />

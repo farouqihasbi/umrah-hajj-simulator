@@ -69,7 +69,7 @@ describe('letak fasilitas Masjidil Haram', () => {
       for (const o of placed) if (!(f.kind === 'rest' && o === f)) expect({ id: f.id, o: o.id, free: gap(o, f.stand[0], f.stand[1]) > 0.5 }).toEqual({ id: f.id, o: o.id, free: true })
       if (!f.drawn && f.kind !== 'rest') { const [, lz] = local(f, f.stand[0], f.stand[1]); expect({ id: f.id, front: lz > 0.8 && lz < 3.5 }).toEqual({ id: f.id, front: true }) }
       expect(facilityNear(f.stand[0], f.stand[1], facilityLevel(f))?.id).toBe(f.id)
-      expect(facilityNear(f.stand[0], f.stand[1], 1)).toBeNull()
+      if (!f.lantai) expect(facilityNear(f.stand[0], f.stand[1], 1)).toBeNull()
     }
     expect(facilityNear(0, 40)).toBeNull()
   })

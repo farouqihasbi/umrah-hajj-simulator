@@ -9,6 +9,7 @@ import { ABRAJ_DOOR } from '../config/abraj'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
+import { BILIK, DEPAN_5, TITIK_KERETA, bilik, bukaan, depanBilik, depanKereta } from '../config/layananHaram'
 import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kutub } from '../config/perluasanDasar'
@@ -257,6 +258,17 @@ const roofNodes: NavNode[] = [], roofEdges: NavEdge[] = []
   const view = ringToward(offsetRing(2.5), gate.p).p
   roofNodes.push(n('atap_pandang', ...view, 3)); w('atap_kubah', 'atap_simpang'); w('atap_simpang', 'atap_pandang')
 }
+/** depan ruang salat wanita, tempat wudu di atap, dan titik kereta listrik (config/layananHaram.ts), masing-masing disambung lurus ke lajur terdekat */
+const layNodes: NavNode[] = [], layEdges: NavEdge[] = []
+{
+  const w = (a: string, b: string) => { layEdges.push({ a, b, kind: 'walk' }) }
+  for (const k of BILIK) layNodes.push(n(`f_${k.id}`, ...depanBilik(k), k.lantai === 2 ? 3 : k.lantai))
+  w('f_rw88', 'pt_88_lajur')
+  layNodes.push(n('rw65_lajur', ...fromFahd(bilik('rw65').a + bukaan(bilik('rw65')), ESC.axis), 1)); w('f_rw65', 'rw65_lajur'); w('rw65_lajur', 'esk_utara_pintu'); w('rw65_lajur', 'lt2_poros')
+  for (const id of ['wudu_pria', 'wudu_wanita']) { const k = bilik(id); layNodes.push(n(`atap_${id}`, ...fromFahd(k.a + bukaan(k), ROOF_LANE), 3)); w(`f_${id}`, `atap_${id}`); w(`atap_${id}`, 'atap_lorong') }
+  layNodes.push(n('ajyad5_depan', ...DEPAN_5)); w('g_ajyad5', 'ajyad5_depan')
+  for (const t of TITIK_KERETA) { layNodes.push(n(`f_${t.id}`, ...depanKereta(t))); w(t.simpul, `f_${t.id}`) }
+}
 /**
  * Basemen sayap Raja Fahd (config/basemenFahd.ts): dari pelataran turun ke kaki tangga, lewat salah satu dari tiga pintu, lalu ke lajur di antara tiang. Kedua sisi bertemu di dalam ruang.
  * Tidak ada jalan kursi roda: lift ke basemen belum ditemukan sumbernya.
@@ -322,7 +334,7 @@ export const HARAM_NAV: NavGraph = {
     // lorong timur ke Mas'a, Safa dan Marwah
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1], M), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1], M),
-    ...downNodes, ...gateNodes, ...facNodes, ...escNodes, ...inNodes, ...roofNodes, ...kaNodes,
+    ...downNodes, ...gateNodes, ...facNodes, ...escNodes, ...inNodes, ...roofNodes, ...layNodes, ...kaNodes,
     n('masaa_w', 100, 0), n('masaa', 113, 0), m('safa', MASAA_MID_X, MASAA.safaZ - 4), m('masaa_mid', MASAA_MID_X, 0), m('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
     // Bab As-Salam di dinding timur Mas'a: simpul di lintasan sejajar gerbang, lalu simpul di ambang gerbang
     m('masaa_salam', MASAA_MID_X, SALAM_Z), m('g_salam', MASAA.x1 + 0.5, SALAM_Z),
@@ -343,7 +355,7 @@ export const HARAM_NAV: NavGraph = {
       ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam'],
       ['masaa_mid', 'masaa_nabi'], ['masaa_nabi', 'safa'], ['masaa_nabi', 'g_nabi'], ['g_nabi', 'nabi_luar'], ['nabi_luar', 'arqam'], ['g_salam', 'salam_luar'], ['salam_luar', 'marwah_luar'], ['marwah_luar', 'tangga_marwah'],
       ['m1_arqam', 'safa_1'], ['m1_arqam', 'm1_marwah'], ['m1_marwah', 'marwah_1']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
-    ...downEdges, ...gateEdges, ...facEdges, ...escEdges, ...inEdges, ...roofEdges, ...kaEdges, ...upEdges,
+    ...downEdges, ...gateEdges, ...facEdges, ...escEdges, ...inEdges, ...roofEdges, ...layEdges, ...kaEdges, ...upEdges,
     { a: 'zamzam', b: 'mataf_e', kind: 'walk' }, { a: 'zamzam', b: 'hajar', kind: 'walk' }, { a: 'maqam', b: 'hajar', kind: 'walk' },
     { a: 'lift_0', b: 'lift_1', kind: 'lift' },
     { a: 'tangga_0', b: 'tangga_1', kind: 'stairs' },

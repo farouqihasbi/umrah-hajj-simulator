@@ -1,5 +1,6 @@
 import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, groundY, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
+import { BILIK, TITIK_KERETA, depanBilik, depanKereta, type Bilik } from '../config/layananHaram'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
 
@@ -21,6 +22,7 @@ export interface Facility {
   /** papan arah: arah berjalan orang yang membacanya (vektor satuan); kata "lurus/kiri/kanan" dihitung terhadap arah ini */ heading?: Pt
   /** benda sudah digambar oleh komponen lain (tempat minum di pelataran timur, render/Masaa.tsx) */ drawn?: boolean
   /** berada di dalam Mas'a, bukan di bangunan utama */ masaa?: boolean
+  /** lantai selain dasar dan Mataf: 1 lantai atas, 2 atap */ lantai?: 1 | 2
   /** titik informasi zona interior: fungsi tempat ini dan adabnya; `dua` = bacaan di buku doa yang ikut ditampilkan */ info?: { fungsi: string; adab: string; dua?: string }
 }
 
@@ -98,6 +100,20 @@ const MUSALA_INFO = (s: (typeof PRAYER_SECTORS)[number], d: number): Facility =>
   fungsi: "Area karpet untuk salat dan duduk berzikir. Tiap saf satu deret karpet; semuanya menghadap Ka'bah. Di permainan ini saf pria di depan dan saf wanita di belakang sekat kisi kayu, masing-masing dengan papan petunjuk tiga bahasa. Di lokasi, area pria dan wanita diatur petugas dan bisa berubah.",
   adab: 'Jangan berjalan tepat di depan orang yang sedang salat; lewatlah di lorong. Jaga suara, senyapkan HP, dan tempati area yang sesuai petunjuk.' } })
 
+/** keterangan ruang salat wanita dan tempat wudu di atap, dibaca di depan bukaannya (config/layananHaram.ts) */
+const RUANG: Record<string, { name: string; fungsi: string; adab: string }> = Object.fromEntries([
+  ...([['rw88', '88', 'lantai dasar'], ['rw65', '65', 'lantai atas']] as const).map(([id, no, lt]) => [id, { name: `Ruang salat wanita, Pintu ${no} (${lt})`,
+    fungsi: `Ruang salat khusus wanita lansia dan penyandang disabilitas di sayap Raja Fahd. Pengelola masjid menyebut isinya: air Zamzam, mushaf (juga mushaf Braille dan mushaf dengan pena pembaca), alat tayamum, tongkat putih, kursi salat, dan penerjemah bahasa isyarat. Yang digambar di sini hanya sebagian: karpet, rak mushaf, wadah Zamzam, dan kursi salat. Musala serupa nomor 15 yang menghadap Mataf belum dibuat karena letaknya belum ditemukan sumbernya.`,
+    adab: 'Laki-laki tidak masuk; menunggulah di luar bukaan tanpa menghalangi jalan. Dahulukan lansia dan pengguna kursi roda.' }]),
+  ...([['wudu_pria', 'pria', 'wanita'], ['wudu_wanita', 'wanita', 'pria']] as const).map(([id, untuk, lain]) => [id, { name: `Tempat wudu ${untuk}, atap sayap Raja Fahd`,
+    fungsi: `Tempat wudu di atap perluasan Raja Fahd, dicapai lewat eskalator dan lift, supaya jamaah yang salat atau tawaf di atap tidak perlu turun ke pelataran. Bagian ini untuk ${untuk}; bagian ${lain} ada di sisi seberang. Tempat wudu di atap Mas'a dekat Marwah belum dibuat karena atap Mas'a belum dibuka di permainan ini.`,
+    adab: 'Hemat air, jaga lantai tetap kering, dan beri tempat duduk kepada lansia. Tata cara wudu dijelaskan pembimbing Anda.' }]),
+])
+const BILIK_INFO = (k: Bilik): Facility => ({ id: k.id, kind: 'info', name: RUANG[k.id].name, pos: depanBilik(k), ry: 0, stand: depanBilik(k), node: `f_${k.id}`, link: [], drawn: true, ...(k.lantai ? { lantai: k.lantai } : {}), info: RUANG[k.id] })
+const KERETA_INFO = (t: (typeof TITIK_KERETA)[number]): Facility => ({ id: t.id, kind: 'info', name: `Kereta listrik: ${t.name}`, pos: t.pos, ry: t.ry, stand: depanKereta(t), node: `f_${t.id}`, link: [], drawn: true, info: {
+  fungsi: 'Titik kereta listrik untuk lansia, orang sakit, dan penyandang disabilitas. Menurut pengelola masjid, kereta dipesan lewat aplikasi Tanaqol (تنقل) lalu diambil di titik seperti ini. Titiknya ada lima: jembatan dan eskalator Ajyad (Pintu 5), tangga Al-Arqam (16), jembatan Marwah (25), dan jembatan Shubaikah (66). Kursi roda dorong ada di Pintu Salam (19) dan jembatan Ajyad. Di permainan ini keretanya tidak bisa dinaiki.',
+  adab: 'Berikan giliran kepada yang benar-benar membutuhkan, jalankan pelan di lajur yang disediakan, dan kembalikan ke titiknya. Tarif dan syaratnya tanyakan kepada petugas.' } })
+
 const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_nave']
 const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
@@ -152,6 +168,8 @@ export const FACILITIES: Facility[] = [
   { id: 'info_marwah', kind: 'info', name: 'Bukit Marwah', ...masaaSide(-280, -1), node: '', link: [], info: {
     fungsi: "Ujung utara Mas'a. Tiba di Marwah dari Safa dihitung satu perjalanan; perjalanan ketujuh berakhir di sini, lalu jamaah umrah bertahallul dengan mencukur atau memotong rambut.",
     adab: "Berzikir dan berdoa menghadap Ka'bah seperti di Safa. Tahallul dilakukan di tempat yang disediakan, bukan di lintasan sa'i." } },
+  // ruang salat wanita, tempat wudu di atap, dan titik kereta listrik; bendanya digambar render/haram/Layanan.tsx
+  ...BILIK.map(BILIK_INFO), ...TITIK_KERETA.map(KERETA_INFO),
 ]
 export const facilityById = (id: string) => FACILITIES.find((f) => f.id === id)
 
@@ -162,8 +180,8 @@ export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: numb
 }
 
 export const FACILITY_R = 2.4
-/** lantai sebuah fasilitas: −1 untuk yang di pelataran Mataf (tempat minum Zamzam), selain itu lantai dasar */
-export const facilityLevel = (f: Facility) => (groundY(...f.stand) ? -1 : 0)
+/** lantai sebuah fasilitas: −1 untuk yang di pelataran Mataf (tempat minum Zamzam), selain itu lantai dasar kecuali ditulis lain */
+export const facilityLevel = (f: Facility) => f.lantai ?? (groundY(...f.stand) ? -1 : 0)
 /** fasilitas terdekat yang bisa dipakai dari posisi pemain, di lantai yang sama */
 export function facilityNear(x: number, z: number, level = 0): Facility | null {
   let best: Facility | null = null, bd = FACILITY_R

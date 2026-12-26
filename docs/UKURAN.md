@@ -485,3 +485,14 @@ Tingkat dan hubungannya bersumber (`docs/ARSITEKTUR-HARAM.md`, bagian "Lantai Ma
 | Tiang `lm_tiang` | 0,84 m persegi, umpak 1,1 m, tinggi 4,3 m | **perkiraan** |
 | Lengkung tepi `lm_lengkung` | petak 5,6 m, puncak 3,15 m, tinggi seluruhnya 4,9 m | mengikuti petak serambi di atasnya; bentuk **rancangan simulasi** |
 | Dinding `lm_dinding` | petak 4,9 m, relung 2,9 × 3,2 m | **rancangan simulasi** |
+
+## Layanan lansia, difabel dan wanita di Masjidil Haram (2026-12-27)
+
+Sumber hanya menyebut keberadaan dan pintunya (`docs/RISET-INTERIOR-HARAM.md`, temuan 4). Semua ukuran di bawah **perkiraan**.
+
+| Benda | Ukuran di model |
+|---|---|
+| Ruang salat wanita | 15 × 10 m, sekat kisi per panel 2,5 m |
+| Tempat wudu atap | 12,5 × 10 m; deret keran `at_wudu` 7,2 × 2,45 × 1,15 m, 6 keran per muka |
+| Kereta listrik `at_listrik` | 0,74 × 1,4 × 1,08 m |
+| Kursi salat `at_kursi` | 0,46 × 0,52 × 0,84 m |

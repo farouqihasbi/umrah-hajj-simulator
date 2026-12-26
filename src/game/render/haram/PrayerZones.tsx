@@ -8,11 +8,11 @@ import { PERLENGKAPAN_URL, partsOf } from './InstLod'
 
 const LIST = { [KARPET.long]: carpets().filter((c) => c.len === KARPET.long), [KARPET.short]: carpets().filter((c) => c.len === KARPET.short) }
 /** semua lembar berukuran sama dalam satu draw call, sedikit di atas lantai */
-function Sheets({ items, geometry, material }: { items: Carpet[]; geometry: THREE.BufferGeometry; material: THREE.Material }) {
+function Sheets({ items, geometry, material }: { items: readonly Carpet[]; geometry: THREE.BufferGeometry; material: THREE.Material }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   useLayoutEffect(() => {
     const o = new THREE.Object3D()
-    items.forEach((c, i) => { o.position.set(c.p[0], 0.018, c.p[2]); o.rotation.y = c.ry ?? 0; o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix) })
+    items.forEach((c, i) => { o.position.set(c.p[0], c.p[1] + 0.018, c.p[2]); o.rotation.y = c.ry ?? 0; o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix) })
     ref.current!.instanceMatrix.needsUpdate = true; ref.current!.computeBoundingSphere()
   }, [items])
   return <instancedMesh ref={ref} args={[geometry, material, items.length]} receiveShadow />
@@ -26,14 +26,15 @@ function Plain() {
   return <><Sheets items={LIST[KARPET.long]} geometry={g.long} material={g.mat} /><Sheets items={LIST[KARPET.short]} geometry={g.short} material={g.mat} /></>
 }
 const OFFSET = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }
-function Woven() {
+/** karpet bermotif: zona salat lantai dasar, atau daftar lembar lain (ruang salat wanita, render/haram/Layanan.tsx) */
+export function Woven({ long: panjang = LIST[KARPET.long], short: pendek = LIST[KARPET.short] }: { long?: readonly Carpet[]; short?: readonly Carpet[] }) {
   const { nodes } = useGLTF(PERLENGKAPAN_URL)
   const g = useMemo(() => {
     const [long, short] = [partsOf(nodes, 'pl_karpet4')[0], partsOf(nodes, 'pl_karpet3')[0]], mat = long.material as THREE.MeshStandardMaterial
     Object.assign(mat, OFFSET); if (mat.map) { mat.map.anisotropy = texAniso(); mat.map.needsUpdate = true }
     return { long: long.geometry, short: short.geometry, mat }
   }, [nodes])
-  return <><Sheets items={LIST[KARPET.long]} geometry={g.long} material={g.mat} /><Sheets items={LIST[KARPET.short]} geometry={g.short} material={g.mat} /></>
+  return <>{panjang.length > 0 && <Sheets items={panjang} geometry={g.long} material={g.mat} />}{pendek.length > 0 && <Sheets items={pendek} geometry={g.short} material={g.mat} />}</>
 }
 
 /**

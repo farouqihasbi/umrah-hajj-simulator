@@ -11,6 +11,7 @@ import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { LORONG, SEKAT, aisleArches, prayerScreens } from './haramInterior'
 import { KERETA, PAGAR, brassFences, zamzamCarts } from './haramPerlengkapan'
+import { LAYANAN_SOLIDS } from './haramLayanan'
 import { INTERIOR, UPPER_Y } from './interior'
 import { kaBlocked } from './perluasan'
 
@@ -73,6 +74,8 @@ function boxGrid(list: Box[], cell = 10) {
 const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: KERETA.w / 2, hd: KERETA.d / 2 }))
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
+/** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */
+const inLayanan = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === 0)), inLayanan2 = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === UPPER_H))
 /** tapak poros lift (dinding di tiga sisi; pintu di sisi timur) */
 export const inShaft = (x: number, z: number, y = 0) => MAIN_LIFTS.some((l) => { if (y > l.ys[l.ys.length - 1] + 1 || y < l.ys[0] - 1) return false; const dx = x - l.at[0], dz = z - l.at[1]; return Math.abs(dx * l.door[0] + dz * l.door[1]) < LIFT.half + 0.2 && Math.abs(dz * l.door[0] - dx * l.door[1]) < LIFT.half + 0.2 })
 /** bukaan eskalator dalam di pelat lantai atas, di kedua sisi Gerbang Raja Fahd (render/haram/InnerEscalators.tsx), termasuk pagarnya */
@@ -119,6 +122,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inScreen(x, z, CLEAR.screen)) return 'sekat area salat'
     if (inCart(x, z, CLEAR.screen)) return 'kereta wadah Zamzam'
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
+    if (inLayanan(x, z, CLEAR.screen)) return 'sekat, kursi atau kereta layanan'
     // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
     if (INCLINES.some((i) => i.h0 >= 0 && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2))) || BELOK.some((q) => inPoly(x, z, q))) return 'tangga atau ramp'
     if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator'
@@ -133,5 +137,6 @@ export function blockedAt(x: number, y: number, z: number): string | null {
   if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
   if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
   if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'
+  if (inLayanan2(x, z, CLEAR.screen)) return 'sekat, kursi atau kereta layanan'
   return null
 }

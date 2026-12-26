@@ -1488,3 +1488,18 @@ Cabang `claude/ruang-wanita-kereta-wudu`, dari `main` (`4a7da37`).
 - **Uji**: 981 test dan build lulus. Pemain otomatis naik dan turun di Pintu 78 dan 80, turun lewat keenam pintu basemen, dan naik lewat 75 dan 83; semuanya sampai. Siang dan malam sudah dilihat.
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): di depan tangga selatan 28 sampai 34, di depan tangga utara 30; saat yang sama di pelataran jauh 28 sampai 39. Angkanya naik turun antar pengukuran, jadi tidak bisa dibandingkan dengan catatan sebelumnya. Segitiga di depan tangga 268.514 dan 268.701; sudut kamera uji tertinggi 272.232.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API); layar 360 px.
+
+## Ruang salat wanita, kereta listrik dan tempat wudu atap (2026-12-27)
+
+Langkah 4 riset interior, cabang `claude/ruang-wanita-kereta-wudu`. Sumber dan yang perkiraan ada di `docs/RISET-INTERIOR-HARAM.md`, temuan 4.
+
+- **Ruang salat wanita** di Pintu 88 (lantai dasar) dan Pintu 65 (lantai atas): sekat kisi, karpet menghadap Ka'bah, rak mushaf, kereta Zamzam, kursi salat. Pemain pria tertahan di bukaannya, pemain wanita bisa masuk.
+- **Tempat wudu di atap** sayap Raja Fahd, pria dan wanita terpisah, dengan aturan masuk yang sama.
+- **Kereta listrik** di lima titik. Hanya dipajang dengan kartu penjelasan; belum bisa dinaiki.
+- **Bentuk**: tiga modul NURBS `at_wudu`, `at_listrik`, `at_kursi` (Rhino 9 lewat Grasshopper, jenis 73 sampai 75), dirakit di Blender ke `atap_haram.glb` (sekarang 212 KB).
+- **Peta dan navigasi** memuat semua tempat itu, dengan kartu penjelasan bersumber.
+- **Yang diperbaiki setelah dilihat di permainan**: kereta Pintu 5 tertutup pilar gerbang, titik Pintu 16 tidak bisa dicapai, dan tempat wudu terlalu sempit untuk dilewati.
+- **Uji**: 990 test dan build lulus. Pemain otomatis sampai di semua tempat; pria dan wanita dicoba di keempat bukaan. Tangga basemen, lift barat dan tangga atap diuji ulang dan sampai. Lima misi (umrah, interior, mw, zamzam, sai) selesai. Peta di layar 360 px tidak melebar.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): ruang 88 38, ruang 65 40, tempat wudu 35, kereta Pintu 5 43. Segitiga tertinggi dari kamera uji 269.432.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.

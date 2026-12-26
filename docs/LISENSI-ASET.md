@@ -65,6 +65,6 @@ Ka'bah, lantai dan serambi Utsmani (2026-12-26): modul `ka_*` dan `ut_*`, kain, 
 
 Lift, tangga dan eskalator (2026-12-26): modul `vt_*` dan `vertikal_haram.glb` dibuat skrip proyek sendiri. `docs/peta/lift-tangga-osm.json` adalah kutipan data OpenStreetMap (ODbL 1.0, © kontributor OpenStreetMap); berkas itu dan peta `docs/peta/lift-tangga.svg` yang dibuat darinya wajib mencantumkan sumbernya.
 
-Lantai atap Masjidil Haram (2026-12-26): modul `at_*` dan `atap_haram.glb` (penaungan, kereta golf, loket) dibuat skrip proyek sendiri, tanpa merek dan tanpa menyalin model kereta tertentu.
+Lantai atap Masjidil Haram (2026-12-26): modul `at_*` dan `atap_haram.glb` (penaungan, kereta golf, loket; sejak 2026-12-27 juga deret wudu, kereta listrik, kursi salat) dibuat skrip proyek sendiri, tanpa merek dan tanpa menyalin model kereta tertentu.
 
 Lantai Mataf Masjidil Haram (2026-12-26): modul `lm_*` dan `lantai_mataf.glb` (tiang, lengkung tepi, dinding berelung) dibuat skrip proyek sendiri, tanpa tulisan dan tanpa menyalin foto. Modul `bf_*` di berkas yang sama (deret pintu, saluran udara, dan rehal kosong untuk basemen sayap Raja Fahd) juga buatan sendiri.
