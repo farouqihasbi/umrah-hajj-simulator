@@ -5,7 +5,7 @@ import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
+import { GATES, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { MASAA, fromMasaa } from '../../config/world'
 import { levelAt } from '../../config/fahd'
@@ -14,7 +14,7 @@ import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -35,7 +35,6 @@ const DOMES = ROOF_DOMES.map<Mod>(([x, z, r]) => ({ p: [x, HH.main, z], s: [r, r
 /** kubah Safa: pusat, garis tengah 29 m dan tinggi puncak 40 m dari OSM (way 136524020) */
 const SAFA_AT = fromMasaa(0, MASAA.safaZ - 4)
 DOMES.push({ p: [SAFA_AT[0], HH.masaa, SAFA_AT[1]], s: [14.5, 10, 14.5] })
-const WHITE_DOME: Mod[] = [{ p: [KA_DOME[0], HH.ka, KA_DOME[1]], s: [26, 26, 26] }]
 
 /** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */
 const upperIndoors = (x: number, z: number) => inMainHall(x, z) || onEscUpper(x, z)
@@ -149,28 +148,6 @@ export function HaramMinarets() {
       <RigidBody type="fixed" colliders={false}>{MINARETS.map((m) => <CylinderCollider key={`${m.x},${m.z}`} args={[12, (m.h > 100 ? 3.6 : 2.8) + 1.4]} position={[m.x, 12, m.z]} />)}</RigidBody>
       <InstLod name="menara89" items={g.low} shadow />
       <InstLod name="menara137" items={g.tall} />
-    </>
-  )
-}
-
-/** perluasan Raja Abdullah di utara: massa tertutup (interior belum dibuat) */
-export function HaramEnvironment() {
-  const runs = useMemo(() => closedRuns(KA_EXT), [])
-  const wall = useMemo(() => runsGeo(runs, 0, HH.ka, ARCH, 3), [runs])
-  const roof = useMemo(() => capGeo(KA_EXT, [], HH.ka), [])
-  const g = useMemo(() => ({ low: extFacade(), up: extUpper(), crest: extCrest(), sky: extSkylights() }), [])
-  return (
-    <>
-      <RigidBody type="fixed" colliders={false}>
-        {runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, 10, 0.6]} position={[b.x, 10, b.z]} rotation={[0, b.ry, 0]} /> })}
-      </RigidBody>
-      <mesh geometry={wall}><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
-      <InstLod name="fasad" items={g.low} />
-      <InstLod name="fasad_krem" items={g.up} />
-      <InstLod name="mercon" items={g.crest} />
-      <InstLod name="atap_kaca" items={g.sky} />
-      <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
-      <InstLod name="kubah_putih" items={WHITE_DOME} />
     </>
   )
 }

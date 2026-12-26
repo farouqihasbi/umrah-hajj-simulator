@@ -6,7 +6,7 @@ import { MATAF_Y } from '../config/turunMataf'
 import { MAQAM, WORLD } from '../config/world'
 import { Abraj } from './Abraj'
 import { Maqam, TawafLamp } from './Kaaba'
-import { HaramArches, HaramColumns, HaramEnvironment, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
+import { HaramArches, HaramColumns, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
 import { capGeo } from './haram/geo'
@@ -20,6 +20,7 @@ import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramInnerEscalators } from './haram/InnerEscalators'
 import { HaramLantaiMataf } from './haram/LantaiMataf'
 import { HaramAtap } from './haram/Atap'
+import { HaramPerluasan } from './haram/Perluasan'
 import { HaramVertikal } from './haram/Vertikal'
 
 /** lantai Mataf: pelataran dan lorong beratap di sekelilingnya, satu bidang, dengan garis saf melingkar (config/saf.ts, digambar render/stoneStyle.ts), lampu awal tawaf, Maqam Ibrahim */
@@ -68,7 +69,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramGates />
       <HaramFacilities />
       <HaramMinarets />
-      <HaramEnvironment />
+      <HaramPerluasan night={night} />
       <HaramLighting night={night} />
       <Abraj night={night} />
     </>

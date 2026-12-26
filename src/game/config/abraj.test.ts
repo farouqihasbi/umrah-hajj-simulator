@@ -67,7 +67,7 @@ describe('Abraj Al-Bait dan hotel sekitar', () => {
   })
   test('tabrakan menutup semua dinding di kawasan jalan, dan tidak ada celah masuk ke podium dari pelataran', () => {
     const walls = cityWalls()
-    expect(walls.length).toBeLessThan(260)
+    expect(walls.length).toBeLessThan(290)
     for (const b of [...ABRAJ_PARTS, ...HOTELS_NEAR]) if (b.y0 < 10) for (const r of runsOf(b.p)) if (r.some(([x, z]) => x > WORLD.minX && x < WORLD.maxX && z > WORLD.minZ && z < WORLD.maxZ)) expect(walls.some((w) => w[0] === r[0] && w[1] === r[1])).toBe(true)
   })
   test('simpanan lama di tempat yang sekarang menjadi bangunan dipindah ke pelataran, titik lain tidak berubah', () => {

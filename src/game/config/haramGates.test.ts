@@ -11,7 +11,7 @@ test('tiap gerbang berada di dinding bangunannya dan +z lokal menghadap ke luar'
     if (g.on === 'masaa') {
       expect(ox).toBeGreaterThan(0.99); expect(toMasaa(...out)[0]).toBeGreaterThan(MASAA.x1); expect(toMasaa(...inn)[0]).toBeLessThan(MASAA.x1)
     } else {
-      const poly = g.on === 'sign' ? KA_EXT : MAIN_OUTER
+      const poly = g.on === 'utara' ? KA_EXT : MAIN_OUTER
       expect(distPoly(f.x, f.z, poly)).toBeLessThan(2.5) // gerbang tidak ditaruh sembarangan: menempel di garis dinding dari OSM
       expect(inPoly(out[0], out[1], poly)).toBe(false); expect(inPoly(inn[0], inn[1], poly)).toBe(true)
     }
@@ -26,9 +26,9 @@ test('gatePoint: sumbu x lokal sejajar dinding (tegak lurus arah keluar)', () =>
   }
 })
 
-test('gerbang yang zonanya belum dibuka berpintu tertutup; yang lain bisa dilewati', () => {
-  const utara = HARAM_ACCESS.find((z) => z.id === 'utara')!
-  for (const g of GATES) expect(gateSpec(g).open).toBe(g.on === 'sign' ? utara.open : true)
+test('semua gerbang bisa dilewati, termasuk Gerbang Raja Abdullah sejak zonanya dibuka', () => {
+  expect(HARAM_ACCESS.find((z) => z.id === 'utara')!.open).toBe(true)
+  for (const g of GATES) expect({ id: g.id, open: gateSpec(g).open }).toEqual({ id: g.id, open: true })
 })
 
 test('ukuran portal: bukaan setinggi orang bebas, dan empat gerbang utama ada', () => {
@@ -36,7 +36,7 @@ test('ukuran portal: bukaan setinggi orang bebas, dan empat gerbang utama ada', 
   expect([...MAIN_GATES].sort()).toEqual(['abdulaziz', 'abdullah', 'fahd', 'salam'])
 })
 
-test('Bab As-Salam bisa dijadikan tujuan navigasi dari Mataf; Gerbang Raja Abdullah tidak (zonanya belum dibuka)', async () => {
+test('Bab As-Salam bisa dijadikan tujuan navigasi dari Mataf, begitu juga Gerbang Raja Abdullah', async () => {
   const { HARAM_NAV_OPEN } = await import('../data/haramAccess')
   const { NAV_PLACES } = await import('../data/haramNav')
   const { findPath } = await import('../logic/navgraph')
@@ -44,5 +44,5 @@ test('Bab As-Salam bisa dijadikan tujuan navigasi dari Mataf; Gerbang Raja Abdul
   const path = findPath(HARAM_NAV_OPEN, 'hajar', 'g_salam', {})
   expect(path?.at(-1)).toBe('g_salam'); expect(path).toContain('masaa_salam')
   for (const id of ['abdulaziz', 'g_fahd']) expect(findPath(HARAM_NAV_OPEN, id, 'hajar', {})?.at(-1)).toBe('hajar')
-  expect(HARAM_NAV_OPEN.nodes.some((n) => n.id.includes('abdullah'))).toBe(false)
+  const utara = findPath(HARAM_NAV_OPEN, 'hajar', 'g_abdullah', {}); expect(utara?.at(-1)).toBe('g_abdullah'); expect(utara).toContain('g_quds')
 })

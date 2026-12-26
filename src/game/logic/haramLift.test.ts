@@ -105,8 +105,8 @@ describe('lift Masjidil Haram', () => {
     expect(inDoorway(lx + LIFT.half + 0.3, lz + 1.4)).toBe(false)
   })
 
-  test("lima lift: barat, timur, Gerbang Raja Fahd, Al-Arqam dan Marwah; keadaannya terpisah, kecepatan kabinnya sama", () => {
-    expect(LIFTS.map((l) => l.id)).toEqual(['barat', 'timur', 'fahd', 'arqam', 'marwah'])
+  test("enam lift: barat, timur, Gerbang Raja Fahd, Perluasan Raja Abdullah, Al-Arqam dan Marwah; keadaannya terpisah, kecepatan kabinnya sama", () => {
+    expect(LIFTS.map((l) => l.id)).toEqual(['barat', 'timur', 'fahd', 'abdullah', 'arqam', 'marwah'])
     callLift(1, 'arqam')
     expect(liftRigs.arqam.s.target).toBe(1); expect(liftRigs.marwah.s.target).toBe(0); expect(liftRigs.barat.s.target).toBe(1)
     liftRigs.arqam.s = liftStart(0)
@@ -124,7 +124,7 @@ describe('lift Masjidil Haram', () => {
       while (s.phase !== 'open' && sec < 60) { s = liftStep(s, 1 / 60, EMPTY, travel); sec += 1 / 60 }
       expect(s.floor).toBe(last); expect(liftY(s, l.ys)).toBe(l.ys[last]); expect(sec).toBeCloseTo(travel + LIFT.door, 0)
     }
-    expect(LIFTS.map((l) => l.ys.length)).toEqual([3, 2, 3, 2, 2])
+    expect(LIFTS.map((l) => l.ys.length)).toEqual([3, 2, 3, 2, 2, 2])
   })
 
   test('lift barat turun ke lantai Mataf dan lift timur menghubungkan Mataf dengan lantai dasar', () => {

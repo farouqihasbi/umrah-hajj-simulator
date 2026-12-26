@@ -23,7 +23,7 @@ export const MAIN_EAST: [Pt, Pt] = [r1(fromMasaa(MASAA.x0, MASAA.safaZ + 10.3)),
 /** ruas dinding ini adalah batas terbuka dengan Mas'a */
 export const isMasaaSide = ([a, b]: [Pt, Pt]) => a[0] === MAIN_EAST[0][0] && a[1] === MAIN_EAST[0][1] && b[0] === MAIN_EAST[1][0]
 export const MAIN_OUTER: Pt[] = [...MAIN_EAST, [75.9, -151.3], [74.9, -158.1], [9.6, -171.8], [-3.6, -179], [-64.9, -166.2], [-129, -124.5], [-165.1, -73.3], [-172, -7.6], [-231.8, 31.3], [-242.8, 82.7], [-228.2, 103.9], [-232.6, 122.1], [-215.2, 152.2], [-204.3, 152.7], [-192.4, 159.6], [-177.7, 182.2], [-126.3, 193], [-63.4, 152.3], [-17, 164.7], [0.3, 158.9], [38.6, 155.4], [45.8, 142.7], [89.2, 117.8], [103.5, 107.5]]
-/** perluasan Raja Abdullah di utara (relasi OSM 13020659), disederhanakan ±7 m; di permainan berupa massa tertutup */
+/** perluasan Raja Abdullah di utara (relasi OSM 13020659), disederhanakan ±7 m; interiornya di config/perluasan.ts */
 export const KA_EXT: Pt[] = [[32, -368], [21, -200], [-46, -196], [-98, -176], [-159, -124], [-193, -58], [-353, -115], [-373, -131], [-363, -157], [-344, -150], [-291, -239], [-305, -251], [-290, -268], [-277, -261], [-231, -291], [-236, -306], [-193, -333], [-180, -325], [-134, -355], [-139, -368], [-114, -377], [-109, -359], [-5, -373], [-5, -394], [24, -393]]
 
 /**
@@ -45,9 +45,9 @@ export const MINARETS: { x: number; z: number; h: number }[] = [
  * Gerbang: posisi, nama dan nomor dari node `entrance` OSM. Nomor gerbang pernah diubah;
  * angka di sini mengikuti OSM, dan pada 2026-12-23 nomor serta namanya sama dengan peta UmrahCore (docs/UKURAN.md).
  * Papan gerbang di lokasi tetap rujukan terakhir.
- * on: main = menembus dinding bangunan utama; masaa = di dinding timur Mas'a; sign = hanya papan (bangunan belum bisa dimasuki)
+ * on: main = menembus dinding bangunan utama; masaa = di dinding timur Mas'a; utara = di dinding Perluasan Raja Abdullah
  */
-export interface Gate { id: string; no: string; name: string; ar: string; pos: Pt; on: 'main' | 'masaa' | 'sign'; major?: boolean }
+export interface Gate { id: string; no: string; name: string; ar: string; pos: Pt; on: 'main' | 'masaa' | 'utara'; major?: boolean }
 export const GATES: Gate[] = [
   { id: 'abdulaziz', no: '1', name: 'Gerbang Raja Abdulaziz', ar: 'باب الملك عبدالعزيز', pos: [-37, 161], on: 'main', major: true },
   { id: 'ajyad3', no: '3', name: 'Bab Ajyad', ar: 'باب أجياد', pos: [21, 159], on: 'main' },
@@ -59,7 +59,7 @@ export const GATES: Gate[] = [
   { id: 'fath', no: '30', name: 'Gerbang Al-Fath', ar: 'باب الفتح', pos: [33, -168], on: 'main', major: true },
   { id: 'salam', no: '', name: 'Bab As-Salam', ar: 'باب السلام', pos: fromMasaa(MASAA.x1, -59), on: 'masaa', major: true },
   { id: 'nabi', no: '14', name: 'Gerbang An-Nabi', ar: 'باب النبي', pos: fromMasaa(MASAA.x1, 33), on: 'masaa' },
-  { id: 'abdullah', no: '100', name: 'Gerbang Raja Abdullah', ar: 'باب الملك عبدالله', pos: [-214, -320], on: 'sign', major: true },
+  { id: 'abdullah', no: '100', name: 'Gerbang Raja Abdullah', ar: 'باب الملك عبدالله', pos: [-214, -320], on: 'utara', major: true },
 ]
 export const GATE_HALF = 7
 

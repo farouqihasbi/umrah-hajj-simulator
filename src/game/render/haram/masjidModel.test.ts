@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, mainCrest, mainFacade, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { extCrest, extFacade, extSkylights, extUpper } from '../../data/perluasan'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))

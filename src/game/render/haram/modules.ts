@@ -1,4 +1,4 @@
-import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, FASAD_H, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
 import { ESC, ESC_BLOCKS, escFootprint, roofWells } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
@@ -72,9 +72,6 @@ export function facade(runs: [Pt, Pt][], poly: Pt[], height: number, tiers: numb
   return Array.from({ length: tiers }, (_, t) => along(long, FASAD_W, t * h, h / FASAD_H, poly)).flat()
 }
 export const mainFacade = (runs: [Pt, Pt][]) => facade(runs, MAIN_OUTER, HH.main, 2)
-/** perluasan utara: lantai bawah bermarmer abu-abu, dua lantai di atasnya krem berjendela hijau */
-export const extFacade = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] === 0)
-export const extUpper = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter((m) => m.p[1] > 0)
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd (config/haramEscalators.ts): fasadnya memakai modul yang sama dengan bangunan utama
  * ("serasi sepenuhnya dengan perluasan pertama", SPA), dua tingkat sampai 21 m; di atasnya dinding polos rumah tangga atap sampai 25 m.
@@ -91,9 +88,8 @@ export function escFacade(): Mod[] {
   })
 }
 export const escCrest = (): Mod[] => ESC_BLOCKS.flatMap((k) => { const fp = escFootprint(k); return along(loop(fp), FASAD_W, ESC.h + 0.5, 1, fp) })
-/** mercon di puncak dinding luar bangunan utama (tanpa sisi Mas'a) dan perluasan utara */
+/** mercon di puncak dinding luar bangunan utama (tanpa sisi Mas'a) */
 export const mainCrest = () => along(loop(MAIN_OUTER).filter((r) => !isMasaaSide(r) && Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) > 1.5), FASAD_W, HH.main, 1, MAIN_OUTER)
-export const extCrest = () => along(loop(KA_EXT), FASAD_W, HH.ka, 1, KA_EXT)
 /** serambi Utsmani di tepi Mataf: lengkung depannya menghadap Ka'bah; di antara tiang marmernya berdiri pilar batu */
 export const portico = (): Mod[] => along(porticoRuns(), PORTICO.bay, 0, 1, PORTICO_POLY)
 export const porticoPillars = (): Mod[] => porticoPiers().map(({ p, ry }) => ({ p: [p[0], 0, p[1]], ry }))
@@ -108,14 +104,4 @@ const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z
 /** lampu di kedua sisi jalur keliling: di antara tepi dalam atap dan lajur kereta golf, dan di luar jalur pejalan kaki (config/atap.ts) */
 export const roofLamps = (): Mod[] => [8, 40].flatMap((d) => along(loop(offsetRing(d)), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
 export const roofVents = (): Mod[] => along(ring(1.62), 26, HH.main).filter(onRoof(9)).map(({ p, ry }) => ({ p, ry }))
-/** kubah tengah perluasan utara dan bangunan atap berkaca biru yang mengelilinginya */
-export const KA_DOME: Pt = [-190, -210]
-export function extSkylights(): Mod[] {
-  const out: Mod[] = []
-  for (const [R, n] of [[56, 8], [96, 14], [136, 20]] as const) for (let k = 0; k < n; k++) {
-    const a = ((k + 0.5) * 2 * Math.PI) / n, x = KA_DOME[0] + Math.cos(a) * R, z = KA_DOME[1] + Math.sin(a) * R
-    if (inPoly(x, z, KA_EXT) && distPoly(x, z, KA_EXT) > 16) out.push({ p: [x, HH.ka, z], ry: -a + Math.PI / 2 })
-  }
-  return out
-}
 export const minarets = (tall: boolean): Mod[] => MINARETS.filter((m) => m.h > 100 === tall).map((m) => ({ p: [m.x, 0, m.z] }))

@@ -1,7 +1,8 @@
-import { FAHD_ESC, FAHD_LIFT, ROOF_H } from './fahd'
+import { FAHD_ESC, FAHD_LIFT, ROOF_H, levelAt } from './fahd'
 import { FAHD, HH, MAIN_OUTER, distSeg, inPoly, fromFahd, toFahd, type Pt } from './haram'
-import { DOWN, FAHD_STAIR, HEADROOM, SLAB_T, UPPER_H, holesIn } from './haramStairs'
+import { DOWN, FAHD_STAIR, HEADROOM, KA_INCLINES, SLAB_T, UPPER_H, holesIn, type Incline } from './haramStairs'
 import type { Ride } from './mall'
+import { KA_BRIDGES } from './perluasan'
 import { MASAA_RIDES } from './masaaUpper'
 
 /**
@@ -66,8 +67,8 @@ function onOutline(p: Pt, poly: Pt[]): Pt {
   })
   return best
 }
-/** pintu lantai atas di dinding ujung sayap, tempat jembatan tiap blok masuk (titik di garis dinding bangunan utama) */
-export const ESC_DOORS: Pt[] = ESC_BLOCKS.map((k) => onOutline(fromFahd(k.wall, ESC.axis), MAIN_OUTER))
+/** pintu lantai atas di dinding bangunan utama: di kedua ujung sayap tempat jembatan blok eskalator masuk, dan di ujung tiga jembatan ke Perluasan Raja Abdullah */
+export const ESC_DOORS: Pt[] = ESC_BLOCKS.map((k) => onOutline(fromFahd(k.wall, ESC.axis), MAIN_OUTER)).concat(KA_BRIDGES.map((b) => b.main))
 
 /** ruas dinding dipotong selebar `half` di kiri-kanan tiap titik bukaan yang menempel padanya */
 export function cutRuns(runs: [Pt, Pt][], openings: Pt[], half: number): [Pt, Pt][] {
@@ -191,13 +192,16 @@ export function stairNav(side: 1 | -1) {
   return { nave: fromFahd(0, lane), side: at(10, lane), foot: at(F.a0 - 1.8, F.b1), mid0: at(F.a1 + F.land / 2, F.b1), mid1: at(F.a1 + F.land / 2, F.b2), top: at(F.a0 - 0.9, F.b2), side1: at(13.5, 11.2), nave1: fromFahd(0, 11.2), roof: fromFahd(0, F.b2) }
 }
 /** eskalator antara lantai Mataf dan lantai dasar (config/turunMataf.ts); satu lajur per eskalator, arahnya menurut data */
-export const DOWN_RIDES: (Ride & { id: string })[] = DOWN.filter((i) => i.arah).map((i) => {
+const inclineRides = (list: Incline[]): (Ride & { id: string })[] => list.filter((i) => i.arah).map((i) => {
   const run = Math.hypot(i.top[0] - i.bottom[0], i.top[1] - i.bottom[1]), ux = (i.top[0] - i.bottom[0]) / run, uz = (i.top[1] - i.bottom[1]) / run
   const lo: [number, number, number] = [i.bottom[0], i.h0 + 0.05, i.bottom[1]], hi: [number, number, number] = [i.top[0], i.h1 + 0.05, i.top[1]], seconds = (FAHD_ESC.seconds * (i.h1 - i.h0)) / UPPER_H
-  return i.arah === 'naik' ? { zone: 'makkah', level: -1, on: pad([i.bottom[0] - ux * 0.5, i.bottom[1] - uz * 0.5]), from: lo, to: hi, seconds, id: i.id } : { zone: 'makkah', level: 0, on: pad([i.top[0] + ux * 0.5, i.top[1] + uz * 0.5]), from: hi, to: lo, seconds, id: i.id }
+  return i.arah === 'naik' ? { zone: 'makkah', level: levelAt(i.h0), on: pad([i.bottom[0] - ux * 0.5, i.bottom[1] - uz * 0.5]), from: lo, to: hi, seconds, id: i.id } : { zone: 'makkah', level: levelAt(i.h1), on: pad([i.top[0] + ux * 0.5, i.top[1] + uz * 0.5]), from: hi, to: lo, seconds, id: i.id }
 })
+export const DOWN_RIDES = inclineRides(DOWN)
+/** delapan kelompok eskalator Perluasan Raja Abdullah */
+export const KA_RIDES = inclineRides(KA_INCLINES)
 /** semua eskalator kawasan Makkah yang bisa dinaiki pemain: dua kelompok eskalator dalam dan dua kelompok ke atap di atasnya, dua bangunan eskalator, eskalator Al-Arqam ke lantai satu Mas'a, dan eskalator ke lantai Mataf */
-export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ROOF_RIDES, ...ESC_RIDES, ...MASAA_RIDES, ...DOWN_RIDES]
+export const MAKKAH_RIDES: Ride[] = [...INNER_RIDES, ...ROOF_RIDES, ...ESC_RIDES, ...MASAA_RIDES, ...DOWN_RIDES, ...KA_RIDES]
 
 /** bagian dinding ujung sayap di garis pintu jembatan yang tetap tertutup: di bawah lantai atas, dan ambang di atas pintu */
 export const ESC_DOOR_FILL: [number, number][] = [[0, UPPER_H], [UPPER_H + ESC.doorH, HH.main]]

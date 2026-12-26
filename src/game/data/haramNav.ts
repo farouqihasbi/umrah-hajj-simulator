@@ -10,6 +10,8 @@ import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
 import { INTERIOR } from './interior'
+import { KA_BRIDGES } from '../config/perluasan'
+import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
 import { liftDef } from '../logic/haramLift'
 
@@ -208,6 +210,33 @@ const roofNodes: NavNode[] = [], roofEdges: NavEdge[] = []
 inNodes.push(n('fahd_out', INTERIOR.start[0], INTERIOR.start[1]), n('lt2_ujung', FAHD_NAVE_END[0], FAHD_NAVE_END[1], 1), n('pandang', INTERIOR.view[0], INTERIOR.view[1], 1))
 inEdges.push({ a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_utara_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
 
+/**
+ * Perluasan Raja Abdullah (config/perluasan.ts): poros kehormatan dari Gerbang Al-Quds sampai Gerbang Raja Abdullah, lintasan di depan pintu-pintu sisi Ka'bah, dua dari delapan
+ * kelompok eskalator, lift, dan tiga jembatan ke lantai atas masjid lama. Titik beloknya dicari di antara tiang; haramNav.test.ts memeriksa semua ruasnya.
+ */
+const kaNodes: NavNode[] = [], kaEdges: NavEdge[] = []
+{
+  const w = (...ids: string[]) => { for (let i = 1; i < ids.length; i++) kaEdges.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
+  const p = (id: string, q: Pt, floor = 0) => { kaNodes.push(n(id, ...q, floor)) }
+  const S = 207, G = kutub(292)
+  p('ka_s0', kutub(S)); p('ka_s18', kutub(S, 18 * KA_U)); p('ka_s22', kutub(S, -22 * KA_U)); p('ka_s_belok', [-89, -184]); p('ka_fath_belok', [-9, -198])
+  p('ka_poros', kutub(262)); p('ka_kubah', G); p('ka_gerbang_dalam', kutub(378)); p('g_abdullah', gate('abdullah').pos); p('ka_luar', kutub(396))
+  w('g_quds', 'ka_s0', 'ka_poros', 'ka_kubah', 'ka_gerbang_dalam', 'g_abdullah', 'ka_luar'); w('g_hudaybiyah', 'ka_s18', 'ka_s0'); w('g_fath', 'ka_fath_belok', 'ka_s22', 'ka_s_belok', 'ka_s0')
+  p('ka_lift0', KA_LIFT.stand); p('ka_lift1', KA_LIFT.stand, 1); w('ka_poros', 'ka_lift0'); kaEdges.push({ a: 'ka_lift0', b: 'ka_lift1', kind: 'lift' })
+  for (const [id, belok] of [['b1', [[-189, -170]]], ['t1', [[-106, -226]]]] as [string, Pt[]][]) {
+    const g = KA_ESC.find((e) => e.id === id)!, foot = g.r + KA_ESC_RUN, q = `ka_${id}`
+    p(`${q}_depan`, kutub(foot + 3.5, g.a)); p(`${q}_naik_0`, kutub(foot + 0.5, g.a, 1.3)); p(`${q}_turun_0`, kutub(foot + 0.5, g.a, -1.3))
+    p(`${q}_naik_1`, kutub(g.r - 0.5, g.a, 1.3), 1); p(`${q}_turun_1`, kutub(g.r - 0.5, g.a, -1.3), 1); p(`${q}_atas`, kutub(g.r - 3.5, g.a), 1)
+    belok.forEach((c, i) => p(`${q}_belok${i}`, c)); w('ka_poros', ...belok.map((_, i) => `${q}_belok${i}`), `${q}_depan`)
+    w(`${q}_depan`, `${q}_naik_0`); w(`${q}_turun_0`, `${q}_depan`); w(`${q}_naik_1`, `${q}_atas`, `${q}_turun_1`)
+    kaEdges.push({ a: `${q}_naik_0`, b: `${q}_naik_1`, kind: 'escalator', oneWay: true }, { a: `${q}_turun_1`, b: `${q}_turun_0`, kind: 'escalator', oneWay: true })
+  }
+  // lantai atas: di depan ketiga jembatan, lalu ke lantai atas masjid lama
+  for (const b of KA_BRIDGES) { p(`ka_j_${b.id}`, kutub(b.r1 + 8, b.a), 1); p(`ka_j_${b.id}_lama`, kutub(b.r0 - 6, b.a), 1); w(`ka_j_${b.id}`, `ka_j_${b.id}_lama`) }
+  p('ka_atas_belok', [-78, -191], 1); p('ka_atas_lift', [-172, -157], 1); p('ka_atas_1', [-174, -182], 1); p('ka_atas_2', [-176, -217], 1); p('ka_pandang', kutub(307.8, 0, 22), 1)
+  w('ka_lift1', 'ka_atas_lift', 'ka_b1_atas', 'ka_j_barat', 'ka_atas_belok', 'ka_j_tengah', 'ka_j_timur'); w('ka_t1_atas', 'ka_j_tengah'); w('ka_b1_atas', 'ka_atas_1', 'ka_atas_2', 'ka_pandang'); w('ka_j_barat_lama', 'teras_b')
+}
+
 export const HARAM_NAV: NavGraph = {
   nodes: [
     // pelataran Mataf (lingkar luar, jauh dari Ka'bah dan Hijir Ismail)
@@ -231,7 +260,7 @@ export const HARAM_NAV: NavGraph = {
     // lorong timur ke Mas'a, Safa dan Marwah
     // fasilitas yang sudah ada di permainan: tempat minum Zamzam dan area shalat di belakang Maqam Ibrahim
     n('zamzam', ZAMZAM_STAND[0], ZAMZAM_STAND[1], M), n('maqam', MAQAM_PRAY[0], MAQAM_PRAY[1], M),
-    ...downNodes, ...gateNodes, ...facNodes, ...escNodes, ...inNodes, ...roofNodes,
+    ...downNodes, ...gateNodes, ...facNodes, ...escNodes, ...inNodes, ...roofNodes, ...kaNodes,
     n('masaa_w', 100, 0), n('masaa', 113, 0), m('safa', MASAA_MID_X, MASAA.safaZ - 4), m('masaa_mid', MASAA_MID_X, 0), m('marwah', MASAA_MID_X, MASAA.marwahZ + 6),
     // Bab As-Salam di dinding timur Mas'a: simpul di lintasan sejajar gerbang, lalu simpul di ambang gerbang
     m('masaa_salam', MASAA_MID_X, SALAM_Z), m('g_salam', MASAA.x1 + 0.5, SALAM_Z),
@@ -252,7 +281,7 @@ export const HARAM_NAV: NavGraph = {
       ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_mid', 'masaa_salam'], ['masaa_salam', 'marwah'], ['masaa_salam', 'g_salam'],
       ['masaa_mid', 'masaa_nabi'], ['masaa_nabi', 'safa'], ['masaa_nabi', 'g_nabi'], ['g_nabi', 'nabi_luar'], ['nabi_luar', 'arqam'], ['g_salam', 'salam_luar'], ['salam_luar', 'marwah_luar'], ['marwah_luar', 'tangga_marwah'],
       ['m1_arqam', 'safa_1'], ['m1_arqam', 'm1_marwah'], ['m1_marwah', 'marwah_1']] as [string, string][]).map(([a, b]): NavEdge => ({ a, b, kind: 'walk' })),
-    ...downEdges, ...gateEdges, ...facEdges, ...escEdges, ...inEdges, ...roofEdges, ...upEdges,
+    ...downEdges, ...gateEdges, ...facEdges, ...escEdges, ...inEdges, ...roofEdges, ...kaEdges, ...upEdges,
     { a: 'zamzam', b: 'mataf_e', kind: 'walk' }, { a: 'zamzam', b: 'hajar', kind: 'walk' }, { a: 'maqam', b: 'hajar', kind: 'walk' },
     { a: 'lift_0', b: 'lift_1', kind: 'lift' },
     { a: 'tangga_0', b: 'tangga_1', kind: 'stairs' },
@@ -301,6 +330,13 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'pandang', name: 'Teras di ujung lorong Gerbang Raja Fahd (pandangan ke Ka\'bah)', cat: 'Pandangan' },
   ...ESC_BLOCKS.map((k): NavPlace => ({ id: `esk_${k.id}_depan`, name: `${k.name} (Perluasan Raja Fahd)`, cat: 'Akses lantai', note: 'tapak dari peta; susunan di dalamnya perkiraan' })),
   { id: 'lt2_kubah', name: 'Ruang salat lantai atas sayap Raja Fahd (bawah kubah tengah)', cat: 'Ibadah' },
+  { id: 'g_abdullah', name: 'Gerbang Raja Abdullah (100)', cat: 'Gerbang', note: 'di Perluasan Raja Abdullah' },
+  { id: 'ka_kubah', name: 'Perluasan Raja Abdullah · lorong kehormatan (bawah kubah utama)', cat: 'Ibadah', note: 'letak kubah dari peta; tiang dan lebar lorongnya perkiraan' },
+  { id: 'ka_pandang', name: 'Perluasan Raja Abdullah · balkon lantai atas di sisi kubah', cat: 'Pandangan', note: 'letak kubah dari peta; tiang dan pagarnya perkiraan' },
+  { id: 'ka_b1_depan', name: 'Eskalator Perluasan Raja Abdullah (sisi barat)', cat: 'Akses lantai', note: 'letak dari peta terbuka; arah lajurnya ditentukan simulasi' },
+  { id: 'ka_t1_depan', name: 'Eskalator Perluasan Raja Abdullah (sisi timur)', cat: 'Akses lantai', note: 'letak dari peta terbuka; arah lajurnya ditentukan simulasi' },
+  { id: 'ka_lift0', name: 'Lift Perluasan Raja Abdullah (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda; keberadaannya dari sumber, letaknya penempatan simulasi', access: true },
+  { id: 'ka_lift1', name: 'Lift Perluasan Raja Abdullah (lantai atas)', cat: 'Akses lantai', note: 'akses kursi roda; keberadaannya dari sumber, letaknya penempatan simulasi', access: true },
   { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
 ]
 export const HOTEL_NODE = 'hotel'

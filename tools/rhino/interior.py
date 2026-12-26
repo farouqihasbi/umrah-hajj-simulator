@@ -17,7 +17,8 @@
 #            (dirakit build_tahap1.py), 42 sampai 45 serambi Utsmani di tepi Mataf: dinding lengkung batu pasir, kubahnya, tiang marmer, pilar batu
 #            (dirakit build_tahap2.py), 46 sampai 56 lift, tangga dan eskalator Masjidil Haram: anak tangga, badan dan ujung eskalator, anak tangga marmer, pagar,
 #            tiang ujung, muka pintu lift, daun pintu, dinding poros, mahkota, kabin (dirakit build_vertikal_haram.py), 57 sampai 59 atap Masjidil Haram:
-#            penaungan, kereta golf, loket (dirakit build_atap_haram.py), 60 dinding lorong lantai Mataf (dirakit build_lantai_mataf.py); arti ukurannya ditulis di fungsi masing-masing
+#            penaungan, kereta golf, loket (dirakit build_atap_haram.py), 60 dinding lorong lantai Mataf (dirakit build_lantai_mataf.py),
+#            61 sampai 65 Perluasan Raja Abdullah: pilar, lampu segi delapan, dinding halaman, atap kaca geser, medali lantai (dirakit build_abdullah.py); arti ukurannya ditulis di fungsi masing-masing
 #   bentang  jarak antar-as tiang (lengkungan, plafon)      tinggi   tinggi plafon dari lantai
 #   tebal    tebal dinding lengkungan                      kaki     setengah lebar kaki lengkung (dengan pilar: setengah lebar pilar);
 #                                                                   kapital: jari-jari tiang di tempat kapital
@@ -1322,12 +1323,88 @@ def bangun(p):
         rel('lis', 'emas', 0, w, [(0, yp), (.03, yp + .01), (.03, yp + .04), (.01, yp + .05)], [(1, 3), None, None]); bid('pita', 'pita', 0, w, yp + .05, yp + .30, .01, K3, 'xv', [-w, w])
         rel('pelipit', 'putih', 0, w, [(.01, yp + .30), (.05, yp + .33), (.05, yp + .38), (.16, yp + .46), (.16, yp + .50)], [(1, 4), (1, [0, 1]), None]); rel('cahaya', '', 0, w, [(.16, yp + .50), (.10, yp + .53)], K2, bahan='cahaya', arah=(0, 1, .3)); bid('atas', 'putih', 0, w, yp + .30, H, 0, K3)
 
+    def muka4(nama, uv, x0, x1, y0, y1, z, kisi, peta='p', bahan=OR):
+        """lembar tempel di keempat muka benda persegi, di x0..x1 (dan cerminnya) pada jarak z dari sumbu"""
+        bid(nama, uv, x0, x1, y0, y1, z, kisi, peta, None, bahan)
+        tambah(nama, bahan, uv, lambda i, j: (z, y0 + (y1 - y0) * j, x0 + (x1 - x0) * i), 1, 1, kisi, (1, 0, 0), peta)
+
+    def pilar_abdullah():
+        """pilar persegi Perluasan Raja Abdullah: umpak granit gelap bertingkat, badan marmer krem dengan lajur gelap di tiap muka, gelang emas, kapital mekar berceruk, dan lentera
+        di tiap muka. kaki = setengah badan, awal = puncak kapital (awal lengkung), sayap = setengah papan kapital, dalam = tinggi kapital, tinggi = plafon, tebal = setengah inti di atas kapital"""
+        k, y0, A, hk, H, c = p['kaki'], p['awal'], p['sayap'], p['dalam'], p['tinggi'], p['tebal']; yk = y0 - hk
+        if A <= k: raise ValueError('papan kapital harus lebih lebar daripada badan pilar')
+        segi('umpak', 'gelap', [(k + .16, 0), (k + .16, .30), (k + .11, .36), (k + .11, .52), (k + .04, .60), (k + .04, .70), (k, .76)], [(1, 6), (1, [0, .17, .5, 1]), None])
+        segi('badan', 'marmer', [(k, .76), (k, yk)], [(1, 1), (1, 1), None], 'uv'); segi('badan', 'marmer', [(k, 0), (k, yk)], [None, None, (1, 1)], 'uv')
+        muka4('lajur', 'gelap', k * .30, k * .52, 1.0, yk - .22, k + .008, K2); muka4('lajur', 'emas', k * .27, k * .30, 1.0, yk - .22, k + .008, K1); muka4('lajur', 'emas', k * .52, k * .55, 1.0, yk - .22, k + .008, K1)
+        segi('gelang', 'emas', [(k, yk - .12), (k + .04, yk - .10), (k + .04, yk - .03), (k, yk - .01)], [(1, 3), None, None]); f = lambda q: yk + hk * q
+        segi('kapital', 'putih', [(k, yk), (k + .03, f(.10)), (k + (A - k) * .35, f(.30)), (k + (A - k) * .55, f(.36))], [(1, 3), None, None]); segi('ceruk', 'relung', [(k + (A - k) * .55, f(.36)), (A - .05, f(.74))], [(1, 1), None, None], 'uv')
+        segi('ceruk', 'relung', [(k, yk), (A, f(.78))], [None, (1, 1), None], 'uv'); segi('papan', 'putih', [(A - .05, f(.74)), (A, f(.79)), (A, y0 - .03), (A - .03, y0), (.001, y0)], [(1, 4), (1, [0, .5, 1]), None]); segi('kapital', 'putih', [(k, yk), (A, y0), (.001, y0)], [None, None, (1, 2)])
+        segi('inti', '', [(c, y0), (c, H)], K3)
+        # lentera segi enam pipih di tiap muka: rumah emas, kaca berpendar, dan kait
+        for x, z in ((0, 1), (1, 0)):
+            P = lambda u, y, d, x=x, z=z: (k + d, y, u) if x else (u, y, k + d)
+            ar = (1, 0, 0) if x else (0, 0, 1); yl = 2.75; bk = [(.001, -.20, .15), (.10, -.10, .15), (.16, .0, .15), (.18, .40, .15), (.09, .56, .15), (.001, .74, .15)]
+            for nm, b, uv, a, e in (('lentera', OR, 'emas', 0, 2), ('nyala', 'cahaya', '', 2, 3), ('lentera', OR, 'emas', 3, 5)):
+                q = bk[a:e + 1]; tambah(nm, b, uv, lambda i, j, q=q, P=P: P(q[j][0] * (1, .6)[i], yl + q[j][1], .04 + (.10, .24)[i] * (q[j][0] / .18) ** .5), 1, len(q) - 1, K2, ar)
+                tambah(nm, b, uv, lambda i, j, q=q, P=P: P(q[j][0] * .6 * (1 - i), yl + q[j][1], .04 + .24 * (q[j][0] / .18) ** .5), 1, len(q) - 1, K2, ar)
+
+    def lampu_segi8():
+        """lampu gantung dua tingkat segi delapan: gelang emas berpanel kaca menyala, delapan jari, batang berbonggol dan mangkuk bawah. y = 0 di titik gantungnya; garis = garis tengah, gantung = panjang"""
+        R, g = p['garis'] / 2, p['gantung']; hb = .46
+        if g < 1.8: raise ValueError('lampu terlalu pendek')
+        for r, y in ((R, -g + .35), (R * .58, -g + 1.05)):
+            pr = [(r - .12, y), (r, y), (r + .05, y + .06), (r + .05, y + hb - .06), (r, y + hb), (r - .12, y + hb), (r - .12, y)]
+            segi8('gelang', 'emas', pr, [(3, 6), None, None]); segi8('gelang', 'emas', [(r - .12, y), (r + .05, y), (r + .05, y + hb), (r - .12, y + hb), (r - .12, y)], [None, (3, 4), None]); segi8('nyala', '', [(r + .062, y + .10), (r + .062, y + hb - .10)], K1, bahan='cahaya')
+            segi8('nyala', '', [(r - .10, y - .012), (r + .02, y - .012)], [(3, 1), (3, 1), None], bahan='cahaya', arah=(0, -1, 0)); segi8('nyala', '', [(r + .05, y), (r + .05, y + hb)], [None, None, (3, 1)], bahan='cahaya')
+            for q in (math.pi / 8, 3 * math.pi / 8):
+                c, s = math.cos(q), math.sin(q)
+                for b in (1, -1): orn('jari', 'emas', lambda i, j, b=b, c=c, s=s, r=r, y=y: (r * .98 * i * c - b * s * .02 * (2 * j - 1), y + hb + .30 * (1 - i), r * .98 * i * s + b * c * .02 * (2 * j - 1)), 1, 1, K2, (0, b, 0))
+        putar('batang', OR, 'emas', [(.02, -g + .1), (.10, -g + .3), (.05, -g + .6), (.12, -g + .9), (.045, -g + 1.2), (.09, -g + 1.6), (.03, -g + 1.9), (.03, -.2), (.16, -.06), (.16, 0)], [(4, 9), (2, [0, .5, 1]), (1, 1)], n=4, halus=False)
+        putar('mangkuk', 'cahaya', '', [(.0001, -g), (.14, -g + .03), (.26, -g + .13), (.30, -g + .28)], [(6, 4), (3, 2), None], n=6)
+
+    def dinding_halaman():
+        """satu petak dinding halaman dalam dan kubah: pilaster di kedua tepi, jendela lengkung tinggi berkaca hijau dengan kisi, pagar renda di bawahnya, pita dan pelipit. +z ke halaman.
+        garis = lebar jendela, awal = awal lengkung, puncak = puncaknya, batu = lebar bingkai, dalam = tinggi pagar renda, pelipit = tinggi pita, tinggi = sisi atas"""
+        w, H, r, ys, ya, b, yp, yl = p['bentang'] / 2, p['tinggi'], p['garis'] / 2, p['awal'], p['puncak'], p['batu'], p['pelipit'], p['dalam']; f = lancip(r, ya - ys, ys, w); N = 12; pl = .34; W2 = [-w, w, 0, 2 * w]
+        if r + b > w - pl - .05 or ya + b * 1.25 > yp - .05: raise ValueError('jendela terlalu besar untuk petak dinding')
+        KJ = [-r, r, yl, ya]; Z = -.16
+        for l, n in enumerate((12, 6, 3)):
+            K = [None] * 3; K[l] = (n, 1); q = b if l < 2 else 0
+            orn('kaca', 'jendela', lambda i, j, l=l: (lambda c: (c[0], ys if j == 0 else c[1], Z if l < 2 else 0))(f(i / N)), N, 1, K, ZP, 'xy', KJ); orn('muka', 'marmer', lambda i, j, q=q: (lambda c: (c[0], c[1] if j == 0 else yp, 0))(f(i / N, q)), N, 1, K, ZP, 'xy', W2)
+            K = [None] * 3; K[l] = (1, 1); bid('dinding', 'marmer', r + q, w, .16, ys, 0, K, 'xy', W2); bid('muka', 'marmer', r + q, w, ys, yp, 0, K, 'xy', W2); bid('kaca', 'jendela', 0, r, yl, ys, Z if l < 2 else 0, K, 'xy', KJ); bid('renda', 'kisi', 0, r + q, .16, yl, .02, K, 'xy', [-r - b, r + b, 0, 2 * (r + b)])
+        pr = [(0, Z), (0, .05), (b * .2, .08), (b * .6, .08), (b * .75, .03), (b, .03), (b, 0)]; pk = [(0, Z), (0, .06), (b, 0)]
+        for prof, kis in ((pr, [(12, 6), None, None]), (pk, [None, (6, 2), None])):
+            orn('bingkai', 'kuning', lambda i, j, prof=prof: (*f(i / N, prof[j][0]), prof[j][1]), N, len(prof) - 1, kis, (-.4, -.4, 1))
+            orn('bingkai', 'kuning', lambda i, j, prof=prof: (r + prof[j][0], yl + (ys - yl) * i, prof[j][1]), 1, len(prof) - 1, [None if k is None else (1, k[1]) for k in kis], (-.4, 0, 1))
+        rel('ambang', 'putih', 0, w, [(.02, 0), (.14, .02), (.14, .14), (.02, .16)], [(1, 3), (1, [0, .5, 1]), None]); rel('birai', 'putih', 0, r + b, [(.02, yl - .10), (.12, yl - .08), (.12, yl), (Z, yl + .02)], [(1, 3), None, None], arah=(0, .3, 1))
+        balok3('pilaster', 'marmer_pilar', w - pl, w, .16, yp, 0, .12, K2); rel('lis', 'emas', 0, w, [(.12, yp), (.16, yp + .02), (.16, yp + .07), (.05, yp + .09)], [(1, 3), None, None]); bid('pita', 'pita', 0, w, yp + .09, yp + .62, .05, K3, 'xv', [-w, w])
+        rel('pelipit', 'putih', 0, w, [(.05, yp + .62), (.10, yp + .66), (.10, yp + .76), (.26, yp + .92), (.26, H - .06), (0, H)], [(1, 5), (1, [0, .6, .8, 1]), None]); bid('atas', 'putih', 0, w, yp + .62, H, .05, [None, None, (1, 1)]); bid('bawah', 'putih', 0, w, 0, .16, .02, [None, None, (1, 1)])
+
+    def atap_kaca_geser():
+        """atap kaca geser satu halaman: kubah pelana kaca di atas bingkai, dengan rusuk logam di kedua mukanya. bentang dan garis = ukuran luar, tinggi = puncak, awal = tinggi bingkai, sel = jumlah petak per setengah panjang"""
+        w, d, H, h, n = p['bentang'] / 2, p['garis'] / 2, p['tinggi'], p['awal'], int(round(p['sel'])); L = lambda t: (d * (1 - t), h + (H - h) * math.sin(math.pi / 2 * t) ** .8)       # t 0 = tepi, 1 = puncak
+        tambah('kaca', 'kaca', '', lambda i, j: (w * i, L(j / 8)[1], L(j / 8)[0]), 1, 8, [(1, 8), (1, 4), (1, 2)], (0, 1, .5)); tambah('kaca', 'kaca', '', lambda i, j: (w, h + (L(i / 8)[1] - h) * j, L(i / 8)[0]), 8, 1, [(8, 1), (4, 1), (2, 1)], (1, 0, 0))
+        for s in (1, -1):                                       # rusuk: pita di sisi luar dan sisi dalam kaca
+            for i in range(n + 1):
+                x = w * i / n
+                orn('rusuk', 'baja', lambda a, j, x=x, s=s: (max(0, x + .09 * (2 * a - 1)) if x < w else x - .14 * a, L(j / 8)[1] + .05 * s, L(j / 8)[0]), 1, 8, [(1, 8), (1, 4), (1, 2) if i % 2 == 0 else None], (0, s, .5 * s))
+            for t in (.0, .33, .66, 1): orn('rusuk', 'baja', lambda i, j, t=t, s=s: (w * i, L(t)[1] + .06 * s, max(0, L(t)[0] + .08 * (1 - 2 * j))), 1, 1, K2, (0, s, 0))
+        for z, a in ((d, 1), (d - .5, -1)): orn('bingkai', 'putih', lambda i, j, z=z: (w * i, h * j, z), 1, 1, K3, (0, 0, a))
+        for x, a in ((w, 1), (w - .5, -1)): orn('bingkai', 'putih', lambda i, j, x=x: (x, h * j, d * i), 1, 1, K3, (a, 0, 0))
+        orn('bingkai', 'putih', lambda i, j: (w * i, h, d - .5 * j), 1, 1, K2, (0, 1, 0)); orn('bingkai', 'putih', lambda i, j: (w - .5 * j, h, d * i), 1, 1, K2, (0, 1, 0))
+
+    def medali_lantai():
+        """medali marmer bundar di lantai di bawah kubah utama; bentang = garis tengahnya, batu = lebar lis emas di tepinya"""
+        R, b = p['bentang'] / 2, p['batu']; q = lambda r, i: (r * math.cos(math.pi / 2 * i / 12), 0, r * math.sin(math.pi / 2 * i / 12))
+        orn('medali', 'medali', lambda i, j: q(max(.001, (R - b) * j), i), 12, 1, [(12, 1), (8, 1), (4, 1)], (0, 1, 0), 'xz', [-R, R, -R, R]); orn('lis', 'emas', lambda i, j: q(R - b + b * j, i), 12, 1, [(12, 1), (8, 1), None], (0, 1, 0))
+
     JENIS = (lengkungan, plafon, lampu, kapital, kubah, sekat, tiang_batu, lengkung_polos, kubah_pendentif, kubah_luar, mihrab, mimbar, lampu_cincin, mahkota, tenda,
              tiang_nabawi, lengkung_belang, plafon_petak, lampu_nabawi, kubah_geser_dalam, kisi_kamar, mihrab_nabawi, mimbar_nabawi, mukabbariyah, lampu_utsmani, dinding_kiblat, dakka, balok_lentera,
              tiang_haram, masaa_dinding, masaa_tiang, masaa_plafon, masaa_lampu, masaa_hijau, bukit, cincin_safa, pintu_marwah, ambang,
              maqam, lentera_hijr, gerbang_hijr, serambi, serambi_kubah, serambi_tiang, serambi_pilar,
              esk_anak, esk_badan, esk_ujung, tangga_anak, tangga_pagar, tangga_tiang, lift_portal, lift_daun, lift_dinding, lift_mahkota, lift_kabin,
-             atap_kanopi, atap_kereta, atap_loket, dinding_lorong); j = int(round(p['jenis']))
+             atap_kanopi, atap_kereta, atap_loket, dinding_lorong,
+             pilar_abdullah, lampu_segi8, dinding_halaman, atap_kaca_geser, medali_lantai); j = int(round(p['jenis']))
     if not 1 <= j <= len(JENIS): raise ValueError('jenis tidak dikenal: %s' % j)
     JENIS[j - 1]()
     return surf, json.dumps({'param': p, 'lod': lod}, separators=(',', ':'))

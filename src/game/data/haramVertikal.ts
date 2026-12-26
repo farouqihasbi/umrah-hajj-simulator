@@ -4,6 +4,7 @@ import { FAHD_RISES, INCLINES, UPPER_H, fahdLanding, holeRails, slabY } from '..
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { fromMasaa } from '../config/world'
 import { LIFTS } from '../logic/haramLift'
+import { kaRails } from './perluasan'
 import type { Mod } from '../render/haram/modules'
 
 /**
@@ -56,6 +57,7 @@ export function rails(): Rail[] {
   for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
   for (const g of [...INNER_ESC, ...ROOF_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
+  kaRails().forEach(flat(UPPER_H))
   for (const k of ANNEXES) annexRails().forEach(([p, q]) => flat(MASAA_UP.y)([fromMasaa(p, annexTop(k)), fromMasaa(q, annexTop(k))]))
   return out
 }

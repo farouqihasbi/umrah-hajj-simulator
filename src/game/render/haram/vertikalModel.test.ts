@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { inKa } from '../../config/perluasan'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
@@ -40,8 +41,10 @@ test('eskalator: satu lajur gambar per lajur yang membawa pemain, badannya menya
     // setelah bergeser satu anak tangga penuh, yang teratas tepat di lantai puncak; pada fase 0 yang terbawah tersembunyi di bawah lantai
     const top = g.steps[g.steps.length - 1], r = h / Math.round(h / VT.rise)
     expect(top.p[1] + r).toBeCloseTo(l.y1 + ESC_LIFT, 6); expect(g.steps[0].p[1]).toBeCloseTo(l.y0 - r + ESC_LIFT, 6)
-    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah (badan eskalator ke atap: 3,9% karena tingginya 11,2 m)
-    for (const [m, tol] of [[first, 0.04], [top, 0.01]] as const) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(tol); expect(Math.abs(m.s![2] - 1)).toBeLessThan(tol) }
+    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah (badan eskalator ke atap: 3,9% karena tingginya 11,2 m);
+    // di Perluasan Raja Abdullah panjang datarnya 14,3 m menurut peta, jadi untuk naik 9,8 m badannya dipendekkan 16% (kemiringan 34,4°)
+    const ka = inKa(...l.foot) ? 0.16 : 0
+    for (const [m, tol] of [[first, ka || 0.04], [top, ka || 0.01]] as const) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(tol); expect(Math.abs(m.s![2] - 1)).toBeLessThan(tol) }
   }
 })
 

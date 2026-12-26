@@ -72,7 +72,7 @@ export const SPAWN: [number, number] = [14, 40]
 
 // ---------- Fase 2: Mas'a, Zamzam, rute ----------
 /** batas dunia yang bisa dijelajahi */
-export const WORLD = { minX: -270, maxX: 200, minZ: -345, maxZ: 330 } as const
+export const WORLD = { minX: -400, maxX: 200, minZ: -425, maxZ: 330 } as const
 
 /**
  * Mas'a: lintasan sa'i di timur Ka'bah, Safa di selatan dan Marwah di utara.

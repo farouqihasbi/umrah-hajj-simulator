@@ -1,6 +1,6 @@
 import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
 import { MATAF_Y } from '../config/turunMataf'
-import { GATES, KA_EXT, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
+import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, toFahd, wallRuns, type Pt } from '../config/haram'
 import { INNER_FOOT, escBlockAt, inInnerWell, innerEscHeight, onRoofEsc } from '../config/haramEscalators'
 import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
 import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
@@ -9,6 +9,7 @@ import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
 import { LORONG, SEKAT, aisleArches, prayerScreens } from './haramInterior'
 import { KERETA, PAGAR, brassFences, zamzamCarts } from './haramPerlengkapan'
 import { INTERIOR, UPPER_Y } from './interior'
+import { kaBlocked } from './perluasan'
 
 /**
  * Benda padat Masjidil Haram sebagai data murni, untuk menguji SELURUH jalur NPC (master prompt V3 bagian 10, rencana fase D):
@@ -102,7 +103,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inHole(x, z, 0) && Math.abs((downHeight(x, z) ?? 9) - y) > 0.35) return 'lubang jalan turun'
     if (distPoly(x, z, MATAF_POLY) < CLEAR.rail) return 'pagar tepi Mataf'
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
-    if (inPoly(x, z, KA_EXT)) return 'perluasan utara (massa tertutup)'
+    const utara = kaBlocked(x, z, 0)
+    if (utara) return utara
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
@@ -116,7 +118,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (innerEscHeight(x, z, 1.1) !== null && Math.abs(toFahd(x, z)[0]) > INNER_FOOT + 1) return 'badan eskalator'
     return null
   }
-  if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return 'tidak ada lantai'
+  if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return kaBlocked(x, z, 1)
   if (inHole(x, z)) return 'lubang tangga atau ramp'
   if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
   if (INCLINES.some((i) => i.h0 === UPPER_H && inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga ke atap'

@@ -11,6 +11,7 @@ test('zona simpul: lantai dasar, teras, dan ruang shalat lantai 2 dibedakan dari
   expect(zoneOfNode(node('tangga_1'))).toBe('teras')
   expect(zoneOfNode(node('ramp_1'))).toBe('lantai2')
   expect(zoneOfNode(node('lt2_barat'))).toBe('lantai2')
+  for (const id of ['ka_kubah', 'ka_gerbang_dalam', 'ka_pandang', 'ka_lift1']) expect(zoneOfNode(node(id))).toBe('utara')
 })
 
 test('zona yang sekarang dibuka: semua tujuan di peta terjangkau; zona tertutup tidak punya simpul', () => {
@@ -18,7 +19,7 @@ test('zona yang sekarang dibuka: semua tujuan di peta terjangkau; zona tertutup 
   expect(g).toBe(HARAM_NAV)
   for (const p of NAV_PLACES) expect({ to: p.id, ok: !!findPath(g, 'hotel', p.id) }).toEqual({ to: p.id, ok: true })
   const closed = HARAM_ACCESS.filter((z) => !z.open).map((z) => z.id)
-  expect(closed).toEqual(['lantai3', 'utara'])
+  expect(closed).toEqual(['lantai3'])
   for (const n of HARAM_NAV.nodes) expect(closed).not.toContain(zoneOfNode(n))
 })
 

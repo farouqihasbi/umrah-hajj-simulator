@@ -1,7 +1,7 @@
 import { MASAA_RIDES } from './masaaUpper'
 import { describe, expect, test } from 'bun:test'
 import { FAHD, FAHD_ESC, FAHD_HALL, GATES, HH, MAIN_OUTER, RING_OUTER, distPoly, floor2Columns, fromFahd, hallColumns, inPoly, nearFahdEsc, toFahd, type Pt } from './haram'
-import { DOWN_RIDES, ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, INNER_ESC, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_TOP, INNER_WELL, MAKKAH_RIDES, innerAt, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
+import { DOWN_RIDES, KA_RIDES, ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, INNER_ESC, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_TOP, INNER_WELL, MAKKAH_RIDES, innerAt, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
 import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
 import { RIDES, levelOf } from './mall'
 import { findPath } from '../logic/navgraph'
@@ -34,7 +34,7 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
     expect(new Set(FAHD.domes.map((d) => d[1])).size).toBe(1)
     expect(ESC.axis).toBe(FAHD.domes[0][1])
     const cols = floor2Columns()
-    ESC_DOORS.forEach((p, i) => {
+    ESC_DOORS.slice(0, ESC_BLOCKS.length).forEach((p, i) => {
       const k = ESC_BLOCKS[i], [a, b] = toFahd(p[0], p[1])
       expect(distPoly(p[0], p[1], MAIN_OUTER)).toBeLessThan(0.05)
       expect(Math.abs(b - ESC.axis)).toBeLessThan(0.05); expect(Math.abs(a - k.wall)).toBeLessThan(0.3)
@@ -48,7 +48,7 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
     })
     // pintu memotong dinding selebar 2 × ESC.door, sisanya tetap berdinding
     const loop = MAIN_OUTER.map((a, i): [Pt, Pt] => [a, MAIN_OUTER[(i + 1) % MAIN_OUTER.length]]), len = (rs: [Pt, Pt][]) => rs.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0)
-    expect(len(loop) - len(cutRuns(loop, ESC_DOORS, ESC.door))).toBeCloseTo(2 * 2 * ESC.door, 3)
+    expect(len(loop) - len(cutRuns(loop, ESC_DOORS, ESC.door))).toBeCloseTo(ESC_DOORS.length * 2 * ESC.door, 3); expect(ESC_DOORS).toHaveLength(ESC_BLOCKS.length + 3)
     for (const [a, b] of doorRuns()) expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeCloseTo(2 * ESC.door, 5)
   })
   test('empat lajur eskalator per blok: dua naik, dua turun, miring 30°, dari lantai dasar ke lantai atas, di dalam tapak', () => {
@@ -73,7 +73,7 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
       for (let i = 1; i < ESC.lanes.length; i++) expect(ESC.lanes[i] - ESC.lanes[i - 1]).toBeGreaterThan(ESC.lane + 0.29)
     }
     // empat lajur eskalator dalam (dua kelompok di Gerbang Raja Fahd) bersama delapan lajur kedua blok; daftar mal tidak lagi memuat eskalator Makkah
-    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + ROOF_RIDES.length + 8 + MASAA_RIDES.length + DOWN_RIDES.length); expect(DOWN_RIDES).toHaveLength(10); expect(ROOF_RIDES).toHaveLength(4); expect(INNER_RIDES).toHaveLength(4); expect(MASAA_RIDES).toHaveLength(2)
+    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + ROOF_RIDES.length + 8 + MASAA_RIDES.length + DOWN_RIDES.length + KA_RIDES.length); expect(KA_RIDES).toHaveLength(16); expect(DOWN_RIDES).toHaveLength(10); expect(ROOF_RIDES).toHaveLength(4); expect(INNER_RIDES).toHaveLength(4); expect(MASAA_RIDES).toHaveLength(2)
     expect(RIDES.some((r) => r.zone === 'makkah')).toBe(false)
   })
   test('tapak blok dikenali, lantai atasnya hanya bordes, galeri dan jembatan; NPC tidak boleh menempati tapak blok', () => {

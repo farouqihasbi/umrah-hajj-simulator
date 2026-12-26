@@ -1,5 +1,6 @@
 import type { Pt } from './haram'
 import { ROOF_H, UPPER_H, fromFahd } from './fahd'
+import { KA_LANES } from './perluasanDasar'
 import { MATAF_Y, TURUN, type Turun } from './turunMataf'
 
 /**
@@ -20,14 +21,14 @@ export const SLAB_T = 0.6
 export const HEADROOM = 2.6
 
 export interface Incline {
-  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | Turun['id']; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
+  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | Turun['id'] | `ka_${string}`; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
   /** eskalator: arah jalannya */ arah?: Turun['arah']
   /** titik tengah tepi bawah dan tepi atas, dan tinggi keduanya (0 = lantai dasar) */
   bottom: Pt; top: Pt
   h0: number; h1: number
   width: number
   /** pelat yang dilubangi tempat ruas ini muncul; null bila ruas ini berhenti di bordes di bawahnya */
-  slab: 'teras' | 'lantai2' | 'atap' | 'dasar' | null
+  slab: 'teras' | 'lantai2' | 'atap' | 'dasar' | 'perluasan' | null
 }
 /**
  * Ruang tangga Raja Fahd dalam kerangka sayap: `a0` kaki dan `a1` tepi bordes (jarak dari sumbu gerbang), `b1` dan `b2` sumbu ruas pertama dan kedua.
@@ -61,9 +62,13 @@ export const INCLINES: Incline[] = [
   ...fahdFlights,
   // jalan turun ke lantai Mataf (config/turunMataf.ts), muncul lewat lubang di lantai dasar
   ...TURUN.map((q): Incline => ({ id: q.id, name: q.name, kind: q.arah ? 'eskalator' : 'tangga', arah: q.arah, h0: MATAF_Y, h1: 0, bottom: q.foot, top: q.top, width: q.width, slab: 'dasar' })),
+  // eskalator Perluasan Raja Abdullah ke lantai atasnya sendiri (config/perluasanDasar.ts)
+  ...KA_LANES.map((q): Incline => ({ id: q.id, name: q.name, kind: 'eskalator', arah: q.arah, h0: 0, h1: UPPER_H, bottom: q.foot, top: q.top, width: q.width, slab: 'perluasan' })),
 ]
 /** jalan turun ke lantai Mataf saja */
 export const DOWN = INCLINES.filter((i) => i.slab === 'dasar')
+/** eskalator di Perluasan Raja Abdullah */
+export const KA_INCLINES = INCLINES.filter((i) => i.slab === 'perluasan')
 export const incline = (id: Incline['id']) => INCLINES.find((i) => i.id === id)!
 
 export const runOf = (i: Incline) => Math.hypot(i.top[0] - i.bottom[0], i.top[1] - i.bottom[1])

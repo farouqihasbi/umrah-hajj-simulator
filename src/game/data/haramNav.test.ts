@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
+import { inBridge, inKa } from '../config/perluasan'
 import { onEscUpper } from '../config/haramEscalators'
 import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { basementColumns } from '../config/lantaiMataf'
@@ -38,7 +39,7 @@ describe('graf navigasi Masjidil Haram', () => {
   })
   test('simpul lantai atas berada di teras, ruang shalat lantai 2, atau lantai atas bangunan eskalator; simpul Mataf berada di pelataran', () => {
     // lantai atas = teras di atas serambi, ruang shalat lantai 2, atau bordes/galeri/jembatan bangunan eskalator, dan tidak di dalam lubang tangga/ramp
-    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1]) || onEscUpper(nd.pos[0], nd.pos[1])) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
+    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1]) || onEscUpper(nd.pos[0], nd.pos[1]) || inKa(nd.pos[0], nd.pos[1])) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
     for (const id of ['mataf_w', 'mataf_nw', 'mataf_n', 'mataf_e', 'mataf_s', 'hajar']) { const nd = byId.get(id)!; expect({ id, on: inPoly(nd.pos[0], nd.pos[1], MATAF_POLY) }).toEqual({ id, on: true }) }
     expect(inPoly(byId.get('umrah_a')!.pos[0], byId.get('umrah_a')!.pos[1], MAIN_OUTER)).toBe(true)
   })
@@ -91,7 +92,7 @@ describe('graf navigasi Masjidil Haram', () => {
       for (let k = 0; k <= 40; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 40, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 40
         if (inHole(x, z)) bad.push(`${e.a}-${e.b} (lubang)`)
-        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z) && !onEscUpper(x, z)) bad.push(`${e.a}-${e.b} (di luar lantai)`)
+        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z) && !onEscUpper(x, z) && !inKa(x, z) && !inBridge(x, z)) bad.push(`${e.a}-${e.b} (di luar lantai)`)
       }
     }
     expect([...new Set(bad)]).toEqual([])
@@ -120,11 +121,11 @@ describe('graf navigasi Masjidil Haram', () => {
         const down = i.slab === 'dasar', near = down ? [...lorong, ...(t >= holeStart(i) ? ground : [])] : ground
         expect(Math.min(...near.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang dasar`).toBeGreaterThan(down ? 1 : 1.5)
         if (!down && t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
-        expect(inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
+        expect(i.slab === 'perluasan' ? inKa(x, z) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
         if (t < holeStart(i)) expect(slabY(i) - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
-      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} lubang di pelat`).toBe(true)
+      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : i.slab === 'perluasan' ? inKa(x, z) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} lubang di pelat`).toBe(true)
       expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(i.h0)
       expect(inclineHeight(i, i.top[0], i.top[1])).toBeCloseTo(i.h1)
       expect(along(i, (i.bottom[0] + i.top[0]) / 2, (i.bottom[1] + i.top[1]) / 2).t).toBeCloseTo(0.5)

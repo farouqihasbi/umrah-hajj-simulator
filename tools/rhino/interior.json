@@ -85,6 +85,16 @@
     "at_loket": { "jenis": 59, "bentang": 3, "garis": 2.4, "tinggi": 2.9 },
     "lm_tiang": { "jenis": 29, "pilar": 1, "kaki": 0.42, "batu": 0.48, "garis": 0.4, "awal": 3.75, "dalam": 0.5, "sayap": 0.62, "tinggi": 4.3, "tebal": 0.42 },
     "lm_lengkung": { "jenis": 1, "bentang": 5.6, "tinggi": 4.9, "tebal": 0.7, "kaki": 0.4, "awal": 2.3, "puncak": 3.15, "batu": 0.2, "pelipit": 3.7, "sayap": 0.5, "dalam": 0.6, "pilar": 1 },
-    "lm_dinding": { "jenis": 60, "bentang": 4.9, "tinggi": 4.3, "garis": 2.9, "awal": 2.05, "puncak": 3.2, "batu": 0.2, "pelipit": 3.55, "dalam": 0.45 }
+    "lm_dinding": { "jenis": 60, "bentang": 4.9, "tinggi": 4.3, "garis": 2.9, "awal": 2.05, "puncak": 3.2, "batu": 0.2, "pelipit": 3.55, "dalam": 0.45 },
+    "ra_tiang": { "jenis": 61, "kaki": 0.75, "awal": 5.5, "sayap": 1.02, "dalam": 0.75, "tinggi": 9.2, "tebal": 0.6 },
+    "ra_lengkung": { "jenis": 1, "bentang": 10, "tinggi": 9.2, "tebal": 1.1, "kaki": 0.75, "awal": 5.5, "puncak": 7.65, "batu": 0.3, "pelipit": 8.28, "sayap": 1.0, "dalam": 0.4, "pilar": 0 },
+    "ra_pintu": { "jenis": 1, "bentang": 10, "tinggi": 9.2, "tebal": 1.6, "kaki": 0.62, "awal": 5.5, "puncak": 7.65, "batu": 0.3, "pelipit": 8.28, "sayap": 1.1, "dalam": 0.4, "pilar": 1 },
+    "ra_plafon": { "jenis": 2, "bentang": 10, "tinggi": 9.2, "sayap": 1.0, "dalam": 0.4 },
+    "ra_lampu": { "jenis": 62, "garis": 3.4, "gantung": 2.6 },
+    "ra_dinding": { "jenis": 60, "bentang": 5, "tinggi": 9.2, "garis": 3.0, "awal": 5.4, "puncak": 7.4, "batu": 0.28, "pelipit": 8.0, "dalam": 0.9 },
+    "ra_layar": { "jenis": 63, "bentang": 5, "tinggi": 11.3, "garis": 3.0, "awal": 6.8, "puncak": 8.9, "batu": 0.3, "pelipit": 9.7, "dalam": 1.7 },
+    "ra_kaca": { "jenis": 64, "bentang": 28, "garis": 15.4, "tinggi": 4.0, "awal": 0.7, "sel": 6 },
+    "ra_kubah": { "jenis": 5, "bentang": 37, "sayap": 0.9, "dalam": 3.6, "sel": 8, "tingkat": 5, "awal": 6.0, "puncak": 25, "lengan": 40 },
+    "ra_medali": { "jenis": 65, "bentang": 30, "batu": 0.35 }
   }
 }

@@ -1,4 +1,5 @@
 import { GATES, KA_EXT, MAIN_OUTER, distSeg, inPoly, type Gate, type Pt } from './haram'
+import { KA_GATE } from './perluasan'
 import { MASAA, MASAA_ANGLE, fromMasaa, toMasaa } from './world'
 
 /**
@@ -20,7 +21,7 @@ const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 31, front: 3, back: 0.5, c
 export const GATE_SPECS: Record<string, GateSpec> = {
   abdulaziz: { ...MAIN },
   fahd: { ...MAIN },
-  abdullah: { half: 10, pier: 7, h: 44, front: 6, back: 0, clear: 16, spring: 8, open: false },
+  abdullah: { half: KA_GATE.half, pier: 7, h: 44, front: 6, back: 1, clear: 16, spring: 8, open: true },
   salam: { ...MASAA_GATE },
 }
 /** empat gerbang utama */
@@ -32,7 +33,7 @@ export interface GateFrame { x: number; z: number; ry: number }
 export function gateFrame(g: Gate): GateFrame {
   // gerbang Mas'a berada di dinding timur Mas'a , menghadap keluar (timur, ikut miring)
   if (g.on === 'masaa') { const [x, z] = fromMasaa(MASAA.x1 + 0.5, toMasaa(...g.pos)[1]); return { x, z, ry: Math.PI / 2 + MASAA_ANGLE } }
-  const poly = g.on === 'sign' ? KA_EXT : MAIN_OUTER
+  const poly = g.on === 'utara' ? KA_EXT : MAIN_OUTER
   let best = 0, bd = Infinity
   poly.forEach((a, i) => { const d = distSeg(g.pos[0], g.pos[1], a, poly[(i + 1) % poly.length]); if (d < bd) { bd = d; best = i } })
   const a = poly[best], b = poly[(best + 1) % poly.length], ry = -Math.atan2(b[1] - a[1], b[0] - a[0])
