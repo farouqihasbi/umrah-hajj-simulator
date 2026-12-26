@@ -1446,3 +1446,22 @@ Dinding luar sayap Raja Fahd dulu hanya berisi jendela, selain Gerbang 79 dan du
 - **Cacat lama yang ditemukan**: dinding sisi eskalator dalam punya tabrakan sampai 0,5 m melewati kakinya, tetapi peta rintangan mengabaikannya. Pemain otomatis tersangkut di sana saat masuk lewat Pintu 74, padahal semua test lulus. `nearEscSide` sekarang menghitungnya, dan jalan Pintu 74 dibelokkan dengan jarak samping 1 m.
 - **Uji**: 972 test dan build lulus. Pemain otomatis berjalan masuk lewat 18 pintu dinding, dua arah di Pintu 74 dan 88 dan di lorong 65 dan 92; semuanya sampai. Pintu 66 dan 91 hanya diberi nomor, jalannya tidak diuji ulang. Misi umrah, interior, Mataf, Zamzam, dan sa'i selesai. Uji lift tidak tuntas diulang. HP, layar 360 px, dan tampilan malam **belum diuji**.
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): aplikasi lain sedang memakai sekitar 94% chip grafis, jadi angka mutlaknya tidak sebanding dengan catatan sebelumnya. Diukur berselang-seling di dalam sayap, lima pasang: sebelum perbaikan kaki tiang (`d05b4e7`) 17 sampai 33, nilai tengah 25; sekarang 17 sampai 44, nilai tengah 27. Tidak terlihat penurunan. Segitiga terbanyak yang terukur 280.249 (dalam sayap), sebelumnya 274.669; lantai atas di (−150, 60) 231.188.
+
+## Basemen sayap Raja Fahd (2026-12-26)
+
+Cabang `claude/basemen-sayap-fahd`, dari `claude/pintu-sayap-fahd`. Langkah 3 di `docs/RISET-INTERIOR-HARAM.md`. Dengan ini semua nomor pintu 64 sampai 94 ada di permainan.
+
+- **Ruang** (`config/basemenFahd.ts`): 18.011 m² di bawah sayap, lantai −4,9 m, tinggi bersih 4,30 m (sumber: 18.000 m² dan 4,30 m). Bentuknya garis luar sayap yang dipotong di sisi dalam sampai luasnya cocok, **perkiraan**. 625 tiang diteruskan dari lantai dasar.
+- **Enam pintu**: 75, 76, 77 di utara gerbang dan 81, 82, 83 di selatan, paling jauh 1,1 m dari titik peta. Modul NURBS `bf_pintu`; bentuk dan ukurannya **perkiraan** karena belum ada foto.
+- **Dua tangga luar** dari pelataran, garisnya dari peta (way 948830313 dan 948830311), kemiringan 26° dan 27°. Lewat di bawah ujung bordes tangga Pintu 78 dan 80, jadi dua penyangga bordes di tiap sisi digeser 2,35 m. Lebar tangga dan pelat yang menutup kaki tangga **perkiraan**.
+- **Isi**: 12 lingkaran tahfiz (karpet dan rehal kosong, tanpa mushaf dan tanpa orang), satu tempat air minum, dan saluran udara di bawah plafon. Keberadaannya dari sumber; jumlah, letak, dan bentuknya **perkiraan**.
+- **Tidak disambungkan ke Mataf**: sumbernya belum ada. Rute dari basemen ke Mataf naik dulu ke pelataran; dijaga test.
+- **Kursi roda**: tidak ada jalan, karena lift ke basemen belum ditemukan sumbernya. Rute bebas tangga menjawab "Tidak ada rute", seperti mezanin.
+- **Beban gambar**: selama pemain di dalam basemen, bangunan di atasnya tidak digambar; dari luar, isi basemen baru digambar di dekat tangganya.
+- **Nama lantai** di peta: "Lantai Mataf" menjadi "Lantai −1 (Mataf dan basemen)".
+- **Uji**: 981 test dan build lulus. Pemain otomatis turun lewat keenam pintu, naik lewat 75 dan 83, menyeberang dari sisi selatan ke utara, dan tetap sampai ke Pintu 74 dan 84; semuanya sampai. Misi umrah, interior, Mataf, Zamzam, dan sa'i selesai. Lift Gerbang Raja Fahd (dasar dan lantai atas) dan lift sisi barat (Mataf dan dasar) jalan ke dua arah. Peta di layar 360 px tidak melebar ke samping. Siang dan malam sudah dilihat.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang; sebagian diukur sambil misi berjalan): di tangga utara 37, di dekat Pintu 82 43, di ujung dalam basemen 46.
+- **Segitiga per layar**: di pelataran dekat tangga utara 273.148, di dalam basemen paling banyak 114.255; batas 300.000.
+- **Muatan**: `lantai_mataf.glb` 209 KB (gzip 148 KB), tidak ikut muatan awal.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.

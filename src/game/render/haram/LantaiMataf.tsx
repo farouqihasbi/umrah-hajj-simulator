@@ -3,8 +3,9 @@ import { Suspense, useMemo } from 'react'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { MAIN_OUTER, MATAF_POLY, type Pt } from '../../config/haram'
+import { inBasemenFahd } from '../../config/basemenFahd'
 import { SLAB_T } from '../../config/haramStairs'
-import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, basementPiers, groundHoles } from '../../config/lantaiMataf'
+import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, basementPiers, groundHoles, hallHoles } from '../../config/lantaiMataf'
 import { MATAF_Y } from '../../config/turunMataf'
 import { WORLD } from '../../config/world'
 import { edgeArches, edgeRail, lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
@@ -35,7 +36,7 @@ function GroundSlab() {
 }
 
 /** isi lorong Mataf digambar bila pemain di bawah, atau cukup dekat untuk melihatnya lewat tepi Mataf dan lubang tangga; dari sayap yang jauh lantainya menutupi semuanya */
-export const lorongTampak = (x: number, y: number, z: number) => y < -1 || Math.hypot(x, z) < 150
+export const lorongTampak = (x: number, y: number, z: number) => (y < -1 && !inBasemenFahd(x, z)) || Math.hypot(x, z) < 150
 /** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, tiang, dan deret lengkung di tepi Mataf */
 function Corridor({ night }: { night: boolean }) {
   const g = useMemo(() => {
@@ -45,7 +46,7 @@ function Corridor({ night }: { night: boolean }) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); geo.computeVertexNormals()
     const rim = closedRuns(MATAF_POLY)
     return {
-      geo, ceil: capGeo(MAIN_OUTER, groundHoles(), BASEMENT_CEIL, false), rim: rim.map(runBox),
+      geo, ceil: capGeo(MAIN_OUTER, hallHoles(), BASEMENT_CEIL, false), rim: rim.map(runBox),
       full: sides.filter((s) => s.ya > -0.1).map(({ a, b }) => runBox([a, b])), cols: lorongColumns(), arches: edgeArches(), rail: edgeRail(), bays: wallBays(), piers: basementPiers(),
     }
   }, [])

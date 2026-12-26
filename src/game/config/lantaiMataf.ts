@@ -1,6 +1,6 @@
 import { offsetRing } from './atap'
-import { MATAF_POLY, arcadeColumns, distPoly, hallColumns, inPoly, type Pt } from './haram'
-import { DOWN, SLAB_T, along, holesIn, inclineHeight, runOf } from './haramStairs'
+import { MAIN_OUTER, MATAF_POLY, arcadeColumns, distPoly, hallColumns, inPoly, type Pt } from './haram'
+import { DOWN, SLAB_T, TURUN_BASEMEN, along, holesIn, inclineHeight, runOf } from './haramStairs'
 import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 import { WORLD } from './world'
 
@@ -18,9 +18,11 @@ export const BASEMENT_H = BASEMENT_CEIL - MATAF_Y
 const LIFT_AT: Pt[] = [[-90, 22.5], LIFT_TIMUR.at], SHAFT = 1.4
 const shaft = ([x, z]: Pt): Pt[] => [[x - SHAFT, z - SHAFT], [x + SHAFT, z - SHAFT], [x + SHAFT, z + SHAFT], [x - SHAFT, z + SHAFT]]
 /** lubang kecil di pelat lantai dasar: jalan turun dan poros lift */
-export const groundWells = (): Pt[][] => [...holesIn('dasar'), ...LIFT_AT.map(shaft)]
+export const groundWells = (): Pt[][] => [...holesIn('dasar'), ...holesIn('basemen'), ...LIFT_AT.map(shaft)]
 /** semua bukaan di pelat lantai dasar */
 export const groundHoles = (): Pt[][] => [MATAF_POLY, ...groundWells()]
+/** bukaan yang berada di dalam bangunan utama: untuk lantai aula dan plafon lorong (lubang tangga basemen sayap ada di pelataran) */
+export const hallHoles = (): Pt[][] => groundHoles().filter((h) => inPoly(h[0][0], h[0][1], MAIN_OUTER))
 export const WORLD_RECT: Pt[] = [[WORLD.minX, WORLD.minZ], [WORLD.maxX, WORLD.minZ], [WORLD.maxX, WORLD.maxZ], [WORLD.minX, WORLD.maxZ]]
 
 const loop = (p: Pt[]) => p.map((a, i): [Pt, Pt] => [a, p[(i + 1) % p.length]])
@@ -56,6 +58,6 @@ export const basementPiers = (): Pt[] => arcadeColumns()
 
 /** tinggi permukaan jalan turun di titik ini, atau null */
 export function downHeight(x: number, z: number): number | null {
-  for (const i of DOWN) { const h = inclineHeight(i, x, z); if (h !== null) return h }
+  for (const i of [...DOWN, ...TURUN_BASEMEN]) { const h = inclineHeight(i, x, z); if (h !== null) return h }
   return null
 }

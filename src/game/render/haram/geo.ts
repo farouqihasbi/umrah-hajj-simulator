@@ -35,8 +35,8 @@ export function capGeo(outer: Pt[], holes: Pt[][], y: number, up = true) {
  * bidang lantai atau plafon sayap Raja Fahd: UV-nya dihitung di kerangka sayap, supaya tekstur yang berulang tiap 9 satuan (pola satu petak
  * bangunan lama) tepat berulang tiap satu petak kisi 5 m sayap dan searah dengannya, dengan tiang di sudut petak
  */
-export function fahdCapGeo(y: number, up = true) {
-  const g = capGeo(FAHD_HALL, [], y, up), pos = g.getAttribute('position'), uv = g.getAttribute('uv')
+export function fahdCapGeo(y: number, up = true, poly: Pt[] = FAHD_HALL) {
+  const g = capGeo(poly, [], y, up), pos = g.getAttribute('position'), uv = g.getAttribute('uv')
   for (let i = 0; i < pos.count; i++) { const [a, b] = toFahd(pos.getX(i), pos.getZ(i)); uv.setXY(i, (a / FAHD.step + 0.5) * 9, ((b - FAHD.row0) / FAHD.step) * 9) }
   uv.needsUpdate = true
   return g

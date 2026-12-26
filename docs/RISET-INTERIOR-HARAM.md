@@ -48,7 +48,7 @@ Foto berasal dari 2010 dan 2011; karpet, lampu, dan perabot bisa sudah berubah. 
 Sebelum tahap pintu, permainan punya 13 pintu bernomor atau bernama yang ada di peta: 1, 3, 5, 14, 30, 35, 39, 40, 78, 79, 80, 100, dan As-Salam. Letaknya cocok dalam 1 sampai 3 m.
 Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda pintu bernomor di OpenStreetMap.
 
-- **Sayap Raja Fahd: 31 nomor, 64 sampai 94.** Dulu hanya 78, 79, 80. Sekarang 25 ada; enam pintu basemen menunggu tahap basemen.
+- **Sayap Raja Fahd: 31 nomor, 64 sampai 94.** Dulu hanya 78, 79, 80. Sekarang semuanya ada.
 - **Pintu ke basemen: 75, 76, 77 dan 81, 82, 83, kuat** [O1 `level=-1`][R1]. R1 menyebut lingkaran tahfiz untuk pelajar laki-laki di basemen, masuk lewat keenam pintu ini.
 - **Pintu landai: 68, 74, 79, 84, 89, 90, 93, 94** [R2]. Persis sama dengan daftar kursi roda di G1 untuk sayap ini.
 - Tangga dan eskalator bernomor di sayap: 65 dan 66 (Shubaikah), 74, 84, 91 dan 92 [R3].
@@ -65,6 +65,19 @@ Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda 
 | Letak tiang, dinding dalam, tangga dari dalam | tidak ditemukan | kisi 5 m dari lantai di atasnya masuk akal, tetapi **perkiraan** |
 | Tersambung ke lantai Mataf (−1) atau tidak | tidak ditemukan | jangan dibuat tersambung tanpa bukti |
 
+Yang dibangun di permainan (`src/game/config/basemenFahd.ts`):
+
+| Hal | Di permainan | Dasar |
+|---|---|---|
+| Letak pintu | paling jauh 1,1 m dari titik peta | peta; titiknya jatuh ±0,8 m di dalam dinding permainan |
+| Tangga luar | u = ±40 m dari sumbu gerbang, turun 4,9 m sepanjang 10,2 m (utara) dan 9,5 m (selatan) | garis peta; lebar 6,6 m **perkiraan** (selebar tiga pintu) |
+| Luas | 18.011 m² | sumber; bentuknya garis luar sayap yang dipotong di sisi dalam, **perkiraan** |
+| Tiang | 625, menerus dari tiang lantai dasar | **perkiraan**; sumber menulis 492 per lantai untuk dua lantai di atasnya |
+| Ukuran pintu | lebar 1,9 m, tinggi 3,0 m, berjarak 2,4 m | jaraknya dari peta, ukurannya **perkiraan** |
+| Lingkaran tahfiz | 12 lingkaran karpet dengan rehal kosong | keberadaannya dari sumber; jumlah dan letak **perkiraan** |
+| Air minum | satu kereta wadah Zamzam di dekat Pintu 83 | keberadaannya dari peta; letak **perkiraan** |
+| Sambungan ke Mataf | tidak ada, terpisah dinding dan tanah | sengaja, sampai ada bukti |
+
 ## Temuan 4: tempat salat wanita dan layanan
 
 - **Ruang salat wanita untuk lansia dan difabel** [R2]: pintu 88 lantai dasar, pintu 65 lantai satu (Shubaikah), dan musala 15 yang menghadap Mataf. Musala 74 di lantai satu untuk halaqah pelajar perempuan [R1].
@@ -77,9 +90,9 @@ Peta `gerbang.svg` menghitung 11 dari 145 karena pintu 5 dan 100 tidak bertanda 
 
 1. **Tiang, lengkung, lantai dan plafon dua gaya di lantai dasar** (sudah dibangun). Paling terlihat, sumbernya paling lengkap, dan sesuai urutan yang diminta pemilik.
    Risiko: jarak 5 m menaikkan tiang cincin dari 761 menjadi sekitar 1.700, sementara batas 300.000 segitiga per layar hampir terpakai (295.000 di lantai atas). Detail jauh harus dibuat lebih ringan dulu.
-2. **Pintu sayap Raja Fahd** (sudah dibangun: 22 pintu di lantai dasar; enam pintu basemen ikut langkah 3).
+2. **Pintu sayap Raja Fahd** (sudah dibangun: 22 pintu di lantai dasar; enam pintu basemen di langkah 3).
    Tangga bernomor 74 dan 84 [R3] belum dibuat: peta tidak memuat tangga di sana, hanya titik pintunya.
-3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya; tata dalam ditandai perkiraan.
+3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya (sudah dibangun; tata dalam ditandai perkiraan).
 4. **Ruang salat wanita di 88 dan 65**, tempat kereta listrik, tempat wudu di atap.
 5. Mezanin dan pintu Mas'a, lalu interior Perluasan Raja Abdullah.
 

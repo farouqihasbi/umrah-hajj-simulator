@@ -67,4 +67,4 @@ Lift, tangga dan eskalator (2026-12-26): modul `vt_*` dan `vertikal_haram.glb` d
 
 Lantai atap Masjidil Haram (2026-12-26): modul `at_*` dan `atap_haram.glb` (penaungan, kereta golf, loket) dibuat skrip proyek sendiri, tanpa merek dan tanpa menyalin model kereta tertentu.
 
-Lantai Mataf Masjidil Haram (2026-12-26): modul `lm_*` dan `lantai_mataf.glb` (tiang, lengkung tepi, dinding berelung) dibuat skrip proyek sendiri, tanpa tulisan dan tanpa menyalin foto.
+Lantai Mataf Masjidil Haram (2026-12-26): modul `lm_*` dan `lantai_mataf.glb` (tiang, lengkung tepi, dinding berelung) dibuat skrip proyek sendiri, tanpa tulisan dan tanpa menyalin foto. Modul `bf_*` di berkas yang sama (deret pintu, saluran udara, dan rehal kosong untuk basemen sayap Raja Fahd) juga buatan sendiri.

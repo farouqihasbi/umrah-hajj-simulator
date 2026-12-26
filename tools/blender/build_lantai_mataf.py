@@ -1,4 +1,5 @@
-# Lorong lantai Mataf (−1) Masjidil Haram dari permukaan NURBS: tiang (tools/rhino/interior.py jenis 29), lengkung tepi (jenis 1), dan dinding berelung (jenis 60).
+# Lorong lantai Mataf (−1) Masjidil Haram dari permukaan NURBS: tiang (tools/rhino/interior.py jenis 29), lengkung tepi (jenis 1), dan dinding berelung (jenis 60);
+# serta basemen sayap Raja Fahd: deret tiga pintu (70), saluran udara (71), dan rehal (72).
 #
 #   python tools/blender/build_lantai_mataf.py <folder keluaran>      (modul bpy, Pillow, numpy)
 # lalu salin lantai_mataf.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/lantai_mataf.glb
@@ -53,7 +54,7 @@ for i in range(6):
 tex = A.bake(OUT, 'atlas_lantai_mataf', 1.2)
 
 M = {'lorong': pbr('lorong', tex), 'cahaya': pbr('cahaya', color=(1, .95, .84), rough=.4, emit=(1, .92, .76))}
-objs = [to_object(f'{n}_lod{l}', baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, A.uv, lambda q: 'cahaya' if q['b'] == 'cahaya' else 'lorong', cermin_z=n != 'lm_dinding'), M) for n in ('lm_tiang', 'lm_lengkung', 'lm_dinding') for l in range(3)]
+objs = [to_object(f'{n}_lod{l}', baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, A.uv, lambda q: 'cahaya' if q['b'] == 'cahaya' else 'lorong', cermin_z=n != 'lm_dinding'), M) for n in ('lm_tiang', 'lm_lengkung', 'lm_dinding', 'bf_pintu', 'bf_saluran', 'bf_rehal') for l in range(3)]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
 export(os.path.join(OUT, 'lantai_mataf.glb'), objs)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'lantai_mataf.blend'))

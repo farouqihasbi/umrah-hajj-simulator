@@ -45,7 +45,7 @@ Ramp kursi roda di ruang salat barat tetap ada dan tetap penempatan simulasi.
 |---|---|---|
 | 6 | Delapan lift di halaman luar sisi barat dan utara | menuju tingkat bawah tanah atau jembatan yang belum ada di permainan |
 | 7 | Eskalator dan tangga di dalam Perluasan Raja Abdullah | bagian dalam gedung itu masih tertutup di permainan |
-| tanpa nomor | Sepuluh ruas −1 ke 0 lain: dua di gerbang Raja Fahd (`w948830311`, `w948830313`), tiga di luar lingkar Mataf (`w949057281`, `w949057283`, `w949057303`), lima di halaman luar dan timur Mas'a (`w671032959`, `w671032960`, `w671033503`, `w671033504`, `w671039892`) | turun ke basemen di luar lorong lantai Mataf; bagian basemen itu belum dibuat |
+| tanpa nomor | Sepuluh ruas −1 ke 0 lain: dua di gerbang Raja Fahd (`w948830311`, `w948830313`; **sudah dibuat** bersama basemen sayapnya), tiga di luar lingkar Mataf (`w949057281`, `w949057283`, `w949057303`), lima di halaman luar dan timur Mas'a (`w671032959`, `w671032960`, `w671033503`, `w671033504`, `w671039892`) | turun ke basemen di luar lorong lantai Mataf; bagian basemen itu belum dibuat |
 | tanpa nomor | Lift, tangga dan eskalator lain di sisi timur Mas'a, jembatan, dan ruas ke lantai dua serta atap Mas'a | tingkat tujuannya belum ada |
 | tanpa nomor | Jalan naik ke atap dari Ajyad, Gerbang Raja Abdulaziz dan Gerbang Umrah | disebut sumber berita, tetapi letak tepatnya belum ditemukan |
 

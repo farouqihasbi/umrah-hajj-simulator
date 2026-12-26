@@ -13,6 +13,7 @@ import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
+import { AIR_BASEMEN, PINTU_BAWAH, jalanBasemen } from '../config/basemenFahd'
 import { PINTU_BLOK, PINTU_DINDING, PINTU_SAYAP, depanPintu, lorongBlok } from '../config/pintuFahd'
 import { liftDef } from '../logic/haramLift'
 
@@ -222,11 +223,11 @@ for (const [s, side] of SISI) {
     inNodes.push(n(`${id}_luar`, ...depanPintu(p, 4))); titik(`${id}_dalam`, escA(k, c), k.b1 - 1.5); titik(`${id}_lorong`, escA(k, c), k.b0 + 1.2)
     w(`${id}_luar`, id, `${id}_dalam`, `${id}_lorong`, `${esk}_naik_0`)
   }
-  titik('pt_belok_68', -99, 71.5); titik('pt_belok_90', 102.5, 69); titik('pt_belok_74', -46, -8)
+  titik('pt_belok_68', -99, 71.5); titik('pt_belok_90', 102.5, 69); titik('pt_belok_74', -46, -8); titik('pt_belok_84b', 48, -8.5)
   inNodes.push(n('pt_belok_69', -233.5, 29.5), n('pt_belok_73', -247.5, 83.5), n('pt_belok_84', -176.5, 186.5), n('pt_belok_88', -125.5, 197.5))
   w('umrah_out', 'pt_64_luar', 'pt_67_luar'); w('pt_64_luar', 'pt_65_luar', 'esk_utara_sudut_b')
   w('esk_utara_depan', 'pt_belok_68', 'pt_68_luar', 'pt_69_luar', 'pt_belok_69', 'pt_70_luar', 'pt_71_luar', 'pt_72_luar', 'pt_73_luar', 'pt_belok_73', 'pt_74_luar', 'pt_belok_74', 'fahd_out')
-  w('fahd_out', 'pt_84_luar', 'pt_belok_84', 'pt_85_luar', 'pt_86_luar', 'pt_87_luar', 'pt_88_luar', 'pt_belok_88', 'pt_89_luar', 'pt_90_luar', 'pt_belok_90', 'esk_selatan_depan')
+  w('fahd_out', 'pt_belok_84b', 'pt_84_luar', 'pt_belok_84', 'pt_85_luar', 'pt_86_luar', 'pt_87_luar', 'pt_88_luar', 'pt_belok_88', 'pt_89_luar', 'pt_90_luar', 'pt_belok_90', 'esk_selatan_depan')
   w('esk_selatan_sudut_b', 'pt_92_luar', 'pt_93_luar', 'pt_94_luar', 'plaza')
 }
 /**
@@ -256,6 +257,18 @@ const roofNodes: NavNode[] = [], roofEdges: NavEdge[] = []
   const view = ringToward(offsetRing(2.5), gate.p).p
   roofNodes.push(n('atap_pandang', ...view, 3)); w('atap_kubah', 'atap_simpang'); w('atap_simpang', 'atap_pandang')
 }
+/**
+ * Basemen sayap Raja Fahd (config/basemenFahd.ts): dari pelataran turun ke kaki tangga, lewat salah satu dari tiga pintu, lalu ke lajur di antara tiang. Kedua sisi bertemu di dalam ruang.
+ * Tidak ada jalan kursi roda: lift ke basemen belum ditemukan sumbernya.
+ */
+for (const s of [1, -1] as const) {
+  const k = s > 0 ? 's' : 'u', j = jalanBasemen(s), w = (...ids: string[]) => { for (let i = 1; i < ids.length; i++) inEdges.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
+  inNodes.push(n(`bf_${k}_depan`, ...j.depan), n(`bf_${k}_1`, ...j.puncak), n(`bf_${k}_0`, ...j.kaki, M), n(`bf_${k}_lorong`, ...j.lorong, M), n(`bf_${k}_halaqah`, ...j.halaqah, M), n(`bf_${k}_tengah`, ...j.tengah, M))
+  w('fahd_out', `bf_${k}_depan`, `bf_${k}_1`); inEdges.push({ a: `bf_${k}_0`, b: `bf_${k}_1`, kind: 'stairs' })
+  for (const p of PINTU_BAWAH.filter((q) => q.s === s)) { inNodes.push(n(`pt_${p.no}_luar`, ...depanPintu(p, 0.95), M), n(`pt_${p.no}`, ...p.at, M), n(`pt_${p.no}_dalam`, ...depanPintu(p, -1.2), M)); w(`bf_${k}_0`, `pt_${p.no}_luar`, `pt_${p.no}`, `pt_${p.no}_dalam`, `bf_${k}_lorong`) }
+  w(`bf_${k}_lorong`, `bf_${k}_halaqah`, `bf_${k}_tengah`)
+}
+inNodes.push(n('bf_air', ...AIR_BASEMEN.stand, M)); inEdges.push({ a: 'bf_s_lorong', b: 'bf_air', kind: 'walk' }, { a: 'bf_s_tengah', b: 'bf_u_tengah', kind: 'walk' })
 inNodes.push(n('fahd_out', INTERIOR.start[0], INTERIOR.start[1]), n('lt2_ujung', FAHD_NAVE_END[0], FAHD_NAVE_END[1], 1), n('pandang', INTERIOR.view[0], INTERIOR.view[1], 1))
 inEdges.push({ a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
 
@@ -354,6 +367,10 @@ export const NAV_PLACES: NavPlace[] = [
   ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },
   ...PINTU_SAYAP.map((p): NavPlace => ({ id: `pt_${p.no}`, name: `Pintu ${p.no}${p.landai ? ' (landai)' : ''} · sayap Raja Fahd`, cat: 'Gerbang', note: p.jenis === 'dinding' ? 'letak dari peta terbuka; bentuknya dari foto' : 'di bangunan eskalator; letak dari peta terbuka', ...(p.landai ? { access: true } : {}) })),
+  ...PINTU_BAWAH.map((p): NavPlace => ({ id: `pt_${p.no}`, name: `Pintu ${p.no} · basemen sayap Raja Fahd`, cat: 'Gerbang', note: 'letak dari peta terbuka; bentuknya perkiraan; hanya lewat tangga' })),
+  { id: 'bf_u_halaqah', name: 'Lingkaran tahfiz, basemen sayap Raja Fahd (utara)', cat: 'Ibadah', note: 'keberadaannya dari sumber, letaknya perkiraan' },
+  { id: 'bf_s_halaqah', name: 'Lingkaran tahfiz, basemen sayap Raja Fahd (selatan)', cat: 'Ibadah', note: 'keberadaannya dari sumber, letaknya perkiraan' },
+  { id: 'bf_air', name: 'Air minum basemen sayap Raja Fahd', cat: 'Fasilitas', note: 'keberadaannya dari peta terbuka, letaknya perkiraan' },
   { id: 'lift_m', name: 'Lift sisi barat (lantai Mataf)', cat: 'Akses lantai', note: 'akses kursi roda; penempatan simulasi', access: true },
   { id: 'lift_t_m', name: 'Lift sisi timur (lantai Mataf)', cat: 'Akses lantai', note: "akses kursi roda ke Mas'a; penempatan simulasi", access: true },
   { id: 'lift_t_0', name: 'Lift sisi timur (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda ke Mataf; penempatan simulasi', access: true },
@@ -392,6 +409,6 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'hotel', name: 'Hotel saya (Tower Zamzam)', cat: 'Akomodasi', note: 'lewat Gerbang Raja Abdulaziz dan pelataran selatan' },
 ]
 export const HOTEL_NODE = 'hotel'
-export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas', "Lantai satu Mas'a", 'Atap masjid', 'Lantai Mataf', 'Mezanin Gerbang Fahd', 'Mezanin atas']
+export const FLOOR_NAME = ['Lantai dasar', 'Lantai atas', "Lantai satu Mas'a", 'Atap masjid', 'Lantai −1 (Mataf dan basemen)', 'Mezanin Gerbang Fahd', 'Mezanin atas']
 /** teks petunjuk untuk sambungan berikutnya */
 export const VIA_HINT: Record<string, string> = { walk: '', escalator: 'lewat eskalator', lift: 'gunakan lift (tombol interaksi)', stairs: 'lewat tangga', ramp: 'lewat ramp' }

@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import peta from '../../../docs/peta/gerbang-osm.json'
 import { FAHD_HALL, GATES, MAIN_OUTER, distPoly, inPoly } from '../config/haram'
 import { ESC_BLOCKS } from '../config/haramEscalators'
-import { PINTU, PINTU_BASEMEN, PINTU_DINDING, PINTU_SAYAP, depanPintu, lebarKanopi } from '../config/pintuFahd'
+import { PINTU_BAWAH } from '../config/basemenFahd'
+import { FLOOR_Y } from '../config/masaaUpper'
+import { PINTU, PINTU_DINDING, PINTU_SAYAP, depanPintu, lebarKanopi } from '../config/pintuFahd'
 import { findPath } from '../logic/navgraph'
 import ukuran from '../../../tools/rhino/interior.json'
 import { FASAD_W, kanopiMods, mainFacade, pintuMods } from '../render/haram/modules'
@@ -12,11 +14,11 @@ import { blockedAt } from './haramObstacles'
 const NODE = new Map(HARAM_NAV.nodes.map((q) => [q.id, q]))
 
 describe('Pintu bernomor sayap Raja Fahd', () => {
-  test('nomor 64 sampai 94 lengkap: 22 pintu di sini, 79 gerbang utama, 78 dan 80 di mezanin, enam pintu basemen belum dibangun', () => {
+  test('nomor 64 sampai 94 lengkap: 22 pintu di sini, 79 gerbang utama, 78 dan 80 di mezanin, enam pintu di basemen', () => {
     expect(PINTU_SAYAP).toHaveLength(22); expect(GATES.some((g) => g.no === '79')).toBe(true)
-    expect([...PINTU_SAYAP.map((p) => +p.no), 78, 79, 80, ...PINTU_BASEMEN.map(Number)].sort((a, b) => a - b)).toEqual(Array.from({ length: 31 }, (_, i) => 64 + i))
-    // yang ditunda memang bertanda lantai −1 di peta, yang dibangun tidak
-    for (const q of peta.pintu) if (+q.no >= 64 && +q.no <= 94) expect([q.no, q.tingkat === '-1']).toEqual([q.no, (PINTU_BASEMEN as readonly string[]).includes(q.no)])
+    expect([...PINTU_SAYAP.map((p) => +p.no), 78, 79, 80, ...PINTU_BAWAH.map((p) => +p.no)].sort((a, b) => a - b)).toEqual(Array.from({ length: 31 }, (_, i) => 64 + i))
+    // hanya pintu basemen yang bertanda lantai −1 di peta
+    for (const q of peta.pintu) if (+q.no >= 64 && +q.no <= 94) expect([q.no, q.tingkat === '-1']).toEqual([q.no, PINTU_BAWAH.some((p) => p.no === q.no)])
     expect(PINTU_SAYAP.filter((p) => p.landai).map((p) => p.no)).toEqual(['68', '74', '84', '89', '90', '93', '94'])
   })
   test('letaknya mengikuti peta dan menghadap ke luar', () => {
@@ -36,8 +38,8 @@ describe('Pintu bernomor sayap Raja Fahd', () => {
   test('ruas jalan ke tiap pintu tidak menabrak benda padat', () => {
     const ruas = HARAM_NAV.edges.filter((e) => e.kind === 'walk' && [e.a, e.b].some((q) => q.startsWith('pt_'))); expect(ruas.length).toBeGreaterThan(100)
     for (const e of ruas) {
-      const a = NODE.get(e.a)!.pos, b = NODE.get(e.b)!.pos, k = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25)
-      for (let i = 0; i <= k; i++) { const x = a[0] + ((b[0] - a[0]) * i) / k, z = a[1] + ((b[1] - a[1]) * i) / k, why = blockedAt(x, 0, z); if (why !== 'bangunan eskalator') expect([e.a, e.b, why]).toEqual([e.a, e.b, null]) }
+      const a = NODE.get(e.a)!.pos, b = NODE.get(e.b)!.pos, y = FLOOR_Y[NODE.get(e.a)!.floor], k = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25)
+      for (let i = 0; i <= k; i++) { const x = a[0] + ((b[0] - a[0]) * i) / k, z = a[1] + ((b[1] - a[1]) * i) / k, why = blockedAt(x, y, z); if (why !== 'bangunan eskalator') expect([e.a, e.b, why]).toEqual([e.a, e.b, null]) }
     }
   })
   test('tiap pintu ada di daftar tujuan dan terhubung ke Mataf dan ke pelataran; pintu landai juga untuk kursi roda', () => {

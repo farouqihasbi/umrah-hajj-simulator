@@ -1,6 +1,8 @@
 import type { Pt } from './haram'
 import { MATAF_Y } from './turunMataf'
 
+export { MATAF_Y }
+
 /**
  * Tinggi lantai atas. Lantai dasar bangunan lama (perluasan Saudi pertama) setinggi 10,5 m (Dunia al-Watan 133780; kingsaud.org menulis "sekitar 12 m"), sayap Raja Fahd
  * 9,80 m (Saudipedia, Darul Uloom Deoband). Di permainan seluruh lantai atas dan teras satu ketinggian, jadi dipakai angka bangunan lama; keputusan pemilik proyek 2026-12-26.
@@ -74,13 +76,22 @@ export function inMezanin(x: number, z: number, pad = 0): boolean {
 }
 /** tangga luar dari pelataran ke Pintu 78 dan 80: sejajar fasad, menjauhi gerbang. Di peta mulai di u = 21 (di permainan tempat itu kaki menara, jadi digeser 5 m). `run`, `width` dan bordesnya perkiraan */
 export const LUAR = { u0: 26.4, run: 10.2, b: 0.5, width: 2.6, land: 2.2, inner: 27.6 } as const
+/**
+ * Dua tangga luar dari pelataran turun ke enam pintu basemen sayap (config/basemenFahd.ts): Pintu 75–77 di utara gerbang, 81–83 di selatan. Garisnya dari peta
+ * (way 948830313 dan 948830311, `level=0;-1`): lurus ke arah fasad di u = 40, kaki dan puncaknya `b`. Letak pintu di peta u = 37,6 sampai 42,4, berjarak ±2,4 m.
+ * Lebar tangga dan ukuran pintu PERKIRAAN: selebar tiga pintunya.
+ */
+export const BASEMEN = { u: 40, width: 6.6, b: { 1: [6.97, -2.54], [-1]: [8.56, -1.61] } as Record<number, readonly [number, number]>, jarak: 2.4, half: 0.95, h: 3.0 } as const
+export const tanggaBasemen = (s: 1 | -1) => ({ id: s > 0 ? 'basemen_s' : 'basemen_u', bottom: fromFahd(s * BASEMEN.u, BASEMEN.b[s][0]), top: fromFahd(s * BASEMEN.u, BASEMEN.b[s][1]) } as const)
+const PENYANGGA = 36.05
 /** bordes di puncak tangga luar sampai ke pintu: dua bidang cembung, pagar, dan penyangganya */
 export function bordesLuar(s: 1 | -1): { polys: Pt[][]; rails: [Pt, Pt][]; posts: Pt[] } {
   const at = (u: number, b: number) => fromFahd(s * u, b), t = LUAR.u0 + LUAR.run, e = t + LUAR.land, lo = LUAR.b - LUAR.width / 2 - 0.1, hi = LUAR.b + LUAR.width / 2 + 0.1, k = MEZ.wall[s][1][0], i = LUAR.inner
   return {
     polys: [[at(t, lo), at(e, lo), at(e, hi), at(t, hi)], [at(i, hi), at(e, hi), at(e, mezWall(s, e)), at(k, mezWall(s, k)), at(i, mezWall(s, i))]],
     rails: [[at(i, mezWall(s, i) - 0.7), at(i, hi)], [at(i, hi), at(t, hi)], [at(t, lo), at(e, lo)], [at(e, lo), at(e, mezWall(s, e) - 0.7)]],
-    posts: [at(i + 0.4, hi + 0.4), at(33, hi + 0.4), at(e - 0.4, lo + 0.4), at(e - 0.4, mezWall(s, e) - 1.2)],
+    // dua penyangga terluar berdiri di samping lubang tangga basemen, yang lewat di bawah ujung bordes ini
+    posts: [at(i + 0.4, hi + 0.4), at(33, hi + 0.4), at(PENYANGGA, lo + 0.25), at(PENYANGGA, mezWall(s, PENYANGGA) - 1.2)],
   }
 }
 /** titik di bordes tangga luar */

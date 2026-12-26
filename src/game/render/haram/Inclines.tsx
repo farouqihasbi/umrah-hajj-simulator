@@ -5,7 +5,7 @@ import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapi
 import type { Pt } from '../../config/haram'
 import { FAHD, MEZ, MEZ_Y, bordesLuar, mezanin } from '../../config/fahd'
 import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
-import { FAHD_RISES, INCLINES, UPPER_H, holeRails, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, holeRails, holeStart, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
 import { runBox } from './geo'
 
@@ -30,7 +30,9 @@ function InclinePart({ i }: { i: Incline }) {
         {posts.map((z) => { const y = (z / run) * h - T; return <mesh key={z} position={[0, y / 2, z]} castShadow><boxGeometry args={[0.8, y, 0.8]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
         {(i.h0 <= 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : i.id.startsWith('luar') ? `PINTU ${MEZ.no[i.id === 'luar_s' ? 1 : -1]}` : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
         {/* di puncak jalan turun: terbaca dari lantai dasar oleh orang yang datang dari gerbang */}
-        {i.h0 < 0 && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
+        {i.slab === 'dasar' && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
+        {/* tangga basemen di pelataran: papannya di atas pagar ujung lubang, menghadap orang yang datang dari luar */}
+        {i.slab === 'basemen' && <Plaque lines={[`BASEMEN · PINTU ${i.id === 'basemen_s' ? '81 82 83' : '75 76 77'}`, 'القبو']} position={[0, h + 1.65, run * holeStart(i) - 0.2]} width={3.2} />}
       </group>
       {/* pagar di sekeliling lubang pada lantai atas (sisi puncak terbuka) */}
       {i.slab && holeRails(i).map((r, k) => <RailWall key={k} r={r} y={slabY(i)} />)}

@@ -10,10 +10,9 @@ import { ESC, ESC_BLOCKS, escA } from './haramEscalators'
  *    pintu landai hanya dibedakan papannya.
  *  - Bentuk dari foto haram-26 (luar) dan haram-23 (dalam): bukaan tinggi berpelat emas, kisi emas di bawah lengkung, kanopi genting hijau. UKURANNYA PERKIRAAN.
  *  - Pintu 65, 66, 91, 92 menurut peta berada di kedua ujung dua bangunan eskalator; lorong di dalamnya dari 65 dan 92 ke kaki eskalator PERKIRAAN.
- * Pintu 75 sampai 77 dan 81 sampai 83 ada di lantai −1 (basemen sayap) dan belum dibangun.
+ * Pintu 75 sampai 77 dan 81 sampai 83 ada di lantai −1: config/basemenFahd.ts.
  */
 export const PINTU = { /** setengah lebar dan tinggi bukaan */ half: 1.4, h: 4.2, /** jarak terkecil sumbu pintu dari sudut dinding */ sudut: 2.4, /** lebar satu kanopi */ kanopi: 5 } as const
-export const PINTU_BASEMEN = ['75', '76', '77', '81', '82', '83'] as const
 
 export interface PintuSayap {
   no: string
@@ -45,6 +44,6 @@ export const PINTU_BLOK: PintuSayap[] = ESC_BLOCKS.flatMap((k): PintuSayap[] => 
 })
 export const PINTU_SAYAP: PintuSayap[] = [...PINTU_DINDING, ...PINTU_BLOK].sort((p, q) => +p.no - +q.no)
 /** titik `keluar` meter di luar pintu (negatif: ke dalam) */
-export const depanPintu = (p: PintuSayap, keluar: number): Pt => [p.at[0] + Math.sin(p.ry) * keluar, p.at[1] + Math.cos(p.ry) * keluar]
+export const depanPintu = (p: Pick<PintuSayap, 'at' | 'ry'>, keluar: number): Pt => [p.at[0] + Math.sin(p.ry) * keluar, p.at[1] + Math.cos(p.ry) * keluar]
 /** lebar kanopi: dua pintu yang berdekatan (70–71, 72–73, 85–86, 87–88) berbagi satu kanopi, seperti di foto */
 export const lebarKanopi = (p: PintuSayap): number => { const d = Math.min(...PINTU_DINDING.filter((q) => q !== p).map((q) => Math.hypot(q.at[0] - p.at[0], q.at[1] - p.at[1]))); return d < 7 ? d : PINTU.kanopi }

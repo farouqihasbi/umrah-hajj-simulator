@@ -1,6 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
+import { diBasemen } from '../config/basemenFahd'
 import { BASEMENT } from '../config/lantaiMataf'
 import { MATAF_Y } from '../config/turunMataf'
 import { MAQAM, WORLD } from '../config/world'
@@ -20,6 +21,8 @@ import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramPintuSayap } from './haram/PintuSayap'
 import { HaramInnerEscalators } from './haram/InnerEscalators'
 import { HaramLantaiMataf } from './haram/LantaiMataf'
+import { HaramBasemenFahd } from './haram/BasemenFahd'
+import { ShowIf } from './haram/MasaaUpper'
 import { HaramAtap } from './haram/Atap'
 import { HaramPerluasan } from './haram/Perluasan'
 import { HaramVertikal } from './haram/Vertikal'
@@ -41,6 +44,7 @@ export function Mataf() {
   )
 }
 
+const diAtas = (x: number, y: number, z: number) => !diBasemen(x, y, z)
 /** Masjidil Haram pada skala asli: lantai dunia, Mataf, bangunan utama, tiang, lengkung, gerbang, menara, perluasan utara, Abraj Al-Bait */
 export function Haram({ night = false }: { night?: boolean }) {
   const W = { w: WORLD.maxX - WORLD.minX, d: WORLD.maxZ - WORLD.minZ, cx: (WORLD.minX + WORLD.maxX) / 2, cz: (WORLD.minZ + WORLD.maxZ) / 2 }
@@ -53,27 +57,31 @@ export function Haram({ night = false }: { night?: boolean }) {
         <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.maxX + 1, 10, W.cz]} />
       </RigidBody>
       <HaramLantaiMataf night={night} />
-      <group position={[0, MATAF_Y, 0]}><Mataf /><HaramPortico /></group>
-      <MasjidilHaramMainBuilding night={night} />
-      <HaramArches night={night} />
-      <HaramUpper />
-      <HaramFloor2 night={night} />
-      <HaramInterior night={night} />
-      <HaramInteriorSolids />
-      <HaramHallLamps />
+      <HaramBasemenFahd night={night} />
       <HaramInclines />
-      <HaramEscalatorBlocks />
-      <HaramPintuSayap />
-      <HaramInnerEscalators />
       <HaramVertikal />
-      <HaramAtap />
-      <HaramColumns />
-      <HaramGates />
-      <HaramFacilities />
-      <HaramMinarets />
-      <HaramPerluasan night={night} />
-      <HaramLighting night={night} />
-      <Abraj night={night} />
+      <HaramPintuSayap />
+      {/* dari dalam basemen sayap tidak ada yang terlihat dari bangunan di atasnya; tabrakannya tetap ada */}
+      <ShowIf when={diAtas}>
+        <group position={[0, MATAF_Y, 0]}><Mataf /><HaramPortico /></group>
+        <MasjidilHaramMainBuilding night={night} />
+        <HaramArches night={night} />
+        <HaramUpper />
+        <HaramFloor2 night={night} />
+        <HaramInterior night={night} />
+        <HaramInteriorSolids />
+        <HaramHallLamps />
+        <HaramEscalatorBlocks />
+        <HaramInnerEscalators />
+        <HaramAtap />
+        <HaramColumns />
+        <HaramGates />
+        <HaramFacilities />
+        <HaramMinarets />
+        <HaramPerluasan night={night} />
+        <HaramLighting night={night} />
+        <Abraj night={night} />
+      </ShowIf>
     </>
   )
 }

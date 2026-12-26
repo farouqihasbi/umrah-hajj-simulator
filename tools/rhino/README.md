@@ -55,6 +55,8 @@ lampu gantung, rangka lampu hijau, batu bukit, gelang Safa, dinding Marwah, balo
 `BAY_Z` dan `CEIL_H` di `src/game/render/haram/masaaModules.ts`. `lengan` pada `masaa_safa` dan `masaa_marwah` adalah benih acak bentuk batunya.
 
 Modul `pintu5` (jenis 68) dan `kanopi5` (jenis 69) adalah pintu bernomor sayap Raja Fahd dan kanopinya, juga dirakit ke `masjid.glb`. `bentang` pintu = `FASAD_W`, `dalam` = tonjolan `fasad`
+
+Modul `bf_pintu` (jenis 70, deret tiga pintu), `bf_saluran` (71, saluran udara) dan `bf_rehal` (72) adalah isi basemen sayap Raja Fahd, dirakit ke `lantai_mataf.glb` bersama `lm_*`. Ukuran `bf_pintu` harus sama dengan `BASEMEN` di `src/game/config/fahd.ts` (dijaga `basemenFahd.test.ts`). Tiang dan dindingnya memakai `lm_tiang` dan `lm_dinding`.
 di `build_tahap2.py`, `garis` dan `awal` = `PINTU` di `src/game/config/pintuFahd.ts`; `haramPintu.test.ts` gagal bila `bentang`, `garis` atau `awal` berbeda; `dalam` belum dijaga test.
 
 Modul `qb_*` (jenis 7 sampai 15) adalah Masjid Quba, dirakit `tools/blender/build_quba.py`. `bentang`, `kaki` dan `awal`-nya harus cocok dengan `src/game/config/quba.ts`

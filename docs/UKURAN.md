@@ -477,6 +477,7 @@ Tingkat dan hubungannya bersumber (`docs/ARSITEKTUR-HARAM.md`, bagian "Lantai Ma
 
 | Benda | Ukuran di model | Keyakinan |
 |---|---|---|
+| Basemen sayap Raja Fahd | 18.011 m², tinggi 4,30 m; tangga luar lebar 6,6 m; pintu 1,9 × 3,0 m | luas dan tinggi dari Saudipedia; letak pintu dan tangga dari peta; ukuran lain **perkiraan** (`config/basemenFahd.ts`) |
 | Beda tinggi pelataran dan lantai dasar | 4,9 m (`MATAF_DROP`) | **perkiraan**: basemen sayap Raja Fahd 4,30 m ditambah pelat 0,6 m |
 | Lorong di sekeliling pelataran | tinggi bersih 4,3 m, batas luar 18 m di luar garis serambi | **perkiraan** |
 | Tangga lorong gerbang | lebar 5 m, naik 4,9 m, panjang datar 13,7 sampai 14,6 m | panjang dan letak dari peta; lebar **perkiraan** |

@@ -22,6 +22,7 @@ import { Companion } from './haram/Companion'
 import { Haram } from './Haram'
 import { MATAF_Y } from '../config/turunMataf'
 import { groundY } from '../config/haram'
+import { inBasemenFahd } from '../config/basemenFahd'
 import { inBasement } from '../config/lantaiMataf'
 import { Kaaba } from './Kaaba'
 import { Masaa } from './Masaa'
@@ -41,7 +42,7 @@ function GoalMarker() {
   // selama simulasi shalat pemain sudah di tempatnya dan tidak bergeser: tiangnya hanya menutupi gerakannya
   const praying = useGame((s) => s.mission.waited > 0 && stepsFor(s.mode)?.[s.mission.index]?.id === 'shalat')
   // Masjidil Haram: tiang berdiri di lantai tempat tujuannya berada (Mataf dan lorongnya 4,9 m di bawah lantai dasar)
-  const y = useGame((s) => (!s.goal || (isMadinah(s.mode) && s.zone !== 'makkah') ? 0 : s.savedY < 0 && inBasement(...s.goal) ? MATAF_Y : groundY(...s.goal)))
+  const y = useGame((s) => (!s.goal || (isMadinah(s.mode) && s.zone !== 'makkah') ? 0 : s.savedY < 0 && (inBasement(...s.goal) || inBasemenFahd(...s.goal)) ? MATAF_Y : groundY(...s.goal)))
   if (!goal || !show || praying) return null
   // saat navigasi peta aktif jalurnya digambar di lantai, jadi tiang dibuat ramping supaya tidak menutupi pandangan
   return (

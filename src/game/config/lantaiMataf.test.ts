@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { blockedAt } from '../data/haramObstacles'
 import { MATAF_POLY, MAIN_OUTER, distPoly, distSeg, groundY, inPoly, startHeight, porticoColumns, type Pt } from './haram'
 import { DOWN_RIDES } from './haramEscalators'
-import { DOWN, HEADROOM, SLAB_T, UPPER_H, along, holeStart, inHole, runOf, slopeOf } from './haramStairs'
+import { TURUN_BASEMEN, holesIn, DOWN, HEADROOM, SLAB_T, UPPER_H, along, holeStart, inHole, runOf, slopeOf } from './haramStairs'
 import { capGeo } from '../render/haram/geo'
-import { BASEMENT, BASEMENT_H, WORLD_RECT, groundHoles, basementColumns, basementWalls, downHeight, groundWells, inBasement, inCorridor } from './lantaiMataf'
+import { BASEMENT, BASEMENT_H, WORLD_RECT, groundHoles, hallHoles, basementColumns, basementWalls, downHeight, groundWells, inBasement, inCorridor } from './lantaiMataf'
 import { MATAF_FLOOR, navFloor } from './masaaUpper'
 import { ZONES } from '../data/madinahMission'
 import { levelOf, levelY } from './mall'
@@ -27,17 +27,18 @@ describe('lantai Mataf (−1)', () => {
   })
   test('lubang jalan turun dan lift tidak saling tumpang tindih, di dalam bangunan, dan tidak memotong tepi Mataf', () => {
     const w = groundWells()
-    expect(w).toHaveLength(DOWN.length + 2)
+    expect(w).toHaveLength(DOWN.length + TURUN_BASEMEN.length + 2)
     for (let i = 0; i < w.length; i++) {
-      for (const [x, z] of w[i]) { expect(inPoly(x, z, MAIN_OUTER)).toBe(true); expect(inPoly(x, z, MATAF_POLY)).toBe(false) }
+      // lubang tangga basemen sayap Raja Fahd seluruhnya di pelataran, yang lain seluruhnya di dalam bangunan
+      const dalam = !holesIn('basemen').some((h) => h[0][0] === w[i][0][0])
+      for (const [x, z] of w[i]) { expect(inPoly(x, z, MAIN_OUTER)).toBe(dalam); expect(inPoly(x, z, MATAF_POLY)).toBe(false) }
       for (let j = 0; j < i; j++) expect(apart(w[i], w[j]), `${i} ${j}`).toBe(true)
     }
   })
   test('pelat, lantai aula dan plafon lorong terpotong tepat di lubangnya: Mataf terbuka ke langit', () => {
     const area = (p: Pt[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2)
-    const holes = groundHoles(), cut = holes.reduce((s, h) => s + area(h), 0)
-    for (const [outer, up] of [[WORLD_RECT, true], [MAIN_OUTER, true], [MAIN_OUTER, false]] as const) {
-      const g = capGeo(outer, holes, 0, up), p = g.getAttribute('position'), ix = g.index!
+    for (const [outer, up, holes] of [[WORLD_RECT, true, groundHoles()], [MAIN_OUTER, true, hallHoles()], [MAIN_OUTER, false, hallHoles()]] as const) {
+      const cut = holes.reduce((s, h) => s + area(h), 0), g = capGeo(outer, holes, 0, up), p = g.getAttribute('position'), ix = g.index!
       let sum = 0
       for (let i = 0; i < ix.count; i += 3) sum += area([0, 1, 2].map((k): Pt => [p.getX(ix.getX(i + k)), p.getZ(ix.getX(i + k))]))
       expect(Math.abs(sum - (area(outer) - cut))).toBeLessThan(1)

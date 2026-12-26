@@ -244,7 +244,7 @@ const nearLane = (x: number, z: number, floor: 0 | 1) => LANES.some((l) => l.flo
 const nearFoot = (x: number, z: number) => INCLINES.some((i) => i.h0 === 0 && Math.hypot(x - i.bottom[0], z - i.bottom[1]) < i.width / 2 + 2)
 /** jarak tiang ke sumbu lajur eskalator: setengah lajur, dinding tepinya, dan umpak tiang; deret tiang di sampingnya tetap berdiri */
 export const TIANG_ESC = 1.35
-const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.slab !== 'dasar' && inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, TIANG_ESC)
+const nearClimb = (x: number, z: number) => INCLINES.some((i) => i.h0 >= 0 && inPoly(x, z, rect(i, -0.05, 1.05, 1.6))) || nearFahdClimb(x, z, TIANG_ESC)
 /** lubang jalan turun ke Mataf dan jalan di kedua sisinya; tiang lantai atas di atasnya tetap berdiri */
 export const nearDown = (x: number, z: number) => DOWN.some((i) => inPoly(x, z, rect(i, -0.05, 1.12, i.width > 4 ? 4 : 1.6)))
 /** deret terdalam (di serambi lama, ke arah Mataf) dan terluar yang dicoba */

@@ -1504,13 +1504,42 @@ def bangun(p):
         for x in (.45, 1.3, 2.15): balok3('konsol', 'putih', x - .07, x + .07, y0 - .3, y0 + .5, D, D + .45, K1)
         bid('muka', 'marmer_abu', 1.78, w, 0, H, D - .02, K3, 'yx', G); bid('pita', 'pita', 1.78, w, H - .55, H - .1, D + .32, K3, 'xy', [-w, w, H - .55, H - .1])
 
+    def pintu_basemen():
+        """deret tiga pintu di dinding basemen sayap Raja Fahd, sama di kedua mukanya: pilar marmer beralas gelap, kusen emas, dan ambang berpita. bentang = lebar deret,
+        tinggi = lantai sampai plafon, garis dan awal = lebar dan tinggi satu bukaan, sayap = jarak antarpintu, dalam = setengah tebal dinding"""
+        w, H, r, y1, d, D = p['bentang'] / 2, p['tinggi'], p['garis'] / 2, p['awal'], p['sayap'], p['dalam']; e, k = D + .05, .08; tepi = [(r, 1), (d - r, -1), (d + r, 1)]
+        if not (d - 2 * r > .3 and d + r < w and y1 < H - .9): raise ValueError('tiga pintu tidak muat')
+        for x0, x1 in ((r, d - r), (d + r, w)):
+            bid('pilar', 'marmer_pilar', x0, x1, .3, y1, D, K3, 'uv'); balok3('alas', 'gelap', x0 - .02, min(x1 + .02, w), 0, .3, 0, D + .06, [(1, 1), (1, 1), (1, 1)])
+        for x, a in tepi:                                         # sisi pilar di dalam bukaan, dan kusen emas di kedua mukanya
+            orn('sisi', 'marmer', lambda i, j, x=x: (x, y1 * j, D * i), 1, 1, K3, (-a, 0, 0)); x0, x1 = sorted((x, x + a * k)); balok3('kusen', 'emas', x0, x1, .3, y1, D, e, K2)
+        orn('ambang', 'putih', lambda i, j: (w * i, y1, D * j), 1, 1, K3, (0, -1, 0)); balok3('kusen', 'emas', 0, w, y1, y1 + k, D, e, K3)
+        bid('muka', 'marmer', 0, w, y1 + k, H - .32, D, K3, 'xy', [-w, w, 0, 2 * w]); bid('pita', 'pita', 0, w, H - .32, H, D + .02, K3, 'xy', [-w, w, H - .32, H])
+        rel('lis', 'emas', 0, w, [(D + .02, H - .34), (D + .06, H - .33), (D + .06, H - .30), (D + .02, H - .29)], [(1, 3), (1, 1), None])
+
+    def saluran_udara():
+        """saluran udara basemen di bawah plafon, sepanjang satu petak kisi (Al-Eqtisadiah menyebut salurannya; bentuknya perkiraan): badan persegi, kelim di tengah dan ujung, dua lubang hembus di sisi bawah,
+        dan garis cahaya di kedua tepi. bentang = panjang, tinggi = plafon, sayap = setengah lebar, dalam = tinggi badan"""
+        w, H, s, h = p['bentang'] / 2, p['tinggi'], p['sayap'], p['dalam']; y0 = H - h
+        rel('badan', 'putih', 0, w, [(s, H), (s, y0 + .1), (s - .1, y0)], [(1, 2), (1, 2), (1, 1)], arah=(0, -.3, 1)); orn('alas', 'polos', lambda i, j: (w * i, y0, (s - .1) * j), 1, 1, K3, (0, -1, 0))
+        for x0, x1 in ((0, .04), (w - .04, w)): rel('kelim', 'emas', x0, x1, [(s + .03, H), (s + .03, y0 + .08), (s - .09, y0 - .03), (0, y0 - .03)], [(1, 3), None, None], arah=(0, -.4, 1))
+        orn('hembus', 'kisi', lambda i, j: (w / 2 - .45 + .9 * i, y0 - .01, .3 * j), 1, 1, K2, (0, -1, 0), 'uv')
+        rel('cahaya', '', .06, w - .06, [(s - .02, y0 + .02), (s + .05, y0 + .12)], K3, bahan='cahaya', arah=(0, -.6, 1))
+
+    def rehal():
+        """rehal lipat untuk lingkaran tahfiz: dua papan kayu bersilang. bentang = lebar, tinggi = puncak papan, dalam = setengah jarak kakinya"""
+        w, H, z = p['bentang'] / 2, p['tinggi'], p['dalam']; t = .012
+        rel('papan', 'kuning', 0, w, [(-z, 0), (z, H)], K3, arah=(0, 1, -1)); rel('papan', 'kuning', 0, w, [(-z + t, 0), (z + t, H)], K2, arah=(0, -1, 1))
+        rel('tepi', 'gelap', 0, w, [(z, H), (z + t, H)], K1, arah=(0, 1, 0)); orn('tepi', 'gelap', lambda i, j: (w, H * i, -z + 2 * z * i + t * j), 1, 1, K2, (1, 0, 0))
+
     JENIS = (lengkungan, plafon, lampu, kapital, kubah, sekat, tiang_batu, lengkung_polos, kubah_pendentif, kubah_luar, mihrab, mimbar, lampu_cincin, mahkota, tenda,
              tiang_nabawi, lengkung_belang, plafon_petak, lampu_nabawi, kubah_geser_dalam, kisi_kamar, mihrab_nabawi, mimbar_nabawi, mukabbariyah, lampu_utsmani, dinding_kiblat, dakka, balok_lentera,
              tiang_haram, masaa_dinding, masaa_tiang, masaa_plafon, masaa_lampu, masaa_hijau, bukit, cincin_safa, pintu_marwah, ambang,
              maqam, lentera_hijr, gerbang_hijr, serambi, serambi_kubah, serambi_tiang, serambi_pilar,
              esk_anak, esk_badan, esk_ujung, tangga_anak, tangga_pagar, tangga_tiang, lift_portal, lift_daun, lift_dinding, lift_mahkota, lift_kabin,
              atap_kanopi, atap_kereta, atap_loket, dinding_lorong,
-             pilar_abdullah, lampu_segi8, dinding_halaman, atap_kaca_geser, medali_lantai, kepala_tiang, balok_plafon, pintu_sayap, kanopi_pintu); j = int(round(p['jenis']))
+             pilar_abdullah, lampu_segi8, dinding_halaman, atap_kaca_geser, medali_lantai, kepala_tiang, balok_plafon, pintu_sayap, kanopi_pintu,
+             pintu_basemen, saluran_udara, rehal); j = int(round(p['jenis']))
     if not 1 <= j <= len(JENIS): raise ValueError('jenis tidak dikenal: %s' % j)
     JENIS[j - 1]()
     return surf, json.dumps({'param': {n: v for n, v in p.items() if n != 'gaya' or v}, 'lod': lod}, separators=(',', ':'))
