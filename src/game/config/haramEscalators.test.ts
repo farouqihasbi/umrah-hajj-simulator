@@ -1,7 +1,7 @@
 import { MASAA_RIDES } from './masaaUpper'
 import { describe, expect, test } from 'bun:test'
 import { FAHD, FAHD_ESC, FAHD_HALL, GATES, HH, MAIN_OUTER, RING_OUTER, distPoly, floor2Columns, fromFahd, hallColumns, inPoly, nearFahdEsc, toFahd, type Pt } from './haram'
-import { ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, INNER_ESC, INNER_FOOT, INNER_RIDES, INNER_TOP, INNER_WELL, MAKKAH_RIDES, innerAt, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
+import { ESC, ESC_BLOCKS, ESC_DOORS, ESC_RIDES, INNER_ESC, INNER_FOOT, INNER_RIDES, ROOF_RIDES, INNER_TOP, INNER_WELL, MAKKAH_RIDES, innerAt, cutRuns, inInnerWell, innerEscHeight, innerLane, innerNav, innerRails, innerWell, doorRuns, escBlockAt, escFoot, escFootprint, escNav, escNeck, escTop, onEscUpper } from './haramEscalators'
 import { HEADROOM, SLAB_T, UPPER_H } from './haramStairs'
 import { RIDES, levelOf } from './mall'
 import { findPath } from '../logic/navgraph'
@@ -73,7 +73,7 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
       for (let i = 1; i < ESC.lanes.length; i++) expect(ESC.lanes[i] - ESC.lanes[i - 1]).toBeGreaterThan(ESC.lane + 0.29)
     }
     // empat lajur eskalator dalam (dua kelompok di Gerbang Raja Fahd) bersama delapan lajur kedua blok; daftar mal tidak lagi memuat eskalator Makkah
-    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + 8 + MASAA_RIDES.length); expect(INNER_RIDES).toHaveLength(4); expect(MASAA_RIDES).toHaveLength(2)
+    expect(MAKKAH_RIDES).toHaveLength(INNER_RIDES.length + ROOF_RIDES.length + 8 + MASAA_RIDES.length); expect(ROOF_RIDES).toHaveLength(4); expect(INNER_RIDES).toHaveLength(4); expect(MASAA_RIDES).toHaveLength(2)
     expect(RIDES.some((r) => r.zone === 'makkah')).toBe(false)
   })
   test('tapak blok dikenali, lantai atasnya hanya bordes, galeri dan jembatan; NPC tidak boleh menempati tapak blok', () => {

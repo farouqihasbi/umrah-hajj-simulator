@@ -8,6 +8,7 @@ import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '.
 const FORCE_PRAY = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('shalat') : null) as PrayStep | null
 import { underRoof } from '../config/haram'
 import { WHEEL_MIN_CROWD } from '../data/haramUpper'
+import { levelAt } from '../config/fahd'
 import { playerPos } from '../input/input'
 import { linkWorshippers, prayRig } from '../logic/prayBarrier'
 import { HaramWheelchair } from './people/Wheelchair'
@@ -36,8 +37,9 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     if (all) s.warm--
     s.frame++
     const t = state.clock.elapsedTime, cam = state.camera.position, P = s.pose
-    // lantai atas disembunyikan selama pemain di lantai dasar di bawah atap (render/haram/Building.tsx: HideWhenInside); orangnya ikut disembunyikan
-    const hideUp = playerPos.y < 5 && underRoof(playerPos.x, playerPos.z)
+    // lantai atas disembunyikan selama pemain di lantai dasar di bawah atap (render/haram/Building.tsx: HideWhenInside); orangnya ikut disembunyikan.
+    // dari atap, orang di bawah pelatnya tertutup dan tidak perlu digambar
+    const hideUp = playerPos.y < 5 && underRoof(playerPos.x, playerPos.z), roof = levelAt(playerPos.y) === 2
     for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i]
       crowdPose(n, t, P)
@@ -47,7 +49,7 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
         const q = prayPose(n.pray, t, s.pray), k = FORCE_PRAY && PRAY_POSE[FORCE_PRAY]
         f.set(i, P.x, P.y, P.z, P.ry, 0); f.pose(i, k || q); continue
       }
-      if (P.hidden || (hideUp && P.y > 9)) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
+      if (P.hidden || (hideUp && P.y > 9) || (roof && underRoof(P.x, P.z))) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (P.moving && Math.abs(P.y - playerPos.y) < 2) sidestep(P, playerPos.x, playerPos.z, !!n.ring)
       // orang yang jauh atau berdiri: tanpa ayunan langkah
       const rate = n.role === 'lansia' ? 3.6 : 5, ph = P.moving && every === 1 ? t * rate + n.bob : 0

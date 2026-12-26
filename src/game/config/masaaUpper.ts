@@ -1,5 +1,6 @@
 import type { Pt } from './haram'
 import { UPPER_H } from './haramStairs'
+import { ROOF_H } from './fahd'
 import type { Ride } from './mall'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from './world'
 
@@ -28,18 +29,20 @@ export const MASAA_UP_CEIL = MASAA_UP.y + MASAA_UP.h
 /** tapak pelat lantai satu: selebar Mas'a sampai ke dalam dindingnya, dari dinding ujung Marwah sampai dinding ujung Safa */
 export const UP_BOX = { x0: MASAA.x0 - 0.5, x1: MASAA.x1 + 0.5, z0: MASAA.marwahZ - 10.5, z1: MASAA.safaZ + 10.5 } as const
 
-/** tinggi tiap lantai yang bisa dipijak di kawasan Masjidil Haram: dasar, lantai atas masjid, lantai satu Mas'a */
-export const FLOOR_Y = [0, UPPER_H, MASAA_UP.y] as const
-/** lantai navigasi dari ketinggian pemain: 0 dasar, 1 lantai atas masjid (9,80 m), 2 lantai satu Mas'a (12,75 m) */
-export const navFloor = (y: number): 0 | 1 | 2 => (y > MASAA_UP.y - 1.4 ? 2 : y > 3 ? 1 : 0)
+/** tinggi tiap lantai yang bisa dipijak di kawasan Masjidil Haram: dasar, lantai atas masjid, lantai satu Mas'a, atap masjid */
+export const FLOOR_Y = [0, UPPER_H, MASAA_UP.y, ROOF_H] as const
+export type NavFloor = 0 | 1 | 2 | 3
+/** lantai navigasi dari ketinggian pemain: 0 dasar, 1 lantai atas masjid (9,80 m), 2 lantai satu Mas'a (12,75 m), 3 atap masjid (21 m) */
+export const navFloor = (y: number): NavFloor => (y > ROOF_H - 2 ? 3 : y > MASAA_UP.y - 1.4 ? 2 : y > 3 ? 1 : 0)
 
 /**
  * Lantai navigasi pemain di titik denah dunia (x, z) pada ketinggian y. Di dalam Mas'a dan bangunan naiknya tidak ada lantai 9,80, jadi di sana (misalnya di tengah
- * perjalanan lift atau eskalator) lantainya adalah yang terdekat dari lantai dasar dan lantai satu.
+ * perjalanan lift atau eskalator) lantainya adalah yang terdekat dari lantai dasar dan lantai satu. Sebaliknya di luar Mas'a tidak ada lantai 12,75: orang di
+ * tangga ke atap dihitung di lantai atas sampai bordesnya, dan di atap sejak bordes itu.
  */
-export function floorAt(wx: number, wz: number, y: number): 0 | 1 | 2 {
+export function floorAt(wx: number, wz: number, y: number): NavFloor {
   const [x, z] = toMasaa(wx, wz)
-  return x > MASAA.x0 + 0.5 && x < ANNEX.x1 && z > UP_BOX.z0 && z < UP_BOX.z1 ? (y > MASAA_UP.y / 2 ? 2 : 0) : navFloor(y)
+  return x > MASAA.x0 + 0.5 && x < ANNEX.x1 && z > UP_BOX.z0 && z < UP_BOX.z1 ? (y > MASAA_UP.y / 2 ? 2 : 0) : y > (UPPER_H + ROOF_H) / 2 - 0.5 ? 3 : y > 3 ? 1 : 0
 }
 
 const HOLES = [MASAA_UP.safa, MASAA_UP.marwah]

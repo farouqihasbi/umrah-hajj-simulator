@@ -1,6 +1,6 @@
-import { ESC, ESC_BLOCKS, INNER_ESC, MAKKAH_RIDES, escA, escTop, innerRails } from '../config/haramEscalators'
+import { ESC, ESC_BLOCKS, INNER_ESC, MAKKAH_RIDES, ROOF_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
 import { fromFahd, type Pt } from '../config/haram'
-import { INCLINES, UPPER_H, fahdLanding, holeRails } from '../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, fahdLanding, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { fromMasaa } from '../config/world'
 import { LIFTS } from '../logic/haramLift'
@@ -52,9 +52,9 @@ export function rails(): Rail[] {
     const run = Math.hypot(f.top[0] - f.bottom[0], f.top[1] - f.bottom[1]), nx = -(f.top[1] - f.bottom[1]) / run, nz = (f.top[0] - f.bottom[0]) / run, e = f.width / 2 + 0.1
     for (const s of [-1, 1]) out.push({ a: [f.bottom[0] + nx * s * e, f.bottom[1] + nz * s * e], b: [f.top[0] + nx * s * e, f.top[1] + nz * s * e], ya: f.h0, yb: f.h1 })
   }
-  for (const s of [1, -1] as const) { const l = fahdLanding(s); l.rails.forEach(flat(l.mid)) }
-  for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(UPPER_H))
-  for (const g of INNER_ESC) innerRails(g).forEach(flat(UPPER_H))
+  for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) fahdLanding(s).rails.forEach(flat(mid))
+  for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
+  for (const g of [...INNER_ESC, ...ROOF_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   for (const k of ANNEXES) annexRails().forEach(([p, q]) => flat(MASAA_UP.y)([fromMasaa(p, annexTop(k)), fromMasaa(q, annexTop(k))]))
   return out
@@ -75,10 +75,10 @@ export function postMods(list: Rail[]): Mod[] {
 export function liftMods(): { portal: Mod[]; wall: Mod[]; crown: Mod[] } {
   const portal: Mod[] = [], wall: Mod[] = [], crown: Mod[] = [], P = VT.panel
   for (const l of LIFTS) {
-    const front = Math.atan2(l.door[0], l.door[1]), H = l.top + P
+    const front = Math.atan2(l.door[0], l.door[1]), H = l.ys[l.ys.length - 1] + P
     const face = (turn: number, y: number, sy: number): Mod => ({ p: [l.at[0] + Math.sin(front + turn) * VT.shaft, y, l.at[1] + Math.cos(front + turn) * VT.shaft], ry: front + turn, s: [1, sy, 1] })
     const fill = (turn: number, y0: number, y1: number) => { const n = Math.round((y1 - y0) / P); for (let i = 0; i < n; i++) wall.push(face(turn, y0 + ((y1 - y0) * i) / n, (y1 - y0) / n / P)) }
-    portal.push(face(0, 0, 1), face(0, l.top, 1)); fill(0, P, l.top)
+    l.ys.forEach((y, i) => { portal.push(face(0, y, 1)); if (i) fill(0, l.ys[i - 1] + P, y) })
     for (const turn of [Math.PI / 2, Math.PI, -Math.PI / 2]) fill(turn, 0, H)
     crown.push({ p: [l.at[0], H, l.at[1]], ry: front })
   }

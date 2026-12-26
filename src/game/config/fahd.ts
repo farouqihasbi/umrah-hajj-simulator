@@ -2,6 +2,10 @@ import type { Pt } from './haram'
 
 /** tinggi lantai atas: 9,80 m menurut Saudipedia (tinggi lantai dasar sayap Raja Fahd); lantai atas dan teras dibuat satu ketinggian */
 export const UPPER_H = 9.8
+/** tinggi atap bangunan utama yang bisa dipijak: 21 m menurut peta (tinggi bangunan utama, config/haram.ts `HH.main`) */
+export const ROOF_H = 21
+/** tingkat tempat orang berdiri di bangunan utama: 0 dasar, 1 lantai atas (juga lantai satu Mas'a), 2 atap */
+export const levelAt = (y: number): 0 | 1 | 2 => (y > ROOF_H - 2 ? 2 : y > 3 ? 1 : 0)
 
 /**
  * Kerangka sayap. Titik asal di tengah Gerbang Raja Fahd, di antara dua menaranya; `a` sepanjang fasad (sumbu panjang sayap, 55,84° dari
@@ -28,6 +32,7 @@ export const toFahd = (x: number, z: number): Pt => { const dx = x - FAHD.at[0],
  *    b = 12,1 dan 16,5; keduanya membentang dari a = ±35,5 sampai a = ±51,5, sejajar fasad.
  * Di sini `a` kaki dan sumbu tiap kelompok mengikuti peta (sumbunya tepat di tengah kedua lajur peta). YANG PERKIRAAN: di peta tiap lajur naik setengah
  * lantai lalu berbalik; di permainan sepasang lajur lurus 30° dari lantai dasar sampai lantai atas, jarak antar-lajurnya dirapatkan.
+ * Peta juga menggambar lajur 1 → 1,5 → 2 (atap) tepat di atasnya; di permainan sepasang lajur kedua bertumpuk di atas yang pertama (config/haramEscalators.ts `ROOF_ESC`).
  *  - foot: jarak kaki dari sumbu gerbang; b: sumbu kelompok [selatan, utara]; half: setengah jarak antara dua lajur; lane: lebar lajur
  */
 export const FAHD_ESC = { foot: 35.2, b: { 1: 12.5, [-1]: 14.3 } as Record<number, number>, half: 0.9, lane: 1.5, run: UPPER_H / Math.tan(Math.PI / 6), seconds: 9 } as const

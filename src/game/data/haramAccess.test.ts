@@ -18,7 +18,7 @@ test('zona yang sekarang dibuka: semua tujuan di peta terjangkau; zona tertutup 
   expect(g).toBe(HARAM_NAV)
   for (const p of NAV_PLACES) expect({ to: p.id, ok: !!findPath(g, 'hotel', p.id) }).toEqual({ to: p.id, ok: true })
   const closed = HARAM_ACCESS.filter((z) => !z.open).map((z) => z.id)
-  expect(closed).toEqual(['lantai3', 'atap', 'utara'])
+  expect(closed).toEqual(['lantai3', 'utara'])
   for (const n of HARAM_NAV.nodes) expect(closed).not.toContain(zoneOfNode(n))
 })
 

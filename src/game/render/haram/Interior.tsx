@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
+import { levelAt } from '../../config/fahd'
 import { DECOR } from '../../data/haramDecor'
 import { activeZones, sameZones, type ZoneId } from '../../config/haramZones'
 import { LORONG, SEKAT, SIGN, aisleArches, hillGlass, prayerScreens, wheelPosts, zoneSet, type HangSign } from '../../data/haramInterior'
@@ -85,7 +86,7 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   }, [materials, night])
   const ground = useRef<THREE.Group>(null), upper = useRef<THREE.Group>(null)
   // interior lantai dasar tidak digambar saat pemain berada di lantai atas atau atap, dan sebaliknya
-  useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up })
+  useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up && levelAt(playerPos.y) < 2 })
   return (
     <>
       <HaramHallFloor baked={mats.floor} />

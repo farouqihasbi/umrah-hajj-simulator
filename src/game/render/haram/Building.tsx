@@ -6,23 +6,25 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { GATES, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
-import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper } from '../../config/haramEscalators'
+import { ESC, ESC_DOORS, ESC_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { MASAA, fromMasaa } from '../../config/world'
+import { levelAt } from '../../config/fahd'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofCrest, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { KA_DOME, ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, extCrest, extFacade, extSkylights, extUpper, roundColumns, squareColumns, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
 
 /** isi (atap, fasad atas) disembunyikan selama pemain berada di bawah atap, supaya kamera orang ketiga tetap melihat ke dalam */
-export function HideWhenInside({ inside, insideUpper, children }: { inside: (x: number, z: number) => boolean; /** bila diisi: juga sembunyikan saat pemain di lantai atas dan berada di area ini (atap di atas ruang lantai 2) */ insideUpper?: (x: number, z: number) => boolean; children: ReactNode }) {
+export function HideWhenInside({ inside, insideUpper, onRoof = false, children }: { inside: (x: number, z: number) => boolean; /** bila diisi: juga sembunyikan saat pemain di lantai atas dan berada di area ini (atap di atas ruang lantai 2) */ insideUpper?: (x: number, z: number) => boolean; onRoof?: boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
+  // di atap tidak ada yang menutupi pemain; `onRoof` menyembunyikan benda yang di sana tertutup pelat atap
   // pemain di lantai atas (teras) berdiri di atas atap ini, jadi atap tetap ditampilkan
-  useFrame(() => { if (ref.current) ref.current.visible = !(playerPos.y < 5 ? inside(playerPos.x, playerPos.z) : !!insideUpper && insideUpper(playerPos.x, playerPos.z)) })
+  useFrame(() => { if (ref.current) ref.current.visible = !(levelAt(playerPos.y) === 2 ? onRoof : playerPos.y < 5 ? inside(playerPos.x, playerPos.z) : !!insideUpper && insideUpper(playerPos.x, playerPos.z)) })
   return <group ref={ref}>{children}</group>
 }
 
@@ -36,6 +38,8 @@ const WHITE_DOME: Mod[] = [{ p: [KA_DOME[0], HH.ka, KA_DOME[1]], s: [26, 26, 26]
 /** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */
 const upperIndoors = (x: number, z: number) => inMainHall(x, z) || onEscUpper(x, z)
 
+const never = () => false
+
 /** dinding luar bangunan utama (dua lantai, 21 m) dengan bukaan di tiap gerbang, plafon lantai dasar, atap, dan fasad atas yang menghadap Mataf */
 export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }) {
   // sisi timur berbatasan dengan Mas'a dan tidak berdinding
@@ -48,10 +52,10 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.03, false), [])
-  const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER], HH.main), [])
+  const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER, ...roofWells()], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
   const bays = useMemo(() => [...mainFacade(runs), ...escFacade()], [runs])
-  const top = useMemo(() => ({ crest: [...mainCrest(), ...roofCrest(), ...escCrest()], lamps: roofLamps(), vents: roofVents() }), [])
+  const top = useMemo(() => ({ crest: [...mainCrest(), ...escCrest()], lamps: roofLamps(), vents: roofVents() }), [])
   const ceilMat = useCeilingMaterial(night)
   return (
     <>
@@ -126,8 +130,11 @@ export function HaramColumns() {
       <RigidBody type="fixed" colliders={false}>
         {[...g.round, ...g.square].map(({ p }, i) => <CylinderCollider key={i} args={[4.5, 0.75]} position={[p[0], 4.5, p[2]]} />)}
       </RigidBody>
-      <InstLod name="tiang" items={g.round} />
-      <InstLod name="tiang_kotak" items={g.square} />
+      {/* tertutup pelat lantai bagi pemain yang berada di ruang lantai 2 atau di atap */}
+      <HideWhenInside inside={never} insideUpper={upperIndoors} onRoof>
+        <InstLod name="tiang" items={g.round} />
+        <InstLod name="tiang_kotak" items={g.square} />
+      </HideWhenInside>
     </>
   )
 }

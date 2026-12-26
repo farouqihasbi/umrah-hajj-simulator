@@ -1,7 +1,8 @@
 'use client'
 import { useMemo } from 'react'
 import { holesIn } from '../../config/haramStairs'
-import { innerWells } from '../../config/haramEscalators'
+import { innerWells, roofWells } from '../../config/haramEscalators'
+import { levelAt } from '../../config/fahd'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { HH, MAIN_EAST, MAIN_OUTER, RING_OUTER, domeBays, floor2OldColumns, ringPiers, ringRuns, underRoof, upperWingCells } from '../../config/haram'
@@ -64,7 +65,7 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
       piers: ringPiers(), balcony: balcony.map(runBox),
       cols, wing,
       // plafon terbuka di tiga petak kubah sayap Raja Fahd; sisi dalam kubahnya digambar bersama interior (render/haram/Interior.tsx)
-      ceil: capGeo(MAIN_OUTER, [RING_OUTER, ...domeBays()], DECOR.ceil2, false),
+      ceil: capGeo(MAIN_OUTER, [RING_OUTER, ...domeBays(), ...roofWells()], DECOR.ceil2, false),
     }
   }, [])
   const ceilMat = useCeilingMaterial(night)
@@ -87,9 +88,10 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <mesh geometry={g.top} material={carpet} receiveShadow />
         <InstLod name="lengkung2" items={g.arches} shadow />
         <InstLod name="pagar" items={g.rail} />
-        <InstLod name="tiang2" items={g.columns} />
+        {/* tiangnya tertutup pelat atap bagi pemain yang berdiri di atap */}
+        <ShowWhen when={(y) => levelAt(y) < 2}><InstLod name="tiang2" items={g.columns} /></ShowWhen>
         {/* tiang lantai atas sayap tertutup dinding dan atap dari luar, jadi hanya digambar selama pemain berada di lantai atas atau teras */}
-        <ShowWhen when={(y) => y >= 8.6}><InstLod name="tiang2" items={g.wingColumns} far={130} /></ShowWhen>
+        <ShowWhen when={(y) => y >= 8.6 && levelAt(y) < 2}><InstLod name="tiang2" items={g.wingColumns} far={130} /></ShowWhen>
         <mesh position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]}><boxGeometry args={[east.half * 2, HH.main - UPPER_Y, 0.8]} /><meshStandardMaterial color={STONE} roughness={0.5} /></mesh>
         <mesh geometry={g.ceil} material={ceilMat} />
         <Plaque lines={['LANTAI 2 · RUANG SHALAT']} position={[-103.5, UPPER_Y + 4.2, 7]} ry={-Math.PI / 2 - 0.2} width={8} />

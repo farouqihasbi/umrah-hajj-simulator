@@ -1,12 +1,13 @@
 import { INTERIOR, UPPER_Y } from '../data/interior'
-import { FAHD_LIFT, fromFahd } from '../config/fahd'
+import { FAHD_LIFT, ROOF_H, fromFahd } from '../config/fahd'
 import { ANNEXES, ANNEX_LIFT, MASAA_UP, annexLift, type MasaaAnnex } from '../config/masaaUpper'
 
 /**
- * Lift Masjidil Haram (master prompt V3 bagian 6): satu kabin, dua lantai, pintu otomatis.
+ * Lift Masjidil Haram (master prompt V3 bagian 6): satu kabin, dua atau tiga lantai, pintu otomatis.
  * Mesin keadaan murni supaya bisa diuji tanpa mesin 3D:
  *   tertutup → membuka → terbuka → menutup → bergerak → membuka → terbuka …
  * Pintu tidak menutup selama ada orang di ambang pintu, dan kabin tidak bergerak selama pintu belum tertutup rapat.
+ * Lift Gerbang Raja Fahd berhenti di tiga lantai (dasar, atas, atap); yang lain dua.
  * Empat lift memakai mesin yang sama (`LIFTS`): lift sisi barat (penempatan simulasi, lihat data/interior.ts), lift Gerbang Raja Fahd (config/fahd.ts), dan lift di bangunan eskalator
  * Al-Arqam serta bangunan tangga Marwah ke lantai satu Mas'a (config/masaaUpper.ts).
  */
@@ -34,29 +35,30 @@ export const LIFT = {
   /** setengah sisi dalam kabin (m) dan setengah lebar bukaan pintu */
   half: 1.3, doorHalf: 0.85,
   floors: ['Lantai dasar', 'Lantai atas'] as const,
-  labels: ['D', '1'] as const,
+  labels: ['D', '1', 'A'] as const,
 }
 type Pt = [number, number]
 export type LiftId = 'barat' | 'fahd' | MasaaAnnex['id']
-/** satu lift di dunia: titik tengah poros, arah hadap pintu (vektor satuan), tinggi lantai atasnya, dan titik tunggu di depan pintu */
-export interface LiftDef { id: LiftId; name: string; at: Pt; door: Pt; top: number; stand: Pt; floors: readonly [string, string]; /** detik perjalanan: kecepatan semua kabin sama */ travel: number }
+/** satu lift di dunia: titik tengah poros, arah hadap pintu (vektor satuan), tinggi tiap lantainya, dan titik tunggu di depan pintu */
+export interface LiftDef { id: LiftId; name: string; at: Pt; door: Pt; ys: readonly number[]; stand: Pt; floors: readonly string[] }
 export const LIFTS: LiftDef[] = [
-  { id: 'barat', name: 'Lift sisi barat', at: INTERIOR.lift, door: [1, 0], top: UPPER_Y, stand: INTERIOR.liftDoor, floors: LIFT.floors, travel: LIFT.travel },
-  { id: 'fahd', name: 'Lift Gerbang Raja Fahd', at: fromFahd(FAHD_LIFT.a, FAHD_LIFT.b), door: [fromFahd(-1, 0)[0] - fromFahd(0, 0)[0], fromFahd(-1, 0)[1] - fromFahd(0, 0)[1]], top: UPPER_Y, stand: fromFahd(FAHD_LIFT.a - 2.8, FAHD_LIFT.b), floors: LIFT.floors, travel: LIFT.travel },
-  ...ANNEXES.map((k): LiftDef => { const l = annexLift(k); return { id: k.id, name: ANNEX_LIFT.name[k.id], at: l.at, door: l.door, top: MASAA_UP.y, stand: l.stand, floors: ['Lantai dasar', "Lantai satu Mas'a"], travel: (LIFT.travel * MASAA_UP.y) / UPPER_Y } }),
+  { id: 'barat', name: 'Lift sisi barat', at: INTERIOR.lift, door: [1, 0], ys: [0, UPPER_Y], stand: INTERIOR.liftDoor, floors: LIFT.floors },
+  { id: 'fahd', name: 'Lift Gerbang Raja Fahd', at: fromFahd(FAHD_LIFT.a, FAHD_LIFT.b), door: [fromFahd(-1, 0)[0] - fromFahd(0, 0)[0], fromFahd(-1, 0)[1] - fromFahd(0, 0)[1]], ys: [0, UPPER_Y, ROOF_H], stand: fromFahd(FAHD_LIFT.a - 2.8, FAHD_LIFT.b), floors: [...LIFT.floors, 'Atap'] },
+  ...ANNEXES.map((k): LiftDef => { const l = annexLift(k); return { id: k.id, name: ANNEX_LIFT.name[k.id], at: l.at, door: l.door, ys: [0, MASAA_UP.y], stand: l.stand, floors: ['Lantai dasar', "Lantai satu Mas'a"] } }),
 ]
-/** lift di dalam bangunan utama (kedua lantainya lantai dasar dan lantai atas) */
+/** lift di dalam bangunan utama */
 export const MAIN_LIFTS = LIFTS.filter((l) => l.id === 'barat' || l.id === 'fahd')
 export const liftDef = (id: LiftId) => LIFTS.find((l) => l.id === id)!
 /** lift yang titik tengahnya paling dekat dengan (x, z) */
 export const nearestLift = (x: number, z: number) => LIFTS.reduce((a, b) => (Math.hypot(b.at[0] - x, b.at[1] - z) < Math.hypot(a.at[0] - x, a.at[1] - z) ? b : a))
 export const liftStart = (floor = 0): LiftState => ({ phase: 'closed', floor, target: floor, door: 0, t: 0, hold: 0 })
-export const floorY = (floor: number, top: number = UPPER_Y) => floor * top
+/** detik perjalanan antara dua lantai: kecepatan semua kabin sama */
+export const liftTravel = (l: LiftDef, a: number, b: number) => (LIFT.travel * Math.abs(l.ys[a] - l.ys[b])) / UPPER_Y
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** tinggi lantai kabin saat ini */
-export function liftY(s: LiftState, top: number = UPPER_Y): number {
-  return s.phase === 'moving' ? floorY(s.floor, top) + (floorY(s.target, top) - floorY(s.floor, top)) * ease(s.t) : floorY(s.floor, top)
+export function liftY(s: LiftState, ys: readonly number[] = LIFTS[0].ys): number {
+  return s.phase === 'moving' ? ys[s.floor] + (ys[s.target] - ys[s.floor]) * ease(s.t) : ys[s.floor]
 }
 /** bukaan pintu di lantai tertentu: pintu lantai lain selalu rapat */
 export const doorAt = (s: LiftState, floor: number) => (s.phase !== 'moving' && s.floor === floor ? s.door : 0)
@@ -68,8 +70,8 @@ export const doorAt = (s: LiftState, floor: number) => (s.phase !== 'moving' && 
 export const cabinStands = (s: LiftState) => s.phase !== 'moving'
 
 /** tombol panggil di luar atau tombol lantai di dalam kabin */
-export function liftCall(s: LiftState, floor: number): LiftState {
-  if (floor !== 0 && floor !== 1) return s
+export function liftCall(s: LiftState, floor: number, l: LiftDef = LIFTS[0]): LiftState {
+  if (!(floor in l.ys)) return s
   if (s.phase === 'moving') return s // permintaan selama perjalanan diabaikan; kabin menyelesaikan perjalanannya dulu
   if (floor === s.floor) {
     if (s.phase === 'closed' || s.phase === 'closing') return { ...s, phase: 'opening', target: s.floor }
@@ -125,4 +127,4 @@ export const inDoorway = (x: number, z: number, l: LiftDef = LIFTS[0]) => { cons
 export const liftRigs: Record<LiftId, { s: LiftState }> = { barat: { s: liftStart(0) }, fahd: { s: liftStart(0) }, arqam: { s: liftStart(0) }, marwah: { s: liftStart(0) } }
 /** lift sisi barat, yang juga dipakai jamaah berkursi roda (render/people/Wheelchair.tsx) */
 export const liftRig = liftRigs.barat
-export const callLift = (floor: number, id: LiftId = 'barat') => { liftRigs[id].s = liftCall(liftRigs[id].s, floor) }
+export const callLift = (floor: number, id: LiftId = 'barat') => { liftRigs[id].s = liftCall(liftRigs[id].s, floor, liftDef(id)) }

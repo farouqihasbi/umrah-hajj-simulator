@@ -15,11 +15,11 @@ export const HARAM_ACCESS: AccessZone[] = [
   { id: 'lantai2', name: 'Lantai atas: ruang shalat lantai 2', open: true, via: 'ramp, atau dari teras lewat deret lengkung', note: 'tata ruang interpretatif' },
   { id: 'masaa1', name: "Lantai satu Mas'a", open: true, via: 'eskalator dan lift Gerbang 16 Al-Arqam, tangga dan lift Marwah', note: 'bentuk bangunan naiknya dan letak persis liftnya perkiraan' },
   { id: 'lantai3', name: 'Lantai 3', open: false, via: '-', note: 'belum dimodelkan' },
-  { id: 'atap', name: 'Atap', open: false, via: '-', note: 'belum dimodelkan sebagai lantai yang bisa dipijak' },
+  { id: 'atap', name: 'Atap masjid', open: true, via: 'tangga, eskalator dan lift Gerbang Raja Fahd', note: "letak lajur kereta golf dan loket perkiraan; atap Mas'a belum dibuka" },
   { id: 'utara', name: 'Perluasan Raja Abdullah (utara)', open: false, via: '-', note: 'masih massa tertutup; Gerbang Raja Abdullah sudah berdiri tetapi pintunya tertutup' },
 ]
-/** zona sebuah simpul navigasi: lantai 0 = dasar; lantai 2 = lantai satu Mas'a; lantai 1 = ruang shalat lantai 2 bila di luar cincin teras, selain itu teras */
-export const zoneOfNode = (n: NavNode): ZoneKey => (n.floor === 0 ? 'dasar' : n.floor === 2 ? 'masaa1' : inMainHall(n.pos[0], n.pos[1]) ? 'lantai2' : 'teras')
+/** zona sebuah simpul navigasi: lantai 0 = dasar; lantai 2 = lantai satu Mas'a; lantai 3 = atap; lantai 1 = ruang shalat lantai 2 bila di luar cincin teras, selain itu teras */
+export const zoneOfNode = (n: NavNode): ZoneKey => (n.floor === 0 ? 'dasar' : n.floor === 2 ? 'masaa1' : n.floor === 3 ? 'atap' : inMainHall(n.pos[0], n.pos[1]) ? 'lantai2' : 'teras')
 /** graf dengan ruas yang menyentuh zona tertutup ditandai `closed`, sehingga rute tidak pernah melewatinya */
 export function openGraph(g: NavGraph, zones: AccessZone[] = HARAM_ACCESS): NavGraph {
   const shut = new Set(zones.filter((z) => !z.open).map((z) => z.id)), zone = new Map(g.nodes.map((n) => [n.id, zoneOfNode(n)]))

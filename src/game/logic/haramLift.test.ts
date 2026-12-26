@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { INTERIOR, UPPER_Y } from '../data/interior'
-import { LIFT, LIFTS, cabinStands, callLift, doorAt, inCabin, inDoorway, liftCall, liftIndicator, liftRigs, liftStart, liftStep, liftY, nearestLift, type LiftCtx, type LiftState } from './haramLift'
+import { LIFT, LIFTS, cabinStands, callLift, doorAt, inCabin, inDoorway, liftCall, liftIndicator, liftRigs, liftStart, liftStep, liftTravel, liftY, nearestLift, type LiftCtx, type LiftState } from './haramLift'
 
 const EMPTY: LiftCtx = { inside: false, blocking: false }, INSIDE: LiftCtx = { inside: true, blocking: false }
 /** jalankan mesin selama `sec` detik dengan langkah 1/60 */
@@ -109,17 +109,19 @@ describe('lift Masjidil Haram', () => {
     expect(liftRigs.arqam.s.target).toBe(1); expect(liftRigs.marwah.s.target).toBe(0); expect(liftRigs.barat.s.target).toBe(0)
     liftRigs.arqam.s = liftStart(0)
     for (const l of LIFTS) {
-      expect(l.top / l.travel).toBeCloseTo(UPPER_Y / LIFT.travel, 6)
+      for (let f = 1; f < l.ys.length; f++) expect((l.ys[f] - l.ys[f - 1]) / liftTravel(l, f - 1, f)).toBeCloseTo(UPPER_Y / LIFT.travel, 6)
       // pusat di dalam kabin; titik tunggu di depan pintu, di luar kabin dan ambang; titik di belakang poros bukan ambang
       expect(inCabin(...l.at, l)).toBe(true); expect(inCabin(...l.stand, l)).toBe(false); expect(inDoorway(...l.stand, l)).toBe(false)
       const p = (a: number): [number, number] => [l.at[0] + l.door[0] * a, l.at[1] + l.door[1] * a]
       expect(inDoorway(...p(LIFT.half + 0.4), l)).toBe(true); expect(inDoorway(...p(-LIFT.half - 0.4), l)).toBe(false)
       expect((l.stand[0] - l.at[0]) * l.door[0] + (l.stand[1] - l.at[1]) * l.door[1]).toBeCloseTo(2.8, 6)
       expect(nearestLift(...l.stand).id).toBe(l.id)
-      // naik sampai lantai atas lift itu sendiri
-      let s = liftCall(liftStart(0), 1), sec = 0
-      while (s.phase !== 'open' && sec < 30) { s = liftStep(s, 1 / 60, EMPTY, l.travel); sec += 1 / 60 }
-      expect(liftY(s, l.top)).toBe(l.top); expect(sec).toBeCloseTo(l.travel + LIFT.door, 0)
+      // naik sampai lantai teratas lift itu sendiri; lift Raja Fahd berhenti di tiga lantai
+      const last = l.ys.length - 1, travel = liftTravel(l, 0, last)
+      let s = liftCall(liftStart(0), last, l), sec = 0
+      while (s.phase !== 'open' && sec < 60) { s = liftStep(s, 1 / 60, EMPTY, travel); sec += 1 / 60 }
+      expect(s.floor).toBe(last); expect(liftY(s, l.ys)).toBe(l.ys[last]); expect(sec).toBeCloseTo(travel + LIFT.door, 0)
     }
+    expect(LIFTS.map((l) => l.ys.length)).toEqual([2, 3, 2, 2])
   })
 })

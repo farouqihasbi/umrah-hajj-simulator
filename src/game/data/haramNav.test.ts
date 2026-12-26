@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
 import { onEscUpper } from '../config/haramEscalators'
-import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
+import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { HIJR, KAABA } from '../config/world'
 import { findPath, guide, nearestNode } from '../logic/navgraph'
 import { HARAM_NAV, HOTEL_NODE, NAV_PLACES } from './haramNav'
@@ -119,7 +119,7 @@ describe('graf navigasi Masjidil Haram', () => {
         if (t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
         expect(inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
-        if (t < holeStart(i)) expect(UPPER_H - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
+        if (t < holeStart(i)) expect(slabY(i) - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
       if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : inMainHall(x, z), `${i.id} lubang di pelat`).toBe(true)
       expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(i.h0)

@@ -1,5 +1,7 @@
 'use client'
+import { navFloor } from '../config/masaaUpper'
 import { TIME_INFO } from '../config/timeOfDay'
+import { FLOOR_NAME } from '../data/haramNav'
 import { useEffect, useRef, useState } from 'react'
 import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, PLAZA_RING, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
 import { LANDMARKS, type Lang } from '../data/landmarks'
@@ -112,7 +114,7 @@ export function MadinahHud() {
   const group = useGame((s) => s.group)
   const nearNpc = useGame((s) => s.nearNpc), party = useGame((s) => s.party)
   const ihram = useGame((s) => s.ihram)
-  const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => (s.savedY > 3 ? 1 : 0))
+  const hnav = useGame((s) => s.hnav), navHint = useGame((s) => s.navHint), floorNow = useGame((s) => navFloor(s.savedY))
   const steps = stepsFor(mode)
   const step = steps && !mission.done ? steps[mission.index] : null
   const female = useGame((s) => s.gender === 'wanita')
@@ -152,7 +154,7 @@ export function MadinahHud() {
           {mode === 'kereta' && !mission.done && mission.index > 1 && <span className="goal floor" data-ticket>{ticketLine()}</span>}
           {mode in ROOMING && roomingNote(party, ROOMING[mode].hotel) && <span className="goal floor" data-rooming>{roomingNote(party, ROOMING[mode].hotel)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
-          {zone === 'makkah' && <span className="goal floor">{floorNow ? 'Lantai atas' : 'Lantai dasar'}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
+          {zone === 'makkah' && <span className="goal floor">{FLOOR_NAME[floorNow]}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
           {guide && goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
           {practice && (!guide || hintOn)
             ? <button className="mini-btn" disabled={hintOn} onClick={askHint}>{hintOn ? 'Petunjuk sedang tampil' : 'Butuh petunjuk'}</button>

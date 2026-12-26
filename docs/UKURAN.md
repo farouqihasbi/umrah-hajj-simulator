@@ -444,3 +444,19 @@ Letak dan selisihnya terhadap OpenStreetMap ada di `docs/PETA-LIFT-TANGGA.md`.
 | Tangga Gerbang Raja Fahd | dua ruas 11,7 m datar, naik 4,9 m per ruas, 26 anak tangga per ruas, lebar 3,2 m, bordes di 4,9 m | panjang dan letak dari peta; lebar, jumlah anak tangga dan tinggi bordes perkiraan |
 | Eskalator | miring 30°, naik 9,8 m, lajur 1,5 m antar-as | kemiringan baku; lainnya perkiraan |
 | Lift | poros 3 × 3 m, pintu dua daun setinggi 2,3 m, kabin 2,5 × 2,5 × 2,7 m | perkiraan |
+
+## Lantai atap Masjidil Haram (2026-12-26)
+
+Tidak ditemukan denah atau luas atap yang bisa dirujuk. Yang bersumber hanya keberadaan layanan dan jalan naiknya.
+
+| Benda | Ukuran di model | Keyakinan |
+|---|---|---|
+| Tinggi atap | 21 m | [P1] di `docs/ARSITEKTUR-HARAM.md` |
+| Lajur kereta golf | lebar 7 m, sumbunya 14 m dari tepi dalam atap, satu putaran mengikuti bentuk tepi itu | keberadaan layanan bersumber; letak dan lebar **perkiraan** |
+| Kereta golf | 1,5 × 5,2 × 2,05 m, lima baris bangku | kapasitas 10 orang bersumber; ukuran dan bentuk **perkiraan** |
+| Loket tiket | 3 × 2,4 × 2,9 m, di ujung parkir kereta sisi selatan | tiket dijual di atap menurut sumber; letak dan bentuk **perkiraan** |
+| Penaungan di atas tangga dan eskalator | 5 × 9 m, puncak 3,9 m | **rancangan simulasi** |
+| Garis awal putaran | searah Hajar Aswad dari Ka'bah | arahnya dihitung dari letak Hajar Aswad; penanda di atap **rancangan simulasi** |
+
+- Kereta golf tawaf di atap (50 kereta, 10 orang per kereta, pukul 16.00 sampai 04.00, tiket di atap): https://www.saudigazette.com.sa/article/641504 dan https://www.okaz.com.sa/ampArticle/2158099, dibuka 2026-12-26
+- Atap disiapkan untuk jamaah dengan eskalator dan lift: https://saudigazette.com.sa/article/619456, dibuka 2026-12-26

@@ -79,6 +79,9 @@
     "vt_daun": { "jenis": 53, "bentang": 0.85, "tinggi": 2.3, "tebal": 0.05 },
     "vt_dinding": { "jenis": 54, "bentang": 3.0, "tinggi": 3.25 },
     "vt_mahkota": { "jenis": 55, "bentang": 3.0 },
-    "vt_kabin": { "jenis": 56, "bentang": 2.5, "tinggi": 2.7, "kaki": 0.85 }
+    "vt_kabin": { "jenis": 56, "bentang": 2.5, "tinggi": 2.7, "kaki": 0.85 },
+    "at_kanopi": { "jenis": 57, "bentang": 5, "garis": 9, "awal": 2.9, "tinggi": 3.9, "kaki": 0.1 },
+    "at_kereta": { "jenis": 58, "bentang": 1.5, "garis": 5.2, "tinggi": 2.05, "lengan": 5 },
+    "at_loket": { "jenis": 59, "bentang": 3, "garis": 2.4, "tinggi": 2.9 }
   }
 }

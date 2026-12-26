@@ -64,3 +64,5 @@ Kaligrafi kiswah (2026-12-26): huruf **Layla Thuluth** oleh Mohammed Isam, SIL O
 Ka'bah, lantai dan serambi Utsmani (2026-12-26): modul `ka_*` dan `ut_*`, kain, sulaman dan pola lantai dibuat skrip proyek sendiri. Foto Wikimedia Commons hanya dilihat sebagai acuan; tidak ada gambar yang disimpan di repositori.
 
 Lift, tangga dan eskalator (2026-12-26): modul `vt_*` dan `vertikal_haram.glb` dibuat skrip proyek sendiri. `docs/peta/lift-tangga-osm.json` adalah kutipan data OpenStreetMap (ODbL 1.0, © kontributor OpenStreetMap); berkas itu dan peta `docs/peta/lift-tangga.svg` yang dibuat darinya wajib mencantumkan sumbernya.
+
+Lantai atap Masjidil Haram (2026-12-26): modul `at_*` dan `atap_haram.glb` (penaungan, kereta golf, loket) dibuat skrip proyek sendiri, tanpa merek dan tanpa menyalin model kereta tertentu.

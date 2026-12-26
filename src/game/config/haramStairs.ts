@@ -1,11 +1,12 @@
 import type { Pt } from './haram'
-import { UPPER_H, fromFahd } from './fahd'
+import { ROOF_H, UPPER_H, fromFahd } from './fahd'
 
 /**
  * Tangga dan ramp Masjidil Haram (lantai dasar ⇄ lantai atas 9,8 m). Keduanya bidang miring yang benar-benar dipijak:
  * pemain berjalan sendiri naik dan turun, tidak dipindahkan seperti di eskalator.
  *  - tangga Raja Fahd: dua ruang tangga berbentuk U di kiri-kanan Gerbang Raja Fahd (nomor 80 di peta untuk yang selatan). LETAK DAN BENTUKNYA DARI PETA
  *    (OpenStreetMap, way 948830361–948830370): ruas pertama naik menjauhi gerbang sampai bordes di setengah tinggi, ruas kedua berbalik ke lantai atas.
+ *    Peta menggambar dua ruas lagi tepat di atasnya, dari lantai atas ke atap (tingkat 1 → 1,5 → 2: way 948830318, 948830320, 948830361, 948830363).
  * Tangga teras dan ramp di bawah ini PENEMPATAN SIMULASI di lajur bebas tiang, bukan lokasi yang sebenarnya.
  *  - tangga: di teras barat, di sebelah timur lift; muncul lewat lubang di pelat teras.
  *  - ramp: di ruang shalat barat, dari arah Gerbang Umrah ke dekat teras; muncul lewat lubang di pelat lantai 2.
@@ -18,36 +19,38 @@ export const SLAB_T = 0.6
 export const HEADROOM = 2.6
 
 export interface Incline {
-  id: 'tangga' | 'ramp' | 'fahd_s1' | 'fahd_s2' | 'fahd_u1' | 'fahd_u2'; name: string; kind: 'tangga' | 'ramp'
+  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}`; name: string; kind: 'tangga' | 'ramp'
   /** titik tengah tepi bawah dan tepi atas, dan tinggi keduanya (0 = lantai dasar) */
   bottom: Pt; top: Pt
   h0: number; h1: number
   width: number
-  /** pelat lantai atas yang dilubangi; null bila ruas ini berhenti di bordes di bawahnya */
-  slab: 'teras' | 'lantai2' | null
+  /** pelat yang dilubangi tempat ruas ini muncul; null bila ruas ini berhenti di bordes di bawahnya */
+  slab: 'teras' | 'lantai2' | 'atap' | null
 }
 /**
  * Ruang tangga Raja Fahd dalam kerangka sayap: `a0` kaki dan `a1` tepi bordes (jarak dari sumbu gerbang), `b1` dan `b2` sumbu ruas pertama dan kedua.
  * Di peta: a 15,4 sampai 27,1; ruas pertama b 7,1–7,9, ruas kedua b 12,4–13,7. Tinggi satu ruas 4,9 m, jadi kemiringannya 22,7°.
  * `land`: panjang bordes (perkiraan, sampai garis dinding).
  */
-export const FAHD_STAIR = { a0: 15.4, a1: 27.1, b1: 8, b2: 12.6, width: 3.2, land: 3.2, mid: UPPER_H / 2 } as const
-const fahdFlights = (['s', 'u'] as const).flatMap((k): Incline[] => {
+export const FAHD_STAIR = { a0: 15.4, a1: 27.1, b1: 8, b2: 12.6, width: 3.2, land: 3.2 } as const
+/** kedua tingkat ruang tangga itu: dari lantai dasar ke lantai atas, lalu dari lantai atas ke atap; `mid`: tinggi bordesnya */
+export const FAHD_RISES = [{ h0: 0, mid: UPPER_H / 2, h1: UPPER_H }, { h0: UPPER_H, mid: (UPPER_H + ROOF_H) / 2, h1: ROOF_H }] as const
+const fahdFlights = (['s', 'u'] as const).flatMap((k) => FAHD_RISES.flatMap(({ h0, mid, h1 }, r): Incline[] => {
   const s = k === 's' ? 1 : -1, F = FAHD_STAIR, name = `Tangga Gerbang Raja Fahd (sisi ${s > 0 ? 'selatan' : 'utara'})`
   return [
-    { id: `fahd_${k}1`, name, kind: 'tangga', bottom: fromFahd(s * F.a0, F.b1), top: fromFahd(s * F.a1, F.b1), h0: 0, h1: F.mid, width: F.width, slab: null },
-    { id: `fahd_${k}2`, name, kind: 'tangga', bottom: fromFahd(s * F.a1, F.b2), top: fromFahd(s * F.a0, F.b2), h0: F.mid, h1: UPPER_H, width: F.width, slab: 'lantai2' },
+    { id: `fahd_${k}${r ? 3 : 1}`, name, kind: 'tangga', bottom: fromFahd(s * F.a0, F.b1), top: fromFahd(s * F.a1, F.b1), h0, h1: mid, width: F.width, slab: null },
+    { id: `fahd_${k}${r ? 4 : 2}`, name, kind: 'tangga', bottom: fromFahd(s * F.a1, F.b2), top: fromFahd(s * F.a0, F.b2), h0: mid, h1, width: F.width, slab: r ? 'atap' : 'lantai2' },
   ]
-})
+}))
 /**
  * Bordes setengah tinggi tiap ruang tangga: segi lima yang memuat ujung kedua ruas dan mengikuti garis fasad di sudut luarnya (dinding sayap
  * miring di sana), dan pagar di celah antara kedua ruas serta di dua sisi yang tidak menempel dinding.
  */
-export function fahdLanding(s: 1 | -1): { poly: Pt[]; rails: [Pt, Pt][]; mid: number } {
+export function fahdLanding(s: 1 | -1): { poly: Pt[]; rails: [Pt, Pt][] } {
   const F = FAHD_STAIR, h = F.width / 2, a2 = F.a1 + F.land, at = (a: number, b: number) => fromFahd(s * a, b), b0 = F.b1 - h, b9 = F.b2 + h
   return {
     poly: [at(F.a1, b0), at(F.a1 + 0.5, b0 + 0.15), at(a2, b0 + 1.55), at(a2, b9), at(F.a1, b9)],
-    rails: [[at(F.a1, F.b1 + h + 0.1), at(F.a1, F.b2 - h - 0.1)], [at(a2 - 0.1, b0 + 1.6), at(a2 - 0.1, b9 - 0.1)], [at(a2 - 0.1, b9 - 0.1), at(F.a1, b9 + 0.1)]], mid: F.mid,
+    rails: [[at(F.a1, F.b1 + h + 0.1), at(F.a1, F.b2 - h - 0.1)], [at(a2 - 0.1, b0 + 1.6), at(a2 - 0.1, b9 - 0.1)], [at(a2 - 0.1, b9 - 0.1), at(F.a1, b9 + 0.1)]],
   }
 }
 export const INCLINES: Incline[] = [
@@ -76,14 +79,16 @@ export function rect(i: Incline, t0: number, t1: number, pad = 0): Pt[] {
   const at = (t: number, s: number): Pt => [i.bottom[0] + ux * run * t - uz * s, i.bottom[1] + uz * run * t + ux * s]
   return [at(t0, -h), at(t1, -h), at(t1, h), at(t0, h)]
 }
+/** tinggi pelat di atas sebuah ruas: lantai atas, atau atap untuk ruas yang berpijak di lantai atas */
+export const slabY = (i: Incline) => (i.h1 > UPPER_H ? ROOF_H : UPPER_H)
 /** bagian (0..1) tempat lubang pelat dimulai: sejak tinggi bebas di bawah pelat kurang dari HEADROOM */
-export const holeStart = (i: Incline) => Math.max(0, (UPPER_H - SLAB_T - HEADROOM - i.h0) / (i.h1 - i.h0) - 0.5 / runOf(i))
-/** lubang di pelat lantai atas (persegi) tempat bidang miring muncul */
+export const holeStart = (i: Incline) => Math.max(0, (slabY(i) - SLAB_T - HEADROOM - i.h0) / (i.h1 - i.h0) - 0.5 / runOf(i))
+/** lubang di pelat (persegi) tempat bidang miring muncul */
 export const holeOf = (i: Incline): Pt[] => rect(i, holeStart(i), 1, 0.15)
 export const holesIn = (slab: Incline['slab']): Pt[][] => INCLINES.filter((i) => i.slab === slab).map(holeOf)
-/** titik di lantai atas berada di dalam salah satu lubang? */
-export function inHole(x: number, z: number): boolean {
-  return INCLINES.some((i) => { if (!i.slab) return false; const { t, s } = along(i, x, z); return t >= holeStart(i) && t <= 1 && s <= i.width / 2 + 0.15 })
+/** titik di pelat setinggi `y` (lantai atas, atau atap) berada di dalam salah satu lubang? */
+export function inHole(x: number, z: number, y: number = UPPER_H): boolean {
+  return INCLINES.some((i) => { if (!i.slab || slabY(i) !== y) return false; const { t, s } = along(i, x, z); return t >= holeStart(i) && t <= 1 && s <= i.width / 2 + 0.15 })
 }
 /** pagar di sekeliling lubang pada lantai atas: dua sisi panjang dan sisi ujung bawah; sisi puncak terbuka (tempat pemain melangkah keluar) */
 export function holeRails(i: Incline): [Pt, Pt][] {

@@ -1,13 +1,14 @@
 'use client'
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
-import { levelOf, type Ride } from '../config/mall'
+import type { Ride } from '../config/mall'
+import { levelAt } from '../config/fahd'
 import { outOfBuildings } from '../config/abraj'
 import { FLOOR_Y, floorAt, saiAimUpper } from '../config/masaaUpper'
 import { MAKKAH_RIDES } from '../config/haramEscalators'
 import { HARAM_NAV, NAV_PLACES, VIA_HINT } from '../data/haramNav'
 import { INTERIOR } from '../data/interior'
-import { LIFTS, callLift, floorY, inCabin, inDoorway, liftIndicator, liftRigs, liftStart, liftStep, liftY, nearestLift, type LiftId } from '../logic/haramLift'
+import { LIFTS, callLift, inCabin, inDoorway, liftIndicator, liftRigs, liftStart, liftStep, liftTravel, liftY, nearestLift, type LiftId } from '../logic/haramLift'
 import { HARAM_NAV_OPEN } from '../data/haramAccess'
 import { JELAJAH_STEPS, JELAJAH_ZONE, isRitualStep, ritualStepDone } from '../data/jelajah'
 import { stepMission } from '../logic/mission'
@@ -91,7 +92,7 @@ export function Player() {
   // kabin lift mulai di lantai tempat pemain mulai, supaya simpanan yang berakhir di dalam kabin lantai atas tidak terkurung
   /** lift yang sedang membawa pemain */
   const liftRide = useRef<LiftId | null>(null)
-  useMemo(() => { for (const l of LIFTS) liftRigs[l.id].s = liftStart(levelOf(startY)); if (LIFT_TEST) callLift(LIFT_TEST[0], nearestLift(...(useGame.getState().savedPos ?? SPAWN)).id) }, [startY])
+  useMemo(() => { for (const l of LIFTS) liftRigs[l.id].s = liftStart(Math.min(levelAt(startY), l.ys.length - 1)); if (LIFT_TEST) callLift(LIFT_TEST[0], nearestLift(...(useGame.getState().savedPos ?? SPAWN)).id) }, [startY])
   const nav = useRef<{ phase: Phase | null; wp: number }>({ phase: null, wp: 0 })
   // hitungan ibadah yang hidup tiap frame; disalin ke store 4x per detik atau saat ada kejadian
   const live = useRef<RitualLive>({ tawaf: useGame.getState().tawaf, sai: useGame.getState().sai, atMarwah: false })
@@ -132,7 +133,7 @@ export function Player() {
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
     const manual = g.mode === 'free' || (g.run.learn === 'latihan' && (g.mode === 'umrah' || g.mode === 'sai'))
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
-    const level = levelOf(pos.y), floor = floorAt(pos.x, pos.z, pos.y), ritual = g.phase === 'tawaf' || g.phase === 'sai'
+    const level = levelAt(pos.y), floor = floorAt(pos.x, pos.z, pos.y), ritual = g.phase === 'tawaf' || g.phase === 'sai'
 
     // ---------- tujuan saat ini ----------
     const n = nav.current
@@ -178,7 +179,7 @@ export function Player() {
       }
     }
 
-    // ---------- eskalator dan lift (lantai dasar ⇄ teras lantai atas) ----------
+    // ---------- eskalator dan lift (lantai dasar ⇄ lantai atas ⇄ atap) ----------
     if (playing && !ride.current && !ritual) {
       const r = MAKKAH_RIDES.find((q) => q.level === level && pos.x > q.on[0] && pos.x < q.on[1] && pos.z > q.on[2] && pos.z < q.on[3])
       if (r) ride.current = { r, t: 0 }
@@ -187,20 +188,20 @@ export function Player() {
     const lift = nearestLift(pos.x, pos.z), rig = liftRigs[lift.id]
     // yang sudah terbawa kabin tetap dianggap di dalamnya, walau tertinggal tingginya karena bingkai lambat
     const riding = liftRide.current === lift.id
-    const inLift = !ritual && inCabin(pos.x, pos.z, lift) && (riding || Math.abs(pos.y - liftY(rig.s, lift.top)) < 1.2)
+    const inLift = !ritual && inCabin(pos.x, pos.z, lift) && (riding || Math.abs(pos.y - liftY(rig.s, lift.ys)) < 1.2)
     const atLift = !ritual && !inLift && Math.hypot(lift.stand[0] - pos.x, lift.stand[1] - pos.z) < 3.5
     if (playing) {
-      if (tapped && inLift) callLift(rig.s.floor ? 0 : 1, lift.id)
+      if (tapped && inLift) callLift((rig.s.floor + 1) % lift.ys.length, lift.id)
       else if (LIFT_TEST && LIFT_TEST.length > 1 && inLift && rig.s.phase === 'open' && rig.s.floor !== LIFT_TEST[1]) callLift(LIFT_TEST[1], lift.id)
       else if (tapped && atLift && !ride.current) callLift(level, lift.id)
       // semua kabin maju tiap frame; hanya lift terdekat yang bisa berisi atau terhalang pemain
-      for (const l of LIFTS) { const r = liftRigs[l.id], here = l === lift; r.s = liftStep(r.s, dt, { inside: here && inLift, blocking: here && inDoorway(pos.x, pos.z, l) && Math.abs(pos.y - floorY(r.s.floor, l.top)) < 1.2 }, l.travel) }
+      for (const l of LIFTS) { const r = liftRigs[l.id], here = l === lift; r.s = liftStep(r.s, dt, { inside: here && inLift, blocking: here && inDoorway(pos.x, pos.z, l) && Math.abs(pos.y - l.ys[r.s.floor]) < 1.2 }, liftTravel(l, r.s.floor, r.s.target)) }
     }
     const carried = inLift && rig.s.phase === 'moving'
     if (playing) liftRide.current = carried ? lift.id : null
     // bingkai pertama setelah tiba ikut diangkat, supaya kaki tepat di lantai tujuan sebelum pijakan poros muncul lagi
     if (playing && (carried || (riding && inLift))) {
-      b.setTranslation({ x: pos.x, y: liftY(rig.s, lift.top) + 0.05, z: pos.z }, true)
+      b.setTranslation({ x: pos.x, y: liftY(rig.s, lift.ys) + 0.05, z: pos.z }, true)
       b.setLinvel({ x: 0, y: 0, z: 0 }, true)
     }
 

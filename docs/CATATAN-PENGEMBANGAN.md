@@ -1356,3 +1356,17 @@ Cabang `claude/lift-tangga`, atas permintaan pemilik proyek: letaknya dipetakan 
 - **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi): pelataran 65 sampai 68, Gerbang Raja Fahd 53, eskalator dalam 50 sampai 53, Al-Arqam 48 sampai 50, lantai atas 37 sampai 41. Dengan modul baru dimatikan angkanya sama.
 - **Batasan**: lantai atas menggambar sekitar 350 ribu segitiga, melewati batas 300 ribu; hampir semuanya tiang marmer yang sudah ada, modul baru sekitar 5 ribu. Eskalator dalam satu bentang lurus. Letak lift Marwah berbeda 19,5 m antarsumber.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama benda belum ditinjau pembimbing.
+
+## Lantai atap Masjidil Haram (2026-12-26)
+
+Cabang `claude/lantai-atap`. Lantai pertama dari urutan yang disepakati: atap, lalu lantai Mataf bawah tanah, lalu Perluasan Raja Abdullah.
+
+- **Jalan naik**: kedua tangga dan kedua kelompok eskalator Gerbang Raja Fahd diteruskan ke atap, bertumpuk seperti di OpenStreetMap; lift gerbang itu berhenti di tiga lantai (`config/haramStairs.ts`, `config/haramEscalators.ts`, `logic/haramLift.ts`).
+- **Atap**: pelat 21 m yang bisa dipijak di seluruh bangunan utama, lajur kereta golf searah tawaf, delapan kereta parkir, loket, empat kereta berjalan yang berhenti bila ada orang di depannya (`logic/golf.ts`), garis awal putaran searah Hajar Aswad (`config/atap.ts`, `render/haram/Atap.tsx`).
+- **Bentuk**: tiga modul `at_*` (Rhino 9 lewat Grasshopper, jenis 57 sampai 59), dirakit di Blender menjadi `atap_haram.glb` (96 KB).
+- **Navigasi**: lantai keempat di peta, zona "Atap masjid" dibuka, rute kursi roda lewat lift. Cincin mercon yang dulu berdiri di tengah atap dibuang karena menghalangi jalan.
+- **Lantai atas lebih ringan**: tiang lantai dasar tidak lagi digambar bila tertutup pelat; di satu titik ukur 300 ribu segitiga menjadi 252 ribu.
+- **Uji**: 944 tes lulus, build produksi lulus. Pemain otomatis naik dan turun lewat kedua tangga dan kedua eskalator atap, lift 0 ke 2, 2 ke 0 dan 2 ke 1, dan berjalan ke tepi dalam (12 rute, semuanya sampai). `?autopilot=umrah`, `sai` dan `latihan` berakhir `screen=complete`. Peta dan panel lift dilihat pada lebar 360 px.
+- **FPS** di laptop pemilik proyek (Intel UHD Graphics 0xA788, Chrome tanpa jendela, 1280 × 720, kualitas sedang, build produksi): atap dekat gerbang 49 sampai 50, dekat loket 47 sampai 55, tepi dalam 40; lantai atas 39 sampai 42, Gerbang Raja Fahd 37 sampai 40, pelataran 53 sampai 63. Versi sebelumnya diukur bergantian pada saat yang sama: gerbang 38 sampai 42, lantai atas 40 sampai 42, pelataran 59 sampai 61, jadi tidak ada penurunan. Segitiga di atap paling banyak 266 ribu.
+- **Batasan**: kereta belum bisa dinaiki dan putaran tawaf di atap belum dihitung; jam layanan kereta tidak ditiru; jalan naik dari Ajyad, Gerbang Raja Abdulaziz, Gerbang Umrah, dan kedua bangunan eskalator belum ada; atap Mas'a belum dibuka; belum ada jamaah lain di atap selain penumpang kereta.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak lajur, loket dan nama benda belum ditinjau pembimbing.

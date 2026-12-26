@@ -1,7 +1,7 @@
 'use client'
 import { HARAM_ACCESS, HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useState } from 'react'
-import { MAIN_OUTER, MATAF_POLY, RING_ROOF, type Pt } from '../config/haram'
+import { MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, type Pt } from '../config/haram'
 import { KAABA_CORNERS, MASAA, MASAA_ANGLE, MASAA_AT, kaabaToWorld } from '../config/world'
 import { HOTELS_NEAR } from '../config/abraj'
 import { ABRAJ_PARTS } from '../data/abrajOsm'
@@ -51,6 +51,8 @@ export function HaramNavScreen() {
             <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} transform={`translate(${MASAA_AT[0]} ${MASAA_AT[1]}) rotate(${(-MASAA_ANGLE * 180) / Math.PI})`} fill={floor === 1 ? '#e6e9e7' : '#e0efea'} stroke="#9fb3ac" />
             <polygon points={pts(MAIN_OUTER)} fill={floor === 0 ? '#fafcfb' : '#e6e9e7'} stroke="#7f968e" strokeWidth={1.5} />
             {floor === 1 && <polygon points={pts(RING_ROOF)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}
+            {floor === 3 && <polygon points={pts(MAIN_OUTER)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}
+            {floor === 3 && <polygon points={pts(RING_OUTER)} fill="#dfe6e3" stroke="#0E4F45" strokeWidth={1.5} />}
             <polygon points={pts(MATAF_POLY)} fill={floor === 0 ? '#ffffff' : '#dfe6e3'} stroke="#D4A646" strokeWidth={1.5} />
             <polygon points={KAABA_PTS} fill="#14231f" />
             {HARAM_NAV.edges.filter((e) => e.kind === 'walk').map((e) => { const a = byId.get(e.a)!, b = byId.get(e.b)!; return a.floor === floor ? <line key={`${e.a}-${e.b}`} x1={a.pos[0]} y1={a.pos[1]} x2={b.pos[0]} y2={b.pos[1]} stroke="#b9c7c1" strokeWidth={1.6} strokeDasharray="4 4" /> : null })}

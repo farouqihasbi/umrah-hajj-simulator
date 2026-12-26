@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
 import { FAHD_HALL, inPoly } from '../../config/haram'
-import { FAHD_STAIR, INCLINES, UPPER_H, fahdLanding, inclineHeight } from '../../config/haramStairs'
+import { FAHD_RISES, FAHD_STAIR, INCLINES, fahdLanding, inclineHeight } from '../../config/haramStairs'
 import { LIFT, LIFTS } from '../../logic/haramLift'
 import { ESC_LIFT, VT, escLanes, flightSteps, flights, laneMods, liftMods, postMods, railMods, rails } from '../../data/haramVertikal'
 import { VERTIKAL_MODULES, type VertikalModName } from './vertikalModules'
@@ -40,8 +40,8 @@ test('eskalator: satu lajur gambar per lajur yang membawa pemain, badannya menya
     // setelah bergeser satu anak tangga penuh, yang teratas tepat di lantai puncak; pada fase 0 yang terbawah tersembunyi di bawah lantai
     const top = g.steps[g.steps.length - 1], r = h / Math.round(h / VT.rise)
     expect(top.p[1] + r).toBeCloseTo(l.y1 + ESC_LIFT, 6); expect(g.steps[0].p[1]).toBeCloseTo(l.y0 - r + ESC_LIFT, 6)
-    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah
-    for (const m of [first, top]) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(0.01); expect(Math.abs(m.s![2] - 1)).toBeLessThan(0.01) }
+    // skala modul hampir 1, jadi bentuk NURBS-nya tidak berubah (badan eskalator ke atap: 3,9% karena tingginya 11,2 m)
+    for (const [m, tol] of [[first, 0.04], [top, 0.01]] as const) { expect(Math.abs(m.s![1] - 1)).toBeLessThan(tol); expect(Math.abs(m.s![2] - 1)).toBeLessThan(tol) }
   }
 })
 
@@ -61,21 +61,21 @@ test('tangga: pijakannya di sekitar bidang yang diinjak pemain, tinggi satu anak
 })
 
 test('bordes tangga Raja Fahd: di tengah tinggi, di dalam dinding sayap, dan menyentuh ujung kedua ruas', () => {
-  for (const s of [1, -1] as const) {
-    const l = fahdLanding(s); expect(l.mid).toBe(UPPER_H / 2)
+  for (const s of [1, -1] as const) for (const [r, { h0, mid, h1 }] of FAHD_RISES.entries()) {
+    const l = fahdLanding(s); expect(mid).toBeCloseTo((h0 + h1) / 2, 6)
     for (const [x, z] of l.poly) expect({ s, x, on: inPoly(x, z, FAHD_HALL) }).toEqual({ s, x, on: true })
-    const [f1, f2] = INCLINES.filter((i) => i.id.startsWith(s > 0 ? 'fahd_s' : 'fahd_u'))
-    expect(f1.h1).toBe(l.mid); expect(f2.h0).toBe(l.mid)
+    const [f1, f2] = INCLINES.filter((i) => i.id.startsWith(s > 0 ? 'fahd_s' : 'fahd_u')).slice(r * 2)
+    expect([f1.h0, f1.h1, f2.h0, f2.h1]).toEqual([h0, mid, mid, h1])
     // selangkah melewati ujung ruas pertama dan sebelum kaki ruas kedua, orang berdiri di bordes
     for (const [p, q] of [[f1.bottom, f1.top], [f2.top, f2.bottom]]) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); expect(inPoly(q[0] + ((q[0] - p[0]) / L) * 0.7, q[1] + ((q[1] - p[1]) / L) * 0.7, l.poly)).toBe(true) }
   }
   expect(FAHD_STAIR.b2 - FAHD_STAIR.b1).toBeGreaterThan(FAHD_STAIR.width)
 })
 
-test('lift: dua muka pintu tiap lift, menghadap arah pintunya, dan keempat sisi poros tertutup sampai mahkota', () => {
-  const g = liftMods(); expect(g.portal).toHaveLength(2 * LIFTS.length); expect(g.crown).toHaveLength(LIFTS.length)
+test('lift: satu muka pintu per lantai tiap lift, menghadap arah pintunya, dan keempat sisi poros tertutup sampai mahkota', () => {
+  const g = liftMods(); expect(g.portal).toHaveLength(LIFTS.reduce((n, l) => n + l.ys.length, 0)); expect(g.crown).toHaveLength(LIFTS.length)
   for (const l of LIFTS) {
-    const mine = (m: { p: number[] }) => Math.hypot(m.p[0] - l.at[0], m.p[2] - l.at[1]) < 2, H = l.top + VT.panel
+    const mine = (m: { p: number[] }) => Math.hypot(m.p[0] - l.at[0], m.p[2] - l.at[1]) < 2, H = l.ys[l.ys.length - 1] + VT.panel
     for (const p of g.portal.filter(mine)) expect((p.p[0] - l.at[0]) * l.door[0] + (p.p[2] - l.at[1]) * l.door[1]).toBeCloseTo(VT.shaft, 6)
     const tall = (turn: number) => [...g.wall, ...g.portal].filter((m) => mine(m) && Math.abs(Math.cos(m.ry! - Math.atan2(l.door[0], l.door[1]) - turn) - 1) < 1e-6).reduce((n, m) => n + m.s![1] * VT.panel, 0)
     for (const t of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) expect(tall(t)).toBeCloseTo(H, 6)

@@ -1,5 +1,6 @@
 import { FAHD, FASAD_H, HH, KA_EXT, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
-import { ESC, ESC_BLOCKS, escFootprint } from '../../config/haramEscalators'
+import { offsetRing } from '../../config/atap'
+import { ESC, ESC_BLOCKS, escFootprint, roofWells } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { hallShafts, ryOf } from '../../data/haramInterior'
 import { UPPER_Y } from '../../data/interior'
@@ -103,9 +104,9 @@ export const porticoStand = () => { const pier = porticoPiers(); return stand(po
 export const ROOF_DOMES: [number, number, number][] = FAHD.domes.map(([a, b]) => [...fromFahd(a, b), FAHD.domeR])
 /** cincin mengikuti bentuk serambi Mataf, diperbesar `f` kali; hanya bagian yang benar-benar di atas atap utama, `pad` meter dari tepinya */
 const ring = (f: number) => loop(RING_OUTER.map(([x, z]): Pt => [x * f, z * f]))
-const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z, MAIN_OUTER) && distPoly(x, z, MAIN_OUTER) > pad && !inPoly(x, z, RING_OUTER) && ROOF_DOMES.every(([a, b]) => Math.hypot(a - x, b - z) > dome)
-export const roofCrest = () => along(ring(1.22), FASAD_W, HH.main).filter(onRoof(5))
-export const roofLamps = (): Mod[] => [1.1, 1.42].flatMap((f) => along(ring(f), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
+const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z, MAIN_OUTER) && distPoly(x, z, MAIN_OUTER) > pad && !inPoly(x, z, RING_OUTER) && ROOF_DOMES.every(([a, b]) => Math.hypot(a - x, b - z) > dome) && roofWells().every((w) => !inPoly(x, z, w) && distPoly(x, z, w) > pad)
+/** lampu di kedua sisi jalur keliling: di antara tepi dalam atap dan lajur kereta golf, dan di luar jalur pejalan kaki (config/atap.ts) */
+export const roofLamps = (): Mod[] => [8, 40].flatMap((d) => along(loop(offsetRing(d)), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
 export const roofVents = (): Mod[] => along(ring(1.62), 26, HH.main).filter(onRoof(9)).map(({ p, ry }) => ({ p, ry }))
 /** kubah tengah perluasan utara dan bangunan atap berkaca biru yang mengelilinginya */
 export const KA_DOME: Pt = [-190, -210]

@@ -1,5 +1,5 @@
-import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
-import { INNER_ESC, INNER_FOOT, innerAt } from '../config/haramEscalators'
+import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, inPoly, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
+import { INNER_ESC, INNER_FOOT, innerAt, roofWells } from '../config/haramEscalators'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ROUTE_TO_SAFA, fromMasaa, toMasaa } from '../config/world'
@@ -93,8 +93,8 @@ let UP_ARCHES: HallArch[] | null = null
 export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))
 /** kapital lantai atas: modul yang sama dengan lantai dasar, digeser ke tinggi awal lengkung lantai atas */
 export const upperCapitals = (): Placed[] => capitalsOf(upperWingCells(), upperArches(), UPPER_Y + ATAS.spring - ATAS.spring0)
-/** plafon berpanel lantai atas: modul bentang 5 m lantai dasar, digeser ke plafon lantai atas; petak kubah dibiarkan terbuka */
-export const upperCoffers = (): Placed[] => coffersOf(upperWingCells(), upperArches(), DECOR.ceil2 - HH.ceil)
+/** plafon berpanel lantai atas: modul bentang 5 m lantai dasar, digeser ke plafon lantai atas; petak kubah dan bukaan ke atap dibiarkan terbuka */
+export const upperCoffers = (): Placed[] => coffersOf(upperWingCells(), upperArches(), DECOR.ceil2 - HH.ceil).filter(({ p }) => roofWells().every((w) => !inPoly(p[0], p[2], w) && distPoly(p[0], p[2], w) > 2.5))
 /** sisi dalam tiga kubah: berdiri di tepi bukaan plafon lantai atas, searah kisi sayap */
 export const domeShells = (): Placed[] => FAHD.domes.map(([a, b]) => { const [x, z] = fromFahd(a, b); return { p: [x, DECOR.ceil2, z], ry: -FAHD.ang } })
 

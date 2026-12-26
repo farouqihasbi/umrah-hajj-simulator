@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
 import { FAHD, type Pt } from '../../config/haram'
-import { INCLINES, UPPER_H, fahdLanding, holeRails, runOf, slopeOf, type Incline } from '../../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, fahdLanding, holeRails, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
 import { runBox } from './geo'
 
@@ -26,36 +26,36 @@ function InclinePart({ i }: { i: Incline }) {
         {i.kind === 'ramp' && <mesh position={mid} rotation={[-th, 0, 0]} castShadow receiveShadow><boxGeometry args={[i.width, T, L]} /><meshStandardMaterial color={STONE} roughness={0.55} /></mesh>}
         {/* ramp: tiang penyangga dari lantai sampai sisi bawah bidang */}
         {posts.map((z) => { const y = (z / run) * h - T; return <mesh key={z} position={[0, y / 2, z]} castShadow><boxGeometry args={[0.8, y, 0.8]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
-        {i.h0 === 0 && <Plaque lines={[`${i.kind === 'ramp' ? 'RAMP' : 'TANGGA'} · LANTAI ATAS`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
+        {(i.h0 === 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind === 'ramp' ? 'RAMP' : 'TANGGA'} · ${i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
       </group>
       {/* pagar di sekeliling lubang pada lantai atas (sisi puncak terbuka) */}
-      {i.slab && holeRails(i).map((r, k) => <RailWall key={k} r={r} y={UPPER_H} />)}
+      {i.slab && holeRails(i).map((r, k) => <RailWall key={k} r={r} y={slabY(i)} />)}
     </>
   )
 }
 /** tabrakan pagar datar setinggi pinggang; gambarnya di Vertikal.tsx */
 export function RailWall({ r, y }: { r: [Pt, Pt]; y: number }) { const b = runBox(r); return <CuboidCollider args={[b.half, 0.6, 0.12]} position={[b.x, y + 0.6, b.z]} rotation={[0, b.ry, 0]} /> }
 
-/** bordes setengah tinggi ruang tangga Raja Fahd: pelat marmer segi lima, dua penyangga, dan pagarnya */
-function Landing({ s }: { s: 1 | -1 }) {
-  const { poly, rails, mid } = fahdLanding(s)
+/** bordes setengah tinggi ruang tangga Raja Fahd: pelat marmer segi lima, dua penyangga dari lantai di bawahnya (`h0`), dan pagarnya */
+function Landing({ s, h0, mid }: { s: 1 | -1; h0: number; mid: number }) {
+  const { poly, rails } = fahdLanding(s), H = mid - LAND_T - h0
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const g = useMemo(() => new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: LAND_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, mid - LAND_T, 0), [s])
-  const hull = useMemo(() => new Float32Array(poly.flatMap(([x, z]) => [x, mid, z, x, mid - LAND_T, z])), [s]) // eslint-disable-line react-hooks/exhaustive-deps
+  const g = useMemo(() => new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: LAND_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, mid - LAND_T, 0), [s, mid])
+  const hull = useMemo(() => new Float32Array(poly.flatMap(([x, z]) => [x, mid, z, x, mid - LAND_T, z])), [s, mid]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ConvexHullCollider args={[hull]} />
       <mesh geometry={g} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} /></mesh>
-      {[1, 2].map((k) => { const [x, z] = [poly[k + 1][0] * 0.86 + (poly[0][0] + poly[4][0]) * 0.07, poly[k + 1][1] * 0.86 + (poly[0][1] + poly[4][1]) * 0.07]; return <mesh key={k} position={[x, (mid - LAND_T) / 2, z]} rotation={[0, -FAHD.ang, 0]}><boxGeometry args={[0.45, mid - LAND_T, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
+      {[1, 2].map((k) => { const [x, z] = [poly[k + 1][0] * 0.86 + (poly[0][0] + poly[4][0]) * 0.07, poly[k + 1][1] * 0.86 + (poly[0][1] + poly[4][1]) * 0.07]; return <mesh key={k} position={[x, h0 + H / 2, z]} rotation={[0, -FAHD.ang, 0]}><boxGeometry args={[0.45, H, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
       {rails.map((r, k) => <RailWall key={k} r={r} y={mid} />)}
     </>
   )
 }
 
 /**
- * Tangga dan ramp yang bisa dipijak (lantai dasar ⇄ lantai atas). Tabrakannya bidang miring rata, jadi pemain naik dan
+ * Tangga dan ramp yang bisa dipijak (lantai dasar ⇄ lantai atas ⇄ atap). Tabrakannya bidang miring rata, jadi pemain naik dan
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}<Landing s={1} /><Landing s={-1} /></RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{FAHD_RISES.flatMap((r) => ([1, -1] as const).map((s) => <Landing key={`${s}${r.h0}`} s={s} h0={r.h0} mid={r.mid} />))}</RigidBody>
 }

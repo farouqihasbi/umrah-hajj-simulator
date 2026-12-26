@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import { levelAt } from '../../config/fahd'
 import type * as THREE from 'three'
 import type { ZoneId } from '../../config/haramZones'
 import { equipSet, upperLamps } from '../../data/haramPerlengkapan'
@@ -46,7 +47,7 @@ export function HaramPerlengkapan({ zones, night = false }: { zones: ZoneId[]; n
   useMemo(() => spinning(materials.bilah), [materials])
   useFrame((_, dt) => {
     if (group.current) group.current.visible = playerPos.y < 8.6
-    if (upper.current) upper.current.visible = playerPos.y > 3
+    if (upper.current) upper.current.visible = playerPos.y > 3 && levelAt(playerPos.y) < 2
     // Sangat ringan: kipas diam
     if (useGame.getState().quality !== 'lite') spin.value = (spin.value + Math.min(dt, 0.1) * SPEED) % (2 * Math.PI)
   })

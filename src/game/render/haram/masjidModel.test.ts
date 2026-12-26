@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, porticoStand, roofCrest, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, extCrest, extFacade, extSkylights, extUpper, mainCrest, mainFacade, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -75,7 +75,7 @@ test('serambi Utsmani: pilar batu di tiap sudut dan paling jauh tiga lengkung da
 })
 
 test('perlengkapan atap berada di atas atapnya sendiri, tidak melayang di atas Mataf', () => {
-  for (const { p } of [...roofCrest(), ...roofLamps(), ...roofVents()]) { expect(inPoly(p[0], p[2], MAIN_OUTER) && !inPoly(p[0], p[2], RING_OUTER)).toBe(true); expect(p[1]).toBe(HH.main) }
+  for (const { p } of [...roofLamps(), ...roofVents()]) { expect(inPoly(p[0], p[2], MAIN_OUTER) && !inPoly(p[0], p[2], RING_OUTER)).toBe(true); expect(p[1]).toBe(HH.main) }
   const sky = extSkylights(); expect(sky.length).toBeGreaterThan(10)
   for (const { p } of sky) expect(inPoly(p[0], p[2], KA_EXT)).toBe(true)
   sky.forEach((a, i) => sky.forEach((b, j) => { if (j > i) expect(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])).toBeGreaterThan(27) }))
