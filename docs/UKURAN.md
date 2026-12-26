@@ -271,6 +271,7 @@ perbandingan dengan tinggi orang di foto, lalu disesuaikan dengan jarak tiang (�
 | Tiang lantai atas bangunan lama | 164 tiang, menerus dari tiang lantai dasar, hanya di garis modul (tiap ±15 m ke dua arah) | perkiraan | Lantai atas diasumsikan berbentang tiga kali lantai dasar; belum bersumber |
 | Lengkungan sayap Raja Fahd (`ih_riwaq5`) | bentang 5,0; hampir setengah lingkaran; awal lengkung 5,9; puncak 7,95; tebal dinding 0,84; plafon 9,9; 1.276 lengkungan | bentang dari sumber, sisanya perkiraan | Bentang dari [43]; bentuk dan warna putih dari foto [38] (haram-05) |
 | Plafon berpanel sayap | bukaan 3,56 × 3,56 di antara balok selebar 1,4; dalam 0,5; berukir, tanpa celah lampu | perkiraan | Foto [38] (haram-03) |
+| Pantulan lantai marmer ruang salat | celah lampu pada 0,60 sampai 0,70 setengah lebar petak; jari-jari tiang di peta 0,45 (cincin) dan 0,55 (sayap); alas tiang 0,45 | perkiraan | Kuat pantulan disetel dengan mata, bukan diukur; celah lampu mengikuti bukaan plafon 3,59 di atas |
 | Lorong tengah sayap Raja Fahd | bebas tiang selebar 15 (tiga modul) di sumbu gerbang, sepanjang ±121; lampu gantung besar tiap 15 | perkiraan | Lebar aslinya belum bersumber |
 | Lentera di sayap Raja Fahd | di tengah petak, tiap 15 (tiga petak) | penataan simulasi | |
 | Tiga kubah atap sayap Raja Fahd | berderet sejajar fasad, berjarak 20; jari-jari 7,3; yang tengah di sumbu gerbang, 86,2 dari gerbang | dari peta, dibulatkan ke kisi (selisih paling besar 2,1) | Tiga bagian atap berbentuk kubah di peta: luas 158 sampai 174 m², alas 21, puncak 33 [42] |

@@ -1516,3 +1516,15 @@ Langkah 5 riset interior, bagian pertama; cabang `claude/mezanin-pintu-masaa`, d
 - **Segitiga** tertinggi dari kamera uji 285.069 (batas 300.000).
 - **Belum diuji**: FPS di laptop dan HP sungguhan (mesin uji tanpa kartu grafis); HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Pantulan lantai marmer di ruang salat Masjidil Haram (2026-12-27)
+
+Cabang `claude/pantulan-lantai`, dari `main` (`3b2735f`). Gagasannya dari cabang lama `claude/interior-plafon-lantai`; kodenya ditulis ulang untuk susunan tiang dan plafon yang sekarang.
+
+- **Yang terpantul**: celah lampu plafon, lampu gantung, dan tiang beserta alasnya, di lantai dasar bangunan lama dan sayap Raja Fahd. Dihitung di shader lantai dari satu peta kecil yang dilihat dari atas (`data/pantulanLantai.ts`, `render/haram/lantaiKilap.ts`); adegan tidak digambar dua kali, jadi tidak ada segitiga atau berkas tambahan.
+- **Kualitas**: Sedang dan Tinggi memantulkan lampu dan tiang; Rendah lampu saja, lebih lemah; Sangat ringan tidak berubah.
+- **Tidak ikut terpantul**: orang, karpet, pagar, lengkungan, papan. Lantai atas, basemen, lantai Mataf, Mas'a dan Perluasan Raja Abdullah belum memakainya.
+- **Uji**: 1001 test, pemeriksaan tipe dan build lulus. Keempat kualitas (siang) dan Sedang (Isya) sudah dilihat di Chrome tanpa galat shader. Waktu per gambar di mesin uji tanpa kartu grafis (Sedang, 480 × 300): 273 sampai 295 ms sebelumnya, 291 sampai 306 ms sekarang.
+- **Biaya sekali saat memuat**: menyusun peta 116 sampai 144 ms di mesin uji.
+- **Belum diuji**: FPS di laptop dan HP sungguhan; HawkScan (belum ada kunci API).
+- **Status**: menunggu persetujuan pemilik proyek.
