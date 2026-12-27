@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { buildCrowd, crowdPose, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
+import { buildCrowd, crowdPose, worshippersOf, lodEvery, sidestep, type CrowdPose } from '../data/haramCrowd'
 import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '../data/haramPrayer'
 
 /** alat uji: ?shalat=ruku|sujud|duduk|qiyam membekukan semua jamaah zona shalat pada satu gerakan (untuk tangkapan layar) */
@@ -11,7 +11,7 @@ import { dibalikPerluasan, lewatPintu } from '../config/perluasan'
 import { WHEEL_MIN_CROWD } from '../data/haramUpper'
 import { levelAt } from '../config/fahd'
 import { playerPos } from '../input/input'
-import { linkWorshippers, prayRig } from '../logic/prayBarrier'
+import { setWorshippers } from '../logic/prayBarrier'
 import { HaramWheelchair } from './people/Wheelchair'
 import { Figures, type FiguresHandle } from './people/Figures'
 
@@ -25,8 +25,8 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
   const looks = useMemo(() => npcs.map((n) => n.look), [npcs])
   // penghalang lembut untuk pemain di sekitar jamaah yang sedang di saf (logic/prayBarrier.ts)
   useEffect(() => {
-    prayRig.list = linkWorshippers(npcs.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry })))
-    return () => { prayRig.list = [] }
+    setWorshippers('utama', worshippersOf(npcs))
+    return () => setWorshippers('utama', [])
   }, [npcs])
   const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, tutup: false, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 } as PrayPose })
   useFrame((state) => {

@@ -1556,3 +1556,18 @@ Cabang `claude/abdullah-ringan-malam`, dari `main` (`54e7b68`), sudah digabung d
 - **Uji**: setelah digabung, 1010 test dan build lulus, misi interior dan umrah selesai. Misi sai diuji sebelum digabung. Sebelum perubahan ini, semua pintu, 16 lajur eskalator, lift, jembatan, balkon dan delapan dinding terpanjang sudah dijalani; tabrakannya tidak diubah.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
 - **Status**: disetujui pemilik proyek dan digabung ke `main`.
+
+## Isi ruang Perluasan Raja Abdullah (2026-12-27)
+
+Cabang `claude/abdullah-isi-ruang`, dari `main` (`eb017aa`). Lantai dasar gedung utara yang tadinya kosong sekarang berisi jamaah, karpet, sekat, rak mushaf, wadah Zamzam dan papan petunjuk.
+
+- **Empat area karpet** (`config/perluasanSalat.ts`): dua di tiap sisi lorong kehormatan. Susunan safnya sama dengan bangunan utama: delapan saf pria di depan, empat saf wanita di belakang sekat kisi. Semua karpet dan jamaah menghadap Ka'bah.
+- **Jumlah** (`data/perluasanIsi.ts`): 451 lembar karpet, 48 sekat, 36 rak mushaf di pilar, 28 wadah Zamzam, 8 papan tiga bahasa, 1107 tempat salat.
+- **Titik layanan** (`data/haramFacilities.ts`): dua tempat minum Zamzam, satu rak mushaf, satu papan informasi; tiga yang pertama bisa dituju lewat navigasi. Teks papan informasi masuk `docs/TINJAUAN.md` dengan status belum ditinjau.
+- **Jamaah** (`data/perluasanJamaah.ts`): 55% dari jumlah kerumunan pilihan kualitas. Sedikit di atas separuhnya salat atau duduk di saf; sisanya berjalan di lorong, minum Zamzam, atau petugas gerbang. Pemain tidak bisa menembus orang yang sedang salat, sama seperti di bangunan utama (`logic/prayBarrier.ts` sekarang menampung lebih dari satu kerumunan).
+- **Yang tertutup dinding tidak digambar**: dari pelataran utara, isi gedung hanya digambar bila segaris dengan gerbang atau pintunya (`lewatBukaan`); dari dalam gedung, serambi Mataf hanya digambar bila segaris dengan pintu sisi Ka'bah atau jembatan. Orang di saf digambar sampai 85 m, yang berjalan sampai 130 m.
+- **Segitiga per layar**, kualitas tinggi, 26 titik kali 8 arah: paling banyak 296.000. Satu pembacaan 321.000 di poros r225 terjadi saat halaman masih memuat; diukur ulang selama 40 detik, tetap di 173.000 sampai 180.000.
+- **Uji**: 1020 test, pemeriksaan tipe dan build lulus. Jalur semua jamaah dan jalur navigasi diperiksa tidak menembus benda.
+- **Penataan simulasi**: letak, luas dan jumlah area, letak area wanita, rak, wadah dan papan. Tidak ada sumber yang menyebut letaknya.
+- **Belum dikerjakan**: lantai atas gedung ini masih tanpa karpet dan jamaah.
+- **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.

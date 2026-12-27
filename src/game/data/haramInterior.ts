@@ -171,16 +171,17 @@ export const screenRadius = (s: PrayerSector) => s.r0 + ((MEN_ROWS - 1 + WOMEN_F
  * Sekat kisi kayu di antara saf pria (depan) dan saf wanita (belakang), menghadap Ka'bah. Sekat tidak menutup kedua ujung busur,
  * jadi orang tetap bisa berpindah lewat tepi zona, dan sekat yang akan menabrak tiang dilewati.
  */
-export function prayerScreens(): Placed[] {
+export const prayerScreens = (): Placed[] => layScreens(PRAYER_SECTORS, COLS, SEKAT.col, (x, z) => facGap(x, z) >= 1.5)
+export function layScreens(sectors: PrayerSector[], cols: Pt[], colGap: number, ok: (x: number, z: number) => boolean): Placed[] {
   const out: Placed[] = []
-  for (const s of PRAYER_SECTORS) {
+  for (const s of sectors) {
     const r = screenRadius(s), a0 = sectorAngle(s), span = 2 * sectorHalf(s) * r * 0.78, pitch = SEKAT.w + SEKAT.gap
     // sekat disusun dari satu ujung busur; di tempat yang terhalang tiang sekatnya digeser sedikit demi sedikit sampai muat
     for (let d = -span / 2 + SEKAT.w / 2; d <= span / 2 - SEKAT.w / 2; ) {
       const t = a0 + d / r, x = Math.cos(t) * r, z = -Math.sin(t) * r
       // sekat (panjang SEKAT.w) tidak boleh menyentuh alas tiang (lebar 1,5 m)
       const ux = Math.cos(t + Math.PI / 2) * SEKAT.w / 2, uz = -Math.sin(t + Math.PI / 2) * SEKAT.w / 2
-      if (COLS.some(([cx, cz]) => distSeg(cx, cz, [x - ux, z - uz], [x + ux, z + uz]) < SEKAT.col) || facGap(x, z) < 1.5) { d += 0.3; continue }
+      if (cols.some(([cx, cz]) => distSeg(cx, cz, [x - ux, z - uz], [x + ux, z + uz]) < colGap) || !ok(x, z)) { d += 0.3; continue }
       out.push({ p: [x, 0, z], ry: t + Math.PI / 2 }); d += pitch
     }
   }

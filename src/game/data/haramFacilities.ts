@@ -1,5 +1,6 @@
 import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, groundY, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
+import { kaRy, kutub } from '../config/perluasanDasar'
 import { BILIK, TITIK_KERETA, depanBilik, depanKereta, type Bilik } from '../config/layananHaram'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -22,6 +23,7 @@ export interface Facility {
   /** papan arah: arah berjalan orang yang membacanya (vektor satuan); kata "lurus/kiri/kanan" dihitung terhadap arah ini */ heading?: Pt
   /** benda sudah digambar oleh komponen lain (tempat minum di pelataran timur, render/Masaa.tsx) */ drawn?: boolean
   /** berada di dalam Mas'a, bukan di bangunan utama */ masaa?: boolean
+  /** berada di Perluasan Raja Abdullah */ utara?: boolean
   /** lantai selain dasar dan Mataf: 1 lantai atas, 2 atap */ lantai?: 1 | 2
   /** titik informasi zona interior: fungsi tempat ini dan adabnya; `dua` = bacaan di buku doa yang ikut ditampilkan */ info?: { fungsi: string; adab: string; dua?: string }
 }
@@ -81,6 +83,8 @@ function masaaSide(z: number, side: 1 | -1) {
   return { pos: fromMasaa(x, z), ry: yaw([-side, 0]) + MASAA_ANGLE, stand: fromMasaa(x - side * 2.1, z), masaa: true }
 }
 
+/** benda di tepi lorong kehormatan Perluasan Raja Abdullah, `r` meter dari Ka'bah, di sisi barat (1) atau timur (-1), di antara dua tiang tepi lorong, menghadap ke tengahnya */
+const abdullahSide = (r: number, side: 1 | -1) => ({ pos: kutub(r, 0, side * 10.4), ry: kaRy(0) + (side * Math.PI) / 2, stand: kutub(r, 0, side * 8.2), utara: true })
 /** jarak dari gerbang di sepanjang lorongnya ke titik yang tinggal `back` meter dari tepi Mataf */
 function nearMataf(id: string, back: number) {
   const a = aisle(id)
@@ -116,6 +120,8 @@ const KERETA_INFO = (t: (typeof TITIK_KERETA)[number]): Facility => ({ id: t.id,
 
 const PLAZA = ['plaza', 'plaza_w']
 const UMRAH = ['umrah', 'umrah_a'], AZIZ = ['abdulaziz', 'abdulaziz_a'], FAHD = ['g_fahd', 'g_fahd_nave']
+/** dua ruas lorong kehormatan Perluasan Raja Abdullah, dari sisi Ka'bah ke luar */
+const ABDULLAH = ['ka_s0', 'ka_poros'], ABDULLAH_K = ['ka_poros', 'ka_kubah']
 const LINK: Record<string, string[]> = { umrah: UMRAH, abdulaziz: AZIZ, fahd: FAHD }
 const BOARD_U = aisle('umrah').u
 export const FACILITIES: Facility[] = [
@@ -168,6 +174,13 @@ export const FACILITIES: Facility[] = [
   { id: 'info_marwah', kind: 'info', name: 'Bukit Marwah', ...masaaSide(-280, -1), node: '', link: [], info: {
     fungsi: "Ujung utara Mas'a. Tiba di Marwah dari Safa dihitung satu perjalanan; perjalanan ketujuh berakhir di sini, lalu jamaah umrah bertahallul dengan mencukur atau memotong rambut.",
     adab: "Berzikir dan berdoa menghadap Ka'bah seperti di Safa. Tahallul dilakukan di tempat yang disediakan, bukan di lintasan sa'i." } },
+  // Perluasan Raja Abdullah: di sepanjang lorong kehormatan
+  { id: 'zamzam_abdullah_t', kind: 'zamzam', name: 'Tempat minum Zamzam (Perluasan Raja Abdullah, sisi timur)', ...abdullahSide(248, -1), node: 'f_zamzam_abdullah_t', link: ABDULLAH },
+  { id: 'zamzam_abdullah_b', kind: 'zamzam', name: 'Tempat minum Zamzam (Perluasan Raja Abdullah, sisi barat)', ...abdullahSide(268, 1), node: 'f_zamzam_abdullah_b', link: ABDULLAH_K },
+  { id: 'mushaf_abdullah', kind: 'quran', name: 'Rak mushaf (Perluasan Raja Abdullah)', ...abdullahSide(268, -1), node: 'f_mushaf_abdullah', link: ABDULLAH_K },
+  { id: 'info_abdullah', kind: 'info', name: 'Ruang salat Perluasan Raja Abdullah', ...abdullahSide(248, 1), node: '', link: [], info: {
+    fungsi: `Gedung utara ini adalah perluasan terbesar Masjidil Haram. Di dalamnya ada banyak ruang salat berkarpet dengan air Zamzam, di beberapa lantai. Di permainan ini baru empat area karpet yang diisi, di lantai dasar: dua di tiap sisi lorong tengah. Saf pria di depan, saf wanita di belakang sekat kisi kayu.`,
+    adab: "Semua saf menghadap Ka'bah, searah lorong tengah ini. Lewatlah di lorong, jangan di depan orang yang sedang salat, dan ikuti petunjuk petugas tentang area pria dan wanita." } },
   // ruang salat wanita, tempat wudu di atap, dan titik kereta listrik; bendanya digambar render/haram/Layanan.tsx
   ...BILIK.map(BILIK_INFO), ...TITIK_KERETA.map(KERETA_INFO),
 ]

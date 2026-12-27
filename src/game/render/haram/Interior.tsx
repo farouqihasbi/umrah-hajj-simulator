@@ -20,7 +20,7 @@ import { HaramPerlengkapan } from './Perlengkapan'
 import { HaramPrayerZones } from './PrayerZones'
 
 /** tulisan papan gantung: satu bidang per muka, tepat di depan rangka `ih_papan` */
-function SignFaces({ s }: { s: HangSign }) {
+export function SignFaces({ s }: { s: HangSign }) {
   const tex = useMemo(() => [s.front, s.back].map((t) => (t ? triTexture(t) : null)), [s])
   useEffect(() => () => tex.forEach((t) => t?.dispose()), [tex])
   return (

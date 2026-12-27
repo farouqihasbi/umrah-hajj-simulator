@@ -499,3 +499,16 @@ Sumber hanya menyebut keberadaan dan pintunya (`docs/RISET-INTERIOR-HARAM.md`, t
 | Tempat wudu atap | 12,5 × 10 m; deret keran `at_wudu` 7,2 × 2,45 × 1,15 m, 6 keran per muka |
 | Kereta listrik `at_listrik` | 0,74 × 1,4 × 1,08 m |
 | Kursi salat `at_kursi` | 0,46 × 0,52 × 0,84 m |
+
+## Isi ruang Perluasan Raja Abdullah (2026-12-27)
+
+Halaman sumbernya tidak bisa dibuka dari mesin kerja; keempatnya **dibaca lewat ringkasan hasil pencarian, belum dibuka**. Yang dipakai hanya keterangan bahwa benda-benda ini ada di gedung utara. Letaknya **penataan simulasi**.
+
+| Benda | Ukuran di model | Keyakinan |
+|---|---|---|
+| Area karpet | empat area, lebar ±38 m, 14 saf berjarak 1,4 m | **rancangan simulasi** |
+| Lembar karpet | sama dengan bangunan utama: 4 × 1,2 m dan 3 × 1,2 m | bersumber [63] |
+| Sekat, rak mushaf, wadah Zamzam, papan | modul yang sama dengan bangunan utama | **perkiraan** |
+
+- Sekitar 25.000 karpet, 17.000 wadah Zamzam, 120 ruang salat dan 28 lift di gedung ini (2025): https://slaati.com/2025/03/05/p2648054.html dan https://www.okaz.com.sa/ampArticle/2108777
+- Karpet, mushaf, wadah Zamzam dan kereta listrik disiapkan pengelola: https://www.al-madina.com/article/891931/ dan https://saudigazette.com.sa/article/614119

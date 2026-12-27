@@ -8,6 +8,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier
 import { GATES, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
 import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
+import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
 import { MASAA, fromMasaa } from '../../config/world'
 import { levelAt } from '../../config/fahd'
 import { playerPos } from '../../input/input'
@@ -90,14 +91,17 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   )
 }
 
+/** dari dalam atau belakang Perluasan Raja Abdullah, serambi Mataf hanya terlihat lewat pintu-pintu sisi Ka'bah dan jembatannya */
+const dariUtara = (c: THREE.Vector3) => (dibalikPerluasan(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatPintu(c.x, c.z, [x, z], r + 1) : null)
+
 /** serambi di tepi Mataf: deret lengkung dengan lentera gantung, pagar teras dan pagar tepi atap dengan lampu bola */
 export function HaramArches({ night = false }: { night?: boolean }) {
   useMasjidLight(night)
   const g = useMemo(() => { const rail = [...terraceRail(), ...roofRail()]; return { arch: arcade(), lamps: arcadeLamps(), rail, bola: railLamps(rail) } }, [])
   return (
     <>
-      <InstLod name="lengkung" items={g.arch} shadow />
-      <InstLod name="lentera" items={g.lamps} />
+      <InstLod name="lengkung" items={g.arch} shadow tutup={dariUtara} />
+      <InstLod name="lentera" items={g.lamps} tutup={dariUtara} />
       <HideWhenInside inside={hallBelow}>
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="bola" items={g.bola} />
@@ -115,11 +119,11 @@ export function HaramPortico() {
       <RigidBody type="fixed" colliders={false}>
         {porticoColumns().map(([x, z], i) => <CylinderCollider key={i} args={[2.35, 0.5]} position={[x, 2.35, z]} />)}
       </RigidBody>
-      <InstLod name="tiang_serambi" items={g.cols} shadow />
-      <InstLod name="pilar_serambi" items={g.pilar} shadow />
-      <InstLod name="serambi" items={g.bays} shadow />
+      <InstLod name="tiang_serambi" items={g.cols} shadow tutup={dariUtara} />
+      <InstLod name="pilar_serambi" items={g.pilar} shadow tutup={dariUtara} />
+      <InstLod name="serambi" items={g.bays} shadow tutup={dariUtara} />
       <HideWhenInside inside={inPortico}>
-        <InstLod name="kubah_serambi" items={g.bays} shadow />
+        <InstLod name="kubah_serambi" items={g.bays} shadow tutup={dariUtara} />
         <mesh geometry={g.up} receiveShadow><meshStandardMaterial color="#e9e3d4" roughness={0.6} userData={{ noBrick: true }} /></mesh>
         <mesh geometry={g.down}><meshStandardMaterial color="#f1ecdf" roughness={0.7} userData={{ noBrick: true }} /></mesh>
       </HideWhenInside>

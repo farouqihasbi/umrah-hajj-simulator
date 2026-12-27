@@ -4,7 +4,7 @@ import { nearFahdClimb } from '../config/fahd'
 import { INCLINES, rect } from '../config/haramStairs'
 import { MAIN_LIFTS } from '../logic/haramLift'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
-import { KARPET, onCarpet } from './haramKarpet'
+import { KARPET, carpets, onCarpet, type Carpet } from './haramKarpet'
 import { HARAM_NAV } from './haramNav'
 
 /**
@@ -44,20 +44,20 @@ export const PRAY_BODY = { heel: -0.1, head: 0.975, side: 0.25 } as const
 /** setengah celah antarlembar dalam satu saf (dianggap karpet); celahnya melebar 2 cm di sisi luar busur */
 export const SEAM = KARPET.gap / 2 + 0.015
 /** seluruh badan berada di atas karpet, diperiksa tiap 12 cm supaya celah di dekat tiang tidak terlewat */
-export const bodyOnCarpet = (s: PrayerSector, row: number, j: number) => [PRAY_BODY.heel, PRAY_BODY.head].every((ahead) => [-1, -0.5, 0, 0.5, 1].every((side) => {
+export const bodyOnCarpet = (s: PrayerSector, row: number, j: number, list: Carpet[] = carpets()) => [PRAY_BODY.heel, PRAY_BODY.head].every((ahead) => [-1, -0.5, 0, 0.5, 1].every((side) => {
   const p = safPoint(s, row + (STAND_BACK - ahead) / SAF_GAP, j + (side * PRAY_BODY.side) / SLOT_GAP)
-  return onCarpet(p[0], p[1], SEAM)
+  return onCarpet(p[0], p[1], SEAM, list)
 }))
 
 /**
  * Tempat yang dipakai NPC di satu zona, berurutan: saf terdepan dulu, dari tengah saf ke tepi. Orang shalat sendiri-sendiri
- * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `prayOk` atau karpetnya tidak cukup untuk seluruh badan dilewati.
+ * berselang satu tempat (1,5 m), jadi `j` selalu genap. Tempat yang tidak lolos `ok` atau karpetnya tidak cukup untuk seluruh badan dilewati.
  */
-export function zoneSlots(s: PrayerSector, female: boolean): PraySlot[] {
+export function zoneSlots(s: PrayerSector, female: boolean, ok = prayOk, list: Carpet[] = carpets()): PraySlot[] {
   const out: PraySlot[] = [], m = sectorSlots(s), rows = female ? [WOMEN_FROM, s.rows] : [0, MEN_ROWS]
   for (let row = rows[0]; row < rows[1]; row++) for (let k = 0; k <= m; k += 2) for (const j of k ? [k, -k] : [0]) {
     const mat = safPoint(s, row, j), pos = safPoint(s, row + STAND_BACK / SAF_GAP, j)
-    if (prayOk(mat[0], mat[1]) && prayOk(pos[0], pos[1]) && bodyOnCarpet(s, row, j)) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
+    if (ok(mat[0], mat[1]) && ok(pos[0], pos[1]) && bodyOnCarpet(s, row, j, list)) out.push({ zone: s.id, row, j, pos, ry: qiblaYaw(pos[0], pos[1]), female })
   }
   return out
 }

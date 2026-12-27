@@ -125,7 +125,7 @@ export const dalamPerluasan = (x: number, y: number, z: number) => y > TUTUP.y0 
 const terhalang = (x: number, z: number, p: Pt) => { for (let i = 1; i < 40; i++) if (inKa(x + ((p[0] - x) * i) / 40, z + ((p[1] - z) * i) / 40)) return true; return false }
 const PINTU_DALAM: Pt[] = [...KA_DOORS.filter((d) => d.id[0] === 's').map((d) => d.p), ...KA_BRIDGES.map((b) => b.ka)]
 /** garis lurus dari titik ini ke `p` lewat sebuah pintu sisi Ka'bah atau ujung jembatan. Lorong kehormatan segaris dengan Gerbang Al-Quds dan Ka'bah, jadi dari sana Mataf memang terlihat */
-export const lewatPintu = (x: number, z: number, p: Pt) => PINTU_DALAM.some((q) => distSeg(q[0], q[1], [x, z], p) < DOOR.half + 1)
+export const lewatPintu = (x: number, z: number, p: Pt, pad = 1) => PINTU_DALAM.some((q) => distSeg(q[0], q[1], [x, z], p) < DOOR.half + pad)
 /** di dalam gedung, atau di pelataran utara dengan gedung ini di antaranya (tengah dan kedua tepi Mataf) */
 export function dibalikPerluasan(x: number, y: number, z: number): boolean {
   if (dalamPerluasan(x, y, z)) return true
@@ -133,3 +133,19 @@ export function dibalikPerluasan(x: number, y: number, z: number): boolean {
   if (y < TUTUP.y0 || y > TUTUP.y1 || r < 300 || inKa(x, z)) return false
   return ([-1, 0, 1] as const).every((k) => terhalang(x, z, [(k * TUTUP.mataf * -z) / r, (k * TUTUP.mataf * x) / r]))
 }
+/**
+ * Garis pandang dari kamera ke benda berjari-jari `pad` di `p` menembus bukaan dinding `run`. Kelonggarannya mengecil bila bukaannya dekat ke kamera, seperti bayangan
+ * benda itu di bidang dinding. Di ambang bukaan semuanya terlihat; benda yang sesisi dengan kamera tidak terlihat LEWAT bukaan ini.
+ */
+export function lewatBukaan(x: number, z: number, p: Pt, pad: number, [a, b]: [Pt, Pt]): boolean {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len
+  const dc = (x - a[0]) * uz - (z - a[1]) * ux, dp = (p[0] - a[0]) * uz - (p[1] - a[1]) * ux
+  const di = (t: number, lega: number) => Math.abs((x + (p[0] - x) * t - a[0]) * ux + (z + (p[1] - z) * t - a[1]) * uz - len / 2) < len / 2 + lega
+  if (Math.abs(dc) < 1.5) return di(0, 1.5)
+  if (Math.abs(dp) < pad) return di(1, pad)
+  if (dc * dp > 0) return false
+  const t = dc / (dc - dp)
+  return di(t, 0.5 + pad * t)
+}
+/** kamera di pelataran utara, setinggi orang: dinding batunya menutup isi gedung selain yang segaris dengan gerbang atau pintu. Dari atas (y > 20), dari dalam, dan dari sisi masjid lama tidak ada yang disembunyikan */
+export const diLuarUtara = (x: number, y: number, z: number) => y < 20 && z < 0 && Math.hypot(x, z) > 345 && !inKa(x, z)

@@ -7,11 +7,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { GATES, HH, KA_EXT, distPoly, type Pt } from '../../config/haram'
 import { gateFrame } from '../../config/haramGates'
 import { SLAB_T } from '../../config/haramStairs'
-import { BRIDGE, KA_BRIDGES, KA_GATE, KA_TOP, domeRect, inKa, kaHoles } from '../../config/perluasan'
+import { BRIDGE, KA_BRIDGES, KA_GATE, KA_TOP, diLuarUtara, domeRect, inKa, kaHoles } from '../../config/perluasan'
 import { COURTS, COURT, KA_DOME, KA_Y, courtRect, kaRy, kutub } from '../../config/perluasanDasar'
 import {
   JAMBS, KA_WALLS, bridgeWalls, courtWalls, domeWalls, extCrest, extFacade, extSkylights, extUpper, kaRails, naveCoffers, naveLamps, outerDomes, raArches, raCoffers, raColumns, raDome, raDoors,
   raGlass, raLamps, raMedal, raWalls, upper, upperLamps,
+  lewatGerbang,
 } from '../../data/perluasan'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
@@ -20,6 +21,7 @@ import { capGeo, closedRuns, runBox, runsGeo } from './geo'
 import { RailWall } from './Inclines'
 import { InstLod, usePerluasanLight } from './InstLod'
 import { HaramLift } from './Lift'
+import { PerluasanIsi, PerluasanIsiSolids } from './PerluasanIsi'
 
 const STONE = '#f6f3ea', KREM = '#efe6d2', BRONZE = '#8a6a2a', ARCH = 4.5
 /** jarak dari gedung saat isinya mulai dimuat, dan saat dilepas lagi */
@@ -117,6 +119,9 @@ function GateLeaves() {
   )
 }
 
+/** isi gedung yang tertutup dinding luarnya, untuk kamera di pelataran utara */
+const dinding = (c: THREE.Vector3) => (diLuarUtara(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatGerbang(c.x, c.z, [x, z], r) : null)
+
 /** isi gedung dari modul NURBS; hanya terpasang selama pemain di dekatnya. Benda lantai lain disembunyikan, kecuali di sekitar ruang kosong yang memang terlihat dari bawah dan atas */
 function Inside({ night }: { night: boolean }) {
   usePerluasanLight(night)
@@ -129,11 +134,11 @@ function Inside({ night }: { night: boolean }) {
   }, [])
   return (
     <>
-      <InstLod name="ra_tiang" items={g.cols} /><InstLod name="ra_lengkung" items={g.arch} />
-      <ShowWhen when={(y) => y < 8.6}><InstLod name="ra_plafon" items={g.coffer} /><InstLod name="ra_lampu" items={g.lamp} /><InstLod name="ra_dinding" items={g.wall} /></ShowWhen>
-      <InstLod name="ra_tiang" items={g.cols2} /><InstLod name="ra_lengkung" items={g.arch2} /><InstLod name="ra_plafon" items={g.coffer2} />
-      <ShowWhen when={(y) => y >= 3}><InstLod name="ra_lampu" items={g.lamp2} /><InstLod name="ra_dinding" items={g.wall2} /></ShowWhen>
-      <InstLod name="ra_lampu" items={g.nave} /><InstLod name="ra_pintu" items={g.doors} /><InstLod name="ra_layar" items={g.layar} /><InstLod name="ra_kaca" items={g.glass} /><InstLod name="ra_kubah" items={g.dome} /><InstLod name="ra_medali" items={g.medal} />
+      <InstLod tutup={dinding} name="ra_tiang" items={g.cols} /><InstLod tutup={dinding} name="ra_lengkung" items={g.arch} />
+      <ShowWhen when={(y) => y < 8.6}><InstLod tutup={dinding} name="ra_plafon" items={g.coffer} /><InstLod tutup={dinding} name="ra_lampu" items={g.lamp} /><InstLod tutup={dinding} name="ra_dinding" items={g.wall} /></ShowWhen>
+      <InstLod tutup={dinding} name="ra_tiang" items={g.cols2} /><InstLod tutup={dinding} name="ra_lengkung" items={g.arch2} /><InstLod tutup={dinding} name="ra_plafon" items={g.coffer2} />
+      <ShowWhen when={(y) => y >= 3}><InstLod tutup={dinding} name="ra_lampu" items={g.lamp2} /><InstLod tutup={dinding} name="ra_dinding" items={g.wall2} /></ShowWhen>
+      <InstLod tutup={dinding} name="ra_lampu" items={g.nave} /><InstLod name="ra_pintu" items={g.doors} /><InstLod tutup={dinding} name="ra_layar" items={g.layar} /><InstLod name="ra_kaca" items={g.glass} /><InstLod name="ra_kubah" items={g.dome} /><InstLod name="ra_medali" items={g.medal} />
     </>
   )
 }
@@ -151,8 +156,9 @@ export function HaramPerluasan({ night }: { night: boolean }) {
   const far = <InstLod name="atap_kaca" items={sky} />
   return (
     <>
-      <Shell /><Bridges /><GateLeaves /><HaramLift id="abdullah" landing />
+      <Shell /><Bridges /><GateLeaves /><PerluasanIsiSolids /><HaramLift id="abdullah" landing />
       {near ? <Suspense fallback={far}><Inside night={night} /></Suspense> : far}
+      {near && <Suspense fallback={null}><PerluasanIsi /></Suspense>}
     </>
   )
 }

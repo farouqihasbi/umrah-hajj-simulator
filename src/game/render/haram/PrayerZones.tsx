@@ -27,13 +27,20 @@ function Plain() {
 }
 const OFFSET = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }
 /** karpet bermotif: zona salat lantai dasar, atau daftar lembar lain (ruang salat wanita, render/haram/Layanan.tsx) */
-export function Woven({ long: panjang = LIST[KARPET.long], short: pendek = LIST[KARPET.short] }: { long?: readonly Carpet[]; short?: readonly Carpet[] }) {
+/** hanya muka atas lembar: tepi setebal 1,6 cm tidak terlihat dari jauh, dan jumlah segitiganya tinggal seperenam */
+function mukaAtas(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const ix = g.index!, n = g.getAttribute('normal'), out: number[] = []
+  for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if (t.every((v) => n.getY(v) > 0.9)) out.push(...t) }
+  const o = g.clone(); o.setIndex(out)
+  return o
+}
+export function Woven({ long: panjang = LIST[KARPET.long], short: pendek = LIST[KARPET.short], tipis = false }: { long?: readonly Carpet[]; short?: readonly Carpet[]; /** muka atasnya saja, untuk area luas yang terlihat dari jauh */ tipis?: boolean }) {
   const { nodes } = useGLTF(PERLENGKAPAN_URL)
   const g = useMemo(() => {
     const [long, short] = [partsOf(nodes, 'pl_karpet4')[0], partsOf(nodes, 'pl_karpet3')[0]], mat = long.material as THREE.MeshStandardMaterial
     Object.assign(mat, OFFSET); if (mat.map) { mat.map.anisotropy = texAniso(); mat.map.needsUpdate = true }
-    return { long: long.geometry, short: short.geometry, mat }
-  }, [nodes])
+    return { long: tipis ? mukaAtas(long.geometry) : long.geometry, short: tipis ? mukaAtas(short.geometry) : short.geometry, mat }
+  }, [nodes, tipis])
   return <>{panjang.length > 0 && <Sheets items={panjang} geometry={g.long} material={g.mat} />}{pendek.length > 0 && <Sheets items={pendek} geometry={g.short} material={g.mat} />}</>
 }
 

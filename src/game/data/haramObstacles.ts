@@ -14,6 +14,7 @@ import { KERETA, PAGAR, brassFences, zamzamCarts } from './haramPerlengkapan'
 import { LAYANAN_SOLIDS } from './haramLayanan'
 import { INTERIOR, UPPER_Y } from './interior'
 import { kaBlocked } from './perluasan'
+import { KA_ISI_SOLIDS } from './perluasanIsi'
 
 /**
  * Benda padat Masjidil Haram sebagai data murni, untuk menguji SELURUH jalur NPC (master prompt V3 bagian 10, rencana fase D):
@@ -73,6 +74,8 @@ function boxGrid(list: Box[], cell = 10) {
 }
 const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: KERETA.w / 2, hd: KERETA.d / 2 }))
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
+/** sekat dan wadah Zamzam Perluasan Raja Abdullah */
+const inIsiKa = boxGrid(KA_ISI_SOLIDS)
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */
 const inLayanan = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === 0)), inLayanan2 = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === UPPER_H))
@@ -115,6 +118,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
     const utara = kaBlocked(x, z, 0)
     if (utara) return utara
+    if (inIsiKa(x, z, CLEAR.screen)) return 'sekat atau wadah Zamzam perluasan utara'
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'

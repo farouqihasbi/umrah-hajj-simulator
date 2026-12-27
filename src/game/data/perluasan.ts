@@ -1,6 +1,6 @@
 import { GATES, HH, KA_EXT, distPoly, distSeg, type Pt } from '../config/haram'
 import { inHole } from '../config/haramStairs'
-import { BRIDGE, KA_BRIDGES, KA_ROWS, NAVE_HOLE, cutWalls, domeRect, inBridge, inKa, inVoid, kaColumns, kaOpenings, kaSpans } from '../config/perluasan'
+import { BRIDGE, KA_BRIDGES, KA_ROWS, NAVE_HOLE, cutWalls, domeRect, inBridge, inKa, inVoid, kaColumns, kaOpenings, kaSpans, lewatBukaan } from '../config/perluasan'
 import { COURT, COURTS, KA_DOME, KA_SMALL, KA_U, KA_Y, NAVE, courtRect, kaRy, kutub, nearKaEsc, terhadap } from '../config/perluasanDasar'
 import { FASAD_W, along, facade, type Mod } from '../render/haram/modules'
 
@@ -110,3 +110,7 @@ export const extUpper = () => outside().filter((m) => m.p[1] > 0)
 export const extCrest = () => along(loop(KA_EXT), FASAD_W, HH.ka, 1, KA_EXT)
 /** atap kaca kedua belas halaman dari jauh: modul sederhana di masjid.glb (26 × 14 m), diganti `ra_kaca` begitu pemain mendekat */
 export const extSkylights = (): Mod[] => raGlass().map((m) => ({ ...m, s: [28 / 26, 0.55, 15.4 / 14] }))
+/** gerbang dan kedua pintu yang menghadap pelataran utara */
+const UTARA = KA_WALLS.gaps.filter((g) => g.o.id === 'gerbang' || g.o.id[0] === 'u').map((g) => g.run)
+/** dari pelataran utara, isi gedung hanya terlihat lewat bukaan-bukaan itu */
+export const lewatGerbang = (x: number, z: number, p: Pt, pad = 1) => UTARA.some((run) => lewatBukaan(x, z, p, pad, run))

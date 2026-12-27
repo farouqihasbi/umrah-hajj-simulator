@@ -138,7 +138,7 @@ export function useLayananLight(night: boolean) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false, far: farProp }: { name: AnyMod; items: Mod[]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number }) {
+export function InstLod({ name, items, shadow = false, far: farProp, tutup }: { name: AnyMod; items: Mod[]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
   const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
@@ -166,11 +166,11 @@ export function InstLod({ name, items, shadow = false, far: farProp }: { name: A
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], dekat = [Infinity, Infinity, Infinity], far = farProp ?? ALL[name].far ?? Infinity
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], dekat = [Infinity, Infinity, Infinity], far = farProp ?? ALL[name].far ?? Infinity, seen = tutup?.(c)
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
-      if (d > far) continue
+      if (d > far || (seen && !seen(x, z, g.balls[o + 3]))) continue
       if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
       const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
       dekat[l] = Math.min(dekat[l], d - 2 * g.balls[o + 3])

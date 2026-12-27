@@ -81,7 +81,7 @@ const navNode = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
 export const GATE_ROUTES: { pts: Pt[]; ys: number[] }[] = ([['plaza', 'mataf_s'], ['umrah_out', 'mataf_nw'], ['g_fahd', 'mataf_w']] as [string, string][]).map(([a, b]) => (findPath(HARAM_NAV, a, b) ?? [a, b]).filter((id) => !id.startsWith('f_')).map(navNode)).map((r) => ({ pts: r.map((n) => n.pos), ys: r.map((n) => FLOOR_Y[n.floor]) }))
 /** jalur petugas kebersihan: busur di tepi luar pelataran tawaf */
 const sweepArc = (a0: number): Pt[] => Array.from({ length: 13 }, (_, k) => { const a = a0 + (k * Math.PI) / 36; return [Math.cos(a) * (MATAF.outer - 2.5), -Math.sin(a) * (MATAF.outer - 2.5)] as Pt })
-function pathOf(pts: Pt[], v: number, s0: number, side: number, ys?: number[]) {
+export function pathOf(pts: Pt[], v: number, s0: number, side: number, ys?: number[]) {
   const cum = [0]
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
   return { pts, cum, len: cum[cum.length - 1], v, s0, side, ys }
@@ -140,6 +140,8 @@ function centre(p: NonNullable<CrowdNpc['path']>, d: number): [number, number, n
   const a = p.pts[i - 1], b = p.pts[i], k = (q - p.cum[i - 1]) / (p.cum[i] - p.cum[i - 1] || 1)
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, p.ys && p.ys[i - 1] + (p.ys[i] - p.ys[i - 1]) * k]
 }
+/** jamaah yang sedang di saf, untuk penghalang lembut pemain (logic/prayBarrier.ts) */
+export const worshippersOf = (list: CrowdNpc[]) => list.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry }))
 export interface CrowdPose { x: number; z: number; ry: number; moving: boolean; /** tinggi pijakan */ y: number; /** tidak digambar (sedang di dalam lift) */ hidden?: boolean }
 const TP = { x: 0, y: 0, z: 0, ry: 0, moving: false, hidden: false } as TripPose
 /** posisi dan arah hadap orang `n` pada detik `t` */

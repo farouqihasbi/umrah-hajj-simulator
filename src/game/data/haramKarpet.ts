@@ -20,24 +20,25 @@ export function rectGap(x: number, z: number, t: number, len: number, [cx, cz]: 
 /** saf yang berkarpet: saf pria, lalu saf wanita */
 export const carpetRows = (s: PrayerSector) => Array.from({ length: s.rows }, (_, r) => r).filter((r) => r < MEN_ROWS || r >= WOMEN_FROM)
 export interface Carpet extends Placed { zone: string; row: number; len: number }
-let cache: Carpet[] | null = null
 /** lembar 4 m dan 3 m disusun dari satu ujung saf ke ujung lain; di dekat tiang lembarnya digeser atau dipendekkan supaya tidak tertindih alas tiang */
-export function carpets(): Carpet[] {
-  if (cache) return cache
+export function layCarpets(sectors: PrayerSector[], cols: Pt[], colGap: number): Carpet[] {
   const out: Carpet[] = []
-  for (const s of PRAYER_SECTORS) for (const row of carpetRows(s)) {
-    const r = s.r0 + row * SAF_GAP, a = sectorAngle(s), half = sectorHalf(s) * r + 0.6, near = COLS.filter(([x, z]) => Math.abs(Math.hypot(x, z) - r) < 3)
+  for (const s of sectors) for (const row of carpetRows(s)) {
+    const r = s.r0 + row * SAF_GAP, a = sectorAngle(s), half = sectorHalf(s) * r + 0.6, near = cols.filter(([x, z]) => Math.abs(Math.hypot(x, z) - r) < 3)
     for (let d = -half; d < half - KARPET.short / 2; ) {
       const fit = [KARPET.long, KARPET.short].find((len) => {
         const t = a + (d + len / 2) / r, x = Math.cos(t) * r, z = -Math.sin(t) * r
-        return d + len <= half + 0.9 && near.every((c) => rectGap(x, z, t, len, c) > KARPET.col)
+        return d + len <= half + 0.9 && near.every((c) => rectGap(x, z, t, len, c) > colGap)
       })
       if (!fit) { d += 0.1; continue }
       const t = a + (d + fit / 2) / r
       out.push({ zone: s.id, row, len: fit, p: [Math.cos(t) * r, 0, -Math.sin(t) * r], ry: t + Math.PI / 2 }); d += fit + KARPET.gap
     }
   }
-  return (cache = out)
+  return out
 }
+let cache: Carpet[] | null = null
+/** karpet bangunan utama (dihitung sekali) */
+export const carpets = (): Carpet[] => (cache ??= layCarpets(PRAYER_SECTORS, COLS, KARPET.col))
 /** titik (x, z) berada di atas karpet */
-export const onCarpet = (x: number, z: number, pad = 0) => carpets().some((c) => rectGap(c.p[0], c.p[2], c.ry! - Math.PI / 2, c.len, [x, z]) <= pad)
+export const onCarpet = (x: number, z: number, pad = 0, list = carpets()) => list.some((c) => rectGap(c.p[0], c.p[2], c.ry! - Math.PI / 2, c.len, [x, z]) <= pad)

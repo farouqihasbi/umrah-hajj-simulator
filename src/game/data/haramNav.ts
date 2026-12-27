@@ -143,12 +143,14 @@ const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
  * Fasilitas (data/haramFacilities.ts): simpul di tempat pemain berdiri. Fasilitas di satu lorong dirangkai berurutan dari gerbang
  * ke ujung dalam lorong (gerbang – f1 – f2 – … – ujung), sehingga rute antarfasilitas tidak perlu memutar lewat ujung lorong.
  */
+/** jarak lintasan di depan pintu-pintu sisi Ka'bah Perluasan Raja Abdullah */
+const KA_S = 207
 const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
 {
   const groups = new Map<string, typeof FACILITIES>()
   for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
   for (const [key, list] of groups) {
-    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'masaa_mid' ? fromMasaa(MASAA_MID_X, 0) : a === 'masaa_salam' ? fromMasaa(MASAA_MID_X, SALAM_Z) : gate(a.slice(2)).pos
+    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'ka_s0' ? kutub(KA_S) : a === 'ka_poros' ? kutub(262) : a === 'masaa_mid' ? fromMasaa(MASAA_MID_X, 0) : a === 'masaa_salam' ? fromMasaa(MASAA_MID_X, SALAM_Z) : gate(a.slice(2)).pos
     const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
     chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
     facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
@@ -313,7 +315,7 @@ const kaNodes: NavNode[] = [], kaEdges: NavEdge[] = []
 {
   const w = (...ids: string[]) => { for (let i = 1; i < ids.length; i++) kaEdges.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
   const p = (id: string, q: Pt, floor = 0) => { kaNodes.push(n(id, ...q, floor)) }
-  const S = 207, G = kutub(292)
+  const S = KA_S, G = kutub(292)
   p('ka_s0', kutub(S)); p('ka_s18', kutub(S, 18 * KA_U)); p('ka_s22', kutub(S, -22 * KA_U)); p('ka_s_belok', [-89, -184]); p('ka_fath_belok', [-9, -198])
   p('ka_poros', kutub(262)); p('ka_kubah', G); p('ka_gerbang_dalam', kutub(378)); p('g_abdullah', gate('abdullah').pos); p('ka_luar', kutub(396))
   w('g_quds', 'ka_s0', 'ka_poros', 'ka_kubah', 'ka_gerbang_dalam', 'g_abdullah', 'ka_luar'); w('g_hudaybiyah', 'ka_s18', 'ka_s0'); w('g_fath', 'ka_fath_belok', 'ka_s22', 'ka_s_belok', 'ka_s0')

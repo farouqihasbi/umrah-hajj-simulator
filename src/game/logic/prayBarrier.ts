@@ -50,3 +50,9 @@ export function applyBarrier(vx: number, vz: number, p: Push, max = 3.2): [numbe
 }
 /** jamaah zona shalat yang sedang digambar; diisi kerumunan (render/Crowd.tsx), dibaca pemain (render/Player.tsx) */
 export const prayRig = { list: [] as Worshipper[] }
+const sources = new Map<string, Worshipper[]>()
+/** ganti jamaah dari satu kerumunan (`id`); daftar kosong = kerumunan itu dilepas */
+export function setWorshippers(id: string, list: Worshipper[]): void {
+  if (list.length) sources.set(id, linkWorshippers(list)); else sources.delete(id)
+  prayRig.list = [...sources.values()].flat()
+}
