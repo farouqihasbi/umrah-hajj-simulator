@@ -5,7 +5,7 @@ Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-
 ## Posisi terakhir
 
 - **Tayang** di manasik.kloterin.id: `main`, termasuk isi lantai dasar dan lantai atas Perluasan Raja Abdullah.
-- **Sedang dikerjakan**: cabang `claude/bentuk-tangga` (bentuk tangga dibuat lebih mirip aslinya). Belum boleh digabung ke `main` sebelum pemilik menyetujui.
+- **Sedang dikerjakan**: cabang `claude/bentuk-tangga` (bentuk tangga dibuat lebih mirip aslinya; risetnya di `docs/RISET-TANGGA.md`, belum ada yang dibangun). Belum boleh digabung ke `main` sebelum pemilik menyetujui.
 - **Setelah itu**: sisa Masjidil Haram, lalu Madinah.
 - Cabang `claude/interior-plafon-lantai` dan `claude/interior-kepala-tiang` sudah usang: jangan digabung.
 

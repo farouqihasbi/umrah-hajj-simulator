@@ -1,0 +1,59 @@
+# Riset bentuk tangga dan ramp Masjidil Haram (2026-12-27)
+
+Atas permintaan pemilik proyek: tangga basemen, tangga luar Pintu 80, ramp di samping Gerbang Raja Abdulaziz, dan tangga lain di sekitarnya. Dokumen ini baru riset; permainannya belum diubah.
+Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" memakai tinggi orang (±1,75 m) sebagai penggaris, jadi kasar.
+
+## Ringkasan
+
+| Benda | Di permainan sekarang | Yang ditemukan | Keyakinan |
+|---|---|---|---|
+| Tangga luar Pintu 78 dan 80 | bertiang, terbuka di bawah, pagar kuningan tipis | badannya **pejal berlapis marmer abu-abu** menempel dinding; pagarnya **tembok batu putih** berpanel ukir, tiang kecil berpuncak bulat; **bordes panjang**, ruas tangganya pendek [F1][F2] | kuat |
+| Tinggi bordesnya | 5,25 m | **sekitar 3 m** (2,7 sampai 3,5) dari F1; cocok dengan garis peta 14 m yang sebagian besar bordes | sedang, satu foto |
+| Tangga basemen (Pintu 75–77, 81–83) | lubang berpagar kuningan | di letak yang sama pada F1 ada **tembok marmer putih setinggi ±1,2 m bermotif bintang segi delapan** dari garis hitam. **Dugaan** bahwa itu tembok lubang tangga; bisa juga tempat air minum | lemah |
+| Anak tangga dan pintu basemen | tangga lurus selebar 6,6 m, tiga pintu | tidak ada foto dekat yang bisa dibuka | belum ditemukan |
+| Jembatan (ramp) Ajyad, di kanan Gerbang Raja Abdulaziz | **belum ada** | landai dari pelataran ke lantai satu, **88 × 12 m** [B1][B2]; lurus kira-kira utara-selatan, dinding tepi putih pejal setinggi ±1,2 m, lantai marmer putih; orang lewat di bawah ujung atasnya; dari ujung atasnya ada cabang yang menyusuri sisi luar masjid ke timur laut [F3][F4][B1][B2] | kuat (ukuran dan bentuk) |
+| Bab Ajyad (Pintu 3) | pintu lantai dasar | pintu **lantai satu** di (22; 158) [P1], tepat di ujung atas jembatan itu | kuat |
+| Tangga di kiri Gerbang Raja Abdulaziz | **belum ada** | tangga berbelok dua ruas di dinding, gaya pagar sama; pintu di bordes atas dan pintu lain di bawahnya [F5][F6]. Nomor pintunya tidak terbaca | kuat (bentuk), letak perkiraan |
+| Ramp kereta Syubaikah | **belum ada** | **5 × 200 m**, dari pelataran barat laut ke lantai satu perluasan Raja Fahd (2015) [B3] | ukuran dari satu sumber lewat kutipan pencarian; bentuk belum ditemukan |
+
+## Rincian pagar batu (F1, F2, F5, F6)
+
+- Tembok batu putih krem pejal setinggi ±1 m, bukan jeruji; bibir atas dan bawahnya menonjol.
+- Panel persegi cekung berpasangan, dipisah ukiran berbentuk silang; di dalam panel ada ukiran sulur.
+- Tiang di tiap ujung dan belokan, berpuncak silinder beralur pendek, bukan bola kuningan.
+- Di ruas miring, panelnya ikut miring.
+- Dinding di belakangnya punya lajur ukir kuning-putih yang berhenti di tangga.
+
+## Letak Jembatan Ajyad
+
+F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Abdulaziz: ujung atas di sekitar Pintu 3 (22; 158), lalu turun ±88 m ke selatan. Ketelitiannya ±15 m.
+Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
+Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Sumber perjalanan 2026 masih menyebutnya sebagai jalan kursi roda, tetapi keadaan terakhirnya belum dipastikan.
+
+## Yang tidak ditemukan
+
+- Foto dekat tangga basemen dari atas maupun dari dalam.
+- Tinggi mezanin dari sumber tertulis.
+- Bentuk ramp Syubaikah.
+- Denah resmi. OpenStreetMap tidak bisa dihubungi dari mesin kerja hari ini (Overpass memutus sambungan), jadi garis jembatan dari peta belum diambil.
+
+## Usulan urutan
+
+1. Tangga luar Pintu 78 dan 80: badan pejal, tembok batu berpanel, bordes panjang.
+2. Tembok lubang tangga basemen dengan gaya yang sama; motif bintang menunggu kepastian pemilik.
+3. Jembatan Ajyad, dan Pintu 3 dipindah ke lantai satu.
+4. Tangga di kiri Gerbang Raja Abdulaziz.
+5. Ramp Syubaikah, setelah ada foto atau garis petanya.
+
+## Sumber
+
+- F1. [King Fahd Gate Haram.jpg](https://commons.wikimedia.org/wiki/File:King_Fahd_Gate_Haram.jpg), King Eliot, 8 Mei 2015, CC BY-SA 4.0. Tangga di sisi menara, dilihat dari barat laut (kemungkinan Pintu 78; 80 pasangannya di sisi seberang).
+- F2. [Tangga Gate 79](https://hajimurah.id/tangga-viral-di-makkah/), Hajar Aswad, 2025. Hak cipta dilindungi, hanya dilihat. Sumber ini menyebut ada dua tangga di Pintu 79, kanan dan kiri.
+- F3. [Great Mosque of Mecca1.jpg](https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Mecca1.jpg), Saudipics.com, 7 Mei 2019, CC BY-SA 4.0. Udara dari selatan.
+- F4. [마스지드 알하람(2019 02) (1353).jpeg](https://commons.wikimedia.org/wiki/File:%EB%A7%88%EC%8A%A4%EC%A7%80%EB%93%9C_%EC%95%8C%ED%95%98%EB%9E%8C(2019_02)_(1353).jpeg), Korea Aerospace Research Institute, KOGL Type 1.
+- F5. [Al Masjid Al Haram - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Al_Masjid_Al_Haram_-_panoramio.jpg), Tevfik Teker, 28 Januari 2014, CC BY 3.0.
+- F6. [Entrance Mecca mosque.JPG](https://commons.wikimedia.org/wiki/File:Entrance_Mecca_mosque.JPG), Md iet, 7 Maret 2011, CC BY-SA 4.0.
+- B1. https://www.makkahnews.sa/441831.html (panjang 88 m, lebar 12 m, tersambung ke lantai satu, penataan sementara; ada foto); dibuka.
+- B2. https://www.okaz.com.sa/article/1000259 (ukuran sama, dari direktur proyek pengelola; ada foto); dibuka.
+- B3. https://www.spa.gov.sa/1378186 (ramp Syubaikah); isinya hanya terbaca lewat kutipan hasil pencarian.
+- P1. OpenStreetMap, `docs/peta/gerbang-osm.json`, © kontributor OpenStreetMap, ODbL 1.0.
