@@ -3,7 +3,8 @@
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
 import { FAHD, bordesBelok, fromFahd, nearFahdClimb, toFahd } from './fahd'
-import { DOWN, INCLINES, inclineHeight, rect } from './haramStairs'
+import { DOWN, INCLINES, bertembok, inclineHeight, rect } from './haramStairs'
+import { BORDES_G1 } from './tanggaGerbang1'
 import { AJYAD, AJYAD_PEJAL } from './jembatanAjyad'
 import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 
@@ -98,12 +99,13 @@ export const groundY = (x: number, z: number) => (inPoly(x, z, MATAF_POLY) ? MAT
 /** tinggi kaki pemain saat mulai di Masjidil Haram dari tinggi yang tersimpan: 0 berarti lantai terbawah di titik itu. Mencakup simpanan dari sebelum Mataf diturunkan */
 export const startHeight = (y: number, x: number, z: number) => (y === 0 ? tinggiPejal(x, z) ?? groundY(x, z) : y)
 /**
- * Tinggi permukaan tangga luar Pintu 78 dan 80 serta bagian bawah Jembatan Ajyad, yang badannya pejal; null di luar keduanya. Simpanan hanya mencatat lantai (0, 5,25, 10,5), jadi tanpa ini
+ * Tinggi permukaan tangga luar Pintu 78 dan 80, tangga kiri Gerbang 1, serta bagian bawah Jembatan Ajyad, yang badannya pejal; null di luar keduanya. Simpanan hanya mencatat lantai (0, 5,25, 10,5), jadi tanpa ini
  * pemain yang menyimpan di tengah tangga muncul di dalam batunya.
  */
 export function tinggiPejal(x: number, z: number): number | null {
   for (const s of [1, -1] as const) { const k = bordesBelok(s); if (inPoly(x, z, k.poly)) return k.h }
-  for (const i of INCLINES) if (i.id.startsWith('luar') || (i.id === 'ajyad' && inPoly(x, z, AJYAD_PEJAL))) { const h = inclineHeight(i, x, z); if (h !== null) return h }
+  for (const k of BORDES_G1) if (inPoly(x, z, k.poly)) return k.h
+  for (const i of INCLINES) if (bertembok(i) || (i.id === 'ajyad' && inPoly(x, z, AJYAD_PEJAL))) { const h = inclineHeight(i, x, z); if (h !== null) return h }
   return null
 }
 /** pemain berada di bawah atap bangunan utama (bukan di pelataran Mataf) */

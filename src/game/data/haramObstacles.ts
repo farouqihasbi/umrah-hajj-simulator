@@ -2,6 +2,7 @@ import { basementColumns, basementWalls, downHeight, inBasement } from '../confi
 import { basemenBlocked, inBasemenFahd } from '../config/basemenFahd'
 import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fahd'
 import { AJYAD_PEJAL, ajyadHeight, tiangAjyad } from '../config/jembatanAjyad'
+import { BORDES_G1 } from '../config/tanggaGerbang1'
 import { dindingBawah } from '../config/haramGates'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
@@ -50,7 +51,7 @@ function grid(pts: Pt[], cell = 10) {
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad())
-const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL])
+const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL], BORDES_G1.map((k) => k.poly))
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {

@@ -1,6 +1,6 @@
 # Riset bentuk tangga dan ramp Masjidil Haram (2026-12-27)
 
-Atas permintaan pemilik proyek: tangga basemen, tangga luar Pintu 80, ramp di samping Gerbang Raja Abdulaziz, dan tangga lain di sekitarnya. Kolom "di permainan sekarang" menggambarkan keadaan sebelum tahap ini. Yang sudah dibangun: nomor 1, 2 (tanpa motif bintang) dan 3 di "Usulan urutan"; sisanya belum.
+Atas permintaan pemilik proyek: tangga basemen, tangga luar Pintu 80, ramp di samping Gerbang Raja Abdulaziz, dan tangga lain di sekitarnya. Kolom "di permainan sekarang" menggambarkan keadaan sebelum tahap ini. Yang sudah dibangun: nomor 1, 2 (tanpa motif bintang), 3 dan 4 di "Usulan urutan"; sisanya belum.
 Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" memakai tinggi orang (±1,75 m) sebagai penggaris, jadi kasar.
 
 ## Ringkasan
@@ -30,6 +30,13 @@ F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Ab
 Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
 Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Akun resmi pengelola (Maret 2024) dan panduan umrah Kementerian Haji menyebutnya sebagai jalur kursi roda dan disabilitas ke lantai satu [P2][P3]; keduanya hanya terbaca lewat kutipan hasil pencarian. Keadaan tahun 2026 belum dipastikan.
 
+## Tangga di Gerbang Raja Abdulaziz
+
+- Letaknya pasti di gerbang ini: papan "King Abdul Aziz Gate No. (1)" terbaca di F5, dan "باب الملك عبدالعزيز رقم 1" di F6. Tangganya di sudut antara gerbang dan dinding sayap Raja Fahd.
+- Tiga ruas: ruas bawah sejajar dinding, ruas pendek ke arah dinding, ruas atas sejajar dinding. Bordes atasnya sekitar 3 m, dibandingkan dengan lengkung gerbang (kasar). Di bawah bordes ada bukaan gelap.
+- Foto malam F7 memperlihatkan tangga serupa di sisi **kanan** gerbang. Di F5 (2014) tempat itu tertutup perancah, jadi belum pasti masih ada. Belum dibuat.
+- Nomor pintu dan ruang di baliknya belum diketahui.
+
 ## Yang tidak ditemukan
 
 - Foto dekat tangga basemen dari atas maupun dari dalam.
@@ -53,6 +60,7 @@ Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih a
 - F4. [마스지드 알하람(2019 02) (1353).jpeg](https://commons.wikimedia.org/wiki/File:%EB%A7%88%EC%8A%A4%EC%A7%80%EB%93%9C_%EC%95%8C%ED%95%98%EB%9E%8C(2019_02)_(1353).jpeg), Korea Aerospace Research Institute, KOGL Type 1.
 - F5. [Al Masjid Al Haram - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Al_Masjid_Al_Haram_-_panoramio.jpg), Tevfik Teker, 28 Januari 2014, CC BY 3.0.
 - F6. [Entrance Mecca mosque.JPG](https://commons.wikimedia.org/wiki/File:Entrance_Mecca_mosque.JPG), Md iet, 7 Maret 2011, CC BY-SA 4.0.
+- F7. [المسجد الحرام بوابة ١ المآذن.jpg](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D9%85_%D8%A8%D9%88%D8%A7%D8%A8%D8%A9_%D9%A1_%D8%A7%D9%84%D9%85%D8%A2%D8%B0%D9%86.jpg), Wikimedia Commons. Gerbang 1 menurut judulnya; papannya tidak terbaca.
 - B1. https://www.makkahnews.sa/441831.html (panjang 88 m, lebar 12 m, tersambung ke lantai satu, penataan sementara; ada foto); dibuka.
 - B2. https://www.okaz.com.sa/article/1000259 (ukuran sama, dari direktur proyek pengelola; ada foto); dibuka.
 - B3. https://www.spa.gov.sa/1378186 (ramp Syubaikah); isinya hanya terbaca lewat kutipan hasil pencarian.

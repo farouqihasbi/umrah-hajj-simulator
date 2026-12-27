@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
 import { inBridge, inKa } from '../config/perluasan'
 import { onEscUpper } from '../config/haramEscalators'
-import { HEADROOM, INCLINES, SLAB_T, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
+import { HEADROOM, INCLINES, SLAB_T, bertembok, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { basementColumns } from '../config/lantaiMataf'
 import { HIJR, KAABA } from '../config/world'
 import { ajyadHeight } from '../config/jembatanAjyad'
@@ -124,7 +124,7 @@ describe('graf navigasi Masjidil Haram', () => {
         const down = i.h0 < 0, luar = i.slab === 'basemen', near = down ? [...lorong, ...(t >= holeStart(i) ? ground : [])] : ground
         expect(Math.min(...near.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang dasar`).toBeGreaterThan(down ? 1 : 1.5)
         if (!down && t >= holeStart(i)) expect(Math.min(...up.map((c) => Math.hypot(c[0] - x, c[1] - z))), `${i.id} tiang atas`).toBeGreaterThan(1.5)
-        expect(i.slab === 'perluasan' ? inKa(x, z) : luar || i.id.startsWith('luar') || i.id === 'ajyad' ? !inPoly(x, z, MAIN_OUTER) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
+        expect(i.slab === 'perluasan' ? inKa(x, z) : luar || bertembok(i) || i.id === 'ajyad' ? !inPoly(x, z, MAIN_OUTER) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} di bawah atap`).toBe(true)
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
         if (t < holeStart(i)) expect(slabY(i) - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
