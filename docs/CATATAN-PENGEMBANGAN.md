@@ -1616,4 +1616,4 @@ Cabang `claude/tembok-basemen`, dari `main` (`e7f40c8`).
 - **Segitiga per layar**, kualitas tinggi, 4 titik kali 8 arah: paling banyak 300.000.
 - **Uji**: 1041 test, pemeriksaan tipe dan build lulus. Delapan jalan otomatis (`rute-basemen.json`) dan misi interior selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
