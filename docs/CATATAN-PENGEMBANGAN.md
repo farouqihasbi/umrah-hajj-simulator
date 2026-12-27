@@ -1629,7 +1629,7 @@ Cabang `claude/tangga-gerbang-1`, dari `main` (`c150f6c`).
 - **Uji**: 1045 test, pemeriksaan tipe dan build lulus. Sembilan jalan otomatis (`rute-gerbang-1.json`), termasuk Pintu 94 di sebelahnya, serta misi interior dan umrah selesai.
 - **Belum dikerjakan**: tangga serupa di kanan gerbang (foto F7), karena fotonya belum pasti di gerbang ini.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan ketiganya") dan digabung ke `main`.
 
 ## Fasad luar dan gerbang Masjidil Haram (2026-12-27)
 
@@ -1645,7 +1645,7 @@ Cabang `claude/fasad-haram`, di atas `claude/tangga-gerbang-1`. Acuan bentuk: `d
 - **Uji**: 1051 test, pemeriksaan tipe dan build lulus. Empat belas jalan otomatis lewat gerbang (`rute-gerbang.json`) dan sembilan di tangga Gerbang 1 lulus; misi interior dan umrah selesai.
 - **Belum dikerjakan**: fasad timur Mas'a, Perluasan Raja Abdullah, Bab Ajyad (Pintu 3), menara.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan ketiganya") dan digabung ke `main`.
 
 ## Pegangan tangan tangga basemen (2026-12-27)
 
@@ -1655,4 +1655,4 @@ Cabang `claude/pegangan-basemen`, di atas `claude/fasad-haram`. Diambil dari cab
 - **Ditahan**: tembok 1,2 m (dasarnya satu foto yang belum pasti) dan motif bintang (perlu foto dekat).
 - **Uji**: 1052 test, pemeriksaan tipe dan build lulus; delapan jalan otomatis (`rute-basemen.json`) lulus.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan ketiganya") dan digabung ke `main`.
