@@ -1502,7 +1502,7 @@ Langkah 4 riset interior, cabang `claude/ruang-wanita-kereta-wudu`. Sumber dan y
 - **Uji**: 990 test dan build lulus. Pemain otomatis sampai di semua tempat; pria dan wanita dicoba di keempat bukaan. Tangga basemen, lift barat dan tangga atap diuji ulang dan sampai. Lima misi (umrah, interior, mw, zamzam, sai) selesai. Peta di layar 360 px tidak melebar.
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): ruang 88 38, ruang 65 40, tempat wudu 35, kereta Pintu 5 43. Segitiga tertinggi dari kamera uji 269.432.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek dan digabung ke `main`.
 
 ## Mezanin dan pintu Mas'a (2026-12-27)
 
@@ -1527,4 +1527,4 @@ Cabang `claude/pantulan-lantai`, dari `main` (`3b2735f`). Gagasannya dari cabang
 - **Uji**: 1001 test, pemeriksaan tipe dan build lulus. Keempat kualitas (siang) dan Sedang (Isya) sudah dilihat di Chrome tanpa galat shader. Waktu per gambar di mesin uji tanpa kartu grafis (Sedang, 480 × 300): 273 sampai 295 ms sebelumnya, 291 sampai 306 ms sekarang.
 - **Biaya sekali saat memuat**: menyusun peta 116 sampai 144 ms di mesin uji.
 - **Belum diuji**: FPS di laptop dan HP sungguhan; HawkScan (belum ada kunci API).
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek dan digabung ke `main`.
