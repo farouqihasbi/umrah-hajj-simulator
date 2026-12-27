@@ -45,5 +45,3 @@ export const PINTU_BLOK: PintuSayap[] = ESC_BLOCKS.flatMap((k): PintuSayap[] => 
 export const PINTU_SAYAP: PintuSayap[] = [...PINTU_DINDING, ...PINTU_BLOK].sort((p, q) => +p.no - +q.no)
 /** titik `keluar` meter di luar pintu (negatif: ke dalam) */
 export const depanPintu = (p: Pick<PintuSayap, 'at' | 'ry'>, keluar: number): Pt => [p.at[0] + Math.sin(p.ry) * keluar, p.at[1] + Math.cos(p.ry) * keluar]
-/** lebar kanopi: dua pintu yang berdekatan (70–71, 72–73, 85–86, 87–88) berbagi satu kanopi, seperti di foto */
-export const lebarKanopi = (p: PintuSayap): number => { const d = Math.min(...PINTU_DINDING.filter((q) => q !== p).map((q) => Math.hypot(q.at[0] - p.at[0], q.at[1] - p.at[1]))); return d < 7 ? d : PINTU.kanopi }

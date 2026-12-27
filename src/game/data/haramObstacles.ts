@@ -3,7 +3,7 @@ import { basemenBlocked, inBasemenFahd } from '../config/basemenFahd'
 import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fahd'
 import { AJYAD_PEJAL, ajyadHeight, tiangAjyad } from '../config/jembatanAjyad'
 import { BORDES_G1 } from '../config/tanggaGerbang1'
-import { dindingBawah } from '../config/haramGates'
+import { dindingBawah, gateFrame, gateSpec, padatGerbang } from '../config/haramGates'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
@@ -57,6 +57,14 @@ const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
   return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
 }
+/** tiang, tiang pintu dan menara portal gerbang bangunan utama (render/haram/Gates.tsx) */
+const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
+const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, isi }) => {
+  const dx = x - f.x, dz = z - f.z
+  if (Math.abs(dx) > 14 || Math.abs(dz) > 14) return false
+  const lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
+  return isi.some(([a, b, hw, hd]) => Math.abs(lx - a) < hw + pad && Math.abs(lz - b) < hd + pad)
+})
 /** benda interior bertabrakan (render/haram/Interior.tsx): sekat area salat wanita dan pilar lengkung lorong, sebagai persegi panjang berputar */
 interface Box { x: number; z: number; ry: number; hw: number; hd: number }
 const SCREENS: Box[] = prayerScreens().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: SEKAT.w / 2, hd: SEKAT.d / 2 + 0.06 }))
@@ -127,6 +135,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (utara) return utara
     if (inIsiKa(x, z, CLEAR.screen)) return 'sekat atau wadah Zamzam perluasan utara'
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
+    if (inPortal(x, z, CLEAR.facility)) return 'portal gerbang'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
     if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'

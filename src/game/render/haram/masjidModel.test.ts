@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, mainCrest, mainFacade, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { dindingUtama } from './fasadModules'
 import { extCrest, extFacade, extSkylights, extUpper } from '../../data/perluasan'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
@@ -40,10 +41,9 @@ test('kaki lengkung serambi jatuh tepat di tiangnya, jadi tabrakan tiang cocok d
 })
 
 test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan gerbang', () => {
-  const main = mainFacade(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)))
-  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT], [extUpper(), KA_EXT], [mainCrest(), MAIN_OUTER], [extCrest(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
-  for (const g of GATES.filter((q) => q.on === 'main')) for (const { p } of main) expect(Math.hypot(p[0] - g.pos[0], p[2] - g.pos[1])).toBeGreaterThan(6)
-  expect(main.every((m) => m.s![0] * FASAD_W < FASAD_W * 1.6)).toBe(true)
+  const main = dindingUtama()
+  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT], [extUpper(), KA_EXT], [extCrest(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
+  for (const g of GATES.filter((q) => q.on === 'main' && !q.atas)) for (const { p } of main) expect(Math.hypot(p[0] - g.pos[0], p[2] - g.pos[1])).toBeGreaterThan(6)
 })
 
 test('pagar tidak bertumpuk di sisi yang sama', () => {

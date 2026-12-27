@@ -6,13 +6,11 @@ import { BASEMEN, MATAF_Y } from '../../config/fahd'
 import { PINTU_SAYAP, depanPintu } from '../../config/pintuFahd'
 import type { Pt } from '../../config/haram'
 import { AR, canvasTexture } from '../textures'
-import { InstLod } from './InstLod'
-import { kanopiMods, pintuMods } from './modules'
 
 export interface PapanPintu { no: string; at: Pt; ry: number; landai: boolean; y: number; z: readonly number[]; k: number }
 /** semua papan: `y` tinggi tengahnya, `z` jaraknya dari garis dinding [ke luar, ke dalam] (tanpa papan dalam bila kosong), `k` ukurannya */
 const PAPAN_PINTU: PapanPintu[] = [
-  ...PINTU_SAYAP.map((p) => (p.jenis === 'depan' ? { ...p, y: 6.72, z: [0.34], k: 1 } : { ...p, y: 4.6, z: [0.5, -0.24], k: 1 })),
+  ...PINTU_SAYAP.map((p) => (p.jenis === 'depan' ? { ...p, y: 6.72, z: [0.34], k: 1 } : { ...p, y: 4.65, z: [0.36, -0.24], k: 0.9 })),
   ...PINTU_BAWAH.map((p) => ({ ...p, landai: false, y: MATAF_Y + BASEMEN.h + 0.5, z: [0.34, -0.34], k: 0.8 })),
 ]
 /** ukuran papan nomor (m), dan susunannya di satu gambar bersama: dua kolom; `TINGGI` tinggi satu baris di gambar */
@@ -66,14 +64,7 @@ export function PapanNomor({ daftar }: { daftar: PapanPintu[] }) {
   return <mesh geometry={geo}><meshBasicMaterial map={tex} /></mesh>
 }
 
-/** pintu bernomor sayap Raja Fahd (config/pintuFahd.ts): modul pintu, kanopi genting hijau, dan papan nomornya. Lubang dinding dan tabrakannya di Building.tsx dan EscalatorBlocks.tsx */
+/** pintu bernomor sayap Raja Fahd (config/pintuFahd.ts): papan nomornya. Modul pintu dan kanopinya di Fasad.tsx, lubang dinding dan tabrakannya di Building.tsx dan EscalatorBlocks.tsx */
 export function HaramPintuSayap() {
-  const mods = useMemo(() => ({ pintu: pintuMods(), kanopi: kanopiMods() }), [])
-  return (
-    <>
-      <InstLod name="pintu5" items={mods.pintu} />
-      <InstLod name="kanopi5" items={mods.kanopi} />
-      <PapanNomor daftar={PAPAN_PINTU} />
-    </>
-  )
+  return <PapanNomor daftar={PAPAN_PINTU} />
 }

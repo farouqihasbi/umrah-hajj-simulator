@@ -4,10 +4,10 @@ import { FAHD_HALL, GATES, MAIN_OUTER, distPoly, inPoly } from '../config/haram'
 import { ESC_BLOCKS } from '../config/haramEscalators'
 import { PINTU_BAWAH } from '../config/basemenFahd'
 import { FLOOR_Y } from '../config/masaaUpper'
-import { PINTU, PINTU_DINDING, PINTU_SAYAP, depanPintu, lebarKanopi } from '../config/pintuFahd'
+import { PINTU, PINTU_DINDING, PINTU_SAYAP, depanPintu } from '../config/pintuFahd'
 import { findPath } from '../logic/navgraph'
 import ukuran from '../../../tools/rhino/interior.json'
-import { FASAD_W, kanopiMods, mainFacade, pintuMods } from '../render/haram/modules'
+import { FS_W, dindingUtama, fasadMods, kanopiFasad } from '../render/haram/fasadModules'
 import { HARAM_NAV, NAV_PLACES } from './haramNav'
 import { blockedAt } from './haramObstacles'
 
@@ -48,13 +48,14 @@ describe('Pintu bernomor sayap Raja Fahd', () => {
       expect(findPath(HARAM_NAV, 'fahd_out', t.id)).not.toBeNull(); expect(findPath(HARAM_NAV, t.id, 'mataf_w')).not.toBeNull()
     }
   })
-  test('ukuran di interior.json sama dengan lubang dinding dan petak fasad', () => {
-    expect(ukuran.modul.pintu5).toMatchObject({ bentang: FASAD_W, garis: PINTU.half * 2, awal: PINTU.h }); expect(ukuran.modul.kanopi5.bentang).toBe(PINTU.kanopi)
-  })
-  test('modul pintu menggantikan satu petak jendela; pintu berdekatan berbagi satu kanopi', () => {
-    const lantai = mainFacade([[MAIN_OUTER[10], MAIN_OUTER[11]]].map(([a, b]) => [a, b])).filter((m) => m.p[1] === 0)
-    for (const p of PINTU_DINDING) for (const m of lantai) expect(Math.hypot(m.p[0] - p.at[0], m.p[2] - p.at[1])).toBeGreaterThan(2.4)
-    expect(pintuMods()).toHaveLength(PINTU_DINDING.length + ESC_BLOCKS.length); expect(kanopiMods()).toHaveLength(PINTU_DINDING.length)
-    const pasangan = PINTU_DINDING.filter((p) => lebarKanopi(p) !== PINTU.kanopi).map((p) => p.no); expect(pasangan).toEqual(['70', '71', '72', '73', '85', '86', '87', '88'])
+  test('petak pintu menggantikan jendela di tiap pintu; pintu berdekatan berbagi satu kanopi', () => {
+    const lain = dindingUtama().filter((m) => m.m !== 'fs_pintu'), pintu = fasadMods().fs_pintu
+    for (const p of PINTU_DINDING) {
+      expect(Math.min(...pintu.map((m) => Math.hypot(m.p[0] - p.at[0], m.p[2] - p.at[1])))).toBeLessThan(0.01)
+      for (const m of lain) expect(Math.hypot(m.p[0] - p.at[0], m.p[2] - p.at[1])).toBeGreaterThan(FS_W.fs_pintu / 2)
+    }
+    expect(pintu).toHaveLength(PINTU_DINDING.length + ESC_BLOCKS.length)
+    // 70–71, 72–73, 85–86 dan 87–88 berpasangan
+    const kanopi = kanopiFasad(); expect(kanopi).toHaveLength(PINTU_DINDING.length - 4); expect(kanopi.filter((k) => k.s![0] > 1.3)).toHaveLength(4)
   })
 })

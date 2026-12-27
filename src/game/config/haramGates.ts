@@ -14,12 +14,19 @@ export interface GateSpec {
   /** tonjolan ke luar dan ke dalam dari garis dinding */ front: number; back: number
   /** tinggi bebas bukaan (puncak lengkung) dan tinggi awal lengkung */ clear: number; spring: number
   /** tinggi lantai tempat gerbang berdiri (kosong = lantai dasar); `h`, `clear` dan `spring` dihitung dari sini */ y?: number
+  /** portal tiga lengkung dari modul `fs_gerbang` (ukurannya `GERBANG_TIGA`), bukan geometri gateGeo.ts */ tiga?: boolean
   /** bisa dilewati? false = pintu tertutup karena zona di belakangnya belum dibuka (data/haramAccess.ts) */ open: boolean
 }
-const MAIN: GateSpec = { half: 7, pier: 5, h: 30, front: 3, back: 3, clear: 10.1, spring: 4.6, open: true }
-const MINOR: GateSpec = { ...MAIN, h: 25 }
+/**
+ * Portal tiga lengkung (tools/blender/build_fasad_haram.py `GERBANG`): `tiang` jarak tiang luar dari sumbu tengah (tiang lain di 3×), `tiangZ` dan `alas` letak dan setengah lebar alasnya;
+ * dinding dalam bertiga pintu di `dindingZ` setebal `tebal`, tiap pintu setengah lebar `pintu` dan setinggi `pintuH`; `kaki` dan `puncak` lengkungnya. Dari foto; UKURANNYA PERKIRAAN.
+ */
+export const GERBANG_TIGA = { h: 30, tiang: 2.35, tiangZ: 2.4, alas: 0.5, pintu: 1.85, pintuH: 5.2, dindingZ: -2.2, tebal: 0.6, kaki: 10.9, puncak: 12.8 } as const
+const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
+const pendek = (h: number): GateSpec => ({ ...MAIN, h, clear: (MAIN.clear * h) / MAIN.h, spring: (MAIN.spring * h) / MAIN.h })
+const MINOR: GateSpec = pendek(25)
 /** gerbang di lantai atas: puncaknya setinggi gerbang kecil lain */
-const ATAS: GateSpec = { ...MINOR, y: UPPER_H, h: MINOR.h - UPPER_H, clear: 8, spring: 4.2 }
+const ATAS: GateSpec = { ...MINOR, y: UPPER_H, h: MINOR.h - UPPER_H, clear: 8, spring: 4.2, tiga: false }
 const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 31, front: 3, back: 0.5, clear: 8.6, spring: 4.4, open: true }
 
 export const GATE_SPECS: Record<string, GateSpec> = {
@@ -51,6 +58,32 @@ export function gatePoint(f: GateFrame, lx: number, lz: number): Pt {
   return [f.x + lx * Math.cos(f.ry) + lz * Math.sin(f.ry), f.z - lx * Math.sin(f.ry) + lz * Math.cos(f.ry)]
 }
 export const gateById = (id: string) => GATES.find((g) => g.id === id)!
+/** benda padat di dalam portal tiga lengkung, dalam sumbu lokal gerbang: dua tiang tengah, tiang dinding di antara pintu, dan kedua menara pengapit. [x, z, setengah lebar, setengah dalam] */
+export const padatGerbang = (s: GateSpec): [number, number, number, number][] => {
+  if (!s.tiga) return []
+  const q = GERBANG_TIGA, sela = q.tiang - q.pintu
+  return ([-1, 1] as const).flatMap((k): [number, number, number, number][] => [
+    [k * q.tiang, q.tiangZ, q.alas, q.alas], [k * q.tiang, q.dindingZ, sela, q.tebal / 2], [k * (s.half - sela / 2), q.dindingZ, sela / 2, q.tebal / 2],
+    [k * (s.half + s.pier / 2), (s.front - s.back) / 2, s.pier / 2, (s.front + s.back) / 2],
+  ])
+}
+/**
+ * Garis luar lantai dan plafon di atas lantai dasar: digeser ke dalam di serambi tiap gerbang tiga lengkung, sampai punggung dinding dalamnya, supaya pelatnya tidak menjorok ke serambi yang tingginya dua lantai.
+ */
+export function takikSerambi(poly: Pt[]): Pt[] {
+  const gates = GATES.filter((g) => gateSpec(g).tiga).map((g) => ({ f: gateFrame(g), half: gateSpec(g).half }))
+  return poly.flatMap((a, i) => {
+    const b = poly[(i + 1) % poly.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = (p: Pt) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / len
+    const potong = gates.flatMap(({ f, half }) => {
+      const d = distSeg(f.x, f.z, a, b), [p, q] = [gatePoint(f, -half, -d), gatePoint(f, half, -d)]
+      if (d > 2.5 || distSeg(...p, a, b) > 0.1 || distSeg(...q, a, b) > 0.1) return []
+      const dalam = [gatePoint(f, -half, -2.95), gatePoint(f, half, -2.95)]
+      return [{ t: Math.min(t(p), t(q)), pts: t(p) < t(q) ? [p, dalam[0], dalam[1], q] : [q, dalam[1], dalam[0], p] }]
+    }).sort((x, y) => x.t - y.t)
+    return [a, ...potong.flatMap((k) => k.pts)]
+  })
+}
+export const MAIN_TAKIK = takikSerambi(MAIN_OUTER)
 /** dinding yang menutup lantai dasar di bawah gerbang lantai atas, di garis dinding luar */
 export const dindingBawah = (): [Pt, Pt][] => GATES.filter((g) => g.atas).map((g): [Pt, Pt] => {
   const i = MAIN_OUTER.map((a, k) => distSeg(...g.pos, a, MAIN_OUTER[(k + 1) % MAIN_OUTER.length])).reduce((b, d, k, all) => (d < all[b] ? k : b), 0), a = MAIN_OUTER[i], b = MAIN_OUTER[(i + 1) % MAIN_OUTER.length]

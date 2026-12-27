@@ -15,6 +15,7 @@ import { capGeo } from './haram/geo'
 import { FLOOR } from './stoneStyle'
 import { HaramInterior, HaramInteriorSolids } from './haram/Interior'
 import { HaramGates } from './haram/Gates'
+import { HaramFasad } from './haram/Fasad'
 import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
 import { HaramInclines } from './haram/Inclines'
@@ -77,6 +78,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <HaramAtap />
         <HaramColumns />
         <HaramGates />
+        <HaramFasad />
         <HaramFacilities />
         <HaramLayanan />
         <HaramMinarets />

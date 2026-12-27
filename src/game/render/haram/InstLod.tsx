@@ -18,6 +18,7 @@ import { ATAP_MODULES, type AtapModName } from './atapModules'
 import { LANTAI_MATAF_MODULES, type LantaiMatafModName } from './lantaiMatafModules'
 import { PERLUASAN_MODULES, type PerluasanModName } from './perluasanModules'
 import { VERTIKAL_MODULES, type VertikalModName } from './vertikalModules'
+import { FASAD_MODULES, type FasadModName } from './fasadModules'
 import { MASAA_MODULES, type MasaaModName } from './masaaModules'
 import { MODULES, type Mod, type ModName, type ModSpec } from './modules'
 
@@ -28,6 +29,8 @@ export const INTERIOR_URL = assetUrl('/assets/buildings/interior_haram.glb')
 export const PERLENGKAPAN_URL = assetUrl('/assets/buildings/perlengkapan_haram.glb')
 /** lift, tangga dan eskalator Masjidil Haram: diunduh setelah kawasan Haram tampil, tidak menahan muatan awal (render/haram/Vertikal.tsx) */
 export const VERTIKAL_URL = assetUrl('/assets/buildings/vertikal_haram.glb')
+/** fasad luar dan portal gerbang bangunan utama: diunduh setelah kawasan Haram tampil (render/haram/Fasad.tsx) */
+export const FASAD_URL = assetUrl('/assets/buildings/fasad_haram.glb')
 /** penaungan, kereta golf dan loket di atap Masjidil Haram: diunduh setelah kawasan Haram tampil (render/haram/Atap.tsx) */
 export const ATAP_URL = assetUrl('/assets/buildings/atap_haram.glb')
 /** tiang, deret lengkung dan dinding lorong lantai Mataf: diunduh setelah kawasan Haram tampil (render/haram/LantaiMataf.tsx) */
@@ -40,9 +43,9 @@ export const QUBA_URL = assetUrl('/assets/buildings/quba.glb')
 export const NABAWI_DALAM_URL = assetUrl('/assets/buildings/nabawi_dalam.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | NabawiDalamModName
-const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
-const urlOf = (name: AnyMod) => (name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = FasadModName | AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | NabawiDalamModName
+const ALL: Record<AnyMod, ModSpec> = { ...ABRAJ_MODULES, ...FASAD_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
+const urlOf = (name: AnyMod) => (name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const

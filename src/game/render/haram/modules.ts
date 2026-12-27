@@ -1,7 +1,6 @@
 import { FAHD, FASAD_H, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
 import { ESC, ESC_BLOCKS, cutRuns, escFootprint, roofWells } from '../../config/haramEscalators'
-import { PINTU, PINTU_DINDING, PINTU_SAYAP, lebarKanopi } from '../../config/pintuFahd'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { hallShafts, ryOf } from '../../data/haramInterior'
 import { UPPER_Y } from '../../data/interior'
@@ -76,30 +75,8 @@ export function facade(runs: [Pt, Pt][], poly: Pt[], height: number, tiers: numb
   const h = height / tiers, long = runs.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5)
   return Array.from({ length: tiers }, (_, t) => along(long, FASAD_W, t * h, h / FASAD_H, poly)).flat()
 }
-/** petak lantai dasar memberi tempat selebar satu petak untuk tiap pintu bernomor sayap Raja Fahd; petak lantai atas di atasnya menerus. Sela di antara dua pintu berdekatan terlalu sempit untuk jendela: ditutup lajur marmer modul `kanopi5` */
-export const mainFacade = (runs: [Pt, Pt][]) => [...facade(cutRuns(runs, PINTU_DINDING.map((p) => p.at), FASAD_W / 2).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > FASAD_W / 2), MAIN_OUTER, HH.main / 2, 1), ...facade(runs, MAIN_OUTER, HH.main, 2).filter((m) => m.p[1] > 0)]
-/** pintu bernomor sayap Raja Fahd: di dinding, dan di muka belakang bangunan eskalator (pintu depannya bukaan besar yang sudah ada) */
-export const pintuMods = (): Mod[] => PINTU_SAYAP.filter((p) => p.jenis !== 'depan').map((p) => ({ p: [p.at[0], 0, p.at[1]], ry: p.ry, s: [p.jenis === 'dinding' ? 1 : (p.no === '92' ? ESC_BLOCKS[0] : ESC_BLOCKS[1]).width / 3 / FASAD_W, 1, 1] }))
-export const kanopiMods = (): Mod[] => PINTU_DINDING.map((p) => ({ p: [p.at[0], 0, p.at[1]], ry: p.ry, s: [lebarKanopi(p) / PINTU.kanopi, 1, 1] }))
-/**
- * Dua bangunan eskalator Perluasan Raja Fahd (config/haramEscalators.ts): fasadnya memakai modul yang sama dengan bangunan utama
- * ("serasi sepenuhnya dengan perluasan pertama", SPA), dua tingkat sampai 21 m; di atasnya dinding polos rumah tangga atap sampai 25 m.
- * Petak lantai dasar di bukaan pintu masuk dan petak atas di tempat leher jembatan menempel dibiarkan kosong.
- */
-export function escFacade(): Mod[] {
-  return ESC_BLOCKS.flatMap((k) => {
-    const fp = escFootprint(k), neckAt = fromFahd(k.a0, ESC.axis)
-    return facade(loop(fp), fp, HH.main, 2).filter(({ p: [x, y, z] }) => {
-      const [a, b] = toFahd(x, z), d = (a - k.a0) * k.side
-      if (y === 0 && Math.abs(b - k.b0) < 0.5 && d > ESC.gallery) return false
-      if (y === 0 && PINTU_SAYAP.some((q) => q.jenis === 'belakang' && Math.hypot(x - q.at[0], z - q.at[1]) < 1)) return false
-      return !(y > 0 && Math.hypot(x - neckAt[0], z - neckAt[1]) < FASAD_W / 2 + ESC.door)
-    })
-  })
-}
+/** mercon rumah tangga atap kedua bangunan eskalator; fasad sampai 21 m ada di fasadModules.ts */
 export const escCrest = (): Mod[] => ESC_BLOCKS.flatMap((k) => { const fp = escFootprint(k); return along(loop(fp), FASAD_W, ESC.h + 0.5, 1, fp) })
-/** mercon di puncak dinding luar bangunan utama (tanpa sisi Mas'a) */
-export const mainCrest = () => along(loop(MAIN_OUTER).filter((r) => !isMasaaSide(r) && Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) > 1.5), FASAD_W, HH.main, 1, MAIN_OUTER)
 /** serambi Utsmani di tepi Mataf: lengkung depannya menghadap Ka'bah; di antara tiang marmernya berdiri pilar batu */
 export const portico = (): Mod[] => along(porticoRuns(), PORTICO.bay, 0, 1, PORTICO_POLY)
 export const porticoPillars = (): Mod[] => porticoPiers().map(({ p, ry }) => ({ p: [p[0], 0, p[1]], ry }))
