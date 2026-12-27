@@ -1681,4 +1681,4 @@ Cabang `claude/bab-ajyad`, dari `main` (`454f072`). Acuan: `docs/RISET-FASAD.md`
 - **Segitiga per layar**, kualitas tinggi, 5 titik kali 8 arah: paling banyak 300.000 (teras selatan).
 - **Uji**: 1055 test, pemeriksaan tipe dan build lulus; 23 jalan otomatis (`rute-ajyad.json`, `rute-tangga.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
