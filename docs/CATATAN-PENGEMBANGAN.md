@@ -1604,3 +1604,16 @@ Cabang `claude/bentuk-tangga`, dari `main` (`44d891a`). Risetnya di `docs/RISET-
 - **Belum dikerjakan**: tembok lubang tangga basemen, tangga kiri Gerbang Raja Abdulaziz, ramp Syubaikah, jalur kedua Jembatan Ajyad yang menyusuri sisi luar masjid.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Keadaan Jembatan Ajyad tahun 2026 belum dipastikan.
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
+
+## Tembok lubang tangga basemen (2026-12-27)
+
+Cabang `claude/tembok-basemen`, dari `main` (`e7f40c8`).
+
+- **Tembok batu** (`data/haramVertikal.ts` `tembokBasemen`): pagar kuningan di tepi kedua lubang tangga basemen (Pintu 75–77 dan 81–83) diganti tembok batu berpanel yang sama dengan tangga Pintu 78 dan 80. Ukuran lubang, tangga dan tabrakannya tidak berubah.
+- **Pegangan kuningan** di kedua sisi tangganya tetap ada, digeser 12 cm ke dalam supaya tidak menembus tembok.
+- **Papan petunjuk** dinaikkan dan diberi tiang, di belakang tembok ujung.
+- **Perkiraan**: gaya temboknya mengikuti tangga di sebelahnya. Tembok bermotif bintang di foto F1 (`docs/RISET-TANGGA.md`) belum pasti milik lubang tangga ini, jadi motifnya tidak dipakai.
+- **Segitiga per layar**, kualitas tinggi, 4 titik kali 8 arah: paling banyak 300.000.
+- **Uji**: 1041 test, pemeriksaan tipe dan build lulus. Delapan jalan otomatis (`rute-basemen.json`) dan misi interior selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

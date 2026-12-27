@@ -8,7 +8,7 @@ import { FAHD, MEZ, MEZ_Y, bordesBelok, bordesLuar, fromFahd, mezanin, tanggaLua
 import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
 import { FAHD_RISES, INCLINES, UPPER_H, holeRails, holeStart, rect, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
-import { tembokLuar } from '../../data/haramVertikal'
+import { tembokBasemen, tembokLuar } from '../../data/haramVertikal'
 import { runBox } from './geo'
 import { JembatanAjyad } from './JembatanAjyad'
 import { tembokBatu } from './pagarBatu'
@@ -37,8 +37,9 @@ function InclinePart({ i }: { i: Incline }) {
         {(i.h0 <= 0 || i.h0 === UPPER_H) && !i.id.startsWith('luar') && !jembatan && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
         {/* di puncak jalan turun: terbaca dari lantai dasar oleh orang yang datang dari gerbang */}
         {i.slab === 'dasar' && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
-        {/* tangga basemen di pelataran: papannya di atas pagar ujung lubang, menghadap orang yang datang dari luar */}
-        {i.slab === 'basemen' && <Plaque lines={[`BASEMEN · PINTU ${i.id === 'basemen_s' ? '81 82 83' : '75 76 77'}`, 'القبو']} position={[0, h + 1.65, run * holeStart(i) - 0.2]} width={3.2} />}
+        {/* tangga basemen di pelataran: papannya bertiang di belakang tembok ujung lubang, menghadap orang yang datang dari luar */}
+        {i.slab === 'basemen' && <Plaque lines={[`BASEMEN · PINTU ${i.id === 'basemen_s' ? '81 82 83' : '75 76 77'}`, 'القبو']} position={[0, h + 2.3, run * holeStart(i) - 0.32]} width={3.2} />}
+        {i.slab === 'basemen' && [-1.45, 1.45].map((x) => <mesh key={x} position={[x, h + 1.45, run * holeStart(i) - 0.4]} castShadow><boxGeometry args={[0.09, 2.9, 0.09]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>)}
       </group>
       {/* pagar di sekeliling lubang pada lantai atas (sisi puncak terbuka) */}
       {i.slab && holeRails(i).map((r, k) => <RailWall key={k} r={r} y={slabY(i)} />)}
@@ -73,7 +74,7 @@ function prisma(poly: Pt[], y0: number, y1: number[]): { geo: THREE.BufferGeomet
 const KELABU = '#a3a8b0'
 /**
  * Badan pejal tangga luar Pintu 78 dan 80 berlapis marmer abu-abu, lantai bordesnya, papan penunjuk yang menempel di badannya, dan tembok batu putihnya (docs/RISET-TANGGA.md).
- * Tabrakan bidang miringnya tetap di InclinePart.
+ * Juga tembok batu di sekeliling lubang tangga basemen di sebelahnya. Tabrakan bidang miringnya tetap di InclinePart.
  */
 function TanggaLuar() {
   const g = useMemo(() => {
@@ -83,7 +84,7 @@ function TanggaLuar() {
     const badan = dek.map(({ poly, y }) => prisma(poly, 0, poly.map(() => y - 0.08)))
     return {
       badan: mergeGeometries([...ruas, ...badan].map((b) => b.geo))!, hulls: [...ruas.map((b) => b.hull), ...dek.map(({ poly, y }) => prisma(poly, 0, poly.map(() => y)).hull)],
-      lantai: mergeGeometries(dek.map(({ poly, y }) => prisma(poly, y - 0.08, poly.map(() => y)).geo))!, /** dipisah per sisi, supaya yang di seberang gerbang tidak ikut digambar */ tembok: sisi.map((s) => tembokBatu(tembokLuar().filter((r) => toFahd(...r.a)[0] * s > 0))),
+      lantai: mergeGeometries(dek.map(({ poly, y }) => prisma(poly, y - 0.08, poly.map(() => y)).geo))!, /** dipisah per sisi, supaya yang di seberang gerbang tidak ikut digambar */ tembok: sisi.map((s) => tembokBatu([...tembokLuar(), ...tembokBasemen()].filter((r) => toFahd(...r.a)[0] * s > 0))),
       pagar: sisi.flatMap((s) => { const k = bordesBelok(s); return [...k.rails.map((r) => ({ r, y: k.h })), ...bordesLuar(s).rails.map((r) => ({ r, y: MEZ_Y }))] }),
       papan: sisi.map((s) => { const t = tanggaLuar(s), [x, z] = fromFahd(s * (t.u1 + t.ujung) / 2, t.lo - 0.1), [x1, z1] = fromFahd(s * (t.u1 + t.ujung) / 2, t.lo - 1); return { s, p: [x, 3.6, z] as [number, number, number], ry: Math.atan2(x1 - x, z1 - z) } }),
     }

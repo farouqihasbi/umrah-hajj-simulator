@@ -1,7 +1,7 @@
 import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
 import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fahd'
 import { fromFahd, type Pt } from '../config/haram'
-import { FAHD_RISES, INCLINES, UPPER_H, holeRails, slabY } from '../config/haramStairs'
+import { FAHD_RISES, INCLINES, TURUN_BASEMEN, UPPER_H, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { PAGAR_15, TANGGA_15 } from '../config/pintuMasaa'
 import { fromMasaa } from '../config/world'
@@ -35,10 +35,10 @@ export function laneMods(l: Lane) {
   }
 }
 
-export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean; /** bertembok batu (render/haram/pagarBatu.ts), bukan berpagar kuningan */ batu?: boolean; /** dinding tepinya digambar sendiri (render/haram/JembatanAjyad.tsx) */ polos?: boolean }
+export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean; /** bertembok batu (render/haram/pagarBatu.ts), bukan berpagar kuningan */ batu?: boolean; /** dinding tepinya digambar sendiri (render/haram/JembatanAjyad.tsx) */ polos?: boolean; /** jarak pagar di luar tepi pijakan (bawaan 0,1 m); negatif = pegangan di sisi dalam */ tepi?: number }
 /** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, tangga Marwah, dan tangga luar Pintu 15 Mas'a */
 export const flights = (): Flight[] => [
-  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: i.id.startsWith('luar'), polos: i.id === 'ajyad' })),
+  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: i.id.startsWith('luar'), polos: i.id === 'ajyad', ...(i.slab === 'basemen' ? { tepi: -0.02 } : {}) })),
   ...ANNEXES.filter((k) => k.kind === 'tangga').map((k): Flight => ({ bottom: fromMasaa(ANNEX.mid, k.foot), top: fromMasaa(ANNEX.mid, annexTop(k)), h0: 0, h1: MASAA_UP.y, width: ANNEX_DECK - 0.4, steps: true })),
   TANGGA_15,
 ]
@@ -51,17 +51,19 @@ export function flightSteps(f: Flight): Mod[] {
 export interface Rail { a: Pt; b: Pt; ya: number; yb: number }
 /** kedua pagar di sisi sebuah ruas */
 const sisiRuas = (f: Flight): Rail[] => {
-  const run = Math.hypot(f.top[0] - f.bottom[0], f.top[1] - f.bottom[1]), nx = -(f.top[1] - f.bottom[1]) / run, nz = (f.top[0] - f.bottom[0]) / run, e = f.width / 2 + 0.1
+  const run = Math.hypot(f.top[0] - f.bottom[0], f.top[1] - f.bottom[1]), nx = -(f.top[1] - f.bottom[1]) / run, nz = (f.top[0] - f.bottom[0]) / run, e = f.width / 2 + (f.tepi ?? 0.1)
   return [-1, 1].map((s) => ({ a: [f.bottom[0] + nx * s * e, f.bottom[1] + nz * s * e], b: [f.top[0] + nx * s * e, f.top[1] + nz * s * e], ya: f.h0, yb: f.h1 }))
 }
 /** tembok batu tangga luar Pintu 78 dan 80: sisi kedua ruasnya, bordes belok, dan bordes atas */
 export const tembokLuar = (): Rail[] => [...flights().filter((f) => f.batu).flatMap(sisiRuas), ...([1, -1] as const).flatMap((s) => { const k = bordesBelok(s), y = (h: number) => ([a, b]: [Pt, Pt]): Rail => ({ a, b, ya: h, yb: h }); return [...k.rails.map(y(k.h)), ...bordesLuar(s).rails.map(y(MEZ_Y))] })]
+/** tembok batu di tiga sisi kedua lubang tangga basemen di pelataran; sisi puncak tangganya terbuka. Pegangan kuningan di kedua sisi tangganya tetap ada, di dalam lubang */
+export const tembokBasemen = (): Rail[] => TURUN_BASEMEN.flatMap((i) => holeRails(i).map(([a, b]): Rail => ({ a, b, ya: 0, yb: 0 })))
 /** semua pagar kuningan: sisi tiap bidang miring, bordes, sekeliling lubang pelat, bukaan eskalator, galeri, dan bordes bangunan naik Mas'a */
 export function rails(): Rail[] {
   const out: Rail[] = [], flat = (y: number) => ([a, b]: [Pt, Pt]) => { out.push({ a, b, ya: y, yb: y }) }
   for (const f of flights()) if (!f.batu && !f.polos) out.push(...sisiRuas(f))
   for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) mezanin(s).rails.forEach(flat(mid))
-  for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
+  for (const i of INCLINES) if (i.slab && i.slab !== 'basemen') holeRails(i).forEach(flat(slabY(i)))
   for (const g of [...MID_ESC, ...ROOF2_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   kaRails().forEach(flat(UPPER_H))
