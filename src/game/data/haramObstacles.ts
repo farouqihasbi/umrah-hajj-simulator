@@ -14,7 +14,7 @@ import { KERETA, PAGAR, brassFences, zamzamCarts } from './haramPerlengkapan'
 import { LAYANAN_SOLIDS } from './haramLayanan'
 import { INTERIOR, UPPER_Y } from './interior'
 import { kaBlocked } from './perluasan'
-import { KA_ISI_SOLIDS } from './perluasanIsi'
+import { KA_ISI_SOLIDS, KA_ISI_SOLIDS_ATAS } from './perluasanIsi'
 
 /**
  * Benda padat Masjidil Haram sebagai data murni, untuk menguji SELURUH jalur NPC (master prompt V3 bagian 10, rencana fase D):
@@ -50,8 +50,8 @@ const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, 
 const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).map((s) => bordesBelok(s).poly)
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
-function inFacility(x: number, z: number, pad: number) {
-  return SOLID.some((f) => { const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
+function inFacility(x: number, z: number, pad: number, lantai = 0) {
+  return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
 }
 /** benda interior bertabrakan (render/haram/Interior.tsx): sekat area salat wanita dan pilar lengkung lorong, sebagai persegi panjang berputar */
 interface Box { x: number; z: number; ry: number; hw: number; hd: number }
@@ -75,7 +75,7 @@ function boxGrid(list: Box[], cell = 10) {
 const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: KERETA.w / 2, hd: KERETA.d / 2 }))
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
 /** sekat dan wadah Zamzam Perluasan Raja Abdullah */
-const inIsiKa = boxGrid(KA_ISI_SOLIDS)
+const inIsiKa = boxGrid(KA_ISI_SOLIDS), inIsiKa2 = boxGrid(KA_ISI_SOLIDS_ATAS)
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */
 const inLayanan = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === 0)), inLayanan2 = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === UPPER_H))
@@ -133,7 +133,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (MEZ_POSTS.some((p) => Math.hypot(p[0] - x, p[1] - z) < CLEAR.col)) return 'tiang mezanin'
     return null
   }
-  if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return kaBlocked(x, z, 1)
+  if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return kaBlocked(x, z, 1) ?? (inIsiKa2(x, z, CLEAR.screen) ? 'sekat atau wadah Zamzam lantai atas perluasan utara' : inFacility(x, z, CLEAR.facility, 1) ? 'fasilitas' : null)
   if (inHole(x, z)) return 'lubang tangga atau ramp'
   if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
   if (INCLINES.some((i) => i.h0 === UPPER_H && inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga ke atap'

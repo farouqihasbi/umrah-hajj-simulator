@@ -1,6 +1,7 @@
 import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, groundY, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
-import { kaRy, kutub } from '../config/perluasanDasar'
+import { KA_U, kaRy, kutub } from '../config/perluasanDasar'
+import { UPPER_H } from '../config/fahd'
 import { BILIK, TITIK_KERETA, depanBilik, depanKereta, type Bilik } from '../config/layananHaram'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
 import { INTERIOR } from './interior'
@@ -85,6 +86,8 @@ function masaaSide(z: number, side: 1 | -1) {
 
 /** benda di tepi lorong kehormatan Perluasan Raja Abdullah, `r` meter dari Ka'bah, di sisi barat (1) atau timur (-1), di antara dua tiang tepi lorong, menghadap ke tengahnya */
 const abdullahSide = (r: number, side: 1 | -1) => ({ pos: kutub(r, 0, side * 10.4), ry: kaRy(0) + (side * Math.PI) / 2, stand: kutub(r, 0, side * 8.2), utara: true })
+/** tempat minum lantai atas gedung itu: di antara dua tiang di depan pagar halaman, menghadap Ka'bah dan jalur orang (`kaAtas`) */
+const abdullahAtas = (side: 1 | -1) => ({ pos: kutub(271.8, side * 6 * KA_U), ry: kaRy(side * 6 * KA_U), stand: kutub(269.6, side * 6 * KA_U), utara: true, lantai: 1 as const, link: side > 0 ? ['ka_atas_b_saf', 'ka_atas_b_minum'] : ['ka_atas_t_saf', 'ka_atas_t_minum'] })
 /** jarak dari gerbang di sepanjang lorongnya ke titik yang tinggal `back` meter dari tepi Mataf */
 function nearMataf(id: string, back: number) {
   const a = aisle(id)
@@ -179,8 +182,13 @@ export const FACILITIES: Facility[] = [
   { id: 'zamzam_abdullah_b', kind: 'zamzam', name: 'Tempat minum Zamzam (Perluasan Raja Abdullah, sisi barat)', ...abdullahSide(268, 1), node: 'f_zamzam_abdullah_b', link: ABDULLAH_K },
   { id: 'mushaf_abdullah', kind: 'quran', name: 'Rak mushaf (Perluasan Raja Abdullah)', ...abdullahSide(268, -1), node: 'f_mushaf_abdullah', link: ABDULLAH_K },
   { id: 'info_abdullah', kind: 'info', name: 'Ruang salat Perluasan Raja Abdullah', ...abdullahSide(248, 1), node: '', link: [], info: {
-    fungsi: `Gedung utara ini adalah perluasan terbesar Masjidil Haram. Di dalamnya ada banyak ruang salat berkarpet dengan air Zamzam, di beberapa lantai. Di permainan ini baru empat area karpet yang diisi, di lantai dasar: dua di tiap sisi lorong tengah. Saf pria di depan, saf wanita di belakang sekat kisi kayu.`,
+    fungsi: `Gedung utara ini adalah perluasan terbesar Masjidil Haram. Di dalamnya ada banyak ruang salat berkarpet dengan air Zamzam, di beberapa lantai. Di permainan ini delapan area karpet yang diisi: empat di lantai dasar dan empat di lantai atas, dua di tiap sisi lorong tengah. Saf pria di depan, saf wanita di belakang sekat kisi kayu.`,
     adab: "Semua saf menghadap Ka'bah, searah lorong tengah ini. Lewatlah di lorong, jangan di depan orang yang sedang salat, dan ikuti petunjuk petugas tentang area pria dan wanita." } },
+  { id: 'zamzam_abdullah_atas_t', kind: 'zamzam', name: 'Tempat minum Zamzam (lantai atas Perluasan Raja Abdullah, sisi timur)', ...abdullahAtas(-1), node: 'f_zamzam_abdullah_atas_t' },
+  { id: 'zamzam_abdullah_atas_b', kind: 'zamzam', name: 'Tempat minum Zamzam (lantai atas Perluasan Raja Abdullah, sisi barat)', ...abdullahAtas(1), node: 'f_zamzam_abdullah_atas_b' },
+  { id: 'info_abdullah_atas', kind: 'info', name: 'Ruang salat lantai atas Perluasan Raja Abdullah', pos: kutub(248, 8 * KA_U, 4.2), ry: kaRy(8 * KA_U) + Math.PI / 2, stand: kutub(248, 8 * KA_U, 2), utara: true, lantai: 1, node: '', link: [], info: {
+    fungsi: `Lantai atas gedung ini juga ruang salat, dan tersambung ke lantai atas masjid lama lewat tiga jembatan. Di permainan ini empat area karpetnya terisi, dua di tiap sisi lorong tengah. Untuk sampai ke sini tersedia eskalator, dan lift bagi pemakai kursi roda.`,
+    adab: "Semua saf menghadap Ka'bah walaupun Ka'bah tidak terlihat dari sini. Lewatlah di belakang saf atau di tepi area karpet, jangan di depan orang yang sedang salat, dan jangan bersandar di pagar." } },
   // ruang salat wanita, tempat wudu di atap, dan titik kereta listrik; bendanya digambar render/haram/Layanan.tsx
   ...BILIK.map(BILIK_INFO), ...TITIK_KERETA.map(KERETA_INFO),
 ]
@@ -195,6 +203,8 @@ export const FACILITY_SIZE: Record<FacilityKind, { w: number; d: number; h: numb
 export const FACILITY_R = 2.4
 /** lantai sebuah fasilitas: −1 untuk yang di pelataran Mataf (tempat minum Zamzam), selain itu lantai dasar kecuali ditulis lain */
 export const facilityLevel = (f: Facility) => f.lantai ?? (groundY(...f.stand) ? -1 : 0)
+/** tinggi lantai tempat bendanya berdiri */
+export const facilityY = (f: Facility) => (f.lantai === 1 ? UPPER_H : 0)
 /** fasilitas terdekat yang bisa dipakai dari posisi pemain, di lantai yang sama */
 export function facilityNear(x: number, z: number, level = 0): Facility | null {
   let best: Facility | null = null, bd = FACILITY_R

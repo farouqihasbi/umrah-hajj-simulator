@@ -5,7 +5,7 @@
  * Daerah seorang jamaah (sumbu lokal: depan = arah Ka'bah): selebar badan ditambah kelonggaran, sedikit di belakang tumit, dan sampai
  * tempat sujud di depannya. Fungsi murni supaya bisa diuji tanpa mesin 3D.
  */
-export interface Worshipper { x: number; z: number; /** arah hadap (ke Ka'bah) */ ry: number; /** ada jamaah lain rapat di kiri / kanan: pemain tidak didorong ke sana */ left?: boolean; right?: boolean }
+export interface Worshipper { x: number; z: number; /** lantai tempat ia salat: kosong = lantai dasar, 1 = lantai atas */ lantai?: number; /** arah hadap (ke Ka'bah) */ ry: number; /** ada jamaah lain rapat di kiri / kanan: pemain tidak didorong ke sana */ left?: boolean; right?: boolean }
 /** setengah lebar daerah, jarak di belakang tumit, dan jarak di depan (sampai lewat tempat sujud), meter */
 export const BARRIER = { side: 0.8, back: 0.7, front: 1.7 } as const
 /** dua jamaah dianggap rapat (tidak bisa dilewati di antaranya) bila berjarak kurang dari ini di saf yang sama */
@@ -21,11 +21,11 @@ export function linkWorshippers(list: Worshipper[]): Worshipper[] {
   })
 }
 export interface Push { /** arah dorongan (vektor satuan) */ nx: number; nz: number; /** seberapa dalam pemain masuk (meter) */ depth: number }
-/** dorongan keluar untuk pemain di (x, z), atau null bila ia tidak berada di daerah jamaah mana pun */
-export function barrierPush(x: number, z: number, list: Worshipper[]): Push | null {
+/** dorongan keluar untuk pemain di (x, z) di lantai itu, atau null bila ia tidak berada di daerah jamaah mana pun */
+export function barrierPush(x: number, z: number, list: Worshipper[], lantai = 0): Push | null {
   let best: Push | null = null
   for (const w of list) {
-    if (Math.abs(x - w.x) > 3 || Math.abs(z - w.z) > 3) continue
+    if ((w.lantai ?? 0) !== lantai || Math.abs(x - w.x) > 3 || Math.abs(z - w.z) > 3) continue
     const [lx, lz] = local(w, x, z)
     if (Math.abs(lx) >= BARRIER.side || lz <= -BARRIER.back || lz >= BARRIER.front) continue
     const s = Math.sin(w.ry), c = Math.cos(w.ry)
@@ -51,7 +51,7 @@ export function applyBarrier(vx: number, vz: number, p: Push, max = 3.2): [numbe
 /** jamaah zona shalat yang sedang digambar; diisi kerumunan (render/Crowd.tsx), dibaca pemain (render/Player.tsx) */
 export const prayRig = { list: [] as Worshipper[] }
 const sources = new Map<string, Worshipper[]>()
-/** ganti jamaah dari satu kerumunan (`id`); daftar kosong = kerumunan itu dilepas */
+/** ganti jamaah dari satu kerumunan di satu lantai (`id`); daftar kosong = kerumunan itu dilepas */
 export function setWorshippers(id: string, list: Worshipper[]): void {
   if (list.length) sources.set(id, linkWorshippers(list)); else sources.delete(id)
   prayRig.list = [...sources.values()].flat()

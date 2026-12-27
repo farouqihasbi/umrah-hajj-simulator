@@ -507,6 +507,7 @@ Halaman sumbernya tidak bisa dibuka dari mesin kerja; keempatnya **dibaca lewat 
 | Benda | Ukuran di model | Keyakinan |
 |---|---|---|
 | Area karpet | empat area, lebar ±38 m, 14 saf berjarak 1,4 m | **rancangan simulasi** |
+| Area karpet lantai atas | empat area, lebar ±24 m, 14 saf berjarak 1,4 m | **rancangan simulasi** |
 | Lembar karpet | sama dengan bangunan utama: 4 × 1,2 m dan 3 × 1,2 m | bersumber [63] |
 | Sekat, rak mushaf, wadah Zamzam, papan | modul yang sama dengan bangunan utama | **perkiraan** |
 

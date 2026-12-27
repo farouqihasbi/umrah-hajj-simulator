@@ -1572,3 +1572,19 @@ Cabang `claude/abdullah-isi-ruang`, dari `main` (`eb017aa`). Lantai dasar gedung
 - **Belum dikerjakan**: lantai atas gedung ini masih tanpa karpet dan jamaah.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
 - **Status**: disetujui pemilik proyek ("tayangkan") dan digabung ke `main`.
+
+## Isi lantai atas Perluasan Raja Abdullah (2026-12-27)
+
+Cabang `claude/abdullah-lantai-atas`, dari `main` (`767ad86`). Lantai atas gedung utara yang tadinya kosong sekarang berisi jamaah, karpet, sekat, rak mushaf, wadah dan tempat minum Zamzam, papan petunjuk.
+
+- **Empat area karpet** (`config/perluasanSalat.ts` `KA_SALAT_ATAS`): dua di tiap sisi, di antara halaman berkubah kaca dan di antara eskalator dalam dan luar. Di atas area lantai dasar tidak ada lantai, jadi letaknya bergeser. Susunan safnya sama.
+- **Jumlah** (`data/perluasanIsi.ts`, semua fungsinya sekarang menerima lantai): 286 lembar karpet, 26 sekat, 38 rak mushaf, 12 wadah Zamzam, 8 papan, 718 tempat salat.
+- **Titik layanan**: dua tempat minum Zamzam yang bisa dituju lewat navigasi, dan satu papan informasi. Teks papan lantai dasar ikut diperbarui. Keduanya di `docs/TINJAUAN.md`, belum ditinjau.
+- **Rute lantai atas diperbaiki** (`config/perluasanDasar.ts` `kaAtas`): rute lama ke balkon kubah menembus tiang dan poros lift. Sekarang semua ruasnya di tengah deret tiang, ada juga di sisi timur, dan diperiksa test. Tujuan baru: area salat lantai atas barat dan timur, balkon timur.
+- **Jamaah** (`data/perluasanJamaah.ts`): tambahan 30% dari jumlah kerumunan pilihan kualitas. Penghalang lembut di depan orang salat berlaku per lantai (`logic/prayBarrier.ts`).
+- **Yang tertutup pelat tidak digambar** (`config/perluasan.ts` `lewatRuangKosong`): orang dan benda di lantai lain hanya digambar bila garis pandangnya lewat ruang kosong atau lubang eskalator.
+- **Segitiga per layar**, kualitas tinggi, 12 titik kali 8 arah: paling banyak 263.000.
+- **Uji**: 1028 test, pemeriksaan tipe dan build lulus. Dua belas jalan otomatis di lantai atas (`tools/browser-test/haram/rute-lantai-atas.json`) dan misi interior, umrah dan sai selesai.
+- **Penataan simulasi**: letak, luas dan jumlah area, rak, wadah, tempat minum dan papan. Tidak ada sumber yang menyebut letaknya.
+- **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.

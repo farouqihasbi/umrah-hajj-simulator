@@ -9,4 +9,4 @@ Butuh `playwright`. Jalankan dari folder ini, sesudah `bun run build` dan `bash 
 | `node sapu.js titik.json 4173 high x 4` | segitiga per layar (ribuan) di tiap titik kali 8 arah; batasnya 300. Lebih dari 5 menit. Angka arah pertama bisa tercatat saat masih memuat: ukur ulang bila janggal |
 | `node rinci.js "luar gerbang"` | penyumbang segitiga terbesar di satu titik `titik.json`; ulangi bila angkanya jauh lebih kecil dari `sapu.js`, artinya modelnya belum selesai dimuat |
 | `node ap3.js interior umrah sai` | jalankan misi otomatis sampai selesai |
-| `node jalan.js rute-pintu.json` | jalan otomatis lewat pintu; juga `rute-eskalator.json` dan `rute-dinding.json` |
+| `node jalan.js rute-pintu.json` | jalan otomatis lewat pintu; juga `rute-eskalator.json`, `rute-dinding.json` dan `rute-lantai-atas.json` |

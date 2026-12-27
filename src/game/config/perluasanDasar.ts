@@ -62,3 +62,12 @@ export const KA_LIFT = (() => {
   const at = kutub(LIFT_R, LIFT_A), q = kutub(LIFT_R, LIFT_A, -1), door: Pt = [q[0] - at[0], q[1] - at[1]], h = 1.4
   return { at, door, stand: kutub(LIFT_R, LIFT_A, -2.8), shaft: [kutub(LIFT_R - h, LIFT_A, -h), kutub(LIFT_R - h, LIFT_A, h), kutub(LIFT_R + h, LIFT_A, h), kutub(LIFT_R + h, LIFT_A, -h)] as Pt[] }
 })()
+
+/**
+ * titik belok jalur orang di lantai atas, untuk satu sisi lorong kehormatan (1 barat, -1 timur): dari puncak eskalator dalam ke area karpet, lalu ke balkon di sisi kubah.
+ * Semua ruasnya berjalan di tengah antara dua deret tiang (haramNav.test.ts), dan jauh dari lubang eskalator serta poros lift.
+ */
+export const kaAtas = (side: 1 | -1) => {
+  const p = (r: number, k: number) => kutub(r, side * k * KA_U)
+  return { jembatan: p(228, 10), depan: p(210, 10), masuk: p(238, 8), saf: p(268, 8), minum: p(268, 4), lift: p(258, 4), halaman: p(288, 4), belok: p(298, 3.5), kubah: p(308, 3.5), pandang: kutub(KA_DOME.r, 0, side * 22) }
+}

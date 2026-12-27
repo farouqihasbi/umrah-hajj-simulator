@@ -2,7 +2,7 @@
 import { useMemo } from 'react'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { boardRows } from '../../data/haramBoard'
-import { FACILITIES, FACILITY_SIZE, type Facility } from '../../data/haramFacilities'
+import { FACILITIES, FACILITY_SIZE, facilityY, type Facility } from '../../data/haramFacilities'
 import { Inst, Plaque, type InstItem } from '../madinah/parts'
 import { boardTexture } from '../textures'
 import { InstLod } from './InstLod'
@@ -22,7 +22,7 @@ function Board({ f }: { f: Facility }) {
 }
 
 /**
- * Fasilitas lantai dasar: rak sandal, rak mushaf, tempat minum Zamzam (model masaa.glb), dan papan arah (data/haramFacilities.ts).
+ * Fasilitas lantai dasar, dan yang di lantai atas Perluasan Raja Abdullah: rak sandal, rak mushaf, tempat minum Zamzam (model masaa.glb), dan papan arah (data/haramFacilities.ts).
  * Semua balok digambar dalam satu draw call; yang berteks hanya papan arah, nomor rak,
  * dan papan nama Zamzam. Bentuknya gaya balok mainan dan letaknya penempatan simulasi.
  */
@@ -31,7 +31,7 @@ export function HaramFacilities() {
   const tables = useMemo(zamzamTables, [])
   const boxes = useMemo(() => {
     const boxes: InstItem[] = []
-    const box = (f: Facility, lx: number, y: number, lz: number, sx: number, sy: number, sz: number, c: string) => { const [x, z] = world(f, lx, lz); boxes.push({ p: [x, y, z], s: [sx, sy, sz], ry: f.ry, c }) }
+    const box = (f: Facility, lx: number, y: number, lz: number, sx: number, sy: number, sz: number, c: string) => { const [x, z] = world(f, lx, lz); boxes.push({ p: [x, facilityY(f) + y, z], s: [sx, sy, sz], ry: f.ry, c }) }
     for (const f of list) {
       if (f.kind === 'zamzam') continue // meja dan papannya ada di model masaa.glb
       const { w, d, h } = FACILITY_SIZE[f.kind]
@@ -82,10 +82,10 @@ export function HaramFacilities() {
         const { d } = FACILITY_SIZE[f.kind]
         if (f.kind === 'board') return <Board key={f.id} f={f} />
         if (f.kind === 'shoes') { const [x, z] = world(f, 0, -d / 2 + 0.12); return <Plaque key={f.id} lines={[`RAK ${f.code}`]} position={[x, 2.05, z]} ry={f.ry} width={1.6} /> }
-        if (f.kind === 'zamzam') { const [x, z] = world(f, 0, -d / 2 + 0.115); return <Plaque key={f.id} lines={['ZAMZAM', 'زمزم']} position={[x, 2.605, z]} ry={f.ry} width={2.4} /> }
+        if (f.kind === 'zamzam') { const [x, z] = world(f, 0, -d / 2 + 0.115); return <Plaque key={f.id} lines={['ZAMZAM', 'زمزم']} position={[x, facilityY(f) + 2.605, z]} ry={f.ry} width={2.4} /> }
         if (f.kind === 'wudhu') { const [x, z] = world(f, 0, -0.24); return <Plaque key={f.id} lines={['TEMPAT WUDHU']} position={[x, 2.75, z]} ry={f.ry} width={2.8} /> }
         if (f.kind === 'toilet') { const [x, z] = world(f, 0, 0.06); return <Plaque key={f.id} lines={['TOILET']} position={[x, 2.6, z]} ry={f.ry} width={2.4} /> }
-        if (f.kind === 'info') { const [x, z] = world(f, 0, 0.056); return <Plaque key={f.id} lines={['INFO', 'معلومات']} position={[x, 1.32, z]} ry={f.ry} width={0.62} /> }
+        if (f.kind === 'info') { const [x, z] = world(f, 0, 0.056); return <Plaque key={f.id} lines={['INFO', 'معلومات']} position={[x, facilityY(f) + 1.32, z]} ry={f.ry} width={0.62} /> }
         if (f.kind === 'pray') { const [x, z] = world(f, 0, 0.06); return <Plaque key={f.id} lines={['AREA SHALAT', 'مصلى']} position={[x, 2.6, z]} ry={f.ry} width={2.6} /> }
         return null
       })}
@@ -93,7 +93,7 @@ export function HaramFacilities() {
         {list.filter((f) => f.kind !== 'rest').map((f) => {
           // bangku istirahat tanpa tabrakan supaya pemain bisa duduk di atasnya; tempat minum: tabrakan ikut menutup tabung air dan tempat gelas bekas, supaya kamera tidak masuk ke dalam tabung
           const { w, d, h } = FACILITY_SIZE[f.kind], extra = f.kind === 'zamzam' ? 0.5 : 0, ch = f.kind === 'zamzam' ? 2.1 : h, [x, z] = world(f, extra / 2, 0)
-          return <CuboidCollider key={f.id} args={[(w + extra) / 2, ch / 2, d / 2]} position={[x, ch / 2, z]} rotation={[0, f.ry, 0]} />
+          return <CuboidCollider key={f.id} args={[(w + extra) / 2, ch / 2, d / 2]} position={[x, facilityY(f) + ch / 2, z]} rotation={[0, f.ry, 0]} />
         })}
       </RigidBody>
     </>

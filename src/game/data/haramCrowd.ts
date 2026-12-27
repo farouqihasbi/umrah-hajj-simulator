@@ -141,7 +141,7 @@ function centre(p: NonNullable<CrowdNpc['path']>, d: number): [number, number, n
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, p.ys && p.ys[i - 1] + (p.ys[i] - p.ys[i - 1]) * k]
 }
 /** jamaah yang sedang di saf, untuk penghalang lembut pemain (logic/prayBarrier.ts) */
-export const worshippersOf = (list: CrowdNpc[]) => list.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry }))
+export const worshippersOf = (list: CrowdNpc[]) => list.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry, ...(n.y === UPPER_Y ? { lantai: 1 } : {}) }))
 export interface CrowdPose { x: number; z: number; ry: number; moving: boolean; /** tinggi pijakan */ y: number; /** tidak digambar (sedang di dalam lift) */ hidden?: boolean }
 const TP = { x: 0, y: 0, z: 0, ry: 0, moving: false, hidden: false } as TripPose
 /** posisi dan arah hadap orang `n` pada detik `t` */

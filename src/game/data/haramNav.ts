@@ -12,7 +12,7 @@ import { FACILITIES, PLAZA_PATH } from './haramFacilities'
 import { BILIK, DEPAN_5, TITIK_KERETA, bilik, bukaan, depanBilik, depanKereta } from '../config/layananHaram'
 import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
-import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kutub } from '../config/perluasanDasar'
+import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kaAtas, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
 import { KAKI_15, MEZ15, PINTU_TIMUR, depanMasaa } from '../config/pintuMasaa'
 import { AIR_BASEMEN, PINTU_BAWAH, jalanBasemen } from '../config/basemenFahd'
@@ -150,9 +150,9 @@ const facNodes: NavNode[] = [], facEdges: NavEdge[] = []
   const groups = new Map<string, typeof FACILITIES>()
   for (const f of FACILITIES.filter((x) => x.link.length)) groups.set(f.link.join('|'), [...(groups.get(f.link.join('|')) ?? []), f])
   for (const [key, list] of groups) {
-    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'ka_s0' ? kutub(KA_S) : a === 'ka_poros' ? kutub(262) : a === 'masaa_mid' ? fromMasaa(MASAA_MID_X, 0) : a === 'masaa_salam' ? fromMasaa(MASAA_MID_X, SALAM_Z) : gate(a.slice(2)).pos
+    const [a, b] = key.split('|'), from = a === 'plaza' ? PLAZA_PATH[0] : a === 'abdulaziz' ? gate('abdulaziz').pos : a === 'umrah' ? gate('umrah').pos : a === 'ka_s0' ? kutub(KA_S) : a === 'ka_poros' ? kutub(262) : a === 'ka_atas_b_saf' ? kaAtas(1).saf : a === 'ka_atas_t_saf' ? kaAtas(-1).saf : a === 'masaa_mid' ? fromMasaa(MASAA_MID_X, 0) : a === 'masaa_salam' ? fromMasaa(MASAA_MID_X, SALAM_Z) : gate(a.slice(2)).pos
     const chain = [...list].sort((p, q) => Math.hypot(p.stand[0] - from[0], p.stand[1] - from[1]) - Math.hypot(q.stand[0] - from[0], q.stand[1] - from[1]))
-    chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1])); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
+    chain.forEach((f, i) => { facNodes.push(n(f.node, f.stand[0], f.stand[1], f.lantai ?? 0)); facEdges.push({ a: i ? chain[i - 1].node : a, b: f.node, kind: 'walk' }) })
     facEdges.push({ a: chain[chain.length - 1].node, b, kind: 'walk' })
   }
 }
@@ -330,8 +330,16 @@ const kaNodes: NavNode[] = [], kaEdges: NavEdge[] = []
   }
   // lantai atas: di depan ketiga jembatan, lalu ke lantai atas masjid lama
   for (const b of KA_BRIDGES) { p(`ka_j_${b.id}`, kutub(b.r1 + 8, b.a), 1); p(`ka_j_${b.id}_lama`, kutub(b.r0 - 6, b.a), 1); w(`ka_j_${b.id}`, `ka_j_${b.id}_lama`) }
-  p('ka_atas_belok', [-78, -191], 1); p('ka_atas_lift', [-172, -157], 1); p('ka_atas_1', [-174, -182], 1); p('ka_atas_2', [-176, -217], 1); p('ka_pandang', kutub(307.8, 0, 22), 1)
-  w('ka_lift1', 'ka_atas_lift', 'ka_b1_atas', 'ka_j_barat', 'ka_atas_belok', 'ka_j_tengah', 'ka_j_timur'); w('ka_t1_atas', 'ka_j_tengah'); w('ka_b1_atas', 'ka_atas_1', 'ka_atas_2', 'ka_pandang'); w('ka_j_barat_lama', 'teras_b')
+  p('ka_atas_belok', [-78, -191], 1); p('ka_atas_lift', [-172, -157], 1)
+  w('ka_lift1', 'ka_atas_lift', 'ka_b1_atas'); w('ka_j_barat', 'ka_atas_belok', 'ka_j_tengah', 'ka_j_timur')
+  // di tiap sisi: puncak eskalator ke jembatan, dan puncak eskalator ke area karpet, tempat minum, lalu balkon di sisi kubah
+  for (const [k, side, esc, jembatan] of [['b', 1, 'ka_b1_atas', 'ka_j_barat'], ['t', -1, 'ka_t1_atas', 'ka_j_tengah']] as const) {
+    const q = kaAtas(side), id = (s: string) => `ka_atas_${k}_${s}`, akhir = side > 0 ? 'ka_pandang' : 'ka_pandang_t'
+    for (const s of ['jembatan', 'depan', 'masuk', 'saf', 'minum', 'halaman', 'belok', 'kubah'] as const) p(id(s), q[s], 1)
+    p(akhir, q.pandang, 1)
+    w(esc, id('jembatan'), id('depan'), jembatan); w(esc, id('masuk'), id('saf')); w(id('minum'), id('halaman'), id('belok'), id('kubah'), akhir)
+  }
+  p('ka_atas_b_lift', kaAtas(1).lift, 1); w('ka_lift1', 'ka_atas_b_lift', 'ka_atas_b_minum'); w('ka_j_barat_lama', 'teras_b')
 }
 
 export const HARAM_NAV: NavGraph = {
@@ -439,6 +447,9 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'g_abdullah', name: 'Gerbang Raja Abdullah (100)', cat: 'Gerbang', note: 'di Perluasan Raja Abdullah' },
   { id: 'ka_kubah', name: 'Perluasan Raja Abdullah · lorong kehormatan (bawah kubah utama)', cat: 'Ibadah', note: 'letak kubah dari peta; tiang dan lebar lorongnya perkiraan' },
   { id: 'ka_pandang', name: 'Perluasan Raja Abdullah · balkon lantai atas di sisi kubah', cat: 'Pandangan', note: 'letak kubah dari peta; tiang dan pagarnya perkiraan' },
+  { id: 'ka_pandang_t', name: 'Perluasan Raja Abdullah · balkon lantai atas di sisi kubah (timur)', cat: 'Pandangan', note: 'letak kubah dari peta; tiang dan pagarnya perkiraan' },
+  { id: 'ka_atas_b_saf', name: 'Perluasan Raja Abdullah · area salat lantai atas (barat)', cat: 'Ibadah', note: 'letak karpetnya penempatan simulasi' },
+  { id: 'ka_atas_t_saf', name: 'Perluasan Raja Abdullah · area salat lantai atas (timur)', cat: 'Ibadah', note: 'letak karpetnya penempatan simulasi' },
   { id: 'ka_b1_depan', name: 'Eskalator Perluasan Raja Abdullah (sisi barat)', cat: 'Akses lantai', note: 'letak dari peta terbuka; arah lajurnya ditentukan simulasi' },
   { id: 'ka_t1_depan', name: 'Eskalator Perluasan Raja Abdullah (sisi timur)', cat: 'Akses lantai', note: 'letak dari peta terbuka; arah lajurnya ditentukan simulasi' },
   { id: 'ka_lift0', name: 'Lift Perluasan Raja Abdullah (lantai dasar)', cat: 'Akses lantai', note: 'akses kursi roda; keberadaannya dari sumber, letaknya penempatan simulasi', access: true },

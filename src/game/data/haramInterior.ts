@@ -106,10 +106,11 @@ export const domeShells = (): Placed[] => FAHD.domes.map(([a, b]) => { const [x,
 /** ukuran modul lengkung lorong (tools/rhino/interior.json): bentang antar-as pilar, lebar pilar, tebal dinding */
 export const LORONG = { span: 12.4, pier: 1.2, depth: 1.1, step: 18, first: 14 } as const
 const SOLID = FACILITIES.filter((f) => !f.drawn)
-/** jarak titik ke tapak fasilitas (0 bila di dalam) */
-export function facGap(x: number, z: number) {
+/** jarak titik ke tapak fasilitas di lantai itu (0 bila di dalam) */
+export function facGap(x: number, z: number, lantai = 0) {
   let best = Infinity
   for (const f of SOLID) {
+    if ((f.lantai ?? 0) !== lantai) continue
     const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
     best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - w / 2), Math.max(0, Math.abs(lz) - d / 2)), Math.hypot(x - f.stand[0], z - f.stand[1]) - 0.6)
   }

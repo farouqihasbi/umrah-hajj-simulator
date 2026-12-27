@@ -147,5 +147,14 @@ export function lewatBukaan(x: number, z: number, p: Pt, pad: number, [a, b]: [P
   const t = dc / (dc - dp)
   return di(t, 0.5 + pad * t)
 }
+/**
+ * Benda setinggi `y` di (x, z) terlihat dari kamera di lantai lain: garis pandangnya menembus pelat lantai atas tepat di ruang kosong (lorong kehormatan, kubah, halaman) atau di lubang
+ * eskalator, dengan kelonggaran `pad`. Benda yang selantai dengan kamera selalu lolos.
+ */
+export function lewatRuangKosong(cx: number, cy: number, cz: number, x: number, y: number, z: number, pad = 0.5): boolean {
+  if (cy > KA_Y.upper === y > KA_Y.upper) return true
+  const t = (KA_Y.upper - cy) / (y - cy), px = cx + (x - cx) * t, pz = cz + (z - cz) * t
+  return inVoid(px, pz, pad) || nearKaEsc(px, pz, pad)
+}
 /** kamera di pelataran utara, setinggi orang: dinding batunya menutup isi gedung selain yang segaris dengan gerbang atau pintu. Dari atas (y > 20), dari dalam, dan dari sisi masjid lama tidak ada yang disembunyikan */
 export const diLuarUtara = (x: number, y: number, z: number) => y < 20 && z < 0 && Math.hypot(x, z) > 345 && !inKa(x, z)
