@@ -140,7 +140,7 @@ describe('papan arah gantung tiga bahasa', () => {
     for (const s of signs) for (const t of [s.front, s.back].filter(Boolean)) {
       expect(/[\u0600-\u06FF]/.test(t!.ar), s.id).toBe(true); expect(/^[\x20-\x7E·]+$/.test(t!.en), s.id).toBe(true); expect(t!.id.length).toBeGreaterThan(3)
     }
-    for (const g of GATES.filter((q) => q.on === 'main')) {
+    for (const g of GATES.filter((q) => q.on === 'main' && !q.atas)) {
       const s = signs.find((v) => v.id === `gerbang_${g.id}`)!
       expect(s.front.id).toBe('Mataf'); expect(s.back!.id).toContain(g.name); if (g.no) expect(s.back!.en).toContain(String(g.no))
       // tergantung di lorong gerbangnya, 9 m di dalam, dan muka "Mataf" menghadap orang yang masuk

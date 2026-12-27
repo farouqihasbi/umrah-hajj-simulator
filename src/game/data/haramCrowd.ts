@@ -78,7 +78,7 @@ const GROUP_R = [30, 44]
 const gate = (id: string) => GATES.find((g) => g.id === id)!
 const navNode = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
 /** jalur pengunjung: dari luar tiap gerbang, turun lewat tangga lorongnya, sampai tepi Mataf, mengikuti rute peta. Simpul tangganya tepat di kaki dan puncak, jadi tingginya lurus di antaranya */
-export const GATE_ROUTES: { pts: Pt[]; ys: number[] }[] = ([['plaza', 'mataf_s'], ['umrah_out', 'mataf_nw'], ['g_fahd', 'mataf_w']] as [string, string][]).map(([a, b]) => (findPath(HARAM_NAV, a, b) ?? [a, b]).filter((id) => !id.startsWith('f_')).map(navNode)).map((r) => ({ pts: r.map((n) => n.pos), ys: r.map((n) => FLOOR_Y[n.floor]) }))
+export const GATE_ROUTES: { pts: Pt[]; ys: number[] }[] = ([['plaza', 'mataf_s'], ['umrah_out', 'mataf_nw'], ['g_fahd', 'mataf_w'], ['ajyad_luar', 'ajyad_ruang']] as [string, string][]).map(([a, b]) => (findPath(HARAM_NAV, a, b) ?? [a, b]).filter((id) => !id.startsWith('f_')).map(navNode)).map((r) => ({ pts: r.map((n) => n.pos), ys: r.map((n) => FLOOR_Y[n.floor]) }))
 /** jalur petugas kebersihan: busur di tepi luar pelataran tawaf */
 const sweepArc = (a0: number): Pt[] => Array.from({ length: 13 }, (_, k) => { const a = a0 + (k * Math.PI) / 36; return [Math.cos(a) * (MATAF.outer - 2.5), -Math.sin(a) * (MATAF.outer - 2.5)] as Pt })
 export function pathOf(pts: Pt[], v: number, s0: number, side: number, ys?: number[]) {

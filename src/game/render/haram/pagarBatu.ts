@@ -21,7 +21,10 @@ function muka(L: number, n: number, s: number): THREE.BufferGeometry {
     p([-0.13, b], [0.13, b], [0, m + 0.07]); p([-0.13, a], [0.13, a], [0, m - 0.07])
   }
   // bidang extrude (x, y) → (z, y); sisi kiri dicerminkan supaya mukanya menghadap ke luar
-  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: false }); g.deleteAttribute('uv')
+  const penuh = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: false }).attributes.position.array, dalam = s > 0 ? 0.04 : 0, isi: number[] = []
+  // muka yang menempel di badan tembok tidak pernah terlihat: dibuang
+  for (let i = 0; i < penuh.length; i += 9) if ([2, 5, 8].some((k) => Math.abs(penuh[i + k] - dalam) > 1e-6)) for (let k = 0; k < 9; k++) isi.push(penuh[i + k])
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(isi, 3))
   return g.rotateY(-Math.PI / 2).applyMatrix4(new THREE.Matrix4().makeTranslation(s > 0 ? TEMBOK.tebal / 2 + 0.04 : -TEMBOK.tebal / 2, 0, 0))
 }
 /** satu ruas tembok dari `a` ke `b`; di ruas miring panelnya ikut miring */
@@ -36,8 +39,8 @@ function ruas(r: Rail): { putih: THREE.BufferGeometry[]; cekung: THREE.BufferGeo
 }
 /** tiang berpuncak silinder beralur */
 function tiang([x, z]: Pt, y: number, ry: number): THREE.BufferGeometry[] {
-  const { h, bawah } = TEMBOK, puncak = (r0: number, r1: number, t: number, at: number, n = 8) => new THREE.CylinderGeometry(r1, r0, t, n).translate(0, at + t / 2, 0)
-  return [new THREE.BoxGeometry(0.4, h + bawah + 0.06, 0.4).translate(0, (h - bawah + 0.06) / 2, 0), new THREE.BoxGeometry(0.48, 0.08, 0.48).translate(0, h + 0.08, 0), puncak(0.09, 0.09, 0.06, h + 0.12), puncak(0.11, 0.16, 0.2, h + 0.18), puncak(0.16, 0.08, 0.06, h + 0.38)]
+  const { h, bawah } = TEMBOK, puncak = (r0: number, r1: number, t: number, at: number, tutup = false, n = 8) => new THREE.CylinderGeometry(r1, r0, t, n, 1, !tutup).translate(0, at + t / 2, 0)
+  return [new THREE.BoxGeometry(0.4, h + bawah + 0.06, 0.4).translate(0, (h - bawah + 0.06) / 2, 0), new THREE.BoxGeometry(0.48, 0.08, 0.48).translate(0, h + 0.08, 0), puncak(0.09, 0.09, 0.06, h + 0.12), puncak(0.11, 0.16, 0.2, h + 0.18), puncak(0.16, 0.08, 0.06, h + 0.38, true)]
     .map((g) => { const q = g.toNonIndexed(); q.deleteAttribute('uv'); q.deleteAttribute('normal'); q.rotateY(ry).translate(x, y, z); q.computeVertexNormals(); return q })
 }
 /** titik tiang: ujung tiap ruas (yang berimpit cukup satu), dan di antaranya pada ruas yang panjang */

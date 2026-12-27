@@ -1588,3 +1588,19 @@ Cabang `claude/abdullah-lantai-atas`, dari `main` (`767ad86`). Lantai atas gedun
 - **Penataan simulasi**: letak, luas dan jumlah area, rak, wadah, tempat minum dan papan. Tidak ada sumber yang menyebut letaknya.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
 - **Status**: disetujui pemilik proyek ("tayangkan lantai atas") dan digabung ke `main`.
+
+## Bentuk tangga luar dan Jembatan Ajyad (2026-12-27)
+
+Cabang `claude/bentuk-tangga`, dari `main` (`44d891a`). Risetnya di `docs/RISET-TANGGA.md`.
+
+- **Tangga luar Pintu 78 dan 80** (`config/fahd.ts` `LUAR`, `render/haram/Inclines.tsx` `TanggaLuar`, `render/haram/pagarBatu.ts`): badan pejal marmer abu-abu, tembok batu putih berpanel dengan tiang berpuncak silinder, bordes lebih panjang, papan menempel di badannya. Tidak ada lagi tiang di bawah dan pagar kuningan. Tinggi bordes tetap 5,25 m (foto: sekitar 3 m) karena terikat mezanin.
+- **Jembatan Ajyad** (`config/jembatanAjyad.ts`, `render/haram/JembatanAjyad.tsx`): ramp 88 × 12 m dari pelataran selatan ke lantai atas, bisa dinaiki, dan orang bisa lewat di bawah bagian tingginya.
+- **Pintu 3 pindah ke lantai atas** (`Gate.atas`, `GateSpec.y`): di lantai dasar dindingnya tertutup, dengan papan penunjuk di dalam. Lorong lantai dasar di belakangnya masih ada. Rute lantai dasar yang dulu lewat Pintu 3 memakai gerbang lain.
+- **Rute baru**: pelataran → jembatan → Pintu 3 → teras selatan yang memandang Ka'bah, tersambung ke teras barat dan sayap Raja Fahd. Sebagian pengunjung kerumunan memakai jembatan ini; jumlah orang tidak bertambah.
+- **Simpanan di tengah tangga atau ramp pejal** (`tinggiPejal`): pemain muncul lagi di atas permukaannya, bukan di dalam batunya.
+- **Segitiga per layar**, kualitas tinggi, 7 titik kali 8 arah: paling banyak 305.000, di teras selatan (301.000 di `main`, titik yang sama), jadi masih sedikit di atas batas 300.000. Bordes Pintu 80 turun dari 311.000 menjadi 299.000.
+- **Uji**: 1038 test, pemeriksaan tipe dan build lulus. Sembilan belas jalan otomatis (`rute-tangga.json`) dan misi interior, umrah dan sai selesai.
+- **Jalan otomatis lama yang gagal**: 4 dari 18 di `rute-pintu.json` (eskalator naik b1 dan t1, turun b1, tahan dinding luar), semuanya di Perluasan Raja Abdullah. Hasilnya sama di `main`, jadi bukan dari tahap ini; penyebabnya belum diperiksa.
+- **Belum dikerjakan**: tembok lubang tangga basemen, tangga kiri Gerbang Raja Abdulaziz, ramp Syubaikah, jalur kedua Jembatan Ajyad yang menyusuri sisi luar masjid.
+- **Belum diuji**: FPS di laptop dan HP sungguhan. Keadaan Jembatan Ajyad tahun 2026 belum dipastikan.
+- **Status**: menunggu persetujuan pemilik proyek.

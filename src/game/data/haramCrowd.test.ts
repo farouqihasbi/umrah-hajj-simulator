@@ -133,14 +133,15 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [cx, cz] of cell.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) m = Math.min(m, Math.hypot(cx - x, cz - z))
       return m
     }
-    expect(GATE_ROUTES.length).toBe(3)
+    expect(GATE_ROUTES.length).toBe(4)
     for (const r of GATE_ROUTES) expect(r.pts.length).toBeGreaterThanOrEqual(3)
     const placed = FACILITIES.filter((f) => !f.drawn)
     for (const npc of buildCrowd(260).filter((n) => n.role === 'gerbang')) {
       let px = NaN, pz = NaN
       for (let k = 0; k < 4000; k++) {
         crowdPose(npc, k * 0.25, P)
-        expect(nearCol(P.x, P.z)).toBeGreaterThan(1)
+        // `cols` tiang lantai dasar; tiang lantai atas diperiksa haramUpper.test.ts
+        if (P.y < 5) expect(nearCol(P.x, P.z)).toBeGreaterThan(1)
         expect(Math.min(...placed.map((f) => gap(f, P.x, P.z)))).toBeGreaterThan(0.4)
         // 0,25 detik dengan kecepatan paling tinggi 1,4 m/detik: perpindahan wajar walaupun sedang berbalik atau berbelok
         if (k) expect(Math.hypot(P.x - px, P.z - pz)).toBeLessThan(1.6)

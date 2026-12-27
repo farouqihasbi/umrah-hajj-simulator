@@ -1,6 +1,8 @@
 import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
 import { basemenBlocked, inBasemenFahd } from '../config/basemenFahd'
 import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fahd'
+import { AJYAD_PEJAL, ajyadHeight, tiangAjyad } from '../config/jembatanAjyad'
+import { dindingBawah } from '../config/haramGates'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
@@ -28,6 +30,7 @@ export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2,
 /** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang dan pintu bernomor sayap Raja Fahd, sisi timur terbuka ke Mas'a */
 export const GROUND_WALLS: [Pt, Pt][] = [
   ...cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), PINTU_DINDING.map((p) => p.at), PINTU.half),
+  ...dindingBawah(),
 ]
 const onOuter = (p: Pt) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
 /** pagar lantai atas: tepi teras (kecuali sisi yang terbuka ke ruang lantai 2) dan balkon timur lantai 2 */
@@ -46,8 +49,8 @@ function grid(pts: Pt[], cell = 10) {
   }
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
-const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts)
-const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys])
+const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad())
+const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL])
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
@@ -91,6 +94,9 @@ export const escalatorHeight = (x: number, z: number): number | null => innerEsc
  * di antaranya hanya sah di atas jalan turun ke Mataf atau eskalator.
  */
 export function blockedAt(x: number, y: number, z: number): string | null {
+  // di atas Jembatan Ajyad, dari kakinya sampai melewati Pintu 3
+  const j = ajyadHeight(x, z)
+  if (j !== null && Math.abs(j - y) < 0.5 && (y > 0.5 || j < 0.5)) return ajyadHeight(x, z, CLEAR.wall) === null ? 'dinding tepi jembatan' : null
   if (y > 0.5 && y < UPPER_Y - 0.5) {
     if (Math.abs(y - MEZ_Y) < 0.3 && inMezanin(x, z)) return MEZ_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail) ? 'pagar mezanin' : null
     const h = escalatorHeight(x, z)

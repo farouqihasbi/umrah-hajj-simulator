@@ -14,6 +14,7 @@ import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kaAtas, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
+import { ajyadNav } from '../config/jembatanAjyad'
 import { KAKI_15, MEZ15, PINTU_TIMUR, depanMasaa } from '../config/pintuMasaa'
 import { AIR_BASEMEN, PINTU_BAWAH, jalanBasemen } from '../config/basemenFahd'
 import { PINTU_BLOK, PINTU_DINDING, PINTU_SAYAP, depanPintu, lorongBlok } from '../config/pintuFahd'
@@ -101,7 +102,7 @@ for (const i of DOWN) {
 const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
 {
   const w = (...ids: string[]) => { for (let i = 1; i < ids.length; i++) gateEdges.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
-  for (const id of EXTRA_GATES) gateNodes.push(n(`g_${id}`, ...gate(id).pos))
+  for (const id of EXTRA_GATES) gateNodes.push(n(`g_${id}`, ...gate(id).pos, gate(id).atas ? 1 : 0))
   // titik belok di lantai dasar dan di lorong Mataf, di antara tiang; `g_*_in` di pelataran, di depan serambi
   gateNodes.push(n('g_fahd_nave', ...FAHD_NAVE_END), n('g_fahd_in', -52, 28, M), n('g_quds_in', -28.8, -43.8, M), n('g_fath_in', 9.9, -50.4, M), n('g_ajyad5_in', 20.4, 39.6, M),
     n('g_ajyad3_b', -7.5, 124.5), n('g_ajyad3_c', -8, 92, M), n('g_ajyad3_in', -11, 63, M), n('g_hudaybiyah_in', -52, -32, M))
@@ -130,9 +131,14 @@ const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
   lorong('a_quds', 'a_fath', [-45.5, -80], [-18.5, -95.5], [-6.5, -97.5], [-0.5, -98], [5, -101])
   lorong('a_fath', 'timur_a', [40.5, -93.5], [58.5, -68.5], [63, -63], [66, -52], [69.5, -49], [73.5, -28], [77.5, -24.5], [80.5, -17.5], [83.5, -15.5], [85, -11.5], [87.5, -6.5])
   lorong('g_ajyad5', 'timur_a', [70.5, 118], [75, 97], [93.5, 26], [93.5, 14.5])
-  lorong('g_ajyad3', 'g_ajyad3_b', [12.5, 151], [8, 143.5], [5, 142], [0, 138], [-1, 134.5])
   lorong('g_ajyad3_b', 'abdulaziz_a', [-9.5, 122], [-20, 112.5])
-  lorong('g_ajyad3', 'g_ajyad5', [39, 156])
+  // Jembatan Ajyad (config/jembatanAjyad.ts): pelataran selatan → Pintu 3 di lantai atas → teras yang memandang Ka'bah; di lantai atas menyambung ke teras barat dan sayap Raja Fahd
+  const j = ajyadNav()
+  gateNodes.push(n('ajyad_luar', ...j.luar), n('ajyad_kaki', ...j.kaki), n('ajyad_puncak', ...j.puncak, 1), n('ajyad_dalam', ...j.dalam, 1), n('ajyad_ruang', 25, 101.5, 1), n('ajyad_pandang', 24.3, 64.2, 1),
+    n('ajyad_teras_a', 4, 77, 1), n('ajyad_teras_b', -40, 68, 1), n('ajyad_teras_c', -55.5, 50, 1), n('ajyad_barat', -86.5, 63, 1), n('ajyad_barat_b', -135.5, 37, 1), n('ajyad_sisi', ...j.sisi), n('ajyad_sudut', 37, 176), n('ajyad_samping', 37, 245))
+  w('plaza', 'ajyad_sisi', 'ajyad_luar', 'ajyad_kaki'); gateEdges.push({ a: 'ajyad_kaki', b: 'ajyad_puncak', kind: 'ramp' })
+  w('ajyad_puncak', 'g_ajyad3', 'ajyad_dalam', 'ajyad_ruang', 'ajyad_pandang', 'ajyad_teras_a', 'ajyad_teras_b', 'ajyad_teras_c', 'pandang'); w('ajyad_dalam', 'ajyad_barat', 'ajyad_barat_b', 'lt2_sayap')
+  w('ajyad5_depan', 'ajyad_sudut', 'ajyad_samping', 'ajyad_luar')
   // lift ke lantai Mataf: sisi barat dan sisi timur
   gateNodes.push(n('timur_a', 90, 0), n('lift_m', ...INTERIOR.liftDoor, M), n('lift_t_m', ...LIFT_TIMUR.stand, M), n('lift_t_0', ...LIFT_TIMUR.stand), n('lift_t_a', 72, 9, M))
   w('lift_m', 'mataf_w'); w('lift_t_m', 'lift_t_a', 'mataf_e'); w('lift_t_0', 'timur_a')
@@ -407,7 +413,9 @@ export const NAV_PLACES: NavPlace[] = [
   ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: f.kind === 'pray' ? 'Ibadah' : 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
   { id: 'umrah', name: 'Gerbang Umrah (40)', cat: 'Gerbang' },
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
-  ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang' })),
+  ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang', ...(gate(id).atas ? { note: 'di lantai atas, lewat Jembatan Ajyad' } : {}) })),
+  { id: 'ajyad_kaki', name: 'Jembatan Ajyad (ramp ke Pintu 3, lantai atas)', cat: 'Akses lantai', note: 'panjang dan lebarnya dari sumber; letak persisnya perkiraan; di simulasi ini 1:8, lebih curam daripada ramp kursi roda yang lazim' },
+  { id: 'ajyad_pandang', name: "Teras selatan (pandangan ke Ka'bah, dari Jembatan Ajyad)", cat: 'Pandangan' },
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },
   ...PINTU_SAYAP.map((p): NavPlace => ({ id: `pt_${p.no}`, name: `Pintu ${p.no}${p.landai ? ' (landai)' : ''} · sayap Raja Fahd`, cat: 'Gerbang', note: p.jenis === 'dinding' ? 'letak dari peta terbuka; bentuknya dari foto' : 'di bangunan eskalator; letak dari peta terbuka', ...(p.landai ? { access: true } : {}) })),
   ...PINTU_BAWAH.map((p): NavPlace => ({ id: `pt_${p.no}`, name: `Pintu ${p.no} · basemen sayap Raja Fahd`, cat: 'Gerbang', note: 'letak dari peta terbuka; bentuknya perkiraan; hanya lewat tangga' })),

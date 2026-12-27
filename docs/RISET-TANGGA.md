@@ -1,6 +1,6 @@
 # Riset bentuk tangga dan ramp Masjidil Haram (2026-12-27)
 
-Atas permintaan pemilik proyek: tangga basemen, tangga luar Pintu 80, ramp di samping Gerbang Raja Abdulaziz, dan tangga lain di sekitarnya. Dokumen ini baru riset; permainannya belum diubah.
+Atas permintaan pemilik proyek: tangga basemen, tangga luar Pintu 80, ramp di samping Gerbang Raja Abdulaziz, dan tangga lain di sekitarnya. Kolom "di permainan sekarang" menggambarkan keadaan sebelum tahap ini. Yang sudah dibangun: nomor 1 dan 3 di "Usulan urutan"; sisanya belum.
 Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" memakai tinggi orang (±1,75 m) sebagai penggaris, jadi kasar.
 
 ## Ringkasan

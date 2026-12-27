@@ -2,8 +2,9 @@
 // Titik asal = Ka'bah (21.4225 LU, 39.8262 BT). Satuan meter, +X timur, +Z selatan, 1 unit = 1 m.
 // Garis luar disederhanakan (toleransi ±2,5 m). Tinggi bangunan dari tag OSM; yang tidak ada di OSM ditandai perkiraan.
 import { MASAA, fromMasaa } from './world'
-import { FAHD, fromFahd, nearFahdClimb, toFahd } from './fahd'
-import { DOWN, INCLINES, rect } from './haramStairs'
+import { FAHD, bordesBelok, fromFahd, nearFahdClimb, toFahd } from './fahd'
+import { DOWN, INCLINES, inclineHeight, rect } from './haramStairs'
+import { AJYAD, AJYAD_PEJAL } from './jembatanAjyad'
 import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 
 export type Pt = [number, number]
@@ -47,10 +48,10 @@ export const MINARETS: { x: number; z: number; h: number }[] = [
  * Papan gerbang di lokasi tetap rujukan terakhir.
  * on: main = menembus dinding bangunan utama; masaa = di dinding timur Mas'a; utara = di dinding Perluasan Raja Abdullah
  */
-export interface Gate { id: string; no: string; name: string; ar: string; pos: Pt; on: 'main' | 'masaa' | 'utara'; major?: boolean }
+export interface Gate { id: string; no: string; name: string; ar: string; pos: Pt; on: 'main' | 'masaa' | 'utara'; major?: boolean; /** pintunya di lantai atas; dinding di bawahnya tertutup */ atas?: boolean }
 export const GATES: Gate[] = [
   { id: 'abdulaziz', no: '1', name: 'Gerbang Raja Abdulaziz', ar: 'باب الملك عبدالعزيز', pos: [-37, 161], on: 'main', major: true },
-  { id: 'ajyad3', no: '3', name: 'Bab Ajyad', ar: 'باب أجياد', pos: [21, 159], on: 'main' },
+  { id: 'ajyad3', no: '3', name: 'Bab Ajyad', ar: 'باب أجياد', pos: AJYAD.at, on: 'main', atas: true },
   { id: 'ajyad5', no: '5', name: 'Gerbang Ajyad', ar: 'باب أجياد', pos: [68, 132], on: 'main' },
   { id: 'fahd', no: '79', name: 'Gerbang Raja Fahd', ar: 'باب الملك فهد', pos: [-223, 140], on: 'main', major: true },
   { id: 'umrah', no: '40', name: 'Gerbang Umrah', ar: 'باب العمرة', pos: [-169, -37], on: 'main', major: true },
@@ -95,7 +96,16 @@ export const distPoly = (x: number, z: number, poly: Pt[]) => poly.reduce((m, a,
 /** tinggi lantai terbawah yang dipijak di titik ini: Mataf di dalam pelatarannya, selain itu lantai dasar */
 export const groundY = (x: number, z: number) => (inPoly(x, z, MATAF_POLY) ? MATAF_Y : 0)
 /** tinggi kaki pemain saat mulai di Masjidil Haram dari tinggi yang tersimpan: 0 berarti lantai terbawah di titik itu. Mencakup simpanan dari sebelum Mataf diturunkan */
-export const startHeight = (y: number, x: number, z: number) => (y === 0 ? groundY(x, z) : y)
+export const startHeight = (y: number, x: number, z: number) => (y === 0 ? tinggiPejal(x, z) ?? groundY(x, z) : y)
+/**
+ * Tinggi permukaan tangga luar Pintu 78 dan 80 serta bagian bawah Jembatan Ajyad, yang badannya pejal; null di luar keduanya. Simpanan hanya mencatat lantai (0, 5,25, 10,5), jadi tanpa ini
+ * pemain yang menyimpan di tengah tangga muncul di dalam batunya.
+ */
+export function tinggiPejal(x: number, z: number): number | null {
+  for (const s of [1, -1] as const) { const k = bordesBelok(s); if (inPoly(x, z, k.poly)) return k.h }
+  for (const i of INCLINES) if (i.id.startsWith('luar') || (i.id === 'ajyad' && inPoly(x, z, AJYAD_PEJAL))) { const h = inclineHeight(i, x, z); if (h !== null) return h }
+  return null
+}
 /** pemain berada di bawah atap bangunan utama (bukan di pelataran Mataf) */
 export const underRoof = (x: number, z: number) => inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY)
 

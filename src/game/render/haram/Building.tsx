@@ -10,13 +10,14 @@ import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
 import { MASAA, fromMasaa } from '../../config/world'
+import { dindingBawah } from '../../config/haramGates'
 import { levelAt } from '../../config/fahd'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, arcade, arcadeLamps, escCrest, escFacade, facade, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, mainCrest, mainFacade, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -52,7 +53,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const dasar = useMemo(() => cutRuns(runs, PINTU_DINDING.map((p) => p.at), PINTU.half), [runs])
   const wall = useMemo(() => runsGeo(dasar, 0, HH.main, ARCH, 2), [dasar])
   // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
-  const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))).concat({ runs: doorRuns(PINTU_DINDING.map((p) => p.at), PINTU.half), y0: PINTU.h, y1: HH.main }); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
+  const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))).concat({ runs: doorRuns(PINTU_DINDING.map((p) => p.at), PINTU.half), y0: PINTU.h, y1: HH.main }, { runs: dindingBawah(), y0: 0, y1: HH.ring }); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_OUTER, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
@@ -60,7 +61,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.012, false), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER, ...roofWells()], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
-  const bays = useMemo(() => [...mainFacade(runs), ...escFacade()], [runs])
+  const bays = useMemo(() => [...mainFacade(runs), ...facade(dindingBawah(), MAIN_OUTER, HH.main / 2, 1), ...escFacade()], [runs])
   const top = useMemo(() => ({ crest: [...mainCrest(), ...escCrest()], lamps: roofLamps(), vents: roofVents() }), [])
   const ceilMat = useCeilingMaterial(night)
   return (

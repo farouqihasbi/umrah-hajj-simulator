@@ -211,7 +211,7 @@ const MATAF_TXT: SignText = { ar: 'المطاف', en: 'Mataf', id: 'Mataf', arro
 export function hangSigns(): HangSign[] {
   const out: HangSign[] = []
   // tiap gerbang bangunan utama: orang yang masuk membaca arah Mataf, orang yang keluar membaca nama dan nomor gerbang
-  for (const g of GATES.filter((q) => q.on === 'main')) {
+  for (const g of GATES.filter((q) => q.on === 'main' && !q.atas)) {
     const f = frame(g.id), [x, z] = f.at(9, 0), no = g.no ? ` ${g.no}` : ''
     out.push({ id: `gerbang_${g.id}`, p: [x, SIGN.y, z], ry: facing([-f.u[0], -f.u[1]]), front: MATAF_TXT,
       back: { ar: `خروج · ${g.ar}${no}`, en: `Exit · ${GATE_EN[g.id]}${no}`, id: `Keluar · ${g.name}${no}`, arrow: 'lurus' } })
