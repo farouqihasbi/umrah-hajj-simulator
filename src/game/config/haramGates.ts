@@ -31,7 +31,8 @@ const MINOR: GateSpec = pendek(25)
  */
 export const PINTU_ATAS = { half: 5.7, h: 3.7, tiang: 2, tiangHalf: 0.3, lebar: 14 } as const
 const ATAS: GateSpec = { half: PINTU_ATAS.half, pier: PINTU_ATAS.lebar / 2 - PINTU_ATAS.half, front: 0, back: 0.5, y: UPPER_H, h: HH.main - UPPER_H, clear: PINTU_ATAS.h, spring: PINTU_ATAS.h, open: true }
-const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 31, front: 3, back: 0.5, clear: 8.6, spring: 4.4, open: true }
+/** gerbang Mas'a: bukaan lengkung yang rata dengan dinding (modul `ms_gerbang`; di foto udara dan satelit 2019 sisi ini lurus tanpa menara gerbang, docs/RISET-FASAD.md) */
+const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 30, front: 0.75, back: 0.5, clear: 8.6, spring: 4.4, open: true }
 
 export const GATE_SPECS: Record<string, GateSpec> = {
   abdulaziz: { ...MAIN },

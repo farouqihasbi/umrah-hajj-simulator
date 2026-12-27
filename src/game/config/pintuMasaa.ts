@@ -18,7 +18,7 @@ export interface PintuMasaa { no: string; ar?: string; nama?: string; /** letak 
 const pintu = (no: string, z: number, peta: Pt, nama?: string, ar?: string): PintuMasaa => ({ no, z, peta, nama, ar, at: fromMasaa(X1, z), ry: Math.PI / 2 + MASAA_ANGLE })
 export const PINTU_TIMUR: PintuMasaa[] = [
   pintu('13', 64.6, [151.8, 62.1]),
-  pintu('17', -48.3, [143.6, -50.6], 'Bab Ali', 'باب علي'),
+  pintu('17', -48.25, [143.6, -50.6], 'Bab Ali', 'باب علي'),
   pintu('20', -172.3, [134.4, -174.4]),
   pintu('21', -216.8, [123.7, -217.9], 'Jembatan Bani Syaibah', 'باب جسر بني شيبة'),
   pintu('22', -241, [120.6, -242.9], 'Bab Bani Syaibah', 'باب بني شيبة'),

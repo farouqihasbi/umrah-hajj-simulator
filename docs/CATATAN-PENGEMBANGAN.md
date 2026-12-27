@@ -1682,3 +1682,17 @@ Cabang `claude/bab-ajyad`, dari `main` (`454f072`). Acuan: `docs/RISET-FASAD.md`
 - **Uji**: 1055 test, pemeriksaan tipe dan build lulus; 23 jalan otomatis (`rute-ajyad.json`, `rute-tangga.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
+
+## Fasad Mas'a (2026-12-27)
+
+Cabang `claude/fasad-masaa`, dari `main` (`93965e4`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Dinding luar setinggi 30 m** diganti: petak lengkung besar tiap ±10 m (`ms_*` di `fasad_haram.glb`, penataan `render/haram/fasadMasaa.ts`), menggantikan tiga tingkat modul `fasad`.
+- **Bab As-Salam dan Gerbang An-Nabi** rata dengan dinding; portal 31 m dihapus.
+- **Bangunan eskalator Al-Arqam dan tangga Marwah** dilapisi fasad, dinaikkan setinggi atap Mas'a, dan diberi kaca atap. Ruang dalamnya tidak berubah.
+- **Kubah Marwah** ditambahkan. Pintu 17 digeser 5 cm supaya tidak bertumpuk dengan petak Bab As-Salam.
+- **Berkas** `fasad_haram.glb` 1.255 → 1.544 KB (diunduh setelah kawasan Haram tampil).
+- **Segitiga per layar**, kualitas tinggi, 8 titik kali 8 arah: paling banyak 294.000 (Mataf); di pelataran timur 242.000.
+- **Uji**: 1.060 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-masaa.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

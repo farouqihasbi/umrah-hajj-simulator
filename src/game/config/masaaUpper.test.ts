@@ -11,7 +11,8 @@ import { HARAM_NAV, NAV_PLACES } from '../data/haramNav'
 import { saiGoal, saiSteer } from '../data/saiCrowd'
 import { END_EPS, TOTAL_TRIPS, newSai, stepSai } from '../logic/sai'
 import { findPath, guide } from '../logic/navgraph'
-import { BAY_Z, CEIL_H, WEST_END, Z_NORTH, Z_SOUTH, edgeColumns, outerWalls, shellBoxes, shellRuns, upperCeiling, upperEdgeColumns, upperInnerWalls, upperWallRuns } from '../render/haram/masaaModules'
+import { BAY_Z, CEIL_H, WEST_END, Z_NORTH, Z_SOUTH, edgeColumns, shellBoxes, shellRuns, upperCeiling, upperEdgeColumns, upperInnerWalls, upperWallRuns } from '../render/haram/masaaModules'
+import { petakMasaa } from '../render/haram/fasadMasaa'
 import { SAI_CFG } from '../state/ritual'
 
 const byId = new Map(HARAM_NAV.nodes.map((n) => [n.id, n]))
@@ -87,7 +88,8 @@ describe("lantai satu Mas'a", () => {
       expect(closed(k.door, MASAA_UP.y + 1.7)).toBe(false); expect(closed(k.door, MASAA_UP.y - 1)).toBe(true); expect(closed(k.door, MASAA_UP.y + ANNEX.doorH + 0.5)).toBe(true)
       expect(closed(k.door + ANNEX.door + 0.5, MASAA_UP.y + 1.7)).toBe(true); expect(closed(k.door - ANNEX.door - 0.5, MASAA_UP.y + 1.7)).toBe(true)
       // petak fasad luar dan dinding dalam lantai satu tidak menutup pintu
-      for (const m of outerWalls()) if (m.p[0] > MASAA.x1 && m.p[1] < MASAA_UP.y + ANNEX.doorH && m.p[1] + HH.masaa / 3 > MASAA_UP.y) expect(Math.abs(m.p[2] - k.door)).toBeGreaterThanOrEqual(2.25 + ANNEX.door)
+      // dinding luar di balik bangunan naik tidak dilapisi fasad, jadi pintu lantai satunya tidak tertutup
+      const [a, b] = annexZ(k); for (const m of petakMasaa()) if (m.ry === Math.PI / 2 && m.p[0] === MASAA.x1 + 0.5) expect(m.p[2] > a && m.p[2] < b).toBe(false)
       for (const [p, q] of upperWallRuns()) if (p[0] === UP_BOX.x1 && q[0] === UP_BOX.x1) expect(k.door < Math.min(p[1], q[1]) || k.door > Math.max(p[1], q[1])).toBe(true)
     }
     expect(closed(0, MASAA_UP.y + 1.7)).toBe(true)

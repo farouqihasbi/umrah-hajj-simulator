@@ -1,13 +1,10 @@
 'use client'
-import { useMemo } from 'react'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { KAKI_15, MEZ15, PAGAR_15, PELAT_15, PINTU_MASAA, PINTU_TIMUR, TIANG_15 } from '../../config/pintuMasaa'
 import { MASAA, MASAA_ANGLE, MASAA_AT } from '../../config/world'
 import { Plaque } from '../madinah/parts'
 import { RailWall } from './Inclines'
-import { InstLod } from './InstLod'
 import { pantul } from './MasaaUpper'
-import { pintuTimurMods, placed } from './masaaModules'
 import { PapanNomor, type PapanPintu } from './PintuSayap'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2', EMAS = '#b98b3f', X1 = MASAA.x1 + 0.5, T = 0.3
@@ -51,13 +48,11 @@ function Mezanin15({ night }: { night: boolean }) {
   )
 }
 
-/** pintu bernomor di dinding timur Mas'a dan mezanin Pintu 15 (config/pintuMasaa.ts). Lubang dinding dan tabrakannya ada di `shellBoxes` */
+/** pintu bernomor di dinding timur Mas'a dan mezanin Pintu 15 (config/pintuMasaa.ts). Lubang dinding dan tabrakannya ada di `shellBoxes`, gambar dindingnya di fasadMasaa.ts */
 export function MasaaPintu({ night }: { night: boolean }) {
-  const mods = useMemo(() => placed(pintuTimurMods()), [])
   return (
     <>
       <group position={[MASAA_AT[0], 0, MASAA_AT[1]]} rotation={[0, MASAA_ANGLE, 0]}><RigidBody type="fixed" colliders={false}><Mezanin15 night={night} /></RigidBody></group>
-      <InstLod name="pintu5" items={mods} />
       <PapanNomor daftar={PAPAN} />
     </>
   )

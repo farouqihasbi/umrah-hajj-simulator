@@ -3,22 +3,23 @@ import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../confi
 import { GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec } from '../../config/haramGates'
 import { MENARA } from '../../config/menaraHaram'
 import { PINTU_DINDING, PINTU_SAYAP } from '../../config/pintuFahd'
+import { MS_MODULES, type MsModName } from './fasadMasaa'
 import type { Mod, ModSpec } from './modules'
 
 /**
  * Fasad luar Masjidil Haram bergaya Perluasan Raja Fahd (public/assets/buildings/fasad_haram.glb, tools/blender/build_fasad_haram.py; bentuknya dari foto: docs/RISET-FASAD.md).
  * Tiap modul setinggi penuh dinding (21 m). Letak pintu dan gerbang dari peta; SUSUNAN jendela di antaranya PERKIRAAN. Data murni; tabrakan ada di Building.tsx, Gates.tsx dan EscalatorBlocks.tsx.
  */
-export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137'
+export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137' | MsModName
 const DINDING: ModSpec = { lod: [34, 110], r: 12.6, cy: 10.5 }
 export const FASAD_MODULES: Record<FasadModName, ModSpec> = {
   fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_ajyad: DINDING, fs_jembatan: DINDING,
   fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 },
-  menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 },
+  menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 }, ...MS_MODULES,
 }
 /** lebar modul (m), sama dengan `LEBAR` dan `SAMBUNG` di skrip pembuatnya */
 export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_ajyad: PINTU_ATAS.lebar, fs_jembatan: 4 } as const
-type Dinding = Exclude<FasadModName, 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
+type Dinding = Exclude<FasadModName, MsModName | 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
 type Isi = [Dinding, /** lebar terpasang */ number]
 
 const P = 'fs_polos', J = 'fs_jendela', M = 'fs_masyrabiyah'

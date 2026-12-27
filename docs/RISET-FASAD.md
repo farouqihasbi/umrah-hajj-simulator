@@ -28,16 +28,36 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 - Di permainan: lebar 24 m dan tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `docs/RISET-MENARA.md`). Gerbang yang lebih kecil 25 m.
 
 **Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah, Al-Fath, Ajyad (5), Al-Hudaybiyah dan Al-Quds memakai bentuk yang sama karena foto dekatnya belum ada.
-Bentuk keenam gerbang itu yang sebenarnya **belum dipastikan**.
+Bentuk gerbang-gerbang itu yang sebenarnya **belum dipastikan**, kecuali Gerbang Raja Fahd (lihat bagiannya di bawah).
 
 ## Bab Ajyad (Pintu 3, lantai atas)
 
 - Foto udara F3 (2019): ujung Jembatan Ajyad masuk langsung ke bukaan di dinding lantai atas. **Tidak terlihat portal atau gerbang yang menonjol di sana.** Saat difoto, bagian bangunan itu masih dikerjakan.
 - Di permainan: dinding menerus setinggi 21 m dengan tiga pintu 3,4 × 3,7 m di bawah tritisan rata. Jumlah dan bentuk pintunya **perkiraan**; foto dekat dan keadaan sesudah 2019 belum ditemukan.
 
+## Fasad Mas'a (2026-12-27)
+
+Foto dekat dinding timur Mas'a dari pelataran **belum ditemukan**. Yang terbaca dari foto udara F3 dan satelit F4 (keduanya 2019):
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Dinding timur lurus, tanpa menara gerbang | F4 | Bab As-Salam dan Gerbang An-Nabi rata dengan dinding; portal lama setinggi 31 m dihapus |
+| Lengkung besar berulang tiap ±10 m (18 bayangan di antara kedua blok) | F4 | petak 9,85 m, ditarik paling banyak 10% |
+| Di dalam lengkung: bukaan besar di atas, jendela lancip di bawah, dipisah ambang | F3 (ujung Safa) | jendela kisi besar, ambang berukir, tiga jendela lancip |
+| Jendela kecil bertiga, pelipit, tembok atap putih berlubang tiga-tiga | F3 | sama |
+| Dua blok menonjol setinggi atap, dengan kaca di atapnya | F3, F4 | bangunan eskalator Al-Arqam dan tangga Marwah, dinaikkan dari 19 m menjadi 30 m |
+| Kubah segi delapan di atas ujung Marwah, garis tengah ±28 m | F3, F4 | ditambahkan dengan model kubah yang sudah ada |
+
+**Perkiraan**: ukuran dan hiasan di dalam lengkung, warna batunya (disamakan dengan dinding F1), bentuk pintu bernomor dan kedua gerbang, tinggi kubah Marwah.
+Berbeda dari aslinya: ujung Safa di foto membulat, di permainan masih persegi.
+
+## Gerbang Raja Fahd (79)
+
+Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisik, tiga jendela bertiga dan puncak bergerigi: **sama dengan bentuk yang sudah dipakai**, jadi untuk gerbang ini bukan perkiraan lagi.
+
 ## Belum dikerjakan
 
-- Fasad timur Mas'a dan fasad Perluasan Raja Abdullah masih memakai modul lama.
+- Fasad Perluasan Raja Abdullah masih memakai modul lama.
 - Tulisan di medali dan di atas pintu.
 
 ## Foto
@@ -46,3 +66,5 @@ Bentuk keenam gerbang itu yang sebenarnya **belum dipastikan**.
 - F1, F5, F6, F7: lihat `docs/RISET-TANGGA.md`.
 - F8 sama dengan F7 (One of main entrance Grand mosque of Kaaba.jpg): dilihat utuh untuk susunan gerbang, menara pengapit dan jendela rampingnya.
 - F9. المسجد الحرام بوابة ١ المآذن.jpg, Wikimedia Commons: muka Gerbang 1 dari bawah, malam. Hanya dilihat; pembuat dan lisensinya belum dicatat (Commons sedang membatasi permintaan).
+- F4: satelit KARI, lihat `docs/RISET-TANGGA.md`.
+- F10. Masjidil Haram (Umroh Ramadhan 2023)-35.jpg, Wikimedia Commons: Gerbang 79, malam. Hanya dilihat; pembuat dan lisensinya belum dicatat.

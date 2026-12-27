@@ -30,6 +30,12 @@ F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Ab
 Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
 Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Akun resmi pengelola (Maret 2024) dan panduan umrah Kementerian Haji menyebutnya sebagai jalur kursi roda dan disabilitas ke lantai satu [P2][P3]; keduanya hanya terbaca lewat kutipan hasil pencarian. Keadaan tahun 2026 belum dipastikan.
 
+## Jalur kedua Jembatan Ajyad (belum dibuat)
+
+- F3: di dekat puncak ramp, lantainya bercabang ke timur menjadi jalur layang di atas pelataran, dengan dinding tepi pejal, tiang di bawahnya, dan jembatan pendek ke bangunan masjid. Orang berjalan di atas dan di bawahnya.
+- F4: jalurnya menyusuri sisi tenggara masjid, mengitari ujung Safa, lalu ke utara timur menjauhi Mas'a menuju pelataran timur.
+- Di F4 letak Mas'a dan ujung Safa bergeser dari denah permainan, jadi jalurnya perlu disesuaikan dengan denah permainan, bukan disalin angkanya. Ketinggian, lebar dan titik turunnya belum diukur.
+
 ## Tangga di Gerbang Raja Abdulaziz
 
 - Letaknya pasti di gerbang ini: papan "King Abdul Aziz Gate No. (1)" terbaca di F5, dan "باب الملك عبدالعزيز رقم 1" di F6. Tangganya di sudut antara gerbang dan dinding sayap Raja Fahd.

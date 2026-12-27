@@ -9,13 +9,13 @@ import { GATE_COLOR, gateGeometry, type GateMat } from './gateGeo'
 
 const BRONZE = '#8a6a2a'
 
-/** Satu gerbang: portal tiga lengkung (gambarnya di Fasad.tsx) atau portal berlengkung lancip dari render/haram/gateGeo.ts. Sumbu lokal: x sepanjang dinding, +z ke luar bangunan. */
+/** Satu gerbang: portal tiga lengkung atau gerbang Mas'a (gambarnya di Fasad.tsx) atau portal berlengkung lancip dari render/haram/gateGeo.ts. Sumbu lokal: x sepanjang dinding, +z ke luar bangunan. */
 function GatePortal({ g }: { g: Gate }) {
   const spec = gateSpec(g), f = useMemo(() => gateFrame(g), [g])
   const { half, pier, h, front, back, clear } = spec
   const W = half * 2, zc = (front - back) / 2, depth = front + back
   const lf = front - 0.5, lb = back >= 1 ? back - 0.5 : back
-  const geo = useMemo(() => (spec.tiga ? {} : gateGeometry(spec)), [spec]), padat = padatGerbang(spec), ky = h / GERBANG_TIGA.h
+  const geo = useMemo(() => (spec.tiga || g.on === 'masaa' ? {} : gateGeometry(spec)), [spec, g]), padat = padatGerbang(spec), ky = h / GERBANG_TIGA.h
   const name = g.no ? `${g.name} · ${g.no}` : g.name, signW = W - 1, signH = (signW * 224) / 512
   return (
     <group position={[f.x, 0, f.z]} rotation={[0, f.ry, 0]}>
@@ -25,7 +25,7 @@ function GatePortal({ g }: { g: Gate }) {
       {/* papan nama di luar (nama gerbang yang sebenarnya; tidak ada tulisan hiasan) dan penunjuk arah di dalam */}
       {spec.tiga
         ? <><Plaque lines={[name, g.ar]} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ + 0.6]} width={4.4} /><Plaque lines={[`Keluar · Pintu ${g.no}`, 'خروج']} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ - 0.4]} ry={Math.PI} width={4.4} /></>
-        : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, lf + 0.2]} width={signW} />}
+        : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, g.on === 'masaa' ? front + 0.12 : lf + 0.2]} width={signW} />}
       {spec.tiga ? null : spec.open
         ? g.on === 'masaa'
           ? <Plaque lines={[g.name, g.ar]} position={[0, 5.4, -lb - 0.2]} ry={Math.PI} width={4} />

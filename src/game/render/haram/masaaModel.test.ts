@@ -5,7 +5,7 @@ import { GATES, HH } from '../../config/haram'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITY_SIZE } from '../../data/haramFacilities'
 import { LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, inGreen } from '../../data/saiCrowd'
-import { BAY_Z, CEIL_H, GREEN_SEG, HILL_OFF, MASAA_MODULES, PANTUL, RING_SAFA, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, groundRuns, innerWalls, lowWall, marwahWall, outerWalls, pendants, westBeams, type MasaaModName } from './masaaModules'
+import { BAY_Z, CEIL_H, GREEN_SEG, HILL_OFF, MASAA_MODULES, PANTUL, RING_SAFA, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, groundRuns, innerWalls, lowWall, marwahWall, pendants, westBeams, type MasaaModName } from './masaaModules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masaa.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -62,10 +62,9 @@ test('tiang berada di luar lajur, tidak menutup gerbang dan celah masuk; plafon 
   expect(box('tiang_masaa_lod0').max[1]).toBeCloseTo(CEIL_H - 0.6, 2); expect(box('plafon_lod0').min[1]).toBeCloseTo(CEIL_H - 0.6, 2)
 })
 
-test('dinding dalam menghadap lintasan, dinding luar menghadap keluar, dan pembatas membuka celah masuk', () => {
+test('dinding dalam menghadap lintasan, dan pembatas membuka celah masuk', () => {
   const inside = (x: number, z: number) => x > MASAA.x0 - 0.5 && x < MASAA.x1 + 0.5 && z > Z_NORTH - 0.5 && z < Z_SOUTH + 0.5
   for (const { p, ry = 0 } of innerWalls()) expect(inside(p[0] + Math.sin(ry), p[2] + Math.cos(ry))).toBe(true)
-  for (const { p, ry = 0 } of outerWalls()) expect(inside(p[0] + Math.sin(ry), p[2] + Math.cos(ry))).toBe(false)
   for (const { p } of lowWall()) expect(Math.abs(p[2])).toBeGreaterThan(MASAA.gateZ)
 })
 

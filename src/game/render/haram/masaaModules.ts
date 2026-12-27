@@ -1,11 +1,11 @@
-import { FASAD_H, GATES, HH, type Pt } from '../../config/haram'
+import { GATES, HH, type Pt } from '../../config/haram'
 import { ANNEX, ANNEXES, MASAA_UP, MASAA_UP_CEIL, UP_BOX } from '../../config/masaaUpper'
 import { BUKAAN_TIMUR, MEZ15, PINTU_MASAA, PINTU_TIMUR } from '../../config/pintuMasaa'
 import { cutRuns } from '../../config/haramEscalators'
 import { MATAF_Y } from '../../config/turunMataf'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITIES, facilityY } from '../../data/haramFacilities'
-import { FASAD_W, along, type Mod, type ModSpec } from './modules'
+import { along, type Mod, type ModSpec } from './modules'
 
 /** Penataan modul Mas'a (public/assets/buildings/masaa.glb, tools/blender/build_tahap3.py) dalam KERANGKA LOKAL Mas'a (config/world.ts). Data murni; tabrakan ada di render/Masaa.tsx. */
 export type MasaaModName = 'bukit_safa' | 'bukit_marwah' | 'tiang_masaa' | 'plafon' | 'dinding' | 'dinding_marwah' | 'ambang' | 'cincin_safa' | 'lampu_masaa' | 'pembatas' | 'lampu_hijau' | 'tanda_hijau' | 'zamzam'
@@ -36,11 +36,9 @@ export function shellRuns(): [Pt, Pt][] {
   out.push([[X1, z], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5]], [[X0, Z_SOUTH + 0.5], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X0, WEST_END]])
   return out
 }
-/** dinding penuh dengan sela selebar satu petak fasad di tiap pintu bernomor (diisi modul `pintu5`) dan di Pintu 15 (dinding polos berkusen) */
+/** dinding penuh dengan sela selebar satu petak fasad di tiap pintu bernomor dan di Pintu 15 (fasad luarnya di fasadMasaa.ts) */
 const PETAK: Pt[] = [...PINTU_TIMUR.map((p) => p.z), MEZ15.z].map((z) => [X1, z])
 export const groundRuns = (): [Pt, Pt][] => cutRuns(shellRuns(), PETAK, PINTU_MASAA.petak)
-/** modul pintu bernomor, menghadap ke luar; tingginya dipendekkan ke satu tingkat fasad Mas'a */
-export const pintuTimurMods = (): Mod[] => PINTU_TIMUR.map((p) => ({ p: [X1, 0, p.z], ry: Math.PI / 2, s: [1, HH.masaa / 3 / FASAD_H, 1] }))
 /** ambang di atas bukaan ke ruang masjid: dari plafon ruang masjid (HH.ceil) sampai plafon Mas'a, di muka dalam dinding lantai atas */
 export const fasciaRuns = (): [Pt, Pt][] => [[[MASAA.x0 + 0.5, WEST_END], [MASAA.x0 + 0.5, Z_SOUTH + 0.5]]]
 /** dinding barat di atas atap bangunan utama */
@@ -100,12 +98,6 @@ export function pendants(): Mod[] {
     const green = z < MASAA.greenZ0 + 1.5 && z > MASAA.greenZ1 - 1.5
     return (green ? [-16, 16] : [-8, 0, 8]).map((x): Mod => ({ p: [MASAA_MID_X + x, CEIL_H + 0.24, z] }))
   }).filter((m) => Math.hypot(m.p[0] - MASAA_MID_X, m.p[2] - zr) > RING_SAFA.r + 0.6)
-}
-export function outerWalls(): Mod[] {
-  const h = HH.masaa / 3, up = HH.masaa - HH.main
-  // petak fasad yang menutup pintu lantai satu ke bangunan eskalator dan tangga tidak dipasang
-  const atDoor = (m: Mod) => m.p[0] > MASAA.x1 && m.p[1] < MASAA_UP.y + ANNEX.doorH && m.p[1] + h > MASAA_UP.y && ANNEXES.some((k) => Math.abs(m.p[2] - k.door) < FASAD_W / 2 + ANNEX.door)
-  return [...[0, 1, 2].flatMap((t) => along(t ? shellRuns() : groundRuns(), FASAD_W, t * h, h / FASAD_H, BOX)).filter((m) => !atDoor(m)), ...along(upperRuns(), FASAD_W, HH.main, up / FASAD_H, BOX)]
 }
 /**
  * Dinding penuh sebagai kotak (ruas, y0, y1): sama dengan `shellRuns` dari tanah sampai atap, kecuali di dinding timur, yang dibuka selebar pintu lantai satu ke tiap bangunan

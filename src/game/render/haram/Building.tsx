@@ -39,6 +39,9 @@ const DOMES = ROOF_DOMES.map<Mod>(([x, z, r]) => ({ p: [x, HH.main, z], s: [r, r
 /** kubah Safa: pusat, garis tengah 29 m dan tinggi puncak 40 m dari OSM (way 136524020) */
 const SAFA_AT = fromMasaa(0, MASAA.safaZ - 4)
 DOMES.push({ p: [SAFA_AT[0], HH.masaa, SAFA_AT[1]], s: [14.5, 10, 14.5] })
+/** kubah segi delapan di atas ujung Marwah: terlihat di foto udara dan satelit 2019 (docs/RISET-FASAD.md), garis tengah ±28 m diukur dari satelit; tingginya PERKIRAAN */
+const MARWAH_AT = fromMasaa(0, MASAA.marwahZ + 4)
+DOMES.push({ p: [MARWAH_AT[0], HH.masaa, MARWAH_AT[1]], s: [14, 9, 14] })
 
 /** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */
 const upperIndoors = (x: number, z: number) => inMainHall(x, z) || onEscUpper(x, z)

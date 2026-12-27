@@ -82,7 +82,7 @@ function build() {
 function Annex({ k }: { k: MasaaAnnex }) {
   const slope = Math.hypot(ANNEX.run, MASAA_UP.y)
   const [za, zb] = annexZ(k), zm = (za + zb) / 2, len = zb - za, top = annexTop(k), end = annexEnd(k), mouth = annexMouth(k), d = k.dir
-  const w = ANNEX.x1 - ANNEX.x0, xm = (ANNEX.x0 + ANNEX.x1) / 2, h = ANNEX.h, t = ANNEX.wallT, landMid = (top + end) / 2
+  const w = ANNEX.x1 - ANNEX.x0, xm = (ANNEX.x0 + ANNEX.x1) / 2, h = ANNEX.h, t = ANNEX.wallT, H1 = HH.masaa, landMid = (top + end) / 2
   const stairs = k.kind === 'tangga', rails = annexRails(), y = MASAA_UP.y
   const mat = <meshStandardMaterial color={CREAM} roughness={0.5} />
   return (
@@ -98,14 +98,20 @@ function Annex({ k }: { k: MasaaAnnex }) {
       <mesh position={[xm, h / 2, end - d * t / 2]}><boxGeometry args={[w, h, t]} />{mat}</mesh>
       {[ANNEX.x0 + 0.6, ANNEX.x1 - 0.6].map((x) => <mesh key={x} position={[x, h / 2, mouth + d * t / 2]}><boxGeometry args={[1.2, h, t]} />{mat}</mesh>)}
       <mesh position={[xm, (h + ANNEX.mouthH) / 2, mouth + d * t / 2]}><boxGeometry args={[w, h - ANNEX.mouthH, t]} />{mat}</mesh>
-      <mesh position={[xm, ANNEX.mouthH + 0.2, mouth - d * 0.02]}><boxGeometry args={[w, 0.4, t + 0.1]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>
+      <mesh position={[xm, ANNEX.mouthH + 0.2, mouth + d * 0.02]}><boxGeometry args={[w, 0.4, t + 0.1]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>
       <mesh position={[xm, h + 0.15, zm]}><boxGeometry args={[w + 0.4, 0.3, len + 0.4]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
+      {/* di atas ruangnya: dinding sampai setinggi atap Mas'a, atap, dan kaca atapnya (satelit 2019); lapisan luarnya modul `ms_*` */}
+      <mesh position={[ANNEX.x1 - t / 2, (h + H1) / 2, zm]}><boxGeometry args={[t, H1 - h, len]} />{mat}</mesh>
+      {[end - d * t / 2, mouth + d * t / 2].map((z) => <mesh key={z} position={[xm, (h + H1) / 2, z]}><boxGeometry args={[w, H1 - h, t]} />{mat}</mesh>)}
+      <mesh position={[xm, H1 - 0.1, zm]}><boxGeometry args={[w, 0.2, len]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
+      <mesh position={[xm, H1 + 0.45, zm]} castShadow><boxGeometry args={[7, 0.9, 17]} /><meshStandardMaterial color={WHITE} roughness={0.6} /></mesh>
+      <mesh position={[xm, H1 + 0.92, zm]}><boxGeometry args={[6.2, 0.06, 16.2]} /><meshStandardMaterial color="#a9c3cc" roughness={0.2} metalness={0.2} /></mesh>
       <mesh position={[xm - 0.3, y - MASAA_UP.slab / 2, landMid]}><boxGeometry args={[w + 0.6, MASAA_UP.slab, ANNEX.land]} /><meshStandardMaterial color={MARBLE} roughness={0.35} /></mesh>
       {/* kusen emas pintu ke lantai satu, dan papan nama di atasnya dari sisi bordes */}
       {[-1, 1].map((s) => <mesh key={s} position={[ANNEX.x0, y + ANNEX.doorH / 2, k.door + s * (ANNEX.door + 0.1)]}><boxGeometry args={[1.1, ANNEX.doorH, 0.2]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>)}
       <mesh position={[ANNEX.x0, y + ANNEX.doorH + 0.1, k.door]}><boxGeometry args={[1.1, 0.2, 2 * ANNEX.door + 0.4]} /><meshStandardMaterial color={GOLD} roughness={0.4} metalness={0.35} /></mesh>
       <Plaque lines={["MAS'A · LANTAI SATU", 'المسعى · الدور الأول']} position={[ANNEX.x0 + 0.58, y + ANNEX.doorH + 1.1, k.door]} ry={Math.PI / 2} width={4.2} />
-      <Plaque lines={[k.name, k.ar]} position={[xm, ANNEX.mouthH + 1.9, mouth - d * 0.08]} ry={d > 0 ? Math.PI : 0} width={7} />
+      <Plaque lines={[k.name, k.ar]} position={[xm, ANNEX.mouthH + 1.9, mouth - d * 0.95]} ry={d > 0 ? Math.PI : 0} width={7} />
       <Plaque lines={stairs ? ['TANGGA KE LANTAI DASAR', 'درج إلى الدور الأرضي'] : ['ESKALATOR KE LANTAI DASAR', 'سلم كهربائي إلى الدور الأرضي']} position={[MASAA.x1 - 0.62, y + ANNEX.doorH + 1.1, k.door]} ry={-Math.PI / 2} width={4.2} />
       {/* penunjuk ke lift: lajur di sisi timur bidang miring */}
       <EscSign t={{ ar: 'المصعد', en: 'ELEVATOR', id: 'LIFT', arrow: 'lurus' }} position={[ANNEX_LIFT.x, 4.2, k.foot + d * 2.2]} ry={d > 0 ? Math.PI : 0} width={1.7} />

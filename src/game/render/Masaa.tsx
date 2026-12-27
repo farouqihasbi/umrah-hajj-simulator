@@ -18,7 +18,7 @@ import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
 import { MasaaPintu } from './haram/MasaaPintu'
 import { MasaaUpper, PANTUL_MALAM, ShowIf, groundCeilShown, pantul } from './haram/MasaaUpper'
-import { CEIL_H, HILL_OFF, PANTUL, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, outerWalls, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
+import { CEIL_H, HILL_OFF, PANTUL, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture, triTexture } from './textures'
 
@@ -111,7 +111,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
     const shell = shellBoxes(), spans = [...new Set(shell.map((b) => `${b.y0}|${b.y1}`))].map((s) => s.split('|').map(Number))
     return {
       shell, shellGeo: spans.map(([y0, y1]) => runsGeo(shell.filter((b) => b.y0 === y0 && b.y1 === y1).map((b) => b.run), y0, y1, 4.5)), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
-      tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), mwall: placed(marwahWall()), beams: placed(westBeams()), pend: placed(pendants()), outer: placed(outerWalls()), low: placed(lowWall()),
+      tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), mwall: placed(marwahWall()), beams: placed(westBeams()), pend: placed(pendants()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
       posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
     }
@@ -176,7 +176,6 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       <InstLod name="dinding_marwah" items={g.mwall} />
       <InstLod name="ambang" items={g.beams} />
       <InstLod name="pembatas" items={g.low} />
-      <InstLod name="fasad" items={g.outer} />
       <InstLod name="tanda_hijau" items={g.marks} />
       <MasaaUpper night={night} />
       <MasaaPintu night={night} />
