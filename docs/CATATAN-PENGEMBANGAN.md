@@ -1696,3 +1696,15 @@ Cabang `claude/fasad-masaa`, dari `main` (`93965e4`). Acuan: `docs/RISET-FASAD.m
 - **Uji**: 1.060 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-masaa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan fasad Mas'a") dan digabung ke `main`.
+
+## Jalur kedua Jembatan Ajyad (2026-12-27)
+
+Cabang `claude/jalur-ajyad-timur`, dari `main` (`dbcd15c`). Acuan: `docs/RISET-TANGGA.md`.
+
+- **Jalur layang ±281 m** dari puncak Jembatan Ajyad, menyusuri dinding tenggara, mengitari ujung Safa, lalu turun 1:10 ke pelataran timur (`config/jalurAjyad.ts`, `render/haram/JalurAjyad.tsx`). Bisa dilalui dua arah, dan pelataran di bawahnya tetap bisa diseberangi.
+- **Ramp utama** dari 1:7,9 menjadi 1:7: bagian mendatarnya dipanjangkan supaya mulut cabangnya muat.
+- **Navigasi**: tujuan baru "Jalur timur Jembatan Ajyad"; sebagian jamaah berjalan di jalur ini.
+- **Segitiga per layar**, kualitas tinggi, 8 titik kali 8 arah: paling banyak 293.000.
+- **Uji**: 1.066 test, pemeriksaan tipe dan build lulus; 27 jalan otomatis (`rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-masaa.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

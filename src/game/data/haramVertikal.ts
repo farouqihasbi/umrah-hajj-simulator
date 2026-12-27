@@ -1,7 +1,7 @@
 import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
 import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fahd'
 import { fromFahd, type Pt } from '../config/haram'
-import { FAHD_RISES, INCLINES, TURUN_BASEMEN, bertembok, UPPER_H, holeRails, slabY } from '../config/haramStairs'
+import { FAHD_RISES, INCLINES, TURUN_BASEMEN, bertembok, jembatan, UPPER_H, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { PAGAR_15, TANGGA_15 } from '../config/pintuMasaa'
 import { fromMasaa } from '../config/world'
@@ -39,7 +39,7 @@ export function laneMods(l: Lane) {
 export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean; /** bertembok batu (render/haram/pagarBatu.ts), bukan berpagar kuningan */ batu?: boolean; /** dinding tepinya digambar sendiri (render/haram/JembatanAjyad.tsx) */ polos?: boolean; /** di antara dua dinding: pegangan tangan di dinding (`relingBasemen`), bukan pagar */ reling?: boolean }
 /** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, tangga Marwah, dan tangga luar Pintu 15 Mas'a */
 export const flights = (): Flight[] => [
-  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: bertembok(i), polos: i.id === 'ajyad', reling: i.slab === 'basemen' })),
+  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: bertembok(i), polos: jembatan(i), reling: i.slab === 'basemen' })),
   ...ANNEXES.filter((k) => k.kind === 'tangga').map((k): Flight => ({ bottom: fromMasaa(ANNEX.mid, k.foot), top: fromMasaa(ANNEX.mid, annexTop(k)), h0: 0, h1: MASAA_UP.y, width: ANNEX_DECK - 0.4, steps: true })),
   TANGGA_15,
 ]

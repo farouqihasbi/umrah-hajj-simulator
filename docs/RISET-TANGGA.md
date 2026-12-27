@@ -30,11 +30,14 @@ F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Ab
 Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
 Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Akun resmi pengelola (Maret 2024) dan panduan umrah Kementerian Haji menyebutnya sebagai jalur kursi roda dan disabilitas ke lantai satu [P2][P3]; keduanya hanya terbaca lewat kutipan hasil pencarian. Keadaan tahun 2026 belum dipastikan.
 
-## Jalur kedua Jembatan Ajyad (belum dibuat)
+## Jalur kedua Jembatan Ajyad
 
 - F3: di dekat puncak ramp, lantainya bercabang ke timur menjadi jalur layang di atas pelataran, dengan dinding tepi pejal, tiang di bawahnya, dan jembatan pendek ke bangunan masjid. Orang berjalan di atas dan di bawahnya.
-- F4: jalurnya menyusuri sisi tenggara masjid, mengitari ujung Safa, lalu ke utara timur menjauhi Mas'a menuju pelataran timur.
-- Di F4 letak Mas'a dan ujung Safa bergeser dari denah permainan, jadi jalurnya perlu disesuaikan dengan denah permainan, bukan disalin angkanya. Ketinggian, lebar dan titik turunnya belum diukur.
+- F4: lebarnya ±10 m. Jalurnya menyusuri sisi tenggara masjid, mengitari ujung Safa, lalu ke timur laut menjauhi Mas'a.
+- Di permainan (`src/game/config/jalurAjyad.ts`): sama, setinggi lantai atas (10,5 m), lalu turun 1:10 ke pelataran timur di (186; −27).
+- **Disesuaikan**: ujung Safa di F4 bergeser dari denah permainan, dan dunia permainan berakhir di x = 200, jadi ruas akhirnya mengarah ke utara, bukan ke timur laut.
+- **Perkiraan**: tinggi jalurnya, tempat dan kemiringan turunnya, letak tiang. **Belum dibuat**: jembatan pendek ke bangunan masjid.
+- Supaya mulut cabangnya muat, bagian mendatar di puncak ramp dipanjangkan dari 5 menjadi 14 m (perkiraan), jadi ramp utamanya 1:7. Panjang 88 m dari sumber tidak berubah.
 
 ## Tangga di Gerbang Raja Abdulaziz
 

@@ -6,11 +6,12 @@ import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapi
 import type { Pt } from '../../config/haram'
 import { FAHD, MEZ, MEZ_Y, bordesBelok, bordesLuar, fromFahd, mezanin, tanggaLuar, toFahd } from '../../config/fahd'
 import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
-import { FAHD_RISES, INCLINES, UPPER_H, bertembok, holeRails, holeStart, rect, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, bertembok, jembatan as digambarSendiri, holeRails, holeStart, rect, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
 import { BORDES_G1, BUKAAN_G1, G1, PINTU_G1 } from '../../config/tanggaGerbang1'
 import { RELING, relingBasemen, tembokBasemen, tembokG1, tembokLuar } from '../../data/haramVertikal'
 import { runBox } from './geo'
+import { JalurAjyad } from './JalurAjyad'
 import { JembatanAjyad } from './JembatanAjyad'
 import { reling, tembokBatu, type Tembok } from './pagarBatu'
 
@@ -24,9 +25,9 @@ function InclinePart({ i }: { i: Incline }) {
   const mid: [number, number, number] = [0, h / 2 - (T / 2) * Math.cos(th), run / 2 + (T / 2) * Math.sin(th)]
   // dinding tepi berujung tegak: kotak yang dimiringkan menjorok 0,4 m ke bordes dan menahan orang yang berbelok di sana
   const sides = useMemo(() => [-1, 1].map((s) => new Float32Array([0, 0.2].flatMap((w) => [[0, 0], [run, h]].flatMap(([z, y]) => [0, SIDE_H].flatMap((u) => [s * (i.width / 2 + w), y + u, z]))))), [i, run, h])
-  const posts = useMemo(() => (i.kind === 'ramp' && i.id !== 'ajyad' ? Array.from({ length: Math.floor(run / 8) }, (_, k) => (k + 1) * 8).filter((z) => z < run - 2) : []), [i, run])
-  // badan, dinding tepi dan papannya digambar JembatanAjyad.tsx
-  const jembatan = i.id === 'ajyad'
+  const posts = useMemo(() => (i.kind === 'ramp' && !digambarSendiri(i) ? Array.from({ length: Math.floor(run / 8) }, (_, k) => (k + 1) * 8).filter((z) => z < run - 2) : []), [i, run])
+  // badan, dinding tepi dan papannya digambar JembatanAjyad.tsx dan JalurAjyad.tsx
+  const jembatan = digambarSendiri(i)
   return (
     <>
       <group position={[i.bottom[0], i.h0, i.bottom[1]]} rotation={[0, yaw, 0]}>
@@ -155,5 +156,5 @@ function PintuMezanin({ s }: { s: 1 | -1 }) {
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /></RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /><JalurAjyad /></RigidBody>
 }
