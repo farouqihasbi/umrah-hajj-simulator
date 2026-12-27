@@ -11,10 +11,10 @@ Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" mem
 | Tinggi bordesnya | 5,25 m | **sekitar 3 m** (2,7 sampai 3,5) dari F1; cocok dengan garis peta 14 m yang sebagian besar bordes | sedang, satu foto |
 | Tangga basemen (Pintu 75–77, 81–83) | lubang berpagar kuningan | di letak yang sama pada F1 ada **tembok marmer putih setinggi ±1,2 m bermotif bintang segi delapan** dari garis hitam. **Dugaan** bahwa itu tembok lubang tangga; bisa juga tempat air minum | lemah |
 | Anak tangga dan pintu basemen | tangga lurus selebar 6,6 m, tiga pintu | tidak ada foto dekat yang bisa dibuka | belum ditemukan |
-| Jembatan (ramp) Ajyad, di kanan Gerbang Raja Abdulaziz | **belum ada** | landai dari pelataran ke lantai satu, **88 × 12 m** [B1][B2]; lurus kira-kira utara-selatan, dinding tepi putih pejal setinggi ±1,2 m, lantai marmer putih; orang lewat di bawah ujung atasnya; dari ujung atasnya ada cabang yang menyusuri sisi luar masjid ke timur laut [F3][F4][B1][B2] | kuat (ukuran dan bentuk) |
+| Jembatan (ramp) Ajyad, di kanan Gerbang Raja Abdulaziz | **belum ada** | landai dari pelataran ke lantai satu, **88 × 12 m** [B1][B2]; lurus kira-kira utara-selatan, dinding tepi putih pejal, lantai berwarna pucat (bahannya tidak terbaca); dari foto udara tampak ruang terbuka di bawah ujung atasnya, dan jalur landai kedua yang terus menyusuri sisi luar masjid [F3] | kuat (ukuran dan bentuk) |
 | Bab Ajyad (Pintu 3) | pintu lantai dasar | pintu **lantai satu** di (22; 158) [P1], tepat di ujung atas jembatan itu | kuat |
 | Tangga di kiri Gerbang Raja Abdulaziz | **belum ada** | tangga berbelok dua ruas di dinding, gaya pagar sama; pintu di bordes atas dan pintu lain di bawahnya [F5][F6]. Nomor pintunya tidak terbaca | kuat (bentuk), letak perkiraan |
-| Ramp kereta Syubaikah | **belum ada** | **5 × 200 m**, dari pelataran barat laut ke lantai satu perluasan Raja Fahd (2015) [B3] | ukuran dari satu sumber lewat kutipan pencarian; bentuk belum ditemukan |
+| Ramp kereta Syubaikah | **belum ada** | **5 × 200 m**, dari pelataran sisi Syubaikah ke lantai satu perluasan Raja Fahd (2015) [B3] | ukuran dari satu sumber lewat kutipan pencarian; bentuk belum ditemukan |
 
 ## Rincian pagar batu (F1, F2, F5, F6)
 
@@ -28,7 +28,7 @@ Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" mem
 
 F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Abdulaziz: ujung atas di sekitar Pintu 3 (22; 158), lalu turun ±88 m ke selatan. Ketelitiannya ±15 m.
 Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
-Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Sumber perjalanan 2026 masih menyebutnya sebagai jalan kursi roda, tetapi keadaan terakhirnya belum dipastikan.
+Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Akun resmi pengelola (Maret 2024) dan panduan umrah Kementerian Haji menyebutnya sebagai jalur kursi roda dan disabilitas ke lantai satu [P2][P3]; keduanya hanya terbaca lewat kutipan hasil pencarian. Keadaan tahun 2026 belum dipastikan.
 
 ## Yang tidak ditemukan
 
@@ -57,3 +57,5 @@ Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih a
 - B2. https://www.okaz.com.sa/article/1000259 (ukuran sama, dari direktur proyek pengelola; ada foto); dibuka.
 - B3. https://www.spa.gov.sa/1378186 (ramp Syubaikah); isinya hanya terbaca lewat kutipan hasil pencarian.
 - P1. OpenStreetMap, `docs/peta/gerbang-osm.json`, © kontributor OpenStreetMap, ODbL 1.0.
+- P2. https://x.com/AlharamainSA/status/1771687054390251589; hanya terbaca lewat kutipan hasil pencarian.
+- P3. Panduan Umrah, haj.gov.sa (EN-Umrah-visit-Guide.pdf); hanya terbaca lewat ringkasan pencarian.
