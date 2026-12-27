@@ -1707,4 +1707,4 @@ Cabang `claude/jalur-ajyad-timur`, dari `main` (`dbcd15c`). Acuan: `docs/RISET-T
 - **Segitiga per layar**, kualitas tinggi, 8 titik kali 8 arah: paling banyak 293.000.
 - **Uji**: 1.066 test, pemeriksaan tipe dan build lulus; 27 jalan otomatis (`rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-masaa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan jalur Ajyad") dan digabung ke `main`.
