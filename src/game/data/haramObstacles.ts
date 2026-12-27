@@ -7,7 +7,7 @@ import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
 import { PINTU, PINTU_DINDING } from '../config/pintuFahd'
-import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
+import { DOWN, HEADROOM, INCLINES, TEMBOK_BASEMEN, TURUN_BASEMEN, UPPER_H, inHole, rect, tembokLubang } from '../config/haramStairs'
 import { LIFT, MAIN_LIFTS } from '../logic/haramLift'
 import { inKaabaOrHijr } from './haramCrowd'
 import { FACILITIES, FACILITY_SIZE } from './haramFacilities'
@@ -50,6 +50,7 @@ function grid(pts: Pt[], cell = 10) {
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad())
+const TEMBOK_LUBANG = TURUN_BASEMEN.flatMap(tembokLubang)
 const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL])
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
@@ -120,6 +121,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inPoly(x, z, MATAF_POLY)) return 'tidak ada lantai (Mataf di bawahnya)'
     // anak tangga paling atas masih setinggi lantai
     if (inHole(x, z, 0) && Math.abs((downHeight(x, z) ?? 9) - y) > 0.35) return 'lubang jalan turun'
+    if (TEMBOK_LUBANG.some(([a, b]) => distSeg(x, z, a, b) < TEMBOK_BASEMEN.half + CLEAR.screen)) return 'tembok tangga basemen'
     if (distPoly(x, z, MATAF_POLY) < CLEAR.rail) return 'pagar tepi Mataf'
     if (GROUND_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding luar'
     const utara = kaBlocked(x, z, 0)

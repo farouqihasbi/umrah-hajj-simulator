@@ -1,7 +1,7 @@
 import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
 import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fahd'
 import { fromFahd, type Pt } from '../config/haram'
-import { FAHD_RISES, INCLINES, UPPER_H, holeRails, slabY } from '../config/haramStairs'
+import { FAHD_RISES, INCLINES, TURUN_BASEMEN, UPPER_H, holeRails, slabY, tembokLubang } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { PAGAR_15, TANGGA_15 } from '../config/pintuMasaa'
 import { fromMasaa } from '../config/world'
@@ -35,10 +35,10 @@ export function laneMods(l: Lane) {
   }
 }
 
-export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean; /** bertembok batu (render/haram/pagarBatu.ts), bukan berpagar kuningan */ batu?: boolean; /** dinding tepinya digambar sendiri (render/haram/JembatanAjyad.tsx) */ polos?: boolean }
+export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean; /** bertembok batu (render/haram/pagarBatu.ts), bukan berpagar kuningan */ batu?: boolean; /** dinding tepinya digambar sendiri (render/haram/JembatanAjyad.tsx) */ polos?: boolean; /** di antara dua dinding: pegangan tangan di dinding, bukan pagar */ reling?: boolean }
 /** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, tangga Marwah, dan tangga luar Pintu 15 Mas'a */
 export const flights = (): Flight[] => [
-  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: i.id.startsWith('luar'), polos: i.id === 'ajyad' })),
+  ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga', batu: i.id.startsWith('luar'), polos: i.id === 'ajyad', reling: i.slab === 'basemen' })),
   ...ANNEXES.filter((k) => k.kind === 'tangga').map((k): Flight => ({ bottom: fromMasaa(ANNEX.mid, k.foot), top: fromMasaa(ANNEX.mid, annexTop(k)), h0: 0, h1: MASAA_UP.y, width: ANNEX_DECK - 0.4, steps: true })),
   TANGGA_15,
 ]
@@ -56,12 +56,21 @@ const sisiRuas = (f: Flight): Rail[] => {
 }
 /** tembok batu tangga luar Pintu 78 dan 80: sisi kedua ruasnya, bordes belok, dan bordes atas */
 export const tembokLuar = (): Rail[] => [...flights().filter((f) => f.batu).flatMap(sisiRuas), ...([1, -1] as const).flatMap((s) => { const k = bordesBelok(s), y = (h: number) => ([a, b]: [Pt, Pt]): Rail => ({ a, b, ya: h, yb: h }); return [...k.rails.map(y(k.h)), ...bordesLuar(s).rails.map(y(MEZ_Y))] })]
+/** tembok batu di sekeliling lubang satu tangga basemen (Pintu 81–83 di selatan, 75–77 di utara) */
+export const tembokBasemen = (s: 1 | -1): Rail[] => tembokLubang(TURUN_BASEMEN[s > 0 ? 0 : 1]).map(([a, b]) => ({ a, b, ya: 0, yb: 0 }))
+/** garis pegangan tangan di kedua dinding ruang tangga itu, setinggi permukaan tangganya; `masuk`: jaraknya dari dinding (ruangTangga di config/basemenFahd.ts selebar 0,15 m di luar tangga) */
+export const RELING = { h: 0.9, masuk: 0.12 } as const
+export function relingBasemen(s: 1 | -1): Rail[] {
+  const i = TURUN_BASEMEN[s > 0 ? 0 : 1], run = Math.hypot(i.top[0] - i.bottom[0], i.top[1] - i.bottom[1]), nx = -(i.top[1] - i.bottom[1]) / run, nz = (i.top[0] - i.bottom[0]) / run, e = i.width / 2 + 0.15 - RELING.masuk
+  // arah a → b dibalik di satu sisi, supaya dindingnya selalu di sebelah yang sama (render/haram/pagarBatu.ts `reling`)
+  return [-1, 1].map((k): Rail => { const kaki: Pt = [i.bottom[0] + nx * k * e, i.bottom[1] + nz * k * e], puncak: Pt = [i.top[0] + nx * k * e, i.top[1] + nz * k * e]; return k > 0 ? { a: puncak, b: kaki, ya: i.h1, yb: i.h0 } : { a: kaki, b: puncak, ya: i.h0, yb: i.h1 } })
+}
 /** semua pagar kuningan: sisi tiap bidang miring, bordes, sekeliling lubang pelat, bukaan eskalator, galeri, dan bordes bangunan naik Mas'a */
 export function rails(): Rail[] {
   const out: Rail[] = [], flat = (y: number) => ([a, b]: [Pt, Pt]) => { out.push({ a, b, ya: y, yb: y }) }
-  for (const f of flights()) if (!f.batu && !f.polos) out.push(...sisiRuas(f))
+  for (const f of flights()) if (!f.batu && !f.polos && !f.reling) out.push(...sisiRuas(f))
   for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) mezanin(s).rails.forEach(flat(mid))
-  for (const i of INCLINES) if (i.slab) holeRails(i).forEach(flat(slabY(i)))
+  for (const i of INCLINES) if (i.slab && i.slab !== 'basemen') holeRails(i).forEach(flat(slabY(i)))
   for (const g of [...MID_ESC, ...ROOF2_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   kaRails().forEach(flat(UPPER_H))

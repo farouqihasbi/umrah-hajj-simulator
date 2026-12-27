@@ -1604,3 +1604,17 @@ Cabang `claude/bentuk-tangga`, dari `main` (`44d891a`). Risetnya di `docs/RISET-
 - **Belum dikerjakan**: tembok lubang tangga basemen, tangga kiri Gerbang Raja Abdulaziz, ramp Syubaikah, jalur kedua Jembatan Ajyad yang menyusuri sisi luar masjid.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Keadaan Jembatan Ajyad tahun 2026 belum dipastikan.
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
+
+## Tembok lubang tangga basemen (2026-12-27)
+
+Cabang `claude/tembok-tangga-basemen`, dari `main` (`e7f40c8`). Risetnya di `docs/RISET-TANGGA.md`.
+
+- **Tembok** (`config/haramStairs.ts` `tembokLubang`, `data/haramVertikal.ts` `tembokBasemen`, `render/haram/Inclines.tsx` `TembokBasemen`): batu putih berpanel di tiga sisi lubang tangga Pintu 75–77 dan 81–83, tinggi 1,2 m, memakai bentuk yang sama dengan tangga luar Pintu 78 dan 80 (`pagarBatu.ts`). Pagar kuningannya tidak ada lagi.
+- **Di dalam lubang**: jeruji di kedua sisi tangga diganti pegangan tangan di dinding (`relingBasemen`).
+- **Papan nama** berdiri di atas tembok ujung, di depan tiang tengahnya.
+- **Halangan**: tabrakan dan `blockedAt` memakai tebal tembok; lubang hanya bisa dimasuki lewat puncak tangga.
+- **Perkiraan**: gaya, tinggi, dan pegangan tangannya. Foto dekat tangga basemen belum ada, dan F1 tidak bisa dibuka lagi hari ini (Wikimedia membatasi permintaan). Motif bintang segi delapan **tidak dibuat** karena menunggu kepastian pemilik.
+- **Segitiga per layar**, kualitas tinggi, titik yang sama dengan `main`: puncak tangga 81 turun dari 313.000 menjadi 294.000. Bordes Pintu 80 dari 301.400 menjadi 302.200 sesudah semua model dimuat, dan teras selatan sekitar 300.000 sampai 304.000 di keduanya: masih sedikit di atas batas 300.000.
+- **Uji**: 1044 test, pemeriksaan tipe dan build lulus. Dua belas jalan otomatis (`rute-basemen.json`) dan misi interior, umrah dan sai selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

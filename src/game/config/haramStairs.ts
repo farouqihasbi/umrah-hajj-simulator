@@ -101,3 +101,12 @@ export function holeRails(i: Incline): [Pt, Pt][] {
   const [a, b, c, d] = rect(i, holeStart(i), 1, 0.3)
   return [[a, b], [d, c], [a, d]]
 }
+/**
+ * Garis tengah tembok batu di sekeliling lubang tangga basemen, di pelataran: kedua sisi panjang dan ujung bawahnya; sisi puncak terbuka. Ujung bawahnya mundur `mundur` dari tepi lubang
+ * supaya seluruh temboknya berdiri di atas pelat. Tinggi 1,2 m dari foto (docs/RISET-TANGGA.md F1, keyakinan lemah).
+ */
+export const TEMBOK_BASEMEN = { h: 1.2, half: 0.19, mundur: 0.3 } as const
+export function tembokLubang(i: Incline): [Pt, Pt][] {
+  const [a, b, c, d] = rect(i, holeStart(i) - TEMBOK_BASEMEN.mundur / runOf(i), 1, TEMBOK_BASEMEN.mundur)
+  return [[a, b], [d, c], [a, d]]
+}
