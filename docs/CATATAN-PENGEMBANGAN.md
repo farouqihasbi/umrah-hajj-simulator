@@ -1669,4 +1669,4 @@ Cabang `claude/menara-haram`, dari `main` (`0047de1`). Acuan: `docs/RISET-MENARA
 - **Segitiga per layar**, kualitas tinggi, 10 titik kali 8 arah: paling banyak sekitar 303.000 (Mataf), sedikit di atas batas 300.000.
 - **Uji**: 1054 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-menara.json`, `rute-gerbang.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan menara") dan digabung ke `main`.
