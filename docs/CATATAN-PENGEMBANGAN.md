@@ -1695,4 +1695,4 @@ Cabang `claude/fasad-masaa`, dari `main` (`93965e4`). Acuan: `docs/RISET-FASAD.m
 - **Segitiga per layar**, kualitas tinggi, 8 titik kali 8 arah: paling banyak 294.000 (Mataf); di pelataran timur 242.000.
 - **Uji**: 1.060 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-masaa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan fasad Mas'a") dan digabung ke `main`.
