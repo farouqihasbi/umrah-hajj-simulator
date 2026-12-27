@@ -5,19 +5,20 @@ import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { FAHD_HALL, GATES, HH, MAIN_OUTER, MATAF_POLY, MINARETS, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
+import { FAHD_HALL, GATES, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
 import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
 import { MASAA, fromMasaa } from '../../config/world'
 import { MAIN_TAKIK, dindingBawah, takikSerambi } from '../../config/haramGates'
 import { levelAt } from '../../config/fahd'
+import { MENARA } from '../../config/menaraHaram'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, arcade, arcadeLamps, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, minarets, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, arcade, arcadeLamps, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -150,16 +151,9 @@ export function HaramColumns() {
   )
 }
 
-/** menara: dua ragam (89 m dan 137,5 m) */
+/** tabrakan menara (gambarnya di Fasad.tsx): di atap, dan sampai tanah untuk yang beralas */
 export function HaramMinarets() {
-  const g = useMemo(() => ({ low: minarets(false), tall: minarets(true) }), [])
-  return (
-    <>
-      <RigidBody type="fixed" colliders={false}>{MINARETS.map((m) => <CylinderCollider key={`${m.x},${m.z}`} args={[12, (m.h > 100 ? 3.6 : 2.8) + 1.4]} position={[m.x, 12, m.z]} />)}</RigidBody>
-      <InstLod name="menara89" items={g.low} shadow />
-      <InstLod name="menara137" items={g.tall} />
-    </>
-  )
+  return <RigidBody type="fixed" colliders={false}>{MENARA.map((m) => { const y0 = m.alas ? 0 : m.atap, h = (m.atap + 6 - y0) / 2; return <CuboidCollider key={`${m.x},${m.z}`} args={[m.w, h, m.w]} position={[m.x, y0 + h, m.z]} rotation={[0, m.ry, 0]} /> })}</RigidBody>
 }
 
 /** lampu sorot Mataf pada malam hari */

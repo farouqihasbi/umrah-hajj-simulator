@@ -479,7 +479,7 @@ MOD = {
     'lengkung': lambda l: dari_rhino('lengkungan', l), 'lengkung2': lambda l: lengkung(BAY2, H2, 1.05, 1.4, 3.5, 8.9, l),
     **{n: lambda l, n=n: baca_rhino(os.path.join(HERE, f'../rhino/out/interior_{n}.json'), l, uv, cermin_z=False) for n in ('pintu5', 'kanopi5')},      # pintu bernomor sayap Raja Fahd dan kanopinya
     'pagar': pagar, 'bola': bola, 'lentera': lentera, 'fasad': fasad,
-    'menara89': lambda l: menara(89, 2.8, (.55, .78), l), 'menara137': lambda l: menara(137.5, 3.6, (.42, .62, .8), l),
+    # menara dibuat build_fasad_haram.py
     'fasad_krem': fasad_krem, 'mercon': mercon, 'serambi': lambda l: utsmani('serambi', l), 'kubah_serambi': lambda l: utsmani('kubah', l), 'tiang_serambi': lambda l: utsmani('tiang', l), 'pilar_serambi': lambda l: utsmani('pilar', l), 'lampu_atap': lampu_atap, 'ventilasi': ventilasi, 'atap_kaca': atap_kaca,
     'kubah': lambda l: kubah('kubah', l), 'kubah_putih': lambda l: kubah('kubah_putih', l),
 }

@@ -3,17 +3,20 @@ import { Suspense, useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import type * as THREE from 'three'
 import { FASAD_URL, InstLod } from './InstLod'
-import { fasadMods, gerbangMods, kanopiFasad, type FasadModName } from './fasadModules'
+import { fasadMods, gerbangMods, kanopiFasad, menaraMods, type FasadModName } from './fasadModules'
 
 function Loaded() {
   const { materials } = useGLTF(FASAD_URL)
+  // menaranya jauh lebih terang daripada dindingnya, seperti di foto malam (docs/RISET-MENARA.md)
   // malam: batunya disorot lampu dari bawah, sama dengan dinding lain (render/stoneStyle.ts)
-  useEffect(() => { for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) if (!m.userData.sorot) { m.userData.sorot = 0.42; m.needsUpdate = true } }, [materials])
-  const g = useMemo(() => ({ dinding: Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], kanopi: kanopiFasad(), gerbang: gerbangMods() }), [])
-  return <>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /><InstLod name="fs_gerbang" items={g.gerbang} shadow /></>
+  useEffect(() => { for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) if (!m.userData.sorot) { m.userData.sorot = m.name === 'menara' ? 0.95 : 0.42; m.needsUpdate = true } }, [materials])
+  const g = useMemo(() => ({ dinding: Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], kanopi: kanopiFasad(), gerbang: gerbangMods(), kecil: menaraMods(89), besar: menaraMods(137) }), [])
+  return <>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /><InstLod name="fs_gerbang" items={g.gerbang} shadow />
+    <InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} />{g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow />}<InstLod name="menara_alas137" items={g.besar.alas} />
+  </>
 }
 
-/** fasad luar dan portal gerbang bangunan utama (penataan: fasadModules.ts). Diunduh setelah kawasan Haram tampil; sebelum itu dindingnya batu polos. Hanya gambar, tabrakannya di tempat lain */
+/** fasad luar, portal gerbang dan menara (penataan: fasadModules.ts). Diunduh setelah kawasan Haram tampil; sebelum itu dindingnya batu polos. Hanya gambar, tabrakannya di tempat lain */
 export function HaramFasad() {
   return <Suspense fallback={null}><Loaded /></Suspense>
 }

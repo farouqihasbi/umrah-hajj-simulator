@@ -4,6 +4,7 @@ import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fa
 import { AJYAD_PEJAL, ajyadHeight, tiangAjyad } from '../config/jembatanAjyad'
 import { BORDES_G1 } from '../config/tanggaGerbang1'
 import { dindingBawah, gateFrame, gateSpec, padatGerbang } from '../config/haramGates'
+import { diMenara } from '../config/menaraHaram'
 import { MATAF_Y } from '../config/turunMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
@@ -57,6 +58,8 @@ const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
   return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
 }
+/** jarak bebas orang dari badan menara */
+const PAD_MENARA = 0.35
 /** tiang, tiang pintu dan menara portal gerbang bangunan utama (render/haram/Gates.tsx) */
 const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
 const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, isi }) => {
@@ -136,6 +139,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inIsiKa(x, z, CLEAR.screen)) return 'sekat atau wadah Zamzam perluasan utara'
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
     if (inPortal(x, z, CLEAR.facility)) return 'portal gerbang'
+    if (diMenara(x, z, 0, PAD_MENARA)) return 'menara'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
     if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'

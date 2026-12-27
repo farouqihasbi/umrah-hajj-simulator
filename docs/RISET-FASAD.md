@@ -25,7 +25,7 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 - Serambi tinggi berplafon panel merah muda. Dinding dalamnya bertiga pintu, dengan jendela kembar dan jendela bulat di atas tiap pintu.
 - Di atasnya bidang belah ketupat dengan tiga jendela bertiga, deret konsol, pelipit, dan puncak bergerigi.
 - Dua menara marmer mengapit, masing-masing dengan jendela ramping berpuncak runcing dan lampu dinding.
-- Di permainan: lebar 24 m dan tinggi 30 m. Gerbang yang lebih kecil 25 m.
+- Di permainan: lebar 24 m dan tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `docs/RISET-MENARA.md`). Gerbang yang lebih kecil 25 m.
 
 **Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah, Al-Fath, Ajyad (5), Al-Hudaybiyah dan Al-Quds memakai bentuk yang sama karena foto dekatnya belum ada.
 Bentuk keenam gerbang itu yang sebenarnya **belum dipastikan**.
@@ -34,7 +34,6 @@ Bentuk keenam gerbang itu yang sebenarnya **belum dipastikan**.
 
 - Fasad timur Mas'a dan fasad Perluasan Raja Abdullah masih memakai modul lama.
 - Bab Ajyad (Pintu 3, lantai atas) masih berlengkung satu.
-- Menara: badannya masih silinder krem polos; aslinya bersegi dengan alas marmer.
 - Tulisan di medali dan di atas pintu.
 
 ## Foto

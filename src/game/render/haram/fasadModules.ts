@@ -1,6 +1,7 @@
 import { GATES, MAIN_OUTER, distSeg, inPoly, isMasaaSide, wallRuns, type Pt } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../config/haramEscalators'
 import { GERBANG_TIGA, dindingBawah, gateFrame, gateSpec } from '../../config/haramGates'
+import { MENARA } from '../../config/menaraHaram'
 import { PINTU_DINDING, PINTU_SAYAP } from '../../config/pintuFahd'
 import type { Mod, ModSpec } from './modules'
 
@@ -8,15 +9,16 @@ import type { Mod, ModSpec } from './modules'
  * Fasad luar Masjidil Haram bergaya Perluasan Raja Fahd (public/assets/buildings/fasad_haram.glb, tools/blender/build_fasad_haram.py; bentuknya dari foto: docs/RISET-FASAD.md).
  * Tiap modul setinggi penuh dinding (21 m). Letak pintu dan gerbang dari peta; SUSUNAN jendela di antaranya PERKIRAAN. Data murni; tabrakan ada di Building.tsx, Gates.tsx dan EscalatorBlocks.tsx.
  */
-export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_bawah' | 'fs_jembatan' | 'fs_gerbang'
+export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_bawah' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137'
 const DINDING: ModSpec = { lod: [34, 110], r: 12.6, cy: 10.5 }
 export const FASAD_MODULES: Record<FasadModName, ModSpec> = {
   fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_bawah: DINDING, fs_jembatan: DINDING,
   fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 },
+  menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 },
 }
 /** lebar modul (m), sama dengan `LEBAR` dan `SAMBUNG` di skrip pembuatnya */
 export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_bawah: 3.5, fs_jembatan: 4 } as const
-type Dinding = Exclude<FasadModName, 'fs_kanopi' | 'fs_gerbang'>
+type Dinding = Exclude<FasadModName, 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
 type Isi = [Dinding, /** lebar terpasang */ number]
 
 const P = 'fs_polos', J = 'fs_jendela', M = 'fs_masyrabiyah'
@@ -95,6 +97,11 @@ export function kanopiFasad(): Mod[] {
     out.push({ p: [q ? (p.at[0] + q.at[0]) / 2 : p.at[0], 0, q ? (p.at[1] + q.at[1]) / 2 : p.at[1]], ry: p.ry, s: [(q ? d + 5 : 6.2) / FS_W.fs_kanopi, 1, 1] })
   }
   return out
+}
+/** menara (config/menaraHaram.ts): badan dari atap ke atas, dan alas sampai tanah hanya untuk yang menonjol ke luar dinding */
+export const menaraMods = (tinggi: 89 | 137): { badan: Mod[]; alas: Mod[] } => {
+  const list = MENARA.filter((m) => (m.h > 100 ? 137 : 89) === tinggi), mod = (m: (typeof MENARA)[number]): Mod => ({ p: [m.x, 0, m.z], ry: m.ry })
+  return { badan: list.map(mod), alas: list.filter((m) => m.alas).map(mod) }
 }
 /** portal tiga lengkung semua gerbang lantai dasar bangunan utama; gerbang yang lebih rendah dipendekkan */
 export const gerbangMods = (): Mod[] => GATES.filter((g) => gateSpec(g).tiga).map((g) => { const f = gateFrame(g); return { p: [f.x, 0, f.z], ry: f.ry, s: [1, gateSpec(g).h / GERBANG_TIGA.h, 1] } })

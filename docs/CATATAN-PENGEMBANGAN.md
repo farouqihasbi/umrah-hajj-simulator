@@ -1656,3 +1656,17 @@ Cabang `claude/pegangan-basemen`, di atas `claude/fasad-haram`. Diambil dari cab
 - **Uji**: 1052 test, pemeriksaan tipe dan build lulus; delapan jalan otomatis (`rute-basemen.json`) lulus.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan ketiganya") dan digabung ke `main`.
+
+## Menara Masjidil Haram (2026-12-27)
+
+Cabang `claude/menara-haram`, dari `main` (`0047de1`). Acuan: `docs/RISET-MENARA.md`.
+
+- **Tiga belas menara** (`menara_hr89`, `menara_hr137` di `fasad_haram.glb`; penataan `config/menaraHaram.ts`): badan marmer persegi, segi delapan, balkon bertiang, batang ubin putih, kubah berusuk dan pucuk emas. Searah gerbang di dekatnya. Letak dan tinggi tidak berubah.
+- **Ruang salat lebih lega**: menara di dalam garis dinding mulai dari atap. Sebelumnya alasnya menelan tiang dan rak, dan menghalangi jalur ramp di dekat Gerbang Umrah (jarak ke sumbunya 1,5 m).
+- Menara yang beralas sampai tanah sekarang ikut diperiksa di jalur jamaah (`diMenara`).
+- **Malam**: menara disorot lebih terang daripada dinding.
+- **Muatan**: menara lama dibuang dari `masjid.glb` (1.035 menjadi 766 KB, muatan awal); `fasad_haram.glb` 909 menjadi sekitar 1.240 KB, diunduh setelah kawasan tampil. Skrip `build_tahap2.py` tidak lagi membuat menara; GLB-nya dipangkas langsung, tidak dibangun ulang.
+- **Segitiga per layar**, kualitas tinggi, 10 titik kali 8 arah: paling banyak sekitar 301.000 (teras selatan).
+- **Uji**: 1054 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-menara.json`, `rute-gerbang.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.
