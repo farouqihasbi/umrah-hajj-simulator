@@ -1571,3 +1571,4 @@ Cabang `claude/abdullah-isi-ruang`, dari `main` (`eb017aa`). Lantai dasar gedung
 - **Penataan simulasi**: letak, luas dan jumlah area, letak area wanita, rak, wadah dan papan. Tidak ada sumber yang menyebut letaknya.
 - **Belum dikerjakan**: lantai atas gedung ini masih tanpa karpet dan jamaah.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
+- **Status**: disetujui pemilik proyek ("tayangkan") dan digabung ke `main`.

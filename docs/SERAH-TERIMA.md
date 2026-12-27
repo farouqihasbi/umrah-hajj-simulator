@@ -4,9 +4,9 @@ Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-
 
 ## Posisi terakhir
 
-- **Tayang** di manasik.kloterin.id: `main` = `eb017aa`.
-- **Menunggu persetujuan pemilik**: cabang `claude/abdullah-isi-ruang` (isi lantai dasar Perluasan Raja Abdullah). Belum boleh digabung ke `main` sebelum pemilik menyetujui tahap ini, misalnya dengan "tayangkan".
-- **Usulan tahap berikutnya**: isi lantai atas Perluasan Raja Abdullah. Setelah itu sisa Masjidil Haram, lalu Madinah.
+- **Tayang** di manasik.kloterin.id: `main`, termasuk isi lantai dasar Perluasan Raja Abdullah.
+- **Sedang dikerjakan**: cabang `claude/abdullah-lantai-atas` (isi lantai atas Perluasan Raja Abdullah). Belum boleh digabung ke `main` sebelum pemilik menyetujui tahap ini.
+- **Setelah itu**: sisa Masjidil Haram, lalu Madinah.
 - Cabang `claude/interior-plafon-lantai` dan `claude/interior-kepala-tiang` sudah usang: jangan digabung.
 
 ## Cara kerja
