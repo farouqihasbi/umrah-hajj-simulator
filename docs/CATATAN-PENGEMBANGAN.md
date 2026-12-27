@@ -1603,4 +1603,4 @@ Cabang `claude/bentuk-tangga`, dari `main` (`44d891a`). Risetnya di `docs/RISET-
 - **Jalan otomatis lama yang gagal**: 4 dari 18 di `rute-pintu.json` (eskalator naik b1 dan t1, turun b1, tahan dinding luar), semuanya di Perluasan Raja Abdullah. Hasilnya sama di `main`, jadi bukan dari tahap ini; penyebabnya belum diperiksa.
 - **Belum dikerjakan**: tembok lubang tangga basemen, tangga kiri Gerbang Raja Abdulaziz, ramp Syubaikah, jalur kedua Jembatan Ajyad yang menyusuri sisi luar masjid.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Keadaan Jembatan Ajyad tahun 2026 belum dipastikan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
