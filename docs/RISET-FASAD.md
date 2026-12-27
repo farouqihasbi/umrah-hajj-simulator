@@ -30,14 +30,19 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 **Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah, Al-Fath, Ajyad (5), Al-Hudaybiyah dan Al-Quds memakai bentuk yang sama karena foto dekatnya belum ada.
 Bentuk keenam gerbang itu yang sebenarnya **belum dipastikan**.
 
+## Bab Ajyad (Pintu 3, lantai atas)
+
+- Foto udara F3 (2019): ujung Jembatan Ajyad masuk langsung ke bukaan di dinding lantai atas. **Tidak terlihat portal atau gerbang yang menonjol di sana.** Saat difoto, bagian bangunan itu masih dikerjakan.
+- Di permainan: dinding menerus setinggi 21 m dengan tiga pintu 3,4 × 3,7 m di bawah tritisan rata. Jumlah dan bentuk pintunya **perkiraan**; foto dekat dan keadaan sesudah 2019 belum ditemukan.
+
 ## Belum dikerjakan
 
 - Fasad timur Mas'a dan fasad Perluasan Raja Abdullah masih memakai modul lama.
-- Bab Ajyad (Pintu 3, lantai atas) masih berlengkung satu.
 - Tulisan di medali dan di atas pintu.
 
 ## Foto
 
+- F3: lihat `docs/RISET-TANGGA.md` (Great Mosque of Mecca1.jpg, 2019).
 - F1, F5, F6, F7: lihat `docs/RISET-TANGGA.md`.
 - F8 sama dengan F7 (One of main entrance Grand mosque of Kaaba.jpg): dilihat utuh untuk susunan gerbang, menara pengapit dan jendela rampingnya.
 - F9. المسجد الحرام بوابة ١ المآذن.jpg, Wikimedia Commons: muka Gerbang 1 dari bawah, malam. Hanya dilihat; pembuat dan lisensinya belum dicatat (Commons sedang membatasi permintaan).

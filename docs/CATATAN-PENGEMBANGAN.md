@@ -1670,3 +1670,15 @@ Cabang `claude/menara-haram`, dari `main` (`0047de1`). Acuan: `docs/RISET-MENARA
 - **Uji**: 1054 test, pemeriksaan tipe dan build lulus; 15 jalan otomatis (`rute-menara.json`, `rute-gerbang.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan menara") dan digabung ke `main`.
+
+## Bab Ajyad, Pintu 3 (2026-12-27)
+
+Cabang `claude/bab-ajyad`, dari `main` (`454f072`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Portal 25 m berlengkung satu dihapus**: foto udara 2019 tidak memperlihatkan portal di ujung Jembatan Ajyad. Kaki portal di pelataran ikut hilang, jadi kolong jembatannya lebih lapang.
+- **Penggantinya** (`fs_ajyad`, `PINTU_ATAS`, `PintuAtas` di `Gates.tsx`): dinding yang menerus dengan tiga pintu di lantai atas, tritisan rata, dan papan nama di bibir tritisan. Ketiga pintunya bisa dilewati.
+- Dinding tepi dan balok jembatan diperpanjang sampai muka dinding masjid.
+- **Segitiga per layar**, kualitas tinggi, 5 titik kali 8 arah: paling banyak 300.000 (teras selatan).
+- **Uji**: 1055 test, pemeriksaan tipe dan build lulus; 23 jalan otomatis (`rute-ajyad.json`, `rute-tangga.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

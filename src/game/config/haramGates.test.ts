@@ -32,7 +32,7 @@ test('semua gerbang bisa dilewati, termasuk Gerbang Raja Abdullah sejak zonanya 
 })
 
 test('ukuran portal: bukaan setinggi orang bebas, dan empat gerbang utama ada', () => {
-  for (const g of GATES) { const s = gateSpec(g); expect(s.spring).toBeGreaterThan(4); expect(s.clear).toBeGreaterThan(s.spring); expect(s.h).toBeGreaterThan(s.clear + 5) }
+  for (const g of GATES.filter((q) => !q.atas)) { const s = gateSpec(g); expect(s.spring).toBeGreaterThan(4); expect(s.clear).toBeGreaterThan(s.spring); expect(s.h).toBeGreaterThan(s.clear + 5) }
   expect([...MAIN_GATES].sort()).toEqual(['abdulaziz', 'abdullah', 'fahd', 'salam'])
 })
 

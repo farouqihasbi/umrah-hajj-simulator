@@ -1,6 +1,6 @@
 import { GATES, MAIN_OUTER, distSeg, inPoly, isMasaaSide, wallRuns, type Pt } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../config/haramEscalators'
-import { GERBANG_TIGA, dindingBawah, gateFrame, gateSpec } from '../../config/haramGates'
+import { GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec } from '../../config/haramGates'
 import { MENARA } from '../../config/menaraHaram'
 import { PINTU_DINDING, PINTU_SAYAP } from '../../config/pintuFahd'
 import type { Mod, ModSpec } from './modules'
@@ -9,15 +9,15 @@ import type { Mod, ModSpec } from './modules'
  * Fasad luar Masjidil Haram bergaya Perluasan Raja Fahd (public/assets/buildings/fasad_haram.glb, tools/blender/build_fasad_haram.py; bentuknya dari foto: docs/RISET-FASAD.md).
  * Tiap modul setinggi penuh dinding (21 m). Letak pintu dan gerbang dari peta; SUSUNAN jendela di antaranya PERKIRAAN. Data murni; tabrakan ada di Building.tsx, Gates.tsx dan EscalatorBlocks.tsx.
  */
-export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_bawah' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137'
+export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137'
 const DINDING: ModSpec = { lod: [34, 110], r: 12.6, cy: 10.5 }
 export const FASAD_MODULES: Record<FasadModName, ModSpec> = {
-  fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_bawah: DINDING, fs_jembatan: DINDING,
+  fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_ajyad: DINDING, fs_jembatan: DINDING,
   fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 },
   menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 },
 }
 /** lebar modul (m), sama dengan `LEBAR` dan `SAMBUNG` di skrip pembuatnya */
-export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_bawah: 3.5, fs_jembatan: 4 } as const
+export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_ajyad: PINTU_ATAS.lebar, fs_jembatan: 4 } as const
 type Dinding = Exclude<FasadModName, 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
 type Isi = [Dinding, /** lebar terpasang */ number]
 
@@ -66,11 +66,13 @@ function sudut(poly: Pt[], boleh: (r: [Pt, Pt]) => boolean = () => true): Petak[
 }
 /** dinding luar bangunan utama; ruas di balik menara gerbang tidak digambar */
 export function dindingUtama(): Petak[] {
-  const gates = GATES.filter((g) => g.on === 'main'), runs = wallRuns(MAIN_OUTER, gates.map((g) => g.pos), gateSpec(gates[0]).half + gateSpec(gates[0]).pier - 0.1).filter((r) => !isMasaaSide(r))
+  const tiga = GATES.filter((g) => gateSpec(g).tiga), atas = GATES.filter((g) => g.atas).map((g) => g.pos)
+  const runs = wallRuns(MAIN_OUTER, tiga.map((g) => g.pos), gateSpec(tiga[0]).half + gateSpec(tiga[0]).pier - 0.1).filter((r) => !isMasaaSide(r))
   return runs.flatMap(([a, b]) => {
-    const di = (list: Pt[], half: number, isi: Dinding): Bukaan[] => list.filter((p) => distSeg(...p, a, b) < 0.5).map((p) => ({ at: jarak(a, b, p), half, isi }))
-    return sisi(a, b, MAIN_OUTER, [...di(PINTU_DINDING.map((p) => p.at), FS_W.fs_pintu / 2, 'fs_pintu'), ...di(MEZ_DOORS, ESC.door, 'fs_mezanin'), ...di(ESC_DOORS, ESC.door, 'fs_jembatan')])
-  }).concat(sudut(MAIN_OUTER, (r) => !isMasaaSide(r)), dindingBawah().flatMap(([a, b]) => sisi(a, b, MAIN_OUTER, [{ at: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, half: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, isi: 'fs_bawah' }])))
+    // titik gerbang lantai atas di peta sedikit di luar garis dinding
+    const di = (list: Pt[], half: number, isi: Dinding): Bukaan[] => list.filter((p) => distSeg(...p, a, b) < (isi === 'fs_ajyad' ? 2.5 : 0.5)).map((p) => ({ at: jarak(a, b, p), half, isi }))
+    return sisi(a, b, MAIN_OUTER, [...di(PINTU_DINDING.map((p) => p.at), FS_W.fs_pintu / 2, 'fs_pintu'), ...di(MEZ_DOORS, ESC.door, 'fs_mezanin'), ...di(ESC_DOORS, ESC.door, 'fs_jembatan'), ...di(atas, PINTU_ATAS.lebar / 2, 'fs_ajyad')])
+  }).concat(sudut(MAIN_OUTER, (r) => !isMasaaSide(r)))
 }
 /** kedua bangunan eskalator, sampai 21 m; di atasnya rumah tangga atap yang polos. Pintu masuknya bukaan besar, jadi hanya bagian atasnya yang dilapisi */
 export const dindingEskalator = (): Petak[] => ESC_BLOCKS.flatMap((k) => {

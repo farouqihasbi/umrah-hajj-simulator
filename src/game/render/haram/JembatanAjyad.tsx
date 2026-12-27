@@ -24,14 +24,14 @@ export function bentukAjyad() {
   const { panjang: L, datar: D, masuk: M, lebar: W, jalan, dinding: H, tebal: T, tiang } = AJYAD, w = W / 2, d = jalan / 2, y = tinggiAjyad, B = AJYAD_BUKA
   /** lajur setebal y0..y1 terhadap permukaan jembatan, dari jarak z0 sampai kaki */
   const lajur = (z0: number, y0: number, y1: number): P[] => [[z0, UPPER_H + y0], [D, UPPER_H + y0], [L, y0], [L, y1], [D, UPPER_H + y1], [z0, UPPER_H + y1]]
-  // di dalam portal dinding tepinya tidak perlu: diapit kedua pilar gerbang
-  const tepi = [-1, 1].flatMap((s) => { const a = s > 0 ? d : -w, b = s > 0 ? w : -d; return [sisi(lajur(3, -T, H), a, b), sisi(lajur(3, H, H + 0.14), a - 0.1, b + 0.1), sisi(lajur(3, -T - 0.12, -T + 0.12), a - 0.08, b + 0.08)] })
+  // dinding tepi dan baloknya menerus sampai muka dinding masjid (1,7 m di belakang titik gerbang)
+  const tepi = [-1, 1].flatMap((s) => { const a = s > 0 ? d : -w, b = s > 0 ? w : -d; return [sisi(lajur(-1.7, -T, H), a, b), sisi(lajur(-1.7, H, H + 0.14), a - 0.1, b + 0.1), sisi(lajur(-1.7, -T - 0.12, -T + 0.12), a - 0.08, b + 0.08)] })
   return {
     lantai: mergeGeometries([sisi([[-M, UPPER_H - T], [D, UPPER_H - T], [L, 0], [L, 0.012], [D, UPPER_H + 0.012], [-M, UPPER_H + 0.012]], -d, d)])!,
     tepi: mergeGeometries([...tepi, ...[-1, 1].map((s) => kotak(s * (w - 0.15), 0.72, L + 0.1, 0.62, 1.44, 0.62))])!,
     badan: mergeGeometries([
       sisi([[B, 0], [L, 0], [L, 0.01], [B, y(B) - T + 0.05]], -w + 0.06, w - 0.06),
-      ...[-4.2, 0, 4.2].map((x) => sisi([[2, UPPER_H - T - 0.9], [D, UPPER_H - T - 0.9], [B, y(B) - T - 0.9], [B, y(B) - T], [D, UPPER_H - T], [2, UPPER_H - T]], x - 0.35, x + 0.35)),
+      ...[-4.2, 0, 4.2].map((x) => sisi([[-1.7, UPPER_H - T - 0.9], [D, UPPER_H - T - 0.9], [B, y(B) - T - 0.9], [B, y(B) - T], [D, UPPER_H - T], [-1.7, UPPER_H - T]], x - 0.35, x + 0.35)),
       ...tiang.flatMap((z) => { const h = y(z) - T - 0.9; return [kotak(0, h - 0.35, z, W - 1.4, 0.9, 1.1), ...[-4.2, 4.2].map((x) => kotak(x, h / 2, z, 0.9, h, 0.9))] }),
     ])!,
   }

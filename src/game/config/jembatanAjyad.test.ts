@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { inCityBuilding } from './abraj'
 import { UPPER_H, fromFahd, tanggaLuar } from './fahd'
-import { GATES, MAIN_OUTER, MINARETS, distPoly, inPoly, startHeight } from './haram'
+import { GATES, HH, MAIN_OUTER, MINARETS, distPoly, inPoly, startHeight } from './haram'
 import { dindingBawah, gateFrame, gatePoint, gateSpec } from './haramGates'
 import { incline, inclineHeight, slopeOf } from './haramStairs'
 import { AJYAD, AJYAD_BUKA, AJYAD_DATAR, ajyadHeight, dariAjyad, diAjyad, tiangAjyad, tinggiAjyad } from './jembatanAjyad'
@@ -16,7 +16,7 @@ describe('Jembatan Ajyad', () => {
     const f = gateFrame(g); expect(Math.sin(f.ry - AJYAD.ry)).toBeCloseTo(0, 6); expect(Math.cos(f.ry - AJYAD.ry)).toBeCloseTo(1, 6)
     for (const [x, z] of [[3, 40], [-5, 88]]) { const a = gatePoint(f, x, z), b = diAjyad(x, z); expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeLessThan(1e-6); expect(dariAjyad(...b)[1]).toBeCloseTo(z, 6) }
     expect(Math.hypot(g.pos[0] - 22, g.pos[1] - 158.4)).toBeLessThan(2)
-    expect(AJYAD.panjang).toBe(88); expect(AJYAD.lebar).toBe(12); expect(AJYAD.lebar).toBeLessThan(2 * gateSpec(g).half)
+    expect(AJYAD.panjang).toBe(88); expect(AJYAD.lebar).toBe(12); expect(AJYAD.jalan).toBeCloseTo(2 * gateSpec(g).half, 6)
   })
   test('permukaannya menerus dari pelataran sampai pelat lantai atas, lebih landai daripada 1:7', () => {
     for (let z = AJYAD.datar; z <= AJYAD.panjang; z += 4) expect(inclineHeight(i, diAjyad(0, z)[0], diAjyad(0, z)[1])!).toBeCloseTo(tinggiAjyad(z), 6)
@@ -36,7 +36,7 @@ describe('Jembatan Ajyad', () => {
     for (const s of [1, -1] as const) { const t = tanggaLuar(s); expect(startHeight(0, ...fromFahd(s * t.u, t.b))).toBe(t.h); expect(startHeight(0, ...fromFahd(s * (t.u0 + 2), t.b))).toBeGreaterThan(t.h + 1) }
   })
   test('Pintu 3 hanya di lantai atas: di lantai dasar tertutup dinding', () => {
-    expect(gateSpec(g).y).toBe(UPPER_H); expect(gateSpec(g).h + UPPER_H).toBe(25)
+    expect(gateSpec(g).y).toBe(UPPER_H); expect(gateSpec(g).h + UPPER_H).toBe(HH.main)
     for (const [a, b] of dindingBawah()) { for (const p of [a, b]) expect(distPoly(...p, MAIN_OUTER)).toBeLessThan(0.01); expect(blockedAt((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2)).toBe('dinding luar') }
     for (let z = -2; z < 5; z++) expect(blockedAt(...(([x, q]) => [x, UPPER_H, q] as const)(diAjyad(0, z)))).toBeNull()
     expect(blockedAt(...(([x, q]) => [x, tinggiAjyad(40), q] as const)(diAjyad(5.6, 40)))).toBe('dinding tepi jembatan'); expect(ajyadHeight(...diAjyad(7, 40))).toBeNull()

@@ -3,7 +3,7 @@ import { GATES } from '../../config/haram'
 import { gateSpec } from '../../config/haramGates'
 import { gateGeometry } from './gateGeo'
 
-const specs = [...new Map(GATES.map((g) => [JSON.stringify(gateSpec(g)), gateSpec(g)])).values()]
+const specs = [...new Map(GATES.filter((g) => !g.atas && !gateSpec(g).tiga).map((g) => [JSON.stringify(gateSpec(g)), gateSpec(g)])).values()]
 
 test('gerbang: ringan untuk HP (di bawah 9 ribu segitiga dan paling banyak enam bahan)', () => {
   for (const s of specs) {

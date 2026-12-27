@@ -27,7 +27,9 @@ H = 21.0
 ALAS, PITA, POT, FRIS, MEDALI, GIGI, PUNCAK = .75, (2.45, 3.4), 4.5, (14.4, 16.0), 17.45, (18.6, 19.1), 20.45
 LEBAR = {'fs_polos': 3.0, 'fs_jendela': 5.6, 'fs_masyrabiyah': 9.0, 'fs_pintu': 4.5, 'fs_mezanin': 4.0}
 # modul penyambung: digambar dari jauh memakai potret `fs_polos`
-SAMBUNG = {'fs_lajur': 1.0, 'fs_atas': 3.0, 'fs_bawah': 3.5, 'fs_jembatan': 4.0}; BUKA_ATAS, BUKA_BAWAH, JEMBATAN = 9.3, 10.5, (9.9, 15.75)
+SAMBUNG = {'fs_lajur': 1.0, 'fs_atas': 3.0, 'fs_jembatan': 4.0, 'fs_ajyad': 14.0}; BUKA_ATAS, JEMBATAN = 9.3, (9.9, 15.75)
+# Bab Ajyad: tiga pintu di lantai atas (setengah lebar bukaan, tebal tiang di antaranya, lantai, ambang)
+AJYAD = {'half': 5.7, 'tiang': .6, 'y0': 10.5, 'y1': 14.2}
 PINTU_H, PINTU_W = 4.2, 1.4
 GERBANG = {'half': 7.0, 'pier': 5.0, 'h': 30.0, 'depan': 3.0, 'dinding': -1.9, 'tiang': 2.35, 'pintu': 5.2, 'puncak': 14.0}
 
@@ -240,6 +242,11 @@ def tiang(m, x, z, y0, y1, r, n='putih', seg=10):
 
 
 # ---------------------------------------------------------------- modul dinding
+def medali_dinding(m, cx, y=MEDALI, r=.62, k=18):
+    t = U('medali')
+    for i in range(k):
+        a, b = i * math.tau / k, (i + 1) * math.tau / k; f = lambda q: (t[0] + (t[2] - t[0]) * (.5 + .48 * math.cos(q)), t[1] + (t[3] - t[1]) * (.5 + .48 * math.sin(q))); p = lambda q, z: V(cx + r * math.cos(q), y + r * math.sin(q), z)
+        m.quad(B, [V(cx, y, .15), p(a, .13), p(b, .13)], [((t[0] + t[2]) / 2, (t[1] + t[3]) / 2), f(a), f(b)]); m.quad(B, [p(a, .13), p(a, .05), p(b, .05), p(b, .13)], [f(a), f(a), f(b), f(b)])
 def kulit(m, W, bolong=None, hias=True):
     """lapisan yang menerus di semua petak: alas granit, marmer, pita bawah, fris, medali, lis bergigi dan puncak. `bolong` = [(x0, x1, y0, y1)]: tempat yang tidak dilapisi marmer"""
     w = W / 2; Z = .06; bolong = bolong or []
@@ -268,12 +275,7 @@ def kulit(m, W, bolong=None, hias=True):
     pita('granit', 0, ALAS, .14, 2.4, 'granit'); pita('pita', *PITA, .15, 4.2, 'hijau'); pita('fris', *FRIS, .2, 4.6, 'hijau')
     pita('gigi', GIGI[0] - .12, GIGI[1], .3, 3); pita('kaki', PUNCAK, H, .34, 3)
     if not hias: return
-    # medali kosong
-    t = U('medali'); r = .62; k = 18
-    for i in range(k):
-        a, b = i * math.tau / k, (i + 1) * math.tau / k; f = lambda q: (t[0] + (t[2] - t[0]) * (.5 + .48 * math.cos(q)), t[1] + (t[3] - t[1]) * (.5 + .48 * math.sin(q)))
-        m.quad(B, [V(0, MEDALI, .15), V(r * math.cos(a), MEDALI + r * math.sin(a), .13), V(r * math.cos(b), MEDALI + r * math.sin(b), .13)], [((t[0] + t[2]) / 2, (t[1] + t[3]) / 2), f(a), f(b)])
-        m.quad(B, [V(r * math.cos(a), MEDALI + r * math.sin(a), .13), V(r * math.cos(a), MEDALI + r * math.sin(a), .05), V(r * math.cos(b), MEDALI + r * math.sin(b), .05), V(r * math.cos(b), MEDALI + r * math.sin(b), .13)], [f(a), f(a), f(b), f(b)])
+    medali_dinding(m, 0)      # medali kosong
     # bola di tepi atas, satu di tiap batas petak
     m.lathe(B, [(.2, 0), (.2, .16), (.1, .2), (.12, .26), (.27, .44), (.27, .56), (.14, .74), (0, .78)], 8, V(-w, H, .12), U('putih'))
 
@@ -288,9 +290,28 @@ def fs_lajur():
 def fs_atas():
     """bagian atas dinding saja (di atas pintu besar bangunan eskalator)"""
     W = SAMBUNG['fs_atas']; m = Mesh(); kulit(m, W, [(-W / 2, W / 2, 0, BUKA_ATAS)]); return m
-def fs_bawah():
-    """dinding lantai dasar saja (di bawah gerbang lantai atas)"""
-    W = SAMBUNG['fs_bawah']; m = Mesh(); kulit(m, W, [(-W / 2, W / 2, BUKA_BAWAH, H + 1)], False); return m
+def belakang(m, n, x0, x1, y0, y1, z, q=(0, 0, 1, 1)):
+    """bidang yang menghadap ke dalam bangunan"""
+    a, b, c, d = U(n, *q); m.quad(B, [V(x1, y0, z), V(x0, y0, z), V(x0, y1, z), V(x1, y1, z)], [(a, b), (c, b), (c, d), (a, d)])
+def fs_ajyad():
+    """Bab Ajyad (Pintu 3) di ujung Jembatan Ajyad: dindingnya menerus, dengan tiga pintu di lantai atas di bawah tritisan rata. Foto udara 2019 (F3) tidak memperlihatkan portal di sini; bentuk pintunya PERKIRAAN"""
+    W, q = SAMBUNG['fs_ajyad'], AJYAD; m = Mesh(); h, y0, y1, w, D = q['half'], q['y0'], q['y1'], W / 2, -.45; kulit(m, W, [(-h, h, y0, y1)], False); [medali_dinding(m, cx) for cx in (-W / 3, 0, W / 3)]
+    lebar = (2 * h - 2 * q['tiang']) / 3; X = [-h + i * (lebar + q['tiang']) for i in range(3)]; t = U('krem')
+    for s in (-1, 1): samping(m, 'marmer', s * h, y0, y1, D, .06, -s)
+    rata(m, 'plafon', -h, h, y1, D, .06, False)
+    for x in (X[1] - q['tiang'], X[2] - q['tiang']): balok(m, 'krem', x, x + q['tiang'], y0, y1, D, .12, 'krem', atas=False, bawah=False); balok(m, 'putih', x - .06, x + q['tiang'] + .06, y1 - .5, y1 - .2, D - .02, .2); belakang(m, 'krem', x, x + q['tiang'], y0, y1, D); belakang(m, 'putih', x - .06, x + q['tiang'] + .06, y1 - .5, y1 - .2, D - .02)
+    for x in X:         # kusen emas dan kisi di atas tiap pintu
+        for a in (x, x + lebar - .12): balok(m, 'emas', a, a + .12, y0, y1, -.3, -.05, 'emas', atas=False, bawah=False); belakang(m, 'emas', a, a + .12, y0, y1, -.3)
+        balok(m, 'kisi_halus', x + .12, x + lebar - .12, y1 - .62, y1, -.24, -.12, 'emas', (0, 0, 1, .3), atas=False); belakang(m, 'kisi_halus', x + .12, x + lebar - .12, y1 - .62, y1, -.24, (0, 0, 1, .3))
+    for s in (-1, 1): a, b = sorted((s * h, s * (h + .5))); balok(m, 'bousir_krem', a, b, y0, y1, .05, .17, 'putih', (0, 0, 1, 1), bawah=False)
+    # tritisan rata di atas pintu, di bawah fris
+    balok(m, 'gigi', -h - .7, h + .7, y1 - .02, y1 + .26, .05, 2.1, 'putih'); balok(m, 'putih', -h - .8, h + .8, y1 + .26, y1 + .4, .05, 2.25)
+    for i in range(7): x = -h - .4 + i * (2 * h + .8) / 6; balok(m, 'putih', x - .12, x + .12, y1 - .45, y1, .05, 1.0); balok(m, 'putih', x - .12, x + .12, y1 - .8, y1 - .45, .05, .5)
+    punggung_ajyad(m, D); return m
+def punggung_ajyad(m, D):
+    """muka dalamnya, menghadap ruang salat lantai atas"""
+    W, q = SAMBUNG['fs_ajyad'], AJYAD; a, b, c, d = U('krem')
+    for x0, x1, v0, v1 in ((-W / 2, -q['half'], q['y0'] - .7, H), (q['half'], W / 2, q['y0'] - .7, H), (-q['half'], q['half'], q['y1'], H)): m.quad(B, [V(x1, v0, D), V(x0, v0, D), V(x0, v1, D), V(x1, v1, D)], [(a, b), (c, b), (c, d), (a, d)])
 def fs_jembatan():
     """dinding berlubang di tempat jembatan lantai atas masuk"""
     W = SAMBUNG['fs_jembatan']; m = Mesh(); kulit(m, W, [(-W / 2, W / 2, *JEMBATAN)]); return m
@@ -583,7 +604,7 @@ for n_, p_ in MENARA.items(): BUAT_MENARA = globals().setdefault('BUAT_MENARA', 
 
 
 # ---------------------------------------------------------------- potret tegak lurus untuk tingkat detail jauh
-BUAT = {'fs_polos': fs_polos, 'fs_jendela': fs_jendela, 'fs_masyrabiyah': fs_masyrabiyah, 'fs_pintu': fs_pintu, 'fs_mezanin': fs_mezanin, 'fs_lajur': fs_lajur, 'fs_atas': fs_atas, 'fs_bawah': fs_bawah, 'fs_jembatan': fs_jembatan, 'fs_kanopi': fs_kanopi, 'fs_gerbang': fs_gerbang}
+BUAT = {'fs_polos': fs_polos, 'fs_jendela': fs_jendela, 'fs_masyrabiyah': fs_masyrabiyah, 'fs_pintu': fs_pintu, 'fs_mezanin': fs_mezanin, 'fs_lajur': fs_lajur, 'fs_atas': fs_atas, 'fs_jembatan': fs_jembatan, 'fs_ajyad': fs_ajyad, 'fs_kanopi': fs_kanopi, 'fs_gerbang': fs_gerbang}
 MAJU = .2     # modul dinding dimajukan dari garis dinding, supaya kisi jendelanya yang menjorok ke dalam tidak tertutup dinding batu polos di belakangnya
 def benda(n, lod, m):
     o = to_object(f'{n}_lod{lod}', m, M, 30)
@@ -614,11 +635,20 @@ def bidang(m, n, W, HH, x0, x1, y0, y1, z):
     a, b, c, d = KOTAK[n]; f = lambda x, y: (a + (c - a) * (x / W + .5), b + (d - b) * y / HH); m.quad('fasad_jauh', [V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)], [f(x0, y0), f(x1, y0), f(x1, y1), f(x0, y1)])
 def muka_jauh(m, n, w, y0, y1, u0=0, u1=1, z=.1):
     a, b, c, d = KOTAK[n]; f = lambda u, y: (a + (c - a) * u, b + (d - b) * y / H); m.quad('fasad_jauh', [V(-w, y0, z), V(w, y0, z), V(w, y1, z), V(-w, y1, z)], [f(u0, y0), f(u1, y0), f(u1, y1), f(u0, y1)])
+def ajyad_jauh(m):
+    """Bab Ajyad dari jauh: potret dinding polos di tiga petak, tritisan dan tiang pintunya"""
+    W, q = SAMBUNG['fs_ajyad'], AJYAD; a, b, c, d = KOTAK['fs_polos']; f = lambda u, y: (a + (c - a) * u, b + (d - b) * y / H)
+    for i in range(3):
+        x0, x1 = -W / 2 + i * W / 3, -W / 2 + (i + 1) * W / 3
+        for y0, y1 in ((0, q['y0']), (q['y1'], H)): m.quad('fasad_jauh', [V(x0, y0, .1), V(x1, y0, .1), V(x1, y1, .1), V(x0, y1, .1)], [f(0, y0), f(1, y0), f(1, y1), f(0, y1)])
+    for s in (-1, 1): e, g = sorted((s * q['half'], s * W / 2)); muka(m, 'marmer', e, g, q['y0'], q['y1'], .1, (0, 0, .3, .6)); samping(m, 'kelabu', s * q['half'], q['y0'], q['y1'], -.45, .1, -s)
+    for s in (-1, 1): balok(m, 'krem', s * 2.0 - .3, s * 2.0 + .3, q['y0'], q['y1'], -.4, .1, atas=False, bawah=False); belakang(m, 'krem', s * 2.0 - .3, s * 2.0 + .3, q['y0'], q['y1'], -.4)
+    balok(m, 'putih', -q['half'] - .8, q['half'] + .8, q['y1'], q['y1'] + .4, .1, 2.2); punggung_ajyad(m, -.45)
 def jauh_modul(n, lod):
     m = Mesh(); W = LEBAR.get(n, 24.0); w = W / 2
     if n in SAMBUNG:
         w = SAMBUNG[n] / 2; y0, y1 = JEMBATAN; f = lambda a, b: muka_jauh(m, 'fs_polos', w, a, b)
-        {'fs_lajur': lambda: muka_jauh(m, 'fs_polos', w, 0, H, .02, .27), 'fs_atas': lambda: f(BUKA_ATAS, H), 'fs_bawah': lambda: f(0, BUKA_BAWAH), 'fs_jembatan': lambda: (f(0, y0), f(y1, H))}[n](); return m
+        {'fs_lajur': lambda: muka_jauh(m, 'fs_polos', w, 0, H, .02, .27), 'fs_atas': lambda: f(BUKA_ATAS, H), 'fs_ajyad': lambda: ajyad_jauh(m), 'fs_jembatan': lambda: (f(0, y0), f(y1, H))}[n](); return m
     if n == 'fs_kanopi':
         t = U('genting'); y, D, k = 10.35, 1.75, 2.5; m.quad(B, [V(-k, y, D), V(k, y, D), V(k - .75, y + 1.75, .1), V(-k + .75, y + 1.75, .1)], [(t[0], t[1]), (t[2], t[1]), (t[2], t[3]), (t[0], t[3])]); balok(m, 'putih', -k, k, y - .3, y, .05, D, atas=False)
         for s in (-1, 1): Q = [V(s * k, y, D), V(s * k, y, 0), V(s * (k - .75), y + 1.75, .1)]; m.quad(B, Q if s > 0 else Q[::-1], [(t[0], t[1]), (t[2], t[1]), (t[2], t[3])])

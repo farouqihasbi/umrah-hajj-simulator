@@ -1,4 +1,4 @@
-import { GATES, GATE_HALF, KA_EXT, MAIN_OUTER, distSeg, inPoly, type Gate, type Pt } from './haram'
+import { GATES, GATE_HALF, HH, KA_EXT, MAIN_OUTER, distSeg, inPoly, type Gate, type Pt } from './haram'
 import { UPPER_H } from './fahd'
 import { KA_GATE } from './perluasan'
 import { MASAA, MASAA_ANGLE, fromMasaa, toMasaa } from './world'
@@ -25,8 +25,12 @@ export const GERBANG_TIGA = { h: 30, tiang: 2.35, tiangZ: 2.4, alas: 0.5, pintu:
 const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
 const pendek = (h: number): GateSpec => ({ ...MAIN, h, clear: (MAIN.clear * h) / MAIN.h, spring: (MAIN.spring * h) / MAIN.h })
 const MINOR: GateSpec = pendek(25)
-/** gerbang di lantai atas: puncaknya setinggi gerbang kecil lain */
-const ATAS: GateSpec = { ...MINOR, y: UPPER_H, h: MINOR.h - UPPER_H, clear: 8, spring: 4.2, tiga: false }
+/**
+ * Pintu di lantai atas (Bab Ajyad): tiga pintu di dinding yang menerus, tanpa portal menonjol (modul `fs_ajyad`; docs/RISET-FASAD.md). `half` setengah lebar bukaannya, `pier` sisa dinding modulnya di kiri dan
+ * kanan, `tiang` letak dan setengah lebar kedua tiang di antara pintu.
+ */
+export const PINTU_ATAS = { half: 5.7, h: 3.7, tiang: 2, tiangHalf: 0.3, lebar: 14 } as const
+const ATAS: GateSpec = { half: PINTU_ATAS.half, pier: PINTU_ATAS.lebar / 2 - PINTU_ATAS.half, front: 0, back: 0.5, y: UPPER_H, h: HH.main - UPPER_H, clear: PINTU_ATAS.h, spring: PINTU_ATAS.h, open: true }
 const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 31, front: 3, back: 0.5, clear: 8.6, spring: 4.4, open: true }
 
 export const GATE_SPECS: Record<string, GateSpec> = {
@@ -84,6 +88,8 @@ export function takikSerambi(poly: Pt[]): Pt[] {
   })
 }
 export const MAIN_TAKIK = takikSerambi(MAIN_OUTER)
+/** jarak garis dinding luar di belakang titik gerbang (sumbu z lokalnya negatif) */
+export const jarakDinding = (g: Gate) => Math.min(...MAIN_OUTER.map((a, i) => distSeg(...g.pos, a, MAIN_OUTER[(i + 1) % MAIN_OUTER.length])))
 /** dinding yang menutup lantai dasar di bawah gerbang lantai atas, di garis dinding luar */
 export const dindingBawah = (): [Pt, Pt][] => GATES.filter((g) => g.atas).map((g): [Pt, Pt] => {
   const i = MAIN_OUTER.map((a, k) => distSeg(...g.pos, a, MAIN_OUTER[(k + 1) % MAIN_OUTER.length])).reduce((b, d, k, all) => (d < all[b] ? k : b), 0), a = MAIN_OUTER[i], b = MAIN_OUTER[(i + 1) % MAIN_OUTER.length]

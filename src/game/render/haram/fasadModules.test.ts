@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FAHD_HALL, GATES, HH, MAIN_OUTER, inPoly } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../config/haramEscalators'
-import { GERBANG_TIGA, MAIN_TAKIK, gateFrame, gatePoint, gateSpec, padatGerbang, takikSerambi } from '../../config/haramGates'
+import { AJYAD } from '../../config/jembatanAjyad'
+import { GERBANG_TIGA, MAIN_TAKIK, PINTU_ATAS, jarakDinding, gateFrame, gatePoint, gateSpec, padatGerbang, takikSerambi } from '../../config/haramGates'
 import { MEZ, MEZ_Y, UPPER_H } from '../../config/fahd'
 import { PINTU } from '../../config/pintuFahd'
 import { blockedAt } from '../../data/haramObstacles'
@@ -21,7 +22,7 @@ const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Ma
 test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 1,3 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1.3 * 1024 * 1024)
@@ -34,7 +35,7 @@ test('ukuran model sama dengan ukuran bangunan: dinding 21 m, bukaan pintu, meza
   const py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8')
   expect(py).toContain(`PINTU_H, PINTU_W = ${PINTU.h}, ${PINTU.half}`); expect(py).toContain(`y0, y1 = ${MEZ_Y}, ${MEZ_Y + MEZ.doorH}`)
   // lubang jembatan 9,9–15,75 m mencakup leher bangunan eskalator, dari bawah pelat sampai atapnya
-  expect(py).toContain('BUKA_ATAS, BUKA_BAWAH, JEMBATAN = 9.3, 10.5, (9.9, 15.75)'); expect(UPPER_H - 0.6).toBeCloseTo(9.9, 6); expect(UPPER_H + ESC.doorH + 0.6).toBeLessThan(15.75)
+  expect(py).toContain('BUKA_ATAS, JEMBATAN = 9.3, (9.9, 15.75)'); expect(UPPER_H - 0.6).toBeCloseTo(9.9, 6); expect(UPPER_H + ESC.doorH + 0.6).toBeLessThan(15.75)
   const g = GERBANG_TIGA; expect(py).toContain(`'h': 30.0, 'depan': 3.0, 'dinding': -1.9, 'tiang': ${g.tiang}, 'pintu': ${g.pintuH}`)
 })
 test('isi ruas: tepat sepanjang ruasnya, petaknya tidak ditarik lebih dari 8% dan setangkup', () => {
@@ -53,6 +54,12 @@ test('dinding utama: menghadap ke luar, sambung-menyambung tanpa bertumpuk, dan 
   }
   for (const g of GATES.filter((q) => gateSpec(q).tiga)) for (const m of all) for (const [x, z] of ujung(m)) expect(Math.hypot(x - g.pos[0], z - g.pos[1])).toBeGreaterThan(gateSpec(g).half + 4.8)
   expect(all.filter((m) => m.m === 'fs_mezanin')).toHaveLength(MEZ_DOORS.length); expect(all.filter((m) => m.m === 'fs_jembatan')).toHaveLength(ESC_DOORS.length)
+})
+test('Bab Ajyad: satu petak tiga pintu di ujung jembatan, sejajar dinding, dan pintunya lapang di sumbu jalur', () => {
+  const g = GATES.find((q) => q.atas)!, f = gateFrame(g), p = dindingUtama().filter((m) => m.m === 'fs_ajyad'), q = PINTU_ATAS; expect(p).toHaveLength(1)
+  expect(p[0].s![0]).toBeCloseTo(1, 2); expect(Math.cos(p[0].ry! - f.ry)).toBeCloseTo(1, 4); const tengah = gatePoint(f, 0, -jarakDinding(g)); expect(Math.hypot(p[0].p[0] - tengah[0], p[0].p[2] - tengah[1])).toBeLessThan(0.05)
+  const py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8'); expect(py).toContain(`AJYAD = {'half': ${q.half}, 'tiang': .6, 'y0': ${UPPER_H}, 'y1': ${UPPER_H + q.h}}`)
+  expect(q.half * 2).toBeCloseTo(AJYAD.jalan, 6); expect(q.tiang - q.tiangHalf).toBeGreaterThan(1.6)
 })
 test('bangunan eskalator: keempat mukanya terlapisi penuh, dengan pintu belakang dan bukaan jembatan', () => {
   const all = dindingEskalator(), panjang = all.slice().filter((m) => !(m.m === 'fs_lajur' && ESC_BLOCKS.some((k) => escFootprint(k).some((c) => Math.hypot(c[0] - m.p[0], c[1] - m.p[2]) < 0.01)))).reduce((n, m) => n + FS_W[m.m] * m.s![0], 0)
