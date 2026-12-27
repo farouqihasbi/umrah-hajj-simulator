@@ -115,3 +115,21 @@ export function cutWalls(openings: KaOpening[]): { runs: [Pt, Pt][]; gaps: { o: 
   })
   return { runs, gaps }
 }
+
+// ---------- yang tertutup gedung ini, jadi tidak perlu digambar ----------
+/** sedalam ini dari Ka'bah (m) pemain sudah lewat pintu-pintu di sisi Ka'bah, dan setinggi ini pandangan masih di bawah atap gedung */
+export const TUTUP = { r: 215, y0: -2, y1: 25, mataf: 95 } as const
+/** di dalam gedung, menjauh dari pintu sisi Ka'bah */
+export const dalamPerluasan = (x: number, y: number, z: number) => y > TUTUP.y0 && y < TUTUP.y1 && Math.hypot(x, z) > TUTUP.r && inKa(x, z)
+/** garis lurus dari titik ini ke `p` melewati gedung */
+const terhalang = (x: number, z: number, p: Pt) => { for (let i = 1; i < 40; i++) if (inKa(x + ((p[0] - x) * i) / 40, z + ((p[1] - z) * i) / 40)) return true; return false }
+const PINTU_DALAM: Pt[] = [...KA_DOORS.filter((d) => d.id[0] === 's').map((d) => d.p), ...KA_BRIDGES.map((b) => b.ka)]
+/** garis lurus dari titik ini ke `p` lewat sebuah pintu sisi Ka'bah atau ujung jembatan. Lorong kehormatan segaris dengan Gerbang Al-Quds dan Ka'bah, jadi dari sana Mataf memang terlihat */
+export const lewatPintu = (x: number, z: number, p: Pt) => PINTU_DALAM.some((q) => distSeg(q[0], q[1], [x, z], p) < DOOR.half + 1)
+/** di dalam gedung, atau di pelataran utara dengan gedung ini di antaranya (tengah dan kedua tepi Mataf) */
+export function dibalikPerluasan(x: number, y: number, z: number): boolean {
+  if (dalamPerluasan(x, y, z)) return true
+  const r = Math.hypot(x, z)
+  if (y < TUTUP.y0 || y > TUTUP.y1 || r < 300 || inKa(x, z)) return false
+  return ([-1, 0, 1] as const).every((k) => terhalang(x, z, [(k * TUTUP.mataf * -z) / r, (k * TUTUP.mataf * x) / r]))
+}

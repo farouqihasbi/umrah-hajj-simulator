@@ -33,7 +33,7 @@ export function Mataf() {
   const floor = useMemo(() => capGeo(BASEMENT, [], 0.02), [])
   return (
     <>
-      <mesh geometry={floor} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
+      <mesh geometry={floor} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.12 }} /></mesh>
       <TawafLamp />
       <RigidBody type="fixed" colliders={false}>
         <group position={[MAQAM[0], 0, MAQAM[1]]}>

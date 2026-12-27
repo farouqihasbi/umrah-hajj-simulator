@@ -9,3 +9,6 @@ export function crowdLod(d: number, prev: number, factor = 1): 0 | 1 | 2 {
   const a = CROWD_LOD[0] * factor * (prev === 0 ? SLACK : 1), b = CROWD_LOD[1] * factor * (prev >= 0 && prev < 2 ? SLACK : 1)
   return d < a ? 0 : d < b ? 1 : 2
 }
+/** kawasan Masjidil Haram: orang sejauh ini (m) tingginya tinggal 6 titik di layar 720 baris dan hampir selalu di balik dinding, jadi tidak digambar. Dari udara (kamera foto di atas `sky`) Mataf terbuka, jadi semuanya tetap digambar */
+export const CROWD_FAR = { d: 240, sky: 25 } as const
+export const crowdSeen = (d: number, camY: number) => d < CROWD_FAR.d || camY > CROWD_FAR.sky

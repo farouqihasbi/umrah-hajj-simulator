@@ -137,7 +137,7 @@ function Block({ k }: { k: EscBlock }) {
         <CuboidCollider args={[slopeW / 2, T / 2, g.len / 2]} position={[x(d.core + 0.1 + slopeW / 2), UPPER_H / 2 - (T / 2) * Math.cos(TH), ESC.run / 2 + (T / 2) * Math.sin(TH)]} rotation={[-TH, 0, 0]} />
       </group>
       <group ref={outer}>
-        <mesh geometry={g.shell} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} /></mesh>
+        <mesh geometry={g.shell} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} userData={{ sorot: 0.42 }} /></mesh>
         {/* papan nama di atas pintu masuk, menghadap pelataran */}
         <EscSign t={{ ar: 'سلالم كهربائية', en: 'ESCALATORS', id: 'ESKALATOR' }} position={[x((d.open0 + d.open1) / 2), PORTAL + 1.6, -0.12]} ry={Math.PI} width={6.9} />
       </group>

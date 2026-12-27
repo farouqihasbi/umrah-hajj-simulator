@@ -18,7 +18,7 @@ function GatePortal({ g }: { g: Gate }) {
   const name = g.no ? `${g.name} · ${g.no}` : g.name, signW = W - 1, signH = (signW * 224) / 512
   return (
     <group position={[f.x, 0, f.z]} rotation={[0, f.ry, 0]}>
-      {(Object.keys(geo) as GateMat[]).map((k) => <mesh key={k} geometry={geo[k]} castShadow={k === 'marble' || k === 'cream'} receiveShadow><meshStandardMaterial color={GATE_COLOR[k]} roughness={0.5} /></mesh>)}
+      {(Object.keys(geo) as GateMat[]).map((k) => <mesh key={k} geometry={geo[k]} castShadow={k === 'marble' || k === 'cream'} receiveShadow><meshStandardMaterial color={GATE_COLOR[k]} roughness={0.5} userData={{ sorot: 0.42 }} /></mesh>)}
       {/* pintu perunggu untuk gerbang yang zonanya belum dibuka */}
       {!spec.open && <mesh position={[0, clear / 2, lf - 2]}><boxGeometry args={[W, clear, 0.4]} /><meshStandardMaterial color={BRONZE} roughness={0.4} metalness={0.7} userData={{ noBrick: true }} /></mesh>}
       {/* papan nama di luar (nama gerbang yang sebenarnya; tidak ada tulisan hiasan) dan penunjuk arah di dalam */}

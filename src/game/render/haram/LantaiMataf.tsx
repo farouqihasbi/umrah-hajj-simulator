@@ -30,7 +30,7 @@ function GroundSlab() {
       <TrimeshCollider args={g.slab} />
       {/* alas lantai Mataf, sekaligus penahan di bawah seluruh kawasan */}
       <CuboidCollider args={[(WORLD.maxX - WORLD.minX) / 2, 0.5, (WORLD.maxZ - WORLD.minZ) / 2]} position={[(WORLD.minX + WORLD.maxX) / 2, MATAF_Y - 0.5, (WORLD.minZ + WORLD.maxZ) / 2]} />
-      <mesh geometry={g.top} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'pelataran' }} /></mesh>
+      <mesh geometry={g.top} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'pelataran', sorot: 0.26 }} /></mesh>
     </>
   )
 }

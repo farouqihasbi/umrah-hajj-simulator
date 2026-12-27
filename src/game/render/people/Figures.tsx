@@ -3,7 +3,7 @@ import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useLay
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { useGame } from '../../state/store'
-import { CROWD_LOD_FACTOR, crowdLod } from './crowdLod'
+import { CROWD_LOD_FACTOR, crowdLod, crowdSeen } from './crowdLod'
 import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -21,7 +21,7 @@ export interface FiguresHandle {
 }
 const FRONT = 1.2
 /** `looks[i]` mengganti tampilan acak orang ke-i (petugas, pemimpin rombongan, lanjut usia) */
-type FigProps = { count: number; ctx?: Ctx; shadows?: boolean; seed?: number; looks?: (Look | undefined)[] }
+type FigProps = { count: number; ctx?: Ctx; shadows?: boolean; seed?: number; looks?: (Look | undefined)[]; /** yang sangat jauh tidak digambar (crowdLod.ts `crowdSeen`): untuk kawasan yang berdinding, bukan lapangan terbuka */ batas?: boolean }
 
 /**
  * CADANGAN bila model karakter gagal dimuat. Kerumunan jamaah bergaya mainan balok dengan instancing: lima draw call (badan, kepala, rambut pria, hijab wanita, lengan) berapa pun jumlah orangnya.
@@ -231,7 +231,7 @@ const LONE = new THREE.Color()
  * Digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri,
  * dan melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */
-const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0, looks }, ref) {
+const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ count, ctx = 'city', shadows = false, seed = 0, looks, batas = false }, ref) {
   const gltf = useGLTF(CROWD_URL)
   const quality = useGame((s) => s.quality)
   const buckets = useMemo(() => bucketsOf(gltf.scene), [gltf.scene])
@@ -297,6 +297,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       if (y < -30) continue
       T.ball.center.set(mats[o + 12], y + 0.85, mats[o + 14]).applyMatrix4(group.matrixWorld)
       const dist = T.ball.center.distanceTo(c)
+      if (batas && !crowdSeen(dist, c.y)) continue
       // yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun sedikit di luar pandangan
       T.ball.radius = shadows && dist < 40 ? 7 : 1.3
       if (!T.f.intersectsSphere(T.ball)) continue

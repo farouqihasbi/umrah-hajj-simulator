@@ -62,11 +62,11 @@ function Shell() {
         {[0, KA_Y.upper].flatMap((y) => g.cols.map((m, i) => <CuboidCollider key={`${y}${i}`} args={[0.88, 4.6, 0.88]} position={[m.p[0], y + 4.6, m.p[2]]} rotation={[0, m.ry ?? 0, 0]} />))}
         {g.rails.map((r, i) => <RailWall key={`r${i}`} r={r} y={KA_Y.upper} />)}
       </RigidBody>
-      <mesh geometry={g.wall}><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={g.wall}><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>
       <mesh geometry={g.shaft} castShadow><meshStandardMaterial color={KREM} roughness={0.6} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
-      <mesh geometry={g.roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
-      <mesh geometry={g.ground} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
-      <mesh geometry={g.top} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
+      <mesh geometry={g.roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
+      <mesh geometry={g.ground} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.34 }} /></mesh>
+      <mesh geometry={g.top} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.34 }} /></mesh>
       {/* menghadap ke bawah: dari arah matahari terlihat sisi belakangnya, jadi plafon inilah yang menaungi ruang di bawahnya */}
       <mesh geometry={g.ceil} castShadow><meshStandardMaterial color={KREM} roughness={0.8} emissive={KREM} emissiveIntensity={0.12} userData={{ noBrick: true }} /></mesh>
       <mesh geometry={g.edge} receiveShadow><meshStandardMaterial color={KREM} roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>

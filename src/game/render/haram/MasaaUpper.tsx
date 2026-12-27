@@ -29,6 +29,12 @@ export function ShowIf({ when, children }: { when: (x: number, y: number, z: num
   useFrame(() => { if (ref.current) ref.current.visible = when(playerPos.x, playerPos.y, playerPos.z) })
   return <group ref={ref}>{children}</group>
 }
+/** sembunyikan isinya bila `when` berlaku bagi pemain DAN kameranya (kamera foto bisa terbang jauh dari pemain) */
+export function HideIfBoth({ when, children }: { when: (x: number, y: number, z: number) => boolean; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(({ camera: { position: c } }) => { if (ref.current) ref.current.visible = !(when(playerPos.x, playerPos.y, playerPos.z) && when(c.x, c.y, c.z)) })
+  return <group ref={ref}>{children}</group>
+}
 /** isi lantai satu digambar bila pemain di atasnya, sedang naik di dalam Mas'a, atau berada di dalam atau di dekat sebuah bangunan naik */
 export function upperShown(wx: number, y: number, wz: number): boolean {
   const [x, z] = toMasaa(wx, wz)

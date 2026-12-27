@@ -48,6 +48,8 @@ const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
 /** benda yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun di luar pandangan */
 const SHADOW_NEAR = 60
+/** lewat jarak ini (ditambah dua kali jari-jari bendanya) bayangan tidak sampai ke petak bayangan 140 × 140 m di sekitar pemain, juga saat matahari rendah; bendanya tidak digambar lagi di peta bayangan */
+export const SHADOW_FAR = 160
 
 /** mesh-mesh satu simpul model (satu per bahan) */
 export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
@@ -65,6 +67,7 @@ export function partsOf(nodes: Record<string, THREE.Object3D>, name: string) {
 /** terang lampu modul (bahan `cahaya` dipakai bersama semua modul) */
 export function useMasjidLight(night: boolean) {
   const { materials } = useGLTF(MASJID_URL)
+  useEffect(() => { for (const n of ['ornamen', 'marmer', 'pasir']) { const m = materials[n] as THREE.MeshStandardMaterial; if (!m.userData.sorot) { m.userData.sorot = 0.42; m.needsUpdate = true } } }, [materials])
   useEffect(() => { (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.8 }, [materials, night])
 }
 
@@ -163,17 +166,19 @@ export function InstLod({ name, items, shadow = false, far: farProp }: { name: A
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], far = farProp ?? ALL[name].far ?? Infinity
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], dekat = [Infinity, Infinity, Infinity], far = farProp ?? ALL[name].far ?? Infinity
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2]
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
       if (d > far) continue
       if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
       const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
+      dekat[l] = Math.min(dekat[l], d - 2 * g.balls[o + 3])
       for (const im of g.levels[l]) for (let e = 0; e < 16; e++) im.instanceMatrix.array[at + e] = g.mats[i * 16 + e]
     }
     g.levels.forEach((ims, l) => ims.forEach((im) => {
       im.count = n[l]; im.visible = n[l] > 0
+      if (shadow) im.castShadow = dekat[l] < SHADOW_FAR && !NO_CAST.has((im.material as THREE.Material).name)
       if (n[l]) { im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, n[l] * 16); im.instanceMatrix.needsUpdate = true }
     }))
   })

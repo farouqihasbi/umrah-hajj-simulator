@@ -14,6 +14,7 @@ import { SAF } from '../config/saf'
  *   (lembar lurus dengan garis gelap berjarak). Teksturnya, bila ada, diganti pola ini.
  * - `userData.noBrick = true` : tidak dipakai (karakter, kerumunan, penanda, benda bergerak). Namanya dipertahankan dari gaya lama.
  * - punya `map`               : tidak dipakai, kecuali `userData.brick = true` (tekstur fasad).
+ * - `userData.sorot` = 0..1   : malam hari ikut disorot lampu (lihat SOROT di bawah), juga untuk bahan yang bertekstur atau `noBrick`.
  * - transparan atau ber-skin  : tidak dipakai (kaca, karakter).
  */
 export const SLAB = { H: 0.9, L: 1.8, TILE: 1.25 }
@@ -138,6 +139,16 @@ let plain = false
 /** dipasang sebelum bahan dikompilasi; bahan yang sudah jadi perlu `needsUpdate` (render/hemat.ts) */
 export const setStonePlain = (v: boolean) => { plain = v }
 
+/**
+ * Lampu sorot malam: bahan bertanda `userData.sorot` (0..1) ikut menyala sebesar warnanya sendiri, jadi pola batunya tetap terlihat dan tidak perlu lampu tambahan.
+ * Paling terang di kaki dinding dan melembut ke atas, seperti disorot dari pelataran. Nilainya satu untuk semua bahan dan diatur menurut waktu (render/GameCanvas.tsx).
+ */
+const SOROT = { value: 0 }
+export const setSorot = (v: number) => { SOROT.value = v }
+/** terang sorot tiap waktu: penuh malam dan Isya, separuh saat langit masih terang, mati saat lampu padam */
+export const sorotFor = (lamps: boolean, dusk: boolean) => (lamps ? (dusk ? 0.45 : 1) : 0)
+const SOROT_WARNA = 'vec3(1., .90, .74)'
+
 let installed = false
 /** pasang gaya batu pada semua MeshStandardMaterial (termasuk turunannya). Aman dipanggil berkali-kali. */
 export function installStoneStyle() {
@@ -146,6 +157,18 @@ export function installStoneStyle() {
   const proto = THREE.MeshStandardMaterial.prototype as THREE.MeshStandardMaterial & { onBeforeCompile: THREE.Material['onBeforeCompile'] }
   proto.onBeforeCompile = function (this: THREE.MeshStandardMaterial, shader, _renderer) {
     void _renderer
+    const sorot = Number(this.userData?.sorot) || 0
+    if (sorot) {
+      shader.uniforms.uSorot = SOROT
+      shader.vertexShader = 'varying float vSorotY;\n' + shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  { vec4 sp = vec4(transformed, 1.);
+  #ifdef USE_INSTANCING
+    sp = instanceMatrix * sp;
+  #endif
+    vSorotY = (modelMatrix * sp).y; }`)
+      shader.fragmentShader = 'uniform float uSorot;\nvarying float vSorotY;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  totalEmissiveRadiance += diffuseColor.rgb * ${SOROT_WARNA} * uSorot * ${sorot.toFixed(3)} * mix(1., .55, smoothstep(2., 34., vSorotY));`)
+    }
     const skinned = (shader as unknown as { skinning?: boolean }).skinning === true || /#define USE_SKINNING/.test(shader.vertexShader)
     if (!usesStone(this) || skinned) return
     shader.vertexShader = DECL + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT)
@@ -155,5 +178,5 @@ export function installStoneStyle() {
       // tanpa peta lingkungan logam tampak hitam, jadi emas digambar sebagai cat mengilap
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  #ifdef USE_ENVMAP\n  metalnessFactor = max(min(metalnessFactor, .9), stoneMetal * .85);\n  #else\n  metalnessFactor = min(metalnessFactor, .08);\n  #endif')
   }
-  proto.customProgramCacheKey = function (this: THREE.MeshStandardMaterial) { return 'stone:' + usesStone(this) + (this.userData?.lantai ?? '') + (plain ? ':polos' : '') }
+  proto.customProgramCacheKey = function (this: THREE.MeshStandardMaterial) { return 'stone:' + usesStone(this) + (this.userData?.lantai ?? '') + (plain ? ':polos' : '') + (this.userData?.sorot ? ':sorot' + this.userData.sorot : '') }
 }

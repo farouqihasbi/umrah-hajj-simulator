@@ -68,17 +68,17 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
         {dasar.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, HH.main / 2, 0.6]} position={[b.x, HH.main / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
         {fill.list.flatMap(({ runs, y0, y1 }, j) => runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={`d${i}${j}`} args={[b.half, (y1 - y0) / 2, 0.6]} position={[b.x, (y0 + y1) / 2, b.z]} rotation={[0, b.ry, 0]} /> }))}
       </RigidBody>
-      <mesh geometry={wall} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
-      <mesh geometry={fill.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={wall} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>
+      <mesh geometry={fill.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>
       <InstLod name="fasad" items={bays} />
       {/* plafon berpanel dengan panel lampu (render/haram/Decor.tsx) */}
       <mesh geometry={ceil} material={ceilMat} />
       <mesh geometry={ceilWing} material={ceilMat} />
       {/* atap dan kubahnya juga disembunyikan selama pemain berada di ruang lantai 2, supaya kamera tidak terhalang */}
       <HideWhenInside inside={hallBelow} insideUpper={upperIndoors}>
-        <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
+        <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
         {/* teras ini lantai atas yang bisa dipijak; garis safnya melanjutkan lingkaran di pelataran */}
-        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf' }} /></mesh>
+        <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
         {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Safa, seperti pada rujukan; letaknya pendekatan */}
         <InstLod name="kubah" items={DOMES} shadow />
         {/* mercon, tiang lampu dan bak ventilasi di atap */}

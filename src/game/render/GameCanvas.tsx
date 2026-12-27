@@ -26,9 +26,11 @@ import { inBasemenFahd } from '../config/basemenFahd'
 import { inBasement } from '../config/lantaiMataf'
 import { Kaaba } from './Kaaba'
 import { Masaa } from './Masaa'
+import { HideIfBoth } from './haram/MasaaUpper'
+import { dalamPerluasan } from '../config/perluasan'
 import { AUTOPILOT, Player } from './Player'
 import { SkyLight } from './SkyLight'
-import { installStoneStyle } from './stoneStyle'
+import { installStoneStyle, setSorot, sorotFor } from './stoneStyle'
 import { NavTrail } from './NavTrail'
 
 // seluruh dunia memakai permukaan batu dan marmer; dipasang sebelum material pertama dikompilasi
@@ -122,6 +124,7 @@ export function GameCanvas() {
   const tod = useGame((s) => s.tod), jam = useGame((s) => s.jam)
   const env = !isThrifty(quality) && !AUTOPILOT, cap = useGame((s) => s.cap30) && !AUTOPILOT
   setLite(quality === 'lite')
+  setSorot(sorotFor(timeInfo(tod).lamps, tod === 'magrib' || tod === 'subuh'))
   const atmos = useMemo(() => (jam === null ? haramAtmos(tod) : langitHaram(new Date(jam))), [tod, jam]), lamps = timeInfo(tod).lamps
   return (
     <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
@@ -152,7 +155,7 @@ export function GameCanvas() {
             <Physics gravity={[0, -20, 0]} paused={paused} timeStep="vary">
               <Haram night={lamps} />
               <group position={[0, MATAF_Y, 0]}><Kaaba /></group>
-              <Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} />
+              <HideIfBoth when={dalamPerluasan}><Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} /></HideIfBoth>
               <Player key={runId} />
             </Physics>
             {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.crowd, tod, sepi)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}

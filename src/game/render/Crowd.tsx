@@ -6,7 +6,8 @@ import { PRAY_POSE, PRAY_SHARE, prayPose, type PrayPose, type PrayStep } from '.
 
 /** alat uji: ?shalat=ruku|sujud|duduk|qiyam membekukan semua jamaah zona shalat pada satu gerakan (untuk tangkapan layar) */
 const FORCE_PRAY = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('shalat') : null) as PrayStep | null
-import { underRoof } from '../config/haram'
+import { MAIN_OUTER, inPoly, underRoof } from '../config/haram'
+import { dibalikPerluasan, lewatPintu } from '../config/perluasan'
 import { WHEEL_MIN_CROWD } from '../data/haramUpper'
 import { levelAt } from '../config/fahd'
 import { playerPos } from '../input/input'
@@ -27,7 +28,7 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     prayRig.list = linkWorshippers(npcs.filter((n) => n.pray && n.stand).map((n) => ({ x: n.stand!.pos[0], z: n.stand!.pos[1], ry: n.stand!.ry })))
     return () => { prayRig.list = [] }
   }, [npcs])
-  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 } as PrayPose })
+  const st = useRef({ frame: 0, last: null as FiguresHandle | null, warm: 0, tutup: false, pose: { x: 0, z: 0, ry: 0, moving: false, y: 0 } as CrowdPose, pray: { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 } as PrayPose })
   useFrame((state) => {
     const f = fig.current, s = st.current
     if (!f) return
@@ -40,11 +41,15 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     // lantai atas disembunyikan selama pemain di lantai dasar di bawah atap (render/haram/Building.tsx: HideWhenInside); orangnya ikut disembunyikan.
     // dari atap, orang di bawah pelatnya tertutup dan tidak perlu digambar
     const hideUp = levelAt(playerPos.y) === 0 && underRoof(playerPos.x, playerPos.z), roof = levelAt(playerPos.y) === 2
+    // pemain dan kameranya di dalam atau di balik Perluasan Raja Abdullah: dari orang di bangunan utama hanya yang segaris dengan pintu gedung itu yang digambar
+    const tutup = dibalikPerluasan(playerPos.x, playerPos.y, playerPos.z) && dibalikPerluasan(cam.x, cam.y, cam.z)
+    if (tutup !== s.tutup) { s.tutup = tutup; s.warm = 1 }
     for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i]
       crowdPose(n, t, P)
       const every = all ? 1 : lodEvery(Math.hypot(P.x - cam.x, P.z - cam.z))
       if ((s.frame + i) % every) continue
+      if (tutup && inPoly(P.x, P.z, MAIN_OUTER) && !lewatPintu(cam.x, cam.z, [P.x, P.z])) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (n.pray) {
         const q = prayPose(n.pray, t, s.pray), k = FORCE_PRAY && PRAY_POSE[FORCE_PRAY]
         f.set(i, P.x, P.y, P.z, P.ry, 0); f.pose(i, k || q); continue
@@ -57,5 +62,5 @@ export function Crowd({ count, shadows, pray = PRAY_SHARE }: { count: number; sh
     }
     f.commit()
   })
-  return <><Figures ref={fig} count={count} ctx="haram" shadows={shadows} looks={looks} />{count >= WHEEL_MIN_CROWD && <HaramWheelchair />}</>
+  return <><Figures ref={fig} count={count} ctx="haram" batas shadows={shadows} looks={looks} />{count >= WHEEL_MIN_CROWD && <HaramWheelchair />}</>
 }

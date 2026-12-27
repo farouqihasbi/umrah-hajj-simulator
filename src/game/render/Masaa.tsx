@@ -82,7 +82,7 @@ function SaiCrowd({ count }: { count: number }) {
     }
     f.commit()
   })
-  return <Figures ref={fig} count={count} ctx="haram" seed={2} looks={looks} />
+  return <Figures ref={fig} count={count} ctx="haram" batas seed={2} looks={looks} />
 }
 
 const inMasaa = (wx: number, wz: number) => { const [x, z] = toMasaa(wx, wz); return x > MASAA.x0 - 1 && x < MASAA.x1 + 1 && z > Z_NORTH - 1 && z < Z_SOUTH + 1 }
@@ -142,11 +142,11 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
           <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
         </ShowIf>
 
-        {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>)}
+        {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>)}
         {/* bidang penutup tepi pelat lantai atas, di belakang modul `ambang` */}
         <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" roughness={0.5} side={THREE.DoubleSide} /></mesh>
         <HideWhenInside inside={inMasaa}>
-          <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} /></mesh>
+          <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>
           <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
         </HideWhenInside>
         {/* portal dan papan nama gerbang di dinding timur dibuat di render/haram/Gates.tsx */}

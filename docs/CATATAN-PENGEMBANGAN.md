@@ -1503,3 +1503,18 @@ Langkah 4 riset interior, cabang `claude/ruang-wanita-kereta-wudu`. Sumber dan y
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): ruang 88 38, ruang 65 40, tempat wudu 35, kereta Pintu 5 43. Segitiga tertinggi dari kamera uji 269.432.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Perluasan Raja Abdullah: lebih ringan, dan masjid tersorot lampu di malam hari (2026-12-27)
+
+Cabang `claude/abdullah-ringan-malam`, dari `main` (`54e7b68`). Disetujui pemilik proyek setelah uji versi yang tayang ("Ok"). Isi ruangnya (jamaah, karpet, rak mushaf, Zamzam) tahap berikutnya.
+
+- **Yang membuat berat**: dari dalam perluasan, jamaah Mataf dan isi Mas'a tetap digambar, dan serambi Mataf yang jauhnya 200 m digambar dua kali untuk peta bayangan.
+- **Jamaah dan Mas'a** (`config/perluasan.ts` `dibalikPerluasan`, `lewatPintu`): jamaah di bangunan utama tidak digambar bila pemain dan kameranya di dalam atau di balik gedung, kecuali yang segaris dengan pintu sisi Ka'bah atau jembatan. Isi Mas'a tidak digambar dari dalam gedung. Serambi Mataf **tetap** digambar, karena lorong kehormatan segaris dengan Gerbang Al-Quds dan Ka'bah.
+- **Bayangan jauh** (`InstLod.tsx` `SHADOW_FAR`): modul yang lebih jauh dari 160 m ditambah dua kali jari-jarinya tidak masuk peta bayangan. Berlaku di semua tempat.
+- **Orang yang sangat jauh** (`people/crowdLod.ts` `crowdSeen`): di kawasan Masjidil Haram, lebih dari 240 m tidak digambar, kecuali kameranya di atas 25 m.
+- **Lampu sorot malam** (`stoneStyle.ts`, `userData.sorot`): bahan muka luar, menara, gerbang, bangunan eskalator, dinding Mas'a, pelataran, atap dan lantai perluasan menyala sebesar warnanya sendiri, paling terang di kaki dinding. Penuh malam dan Isya, 45% saat Magrib dan Subuh, mati siang. Tidak menambah lampu atau panggilan gambar. Terang dan warnanya **perkiraan**.
+- **Segitiga per layar**, kualitas tinggi: 112 pandangan (14 titik, 8 arah) paling banyak 298.000, sebelumnya sudut terberat 412.000. Di sudut uji kualitas sedang: lorong 337.000 menjadi 257.000, pintu timur laut 320.000 menjadi 267.000.
+- **Tampilan siang**: tujuh pandangan dari dalam gedung dibandingkan per titik gambar dengan versi sebelumnya. Yang berbeda hanya angka penghitung uji dan, di jembatan barat, orang yang berjalan di kejauhan.
+- **Uji**: 998 test dan build lulus. Misi interior, umrah dan sai selesai. Sebelum perubahan ini, semua pintu, 16 lajur eskalator, lift, jembatan, balkon dan delapan dinding terpanjang sudah dijalani; tabrakannya tidak diubah.
+- **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
+- **Status**: menunggu persetujuan pemilik proyek.
