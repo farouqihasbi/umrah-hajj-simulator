@@ -1514,7 +1514,20 @@ Langkah 5 riset interior, bagian pertama; cabang `claude/mezanin-pintu-masaa`, d
 - **Papan arah di Safa** digeser 8 m karena menutup Pintu 13. Kereta listrik Pintu 16 ikut pindah.
 - **Uji**: test dan build lulus. Pemain otomatis keluar masuk di keenam pintu, naik turun tangga Pintu 15, tertahan pagar mezanin, naik turun eskalator Pintu 16, dan naik liftnya; semuanya sampai. Misi umrah dan sai selesai. Siang dan malam sudah dilihat. Peta di layar 360 px tidak melebar.
 - **Segitiga** tertinggi dari kamera uji 285.069 (batas 300.000).
-- **Belum diuji**: FPS di laptop dan HP sungguhan (mesin uji tanpa kartu grafis); HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Uji ulang di laptop pemilik** (Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): luar Pintu 21 dan 22 41 sampai 44 FPS, depan tangga Pintu 15 46, lintasan dekat Pintu 17 51 sampai 55, mezanin 59 sampai 60, dalam Pintu 13 67 sampai 68. Semua pintu, tangga, eskalator dan lift Pintu 16, serta lima misi berhasil.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: sudah digabung ke `main` (`3b2735f`).
+
+## Mas'a terang di malam hari (2026-12-27, permintaan pemilik)
+
+Cabang `claude/masaa-malam`, dari `main` (`3b2735f`).
+
+- **Sebab gelap**: satu-satunya lampu malam mengikuti pemain, dan bahan Mas'a tidak punya pantulan cahaya seperti interior Nabawi, Quba dan Perluasan Raja Abdullah.
+- **Bahan di dalam Mas'a** (`PANTUL` di `render/haram/masaaModules.ts`) memancarkan warnanya sendiri di malam hari, tanpa lampu tambahan: lantai dasar, lantai satu, dan mezanin Pintu 15. Kuatnya `PANTUL_MALAM`; **rancangan simulasi**, bukan ukuran cahaya aslinya. Dinding luar tidak ikut menyala, dan siang tidak berubah.
+- **Lampu yang mengikuti pemain** (`NearLamp`) sekarang 6,5 m di atas lantai tempat pemain berada. Sebelumnya selalu di ketinggian 6,5 m, jadi lantai atas masjid, lantai satu Mas'a dan atap disinari dari bawah. Di lantai dasar dan lantai −1 letaknya tidak berubah.
+- **Uji**: 997 test dan build lulus; lima misi selesai. Malam, Magrib dan siang dibandingkan dari titik kamera yang sama.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi): lintasan malam 49 dan 62 (siang 48 dan 52), lantai satu malam 37 dan 47, atap malam 39. Selisih antar pengukuran lebih besar daripada selisih siang dan malam.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Ruang masjid di sebelah barat Mas'a masih gelap dari jauh.
 - **Status**: menunggu persetujuan pemilik proyek.
 
 ## Pantulan lantai marmer di ruang salat Masjidil Haram (2026-12-27)

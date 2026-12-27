@@ -5,7 +5,7 @@ import { GATES, HH } from '../../config/haram'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITY_SIZE } from '../../data/haramFacilities'
 import { LANE_MAX, LANE_MIN, TURN_MARWAH, TURN_SAFA, WHEEL_HALF, inGreen } from '../../data/saiCrowd'
-import { BAY_Z, CEIL_H, GREEN_SEG, HILL_OFF, MASAA_MODULES, RING_SAFA, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, groundRuns, innerWalls, lowWall, marwahWall, outerWalls, pendants, westBeams, type MasaaModName } from './masaaModules'
+import { BAY_Z, CEIL_H, GREEN_SEG, HILL_OFF, MASAA_MODULES, PANTUL, RING_SAFA, WEST_END, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, groundRuns, innerWalls, lowWall, marwahWall, outerWalls, pendants, westBeams, type MasaaModName } from './masaaModules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masaa.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -19,6 +19,10 @@ test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pe
     expect(t[0]).toBeLessThanOrEqual(30000); expect(t[1], n).toBeLessThan(t[0] * 0.6); expect(t[2], n).toBeLessThan(t[1] * 0.6)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
+})
+
+test('bahan yang diterangi di malam hari ada di berkas model', () => {
+  const nama = gltf.materials.map((m: { name: string }) => m.name); for (const n of PANTUL) expect(nama).toContain(n)
 })
 
 test("lantai menutup seluruh Mas'a, dan jalur kursi roda tidak menyentuh lajur pejalan kaki", () => {
