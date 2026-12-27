@@ -1587,4 +1587,4 @@ Cabang `claude/abdullah-lantai-atas`, dari `main` (`767ad86`). Lantai atas gedun
 - **Uji**: 1028 test, pemeriksaan tipe dan build lulus. Dua belas jalan otomatis di lantai atas (`tools/browser-test/haram/rute-lantai-atas.json`) dan misi interior, umrah dan sai selesai.
 - **Penataan simulasi**: letak, luas dan jumlah area, rak, wadah, tempat minum dan papan. Tidak ada sumber yang menyebut letaknya.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("tayangkan lantai atas") dan digabung ke `main`.
