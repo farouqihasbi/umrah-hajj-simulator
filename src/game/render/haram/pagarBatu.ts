@@ -59,3 +59,14 @@ export function tembokBatu(list: Rail[]): Tembok {
   const parts = list.map(ruas)
   return { putih: mergeGeometries([...parts.flatMap((p) => p.putih), ...tiangTembok(list).flatMap((t) => tiang(t.p, t.y, t.ry))])!, cekung: mergeGeometries(parts.flatMap((p) => p.cekung))! }
 }
+/** pegangan tangan bulat di dinding, `h` di atas garisnya, dengan braket ke dinding di sebelah +x garis itu (a → b = +z) sejauh `masuk` */
+export function reling(list: Rail[], h: number, masuk: number): THREE.BufferGeometry {
+  return mergeGeometries(list.flatMap((r) => {
+    const L = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), dy = r.yb - r.ya, D = Math.hypot(L, dy), n = Math.max(2, Math.round(L / 1.6))
+    const M = new THREE.Matrix4().makeRotationY(Math.atan2(r.b[0] - r.a[0], r.b[1] - r.a[1])).setPosition(r.a[0], r.ya + h, r.a[1])
+    const batang = new THREE.CylinderGeometry(0.028, 0.028, D, 8).rotateX(Math.PI / 2 - Math.atan2(dy, L)).translate(0, dy / 2, L / 2)
+    // braket pertama dan terakhir di ujung batang, sekaligus menutupnya ke dinding
+    const braket = Array.from({ length: n + 1 }, (_, i) => { const t = 0.01 + (0.98 * i) / n; return new THREE.BoxGeometry(masuk, 0.035, 0.05).translate(masuk / 2, dy * t - 0.02, L * t) })
+    return [batang, ...braket].map((g) => { const q = g.toNonIndexed(); q.deleteAttribute('uv'); return q.applyMatrix4(M) })
+  }))!
+}

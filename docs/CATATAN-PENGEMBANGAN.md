@@ -1646,3 +1646,13 @@ Cabang `claude/fasad-haram`, di atas `claude/tangga-gerbang-1`. Acuan bentuk: `d
 - **Belum dikerjakan**: fasad timur Mas'a, Perluasan Raja Abdullah, Bab Ajyad (Pintu 3), menara.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Pegangan tangan tangga basemen (2026-12-27)
+
+Cabang `claude/pegangan-basemen`, di atas `claude/fasad-haram`. Diambil dari cabang `claude/tembok-tangga-basemen` (sesi lain) atas permintaan pemilik.
+
+- Pagar kuningan berjeruji di dalam lubang tangga Pintu 75–77 dan 81–83 diganti pegangan tangan kuningan yang menempel di kedua dinding, 0,9 m di atas anak tangga (`relingBasemen`, `reling`). Ukuran dan bentuknya **perkiraan**. Tabrakannya tidak berubah.
+- **Ditahan**: tembok 1,2 m (dasarnya satu foto yang belum pasti) dan motif bintang (perlu foto dekat).
+- **Uji**: 1052 test, pemeriksaan tipe dan build lulus; delapan jalan otomatis (`rute-basemen.json`) lulus.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

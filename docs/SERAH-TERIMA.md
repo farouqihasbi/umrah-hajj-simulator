@@ -5,7 +5,7 @@ Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-
 ## Posisi terakhir
 
 - **Tayang** di manasik.kloterin.id: `main`, termasuk isi Perluasan Raja Abdullah (kedua lantai), tangga luar Pintu 78/80 yang baru, tembok batu lubang tangga basemen, dan Jembatan Ajyad.
-- **Menunggu persetujuan pemilik, belum boleh digabung ke `main`**: cabang `claude/tangga-gerbang-1` (tangga di kiri Gerbang Raja Abdulaziz), lalu `claude/fasad-haram` (fasad dan gerbang baru) yang dibuat di atasnya.
+- **Menunggu persetujuan pemilik, belum boleh digabung ke `main`**: cabang `claude/tangga-gerbang-1` (tangga di kiri Gerbang Raja Abdulaziz), lalu `claude/fasad-haram` (fasad dan gerbang baru), lalu `claude/pegangan-basemen`; masing-masing dibuat di atas yang sebelumnya.
 - **Berikutnya**, menunggu pilihan pemilik (`docs/RISET-TANGGA.md`): tangga di kanan Gerbang Raja Abdulaziz (belum pasti ada), ramp Syubaikah, jalur kedua Jembatan Ajyad. Foto dekat tangga basemen belum ditemukan.
 - **Sisa fasad** (`docs/RISET-FASAD.md`): sisi timur Mas'a, Perluasan Raja Abdullah, Bab Ajyad dan menara.
 - **Setelah itu**: sisa Masjidil Haram, lalu Madinah.

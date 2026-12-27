@@ -9,10 +9,10 @@ import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
 import { FAHD_RISES, INCLINES, UPPER_H, bertembok, holeRails, holeStart, rect, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
 import { BORDES_G1, BUKAAN_G1, G1, PINTU_G1 } from '../../config/tanggaGerbang1'
-import { tembokBasemen, tembokG1, tembokLuar } from '../../data/haramVertikal'
+import { RELING, relingBasemen, tembokBasemen, tembokG1, tembokLuar } from '../../data/haramVertikal'
 import { runBox } from './geo'
 import { JembatanAjyad } from './JembatanAjyad'
-import { tembokBatu, type Tembok } from './pagarBatu'
+import { reling, tembokBatu, type Tembok } from './pagarBatu'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2'
 /** tebal bidang tabrakan dan tinggi dinding tepi */
@@ -113,6 +113,11 @@ function TanggaLuar() {
   }, [])
   return <><TanggaBatu g={g.g} tembok={g.tembok} pagar={g.pagar} />{g.papan.map(({ s, p, ry }) => <Plaque key={s} lines={[`PINTU ${MEZ.no[s]} · NAIK`, `باب ${MEZ.no[s]}`]} position={p} ry={ry} width={2.2} />)}</>
 }
+/** pegangan tangan kuningan di kedua dinding tangga basemen */
+function RelingBasemen({ s }: { s: 1 | -1 }) {
+  const g = useMemo(() => reling(relingBasemen(s), RELING.h, RELING.masuk), [s])
+  return <mesh geometry={g}><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>
+}
 /** tangga di kiri Gerbang Raja Abdulaziz (config/tanggaGerbang1.ts): pintu di bordes atasnya tertutup, dan bukaan gelap di muka badannya hanya gambar */
 function TanggaGerbang1() {
   const g = useMemo(() => ({ g: badanTangga(INCLINES.filter((i) => i.id.startsWith('g1')), BORDES_G1.map((k) => ({ poly: k.poly, y: k.h }))), tembok: [tembokBatu(tembokG1())], pagar: BORDES_G1.flatMap((k) => k.rails.map((r) => ({ r, y: k.h }))) }), [])
@@ -150,5 +155,5 @@ function PintuMezanin({ s }: { s: 1 | -1 }) {
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /></RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /></RigidBody>
 }

@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { BASEMEN, MEZ_Y, bordesBelok, bordesLuar, fromFahd, tanggaLuar, toFahd } from '../../config/fahd'
+import { sisiTangga } from '../../config/basemenFahd'
+import { distSeg } from '../../config/haram'
+import { BASEMEN, MATAF_Y, MEZ_Y, bordesBelok, bordesLuar, fromFahd, tanggaLuar, toFahd } from '../../config/fahd'
 import { blockedAt } from '../../data/haramObstacles'
 import { TURUN_BASEMEN, holeStart, inHole, rect } from '../../config/haramStairs'
-import { flights, rails, tembokBasemen, tembokLuar } from '../../data/haramVertikal'
-import { TEMBOK, tembokBatu, tiangTembok } from './pagarBatu'
+import { RELING, rails, relingBasemen, tembokBasemen, tembokLuar } from '../../data/haramVertikal'
+import { TEMBOK, reling, tembokBatu, tiangTembok } from './pagarBatu'
 
 describe('tembok batu tangga luar Pintu 78 dan 80', () => {
   const list = tembokLuar(), g = tembokBatu(list)
@@ -36,11 +38,18 @@ describe('tembok batu lubang tangga basemen', () => {
     })
     for (const r of list) expect(rails().some((q) => q.ya === 0 && q.yb === 0 && Math.hypot(q.a[0] - r.a[0], q.a[1] - r.a[1]) < 0.05)).toBe(false)
   })
-  test('pegangan di dalam lubang tetap ada di kedua sisi dan tidak menembus temboknya', () => {
-    const f = flights().filter((q) => q.tepi !== undefined); expect(f).toHaveLength(2)
-    const pegangan = rails().filter((r) => r.ya < -4 && r.yb === 0 && Math.abs(Math.abs(toFahd(...r.a)[0]) - BASEMEN.u) < BASEMEN.width / 2 + 0.2 && toFahd(...r.a)[1] < 9)
-    expect(pegangan).toHaveLength(4)
-    for (const r of pegangan) expect(Math.abs(Math.abs(toFahd(...r.b)[0]) - BASEMEN.u)).toBeLessThan(BASEMEN.width / 2 + 0.3 - TEMBOK.tebal / 2 - 0.12)
+  test('tidak ada lagi pagar kuningan di dalam lubang', () => {
+    for (const s of [1, -1]) for (const r of rails()) { const [a, b] = toFahd(...r.a); expect([s, Math.abs(a - s * BASEMEN.u) < 4 && b < 8.6 && r.ya <= 0]).toEqual([s, false]) }
+  })
+  test('pegangan tangan mengikuti tangga dan braketnya sampai ke dinding, tidak menembusnya', () => {
+    const dinding = sisiTangga()
+    for (const s of [1, -1] as const) {
+      const list = relingBasemen(s), g = reling(list, RELING.h, RELING.masuk), p = g.attributes.position; expect(list).toHaveLength(2)
+      g.computeBoundingBox(); expect(g.boundingBox!.min.y).toBeGreaterThan(MATAF_Y + 0.8); expect(g.boundingBox!.max.y).toBeLessThan(RELING.h + 0.05); expect(p.count / 3).toBeLessThan(400)
+      let dekat = 9
+      for (let k = 0; k < p.count; k++) { dekat = Math.min(dekat, ...dinding.map(([a, b]) => distSeg(p.getX(k), p.getZ(k), a, b))); expect(Math.abs(toFahd(p.getX(k), p.getZ(k))[0] - s * BASEMEN.u)).toBeLessThan(BASEMEN.width / 2 + 0.16) }
+      expect(dekat).toBeLessThan(0.02)
+    }
   })
   test('tidak menyentuh bordes Pintu 78 dan 80 di sebelahnya', () => {
     const luar = Math.max(...([1, -1] as const).map((s) => tanggaLuar(s).ujung)); for (const r of list) for (const p of [r.a, r.b]) expect(Math.abs(toFahd(...p)[0]) - luar).toBeGreaterThan(0.7)
