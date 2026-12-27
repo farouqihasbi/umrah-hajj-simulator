@@ -1555,4 +1555,4 @@ Cabang `claude/abdullah-ringan-malam`, dari `main` (`54e7b68`), sudah digabung d
 - **Tampilan siang**: tujuh pandangan dari dalam gedung dibandingkan per titik gambar dengan versi sebelumnya. Yang berbeda hanya angka penghitung uji dan, di jembatan barat, orang yang berjalan di kejauhan.
 - **Uji**: setelah digabung, 1010 test dan build lulus, misi interior dan umrah selesai. Misi sai diuji sebelum digabung. Sebelum perubahan ini, semua pintu, 16 lajur eskalator, lift, jembatan, balkon dan delapan dinding terpanjang sudah dijalani; tabrakannya tidak diubah.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek dan digabung ke `main`.
