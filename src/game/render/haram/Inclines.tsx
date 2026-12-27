@@ -1,13 +1,16 @@
 'use client'
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
 import type { Pt } from '../../config/haram'
-import { FAHD, MEZ, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../../config/fahd'
+import { FAHD, MEZ, MEZ_Y, bordesBelok, bordesLuar, fromFahd, mezanin, tanggaLuar } from '../../config/fahd'
 import { MEZ_DOORS, doorRuns } from '../../config/haramEscalators'
-import { FAHD_RISES, INCLINES, UPPER_H, holeRails, holeStart, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
+import { FAHD_RISES, INCLINES, UPPER_H, holeRails, holeStart, rect, runOf, slabY, slopeOf, type Incline } from '../../config/haramStairs'
 import { Plaque } from '../madinah/parts'
+import { tembokLuar } from '../../data/haramVertikal'
 import { runBox } from './geo'
+import { tembokBatu } from './pagarBatu'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2'
 /** tebal bidang tabrakan dan tinggi dinding tepi */
@@ -28,9 +31,7 @@ function InclinePart({ i }: { i: Incline }) {
         {i.kind === 'ramp' && <mesh position={mid} rotation={[-th, 0, 0]} castShadow receiveShadow><boxGeometry args={[i.width, T, L]} /><meshStandardMaterial color={STONE} roughness={0.55} /></mesh>}
         {/* ramp: tiang penyangga dari lantai sampai sisi bawah bidang */}
         {posts.map((z) => { const y = (z / run) * h - T; return <mesh key={z} position={[0, y / 2, z]} castShadow><boxGeometry args={[0.8, y, 0.8]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh> })}
-        {(i.h0 <= 0 || i.h0 === UPPER_H) && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : i.id.startsWith('luar') ? `PINTU ${MEZ.no[i.id === 'luar_s1' ? 1 : -1]}` : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={i.id.startsWith('luar') ? i.width + 0.7 : 2.6} />}
-        {/* tangga luar berdiri di pelataran terbuka, jadi papannya bertiang; tiangnya di luar pagar */}
-        {i.id.startsWith('luar') && i.h0 === 0 && [-1, 1].map((s) => <mesh key={s} position={[s * (i.width / 2 + 0.35), 2, 0.36]} castShadow><boxGeometry args={[0.09, 4, 0.09]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>)}
+        {(i.h0 <= 0 || i.h0 === UPPER_H) && !i.id.startsWith('luar') && <Plaque lines={[`${i.kind.toUpperCase()} · ${i.h0 < 0 ? 'LANTAI DASAR' : i.h0 ? 'ATAP' : 'LANTAI ATAS'}`]} position={[0, 3.6, 0.4]} ry={Math.PI} width={2.6} />}
         {/* di puncak jalan turun: terbaca dari lantai dasar oleh orang yang datang dari gerbang */}
         {i.slab === 'dasar' && <Plaque lines={[`${i.kind.toUpperCase()} · MATAF`, 'المطاف']} position={[0, h + 3.4, run]} width={2.6} />}
         {/* tangga basemen di pelataran: papannya di atas pagar ujung lubang, menghadap orang yang datang dari luar */}
@@ -45,10 +46,10 @@ function InclinePart({ i }: { i: Incline }) {
 export function RailWall({ r, y }: { r: [Pt, Pt]; y: number }) { const b = runBox(r); return <CuboidCollider args={[b.half, 0.6, 0.12]} position={[b.x, y + 0.6, b.z]} rotation={[0, b.ry, 0]} /> }
 
 /** pelat marmer dari bidang-bidang cembung setinggi `y`, penyangganya dari lantai di bawahnya (`h0`), dan tabrakan pagarnya */
-function Pelat({ polys, rails, posts, y, h0, tebal = LAND_T }: ReturnType<typeof mezanin> & { y: number; h0: number; tebal?: number }) {
-  const H = y - tebal - h0
+function Pelat({ polys, rails, posts, y, h0 }: ReturnType<typeof mezanin> & { y: number; h0: number }) {
+  const H = y - LAND_T - h0
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const g = useMemo(() => polys.map((poly) => ({ hull: new Float32Array(poly.flatMap(([x, z]) => [x, y, z, x, y - tebal, z])), geo: new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: tebal, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y - tebal, 0) })), [y])
+  const g = useMemo(() => polys.map((poly) => ({ hull: new Float32Array(poly.flatMap(([x, z]) => [x, y, z, x, y - LAND_T, z])), geo: new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: LAND_T, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y - LAND_T, 0) })), [y])
   return (
     <>
       {g.map(({ hull, geo }, k) => <group key={k}><ConvexHullCollider args={[hull]} /><mesh geometry={geo} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} /></mesh></group>)}
@@ -57,8 +58,45 @@ function Pelat({ polys, rails, posts, y, h0, tebal = LAND_T }: ReturnType<typeof
     </>
   )
 }
-/** bordes belok tangga luar: pejal sampai pelataran */
-function Belok({ s }: { s: 1 | -1 }) { const { poly, rails, h } = bordesBelok(s); return <Pelat polys={[poly]} rails={rails} posts={[]} y={h} h0={0} tebal={h} /> }
+/** prisma tegak di atas poligon cembung: `y1` tinggi muka atasnya di tiap sudut */
+function prisma(poly: Pt[], y0: number, y1: number[]): { geo: THREE.BufferGeometry; hull: Float32Array } {
+  const at = (k: number, y: number) => new THREE.Vector3(poly[k][0], y, poly[k][1]), n = poly.length, tri: THREE.Vector3[] = []
+  // searah jarum jam dilihat dari atas atau sebaliknya: muka sampingnya selalu dibuat menghadap ke luar
+  const luas = poly.reduce((t, p, k) => { const q = poly[(k + 1) % n]; return t + p[0] * q[1] - q[0] * p[1] }, 0), push = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => tri.push(a, ...(luas > 0 ? [c, b] : [b, c]))
+  for (let k = 0; k < n; k++) { const j = (k + 1) % n; push(at(k, y0), at(j, y0), at(j, y1[j])); push(at(k, y0), at(j, y1[j]), at(k, y1[k])); if (k > 0 && k < n - 1) push(at(0, y1[0]), at(k, y1[k]), at(k + 1, y1[k + 1])) }
+  const geo = new THREE.BufferGeometry().setFromPoints(tri); geo.computeVertexNormals()
+  return { geo, hull: new Float32Array(poly.flatMap(([x, z], k) => [x, y0, z, x, y1[k], z])) }
+}
+const KELABU = '#a3a8b0'
+/**
+ * Badan pejal tangga luar Pintu 78 dan 80 berlapis marmer abu-abu, lantai bordesnya, papan penunjuk yang menempel di badannya, dan tembok batu putihnya (docs/RISET-TANGGA.md).
+ * Tabrakan bidang miringnya tetap di InclinePart.
+ */
+function TanggaLuar() {
+  const g = useMemo(() => {
+    const sisi = [1, -1] as const, dek = sisi.flatMap((s) => { const k = bordesBelok(s); return [{ poly: k.poly, y: k.h }, ...bordesLuar(s).polys.map((poly) => ({ poly, y: MEZ_Y }))] })
+    // badan di bawah anak tangga: 0,22 m di bawah bidang miringnya, supaya tidak menembus anak tangganya
+    const ruas = INCLINES.filter((i) => i.id.startsWith('luar')).map((i) => prisma(rect(i, 0, 1, 0.2), 0, [i.h0, i.h1, i.h1, i.h0].map((y) => Math.max(0.01, y - 0.22))))
+    const badan = dek.map(({ poly, y }) => prisma(poly, 0, poly.map(() => y - 0.08)))
+    return {
+      badan: mergeGeometries([...ruas, ...badan].map((b) => b.geo))!, hulls: [...ruas.map((b) => b.hull), ...dek.map(({ poly, y }) => prisma(poly, 0, poly.map(() => y)).hull)],
+      lantai: mergeGeometries(dek.map(({ poly, y }) => prisma(poly, y - 0.08, poly.map(() => y)).geo))!, tembok: tembokBatu(tembokLuar()),
+      pagar: sisi.flatMap((s) => { const k = bordesBelok(s); return [...k.rails.map((r) => ({ r, y: k.h })), ...bordesLuar(s).rails.map((r) => ({ r, y: MEZ_Y }))] }),
+      papan: sisi.map((s) => { const t = tanggaLuar(s), [x, z] = fromFahd(s * (t.u1 + t.ujung) / 2, t.lo - 0.1), [x1, z1] = fromFahd(s * (t.u1 + t.ujung) / 2, t.lo - 1); return { s, p: [x, 3.6, z] as [number, number, number], ry: Math.atan2(x1 - x, z1 - z) } }),
+    }
+  }, [])
+  return (
+    <>
+      {g.hulls.map((h, k) => <ConvexHullCollider key={k} args={[h]} />)}
+      {g.pagar.map(({ r, y }, k) => <RailWall key={k} r={r} y={y} />)}
+      <mesh geometry={g.badan} castShadow receiveShadow><meshStandardMaterial color={KELABU} roughness={0.5} userData={{ sorot: 0.3 }} /></mesh>
+      <mesh geometry={g.lantai} receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} userData={{ sorot: 0.3 }} /></mesh>
+      <mesh geometry={g.tembok.putih} castShadow receiveShadow><meshStandardMaterial color="#f4efe2" roughness={0.55} userData={{ noBrick: true, sorot: 0.42 }} /></mesh>
+      <mesh geometry={g.tembok.cekung} receiveShadow><meshStandardMaterial color="#cfc6b2" roughness={0.7} userData={{ noBrick: true, sorot: 0.3 }} /></mesh>
+      {g.papan.map(({ s, p, ry }) => <Plaque key={s} lines={[`PINTU ${MEZ.no[s]} · NAIK`, `باب ${MEZ.no[s]}`]} position={p} ry={ry} width={2.2} />)}
+    </>
+  )
+}
 /** kusen dan papan nomor Pintu 78 dan 80 di mezanin (config/fahd.ts `MEZ`), terbaca dari dalam dan dari bordes tangga luar */
 function PintuMezanin({ s }: { s: 1 | -1 }) {
   const [a, b] = doorRuns(MEZ_DOORS)[s > 0 ? 0 : 1], q = runBox([a, b]), h = MEZ.doorH
@@ -76,5 +114,5 @@ function PintuMezanin({ s }: { s: 1 | -1 }) {
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<Pelat {...bordesLuar(s)} y={MEZ_Y} h0={0} /><Belok s={s} /><PintuMezanin s={s} /></group>)}</RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /></group>)}<TanggaLuar /></RigidBody>
 }

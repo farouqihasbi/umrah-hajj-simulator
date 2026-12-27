@@ -187,8 +187,8 @@ describe('mezanin di Gerbang Raja Fahd', () => {
       expect(Math.hypot(door[0] - peta[0], door[1] - peta[1])).toBeLessThan(2)
       const ruas = INCLINES.filter((i) => i.id.startsWith(s > 0 ? 'luar_s' : 'luar_u')), belok = bordesBelok(s); expect(ruas.map((t) => [t.h0, t.h1])).toEqual([[0, belok.h], [belok.h, MEZ_Y]])
       expect(slopeOf(ruas[0])).toBeCloseTo(slopeOf(ruas[1]), 6)
-      // bentuk siku seperti di peta: puncaknya di u = 34,6 dan 32,1, dan tidak ada bagiannya yang menutupi lubang tangga basemen
-      const { u1 } = tanggaLuar(s); expect(Math.abs(u1 - (s > 0 ? 34.6 : 32.1))).toBeLessThan(2)
+      // bentuk siku seperti di peta: garisnya berakhir di u = 34,6 dan 32,1; seperti di foto, bordesnya menerus sejajar dinding; dan tidak ada bagiannya yang menutupi lubang tangga basemen
+      const { u1, ujung } = tanggaLuar(s); expect(Math.abs(ujung - (s > 0 ? 34.6 : 32.1))).toBeLessThan(3.6); expect(ujung - u1).toBeGreaterThan(2.3)
       const lubang = Math.min(...holeRails(TURUN_BASEMEN[s > 0 ? 0 : 1]).flat().map((p) => Math.abs(toFahd(...p)[0])))
       for (const p of [...bordesLuar(s).polys.flat(), ...bordesLuar(s).posts, ...ruas.flatMap((t) => rect(t, 0, 1))]) expect(Math.abs(toFahd(...p)[0])).toBeLessThan(lubang - 0.3)
       // pagar ruas panjang tidak menembus lantai bordes atas

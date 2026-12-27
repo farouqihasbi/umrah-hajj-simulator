@@ -1,4 +1,4 @@
-import { FAHD_ESC, FAHD_LIFT, MEZ, MEZ2_Y, MEZ_Y, LUAR, ROOF_H, levelAt, mezWall, tanggaLuar } from './fahd'
+import { FAHD_ESC, FAHD_LIFT, MEZ, MEZ2_Y, MEZ_Y, ROOF_H, levelAt, mezWall, tanggaLuar } from './fahd'
 import { FAHD, HH, MAIN_OUTER, distSeg, inPoly, fromFahd, toFahd, type Pt } from './haram'
 import { DOWN, FAHD_STAIR, HEADROOM, KA_INCLINES, SLAB_T, UPPER_H, holesIn, type Incline } from './haramStairs'
 import type { Ride } from './mall'
@@ -201,7 +201,7 @@ export function stairNav(side: 1 | -1) {
 /** simpul jalan dari pelataran ke mezanin lewat tangga luar: di pelataran, kaki, bordes belok, puncak, bordes di depan pintu, dan di dalam pintu */
 export function luarNav(side: 1 | -1) {
   const t = tanggaLuar(side), at = (u: number, b: number) => fromFahd(side * u, b), k = MEZ.wall[side], n = Math.hypot(k[1][0] - k[0][0], k[1][1] - k[0][1]), v = [-(k[1][1] - k[0][1]) / n, (k[1][0] - k[0][0]) / n], d = (q: number) => at(MEZ.pintu + v[0] * q, mezWall(side, MEZ.pintu) + v[1] * q)
-  return { sisi: at(t.u, t.kaki - 3.4), foot: at(t.u, t.kaki - 1), belok: at(t.u, t.b), top: at(t.u1 + LUAR.land / 2, t.b), sudut: at(t.u1 + LUAR.land / 2, t.b + 3.6), luar: d(-1.6), dalam: d(1.6) }
+  return { sisi: at(t.u, t.kaki - 3.4), foot: at(t.u, t.kaki - 1), belok: at(t.u, t.b), top: at(t.ujung - 1.1, t.b), sudut: at(t.ujung - 1.1, t.b + 3.6), luar: d(-1.6), dalam: d(1.6) }
 }
 /** eskalator antara lantai Mataf dan lantai dasar (config/turunMataf.ts); satu lajur per eskalator, arahnya menurut data */
 const inclineRides = (list: Incline[]): (Ride & { id: string })[] => list.filter((i) => i.arah).map((i) => {

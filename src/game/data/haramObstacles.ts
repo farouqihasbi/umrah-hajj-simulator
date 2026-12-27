@@ -45,9 +45,9 @@ function grid(pts: Pt[], cell = 10) {
     return false
   }
 }
-/** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar (juga penyangga bordes tangga luar) */
-const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => [...mezanin(s).posts, ...bordesLuar(s).posts])
-const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).map((s) => bordesBelok(s).poly)
+/** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
+const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts)
+const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys])
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {

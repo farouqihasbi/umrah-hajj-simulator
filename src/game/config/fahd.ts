@@ -75,17 +75,19 @@ export function inMezanin(x: number, z: number, pad = 0): boolean {
   return u > MEZ.u0 - pad && u < MEZ.u1 + pad && b > mezWall(s, u) - pad && b < MEZ.back[s] + pad
 }
 /**
- * Tangga luar dari pelataran ke Pintu 78 dan 80, berbentuk siku seperti di peta (way 671342218 dan 948830408): ruas pendek dari pelataran ke arah dinding, bordes belok, lalu ruas
- * panjang sejajar fasad menjauhi gerbang. Di peta ujung atasnya di u = 34,6 (selatan) dan 32,1 (utara), sebelum lubang tangga basemen (u = 36,4).
- *  - sisi: `b` sumbu ruas panjang, `u0` dan `u1` kaki dan puncaknya. Digeser ke luar dari peta karena dinding sayap di permainan memotong garis petanya: 1,3 m di selatan, 4,3 m di utara
- *  - miring: naik per meter mendatar, sama untuk kedua ruas (26,6°); dari sini tinggi bordes belok dan panjang ruas pendeknya. Lebar dan ukuran bordes PERKIRAAN
+ * Tangga luar dari pelataran ke Pintu 78 dan 80. Denahnya dari peta (way 671342218 dan 948830408): ruas pendek dari pelataran ke arah dinding, bordes belok, ruas sejajar fasad menjauhi
+ * gerbang, lalu bordes. Bentuknya dari foto (docs/RISET-TANGGA.md F1, F2): badan pejal berlapis marmer abu-abu yang menempel di dinding, bordes panjang, dan tembok batu putih berpanel.
+ * Di foto bordesnya sekitar 3 m; di sini 5,25 m supaya sama dengan mezanin di dalam, jadi ruas tangganya lebih panjang daripada aslinya.
+ *  - sisi: `b` sumbu ruas panjang, `u0` kakinya, `ujung` tepi bordes yang jauh dari gerbang (di peta garisnya berakhir di u = 34,6 dan 32,1). Digeser ke luar dari peta karena dinding sayap di
+ *    permainan memotong garis petanya: 1,3 m di selatan, 4,3 m di utara. `belok`: tinggi bordes belok
+ *  - miring: naik per meter mendatar, sama untuk kedua ruas (30°, tangga umum); lebar PERKIRAAN
  *  - inner: ujung lantai bordes atas di sisi gerbang; sela: jarak lantai itu dari pagar ruas panjang, supaya pagarnya tidak menembus lantai
  */
-export const LUAR = { sisi: { 1: { b: 1.5, u0: 24.4, u1: 33.4 }, [-1]: { b: -0.8, u0: 27.8, u1: 33.8 } } as Record<number, { b: number; u0: number; u1: number }>, miring: 0.5, width: 2.6, land: 2, inner: 27.6, sela: 0.35 } as const
+export const LUAR = { sisi: { 1: { b: 1.5, u0: 24.4, ujung: 35.4, belok: 1.05 }, [-1]: { b: -0.8, u0: 27.8, ujung: 35.6, belok: 2.1 } } as Record<number, { b: number; u0: number; ujung: number; belok: number }>, miring: Math.tan(Math.PI / 6), width: 2.6, inner: 27.6, sela: 0.35 } as const
 /** ukuran turunan tangga luar sisi `s`: tepi luar dan dalam ruas panjang, tinggi bordes belok, dan sumbu serta kaki ruas pendek */
 export function tanggaLuar(s: 1 | -1) {
-  const { b, u0, u1 } = LUAR.sisi[s], tepi = LUAR.width / 2 + 0.1, h = MEZ_Y - (u1 - u0) * LUAR.miring
-  return { b, u0, u1, lo: b - tepi, hi: b + tepi, h, u: u0 - tepi, kaki: b - tepi - h / LUAR.miring }
+  const { b, u0, ujung, belok: h } = LUAR.sisi[s], tepi = LUAR.width / 2 + 0.1, u1 = u0 + (MEZ_Y - h) / LUAR.miring
+  return { b, u0, u1, ujung, lo: b - tepi, hi: b + tepi, h, u: u0 - tepi, kaki: b - tepi - h / LUAR.miring }
 }
 /** bordes belok: persegi pejal di antara kedua ruas, dan pagar di dua sisinya yang terbuka */
 export function bordesBelok(s: 1 | -1): { poly: Pt[]; rails: [Pt, Pt][]; h: number } {
@@ -99,19 +101,19 @@ export function bordesBelok(s: 1 | -1): { poly: Pt[]; rails: [Pt, Pt][]; h: numb
  */
 export const BASEMEN = { u: 40, width: 6.6, b: { 1: [6.97, -2.54], [-1]: [8.56, -1.61] } as Record<number, readonly [number, number]>, jarak: 2.4, half: 0.95, h: 3.0 } as const
 export const tanggaBasemen = (s: 1 | -1) => ({ id: s > 0 ? 'basemen_s' : 'basemen_u', bottom: fromFahd(s * BASEMEN.u, BASEMEN.b[s][0]), top: fromFahd(s * BASEMEN.u, BASEMEN.b[s][1]) } as const)
-/** bordes di puncak tangga luar sampai ke pintu: dua bidang cembung, pagar, dan penyangganya */
+/** bordes di puncak tangga luar sampai ke pintu: dua bidang cembung dan pagarnya; pejal sampai pelataran, jadi tanpa tiang */
 export function bordesLuar(s: 1 | -1): { polys: Pt[][]; rails: [Pt, Pt][]; posts: Pt[] } {
-  const at = (u: number, b: number) => fromFahd(s * u, b), { lo, hi: tepi, u1: t } = tanggaLuar(s), hi = tepi + LUAR.sela, e = t + LUAR.land, k = MEZ.wall[s][1][0], i = LUAR.inner
+  const at = (u: number, b: number) => fromFahd(s * u, b), { lo, hi: tepi, u1: t, ujung: e } = tanggaLuar(s), hi = tepi + LUAR.sela, k = MEZ.wall[s][1][0], i = LUAR.inner
   return {
     polys: [[at(t, lo), at(e, lo), at(e, hi), at(t, hi)], [at(i, hi), at(e, hi), at(e, mezWall(s, e)), at(k, mezWall(s, k)), at(i, mezWall(s, i))]],
     rails: [[at(i, mezWall(s, i) - 0.7), at(i, hi)], [at(i, hi), at(t, hi)], [at(t, lo), at(e, lo)], [at(e, lo), at(e, mezWall(s, e) - 0.7)]],
-    posts: [at(i + 0.4, hi + 0.4), at(t - 0.4, hi + 0.4), at(e - 0.4, lo + 0.4), at(e - 0.4, mezWall(s, e - 0.4) - 1.2)],
+    posts: [],
   }
 }
 /** titik di bordes tangga luar */
 export function inBordesLuar(x: number, z: number, pad = 0): boolean {
-  const [a, b] = toFahd(x, z), s = a < 0 ? -1 : 1, u = Math.abs(a), { lo, hi: tepi, u1: t } = tanggaLuar(s), hi = tepi + LUAR.sela
-  return u < t + LUAR.land + pad && ((u > t - pad && b > lo - pad && b <= hi) || (u > LUAR.inner - pad && b > hi - pad && b < mezWall(s, u) + pad))
+  const [a, b] = toFahd(x, z), s = a < 0 ? -1 : 1, u = Math.abs(a), { lo, hi: tepi, u1: t, ujung } = tanggaLuar(s), hi = tepi + LUAR.sela
+  return u < ujung + pad && ((u > t - pad && b > lo - pad && b <= hi) || (u > LUAR.inner - pad && b > hi - pad && b < mezWall(s, u) + pad))
 }
 /**
  * Lantai navigasi di kawasan tangga dan eskalator Gerbang Raja Fahd: di sini ada lantai antara, jadi orang di tengah tangga dihitung di lantai yang terdekat (nomor lantai config/masaaUpper.ts `FLOOR_Y`).
