@@ -155,6 +155,11 @@ Langkahnya sama dengan Masjid Quba: `bun tools/blender/nabawi_tata.ts`, lalu `bu
 `blender --background --python tools/blender/build_vertikal_haram.py -- <OUT>` membaca `tools/rhino/out/interior_vt_*.json` dan menulis `vertikal_haram.glb`. Salin ke `public/assets/buildings/`,
 `bun tools/assets/compress_minifig.mjs buildings/vertikal_haram.glb --ringkas`, lalu `bun test src/game/render/haram/vertikalModel.test.ts`. Penataannya di `src/game/data/haramVertikal.ts`.
 
+## Fasad luar Masjidil Haram: `build_fasad_haram.py`
+
+`python tools/blender/build_fasad_haram.py <OUT>` (modul `bpy` dari pip, Pillow, numpy; `--cepat` hanya memotret modulnya) menulis `fasad_haram.glb`. Salin ke `public/assets/buildings/`, jalankan
+`bun tools/assets/compress_minifig.mjs buildings/fasad_haram.glb --ringkas`, lalu `bun test src/game/render/haram/fasadModules.test.ts`. Penataannya di `src/game/render/haram/fasadModules.ts`. Tingkat detail jauh memakai potret modulnya sendiri.
+
 ## Lantai atap Masjidil Haram: `build_atap_haram.py`
 
 Langkahnya sama dengan lift dan tangga: membaca `tools/rhino/out/interior_at_*.json`, menulis `atap_haram.glb`, lalu dikompres dengan `--ringkas`. Uji: `bun test src/game/config/atap.test.ts`. Penataannya di `src/game/data/haramAtap.ts`.

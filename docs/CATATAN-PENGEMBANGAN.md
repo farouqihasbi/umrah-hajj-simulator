@@ -1630,3 +1630,19 @@ Cabang `claude/tangga-gerbang-1`, dari `main` (`c150f6c`).
 - **Belum dikerjakan**: tangga serupa di kanan gerbang (foto F7), karena fotonya belum pasti di gerbang ini.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Fasad luar dan gerbang Masjidil Haram (2026-12-27)
+
+Cabang `claude/fasad-haram`, di atas `claude/tangga-gerbang-1`. Acuan bentuk: `docs/RISET-FASAD.md`.
+
+- **Dinding luar** bangunan utama dan kedua bangunan eskalator memakai modul baru setinggi penuh 21 m (`fasad_haram.glb`, `render/haram/fasadModules.ts`, `render/haram/Fasad.tsx`): alas granit, marmer abu-abu, pita dan fris emas-hijau, jendela kisi emas, petak masyrabiyah, pintu berlengkung dengan kanopi genting hijau, lis bergigi dan bola di puncak.
+- **Tujuh gerbang** lantai dasar (1, 5, 30, 35, 39, 40, 79) menjadi portal tiga lengkung bertiang, berserambi dua lantai, dengan tiga pintu. Ketiga pintunya bisa dilewati; tiang dan dinding di antaranya padat bagi pemain dan jamaah (`padatGerbang`).
+- Pelat lantai atas dan plafon lantai dasar berhenti di punggung gerbang (`takikSerambi`), supaya tidak menjorok ke serambi.
+- **Papan**: nama gerbang sekarang di atas pintu tengah, lebih kecil dari sebelumnya; di sisi dalam "Ke Mataf" diganti "Keluar · Pintu …", karena papannya dibaca orang yang berjalan ke luar.
+- **Medali dan bidang di atas pintu dibiarkan kosong**: aslinya bertulisan, dan kaligrafinya belum ada berkas yang diperiksa.
+- **Muatan**: berkas baru 909 KB, diunduh setelah kawasan Haram tampil; sebelum itu dindingnya batu polos.
+- **Segitiga per layar**, kualitas tinggi, 19 titik kali 8 arah: paling banyak 300.000 (teras selatan).
+- **Uji**: 1051 test, pemeriksaan tipe dan build lulus. Empat belas jalan otomatis lewat gerbang (`rute-gerbang.json`) dan sembilan di tangga Gerbang 1 lulus; misi interior dan umrah selesai.
+- **Belum dikerjakan**: fasad timur Mas'a, Perluasan Raja Abdullah, Bab Ajyad (Pintu 3), menara.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

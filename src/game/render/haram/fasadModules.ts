@@ -1,4 +1,4 @@
-import { GATES, HH, MAIN_OUTER, distSeg, inPoly, isMasaaSide, wallRuns, type Pt } from '../../config/haram'
+import { GATES, MAIN_OUTER, distSeg, inPoly, isMasaaSide, wallRuns, type Pt } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../config/haramEscalators'
 import { GERBANG_TIGA, dindingBawah, gateFrame, gateSpec } from '../../config/haramGates'
 import { PINTU_DINDING, PINTU_SAYAP } from '../../config/pintuFahd'
@@ -98,5 +98,3 @@ export function kanopiFasad(): Mod[] {
 }
 /** portal tiga lengkung semua gerbang lantai dasar bangunan utama; gerbang yang lebih rendah dipendekkan */
 export const gerbangMods = (): Mod[] => GATES.filter((g) => gateSpec(g).tiga).map((g) => { const f = gateFrame(g); return { p: [f.x, 0, f.z], ry: f.ry, s: [1, gateSpec(g).h / GERBANG_TIGA.h, 1] } })
-/** tinggi dinding yang dilapisi modul */
-export const FASAD_TINGGI = HH.main
