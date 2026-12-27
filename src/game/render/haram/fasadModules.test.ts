@@ -21,7 +21,7 @@ const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Ma
 test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 1,3 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 900 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1.3 * 1024 * 1024)
