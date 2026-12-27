@@ -1,0 +1,4 @@
+// uji otomatis: node ap.js misi1 misi2 ... (berhenti begitu selesai atau setelah 280 detik)
+const {chromium}=require('playwright');(async()=>{for(const m of process.argv.slice(2)){const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:480,height:270}});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',c=>{if(c.type()=='error')er.push(c.text().slice(0,200))});
+await p.goto('http://localhost:4173/?autopilot='+m);let t='';const t0=Date.now();while(Date.now()-t0<400000){await p.waitForTimeout(5000);t=await p.evaluate(()=>document.querySelector('#autotest')?.textContent||'-');if(/screen=complete/.test(t))break}
+console.log(m,Math.round((Date.now()-t0)/1000)+'s',t.slice(0,150),er.slice(0,3));await b.close()}})()

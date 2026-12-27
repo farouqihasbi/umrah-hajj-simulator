@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const R=JSON.parse(require('fs').readFileSync(process.argv[2]));let i=0;
+const kerja=async()=>{while(i<R.length){const t=R[i++];const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:320,height:180}});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:4173/?kualitas=lite&'+t.q);const t0=Date.now();let d=999,last='',same=0,pos;while(Date.now()-t0<170000){await p.waitForTimeout(2500);const s=await p.evaluate(()=>document.querySelector('#autotest')?.textContent||'');const m=/pos=(-?\d+),(-?\d+) y=(-?[\d.]+)/.exec(s);if(!m)continue;pos=m[0];d=Math.hypot(m[1]-t.end[0],m[2]-t.end[1]);
+if(d<1.6&&Math.abs(+m[3]-t.hy)<.7)break;same=pos===last?same+1:0;last=pos;if(same>9)break}
+const y=+(/y=(-?[\d.]+)/.exec(pos||'')||[])[1],tiba=d<1.6&&Math.abs(y-t.hy)<.7;console.log((tiba===t.ok&&(t.ok||Math.abs(y-t.hy)<.7)?'OK   ':'GAGAL'),t.n,'|',pos,'sisa',d.toFixed(1),Math.round((Date.now()-t0)/1000)+'s',er.slice(0,1).join(''));await b.close()}};await Promise.all([kerja(),kerja()])})()

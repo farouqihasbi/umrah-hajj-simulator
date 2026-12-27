@@ -1,0 +1,43 @@
+# Serah terima antarsesi (2026-12-27)
+
+Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-PENGEMBANGAN.md`.
+
+## Posisi terakhir
+
+- **Tayang** di manasik.kloterin.id: `main` = `eb017aa`.
+- **Menunggu persetujuan pemilik**: cabang `claude/abdullah-isi-ruang` (isi lantai dasar Perluasan Raja Abdullah). Belum boleh digabung ke `main` sebelum pemilik menyetujui tahap ini, misalnya dengan "tayangkan".
+- **Usulan tahap berikutnya**: isi lantai atas Perluasan Raja Abdullah. Setelah itu sisa Masjidil Haram, lalu Madinah.
+- Cabang `claude/interior-plafon-lantai` dan `claude/interior-kepala-tiang` sudah usang: jangan digabung.
+
+## Cara kerja
+
+- Satu tahap satu cabang. Laporan ke pemilik: bahasa Indonesia sehari-hari yang sopan, pendek, dengan hasil dan kekurangannya.
+- Akun lain milik pemilik juga mendorong ke `main`: selalu `git fetch origin main` dan periksa sebelum menggabungkan.
+- Menayangkan berarti mendorong ke `main`; Vercel membangunnya sendiri. Cabang lain menjadi versi uji.
+- Langkah misi jangan ditambah atau dikurangi: simpanan pemain memakai nomor langkah.
+- Model berbayar dan foto acuan hanya untuk melihat bentuk. Jangan menyalin mesh, tekstur, gambar atau kaligrafinya.
+- Alat uji di Chrome: `tools/browser-test/haram/README.md`.
+
+## Peta kode (graphify)
+
+Hasilnya tidak ikut ke Git. Bangun ulang di mesin baru, sekitar setengah menit dan tanpa biaya model:
+
+```bash
+pip install graphifyy
+graphify update .
+graphify query "bagaimana isi Perluasan Raja Abdullah digambar"
+graphify explain "InstLod()"
+```
+
+Simpul yang paling banyak dipakai: `useGame` (`state/store.ts`), `InstLod()` (`render/haram/InstLod.tsx`), `inPoly()` dan `Pt` (`config/haram.ts`).
+
+| Bagian | Berkas |
+|---|---|
+| Denah Perluasan Raja Abdullah | `config/perluasanDasar.ts`, `config/perluasan.ts`, `data/perluasan.ts` |
+| Isi ruangnya | `config/perluasanSalat.ts`, `data/perluasanIsi.ts`, `data/perluasanJamaah.ts`, `render/haram/PerluasanIsi.tsx` |
+| Yang tidak perlu digambar | `lewatBukaan`, `diLuarUtara`, `lewatPintu`, `dibalikPerluasan` di `config/perluasan.ts` |
+| Navigasi dan penghalang | `data/haramNav.ts`, `data/haramObstacles.ts`, `data/haramFacilities.ts` |
+
+## Yang masih ditunggu dari pemilik
+
+FPS di laptop dan HP sungguhan; tinjauan pembimbing (`docs/TINJAUAN.md`); berkas kaligrafi yang sudah diperiksa; keputusan waktu salat dan adzan; pilihan LICENSE.

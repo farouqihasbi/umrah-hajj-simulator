@@ -1,0 +1,12 @@
+# Alat uji Masjidil Haram di Chrome
+
+Butuh `playwright`. Jalankan dari folder ini, sesudah `bun run build` dan `bash layani.sh`.
+
+| Perintah | Gunanya |
+|---|---|
+| `WAIT=45000 node foto.js hasil foto-abdullah.json 4173 1280 720` | foto dari kamera tetap. `WAIT` kurang dari 40 detik di mesin tanpa kartu grafis menghasilkan ruang yang belum selesai dimuat |
+| `python3 lembar.py lembar.png a.png b.png` | gabungkan beberapa foto (butuh Pillow) |
+| `node sapu.js titik.json 4173 high x 4` | segitiga per layar (ribuan) di tiap titik kali 8 arah; batasnya 300. Lebih dari 5 menit. Angka arah pertama bisa tercatat saat masih memuat: ukur ulang bila janggal |
+| `node rinci.js "luar gerbang"` | penyumbang segitiga terbesar di satu titik `titik.json`; ulangi bila angkanya jauh lebih kecil dari `sapu.js`, artinya modelnya belum selesai dimuat |
+| `node ap3.js interior umrah sai` | jalankan misi otomatis sampai selesai |
+| `node jalan.js rute-pintu.json` | jalan otomatis lewat pintu; juga `rute-eskalator.json` dan `rute-dinding.json` |
