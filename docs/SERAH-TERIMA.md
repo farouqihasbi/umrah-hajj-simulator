@@ -6,7 +6,7 @@ Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-
 
 - **Tayang** di manasik.kloterin.id: `main`, termasuk isi Perluasan Raja Abdullah (kedua lantai), tangga luar Pintu 78/80 yang baru, tembok batu lubang tangga basemen, dan Jembatan Ajyad.
 - **Sedang dikerjakan**: cabang `claude/tangga-gerbang-1` (tangga di kiri Gerbang Raja Abdulaziz), menunggu persetujuan pemilik. Belum boleh digabung ke `main`.
-- **Berikutnya**, menunggu pilihan pemilik (`docs/RISET-TANGGA.md`): tangga di kanan Gerbang Raja Abdulaziz (belum pasti masih ada), ramp Syubaikah, jalur kedua Jembatan Ajyad. Foto dekat tangga basemen belum ditemukan.
+- **Berikutnya**, menunggu pilihan pemilik (`docs/RISET-TANGGA.md`): tangga di kanan Gerbang Raja Abdulaziz (belum pasti ada), ramp Syubaikah, jalur kedua Jembatan Ajyad. Foto dekat tangga basemen belum ditemukan.
 - **Setelah itu**: sisa Masjidil Haram, lalu Madinah.
 - Cabang `claude/interior-plafon-lantai` dan `claude/interior-kepala-tiang` sudah usang: jangan digabung.
 

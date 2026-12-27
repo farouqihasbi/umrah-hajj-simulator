@@ -1627,6 +1627,6 @@ Cabang `claude/tangga-gerbang-1`, dari `main` (`c150f6c`).
 - `TanggaLuar` dipecah: `badanTangga` dan `TanggaBatu` dipakai bersama kedua tangga. Bentuk tangga Pintu 78 dan 80 tidak berubah.
 - **Segitiga per layar**, kualitas tinggi, 3 titik kali 8 arah: paling banyak 290.000.
 - **Uji**: 1045 test, pemeriksaan tipe dan build lulus. Sembilan jalan otomatis (`rute-gerbang-1.json`), termasuk Pintu 94 di sebelahnya, serta misi interior dan umrah selesai.
-- **Belum dikerjakan**: tangga serupa di kanan gerbang (foto F7), karena belum pasti masih ada.
+- **Belum dikerjakan**: tangga serupa di kanan gerbang (foto F7), karena fotonya belum pasti di gerbang ini.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
