@@ -8,9 +8,9 @@ import { CELAH, PETA_LANTAI, TERANG, bacaPeta, petaPantulan } from './pantulanLa
 
 describe('peta pantulan lantai', () => {
   for (const n of [1024, 2048]) test(`${n}: tiang, celah lampu dan lampu gantung ada di tempatnya`, () => {
-    const m = petaPantulan(n)
+    const m = petaPantulan(n), lampu = hallLamps()
     for (const c of hallCells()) expect(bacaPeta(m, n, ...c.p)[1], `${c.p}`).toBeGreaterThan(150)
-    for (const [x, z] of hallLamps()) expect(bacaPeta(m, n, x, z)).toEqual([TERANG.celah, 0])
+    for (const [x, z] of lampu) expect(bacaPeta(m, n, x, z)).toEqual([TERANG.celah, 0])
     let celah = 0, balok = 0
     const lama = hallCoffers().filter((c) => !c.g)
     for (const c of lama) {
@@ -19,7 +19,7 @@ describe('peta pantulan lantai', () => {
     }
     expect(lama.length).toBeGreaterThan(300); expect(celah).toBeGreaterThan(balok * 3)
     // plafon sayap Raja Fahd tidak bercelah lampu: hanya lampu gantungnya yang terang
-    const sayap = hallCoffers().filter((c) => c.g && hallLamps().every(([x, z]) => Math.hypot(x - c.p[0], z - c.p[2]) > 3))
+    const sayap = hallCoffers().filter((c) => c.g && lampu.every(([x, z]) => Math.hypot(x - c.p[0], z - c.p[2]) > 3))
     expect(sayap.length).toBeGreaterThan(300)
     for (const c of sayap) expect(bacaPeta(m, n, c.p[0], c.p[2])[0]).toBe(TERANG.ukir)
   })

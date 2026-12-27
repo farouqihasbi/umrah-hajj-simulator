@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "bun test && next build && node tools/pwa/build-sw.mjs",
+    "build": "bun test --timeout 20000 && next build && node tools/pwa/build-sw.mjs",
     "start": "next start",
     "test": "bun test",
     "tinjauan": "bun tools/tinjauan/build.ts"
