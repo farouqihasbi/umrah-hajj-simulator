@@ -4,6 +4,7 @@ import { MEZ2_Y, MEZ_Y, ROOF_H, climbFloor } from './fahd'
 import { MATAF_Y } from './turunMataf'
 import type { Ride } from './mall'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from './world'
+import { diMezanin15 } from './pintuMasaa'
 
 /**
  * Lantai satu Mas'a (lantai di atas lintasan sa'i lantai dasar). Data murni dalam KERANGKA LOKAL Mas'a (config/world.ts);
@@ -30,7 +31,7 @@ export const MASAA_UP_CEIL = MASAA_UP.y + MASAA_UP.h
 /** tapak pelat lantai satu: selebar Mas'a sampai ke dalam dindingnya, dari dinding ujung Marwah sampai dinding ujung Safa */
 export const UP_BOX = { x0: MASAA.x0 - 0.5, x1: MASAA.x1 + 0.5, z0: MASAA.marwahZ - 10.5, z1: MASAA.safaZ + 10.5 } as const
 
-/** tinggi tiap lantai yang bisa dipijak di kawasan Masjidil Haram: dasar, lantai atas masjid, lantai satu Mas'a, atap masjid, lantai Mataf (−1), dan kedua mezanin di Gerbang Raja Fahd */
+/** tinggi tiap lantai yang bisa dipijak di kawasan Masjidil Haram: dasar, lantai atas masjid, lantai satu Mas'a, atap masjid, lantai Mataf (−1), dan kedua mezanin di Gerbang Raja Fahd (yang bawah setinggi mezanin Pintu 15 Mas'a) */
 export const FLOOR_Y = [0, UPPER_H, MASAA_UP.y, ROOF_H, MATAF_Y, MEZ_Y, MEZ2_Y] as const
 export type NavFloor = 0 | 1 | 2 | 3 | 4 | 5 | 6
 /** nomor lantai navigasi Mataf dan lorongnya */
@@ -49,6 +50,7 @@ export function floorAt(wx: number, wz: number, y: number): NavFloor {
   if (y < MATAF_Y / 2) return MATAF_FLOOR
   const naik = climbFloor(wx, wz, y)
   if (naik !== null) return naik
+  if (y < MASAA_UP.y / 2 + 1 && diMezanin15(wx, wz)) return y > MEZ_Y / 2 ? MEZ_FLOOR : 0
   const [x, z] = toMasaa(wx, wz)
   return x > MASAA.x0 + 0.5 && x < ANNEX.x1 && z > UP_BOX.z0 && z < UP_BOX.z1 ? (y > MASAA_UP.y / 2 ? 2 : 0) : y > (UPPER_H + ROOF_H) / 2 - 0.5 ? 3 : y > 3 ? 1 : 0
 }
@@ -81,8 +83,9 @@ export const ANNEX = {
   x0: MASAA.x1 + 0.5, x1: MASAA.x1 + 13.5, mid: MASAA.x1 + 7, run: MASAA_UP.y / Math.tan(Math.PI / 6), land: 9, vest: 5,
   half: 1.1, lane: 1.5, door: 2, doorH: 4.2, h: MASAA_UP.y + 6.5, wallT: 0.4, mouthH: 5, seconds: 12,
 } as const
+/** Al-Arqam: muka masuknya tepat di titik Gerbang 16 pada peta (z lokal 3,6 sampai 6,1); sampai 2026-12-26 bangunannya 16 m lebih ke selatan, menutupi letak Pintu 15 */
 export const ANNEXES: MasaaAnnex[] = [
-  { id: 'arqam', name: 'Gerbang 16 Al-Arqam', ar: 'باب الأرقم', kind: 'eskalator', dir: -1, foot: 17, door: -8 },
+  { id: 'arqam', name: 'Gerbang 16 Al-Arqam', ar: 'باب الأرقم', kind: 'eskalator', dir: -1, foot: 1, door: -24 },
   { id: 'marwah', name: 'Tangga Marwah', ar: 'درج المروة', kind: 'tangga', dir: 1, foot: -300, door: -272 },
 ]
 export const annex = (id: MasaaAnnex['id']) => ANNEXES.find((k) => k.id === id)!

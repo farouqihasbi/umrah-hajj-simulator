@@ -16,8 +16,9 @@ import { playerPos } from '../input/input'
 import { HideWhenInside } from './haram/Building'
 import { runBox, runsGeo } from './haram/geo'
 import { InstLod, MASAA_URL, partsOf } from './haram/InstLod'
-import { MasaaUpper, ShowIf, groundCeilShown } from './haram/MasaaUpper'
-import { CEIL_H, HILL_OFF, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, outerWalls, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
+import { MasaaPintu } from './haram/MasaaPintu'
+import { MasaaUpper, PANTUL_MALAM, ShowIf, groundCeilShown, pantul } from './haram/MasaaUpper'
+import { CEIL_H, HILL_OFF, PANTUL, Z_NORTH, Z_SOUTH, fasciaRuns, ceiling, edgeColumns, greenLamps, greenMarks, innerWalls, lowWall, marwahHill, marwahWall, outerWalls, pendants, placed, safaHill, shellBoxes, upperRuns, westBeams } from './haram/masaaModules'
 import { Plaque } from './madinah/parts'
 import { signTexture, triTexture } from './textures'
 
@@ -97,6 +98,7 @@ function useMasaaLight(night: boolean) {
     const w = materials.jendela as THREE.MeshStandardMaterial
     w.emissiveMap = w.map; w.emissive.set('#eaf3ff'); w.emissiveIntensity = night ? 0.04 : 0.85; w.color.set(night ? '#46505f' : '#ffffff'); w.needsUpdate = true
     ;(materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.3 : 0.9
+    for (const m of PANTUL.map((n) => materials[n] as THREE.MeshStandardMaterial)) { m.emissiveMap = m.map; m.emissive.set('#ffe6c0').multiply(m.color); m.emissiveIntensity = night ? PANTUL_MALAM : 0; m.needsUpdate = true }
   }, [materials, night])
 }
 
@@ -142,9 +144,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
           <Sign lines={['MARWAH', 'المروة']} position={[MASAA_MID_X, 6.2, MASAA.marwahZ - HILL_OFF]} />
         </ShowIf>
 
-        {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>)}
+        {g.shellGeo.map((geo, i) => <mesh key={i} geometry={geo} receiveShadow><meshStandardMaterial color="#f6f3ea" {...pantul(night)} roughness={0.45} side={THREE.DoubleSide} /></mesh>)}
         {/* bidang penutup tepi pelat lantai atas, di belakang modul `ambang` */}
-        <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" roughness={0.5} side={THREE.DoubleSide} /></mesh>
+        <mesh geometry={g.fasciaGeo}><meshStandardMaterial color="#f1ede2" {...pantul(night)} roughness={0.5} side={THREE.DoubleSide} /></mesh>
         <HideWhenInside inside={inMasaa}>
           <mesh geometry={g.upperGeo}><meshStandardMaterial color="#f6f3ea" roughness={0.45} side={THREE.DoubleSide} userData={{ sorot: 0.42 }} /></mesh>
           <mesh position={[MASAA_MID_X, HH.masaa, (Z_SOUTH + Z_NORTH) / 2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[WIDTH + 1, Z_SOUTH - Z_NORTH + 1]} /><meshStandardMaterial color="#d9d3c4" roughness={0.9} /></mesh>
@@ -176,7 +178,8 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       <InstLod name="pembatas" items={g.low} />
       <InstLod name="fasad" items={g.outer} />
       <InstLod name="tanda_hijau" items={g.marks} />
-      <MasaaUpper />
+      <MasaaUpper night={night} />
+      <MasaaPintu night={night} />
       <SaiCrowd count={crowd} />
     </>
   )

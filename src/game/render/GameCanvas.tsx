@@ -77,8 +77,9 @@ function Sun({ shadows, color, power, offset }: { shadows: boolean; color: strin
 /** lampu masjid di sekitar pemain saat lampu menyala (Magrib sampai Subuh): menerangi ruang shalat dan halaman tanpa menambah draw call */
 function NearLamp({ power }: { power: number }) {
   const ref = useRef<THREE.PointLight>(null)
+  // 6,5 m di atas lantai tempat pemain berada, supaya lantai atas dan atap tidak disinari dari bawah;
   // sedikit ke arah kamera, bukan tepat di atas kepala: cahaya yang hanya menyerempet kain membuat busana tampak belang
-  useFrame(({ camera: c }) => { ref.current?.position.set(playerPos.x + (c.position.x - playerPos.x) * 0.8, 6.5, playerPos.z + (c.position.z - playerPos.z) * 0.8) })
+  useFrame(({ camera: c }) => { ref.current?.position.set(playerPos.x + (c.position.x - playerPos.x) * 0.8, Math.max(0, playerPos.y) + 6.5, playerPos.z + (c.position.z - playerPos.z) * 0.8) })
   return <pointLight ref={ref} intensity={power} distance={70} decay={1.4} color="#ffe2a8" />
 }
 

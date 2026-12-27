@@ -1502,19 +1502,57 @@ Langkah 4 riset interior, cabang `claude/ruang-wanita-kereta-wudu`. Sumber dan y
 - **Uji**: 990 test dan build lulus. Pemain otomatis sampai di semua tempat; pria dan wanita dicoba di keempat bukaan. Tangga basemen, lift barat dan tangga atap diuji ulang dan sampai. Lima misi (umrah, interior, mw, zamzam, sai) selesai. Peta di layar 360 px tidak melebar.
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): ruang 88 38, ruang 65 40, tempat wudu 35, kereta Pintu 5 43. Segitiga tertinggi dari kamera uji 269.432.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: disetujui pemilik proyek dan digabung ke `main`.
+
+## Mezanin dan pintu Mas'a (2026-12-27)
+
+Langkah 5 riset interior, bagian pertama; cabang `claude/mezanin-pintu-masaa`, dari `main` (`54e7b68`). Rincian letak dan sumber di `docs/ARSITEKTUR-HARAM.md`.
+
+- **Enam pintu timur** bisa dilewati: 13, 17 (Bab Ali), 20, 21 (Jembatan Bani Syaibah), 22 (Bab Bani Syaibah), 23.
+- **Pintu 15**: tangga luar ke mezanin setinggi 5,25 m di atas tepi lintasan sa'i. Tinggi, ukuran dan bentuknya **perkiraan**.
+- **Bangunan Al-Arqam (Pintu 16) digeser 16 m ke utara**; muka masuknya sekarang cocok dengan peta, liftnya jadi ±16 m dari titik lift di peta.
+- **Papan arah di Safa** digeser 8 m karena menutup Pintu 13. Kereta listrik Pintu 16 ikut pindah.
+- **Uji**: test dan build lulus. Pemain otomatis keluar masuk di keenam pintu, naik turun tangga Pintu 15, tertahan pagar mezanin, naik turun eskalator Pintu 16, dan naik liftnya; semuanya sampai. Misi umrah dan sai selesai. Siang dan malam sudah dilihat. Peta di layar 360 px tidak melebar.
+- **Segitiga** tertinggi dari kamera uji 285.069 (batas 300.000).
+- **Uji ulang di laptop pemilik** (Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi, siang): luar Pintu 21 dan 22 41 sampai 44 FPS, depan tangga Pintu 15 46, lintasan dekat Pintu 17 51 sampai 55, mezanin 59 sampai 60, dalam Pintu 13 67 sampai 68. Semua pintu, tangga, eskalator dan lift Pintu 16, serta lima misi berhasil.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
+- **Status**: sudah digabung ke `main` (`3b2735f`).
+
+## Mas'a terang di malam hari (2026-12-27, permintaan pemilik)
+
+Cabang `claude/masaa-malam`, dari `main` (`3b2735f`).
+
+- **Sebab gelap**: satu-satunya lampu malam mengikuti pemain, dan bahan Mas'a tidak punya pantulan cahaya seperti interior Nabawi, Quba dan Perluasan Raja Abdullah.
+- **Bahan di dalam Mas'a** (`PANTUL` di `render/haram/masaaModules.ts`) memancarkan warnanya sendiri di malam hari, tanpa lampu tambahan: lantai dasar, lantai satu, dan mezanin Pintu 15. Kuatnya `PANTUL_MALAM`; **rancangan simulasi**, bukan ukuran cahaya aslinya. Dinding luar tidak ikut menyala, dan siang tidak berubah.
+- **Lampu yang mengikuti pemain** (`NearLamp`) sekarang 6,5 m di atas lantai tempat pemain berada. Sebelumnya selalu di ketinggian 6,5 m, jadi lantai atas masjid, lantai satu Mas'a dan atap disinari dari bawah. Di lantai dasar dan lantai −1 letaknya tidak berubah.
+- **Uji**: 997 test dan build lulus; lima misi selesai. Malam, Magrib dan siang dibandingkan dari titik kamera yang sama.
+- **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi): lintasan malam 49 dan 62 (siang 48 dan 52), lantai satu malam 37 dan 47, atap malam 39. Selisih antar pengukuran lebih besar daripada selisih siang dan malam.
+- **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Ruang masjid di sebelah barat Mas'a masih gelap dari jauh.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Pantulan lantai marmer di ruang salat Masjidil Haram (2026-12-27)
+
+Cabang `claude/pantulan-lantai`, dari `main` (`3b2735f`). Gagasannya dari cabang lama `claude/interior-plafon-lantai`; kodenya ditulis ulang untuk susunan tiang dan plafon yang sekarang.
+
+- **Yang terpantul**: celah lampu plafon, lampu gantung, dan tiang beserta alasnya, di lantai dasar bangunan lama dan sayap Raja Fahd. Dihitung di shader lantai dari satu peta kecil yang dilihat dari atas (`data/pantulanLantai.ts`, `render/haram/lantaiKilap.ts`); adegan tidak digambar dua kali, jadi tidak ada segitiga atau berkas tambahan.
+- **Kualitas**: Sedang dan Tinggi memantulkan lampu dan tiang; Rendah lampu saja, lebih lemah; Sangat ringan tidak berubah.
+- **Tidak ikut terpantul**: orang, karpet, pagar, lengkungan, papan. Lantai atas, basemen, lantai Mataf, Mas'a dan Perluasan Raja Abdullah belum memakainya.
+- **Uji**: 1001 test, pemeriksaan tipe dan build lulus. Keempat kualitas (siang) dan Sedang (Isya) sudah dilihat di Chrome tanpa galat shader. Waktu per gambar di mesin uji tanpa kartu grafis (Sedang, 480 × 300): 273 sampai 295 ms sebelumnya, 291 sampai 306 ms sekarang.
+- **Biaya sekali saat memuat**: menyusun peta 116 sampai 144 ms di mesin uji.
+- **Belum diuji**: FPS di laptop dan HP sungguhan; HawkScan (belum ada kunci API).
+- **Status**: disetujui pemilik proyek dan digabung ke `main`.
 
 ## Perluasan Raja Abdullah: lebih ringan, dan masjid tersorot lampu di malam hari (2026-12-27)
 
-Cabang `claude/abdullah-ringan-malam`, dari `main` (`54e7b68`). Disetujui pemilik proyek setelah uji versi yang tayang ("Ok"). Isi ruangnya (jamaah, karpet, rak mushaf, Zamzam) tahap berikutnya.
+Cabang `claude/abdullah-ringan-malam`, dari `main` (`54e7b68`), sudah digabung dengan `main` terbaru (`bb95781`: pintu Mas'a, cahaya malam Mas'a, pantulan lantai). Bagian dalam Mas'a memakai cahaya dari `main`; lampu sorot hanya di muka luarnya. Disetujui pemilik proyek setelah uji versi yang tayang ("Ok"). Isi ruangnya (jamaah, karpet, rak mushaf, Zamzam) tahap berikutnya.
 
 - **Yang membuat berat**: dari dalam perluasan, jamaah Mataf dan isi Mas'a tetap digambar, dan serambi Mataf yang jauhnya 200 m digambar dua kali untuk peta bayangan.
 - **Jamaah dan Mas'a** (`config/perluasan.ts` `dibalikPerluasan`, `lewatPintu`): jamaah di bangunan utama tidak digambar bila pemain dan kameranya di dalam atau di balik gedung, kecuali yang segaris dengan pintu sisi Ka'bah atau jembatan. Isi Mas'a tidak digambar dari dalam gedung. Serambi Mataf **tetap** digambar, karena lorong kehormatan segaris dengan Gerbang Al-Quds dan Ka'bah.
 - **Bayangan jauh** (`InstLod.tsx` `SHADOW_FAR`): modul yang lebih jauh dari 160 m ditambah dua kali jari-jarinya tidak masuk peta bayangan. Berlaku di semua tempat.
 - **Orang yang sangat jauh** (`people/crowdLod.ts` `crowdSeen`): di kawasan Masjidil Haram, lebih dari 240 m tidak digambar, kecuali kameranya di atas 25 m.
 - **Lampu sorot malam** (`stoneStyle.ts`, `userData.sorot`): bahan muka luar, menara, gerbang, bangunan eskalator, dinding Mas'a, pelataran, atap dan lantai perluasan menyala sebesar warnanya sendiri, paling terang di kaki dinding. Penuh malam dan Isya, 45% saat Magrib dan Subuh, mati siang. Tidak menambah lampu atau panggilan gambar. Terang dan warnanya **perkiraan**.
-- **Segitiga per layar**, kualitas tinggi: 112 pandangan (14 titik, 8 arah) paling banyak 298.000, sebelumnya sudut terberat 412.000. Di sudut uji kualitas sedang: lorong 337.000 menjadi 257.000, pintu timur laut 320.000 menjadi 267.000.
+- **Segitiga per layar**, kualitas tinggi: 112 pandangan (14 titik, 8 arah) paling banyak 299.000 (diukur setelah digabung), sebelumnya sudut terberat 412.000. Di sudut uji kualitas sedang: lorong 337.000 menjadi 257.000, pintu timur laut 320.000 menjadi 267.000.
 - **Tampilan siang**: tujuh pandangan dari dalam gedung dibandingkan per titik gambar dengan versi sebelumnya. Yang berbeda hanya angka penghitung uji dan, di jembatan barat, orang yang berjalan di kejauhan.
-- **Uji**: 998 test dan build lulus. Misi interior, umrah dan sai selesai. Sebelum perubahan ini, semua pintu, 16 lajur eskalator, lift, jembatan, balkon dan delapan dinding terpanjang sudah dijalani; tabrakannya tidak diubah.
+- **Uji**: setelah digabung, 1010 test dan build lulus, misi interior dan umrah selesai. Misi sai diuji sebelum digabung. Sebelum perubahan ini, semua pintu, 16 lajur eskalator, lift, jembatan, balkon dan delapan dinding terpanjang sudah dijalani; tabrakannya tidak diubah.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Belum ditinjau pembimbing.
 - **Status**: menunggu persetujuan pemilik proyek.

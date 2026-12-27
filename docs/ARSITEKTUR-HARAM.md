@@ -256,10 +256,10 @@ Yang belum, dan alasannya:
 - **Lift**: satu lift di tiap bangunan naik (Al-Arqam dan Marwah) dibuat di tahap "lift ke lantai satu" (2026-12-24), jadi lantai satu terjangkau kursi roda. Sumber [M2] menyebut lift itu dalam bentuk jamak tanpa titik, jumlah atau ukuran; satu lift dan letaknya di tepi bordes adalah perkiraan. Enam lift Mataf–Mas'a [M4] belum dibuat karena letaknya tidak disebut.
 - **Dari lantai dasar bukaan belum terlihat**: plafon lantai dasar masih utuh; bukaan hanya tampak dari lantai satu (plafon lantai dasar disembunyikan selama pemain di atas).
 - **Jamaah lain dan jalur kursi roda** belum ada di lantai satu.
-- **Eskalator Al-Arqam berhenti di lantai satu**; aslinya sampai atap [M4]. Lantai dua, mezanin dan atap Mas'a belum ada; atap bangunan utama sudah (2026-12-26).
+- **Eskalator Al-Arqam berhenti di lantai satu**; aslinya sampai atap [M4]. Mezanin baru ada di Pintu 15 (2026-12-27, lihat "Mezanin dan pintu Mas'a"); lantai dua dan atap Mas'a belum ada; atap bangunan utama sudah (2026-12-26).
 - **Tangga Marwah** aslinya bersambung dengan jembatan dari tanah yang lebih tinggi di utara [M3]; di medan datar permainan ia tangga dari tanah. Gerbang 25 di lantai dasar belum dibuat sebagai pintu ke dalam Mas'a.
 - **Sambungan ke lantai atas masjid (10,5)** belum ada: kedua lantai atas tidak sebidang dan sambungannya belum bersumber.
-- Sebelas pintu timur dan lima pintu barat [S2], dan tanjakan ke bukit, tetap belum dibuat.
+- Sebelas pintu timur [S2] sudah dibuat (2026-12-27); lima pintu barat dan tanjakan ke bukit belum.
 
 ## Abraj Al-Bait dan hotel sekitar (langkah 5, 2026-12-24)
 
@@ -339,5 +339,27 @@ Diminta pemilik proyek: "Saya merasa tinggi lantai 1 nya kok rendah ya". Keputus
 | Tangga dan eskalator | dari lantai dasar ke mezanin, berbalik, lalu ke lantai atas; sama dari lantai atas ke atap | arah dan sumbunya dari peta. Kaki eskalator 44 m dari sumbu gerbang, di peta 50 m |
 | Tangga teras barat, ramp barat | tangga tetap; ramp 73,5 m supaya tetap 1:7 | penempatan simulasi |
 
-Basemen sayap Raja Fahd (4,30 m [N3]) sudah dibuat (`docs/RISET-INTERIOR-HARAM.md`, temuan 3); basemen bangunan lama (3,5 m [N1]) **belum**. Mezanin Mas'a dan mezanin Perluasan Raja Abdullah juga belum.
+Basemen sayap Raja Fahd (4,30 m [N3]) sudah dibuat (`docs/RISET-INTERIOR-HARAM.md`, temuan 3); basemen bangunan lama (3,5 m [N1]) **belum**. Mezanin Mas'a baru ada di Pintu 15; mezanin Perluasan Raja Abdullah belum.
 Kursi roda tidak bisa ke mezanin: di peta hanya ada tangga dan eskalator di sana.
+
+## Mezanin dan pintu Mas'a (2026-12-27)
+
+Data: `src/game/config/pintuMasaa.ts`. Letak dan tingkat dari OpenStreetMap (`docs/peta/gerbang-osm.json`, `docs/peta/lift-tangga-osm.json`). z = letak sepanjang Mas'a dalam kerangkanya sendiri, positif ke arah Safa.
+
+| Pintu | z di peta | z di permainan | Tingkat di peta | Catatan |
+|---|---|---|---|---|
+| 13 | 64,6 | 64,6 | tidak ditulis | setinggi pelataran, **perkiraan** |
+| 15 | 19,0 | 16 | 0,5 (mezanin) | digeser 3 m supaya jatuh di antara dua tiang |
+| 16 Al-Arqam | 3,6 | muka masuk di 6 | 0 | bangunannya digeser 16 m ke utara; dulu muka masuknya di 22 |
+| 17 Bab Ali | −48,3 | −48,3 | −1 | setinggi pelataran, seperti Pintu 14 dan Bab As-Salam, karena pelataran permainan rata |
+| 20 | −172,3 | −172,3 | tidak ditulis | satu tiang dilepas di depannya; di peta 7,4 m di luar dinding permainan |
+| 21 Jembatan Bani Syaibah | −216,8 | −216,8 | tidak ditulis | jembatan dan tangganya belum dibuat |
+| 22 Bab Bani Syaibah | −242,0 | −241 | tidak ditulis | digeser 1 m dari tiang; tangganya di peta belum dibuat |
+| 23 | −255,6 | −255,6 | tidak ditulis | di peta 8,3 m di luar dinding permainan |
+
+- **Mezanin Pintu 15**: lantai 5,25 m, sama dengan Pintu 78 dan 80 yang di peta juga bertingkat 0,5 (**tingginya perkiraan**). Tangga luarnya dari peta (way 945831623); kakinya 1,4 m dari kaki di peta.
+  Ukuran mezanin (18 × 4,9 m), bentuknya sebagai balkon di atas tepi timur lintasan, pagar, dan konsolnya **perkiraan**: peta hanya memuat pintu dan tangganya.
+- **Tidak disambungkan** ke lantai lain dari dalam, karena sambungannya tidak ditemukan. Kursi roda tidak bisa ke sana.
+- **Bangunan Al-Arqam digeser** karena menutupi letak Pintu 15. Muka masuknya sekarang kurang dari 3 m dari kedua titik Gerbang 16 (dulu 16 sampai 18 m), dan eskalatornya lebih dekat ke garis peta (way 949646368). Liftnya justru menjauh: sekarang ±16 m di utara titik lift di peta.
+- **Mezanin untuk kereta sa'i**: ringkasan hasil pencarian (ajel.sa, alyaum.com) menyebut "دور الميزانين" untuk sa'i dengan kereta. Halamannya **belum bisa dibuka** dari lingkungan kerja, dan belum jelas apakah itu tingkat yang sama dengan Pintu 15, jadi lantai penuh sepanjang Mas'a **tidak dibangun**.
+- **Belum dibuat**: Pintu 24 (lantai dua), 26, 27, 28 (di peta 24 m di utara ujung Mas'a permainan, di balik batu Marwah), pintu barat 35, 36, 38, 41 (di peta 8 sampai 14 m di luar dinding permainan), Pintu 25 sebagai pintu lantai dasar tersendiri, dan musala 15.

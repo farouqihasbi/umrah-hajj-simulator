@@ -3,6 +3,7 @@ import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fah
 import { fromFahd, type Pt } from '../config/haram'
 import { FAHD_RISES, INCLINES, UPPER_H, holeRails, slabY } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
+import { PAGAR_15, TANGGA_15 } from '../config/pintuMasaa'
 import { fromMasaa } from '../config/world'
 import { LIFTS } from '../logic/haramLift'
 import { kaRails } from './perluasan'
@@ -35,10 +36,11 @@ export function laneMods(l: Lane) {
 }
 
 export interface Flight { bottom: Pt; top: Pt; h0: number; h1: number; width: number; steps: boolean }
-/** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, dan tangga Marwah */
+/** semua bidang miring yang dipijak: tangga dan ramp di bangunan utama, tangga Marwah, dan tangga luar Pintu 15 Mas'a */
 export const flights = (): Flight[] => [
   ...INCLINES.filter((i) => i.kind !== 'eskalator').map((i): Flight => ({ bottom: i.bottom, top: i.top, h0: i.h0, h1: i.h1, width: i.width, steps: i.kind === 'tangga' })),
   ...ANNEXES.filter((k) => k.kind === 'tangga').map((k): Flight => ({ bottom: fromMasaa(ANNEX.mid, k.foot), top: fromMasaa(ANNEX.mid, annexTop(k)), h0: 0, h1: MASAA_UP.y, width: ANNEX_DECK - 0.4, steps: true })),
+  TANGGA_15,
 ]
 /** anak tangga satu ruas; permukaan rata-ratanya berimpit dengan bidang tabrakan yang miring */
 export function flightSteps(f: Flight): Mod[] {
@@ -61,6 +63,7 @@ export function rails(): Rail[] {
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   kaRails().forEach(flat(UPPER_H))
   for (const k of ANNEXES) annexRails().forEach(([p, q]) => flat(MASAA_UP.y)([fromMasaa(p, annexTop(k)), fromMasaa(q, annexTop(k))]))
+  for (const [p, q] of PAGAR_15) flat(MEZ_Y)([fromMasaa(...p), fromMasaa(...q)])
   return out
 }
 /** ruas pagar sepanjang kira-kira 1 m, dimiringkan mengikuti kedua ujungnya */

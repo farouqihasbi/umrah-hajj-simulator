@@ -1,5 +1,7 @@
 import { FASAD_H, GATES, HH, type Pt } from '../../config/haram'
 import { ANNEX, ANNEXES, MASAA_UP, MASAA_UP_CEIL, UP_BOX } from '../../config/masaaUpper'
+import { BUKAAN_TIMUR, MEZ15, PINTU_MASAA, PINTU_TIMUR } from '../../config/pintuMasaa'
+import { cutRuns } from '../../config/haramEscalators'
 import { MATAF_Y } from '../../config/turunMataf'
 import { MASAA, MASAA_ANGLE, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../../config/world'
 import { FACILITIES } from '../../data/haramFacilities'
@@ -13,6 +15,8 @@ export const MASAA_MODULES: Record<MasaaModName, ModSpec> = {
   dinding_marwah: { lod: [34, 90], r: 13.5, cy: 5.9 }, ambang: { lod: [20, 56], r: 4.3, cy: 10.45 }, cincin_safa: { lod: [36, 90], r: 11.3, cy: 5.9 }, lampu_masaa: { lod: [12, 30], r: 1, cy: -0.85, far: 110 },
   pembatas: { lod: [14, 40], r: 2.4, cy: 0.7 }, lampu_hijau: { lod: [20, 60], r: 8.6, cy: 11.1 }, tanda_hijau: { lod: [14, 40], r: 3.6, cy: 3.5 }, zamzam: { lod: [9, 26], r: 2.7, cy: 1.6 },
 }
+/** bahan `masaa.glb` yang menerima pantulan cahaya hangat dari deretan lampu Mas'a ke batu dan lantainya di malam hari (sama dengan interior Perluasan Raja Abdullah); siang mati */
+export const PANTUL = ['marmer', 'ornamen', 'batu', 'batu_basah', 'lantai', 'lajur_roda']
 /** modul dari kerangka lokal Mas'a ke dunia; `InstLod` menghitung jarak dan pandangan dalam koordinat dunia */
 export const placed = (mods: Mod[]): Mod[] => mods.map((m) => { const [x, z] = fromMasaa(m.p[0], m.p[2]); return { ...m, p: [x, m.p[1], z], ry: (m.ry ?? 0) + MASAA_ANGLE } })
 /** dinding ujung 10 m di belakang titik Safa dan Marwah */
@@ -32,18 +36,23 @@ export function shellRuns(): [Pt, Pt][] {
   out.push([[X1, z], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5]], [[X0, Z_SOUTH + 0.5], [X1, Z_SOUTH + 0.5]], [[X0, Z_NORTH - 0.5], [X0, WEST_END]])
   return out
 }
+/** dinding penuh dengan sela selebar satu petak fasad di tiap pintu bernomor (diisi modul `pintu5`) dan di Pintu 15 (dinding polos berkusen) */
+const PETAK: Pt[] = [...PINTU_TIMUR.map((p) => p.z), MEZ15.z].map((z) => [X1, z])
+export const groundRuns = (): [Pt, Pt][] => cutRuns(shellRuns(), PETAK, PINTU_MASAA.petak)
+/** modul pintu bernomor, menghadap ke luar; tingginya dipendekkan ke satu tingkat fasad Mas'a */
+export const pintuTimurMods = (): Mod[] => PINTU_TIMUR.map((p) => ({ p: [X1, 0, p.z], ry: Math.PI / 2, s: [1, HH.masaa / 3 / FASAD_H, 1] }))
 /** ambang di atas bukaan ke ruang masjid: dari plafon ruang masjid (HH.ceil) sampai plafon Mas'a, di muka dalam dinding lantai atas */
 export const fasciaRuns = (): [Pt, Pt][] => [[[MASAA.x0 + 0.5, WEST_END], [MASAA.x0 + 0.5, Z_SOUTH + 0.5]]]
 /** dinding barat di atas atap bangunan utama */
 export const upperRuns = (): [Pt, Pt][] => [[[X0, WEST_END], [X0, Z_SOUTH + 0.5]]]
 const BOX: Pt[] = [[X0, Z_NORTH - 0.5], [X1, Z_NORTH - 0.5], [X1, Z_SOUTH + 0.5], [X0, Z_SOUTH + 0.5]]
 
-/** tiang tepi tiap 8 m; tidak ada tiang di depan bukaan gerbang dan di celah masuk dari pelataran */
+/** tiang tepi tiap 8 m; tidak ada tiang di depan bukaan gerbang dan pintu bernomor, dan di celah masuk dari pelataran */
 export function edgeColumns(): Mod[] {
   const out: Mod[] = []
   for (let z = Z_NORTH + 6; z < Z_SOUTH - 9; z += BAY_Z) {
     if (Math.abs(z) >= 6) out.push({ p: [MASAA.x0 + 0.9, 0, z] })
-    if (!GATE_Z.some((g) => Math.abs(g - z) < 6)) out.push({ p: [MASAA.x1 - 0.9, 0, z] })
+    if (!GATE_Z.some((g) => Math.abs(g - z) < 6) && !PINTU_TIMUR.some((p) => Math.abs(p.z - z) < PINTU_MASAA.half + 0.6)) out.push({ p: [MASAA.x1 - 0.9, 0, z] })
   }
   return out
 }
@@ -73,7 +82,7 @@ function wallBays(runs: [Pt, Pt][], y: number, sy: number): Mod[] {
 }
 /** di belakang batu Marwah tiga petak tengah dinding ujungnya diganti satu dinding berpintu (modul `dinding_marwah`, 24 m) */
 const isMarwahWall = (m: Mod) => m.p[2] < Z_NORTH && Math.abs(m.p[0] - MASAA_MID_X) < 1.5 * BAY_Z
-export const innerWalls = (): Mod[] => wallBays(shellRuns(), 0, 1).filter((m) => !isMarwahWall(m))
+export const innerWalls = (): Mod[] => wallBays(groundRuns(), 0, 1).filter((m) => !isMarwahWall(m))
 export function marwahWall(): Mod[] { const w = wallBays(shellRuns(), 0, 1).filter(isMarwahWall), half = Math.max(...w.map((m) => Math.abs(m.p[0] - MASAA_MID_X) + (m.s![0] * BAY_Z) / 2)); return [{ p: [MASAA_MID_X, 0, w[0].p[2]], s: [half / 12, 1, 1] }] }
 /** balok sisi barat di atas bukaan ke ruang masjid: satu petak di antara tiap dua tiang, ujungnya menyambung sampai dinding */
 export function westBeams(): Mod[] {
@@ -96,25 +105,25 @@ export function outerWalls(): Mod[] {
   const h = HH.masaa / 3, up = HH.masaa - HH.main
   // petak fasad yang menutup pintu lantai satu ke bangunan eskalator dan tangga tidak dipasang
   const atDoor = (m: Mod) => m.p[0] > MASAA.x1 && m.p[1] < MASAA_UP.y + ANNEX.doorH && m.p[1] + h > MASAA_UP.y && ANNEXES.some((k) => Math.abs(m.p[2] - k.door) < FASAD_W / 2 + ANNEX.door)
-  return [...[0, 1, 2].flatMap((t) => along(shellRuns(), FASAD_W, t * h, h / FASAD_H, BOX)).filter((m) => !atDoor(m)), ...along(upperRuns(), FASAD_W, HH.main, up / FASAD_H, BOX)]
+  return [...[0, 1, 2].flatMap((t) => along(t ? shellRuns() : groundRuns(), FASAD_W, t * h, h / FASAD_H, BOX)).filter((m) => !atDoor(m)), ...along(upperRuns(), FASAD_W, HH.main, up / FASAD_H, BOX)]
 }
 /**
- * Dinding penuh sebagai kotak (ruas, y0, y1): sama dengan `shellRuns` dari tanah sampai atap, kecuali di dinding timur, yang dibuka
- * selebar pintu lantai satu ke tiap bangunan naik (config/masaaUpper.ts). Dipakai untuk tabrakan dan untuk gambar dindingnya.
+ * Dinding penuh sebagai kotak (ruas, y0, y1): sama dengan `shellRuns` dari tanah sampai atap, kecuali di dinding timur, yang dibuka selebar pintu lantai satu ke tiap bangunan
+ * naik (config/masaaUpper.ts), pintu bernomor, dan Pintu 15 (config/pintuMasaa.ts). Dipakai untuk tabrakan dan untuk gambar dindingnya.
  */
 export function shellBoxes(): { run: [Pt, Pt]; y0: number; y1: number }[] {
-  const out: { run: [Pt, Pt]; y0: number; y1: number }[] = [], top = MASAA_UP.y + ANNEX.doorH
+  const out: { run: [Pt, Pt]; y0: number; y1: number }[] = []
+  const holes = [...BUKAAN_TIMUR, ...ANNEXES.map((k): (typeof BUKAAN_TIMUR)[number] => [k.door - ANNEX.door, k.door + ANNEX.door, MASAA_UP.y, MASAA_UP.y + ANNEX.doorH])].sort((p, q) => p[0] - q[0])
   for (const run of shellRuns()) {
     const [a, b] = run, lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1])
-    const doors = a[0] === X1 && b[0] === X1 ? ANNEXES.map((k) => k.door).filter((d) => d - ANNEX.door > lo && d + ANNEX.door < hi).sort((p, q) => p - q) : []
-    if (!doors.length) { out.push({ run, y0: 0, y1: HH.masaa }); continue }
-    out.push({ run, y0: 0, y1: MASAA_UP.y })
     let z = lo
-    for (const d of doors) {
-      out.push({ run: [[X1, z], [X1, d - ANNEX.door]], y0: MASAA_UP.y, y1: HH.masaa }, { run: [[X1, d - ANNEX.door], [X1, d + ANNEX.door]], y0: top, y1: HH.masaa })
-      z = d + ANNEX.door
+    if (a[0] === X1 && b[0] === X1) for (const [z0, z1, y0, y1] of holes) {
+      if (z0 <= lo || z1 >= hi) continue
+      out.push({ run: [[X1, z], [X1, z0]], y0: 0, y1: HH.masaa }, { run: [[X1, z0], [X1, z1]], y0: y1, y1: HH.masaa })
+      if (y0 > 0) out.push({ run: [[X1, z0], [X1, z1]], y0: 0, y1: y0 })
+      z = z1
     }
-    out.push({ run: [[X1, z], [X1, hi]], y0: MASAA_UP.y, y1: HH.masaa })
+    out.push({ run: z === lo ? run : [[X1, z], [X1, hi]], y0: 0, y1: HH.masaa })
   }
   return out
 }

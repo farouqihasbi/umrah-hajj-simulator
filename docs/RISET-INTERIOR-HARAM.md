@@ -105,7 +105,7 @@ Belum dibuat: musala 15 (letak persisnya tidak ditemukan), musala 74, ruang sala
    Tangga bernomor 74 dan 84 [R3] belum dibuat: peta tidak memuat tangga di sana, hanya titik pintunya.
 3. **Basemen sayap** dengan enam pintu dan dua tangga luarnya (sudah dibangun; tata dalam ditandai perkiraan).
 4. **Ruang salat wanita di 88 dan 65**, tempat kereta listrik, tempat wudu di atap (sudah dibangun; letak persis dan susunannya perkiraan).
-5. Mezanin dan pintu Mas'a, lalu interior Perluasan Raja Abdullah.
+5. **Mezanin dan pintu Mas'a** (sudah dibangun 2026-12-27: enam pintu timur dan mezanin Pintu 15; rinciannya di `docs/ARSITEKTUR-HARAM.md`), lalu interior Perluasan Raja Abdullah.
 
 ## Yang masih perlu dari pemilik proyek
 

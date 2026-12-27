@@ -10,9 +10,11 @@ import { activeZones, sameZones, type ZoneId } from '../../config/haramZones'
 import { LORONG, SEKAT, SIGN, aisleArches, hillGlass, prayerScreens, wheelPosts, zoneSet, type HangSign } from '../../data/haramInterior'
 import { KERETA, PAGAR, brassFences, zamzamCarts } from '../../data/haramPerlengkapan'
 import { playerPos } from '../../input/input'
+import { useGame } from '../../state/store'
 import { triTexture } from '../textures'
 import { HaramHallFloor } from './Decor'
 import { INTERIOR_URL, InstLod, partsOf } from './InstLod'
+import { ALAS, lantaiKilap, setKilapMalam } from './lantaiKilap'
 import { placed } from './masaaModules'
 import { HaramPerlengkapan } from './Perlengkapan'
 import { HaramPrayerZones } from './PrayerZones'
@@ -84,6 +86,10 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
     // UV lantai bangunan lama adalah koordinat dunia dan teksturnya memuat dua petak tiang; UV lantai sayap berulang tiap 9 satuan per petak (geo.ts `fahdCapGeo`)
     return { floor: lantai('ih_lantai', 2 * DECOR.grid), wing: lantai('ih_lantai5', 9) }
   }, [nodes])
+  // lantai marmer memantulkan lampu dan tiang, kecuali di kualitas Sangat ringan
+  const quality = useGame((s) => s.quality), kilap = useMemo(() => ({ floor: lantaiKilap(mats.floor, quality), wing: lantaiKilap(mats.wing, quality, ALAS.sayap) }), [mats, quality])
+  useEffect(() => () => { for (const k of ['floor', 'wing'] as const) if (kilap[k] !== mats[k]) kilap[k].dispose() }, [kilap, mats])
+  useEffect(() => setKilapMalam(night), [night])
   // panel plafon dan bola lampu berpendar; lebih terang pada malam hari
   useEffect(() => {
     (materials.panel as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.25 : 0.8
@@ -94,7 +100,7 @@ function Loaded({ zones, night }: { zones: ZoneId[]; night: boolean }) {
   useFrame(() => { const up = playerPos.y >= 8.6; if (ground.current) ground.current.visible = !up; if (upper.current) upper.current.visible = up && levelAt(playerPos.y) < 2 })
   return (
     <>
-      <HaramHallFloor baked={mats} />
+      <HaramHallFloor baked={kilap} />
       <HaramPrayerZones woven />
       <group ref={ground}>{zones.map((id) => <Zone key={id} id={id} />)}</group>
       <group ref={upper} visible={false}>{zones.map((id) => <UpperZone key={id} id={id} />)}</group>

@@ -1,6 +1,7 @@
 import { MATAF_Y } from './turunMataf'
 import { describe, expect, test } from 'bun:test'
-import { GATES, HH, MAIN_EAST } from './haram'
+import { GATES, HH, MAIN_EAST, distSeg } from './haram'
+import { BUKAAN_TIMUR } from './pintuMasaa'
 import { HEADROOM, UPPER_H } from './haramStairs'
 import { levelOf } from './mall'
 import { ANNEX, ANNEXES, ANNEX_DECK, ANNEX_LIFT, FLOOR_Y, MASAA_RIDES, MASAA_UP, MASAA_UP_CEIL, SAI_TURN_UP, UP_BOX, annex, annexEnd, annexLane, annexLift, annexMouth, annexNav, annexRails, annexTop, annexZ, floorAt, holeRails, inAnnex, inUpHole, navFloor, onMasaaUpper, saiAimUpper, upHoles } from './masaaUpper'
@@ -69,14 +70,18 @@ describe("lantai satu Mas'a", () => {
       // tidak menutup gerbang timur Mas'a (bukaan ±5 m dan pilarnya 3,5 m)
       for (const g of GATES.filter((q) => q.on === 'masaa')) { const gz = toMasaa(...g.pos)[1]; expect(gz + 8.5 < a || gz - 8.5 > b).toBe(true) }
     }
-    // titik gerbang dari sumber: Gerbang 16 Al-Arqam di dalam tapak bangunan eskalator; Gerbang 25 Marwah kurang dari 6 m dari muka masuk tangga
-    expect(inAnnex(...toMasaa(158.6, 2.4))).toBe(true)
+    // titik gerbang dari sumber: kedua titik Gerbang 16 Al-Arqam (UmrahCore dan OpenStreetMap) kurang dari 3 m dari muka masuk bangunan eskalator; Gerbang 25 Marwah kurang dari 6 m dari muka masuk tangga
+    for (const p of [[158.6, 2.4], [160.3, -0.3]] as [number, number][]) { const [x, z] = toMasaa(...p); expect(Math.abs(z - annexMouth(annex('arqam')))).toBeLessThan(3); expect(x > ANNEX.x0 && x < ANNEX.x1 + 0.2).toBe(true) }
     const g25 = toMasaa(122.0, -309.4), mw = annex('marwah'); expect(Math.hypot(g25[0] - ANNEX.mid, g25[1] - annexMouth(mw))).toBeLessThan(6)
   })
-  test('dinding timur dibuka hanya selebar pintu lantai satu; dinding lain utuh dari tanah sampai atap', () => {
+  test('dinding timur dibuka hanya selebar pintunya (lantai satu, pintu bernomor, Pintu 15); dinding lain utuh dari tanah sampai atap', () => {
     const boxes = shellBoxes()
-    // setiap ruas tetap tertutup penuh di bawah lantai satu
-    for (const r of shellRuns()) expect(boxes.some((b) => JSON.stringify(b.run) === JSON.stringify(r) && b.y0 === 0 && (b.y1 === HH.masaa || b.y1 === MASAA_UP.y))).toBe(true)
+    // di luar bukaan yang terdaftar setiap ruas tertutup penuh dari tanah sampai atap
+    const holes = [...BUKAAN_TIMUR, ...ANNEXES.map((k) => [k.door - ANNEX.door, k.door + ANNEX.door, MASAA_UP.y, MASAA_UP.y + ANNEX.doorH])]
+    for (const [a, b] of shellRuns()) for (let i = 0; i < 400; i++) for (const y of [0.5, 3, 6, 11, 14, 20, 29]) {
+      const t = (i + 0.5) / 400, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, hole = x === UP_BOX.x1 && holes.some(([z0, z1, y0, y1]) => z > z0 && z < z1 && y > y0 && y < y1)
+      expect({ x, z, y, shut: boxes.some((q) => distSeg(x, z, ...q.run) < 1e-6 && y >= q.y0 && y <= q.y1) }).toEqual({ x, z, y, shut: !hole })
+    }
     const closed = (z: number, y: number) => boxes.some((b) => b.run[0][0] === UP_BOX.x1 && b.run[1][0] === UP_BOX.x1 && z >= Math.min(b.run[0][1], b.run[1][1]) && z <= Math.max(b.run[0][1], b.run[1][1]) && y >= b.y0 && y <= b.y1)
     for (const k of ANNEXES) {
       expect(closed(k.door, MASAA_UP.y + 1.7)).toBe(false); expect(closed(k.door, MASAA_UP.y - 1)).toBe(true); expect(closed(k.door, MASAA_UP.y + ANNEX.doorH + 0.5)).toBe(true)
@@ -149,7 +154,7 @@ describe("lantai satu Mas'a", () => {
     for (const r of [wheelUp, wheelDown]) expect(r.some((id) => /_naik|_turun|^tangga_[01]$|^ramp_/.test(id))).toBe(false)
     for (const id of ['arqam_lift0', 'tangga_marwah_lift0']) expect(NAV_PLACES.find((q) => q.id === id)!.access).toBe(true)
     const safa = findPath(HARAM_NAV_OPEN, 'safa', 'safa_1')!, marwah = findPath(HARAM_NAV_OPEN, 'marwah_1', 'marwah')!
-    expect(safa).toContain('arqam_naik1'); expect(safa).toContain('masaa_nabi'); expect(marwah).toContain('tangga_marwah')
+    expect(safa).toContain('arqam_naik1'); expect(safa).toContain('pm_13'); expect(marwah).toContain('tangga_marwah')
     // eskalator searah: turun dari lantai satu lewat lajur turun, tidak pernah melawan arah
     const down = findPath(HARAM_NAV_OPEN, 'safa_1', 'arqam')!
     expect(down).toContain('arqam_turun1'); expect(down).not.toContain('arqam_naik0')
