@@ -119,7 +119,8 @@ Skrip: `tools/blender/build_tahap3.py`; pilar, dinding, plafon, lampu, batu, gel
 | Lebar Mas'a | 40 | terverifikasi | [18]. Garis luar bangunan di OpenStreetMap 44 sampai 45, termasuk dinding [23] |
 | Lantai Mas'a | dua lantai yang bisa dimasuki: lantai dasar dan lantai satu | berbeda dari aslinya | Aslinya empat lantai dan atap [18]; bangunan awalnya dua lantai [15] |
 | Arah dan letak lintasan | miring 6,6° terhadap utara; sumbunya 126,5 di timur Ka'bah | terverifikasi | Garis luar "المسعى" (relasi OSM 12790673): sisi barat 6,2° sampai 6,6°, sisi timur 7,0°; sumbunya melewati pusat kubah Safa dan Marwah [23]. Garis antara titik Safa dan Marwah sendiri 4,9° |
-| Kubah Safa | garis tengah 29, puncak 40 | terverifikasi | way OSM 136524020 [23]; bentuk dan warnanya estimasi |
+| Kubah Safa | garis tengah 29, puncak 40; leher berjendela 4,2 | terverifikasi (garis tengah, puncak), estimasi (leher) | way OSM 136524020 [23]; bentuknya `docs/RISET-FASAD.md` |
+| Ujung selatan Mas'a | membulat, menonjol 12 dari dinding selatan, tinggi 30 | estimasi | Bentuk bundarnya terlihat di foto udara dan satelit 2019 (`docs/RISET-FASAD.md`) |
 | Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
 | Lampu hijau dan tiang hijau di batasnya | empat batang lampu memanjang pada rangka cokelat selebar 16, 10 ruas 5,5 yang bersambung tepat dari batas ke batas | bentuk dari foto [38] (haram-19), ukuran estimasi | Lampu hijau penanda lari kecil disebut sumber umum |
 | Jalur kursi roda | 4,2 di tengah, rata dengan lantai | estimasi | Jalur kursi roda memang ada [19]; letak dan lebarnya rancangan permainan |

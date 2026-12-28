@@ -12,7 +12,7 @@ import { MS_MELAR, MS_W, fasadMasaa, isiMasaa, petakMasaa, type MsModName, type 
 const dir = join(import.meta.dir, '../../../..'), buf = readFileSync(join(dir, 'public/assets/buildings/fasad_haram.glb')), gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
 const box = (n: string) => { const a = gltf.meshes[gltf.nodes.find((q: { name: string }) => q.name === n).mesh].primitives.map((p: { attributes: Record<string, number> }) => gltf.accessors[p.attributes.POSITION]) as { min: number[]; max: number[] }[]; return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5, Z0 = MASAA.marwahZ - 10.5, Z1 = MASAA.safaZ + 10.5
-const lebar = (m: PetakMs) => MS_W[m.m as Exclude<MsModName, 'ms_sudut'>] * m.s![0]
+const lebar = (m: PetakMs) => MS_W[m.m as keyof typeof MS_W] * m.s![0]
 const timur = () => petakMasaa().filter((m) => m.m !== 'ms_sudut' && m.p[0] === X1 && m.ry === Math.PI / 2).sort((a, b) => a.p[2] - b.p[2])
 
 test("model fasad Mas'a: setinggi 30 m, selebar yang dipakai penataannya, dan bukaannya sama dengan bukaan dindingnya", () => {
@@ -45,5 +45,5 @@ test('tiap pintu dan gerbang di peta mendapat petaknya sendiri, tepat di tengahn
 })
 test('semua petak menghadap ke luar bangunannya', () => {
   const kotak = [[X0, X1, Z0, Z1], ...ANNEXES.map((k) => [ANNEX.x0, ANNEX.x1, ...annexZ(k)])]
-  for (const { m, p, ry = 0 } of petakMasaa()) if (m !== 'ms_sudut') { const x = p[0] + Math.sin(ry) * 0.5, z = p[2] + Math.cos(ry) * 0.5; expect(kotak.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), `${m} ${p}`).toBe(false) }
+  for (const { m, p, ry = 0 } of petakMasaa()) if (m !== 'ms_sudut' && m !== 'ms_kubah') { const x = p[0] + Math.sin(ry) * 0.5, z = p[2] + Math.cos(ry) * 0.5; expect(kotak.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), `${m} ${p}`).toBe(false) }
 })

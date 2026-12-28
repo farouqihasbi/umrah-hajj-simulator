@@ -12,7 +12,7 @@ import { LANE_MAX } from '../data/saiCrowd'
 import { TITIK_KERETA } from './layananHaram'
 import { findPath } from '../logic/navgraph'
 import { edgeColumns, innerWalls } from '../render/haram/masaaModules'
-import { MS_W, petakMasaa, type MsModName } from '../render/haram/fasadMasaa'
+import { MS_W, petakMasaa } from '../render/haram/fasadMasaa'
 
 const osm = (no: string) => peta.pintu.find((p) => p.no === no)!
 const lokal = (no: string) => toMasaa(...(osm(no).titik as Pt))
@@ -29,7 +29,7 @@ describe("pintu timur Mas'a dan mezanin Pintu 15", () => {
     for (const { no, z } of semua) {
       for (const { p } of edgeColumns()) if (p[0] > 0) expect(Math.abs(p[2] - z), no).toBeGreaterThan(PINTU_MASAA.half + 0.6)
       for (const m of innerWalls()) if (m.p[0] > 20) expect(Math.abs(m.p[2] - z) + 1e-6, no).toBeGreaterThan(PINTU_MASAA.petak + 4 * m.s![0])
-      for (const m of petakMasaa()) if (m.ry === Math.PI / 2 && m.p[0] === MASAA.x1 + 0.5 && Math.abs(m.p[2] - z) > 0.01) expect(Math.abs(m.p[2] - z), no).toBeGreaterThan(PINTU_MASAA.petak + (MS_W[m.m as Exclude<MsModName, 'ms_sudut'>] * m.s![0]) / 2 - 1e-3)
+      for (const m of petakMasaa()) if (m.ry === Math.PI / 2 && m.p[0] === MASAA.x1 + 0.5 && Math.abs(m.p[2] - z) > 0.01) expect(Math.abs(m.p[2] - z), no).toBeGreaterThan(PINTU_MASAA.petak + (MS_W[m.m as keyof typeof MS_W] * m.s![0]) / 2 - 1e-3)
       for (const g of GATES.filter((q) => q.on === 'masaa')) expect(Math.abs(toMasaa(...g.pos)[1] - z), no).toBeGreaterThan(8.5 + PINTU_MASAA.half)
       expect(inAnnex(MASAA.x1 + 1, z, PINTU_MASAA.half), no).toBe(false)
     }

@@ -36,9 +36,6 @@ export function HideWhenInside({ inside, insideUpper, onRoof = false, children }
 
 /** letak kubah merah bata (x, z, jari-jari): pendekatan */
 const DOMES = ROOF_DOMES.map<Mod>(([x, z, r]) => ({ p: [x, HH.main, z], s: [r, r, r] }))
-/** kubah Safa: pusat, garis tengah 29 m dan tinggi puncak 40 m dari OSM (way 136524020) */
-const SAFA_AT = fromMasaa(0, MASAA.safaZ - 4)
-DOMES.push({ p: [SAFA_AT[0], HH.masaa, SAFA_AT[1]], s: [14.5, 10, 14.5] })
 /** kubah segi delapan di atas ujung Marwah: terlihat di foto udara dan satelit 2019 (docs/RISET-FASAD.md), garis tengah ±28 m diukur dari satelit; tingginya PERKIRAAN */
 const MARWAH_AT = fromMasaa(0, MASAA.marwahZ + 4)
 DOMES.push({ p: [MARWAH_AT[0], HH.masaa, MARWAH_AT[1]], s: [14, 9, 14] })
@@ -83,7 +80,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
         <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
         {/* teras ini lantai atas yang bisa dipijak; garis safnya melanjutkan lingkaran di pelataran */}
         <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
-        {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Safa, seperti pada rujukan; letaknya pendekatan */}
+        {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Marwah; kubah ujung Safa ada di Fasad.tsx */}
         <InstLod name="kubah" items={DOMES} shadow />
         {/* mercon rumah tangga atap bangunan eskalator, tiang lampu dan bak ventilasi di atap */}
         <InstLod name="mercon" items={top.crest} />
