@@ -1748,3 +1748,15 @@ Cabang `claude/gerbang-abdullah`, dari `main` (`7b3d64f`). Acuan: `docs/RISET-FA
 - **Uji**: 1.076 test, pemeriksaan tipe dan build lulus; 33 jalan otomatis (`rute-gerbang-abdullah.json`, `rute-pintu.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Ok", atas pertanyaan boleh ditayangkan) dan digabung ke `main`.
+
+## Bangunan di atas atap Perluasan Raja Abdullah (2026-12-28)
+
+Cabang `claude/atap-abdullah`, dari `main` (`6855dd2`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Berkas baru** `atap_abdullah.glb` (206 KB, `tools/blender/build_atap_abdullah.py`), diunduh setelah kawasan Haram tampil: empat bangunan panjang, dua belas atap kaca berangka geser, kubah utama segi delapan dengan serambinya, dan empat kubah kecil. Penataan: `render/haram/atapAbdullah.ts`.
+- **Menggantikan** atap kaca sederhana (`atap_kaca`) dan lima kubah putih polos. Modul `atap_kaca` masih ada di `masjid.glb` tetapi tidak dipakai lagi.
+- **Hanya gambar**: atap 42 m tidak bisa didatangi, jadi tanpa tabrakan. Dari dalam gedung tidak digambar, dan langit di atas halaman tetap terlihat.
+- **Segitiga per layar**, kualitas tinggi, 21 titik kali 8 arah: paling banyak 275.000. Kamera foto udara di depan gerbang (tidak bisa dicapai pemain) lebih dari 300.000.
+- **Uji**: 1.079 test, pemeriksaan tipe dan build lulus; 33 jalan otomatis (`rute-gerbang-abdullah.json`, `rute-pintu.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.

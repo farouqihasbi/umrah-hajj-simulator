@@ -1,5 +1,6 @@
 'use client'
-import { Suspense, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import * as THREE from 'three'
@@ -10,17 +11,18 @@ import { SLAB_T } from '../../config/haramStairs'
 import { BRIDGE, KA_BRIDGES, KA_GATE, KA_TOP, diLuarUtara, domeRect, inKa, kaHoles } from '../../config/perluasan'
 import { COURTS, COURT, KA_DOME, KA_Y, courtRect, kaRy, kutub } from '../../config/perluasanDasar'
 import {
-  JAMBS, KA_WALLS, bridgeWalls, courtWalls, domeWalls, extCrest, extSkylights, kaRails, naveCoffers, naveLamps, outerDomes, raArches, raCoffers, raColumns, raDome, raDoors,
+  JAMBS, KA_WALLS, bridgeWalls, courtWalls, domeWalls, extCrest, kaRails, naveCoffers, naveLamps, raArches, raCoffers, raColumns, raDome, raDoors,
   raGlass, raLamps, raMedal, raWalls, upper, upperLamps,
   lewatGerbang,
 } from '../../data/perluasan'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { ShowWhen } from './Decor'
+import { atapAbdullah, type AtapAbdullahModName } from './atapAbdullah'
 import { KA_TONJOL } from './fasadAbdullah'
 import { capGeo, closedRuns, runBox, runsGeo } from './geo'
 import { RailWall } from './Inclines'
-import { InstLod, usePerluasanLight } from './InstLod'
+import { ATAP_ABDULLAH_URL, InstLod, usePerluasanLight } from './InstLod'
 import { HaramLift } from './Lift'
 import { PerluasanIsi, PerluasanIsiSolids } from './PerluasanIsi'
 
@@ -51,7 +53,7 @@ function Shell() {
       ground: capGeo(KA_EXT, [], 0.012), top: capGeo(KA_EXT, holes, KA_Y.upper + 0.01), slab: slab(KA_EXT, holes, KA_Y.upper),
       ceil: mergeGeometries([capGeo(KA_EXT, holes, KA_Y.ceil, false), capGeo(KA_EXT, sky, KA_Y.ceil2, false)])!,
       edge: runsGeo(holes.flatMap(closedRuns), KA_Y.ceil, KA_Y.upper, 5),
-      crest: extCrest(), domes: outerDomes(), cols: raColumns(), rails: kaRails(),
+      crest: extCrest(), cols: raColumns(), rails: kaRails(),
     }
   }, [])
   const H = HH.ka / 2
@@ -75,7 +77,7 @@ function Shell() {
       {/* menghadap ke bawah: dari arah matahari terlihat sisi belakangnya, jadi plafon inilah yang menaungi ruang di bawahnya */}
       <mesh geometry={g.ceil} castShadow><meshStandardMaterial color={KREM} roughness={0.8} emissive={KREM} emissiveIntensity={0.12} userData={{ noBrick: true }} /></mesh>
       <mesh geometry={g.edge} receiveShadow><meshStandardMaterial color={KREM} roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
-      <InstLod name="mercon" items={g.crest} /><InstLod name="kubah_putih" items={g.domes} />
+      <InstLod name="mercon" items={g.crest} />
     </>
   )
 }
@@ -145,9 +147,18 @@ function Inside({ night }: { night: boolean }) {
   )
 }
 
+/** dari dalam gedung bangunan atapnya tidak pernah terlihat */
+const dariDalam = (c: THREE.Vector3) => (c.y < KA_Y.top && inKa(c.x, c.z) ? () => false : null)
+/** bangunan di atas atap 42 m; hanya gambar, dan mukanya satu sisi, jadi tidak menutup langit dari dalam halaman */
+function AtapAbdullah() {
+  const { materials } = useGLTF(ATAP_ABDULLAH_URL), g = useMemo(() => Object.entries(atapAbdullah()) as [AtapAbdullahModName, ReturnType<typeof atapAbdullah>['aa_kaca']][], [])
+  useEffect(() => { const m = materials.atap_abdullah as THREE.MeshStandardMaterial; if (!m.userData.sorot) { m.userData.sorot = 0.42; m.needsUpdate = true } }, [materials])
+  return <>{g.map(([n, items]) => <InstLod key={n} name={n} items={items} tutup={dariDalam} />)}</>
+}
+
 /** Perluasan Raja Abdullah (utara): lantai dasar dan lantai atasnya bisa dimasuki. Denah dan sumbernya di config/perluasanDasar.ts dan config/perluasan.ts */
 export function HaramPerluasan({ night }: { night: boolean }) {
-  const [near, setNear] = useState(false), t = useRef(1), sky = useMemo(extSkylights, [])
+  const [near, setNear] = useState(false), t = useRef(1)
   useFrame((_, dt) => {
     t.current += dt
     if (t.current < 0.4) return
@@ -155,11 +166,11 @@ export function HaramPerluasan({ night }: { night: boolean }) {
     const { x, z } = playerPos, next = inKa(x, z) || distPoly(x, z, KA_EXT) < (near ? NEAR.off : NEAR.on)
     if (next !== near) setNear(next)
   })
-  const far = <InstLod name="atap_kaca" items={sky} />
   return (
     <>
       <Shell /><Bridges /><GateLeaves /><PerluasanIsiSolids /><HaramLift id="abdullah" landing />
-      {near ? <Suspense fallback={far}><Inside night={night} /></Suspense> : far}
+      <Suspense fallback={null}><AtapAbdullah /></Suspense>
+      {near && <Suspense fallback={null}><Inside night={night} /></Suspense>}
       {near && <Suspense fallback={null}><PerluasanIsi /></Suspense>}
     </>
   )

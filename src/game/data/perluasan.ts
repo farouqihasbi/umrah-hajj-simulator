@@ -1,7 +1,7 @@
 import { GATES, HH, KA_EXT, distPoly, distSeg, type Pt } from '../config/haram'
 import { inHole } from '../config/haramStairs'
 import { BRIDGE, KA_BRIDGES, KA_ROWS, NAVE_HOLE, cutWalls, domeRect, inBridge, inKa, inVoid, kaColumns, kaOpenings, kaSpans, lewatBukaan } from '../config/perluasan'
-import { COURT, COURTS, KA_DOME, KA_SMALL, KA_U, KA_Y, NAVE, courtRect, kaRy, kutub, nearKaEsc, terhadap } from '../config/perluasanDasar'
+import { COURT, COURTS, KA_DOME, KA_U, KA_Y, NAVE, courtRect, kaRy, kutub, nearKaEsc, terhadap } from '../config/perluasanDasar'
 import { FASAD_W, along, type Mod } from '../render/haram/modules'
 
 /** Penataan modul Perluasan Raja Abdullah (render/haram/Perluasan.tsx) dan benda padatnya. Denahnya di config/perluasan.ts */
@@ -63,8 +63,6 @@ function ring(p: Pt[], y: number, sy: number): Mod[] {
 export const raGlass = (): Mod[] => COURTS.map((c) => ({ p: at(kutub(c.r, c.a), KA_Y.top), ry: kaRy(c.a) }))
 export const raDome = (): Mod[] => [{ p: at(kutub(KA_DOME.r), KA_DOME.y), ry: kaRy(0) }]
 export const raMedal = (): Mod[] => [{ p: at(kutub(KA_DOME.r), 0.03), ry: kaRy(0) }]
-/** kubah luar: tinggi 9 m dan 6 m di atas atap 42 m (peta) */
-export const outerDomes = (): Mod[] => [{ p: at(kutub(KA_DOME.r), KA_Y.top), s: [KA_DOME.R, 9, KA_DOME.R] }, ...KA_SMALL.map((c): Mod => ({ p: at(kutub(c.r, c.a), KA_Y.top), s: [8.3, 6, 8.3] }))]
 
 /** pagar lantai atas di sekeliling ruang kosong, sedikit di luar tepi pelat; kedua sisi jembatan berdinding */
 export const kaRails = (): [Pt, Pt][] => {
@@ -103,8 +101,6 @@ export function kaBlocked(x: number, z: number, level: 0 | 1): string | null {
 // ---------- luar ----------
 /** mercon hanya di tepi atap sisi Ka'bah (`KA_EXT` 1 sampai 4), seperti di foto; dinding luarnya di render/haram/fasadAbdullah.ts */
 export const extCrest = () => along(loop(KA_EXT).slice(1, 5), FASAD_W, HH.ka, 1, KA_EXT)
-/** atap kaca kedua belas halaman dari jauh: modul sederhana di masjid.glb (26 × 14 m), diganti `ra_kaca` begitu pemain mendekat */
-export const extSkylights = (): Mod[] => raGlass().map((m) => ({ ...m, s: [28 / 26, 0.55, 15.4 / 14] }))
 /** gerbang dan kedua pintu yang menghadap pelataran utara */
 const UTARA = KA_WALLS.gaps.filter((g) => g.o.id === 'gerbang' || g.o.id[0] === 'u').map((g) => g.run)
 /** dari pelataran utara, isi gedung hanya terlihat lewat bukaan-bukaan itu */

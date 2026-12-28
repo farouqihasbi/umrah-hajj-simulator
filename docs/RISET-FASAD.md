@@ -65,7 +65,7 @@ Sumber: foto udara F3 dan satelit F4 (2019), ditambah render model 3D yang dikir
 | Tingkat atas: jendela ramping berkelompok | F3 | kelompok enam jendela, jarak 3,4 m |
 
 **Perkiraan**: warna hijau dan kremnya (di F3 lubangnya tampak gelap), bagian bawah sisi Ka'bah (tertutup di foto), seluruh sisi utara selain letak pintunya (2019 masih dibangun), banyaknya lengkung sesudah gerbang kedua.
-Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; teras berkubah kecil menggantung di konsol, di foto menerus ke bawah; atap teratas mengikuti tinggi 42 m di peta, sedangkan di F3 tingkat atas tampak lebih tinggi; bangunan panjang di atas atap (F11) belum ada.
+Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; teras berkubah kecil menggantung di konsol, di foto menerus ke bawah; atap teratas mengikuti tinggi 42 m di peta, sedangkan di F3 tingkat atas tampak lebih tinggi.
 
 ## Muka Gerbang Raja Abdullah (2026-12-28)
 
@@ -81,13 +81,26 @@ Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; ter
 **Perkiraan**: semua ukuran selain pintunya. Tinggi tiap bagian dihitung dari gambar F11 dengan pembanding tinggi dinding 35,5 m, lalu bagian puncaknya dinaikkan ±2 m supaya menutup tingkat atas setinggi 42 m; puncaknya 44 m.
 Berbeda dari F11: di sana kedua menara menempel di pilar gerbang, di permainan ada jarak ±1,5 m karena letaknya mengikuti peta. **Foto dekat gerbang aslinya belum ditemukan**, jadi warna hijau dan hiasannya belum dipastikan.
 
+## Bangunan di atas atap Perluasan Raja Abdullah (2026-12-28)
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Empat bangunan panjang menurut poros radial, melebar di ujung luarnya | F11; di peta garis atap 42 m menjulur tepat di keempat poros itu | lebar 8 m, tinggi 5,4 m; ujungnya 19 × 21 m, tinggi 6,4 m |
+| Dua belas atap kaca di atas halaman, bertiang krem dan berkisi hijau, atap limas biru | letak dan tapak dari peta; bentuk F11 | 29 × 16,6 m, tinggi 6,6 m |
+| Rangka terbuka di samping tiap atap kaca, tempat atapnya bergeser | F11 | sama |
+| Kubah utama segi delapan bertingkat, genting cokelat, tambur berjendela merah | letak, garis tengah dan tinggi 9 m dari peta; bentuk F11 | sama |
+| Serambi segi delapan terbuka di sisi Ka'bah kubah utama | F11 | sama |
+| Empat kubah kecil | letak, garis tengah dan tinggi 6 m dari peta; bentuk F11 | sama |
+
+**Perkiraan**: tinggi semua bagian selain kubah, letak tepat rangka geser, warna genting dan kisinya.
+Berbeda dari F11: kubahnya lebih landai karena mengikuti tinggi di peta; kubah kecil belum berangka geser; di sayap, rangka halaman luar ditaruh di sisi luar karena sisi satunya ditempati kubah kecil. Atap ini tidak bisa didatangi.
+
 ## Gerbang Raja Fahd (79)
 
 Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisik, tiga jendela bertiga dan puncak bergerigi: **sama dengan bentuk yang sudah dipakai**, jadi untuk gerbang ini bukan perkiraan lagi.
 
 ## Belum dikerjakan
 
-- Bangunan di atas atap Perluasan Raja Abdullah.
 - Tulisan di medali dan di atas pintu.
 
 ## Foto dan tulisan
