@@ -1747,4 +1747,4 @@ Cabang `claude/gerbang-abdullah`, dari `main` (`7b3d64f`). Acuan: `docs/RISET-FA
 - **Segitiga per layar**, kualitas tinggi, 5 titik di sekitar gerbang kali 8 arah: paling banyak 259.000. Kamera foto udara di depan gerbang (tinggi 30 m, tidak bisa dicapai pemain) 375.000.
 - **Uji**: 1.076 test, pemeriksaan tipe dan build lulus; 33 jalan otomatis (`rute-gerbang-abdullah.json`, `rute-pintu.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Ok", atas pertanyaan boleh ditayangkan) dan digabung ke `main`.
