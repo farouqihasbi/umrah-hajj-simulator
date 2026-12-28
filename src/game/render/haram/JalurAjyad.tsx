@@ -2,13 +2,18 @@
 import { useMemo } from 'react'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ConvexHullCollider, CuboidCollider } from '@react-three/rapier'
+import type { Pt } from '../../config/haram'
 import { UPPER_H } from '../../config/fahd'
 import { JALUR, JALUR_ATAS, JALUR_KAKI, JALUR_PEJAL, JALUR_SUMBU, jalurY, sejajar, tiangJalur } from '../../config/jalurAjyad'
 import { diAjyad } from '../../config/jembatanAjyad'
+import { RUAS_MULUT, mulutPendek, sumbuDi } from '../../config/jembatanPendek'
 import { Plaque } from '../madinah/parts'
 import { badanPejal, cembung as hull, kotak, lajur as lajurDi } from './jalurLayang'
 
 const N = JALUR_SUMBU.length, lajur = (a: number, b: number, y0: number, y1: number) => lajurDi(JALUR_SUMBU, jalurY, a, b, y0, y1)
+/** sumbu sebelum dan sesudah mulut jembatan pendek: dinding tepi di sisi masjid terbuka di antaranya */
+const [MULUT_A, MULUT_B] = mulutPendek().map(sumbuDi), SEBELUM = [...JALUR_SUMBU.slice(0, RUAS_MULUT + 1), MULUT_A], SESUDAH = [MULUT_B, ...JALUR_SUMBU.slice(RUAS_MULUT + 1)]
+const sisiMasjid = (a: number, b: number, y0: number, y1: number) => [lajurDi(SEBELUM, () => UPPER_H, a, b, y0, y1), lajurDi(SESUDAH, (i) => (i === SESUDAH.length - 1 ? 0 : UPPER_H), a, b, y0, y1)]
 
 /** bentuk jalur kedua Jembatan Ajyad: lantai pucat, dinding tepi putih pejal, balok memanjang di atas tiang berpasangan, dan badan tertutup di bagian rendahnya. Gayanya sama dengan rampnya */
 export function bentukJalur() {
@@ -16,7 +21,7 @@ export function bentukJalur() {
   const pejal = badanPejal(JALUR_PEJAL, UPPER_H * JALUR.pejal - T + 0.05)
   return {
     lantai: lajur(-d, d, -T, 0.012),
-    tepi: mergeGeometries([-1, 1].flatMap((k) => { const [a, b] = k > 0 ? [d, w] : [-w, -d]; return [lajur(a, b, -T, H), lajur(a - 0.1, b + 0.1, H, H + 0.14), lajur(a - 0.08, b + 0.08, -T - 0.12, -T + 0.12), kotak(0.62, 1.44, 0.62, sejajar(k * (w - 0.15))[N - 1], 0.72, ry)] }))!,
+    tepi: mergeGeometries([-1, 1].flatMap((k) => { const [a, b] = k > 0 ? [d, w] : [-w, -d]; const L = k > 0 ? (...q: Parameters<typeof lajur>) => [lajur(...q)] : sisiMasjid; return [...L(a, b, -T, H), ...L(a - 0.1, b + 0.1, H, H + 0.14), ...L(a - 0.08, b + 0.08, -T - 0.12, -T + 0.12), kotak(0.62, 1.44, 0.62, sejajar(k * (w - 0.15))[N - 1], 0.72, ry)] }))!,
     badan: mergeGeometries([
       ...[-tiang, 0, tiang].map((x) => lajur(x - 0.35, x + 0.35, -T - 0.9, -T + 0.01)),
       ...ts.map((t) => kotak(0.9, t.h - T - 0.9, 0.9, t.p, (t.h - T - 0.9) / 2, t.ry)),
@@ -28,11 +33,13 @@ export function bentukJalur() {
 /** jalur kedua Jembatan Ajyad (config/jalurAjyad.ts). Bidang ruas turunnya dan dinding tepinya sudah padat lewat InclinePart */
 export function JalurAjyad() {
   const g = useMemo(() => {
-    const d = JALUR.jalan / 2, a = sejajar(-d), b = sejajar(d), a1 = sejajar(-d - 0.3), b1 = sejajar(d + 0.3)
+    const d = JALUR.jalan / 2, a = sejajar(-d), b = sejajar(d), b1 = sejajar(d + 0.3)
+    // dinding tepi sisi masjid, terbuka di mulut jembatan pendek; ruas turunnya sudah padat lewat InclinePart
+    const sisiPadat = (P: Pt[], S = P) => { const m = sejajar(-d, S), l = sejajar(-d - 0.3, S); return P.slice(1).map((_, i) => hull([m[i], m[i + 1], l[i + 1], l[i]], UPPER_H, UPPER_H + 1.4)) }
     const datar = Array.from({ length: N - 2 }, (_, i) => i), h = UPPER_H * JALUR.pejal - JALUR.tebal
     return {
       ...bentukJalur(), tiang: tiangJalur(),
-      padat: [...datar.flatMap((i) => [hull([a[i], a[i + 1], b[i + 1], b[i]], UPPER_H - 0.3, UPPER_H), hull([a[i], a[i + 1], a1[i + 1], a1[i]], UPPER_H, UPPER_H + 1.4), hull([b[i], b[i + 1], b1[i + 1], b1[i]], UPPER_H, UPPER_H + 1.4)]), new Float32Array(JALUR_PEJAL.flatMap(([x, z], k) => (k === 0 || k === 3 ? [x, 0, z, x, h, z] : [x, 0, z])))],
+      padat: [...datar.flatMap((i) => [hull([a[i], a[i + 1], b[i + 1], b[i]], UPPER_H - 0.3, UPPER_H), hull([b[i], b[i + 1], b1[i + 1], b1[i]], UPPER_H, UPPER_H + 1.4)]), ...sisiPadat(SEBELUM), ...sisiPadat(SESUDAH.slice(0, -1), SESUDAH), new Float32Array(JALUR_PEJAL.flatMap(([x, z], k) => (k === 0 || k === 3 ? [x, 0, z, x, h, z] : [x, 0, z])))],
     }
   }, [])
   const ry = Math.atan2(JALUR_KAKI[0] - JALUR_ATAS[0], JALUR_KAKI[1] - JALUR_ATAS[1]), kiri = sejajar(JALUR.lebar / 2 + 1.75)[N - 1], ujung = diAjyad(-5.2, JALUR.cabang)

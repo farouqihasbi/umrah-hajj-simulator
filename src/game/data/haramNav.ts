@@ -16,6 +16,7 @@ import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kaAtas, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
 import { jalurNav } from '../config/jalurAjyad'
+import { pendekNav } from '../config/jembatanPendek'
 import { syubNav } from '../config/rampSyubaikah'
 import { ajyadNav } from '../config/jembatanAjyad'
 import { KAKI_15, MEZ15, PINTU_TIMUR, depanMasaa } from '../config/pintuMasaa'
@@ -145,7 +146,10 @@ const gateNodes: NavNode[] = [], gateEdges: NavEdge[] = []
   // jalur keduanya (config/jalurAjyad.ts): pelataran timur → mengitari ujung Safa → puncak ramp
   const t = jalurNav()
   gateNodes.push(n('jalur_sisi', ...t.sisi), n('jalur_cabang', ...t.cabang, 1), n('jalur_luar', ...t.luar), n('jalur_kaki', ...t.kaki), n('jalur_puncak', ...t.puncak, 1), ...t.belok.map((p, i) => n(`jalur_${i + 1}`, ...p, 1)))
-  w('nabi_luar', 'jalur_sisi', 'jalur_luar', 'jalur_kaki'); gateEdges.push({ a: 'jalur_kaki', b: 'jalur_puncak', kind: 'ramp' }); w('jalur_puncak', ...t.belok.map((_, i) => `jalur_${i + 1}`), 'jalur_cabang', 'g_ajyad3'); w('jalur_cabang', 'ajyad_puncak')
+  w('nabi_luar', 'jalur_sisi', 'jalur_luar', 'jalur_kaki'); gateEdges.push({ a: 'jalur_kaki', b: 'jalur_puncak', kind: 'ramp' }); w('jalur_puncak', ...t.belok.slice(0, -1).map((_, i) => `jalur_${i + 1}`), 'pendek_mulut', `jalur_${t.belok.length}`, 'jalur_cabang', 'g_ajyad3'); w('jalur_cabang', 'ajyad_puncak')
+  // jembatan pendeknya (config/jembatanPendek.ts): dari jalur itu langsung ke ruang salat lantai atas di sebelah Gerbang Ajyad
+  const k = pendekNav()
+  gateNodes.push(n('pendek_mulut', ...k.mulut, 1), n('pendek_pintu', ...k.pintu, 1), n('pendek_dalam', ...k.dalam, 1)); w('pendek_mulut', 'pendek_pintu', 'pendek_dalam', 'ajyad_ruang')
   // lift ke lantai Mataf: sisi barat dan sisi timur
   gateNodes.push(n('timur_a', 90, 0), n('lift_m', ...INTERIOR.liftDoor, M), n('lift_t_m', ...LIFT_TIMUR.stand, M), n('lift_t_0', ...LIFT_TIMUR.stand), n('lift_t_a', 72, 9, M))
   w('lift_m', 'mataf_w'); w('lift_t_m', 'lift_t_a', 'mataf_e'); w('lift_t_0', 'timur_a')
@@ -429,6 +433,7 @@ export const NAV_PLACES: NavPlace[] = [
   ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang', ...(gate(id).atas ? { note: 'di lantai atas, lewat Jembatan Ajyad' } : {}) })),
   { id: 'ajyad_kaki', name: 'Jembatan Ajyad (ramp ke Pintu 3, lantai atas)', cat: 'Akses lantai', note: 'panjang dan lebarnya dari sumber; letak persisnya perkiraan; di simulasi ini 1:7, lebih curam daripada ramp kursi roda yang lazim' },
   { id: 'syub_kaki', name: 'Ramp Syubaikah (dari pelataran barat ke lantai atas)', cat: 'Akses lantai', note: 'jalurnya dari satelit 2019; ketinggian, kemiringan (1:12) dan pintunya perkiraan' },
+  { id: 'pendek_pintu', name: 'Jembatan pendek jalur Ajyad (dekat Pintu 5, lantai atas)', cat: 'Akses lantai', note: 'letaknya dari foto udara 2019; lebar dan pintunya perkiraan' },
   { id: 'jalur_kaki', name: 'Jalur timur Jembatan Ajyad (dari pelataran timur ke Pintu 3)', cat: 'Akses lantai', note: 'bentuknya dari foto udara 2019; tempat turunnya dan kemiringannya (1:10) perkiraan' },
   { id: 'ajyad_pandang', name: "Teras selatan (pandangan ke Ka'bah, dari Jembatan Ajyad)", cat: 'Pandangan' },
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },

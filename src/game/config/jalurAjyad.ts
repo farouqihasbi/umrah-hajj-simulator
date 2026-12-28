@@ -6,7 +6,7 @@ import { AJYAD, ajyadHeight, diAjyad } from './jembatanAjyad'
  * Jalur kedua Jembatan Ajyad: bercabang ke timur di dekat puncak ramp, melayang di atas pelataran menyusuri dinding tenggara masjid, mengitari ujung Safa, lalu turun ke pelataran timur.
  * Sumber: foto udara dan satelit 2019 (docs/RISET-TANGGA.md F3, F4): letak cabangnya, belokannya, dinding tepinya yang pejal, tiangnya, dan lebarnya (±10 m).
  * PERKIRAAN: tinggi (di sini setinggi lantai atas), tempat dan kemiringan turunnya, letak tiang. Jalurnya disesuaikan dengan denah permainan, yang ujung Safa-nya bergeser dari satelit.
- * Di foto ada jembatan pendek dari jalur ini ke bangunan masjid; belum dibuat.
+ * Jembatan pendek dari jalur ini ke bangunan masjid ada di config/jembatanPendek.ts.
  *  - sumbu: titik belok jalur, dari ramp ke ujung turunnya; ruas terakhir turun dari 10,5 m ke pelataran sepanjang `turun`
  *  - cabang: jarak sumbu cabang dari gerbang, di bagian mendatar ramp; pejal: bagian ruas turun dari kaki yang kolongnya tertutup
  */

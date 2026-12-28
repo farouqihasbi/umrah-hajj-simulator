@@ -46,7 +46,8 @@ Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih a
 - F4: lebarnya ±10 m. Jalurnya menyusuri sisi tenggara masjid, mengitari ujung Safa, lalu ke timur laut menjauhi Mas'a.
 - Di permainan (`src/game/config/jalurAjyad.ts`): sama, setinggi lantai atas (10,5 m), lalu turun 1:10 ke pelataran timur di (186; −27).
 - **Disesuaikan**: ujung Safa di F4 bergeser dari denah permainan, dan dunia permainan berakhir di x = 200, jadi ruas akhirnya mengarah ke utara, bukan ke timur laut.
-- **Perkiraan**: tinggi jalurnya, tempat dan kemiringan turunnya, letak tiang. **Belum dibuat**: jembatan pendek ke bangunan masjid.
+- **Perkiraan**: tinggi jalurnya, tempat dan kemiringan turunnya, letak tiang.
+- **Jembatan pendek ke masjid** (`src/game/config/jembatanPendek.ts`): di F3 berada tepat di timur laut dua menara Gerbang Ajyad (Pintu 5), mendatar, tanpa tiang, mulutnya melebar serong di sisi gerbang, dan ujungnya di dinding yang waktu itu masih dibangun. Letak di permainan mengikuti itu: ±76% ruas jalur pertama setelah belokan cabang. **Perkiraan**: lebar 5,2 m, ukuran serongnya, dan bentuk serta nama pintunya. Sisi luarnya di F3 berpagar bercelah; di permainan dindingnya pejal seperti jalurnya.
 - Supaya mulut cabangnya muat, bagian mendatar di puncak ramp dipanjangkan dari 5 menjadi 14 m (perkiraan), jadi ramp utamanya 1:7. Panjang 88 m dari sumber tidak berubah.
 
 ## Tangga di Gerbang Raja Abdulaziz

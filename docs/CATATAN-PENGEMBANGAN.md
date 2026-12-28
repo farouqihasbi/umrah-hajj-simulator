@@ -1786,3 +1786,16 @@ Cabang `claude/tempat-minum-pelataran`, dari `main` (`36236a8`). Acuan: `docs/RI
 - **Uji**: 1.084 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-tempat-minum.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-pintu.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan keduanya") dan digabung ke `main`.
+
+## Jembatan pendek dari jalur Ajyad ke masjid (2026-12-28)
+
+Cabang `claude/jembatan-pendek-ajyad`, dari `main` (`5425140`). Acuan: `docs/RISET-TANGGA.md` F3.
+
+- **Jembatan baru** (`config/jembatanPendek.ts`, `render/haram/JembatanPendek.tsx`): ±13 m, dari jalur timur Jembatan Ajyad langsung ke ruang salat lantai atas di samping Gerbang Ajyad (Pintu 5). Dinding tepi jalur sekarang terbuka di mulutnya; mulut itu melebar serong di sisi gerbang.
+- **Pintu lantai atas baru** di dinding masjid, berpapan "Lantai atas" di luar dan "Jembatan Ajyad · keluar" di dalam. Masuk peta dan rute; pejalan dari pelataran timur kini lewat sini, jadi bagian jalur antara jembatan ini dan ramp utama lebih sepi.
+- **Kode bersama**: bingkai pintu ramp Syubaikah dipindah ke `jalurLayang.ts` dan dipakai keduanya.
+- **Perkiraan**: lebar, serong, bentuk dan nama pintunya. Pagar bercelah di sisi luarnya (F3) belum ditiru.
+- **Segitiga per layar**, kualitas tinggi, 5 titik kali 8 arah: paling banyak 273.000.
+- **Uji**: 1.093 test, pemeriksaan tipe dan build lulus; 21 jalan otomatis (`rute-jembatan-pendek.json`, `rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-ujung-safa.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

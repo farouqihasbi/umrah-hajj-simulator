@@ -16,6 +16,15 @@ export function lajur(sumbu: Pt[], tinggi: (i: number) => number, a: number, b: 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); g.computeVertexNormals(); return g
 }
 export const kotak = (w: number, h: number, d: number, p: Pt, y: number, ry: number) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv'); return g.rotateY(ry).translate(p[0], y, p[1]) }
+/** bingkai pintu lantai atas di ujung jembatan: dua tiang tepi dan ambang di depan bukaan dinding selebar 2 × `half`, setinggi `h`. `di(maju, samping)` titik di depan garis dinding */
+export const BINGKAI = { tebal: 0.7, maju: 0.75, atas: 5.3 } as const
+export const bingkaiPintu = (di: (maju: number, samping: number) => Pt, half: number, h: number, y: number, ry: number) => { const B = BINGKAI; return [...[-1, 1].map((k) => kotak(B.tebal, B.atas, B.maju, di(B.maju / 2, k * (half + B.tebal / 2)), y + B.atas / 2, ry)), kotak(2 * half + 2 * B.tebal, B.atas - h + 0.5, B.maju, di(B.maju / 2, 0), y + (B.atas + h - 0.5) / 2 + 0.25, ry)] }
+/** pelat datar di atas poligon cembung, di antara ketinggian `y0` dan `y1` */
+export function pelat(P: Pt[], y0: number, y1: number): THREE.BufferGeometry {
+  const luas = P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[1] - q[0] * p[1] }, 0), K = luas > 0 ? [...P].reverse() : P, tri: number[] = [], at = (p: Pt, y: number) => [p[0], y, p[1]]
+  K.forEach((p, i) => { const q = K[(i + 1) % K.length]; tri.push(...at(p, y0), ...at(q, y0), ...at(q, y1), ...at(p, y0), ...at(q, y1), ...at(p, y1)); if (i > 0 && i < K.length - 1) tri.push(...at(K[0], y1), ...at(p, y1), ...at(q, y1), ...at(K[0], y0), ...at(q, y0), ...at(p, y0)) })
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); g.computeVertexNormals(); return g
+}
 /** badan tertutup di bawah ujung rendah sebuah ruas miring: `[p, q, r, s]` dari ujung tinggi ke kaki, setinggi `h` di ujung tingginya */
 export function badanPejal([p, q, r, s]: Pt[], h: number): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry()

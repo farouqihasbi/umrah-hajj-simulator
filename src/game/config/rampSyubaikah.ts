@@ -1,6 +1,7 @@
 import type { Pt } from './haram'
 import { MEZ_Y, UPPER_H, fromFahd } from './fahd'
 import { jembatanHeight, sejajar } from './jalurAjyad'
+import { pendekHeight } from './jembatanPendek'
 
 /**
  * Ramp Syubaikah (Jembatan Syubaikah, dekat Pintu 66): dari pelataran barat naik ke lantai atas, menekuk sekali, menyusuri sisi luar bangunan eskalator utara, mengitari ujungnya, lalu masuk ke dinding ujung
@@ -37,8 +38,8 @@ export function syubaikahHeight(x: number, z: number, pad = 0): number | null {
   const [p, r] = [SYUB_SUMBU[i], SYUB_SUMBU[i + 1]], L = (r[0] - p[0]) ** 2 + (r[1] - p[1]) ** 2, t = Math.min(1, Math.max(0, ((x - p[0]) * (r[0] - p[0]) + (z - p[1]) * (r[1] - p[1])) / L))
   return SYUB_Y[i] + (SYUB_Y[i + 1] - SYUB_Y[i]) * t
 }
-/** tinggi pijakan di atas semua jembatan luar: Ajyad, jalur timurnya, dan Syubaikah */
-export const layangHeight = (x: number, z: number, pad = 0): number | null => jembatanHeight(x, z, pad) ?? syubaikahHeight(x, z, pad)
+/** tinggi pijakan di atas semua jembatan luar: Ajyad, jalur timurnya, jembatan pendeknya ke masjid, dan Syubaikah */
+export const layangHeight = (x: number, z: number, pad = 0): number | null => jembatanHeight(x, z, pad) ?? pendekHeight(x, z, pad) ?? syubaikahHeight(x, z, pad)
 /** bagian ruas bawah yang kolongnya tertutup, dari ujung tingginya ke kaki */
 export const SYUB_PEJAL: Pt[] = (() => { const h = S.lebar / 2, d0 = S.bordes + S.naik * (1 - S.pejal), d1 = S.bordes + S.naik; return [bawah(d0, -h), bawah(d1, -h), bawah(d1, h), bawah(d0, h)] })()
 /** tiang penyangga berpasangan: letak, arah, dan tinggi permukaan di atasnya. Tidak ada tiang di jalan pejalan kaki dari Pintu 64 dan 65, dan di titik kereta listrik */

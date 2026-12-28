@@ -7,22 +7,20 @@ import { ESC, SYUB_DOOR } from '../../config/haramEscalators'
 import { sejajar } from '../../config/jalurAjyad'
 import { SYUB, SYUB_DATAR, SYUB_PEJAL, SYUB_SUMBU, SYUB_Y, tiangSyub } from '../../config/rampSyubaikah'
 import { Plaque } from '../madinah/parts'
-import { badanPejal, cembung, kotak, lajur as lajurDi } from './jalurLayang'
+import { BINGKAI, badanPejal, bingkaiPintu, cembung, kotak, lajur as lajurDi } from './jalurLayang'
 
 const N = SYUB_SUMBU.length, lajur = (a: number, b: number, y0: number, y1: number) => lajurDi(SYUB_SUMBU, (i) => SYUB_Y[i], a, b, y0, y1)
 /** arah menjauhi dinding ujung sayap, dan arah turun ruas bawahnya */
 const LUAR = (() => { const o = fromFahd(0, 0), p = fromFahd(-1, 0); return Math.atan2(p[0] - o[0], p[1] - o[1]) })(), TURUN = Math.atan2(SYUB_SUMBU[6][0] - SYUB_SUMBU[5][0], SYUB_SUMBU[6][1] - SYUB_SUMBU[5][1])
-/** bingkai pintu lantai atas: dua tiang tepi dan ambang di depan bukaan dinding selebar 2 × `ESC.door` */
-const BINGKAI = { tebal: 0.7, maju: 0.75, atas: 5.3 } as const
 
 /** bentuk ramp Syubaikah: lantai pucat, dinding tepi putih pejal, balok di atas tiang berpasangan, badan tertutup di bagian rendahnya. Gayanya sama dengan Jembatan Ajyad */
 export function bentukSyub() {
-  const { lebar, jalan, dinding: H, tebal: T, tiang } = SYUB, w = lebar / 2, d = jalan / 2, ts = tiangSyub(), B = BINGKAI, diPintu = (a: number, b: number) => fromFahd(SYUB.dindingA - a, SYUB.b + b), t = ESC.door + B.tebal / 2
+  const { lebar, jalan, dinding: H, tebal: T, tiang } = SYUB, w = lebar / 2, d = jalan / 2, ts = tiangSyub()
   return {
     lantai: lajur(-d, d, -T, 0.012),
     tepi: mergeGeometries([
       ...[-1, 1].flatMap((k) => { const [a, b] = k > 0 ? [d, w] : [-w, -d]; return [lajur(a, b, -T, H), lajur(a - 0.1, b + 0.1, H, H + 0.14), lajur(a - 0.08, b + 0.08, -T - 0.12, -T + 0.12), kotak(0.6, 1.44, 0.6, sejajar(k * (w - 0.15), SYUB_SUMBU)[N - 1], 0.72, TURUN)] }),
-      ...[-1, 1].map((k) => kotak(B.tebal, B.atas, B.maju, diPintu(B.maju / 2, k * t), UPPER_H + B.atas / 2, LUAR)), kotak(2 * ESC.door + 2 * B.tebal, B.atas - ESC.doorH + 0.5, B.maju, diPintu(B.maju / 2, 0), UPPER_H + (B.atas + ESC.doorH - 0.5) / 2 + 0.25, LUAR),
+      ...bingkaiPintu((a, b) => fromFahd(SYUB.dindingA - a, SYUB.b + b), ESC.door, ESC.doorH, UPPER_H, LUAR),
     ])!,
     badan: mergeGeometries([
       ...[-tiang, tiang].map((x) => lajur(x - 0.3, x + 0.3, -T - 0.7, -T + 0.01)),
