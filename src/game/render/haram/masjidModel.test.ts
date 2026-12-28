@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, arcadeColumns, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
+import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, balconyRail, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 import { dindingUtama } from './fasadModules'
 import { extCrest, raGlass } from '../../data/perluasan'
 
@@ -32,12 +32,6 @@ test('tinggi modul cocok dengan lantai bangunan: tiang menyentuh plafon, lengkun
     expect(box(`tiang_lod${l}`).max[1]).toBeCloseTo(HH.ceil, 2); expect(box(`tiang2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(DECOR.ceil2, 1)
     expect(box(`lengkung_lod${l}`).max[1]).toBeCloseTo(HH.ring, 2); expect(box(`lengkung2_lod${l}`).max[1] + UPPER_Y).toBeCloseTo(HH.main, 2)
   }
-})
-
-test('kaki lengkung serambi jatuh tepat di tiangnya, jadi tabrakan tiang cocok dengan yang terlihat', () => {
-  const feet = arcade().flatMap(({ p, ry = 0, s }) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * BAY * s![0]) / 2, p[2] - (k * Math.sin(ry) * BAY * s![0]) / 2]))
-  for (const [x, z] of arcadeColumns()) expect(Math.min(...feet.map(([a, b]) => Math.hypot(a - x, b - z)))).toBeLessThan(0.01)
-  for (const { p } of arcadeLamps()) expect(distPoly(p[0], p[2], MATAF_POLY)).toBeLessThan(0.01)
 })
 
 test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan gerbang', () => {
@@ -97,7 +91,7 @@ test('lengkungan dari Rhino: ukuran model mengikuti tools/rhino/lengkungan.json,
     }
   }
   const b = box('lengkung_lod0'); expect(b.max[0] - b.min[0]).toBeCloseTo(cfg.lengkungan.bentang, 2); expect(cfg.lengkungan.bentang).toBe(BAY)
-  expect(tris('lengkung_lod0')).toBeGreaterThan(2000); expect(cornerColumns().length).toBeGreaterThan(3)
+  expect(tris('lengkung_lod0')).toBeGreaterThan(2000)
 })
 test('lengkung besar lantai atas selebar satu modul fasad cincin (15,1 m), dan deretnya menaruh satu modul per bentang', () => {
   for (const l of [0, 1, 2]) { const b = box(`lengkung2_lod${l}`); expect(b.max[0] - b.min[0]).toBeCloseTo(RING.module, 2); expect(b.max[0] + b.min[0]).toBeCloseTo(0, 2) }

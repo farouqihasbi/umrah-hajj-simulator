@@ -138,16 +138,6 @@ export function wallRuns(poly: Pt[], openings: Pt[], half = GATE_HALF): [Pt, Pt]
   return out
 }
 
-const BAY = 5.6
-/** tiang serambi di sepanjang tepi Mataf: satu tiang tiap ±5,6 m */
-export function arcadeColumns(): Pt[] {
-  const out: Pt[] = []
-  MATAF_POLY.forEach((a, i) => {
-    const b = MATAF_POLY[(i + 1) % MATAF_POLY.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / BAY))
-    for (let k = 0; k < n; k++) { const x = a[0] + ((b[0] - a[0]) * k) / n, z = a[1] + ((b[1] - a[1]) * k) / n; if (!nearAisle(x, z, 3.2)) out.push([x, z]) }
-  })
-  return out
-}
 /**
  * Serambi Utsmani (batu pasir, tiang marmer, kubah putih kecil) di tepi Mataf, di depan deret lengkung, pada enam sisi yang berteras; sisi timur terbuka.
  * Jarak tiang ±4,9 m dan tinggi dinding ±8,5 m DIUKUR DARI FOTO (docs/UKURAN.md, ketelitian ±10%); peta menyebut serambi lama setinggi 9,5 m, cocok dengan

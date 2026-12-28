@@ -1,5 +1,5 @@
 import { offsetRing } from './atap'
-import { MAIN_OUTER, MATAF_POLY, arcadeColumns, distPoly, hallColumns, inPoly, type Pt } from './haram'
+import { MAIN_OUTER, MATAF_POLY, distPoly, hallColumns, inPoly, type Pt } from './haram'
 import { DOWN, SLAB_T, TURUN_BASEMEN, along, holesIn, inclineHeight, runOf } from './haramStairs'
 import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 import { WORLD } from './world'
@@ -53,8 +53,6 @@ export const inCorridor = (x: number, z: number) => inBasement(x, z) && !inPoly(
 let COLS: Pt[] | null = null
 export const basementColumns = (): Pt[] => (COLS ??= hallColumns().filter(([x, z]) => inCorridor(x, z) && distPoly(x, z, BASEMENT) > 1
   && !DOWN.some((i) => { const { t, s } = along(i, x, z), m = t * runOf(i); return m > -4 && m < runOf(i) + 1 && s < i.width / 2 + 1.1 })))
-/** pilar di tepi Mataf, segaris dengan pilar serambi di atasnya */
-export const basementPiers = (): Pt[] => arcadeColumns()
 
 /** tinggi permukaan jalan turun di titik ini, atau null */
 export function downHeight(x: number, z: number): number | null {

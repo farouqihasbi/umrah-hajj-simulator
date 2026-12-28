@@ -5,10 +5,10 @@ import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@r
 import { MAIN_OUTER, MATAF_POLY, type Pt } from '../../config/haram'
 import { inBasemenFahd } from '../../config/basemenFahd'
 import { SLAB_T } from '../../config/haramStairs'
-import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, basementPiers, groundHoles, hallHoles } from '../../config/lantaiMataf'
+import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, groundHoles, hallHoles } from '../../config/lantaiMataf'
 import { MATAF_Y } from '../../config/turunMataf'
 import { WORLD } from '../../config/world'
-import { edgeArches, edgeRail, lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
+import { lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, runBox } from './geo'
@@ -37,7 +37,7 @@ function GroundSlab() {
 
 /** isi lorong Mataf digambar bila pemain di bawah, atau cukup dekat untuk melihatnya lewat tepi Mataf dan lubang tangga; dari sayap yang jauh lantainya menutupi semuanya */
 export const lorongTampak = (x: number, y: number, z: number) => (y < -1 && !inBasemenFahd(x, z)) || Math.hypot(x, z) < 150
-/** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, tiang, dan deret lengkung di tepi Mataf */
+/** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, dan tiang. Tepi Matafnya di DindingMataf.tsx */
 function Corridor({ night }: { night: boolean }) {
   const g = useMemo(() => {
     // plafonnya sampai batas bangunan: sebagian lubang tangga melewati dinding lorong, dan lubang harus utuh di dalam bidangnya
@@ -47,7 +47,7 @@ function Corridor({ night }: { night: boolean }) {
     const rim = closedRuns(MATAF_POLY)
     return {
       geo, ceil: capGeo(MAIN_OUTER, hallHoles(), BASEMENT_CEIL, false), rim: rim.map(runBox),
-      full: sides.filter((s) => s.ya > -0.1).map(({ a, b }) => runBox([a, b])), cols: lorongColumns(), arches: edgeArches(), rail: edgeRail(), bays: wallBays(), piers: basementPiers(),
+      full: sides.filter((s) => s.ya > -0.1).map(({ a, b }) => runBox([a, b])), cols: lorongColumns(), bays: wallBays(),
     }
   }, [])
   const ceilMat = useCeilingMaterial(night), H = BASEMENT_H / 2, cy = MATAF_Y + H
@@ -57,14 +57,12 @@ function Corridor({ night }: { night: boolean }) {
         {g.full.map((b, i) => <CuboidCollider key={`w${i}`} args={[b.half, -MATAF_Y / 2, 0.1]} position={[b.x, MATAF_Y / 2, b.z]} rotation={[0, b.ry, 0]} />)}
         {g.bays.map((m, i) => <CuboidCollider key={`d${i}`} args={[2.45 * (m.s?.[0] ?? 1), H, 0.2]} position={[m.p[0], cy, m.p[2]]} rotation={[0, m.ry ?? 0, 0]} />)}
         {g.cols.map((m, i) => <CylinderCollider key={`t${i}`} args={[H, 0.6]} position={[m.p[0], cy, m.p[2]]} />)}
-        {g.piers.map(([x, z], i) => <CylinderCollider key={`p${i}`} args={[H, 0.5]} position={[x, cy, z]} />)}
-        {g.rim.map((b, i) => <CuboidCollider key={`r${i}`} args={[b.half, 0.6, 0.2]} position={[b.x, 0.6, b.z]} rotation={[0, b.ry, 0]} />)}
+        {g.rim.map((b, i) => <CuboidCollider key={`r${i}`} args={[b.half, 0.6, 0.3]} position={[b.x, 0.6, b.z]} rotation={[0, b.ry, 0]} />)}
       </RigidBody>
       {/* menghadap ke bawah, jadi dari arah matahari terlihat sisi belakangnya: inilah yang menaungi lorong */}
       <mesh geometry={g.ceil} material={ceilMat} castShadow />
       <mesh geometry={g.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
-      <InstLod name="pagar" items={g.rail} />
-      <ShowIf when={lorongTampak}><Suspense fallback={null}><InstLod name="lm_lengkung" items={g.arches} /><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense></ShowIf>
+      <ShowIf when={lorongTampak}><Suspense fallback={null}><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense></ShowIf>
     </>
   )
 }

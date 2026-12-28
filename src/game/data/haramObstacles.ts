@@ -10,7 +10,8 @@ import { diMenara } from '../config/menaraHaram'
 import { diUjungSafa } from '../config/ujungSafa'
 import { MATAF_Y } from '../config/turunMataf'
 import { diTempatMinum } from '../config/tempatMinum'
-import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { pilarMataf } from '../config/dindingMataf'
+import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
 import { PINTU, PINTU_DINDING } from '../config/pintuFahd'
 import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
@@ -57,7 +58,7 @@ function grid(pts: Pt[], cell = 10) {
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad(), tiangJalur().map((t) => t.p), tiangSyub().map((t) => t.p))
 const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL, JALUR_PEJAL, SYUB_PEJAL], BORDES_G1.map((k) => k.poly))
-const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
+const nearCol = grid(hallColumns()), nearColB = grid([...basementColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
   return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
@@ -95,6 +96,8 @@ const CARTS: Box[] = zamzamCarts().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], r
 const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], ry, hw: PAGAR.w / 2, hd: 0.06 }))
 /** sekat dan wadah Zamzam Perluasan Raja Abdullah */
 const inIsiKa = boxGrid(KA_ISI_SOLIDS), inIsiKa2 = boxGrid(KA_ISI_SOLIDS_ATAS)
+/** pilar dinding di tepi Mataf, dari lantai Mataf sampai lantai dasar */
+const inPilarMataf = boxGrid(pilarMataf())
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */
 const inLayanan = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === 0)), inLayanan2 = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === UPPER_H))
@@ -129,6 +132,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (!inBasement(x, z)) return 'di luar lorong Mataf'
     if (BASE_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding lorong Mataf'
     if (nearColB(x, z, CLEAR.col)) return 'tiang'
+    if (inPilarMataf(x, z, CLEAR.screen)) return 'pilar tepi Mataf'
     if (DOWN.some((i) => inPoly(x, z, rect(i, 0.08, 1, 0.3)))) return 'jalan turun'
     return null
   }
@@ -146,6 +150,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (diMenara(x, z, 0, PAD_MENARA)) return 'menara'
     if (diUjungSafa(x, z, CLEAR.facility)) return 'ujung Safa'
     if (nearCol(x, z, CLEAR.col)) return 'tiang'
+    if (inPilarMataf(x, z, CLEAR.screen)) return 'pilar tepi Mataf'
     if (inFacility(x, z, CLEAR.facility)) return 'fasilitas'
     if (diTempatMinum(x, z, CLEAR.facility)) return 'tempat minum pelataran'
     if (inPier(x, z, CLEAR.screen)) return 'pilar lengkung lorong'

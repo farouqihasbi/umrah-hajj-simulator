@@ -1,19 +1,14 @@
-import { MATAF_POLY, type Pt } from '../config/haram'
+import type { Pt } from '../config/haram'
 import { DOWN, holeStart, runOf } from '../config/haramStairs'
 import { basementColumns, basementWalls } from '../config/lantaiMataf'
 import { MATAF_Y } from '../config/turunMataf'
-import { BAY, along, type Mod } from '../render/haram/modules'
+import { along, type Mod } from '../render/haram/modules'
 
 /** Penataan modul lantai Mataf (render/haram/LantaiMataf.tsx) dalam koordinat dunia; bentuk ruangnya di config/lantaiMataf.ts */
-const loop = (p: Pt[]) => p.map((a, i): [Pt, Pt] => [a, p[(i + 1) % p.length]])
 /** lebar satu petak dinding lorong */
 export const WALL_BAY = 4.9
 
 export const lorongColumns = (): Mod[] => basementColumns().map(([x, z]) => ({ p: [x, MATAF_Y, z] }))
-/** deret lengkung di bawah tepi lantai dasar, segaris dengan deret lengkung besar di atasnya */
-export const edgeArches = () => along(loop(MATAF_POLY), BAY, MATAF_Y)
-/** pagar lantai dasar di sepanjang tepi Mataf */
-export const edgeRail = () => along(loop(MATAF_POLY), BAY, 0)
 /** petak dinding lorong; mukanya (+z) menghadap ke dalam lorong */
 export const wallBays = () => along(basementWalls().filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 2), WALL_BAY, MATAF_Y).map((m): Mod => {
   const ry = m.ry ?? 0, inward = Math.sin(ry) * -m.p[0] + Math.cos(ry) * -m.p[2] > 0

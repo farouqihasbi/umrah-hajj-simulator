@@ -309,9 +309,9 @@ Yang dibangun:
 | Bagian | Di permainan | Keyakinan |
 |---|---|---|
 | Pelataran, Ka'bah, Hijir Ismail, Maqam Ibrahim, serambi Utsmani, garis saf | turun bersama ke y = −4,9; bentuk dan ukurannya tidak berubah | tingkatnya bersumber; angkanya **perkiraan** |
-| Lorong beratap di sekeliling pelataran | dari tepi Mataf sampai 18 m di luar garis serambi, tinggi bersih 4,3 m, terbuka ke pelataran lewat deret lengkung | keberadaannya bersumber; batas luar **perkiraan** (basemen aslinya menerus lebih jauh) |
+| Lorong beratap di sekeliling pelataran | dari tepi Mataf sampai 18 m di luar garis serambi, tinggi bersih 4,3 m, terbuka ke pelataran lewat bukaan dinding lengkung besar (`config/dindingMataf.ts`) | keberadaannya bersumber; batas luar **perkiraan** (basemen aslinya menerus lebih jauh) |
 | Tiang lorong | menerus dari tiang ruang salat di atasnya | **perkiraan** |
-| Dinding berelung, lengkung tepi, ragam hias | tiga modul `lm_*` | **rancangan simulasi**, bukan salinan foto |
+| Dinding berelung, ragam hias | modul `lm_*` | **rancangan simulasi**, bukan salinan foto |
 | Jalan turun | lihat `docs/PETA-LIFT-TANGGA.md` nomor 8 | letak dari peta, kecuali sisi timur |
 
 Akibat di permainan: gerbang masuk tetap di lantai dasar, lalu jamaah turun; dari tawaf ke sa'i naik lewat lorong timur. Kursi roda hanya bisa ke Mataf dengan lift (barat dan timur), karena tidak ada ramp yang bersumber. Dua sektor salat di lantai dasar (barat dan selatan) digeser supaya tidak menutup jalan turun.

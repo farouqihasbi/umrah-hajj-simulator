@@ -16,8 +16,9 @@ import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
+import { DindingMataf } from './DindingMataf'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, arcade, arcadeLamps, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -90,14 +91,13 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
 /** dari dalam atau belakang Perluasan Raja Abdullah, serambi Mataf hanya terlihat lewat pintu-pintu sisi Ka'bah dan jembatannya */
 const dariUtara = (c: THREE.Vector3) => (dibalikPerluasan(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatPintu(c.x, c.z, [x, z], r + 1) : null)
 
-/** serambi di tepi Mataf: deret lengkung dengan lentera gantung, pagar teras dan pagar tepi atap dengan lampu bola */
+/** serambi di tepi Mataf: dinding lengkung besar, pagar teras dan pagar tepi atap dengan lampu bola */
 export function HaramArches({ night = false }: { night?: boolean }) {
   useMasjidLight(night)
-  const g = useMemo(() => { const rail = [...terraceRail(), ...roofRail()]; return { arch: arcade(), lamps: arcadeLamps(), rail, bola: railLamps(rail) } }, [])
+  const g = useMemo(() => { const rail = [...terraceRail(), ...roofRail()]; return { rail, bola: railLamps(rail) } }, [])
   return (
     <>
-      <InstLod name="lengkung" items={g.arch} shadow tutup={dariUtara} />
-      <InstLod name="lentera" items={g.lamps} tutup={dariUtara} />
+      <DindingMataf />
       <HideWhenInside inside={hallBelow}>
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="bola" items={g.bola} />

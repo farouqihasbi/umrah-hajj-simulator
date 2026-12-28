@@ -1,6 +1,7 @@
+import { arcadeColumns } from '../config/dindingMataf'
 import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
-import { GATES, MATAF_POLY, RING_ROOF, arcadeColumns, hallColumns, distPoly, inPoly, toFahd } from '../config/haram'
+import { GATES, MATAF_POLY, RING_ROOF, hallColumns, distPoly, inPoly, toFahd } from '../config/haram'
 import { INNER_RIDES } from '../config/haramEscalators'
 import { incline } from '../config/haramStairs'
 import { MATAF } from '../config/world'

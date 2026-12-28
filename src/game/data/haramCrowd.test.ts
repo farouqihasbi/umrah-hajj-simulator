@@ -1,5 +1,6 @@
+import { arcadeColumns } from '../config/dindingMataf'
 import { describe, expect, test } from 'bun:test'
-import { MAIN_OUTER, MATAF_POLY, arcadeColumns, porticoColumns, hallColumns, inPoly } from '../config/haram'
+import { MAIN_OUTER, MATAF_POLY, porticoColumns, hallColumns, inPoly } from '../config/haram'
 import { crowdFor, TIMES, timeInfo } from '../config/timeOfDay'
 import { PRAY_SHARE } from './haramPrayer'
 import { HIJR, KAABA, MATAF, kaabaToWorld } from '../config/world'

@@ -1813,3 +1813,16 @@ Cabang `claude/batu-tiga-kubah`, dari `main` (`48d2d62`). Acuan: `docs/RISET-FAS
 - **Belum sesuai F11** (urutan usulan): dinding sekeliling Mataf, atap masjid lama yang polos, kompleks bertingkat di utara Perluasan Raja Abdullah, warna menara (sengaja mengikuti foto).
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan, lalu lanjut dinding sekeliling Mataf") dan digabung ke `main`.
+
+## Dinding sekeliling Mataf (2026-12-28)
+
+Cabang `claude/dinding-mataf`, dari `main` (`ada9b9f`). Acuan dan perbedaannya: `docs/RISET-FASAD.md`.
+
+- **Satu lengkung besar per ±15 m**, dari lantai Mataf sampai teras, menggantikan deret lengkung 5,6 m beserta lenteranya, lengkung tepi lorong, dan pagar tepi lantai dasar. Pilar batu abu-abu, balok berpanel dengan pegangan, medali kosong, dan talang krem yang menjorok. Mencakup semua sisi, termasuk sisi timur yang tidak berserambi.
+- **Aturan** di `config/dindingMataf.ts` (letak pilar, sudut, tapak tabrakan), bentuk di `render/haram/dindingMatafGeo.ts`. Pilar di sisi barat daya, selatan dan tenggara digeser supaya semua jalan di peta lewat sedikitnya 2 m dari muka pilar.
+- **Tidak dipakai lagi**: modul `lengkung` dan `lentera` di `masjid.glb`, `lm_lengkung` di `lantai_mataf.glb`. Masih ikut di berkasnya.
+- **Segitiga per layar**, kualitas tinggi, 6 titik kali 8 arah: di Mataf (−40, 30) turun dari 304.000 ke 227.000. Tertinggi 305.000 di atap dekat kubah (di `main` 307.000), masih sedikit di atas batas 300.000.
+- **Uji**: 1.100 test, pemeriksaan tipe dan build lulus; 76 jalan otomatis (`rute-dinding-mataf.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-lantai-atas.json`, `rute-eskalator.json`); misi interior dan umrah selesai.
+- **Perkiraan**: semua ukuran selain jarak ±15 m. Di foto 2019 sisi timur berbukaan persegi, bukan lengkung.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

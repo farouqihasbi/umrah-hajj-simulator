@@ -130,6 +130,21 @@ Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimann
 
 **Perkiraan**: ukuran bagian-bagian leher, pita dan alasnya. **Belum ada foto dekat** kubah aslinya, jadi hiasannya belum dipastikan.
 
+**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. Belum diubah; menunggu pilihan pemilik.
+
+## Dinding sekeliling Mataf (2026-12-28)
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Lengkung besar setinggi dua lantai, tepat di tepi Mataf di belakang serambi Utsmani; satu lengkung per ±3 petak serambi | F3 (2019), F11 | jarak rata-rata ±15 m; di tiga sisi pilarnya digeser supaya jalur jalan kaki bebas |
+| Balok berpanel dengan pegangan tipis di lantai tengah | F3, F11 | muka atas 0,95 m, pegangan 1,25 m |
+| Pilar batu abu-abu bersudut, pelipit di awal lengkung | F11 | lebar 3 m, tebal 1,5 m |
+| Medali bundar di antara lengkung, **bertulisan** | F11 | **kosong** (aturan kaligrafi proyek) |
+| Talang krem menjorok ke arah Mataf, berkonsol | F3 (tepinya menjorok), F11 | menjorok 1,9 m |
+
+**Perkiraan**: semua ukuran selain jarak lengkungnya, diperkirakan dari perbandingan di gambar.
+**Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11. Foto sisi timur yang lebih baru belum ditemukan.
+
 ## Foto dan tulisan
 
 - S1. Sayidaty, node 200411 (sayidaty.net): uraian Gerbang Raja Abdullah. Hanya terbaca lewat ringkasan mesin pencari; halamannya sendiri belum bisa dibuka dari sini.

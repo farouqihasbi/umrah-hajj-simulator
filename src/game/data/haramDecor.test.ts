@@ -1,5 +1,6 @@
+import { arcadeColumns } from '../config/dindingMataf'
 import { describe, expect, test } from 'bun:test'
-import { FAHD, HH, MAIN_OUTER, RING, arcadeColumns, distPoly, floor2Columns, hallCells, hallColumns, inFahd, inMainHall, ringPiers, toFahd, underRoof } from '../config/haram'
+import { FAHD, HH, MAIN_OUTER, RING, distPoly, floor2Columns, hallCells, hallColumns, inFahd, inMainHall, ringPiers, toFahd, underRoof } from '../config/haram'
 import { UPPER_H, inHole } from '../config/haramStairs'
 import { DECOR, hallChandeliers, hallLamps } from './haramDecor'
 import { LAMPU } from './haramPerlengkapan'

@@ -1,6 +1,7 @@
+import { arcadeColumns } from '../config/dindingMataf'
 import { PINTU_BAWAH } from '../config/basemenFahd'
 import { describe, expect, test } from 'bun:test'
-import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, arcadeColumns, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
+import { HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, porticoColumns, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, ringPiers } from '../config/haram'
 import { inBridge, inKa } from '../config/perluasan'
 import { onEscUpper } from '../config/haramEscalators'
 import { HEADROOM, INCLINES, SLAB_T, bertembok, jembatan, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'

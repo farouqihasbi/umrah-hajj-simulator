@@ -1,4 +1,4 @@
-import { FAHD, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, RING, distPoly, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
 import { ESC, ESC_BLOCKS, cutRuns, escFootprint, roofWells } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
@@ -42,9 +42,6 @@ const loop = (poly: Pt[]): [Pt, Pt][] => poly.map((a, i) => [a, poly[(i + 1) % p
 const has = (poly: Pt[], p: Pt) => poly.some((q) => q[0] === p[0] && q[1] === p[1])
 const notMataf = ([a, b]: [Pt, Pt]) => !(has(MATAF_POLY, a) && has(MATAF_POLY, b))
 
-/** serambi Mataf: lengkung dan lentera yang tergantung di tengahnya */
-export const arcade = () => along(loop(MATAF_POLY), BAY, 0)
-export const arcadeLamps = (): Mod[] => arcade().map(({ p }) => ({ p: [p[0], 6.2, p[2]] }))
 /** pagar tepi teras (di atas serambi) dan tepi atap utama; satu pagar per sisi, tidak bertumpuk */
 export const terraceRail = () => along(loop(MATAF_POLY), BAY, HH.ring)
 export const roofRail = () => along(loop(RING_OUTER), BAY, HH.main)
@@ -57,9 +54,7 @@ export const railLamps = (rail: Mod[]): Mod[] => rail.filter((_, i) => i % 2 ===
 export const arcade2 = () => along(loop(RING_OUTER), RING.module, UPPER_Y)
 
 const stand = (pts: Pt[], y: number): Mod[] => pts.map(([x, z]) => ({ p: [x, y, z] }))
-/** pilar serambi sudah menjadi bagian modul `lengkung`; tiang bundar hanya digambar di sudut Mataf, menutup celah antara dua petak yang berbelok */
-export const cornerColumns = () => arcadeColumns().filter((c) => MATAF_POLY.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.1))
-export const roundColumns = (): Mod[] => [...stand(cornerColumns(), 0).map((m): Mod => ({ ...m, s: [1.25, 1, 1.25] })), ...hallShafts().filter((c) => !c.g && !c.kotak)]
+export const roundColumns = (): Mod[] => hallShafts().filter((c) => !c.g && !c.kotak)
 export const squareColumns = (): Mod[] => hallShafts().filter((c) => !c.g && c.kotak)
 export const wingRound = (): Mod[] => hallShafts().filter((c) => c.g && !c.kotak)
 export const wingSquare = (): Mod[] => hallShafts().filter((c) => c.g && c.kotak)
