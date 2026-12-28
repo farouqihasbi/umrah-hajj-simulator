@@ -9,7 +9,8 @@ Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" mem
 |---|---|---|---|
 | Tangga luar Pintu 78 dan 80 | bertiang, terbuka di bawah, pagar kuningan tipis | badannya **pejal berlapis marmer abu-abu** menempel dinding; pagarnya **tembok batu putih** berpanel ukir, tiang kecil berpuncak bulat; **bordes panjang**, ruas tangganya pendek [F1][F2] | kuat |
 | Tinggi bordesnya | 5,25 m | **sekitar 3 m** (2,7 sampai 3,5) dari F1; cocok dengan garis peta 14 m yang sebagian besar bordes | sedang, satu foto |
-| Tangga basemen (Pintu 75–77, 81–83) | lubang berpagar kuningan | di letak yang sama pada F1 ada **tembok marmer putih setinggi ±1,2 m bermotif bintang segi delapan** dari garis hitam. **Dugaan** bahwa itu tembok lubang tangga; bisa juga tempat air minum | lemah |
+| Tangga basemen (Pintu 75–77, 81–83) | lubang berpagar kuningan | bentuk aslinya **belum ditemukan**. Tembok marmer putih bermotif bintang di F1, yang dulu diduga tembok lubang ini, ternyata **berkeran** (lihat baris berikutnya) | belum ditemukan |
+| Tempat minum di pelataran, antara Gerbang Raja Fahd dan tangga Pintu 78 | tidak ada | setelah F1 diperbesar: di atas tembok bermotif **bintang segi delapan** ada sandaran putih dengan satu **keran** di tiap ±0,55 m, dan pijakan rendah di depannya; bagian kirinya tanpa keran [F1] | bentuk sedang (satu foto), ukuran dan letak lemah |
 | Anak tangga dan pintu basemen | tangga lurus selebar 6,6 m, tiga pintu | tidak ada foto dekat yang bisa dibuka | belum ditemukan |
 | Jembatan (ramp) Ajyad, di kanan Gerbang Raja Abdulaziz | **belum ada** | landai dari pelataran ke lantai satu, **88 × 12 m** [B1][B2]; lurus kira-kira utara-selatan, dinding tepi putih pejal, lantai berwarna pucat (bahannya tidak terbaca); dari foto udara tampak ruang terbuka di bawah ujung atasnya, dan jalur landai kedua yang terus menyusuri sisi luar masjid [F3] | kuat (ukuran dan bentuk) |
 | Bab Ajyad (Pintu 3) | pintu lantai dasar | pintu **lantai satu** di (22; 158) [P1], tepat di ujung atas jembatan itu | kuat |
@@ -65,7 +66,7 @@ Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih a
 ## Usulan urutan
 
 1. Tangga luar Pintu 78 dan 80: badan pejal, tembok batu berpanel, bordes panjang.
-2. Tembok lubang tangga basemen dengan gaya yang sama; motif bintang menunggu kepastian pemilik.
+2. Tembok lubang tangga basemen dengan gaya yang sama; motif bintang tidak dipasang di sini: di F1 itu tempat minum, dan dibuat terpisah atas pilihan pemilik (`config/tempatMinum.ts`).
 3. Jembatan Ajyad, dan Pintu 3 dipindah ke lantai satu.
 4. Tangga di kiri Gerbang Raja Abdulaziz.
 5. Ramp Syubaikah (sudah dibuat dari denah satelit).

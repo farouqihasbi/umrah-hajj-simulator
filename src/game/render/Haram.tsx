@@ -18,6 +18,7 @@ import { HaramGates } from './haram/Gates'
 import { HaramFasad } from './haram/Fasad'
 import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
+import { TempatMinum } from './haram/TempatMinum'
 import { HaramInclines } from './haram/Inclines'
 import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramPintuSayap } from './haram/PintuSayap'
@@ -61,6 +62,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramLantaiMataf night={night} />
       <HaramBasemenFahd night={night} />
       <HaramInclines />
+      <TempatMinum />
       <HaramVertikal />
       <HaramPintuSayap />
       {/* dari dalam basemen sayap tidak ada yang terlihat dari bangunan di atasnya; tabrakannya tetap ada */}

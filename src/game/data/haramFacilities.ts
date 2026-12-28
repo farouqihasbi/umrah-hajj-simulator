@@ -4,6 +4,7 @@ import { KA_U, kaRy, kutub } from '../config/perluasanDasar'
 import { UPPER_H } from '../config/fahd'
 import { BILIK, TITIK_KERETA, depanBilik, depanKereta, type Bilik } from '../config/layananHaram'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
+import { BERDIRI_MINUM, POS_MINUM, RY_MINUM } from '../config/tempatMinum'
 import { INTERIOR } from './interior'
 
 /**
@@ -131,6 +132,8 @@ export const FACILITIES: Facility[] = [
   { id: 'zamzam', kind: 'zamzam', name: 'Tempat minum Zamzam (pelataran timur)', pos: ZAMZAM, ry: 0, stand: ZAMZAM_STAND, node: 'zamzam', link: [], drawn: true },
   { id: 'zamzam_umrah', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Umrah)', ...beside('umrah', 24, -1), node: 'f_zamzam_umrah', link: UMRAH },
   { id: 'zamzam_abdulaziz', kind: 'zamzam', name: 'Tempat minum Zamzam (lorong Gerbang Raja Abdulaziz)', ...beside('abdulaziz', 40, 1), node: 'f_zamzam_abdulaziz', link: AZIZ },
+  // tembok berkeran bermotif bintang di pelataran barat (config/tempatMinum.ts), digambar render/haram/TempatMinum.tsx
+  { id: 'zamzam_fahd', kind: 'zamzam', name: 'Tempat minum (pelataran Gerbang Raja Fahd)', pos: POS_MINUM, ry: RY_MINUM, stand: BERDIRI_MINUM, node: 'f_zamzam_fahd', link: [], drawn: true },
   // titik minum di dalam Mas'a: dekat Safa, di tengah lintasan (kedua sisi), dan dekat Marwah
   { id: 'zamzam_safa', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a dekat Safa)", ...masaaSide(48, 1), node: 'f_zamzam_safa', link: ['masaa_mid', 'safa'] },
   { id: 'zamzam_masaa_t', kind: 'zamzam', name: "Tempat minum Zamzam (Mas'a tengah, sisi timur)", ...masaaSide(-120, 1), node: 'f_zamzam_masaa_t', link: ['masaa_salam', 'marwah'] },

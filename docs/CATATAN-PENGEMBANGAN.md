@@ -1760,3 +1760,16 @@ Cabang `claude/atap-abdullah`, dari `main` (`6855dd2`). Acuan: `docs/RISET-FASAD
 - **Uji**: 1.079 test, pemeriksaan tipe dan build lulus; 33 jalan otomatis (`rute-gerbang-abdullah.json`, `rute-pintu.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
+
+## Tempat minum bermotif bintang di pelataran barat (2026-12-28)
+
+Cabang `claude/tempat-minum-pelataran`, dari `main` (`36236a8`). Acuan: `docs/RISET-TANGGA.md` F1.
+
+- **Koreksi riset**: tembok bermotif bintang segi delapan di F1 dulu diduga tembok lubang tangga basemen. Setelah fotonya diperbesar tampak deretan keran, jadi itu tempat minum. Tembok basemen tidak diubah. Pemilik memilih membuatnya sebagai tempat minum.
+- **Bentuk** (`config/tempatMinum.ts`, `render/haram/tempatMinumGeo.ts`, `TempatMinum.tsx`): tembok putih 9,1 m dengan tujuh bintang bersambung pita, pijakan rendah, bak, dan sandaran dengan 11 keran. Motif digambar sendiri dari susunan di foto.
+- **Bisa dipakai**: titik minum `zamzam_fahd`, masuk peta dan rute. Papan arah di dalam Gerbang Raja Fahd kini menunjuk ke sini sebagai air minum terdekat.
+- **Perkiraan**: semua ukuran, letak (digeser ke luar dari letak di foto supaya jalan ke Pintu 78 terbuka), muka belakang, dan anggapan bahwa airnya Zamzam. Tahun fotonya 2015; keadaan sekarang belum dipastikan.
+- **Segitiga per layar**, kualitas tinggi, 3 titik di sekitarnya kali 8 arah: paling banyak 242.000.
+- **Uji**: 1.084 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-tempat-minum.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-pintu.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

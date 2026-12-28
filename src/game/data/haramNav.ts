@@ -9,6 +9,7 @@ import { ABRAJ_DOOR } from '../config/abraj'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
+import { BERDIRI_MINUM } from '../config/tempatMinum'
 import { BILIK, DEPAN_5, TITIK_KERETA, bilik, bukaan, depanBilik, depanKereta } from '../config/layananHaram'
 import { INTERIOR } from './interior'
 import { KA_BRIDGES } from '../config/perluasan'
@@ -322,7 +323,8 @@ for (const s of [1, -1] as const) {
 }
 inNodes.push(n('bf_air', ...AIR_BASEMEN.stand, M)); inEdges.push({ a: 'bf_s_lorong', b: 'bf_air', kind: 'walk' }, { a: 'bf_s_tengah', b: 'bf_u_tengah', kind: 'walk' })
 inNodes.push(n('fahd_out', INTERIOR.start[0], INTERIOR.start[1]), n('lt2_ujung', FAHD_NAVE_END[0], FAHD_NAVE_END[1], 1), n('pandang', INTERIOR.view[0], INTERIOR.view[1], 1))
-inEdges.push({ a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
+inNodes.push(n('f_zamzam_fahd', ...BERDIRI_MINUM))
+inEdges.push({ a: 'fahd_out', b: 'f_zamzam_fahd', kind: 'walk' }, { a: 'fahd_out', b: 'g_fahd', kind: 'walk' }, { a: 'esd_lorong1', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_ujung', kind: 'walk' }, { a: 'lt2_ujung', b: 'pandang', kind: 'walk' }, { a: 'pandang', b: 'tangga_1', kind: 'walk' })
 
 /**
  * Perluasan Raja Abdullah (config/perluasan.ts): poros kehormatan dari Gerbang Al-Quds sampai Gerbang Raja Abdullah, lintasan di depan pintu-pintu sisi Ka'bah, dua dari delapan
