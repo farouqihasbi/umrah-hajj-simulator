@@ -4,10 +4,10 @@ Baca `CLAUDE.md` dulu, lalu berkas ini. Rincian tiap tahap ada di `docs/CATATAN-
 
 ## Posisi terakhir
 
-- **Tayang** di manasik.kloterin.id: `main`, termasuk isi Perluasan Raja Abdullah (kedua lantai), tangga luar Pintu 78/80 yang baru, tembok batu lubang tangga basemen, dan Jembatan Ajyad, tangga kiri Gerbang 1, fasad dan tujuh gerbang tiga lengkung, pegangan tangan tangga basemen, 13 menara baru, Bab Ajyad (Pintu 3) dengan tiga pintu di lantai atas, fasad Mas'a, jalur kedua Jembatan Ajyad, fasad Perluasan Raja Abdullah, ramp Syubaikah, muka Gerbang Raja Abdullah, bangunan di atas atap Perluasan Raja Abdullah, ujung Safa yang membulat, tempat minum bermotif bintang di pelataran Gerbang Raja Fahd, jembatan pendek dari jalur Ajyad ke lantai atas, marmer dinding dan tiga kubah atap yang baru, dinding lengkung besar di sekeliling Mataf, serta isi atap masjid lama.
+- **Tayang** di manasik.kloterin.id: `main`, termasuk isi Perluasan Raja Abdullah (kedua lantai), tangga luar Pintu 78/80 yang baru, tembok batu lubang tangga basemen, dan Jembatan Ajyad, tangga kiri Gerbang 1, fasad dan tujuh gerbang tiga lengkung, pegangan tangan tangga basemen, 13 menara baru, Bab Ajyad (Pintu 3) dengan tiga pintu di lantai atas, fasad Mas'a, jalur kedua Jembatan Ajyad, fasad Perluasan Raja Abdullah, ramp Syubaikah, muka Gerbang Raja Abdullah, bangunan di atas atap Perluasan Raja Abdullah, ujung Safa yang membulat, tempat minum bermotif bintang di pelataran Gerbang Raja Fahd, jembatan pendek dari jalur Ajyad ke lantai atas, marmer dinding dan tiga kubah atap yang baru, dinding lengkung besar di sekeliling Mataf, isi atap masjid lama, serta bangunan kompleks bertingkat di utara (tahap 1, hanya dilihat).
 - **Berikutnya**, menunggu pilihan pemilik (`docs/RISET-TANGGA.md`): tangga di kanan Gerbang Raja Abdulaziz (belum pasti ada). Foto dekat tangga basemen belum ditemukan.
 - **Belum sesuai gambar pemilik (F11)**, urutan usulan: dua menara besar dan isi pelataran di kompleks utara, warna tiga kubah (F3: cokelat tembaga).
-- **Menunggu persetujuan**: bangunan kompleks bertingkat di utara (cabang `claude/kompleks-utara`), tahap 1. Usulan tahap 2: isi pelataran utara dan batas dunia sampai kaki teras.
+- **Kompleks utara, usulan tahap 2**: isi pelataran utara dan batas dunia sampai kaki teras.
 - **Setelah itu**: sisa Masjidil Haram, lalu Madinah.
 - Cabang `claude/interior-plafon-lantai` dan `claude/interior-kepala-tiang` sudah usang: jangan digabung.
 

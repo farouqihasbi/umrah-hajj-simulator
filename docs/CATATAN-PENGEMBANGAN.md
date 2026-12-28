@@ -1853,4 +1853,4 @@ Cabang `claude/kompleks-utara`, dari `main` (`0560ec6`). Acuan: `docs/RISET-FASA
 - **Batas dunia** (z −425, x −400) masih memotong sebagian pelataran utara, jadi pemain belum bisa sampai ke semua kaki teras.
 - **Belum ada**: dua menara besar di pojok utara, dua belas bangunan tangga ke toilet dan tempat wudu, jamaah di pelataran utara.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan tahap 1") dan digabung ke `main`.
