@@ -1,4 +1,4 @@
-import { FAHD, FASAD_H, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
+import { FAHD, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, RING, distPoly, arcadeColumns, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
 import { ESC, ESC_BLOCKS, cutRuns, escFootprint, roofWells } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
@@ -70,11 +70,6 @@ export const WING_COL2 = 0.48
 export const upperWingColumns = (): Mod[] => upperWingCells().map((c) => ({ p: [c.p[0], UPPER_Y, c.p[1]], ry: ryOf(c, 0) }))
 export const hallLanterns = () => stand(hallLamps(), DECOR.lampY)
 
-/** dinding luar: satu modul per petak per lantai; ruas yang lebih pendek dari 1,5 m dibiarkan polos */
-export function facade(runs: [Pt, Pt][], poly: Pt[], height: number, tiers: number): Mod[] {
-  const h = height / tiers, long = runs.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5)
-  return Array.from({ length: tiers }, (_, t) => along(long, FASAD_W, t * h, h / FASAD_H, poly)).flat()
-}
 /** mercon rumah tangga atap kedua bangunan eskalator; fasad sampai 21 m ada di fasadModules.ts */
 export const escCrest = (): Mod[] => ESC_BLOCKS.flatMap((k) => { const fp = escFootprint(k); return along(loop(fp), FASAD_W, ESC.h + 0.5, 1, fp) })
 /** serambi Utsmani di tepi Mataf: lengkung depannya menghadap Ka'bah; di antara tiang marmernya berdiri pilar batu */
@@ -91,3 +86,16 @@ const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z
 /** lampu di kedua sisi jalur keliling: di antara tepi dalam atap dan lajur kereta golf, dan di luar jalur pejalan kaki (config/atap.ts) */
 export const roofLamps = (): Mod[] => [8, 40].flatMap((d) => along(loop(offsetRing(d)), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
 export const roofVents = (): Mod[] => along(ring(1.62), 26, HH.main).filter(onRoof(9)).map(({ p, ry }) => ({ p, ry }))
+
+/** tempat lajur serong di tiap sudut cembung `poly` untuk modul dinding yang menonjol `tonjol` m; `w` = lebarnya. Hanya di antara dua sisi yang `boleh` */
+export function sudutCembung(poly: Pt[], tonjol: number, boleh: (r: [Pt, Pt]) => boolean = () => true): (Mod & { w: number })[] {
+  return poly.flatMap((c, i) => {
+    const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length]
+    if (!boleh([a, c]) || !boleh([c, b])) return []
+    const keluar = ([p, q]: [Pt, Pt]): Pt => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n: Pt = [(q[1] - p[1]) / L, -(q[0] - p[0]) / L]; return inPoly((p[0] + q[0]) / 2 + n[0] * 0.1, (p[1] + q[1]) / 2 + n[1] * 0.1, poly) ? [-n[0], -n[1]] : n }
+    const n1 = keluar([a, c]), n2 = keluar([c, b]), L = Math.hypot(n1[0] + n2[0], n1[1] + n2[1]), n: Pt = [(n1[0] + n2[0]) / L, (n1[1] + n2[1]) / L]
+    // cekung bila bergerak menjauhi `c` sepanjang dinding pertama berarti menjauhi muka dinding kedua ke arah luar
+    if ((c[0] - a[0]) * n2[0] + (c[1] - a[1]) * n2[1] < 0.01) return []
+    return [{ p: [c[0], 0, c[1]] as [number, number, number], ry: Math.atan2(n[0], n[1]), w: 2 * tonjol * Math.sqrt(1 - (L / 2) ** 2) + 0.05 }]
+  })
+}

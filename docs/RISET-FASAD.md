@@ -51,13 +51,29 @@ Foto dekat dinding timur Mas'a dari pelataran **belum ditemukan**. Yang terbaca 
 **Perkiraan**: ukuran dan hiasan di dalam lengkung, warna batunya (disamakan dengan dinding F1), bentuk pintu bernomor dan kedua gerbang, tinggi kubah Marwah.
 Berbeda dari aslinya: ujung Safa di foto membulat, di permainan masih persegi.
 
+## Fasad Raja Abdullah (2026-12-27)
+
+Sumber: foto udara F3 dan satelit F4 (2019), ditambah render model 3D yang dikirim pemilik proyek (F11). F11 hanya dilihat bentuk dan susunannya; tidak ada mesh, tekstur, gambar atau tulisan yang disalin.
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Sisi luar: lengkung tinggi berbatu selang-seling, tiap ±10,6 m | F3, F4 | petak 10,6 m, ditarik paling banyak 10% |
+| Bingkai persegi berukir di atas lengkung, garis batu di tengah dinding, alas gelap, celah mendatar di bawah pelipit | F3 | sama |
+| Bidang krem di sekeliling lengkung, isi berkisi hijau | F11 | sama, motif digambar sendiri |
+| Gerbang menonjol menyela deret lengkung | F3 (satu terlihat), F4 (jarak pilar melebar), F11 | dari pojok dekat Ka'bah: 2 lengkung, gerbang, 5 lengkung, gerbang, 5 lengkung |
+| Sisi Ka'bah: gerbang berlengkung satu, ujung jembatan berbingkai persegi, jendela ramping di atas teras berkubah kecil | F3 | sama |
+| Tingkat atas: jendela ramping berkelompok | F3 | kelompok enam jendela, jarak 3,4 m |
+
+**Perkiraan**: warna hijau dan kremnya (di F3 lubangnya tampak gelap), bagian bawah sisi Ka'bah (tertutup di foto), seluruh sisi utara selain letak pintunya (2019 masih dibangun), banyaknya lengkung sesudah gerbang kedua.
+Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; teras berkubah kecil menggantung di konsol, di foto menerus ke bawah; atap teratas mengikuti tinggi 42 m di peta, sedangkan di F3 tingkat atas tampak lebih tinggi; bangunan panjang di atas atap (F11) belum ada; muka Gerbang Raja Abdullah masih bentuk lama, di F11 tiga lengkung bertiang.
+
 ## Gerbang Raja Fahd (79)
 
 Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisik, tiga jendela bertiga dan puncak bergerigi: **sama dengan bentuk yang sudah dipakai**, jadi untuk gerbang ini bukan perkiraan lagi.
 
 ## Belum dikerjakan
 
-- Fasad Perluasan Raja Abdullah masih memakai modul lama.
+- Muka Gerbang Raja Abdullah (tiga lengkung bertiang) dan bangunan di atas atap perluasannya.
 - Tulisan di medali dan di atas pintu.
 
 ## Foto
@@ -67,4 +83,5 @@ Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisi
 - F8 sama dengan F7 (One of main entrance Grand mosque of Kaaba.jpg): dilihat utuh untuk susunan gerbang, menara pengapit dan jendela rampingnya.
 - F9. المسجد الحرام بوابة ١ المآذن.jpg, Wikimedia Commons: muka Gerbang 1 dari bawah, malam. Hanya dilihat; pembuat dan lisensinya belum dicatat (Commons sedang membatasi permintaan).
 - F4: satelit KARI, lihat `docs/RISET-TANGGA.md`.
+- F11. Render model 3D Masjidil Haram yang dikirim pemilik proyek (2026-12-27). Model berbayar: hanya dilihat, tidak dimuat di repo; pembuatnya belum dicatat.
 - F10. Masjidil Haram (Umroh Ramadhan 2023)-35.jpg, Wikimedia Commons: Gerbang 79, malam. Hanya dilihat; pembuat dan lisensinya belum dicatat.

@@ -17,16 +17,17 @@ export const MS_W: Record<Exclude<MsModName, 'ms_sudut'>, number> = { ms_lengkun
 /** petak lengkung ditarik atau dirapatkan paling banyak sekian bagian */
 export const MS_MELAR = 0.1
 
-type Isi = [keyof typeof MS_W, number]
-/** isi satu ruas polos: petak lengkung sebanyak yang muat, sisanya lajur marmer di kedua ujung */
-export function isiMasaa(len: number, modul: 'ms_lengkung' | 'ms_atas' = 'ms_lengkung'): Isi[] {
+/** isi satu ruas sepanjang `len`: petak `modul` selebar `W` sebanyak yang muat (melar paling banyak `melar`), sisanya lajur polos ±1 m di kedua ujung */
+export function isiPetak<T extends string>(len: number, modul: T, W: number, lajur: T, melar: number): [T, number][] {
   if (len < 0.02) return []
-  const W = MS_W[modul], pas = Math.max(1, Math.round(len / W)), k = len / (pas * W)
-  if (Math.abs(k - 1) <= MS_MELAR) return Array.from({ length: pas }, () => [modul, len / pas])
-  const n = Math.floor(len / (W * (1 - MS_MELAR))), lebar = n ? Math.min(W, len / n) : 0, sisa = (len - n * lebar) / (n ? 2 : 1)
-  const m = Math.max(1, Math.round(sisa)), lajur: Isi[] = sisa > 0.02 ? Array.from({ length: m }, () => ['ms_polos', sisa / m]) : []
-  return n ? [...lajur, ...Array.from({ length: n }, (): Isi => [modul, lebar]), ...lajur] : lajur
+  const pas = Math.max(1, Math.round(len / W)), k = len / (pas * W)
+  if (Math.abs(k - 1) <= melar) return Array.from({ length: pas }, () => [modul, len / pas])
+  const n = Math.floor(len / (W * (1 - melar))), lebar = n ? Math.min(W, len / n) : 0, sisa = (len - n * lebar) / (n ? 2 : 1)
+  const m = Math.max(1, Math.round(sisa)), tepi: [T, number][] = sisa > 0.02 ? Array.from({ length: m }, () => [lajur, sisa / m]) : []
+  return n ? [...tepi, ...Array.from({ length: n }, (): [T, number] => [modul, lebar]), ...tepi] : tepi
 }
+type Isi = [keyof typeof MS_W, number]
+export const isiMasaa = (len: number, modul: 'ms_lengkung' | 'ms_atas' = 'ms_lengkung'): Isi[] => isiPetak<keyof typeof MS_W>(len, modul, MS_W[modul], 'ms_polos', MS_MELAR)
 
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5, ZU = MASAA.marwahZ - 10.5, ZS = MASAA.safaZ + 10.5
 /** batas utara bangunan utama; di selatannya sisi barat Mas'a hanya terlihat di atas atap masjid */

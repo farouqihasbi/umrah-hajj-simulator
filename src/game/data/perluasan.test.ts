@@ -4,7 +4,7 @@ import { KA_INCLINES, along } from '../config/haramStairs'
 import { KA_BRIDGES, KA_TOP, inKa, inVoid, kaColumns, kaHoles } from '../config/perluasan'
 import { KA_LIFT, KA_Y, kutub, nearKaEsc } from '../config/perluasanDasar'
 import { blockedAt } from './haramObstacles'
-import { KA_WALLS, extFacade, extUpper, raArches, raColumns } from './perluasan'
+import { KA_WALLS, raArches, raColumns } from './perluasan'
 
 test('tiang: di dalam gedung, tidak di ruang kosong, lajur eskalator, atau poros lift, dan berjarak cukup', () => {
   const c = kaColumns()
@@ -30,9 +30,8 @@ test('lubang pelat berada di dalam gedung dan tidak saling bertumpuk', () => {
   for (const p of KA_TOP) expect(inPoly(...p, KA_EXT) || distPoly(...p, KA_EXT) < 0.3).toBe(true)
 })
 
-test('semua pintu dan jembatan membuka dindingnya, dan fasad luar tidak menutupinya', () => {
+test('semua pintu dan jembatan membuka dindingnya', () => {
   expect(KA_WALLS.gaps).toHaveLength(11)
-  for (const m of [...extFacade(), ...extUpper()]) for (const { o } of KA_WALLS.gaps) if (o.y0 < m.p[1] + 11 && o.y1 > m.p[1] + 1) expect(Math.hypot(m.p[0] - o.p[0], m.p[2] - o.p[1])).toBeGreaterThan(o.half)
 })
 
 test('eskalator dari lantai dasar ke lantai atas di dalam gedung; kaki dan puncaknya bisa dipijak', () => {

@@ -2,7 +2,7 @@ import { GATES, HH, KA_EXT, distPoly, distSeg, type Pt } from '../config/haram'
 import { inHole } from '../config/haramStairs'
 import { BRIDGE, KA_BRIDGES, KA_ROWS, NAVE_HOLE, cutWalls, domeRect, inBridge, inKa, inVoid, kaColumns, kaOpenings, kaSpans, lewatBukaan } from '../config/perluasan'
 import { COURT, COURTS, KA_DOME, KA_SMALL, KA_U, KA_Y, NAVE, courtRect, kaRy, kutub, nearKaEsc, terhadap } from '../config/perluasanDasar'
-import { FASAD_W, along, facade, type Mod } from '../render/haram/modules'
+import { FASAD_W, along, type Mod } from '../render/haram/modules'
 
 /** Penataan modul Perluasan Raja Abdullah (render/haram/Perluasan.tsx) dan benda padatnya. Denahnya di config/perluasan.ts */
 const loop = (p: Pt[]) => p.map((a, i): [Pt, Pt] => [a, p[(i + 1) % p.length]])
@@ -101,13 +101,8 @@ export function kaBlocked(x: number, z: number, level: 0 | 1): string | null {
 }
 
 // ---------- luar ----------
-const TIER = HH.ka / 3
-/** petak fasad luar, tanpa petak yang tertembus pintu atau jembatan */
-const outside = () => facade(loop(KA_EXT), KA_EXT, HH.ka, 3).filter(({ p: [x, y, z] }) => !KA_WALLS.gaps.some(({ o }) => o.y0 < y + TIER - 0.5 && o.y1 > y + 0.5 && Math.hypot(o.p[0] - x, o.p[1] - z) < o.half + FASAD_W / 2))
-/** lantai bawah bermarmer abu-abu, dua lantai di atasnya krem berjendela hijau */
-export const extFacade = () => outside().filter((m) => m.p[1] === 0)
-export const extUpper = () => outside().filter((m) => m.p[1] > 0)
-export const extCrest = () => along(loop(KA_EXT), FASAD_W, HH.ka, 1, KA_EXT)
+/** mercon hanya di tepi atap sisi Ka'bah (`KA_EXT` 1 sampai 4), seperti di foto; dinding luarnya di render/haram/fasadAbdullah.ts */
+export const extCrest = () => along(loop(KA_EXT).slice(1, 5), FASAD_W, HH.ka, 1, KA_EXT)
 /** atap kaca kedua belas halaman dari jauh: modul sederhana di masjid.glb (26 × 14 m), diganti `ra_kaca` begitu pemain mendekat */
 export const extSkylights = (): Mod[] => raGlass().map((m) => ({ ...m, s: [28 / 26, 0.55, 15.4 / 14] }))
 /** gerbang dan kedua pintu yang menghadap pelataran utara */

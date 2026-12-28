@@ -19,14 +19,14 @@ const NAMA = Object.keys(FASAD_MODULES) as FasadModName[]
 /** kedua ujung petak di dinding */
 const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * FS_W[m] * s![0]) / 2, p[2] - (k * Math.sin(ry) * FS_W[m] * s![0]) / 2] as [number, number])
 
-test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 1,6 MB', () => {
+test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 1,9 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1.6 * 1024 * 1024)
-  expect(gltf.materials.map((m: { name: string }) => m.name).sort()).toEqual(['fasad_batu', 'fasad_jauh', 'masaa_jauh', 'menara'])
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1.9 * 1024 * 1024)
+  expect(gltf.materials.map((m: { name: string }) => m.name).sort()).toEqual(['abdullah_jauh', 'fasad_batu', 'fasad_jauh', 'masaa_jauh', 'menara'])
 })
 test('ukuran model sama dengan ukuran bangunan: dinding 21 m, bukaan pintu, mezanin dan jembatan', () => {
   const b = box('fs_jendela_lod2'); expect(b.max[1]).toBeCloseTo(HH.main, 2); expect(b.max[0] * 2).toBeCloseTo(FS_W.fs_jendela, 2)

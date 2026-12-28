@@ -6,7 +6,7 @@ import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
 import { BAY, FASAD_W, MODULES, arcade, arcadeLamps, balconyRail, cornerColumns, portico, porticoStand, roofLamps, roofVents, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
 import { dindingUtama } from './fasadModules'
-import { extCrest, extFacade, extSkylights, extUpper } from '../../data/perluasan'
+import { extCrest, extSkylights } from '../../data/perluasan'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/masjid.glb'))
 const gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -42,7 +42,7 @@ test('kaki lengkung serambi jatuh tepat di tiangnya, jadi tabrakan tiang cocok d
 
 test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan gerbang', () => {
   const main = dindingUtama()
-  for (const [mods, poly] of [[main, MAIN_OUTER], [extFacade(), KA_EXT], [extUpper(), KA_EXT], [extCrest(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
+  for (const [mods, poly] of [[main, MAIN_OUTER], [extCrest(), KA_EXT]] as const) for (const { p, ry = 0 } of mods) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, poly)).toBe(false)
   for (const g of GATES.filter((q) => q.on === 'main' && !q.atas)) for (const { p } of main) expect(Math.hypot(p[0] - g.pos[0], p[2] - g.pos[1])).toBeGreaterThan(6)
 })
 

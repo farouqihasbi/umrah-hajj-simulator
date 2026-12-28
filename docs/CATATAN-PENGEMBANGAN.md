@@ -1708,3 +1708,17 @@ Cabang `claude/jalur-ajyad-timur`, dari `main` (`dbcd15c`). Acuan: `docs/RISET-T
 - **Uji**: 1.066 test, pemeriksaan tipe dan build lulus; 27 jalan otomatis (`rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-masaa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan jalur Ajyad") dan digabung ke `main`.
+
+## Fasad Perluasan Raja Abdullah (2026-12-28)
+
+Cabang `claude/fasad-abdullah`, dari `main` (`e7fe8b4`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Dinding luar 35,5 m** diganti: lengkung tinggi tiap ±10,6 m yang disela gerbang menonjol; sisi Ka'bah bergerbang, berujung jembatan, dan berjendela ramping di atas teras berkubah kecil (`ka_*` di `fasad_haram.glb`, penataan `render/haram/fasadAbdullah.ts`). Tiga tingkat jendela lama dihapus.
+- **Tingkat atas 35,5 sampai 42 m** yang tadinya polos kini berjendela ramping.
+- **Tabrakan dinding** maju 1 m, sampai muka batunya.
+- **Berkas** `fasad_haram.glb` 1.544 → 1.737 KB (diunduh setelah kawasan Haram tampil).
+- **Segitiga per layar**, kualitas tinggi, 29 titik kali 8 arah: paling banyak 295.000 (ambang gerbang utara).
+- **Rute uji diperbaiki**: tes "TAHAN dinding" di `rute-pintu.json` dan `rute-eskalator.json` mulai dari dalam gedung sejak garis dindingnya diperbarui; diganti tiga tes baru (sisi Ka'bah, utara, barat). Tiga rute eskalator lama di `rute-pintu.json` dihapus karena sudah digantikan `rute-eskalator.json`.
+- **Uji**: 1.071 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-pintu.json`, `rute-eskalator.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

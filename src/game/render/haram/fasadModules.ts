@@ -3,23 +3,24 @@ import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../confi
 import { GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec } from '../../config/haramGates'
 import { MENARA } from '../../config/menaraHaram'
 import { PINTU_DINDING, PINTU_SAYAP } from '../../config/pintuFahd'
+import { KA_MODULES, type KaModName } from './fasadAbdullah'
 import { MS_MODULES, type MsModName } from './fasadMasaa'
-import type { Mod, ModSpec } from './modules'
+import { sudutCembung, type Mod, type ModSpec } from './modules'
 
 /**
  * Fasad luar Masjidil Haram bergaya Perluasan Raja Fahd (public/assets/buildings/fasad_haram.glb, tools/blender/build_fasad_haram.py; bentuknya dari foto: docs/RISET-FASAD.md).
  * Tiap modul setinggi penuh dinding (21 m). Letak pintu dan gerbang dari peta; SUSUNAN jendela di antaranya PERKIRAAN. Data murni; tabrakan ada di Building.tsx, Gates.tsx dan EscalatorBlocks.tsx.
  */
-export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137' | MsModName
+export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137' | MsModName | KaModName
 const DINDING: ModSpec = { lod: [34, 110], r: 12.6, cy: 10.5 }
 export const FASAD_MODULES: Record<FasadModName, ModSpec> = {
   fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_ajyad: DINDING, fs_jembatan: DINDING,
   fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 },
-  menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 }, ...MS_MODULES,
+  menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 }, ...MS_MODULES, ...KA_MODULES,
 }
 /** lebar modul (m), sama dengan `LEBAR` dan `SAMBUNG` di skrip pembuatnya */
 export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_ajyad: PINTU_ATAS.lebar, fs_jembatan: 4 } as const
-type Dinding = Exclude<FasadModName, MsModName | 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
+type Dinding = Exclude<FasadModName, MsModName | KaModName | 'fs_kanopi' | 'fs_gerbang' | `menara_${string}`>
 type Isi = [Dinding, /** lebar terpasang */ number]
 
 const P = 'fs_polos', J = 'fs_jendela', M = 'fs_masyrabiyah'
@@ -54,17 +55,7 @@ function sisi(a: Pt, b: Pt, poly: Pt[], bukaan: Bukaan[]): Petak[] {
 const jarak = (a: Pt, b: Pt, p: Pt) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L }
 
 /** lajur serong di sudut cembung, menutup celah di antara kedua dinding yang berbelok (pelipit teratas menonjol 0,54 m) */
-function sudut(poly: Pt[], boleh: (r: [Pt, Pt]) => boolean = () => true): Petak[] {
-  return poly.flatMap((c, i): Petak[] => {
-    const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length]
-    if (!boleh([a, c]) || !boleh([c, b])) return []
-    const keluar = ([p, q]: [Pt, Pt]): Pt => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n: Pt = [(q[1] - p[1]) / L, -(q[0] - p[0]) / L]; return inPoly((p[0] + q[0]) / 2 + n[0] * 0.1, (p[1] + q[1]) / 2 + n[1] * 0.1, poly) ? [-n[0], -n[1]] : n }
-    const n1 = keluar([a, c]), n2 = keluar([c, b]), L = Math.hypot(n1[0] + n2[0], n1[1] + n2[1]), n: Pt = [(n1[0] + n2[0]) / L, (n1[1] + n2[1]) / L]
-    // cekung bila bergerak menjauhi `c` sepanjang dinding pertama berarti menjauhi muka dinding kedua ke arah luar
-    if ((c[0] - a[0]) * n2[0] + (c[1] - a[1]) * n2[1] < 0.01) return []
-    return [{ m: 'fs_lajur', p: [c[0], 0, c[1]], ry: Math.atan2(n[0], n[1]), s: [(1.08 * Math.sqrt(1 - (L / 2) ** 2) + 0.05) / FS_W.fs_lajur, 1, 1] }]
-  })
-}
+const sudut = (poly: Pt[], boleh?: (r: [Pt, Pt]) => boolean): Petak[] => sudutCembung(poly, 0.54, boleh).map(({ w, ...m }) => ({ ...m, m: 'fs_lajur', s: [w / FS_W.fs_lajur, 1, 1] }))
 /** dinding luar bangunan utama; ruas di balik menara gerbang tidak digambar */
 export function dindingUtama(): Petak[] {
   const tiga = GATES.filter((g) => gateSpec(g).tiga), atas = GATES.filter((g) => g.atas).map((g) => g.pos)

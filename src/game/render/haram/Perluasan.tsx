@@ -10,13 +10,14 @@ import { SLAB_T } from '../../config/haramStairs'
 import { BRIDGE, KA_BRIDGES, KA_GATE, KA_TOP, diLuarUtara, domeRect, inKa, kaHoles } from '../../config/perluasan'
 import { COURTS, COURT, KA_DOME, KA_Y, courtRect, kaRy, kutub } from '../../config/perluasanDasar'
 import {
-  JAMBS, KA_WALLS, bridgeWalls, courtWalls, domeWalls, extCrest, extFacade, extSkylights, extUpper, kaRails, naveCoffers, naveLamps, outerDomes, raArches, raCoffers, raColumns, raDome, raDoors,
+  JAMBS, KA_WALLS, bridgeWalls, courtWalls, domeWalls, extCrest, extSkylights, kaRails, naveCoffers, naveLamps, outerDomes, raArches, raCoffers, raColumns, raDome, raDoors,
   raGlass, raLamps, raMedal, raWalls, upper, upperLamps,
   lewatGerbang,
 } from '../../data/perluasan'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { ShowWhen } from './Decor'
+import { KA_TONJOL } from './fasadAbdullah'
 import { capGeo, closedRuns, runBox, runsGeo } from './geo'
 import { RailWall } from './Inclines'
 import { InstLod, usePerluasanLight } from './InstLod'
@@ -50,7 +51,7 @@ function Shell() {
       ground: capGeo(KA_EXT, [], 0.012), top: capGeo(KA_EXT, holes, KA_Y.upper + 0.01), slab: slab(KA_EXT, holes, KA_Y.upper),
       ceil: mergeGeometries([capGeo(KA_EXT, holes, KA_Y.ceil, false), capGeo(KA_EXT, sky, KA_Y.ceil2, false)])!,
       edge: runsGeo(holes.flatMap(closedRuns), KA_Y.ceil, KA_Y.upper, 5),
-      low: extFacade(), up: extUpper(), crest: extCrest(), domes: outerDomes(), cols: raColumns(), rails: kaRails(),
+      crest: extCrest(), domes: outerDomes(), cols: raColumns(), rails: kaRails(),
     }
   }, [])
   const H = HH.ka / 2
@@ -59,6 +60,8 @@ function Shell() {
       <RigidBody type="fixed" colliders={false}>
         <TrimeshCollider args={g.slab} />
         {g.runs.map((r, i) => { const b = runBox(r); return <CuboidCollider key={i} args={[b.half, H, 0.4]} position={[b.x, H, b.z]} rotation={[0, b.ry, 0]} /> })}
+        {/* bidang batu fasadnya menonjol dari garis dinding, jadi tabrakannya ikut sampai di sana */}
+        {g.runs.map((r, i) => { const b = runBox(r), k = KA_TONJOL / 2, s = inKa(b.x + Math.sin(b.ry) * 0.5, b.z + Math.cos(b.ry) * 0.5) ? -k : k; return <CuboidCollider key={`t${i}`} args={[b.half, 3, k]} position={[b.x + Math.sin(b.ry) * s, 3, b.z + Math.cos(b.ry) * s]} rotation={[0, b.ry, 0]} /> })}
         {g.fill.map((f, i) => { const b = runBox(f.run); return <CuboidCollider key={`f${i}`} args={[b.half, (f.b - f.a) / 2, 0.4]} position={[b.x, (f.a + f.b) / 2, b.z]} rotation={[0, b.ry, 0]} /> })}
         {JAMBS.flatMap((list, l) => list.map(([x, z], i) => <CuboidCollider key={`j${l}${i}`} args={[0.75, 4.6, 0.85]} position={[x, l * KA_Y.upper + 4.6, z]} />))}
         {[0, KA_Y.upper].flatMap((y) => g.cols.map((m, i) => <CuboidCollider key={`${y}${i}`} args={[0.88, 4.6, 0.88]} position={[m.p[0], y + 4.6, m.p[2]]} rotation={[0, m.ry ?? 0, 0]} />))}
@@ -72,7 +75,7 @@ function Shell() {
       {/* menghadap ke bawah: dari arah matahari terlihat sisi belakangnya, jadi plafon inilah yang menaungi ruang di bawahnya */}
       <mesh geometry={g.ceil} castShadow><meshStandardMaterial color={KREM} roughness={0.8} emissive={KREM} emissiveIntensity={0.12} userData={{ noBrick: true }} /></mesh>
       <mesh geometry={g.edge} receiveShadow><meshStandardMaterial color={KREM} roughness={0.5} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
-      <InstLod name="fasad" items={g.low} /><InstLod name="fasad_krem" items={g.up} /><InstLod name="mercon" items={g.crest} /><InstLod name="kubah_putih" items={g.domes} />
+      <InstLod name="mercon" items={g.crest} /><InstLod name="kubah_putih" items={g.domes} />
     </>
   )
 }

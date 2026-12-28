@@ -14,7 +14,7 @@ Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" mem
 | Jembatan (ramp) Ajyad, di kanan Gerbang Raja Abdulaziz | **belum ada** | landai dari pelataran ke lantai satu, **88 × 12 m** [B1][B2]; lurus kira-kira utara-selatan, dinding tepi putih pejal, lantai berwarna pucat (bahannya tidak terbaca); dari foto udara tampak ruang terbuka di bawah ujung atasnya, dan jalur landai kedua yang terus menyusuri sisi luar masjid [F3] | kuat (ukuran dan bentuk) |
 | Bab Ajyad (Pintu 3) | pintu lantai dasar | pintu **lantai satu** di (22; 158) [P1], tepat di ujung atas jembatan itu | kuat |
 | Tangga di kiri Gerbang Raja Abdulaziz | **belum ada** | tangga berbelok dua ruas di dinding, gaya pagar sama; pintu di bordes atas dan pintu lain di bawahnya [F5][F6]. Nomor pintunya tidak terbaca | kuat (bentuk), letak perkiraan |
-| Ramp kereta Syubaikah | **belum ada** | **5 × 200 m**, dari pelataran sisi Syubaikah ke lantai satu perluasan Raja Fahd (2015) [B3] | ukuran dari satu sumber lewat kutipan pencarian; bentuk belum ditemukan |
+| Ramp kereta Syubaikah | **belum ada** | **5 × 200 m**, dari pelataran sisi Syubaikah ke lantai satu perluasan Raja Fahd (2015) [B3] | ukuran dari satu sumber lewat kutipan pencarian; letak dan bentuk denahnya dari satelit F4 |
 
 ## Rincian pagar batu (F1, F2, F5, F6)
 
@@ -29,6 +29,13 @@ Foto hanya dilihat untuk bentuk, tidak dijadikan tekstur. Ukuran "dari foto" mem
 F4 (satelit, Februari 2019) disejajarkan kasar dengan Ka'bah dan Gerbang Raja Abdulaziz: ujung atas di sekitar Pintu 3 (22; 158), lalu turun ±88 m ke selatan. Ketelitiannya ±15 m.
 Dengan naik 10,5 m (tinggi lantai atas permainan), kemiringannya ±1:8,4. Tinggi sebenarnya **belum ditemukan**.
 Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih ada [F3]. Akun resmi pengelola (Maret 2024) dan panduan umrah Kementerian Haji menyebutnya sebagai jalur kursi roda dan disabilitas ke lantai satu [P2][P3]; keduanya hanya terbaca lewat kutipan hasil pencarian. Keadaan tahun 2026 belum dipastikan.
+
+## Ramp Syubaikah (belum dibuat)
+
+- F4 memperlihatkannya utuh: berawal di pelataran barat, menekuk dua kali, lalu masuk di sudut antara ujung utara sayap Raja Fahd dan bangunan lama. Panjang terukur ±165 m, lebar 5 sampai 6 m; berita [B3] menyebut 5 × 200 m.
+- Titik sumbunya dari satelit, dalam koordinat permainan (galat ±15 m): (−289; −44), (−226; −30), (−159; −55), (−149; −29). Dua titik terakhir jatuh di dalam bangunan permainan, jadi ujung atasnya perlu digeser ke barat.
+- Pengelola menyebutnya Jembatan Syubaikah, Pintu 66, menuju lantai satu; titik kereta listriknya sudah ada di permainan di (−231; −1).
+- Di denah permainan ada ruang bebas di antara Perluasan Raja Abdullah dan sayap Raja Fahd; depan Gerbang Umrah (−168; −37) harus tetap bisa dilalui.
 
 ## Jalur kedua Jembatan Ajyad
 
@@ -50,7 +57,7 @@ Berita 2015 menyebut penataannya "sementara" [B1]. Pada 2019 jembatannya masih a
 
 - Foto dekat tangga basemen dari atas maupun dari dalam.
 - Tinggi mezanin dari sumber tertulis.
-- Bentuk ramp Syubaikah.
+- Foto dekat ramp Syubaikah (denahnya sudah ada, lihat bagiannya).
 - Denah resmi. OpenStreetMap tidak bisa dihubungi dari mesin kerja hari ini (Overpass memutus sambungan), jadi garis jembatan dari peta belum diambil.
 
 ## Usulan urutan
