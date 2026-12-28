@@ -16,9 +16,10 @@ import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
 import { useCeilingMaterial } from './Decor'
 import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
+import { AtapLama } from './AtapLama'
 import { DindingMataf } from './DindingMataf'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, roofVents, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, terraceRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -59,7 +60,7 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.012, false, takikSerambi(FAHD_HALL)), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER, ...roofWells()], HH.main), [])
   const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
-  const top = useMemo(() => ({ crest: escCrest(), lamps: roofLamps(), vents: roofVents() }), [])
+  const top = useMemo(() => ({ crest: escCrest(), lamps: roofLamps() }), [])
   const ceilMat = useCeilingMaterial(night)
   return (
     <>
@@ -79,10 +80,10 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
         <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
         {/* diunduh bersama fasad; kubah ujung Safa dan Marwah ada di Fasad.tsx */}
         <Suspense fallback={null}><InstLod name="fs_kubah" items={DOMES} shadow /></Suspense>
-        {/* mercon rumah tangga atap bangunan eskalator, tiang lampu dan bak ventilasi di atap */}
+        {/* mercon rumah tangga atap bangunan eskalator, tiang lampu, lalu perlengkapan atap (config/atapLama.ts) */}
         <InstLod name="mercon" items={top.crest} />
         <InstLod name="lampu_atap" items={top.lamps} />
-        <InstLod name="ventilasi" items={top.vents} />
+        <AtapLama />
       </HideWhenInside>
     </>
   )

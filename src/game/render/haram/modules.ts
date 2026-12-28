@@ -1,5 +1,6 @@
 import { FAHD, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, RING, distPoly, upperOldCells, upperWingCells, fromFahd, toFahd, inPoly, isMasaaSide, PORTICO_POLY, PORTICO, porticoColumns, porticoPiers, porticoRuns, ringRuns, type Pt } from '../../config/haram'
 import { offsetRing } from '../../config/atap'
+import { SOROT, lubangSayap, lubangUtara } from '../../config/atapLama'
 import { ESC, ESC_BLOCKS, cutRuns, escFootprint, roofWells } from '../../config/haramEscalators'
 import { DECOR, hallLamps } from '../../data/haramDecor'
 import { hallShafts, ryOf } from '../../data/haramInterior'
@@ -75,12 +76,12 @@ export const porticoStand = () => { const pier = porticoPiers(); return stand(po
 // ---------- perlengkapan atap (letaknya pendekatan menurut foto udara umum dan model rujukan) ----------
 /** tiga kubah di atap sayap Raja Fahd (x, z, jari-jari): letak dan garis tengah ±15 m dari peta OSM, dibulatkan ke kisi sayap (config/haram.ts FAHD) */
 export const ROOF_DOMES: [number, number, number][] = FAHD.domes.map(([a, b]) => [...fromFahd(a, b), FAHD.domeR])
-/** cincin mengikuti bentuk serambi Mataf, diperbesar `f` kali; hanya bagian yang benar-benar di atas atap utama, `pad` meter dari tepinya */
-const ring = (f: number) => loop(RING_OUTER.map(([x, z]): Pt => [x * f, z * f]))
 const onRoof = (pad: number, dome = 14) => ({ p: [x, , z] }: Mod) => inPoly(x, z, MAIN_OUTER) && distPoly(x, z, MAIN_OUTER) > pad && !inPoly(x, z, RING_OUTER) && ROOF_DOMES.every(([a, b]) => Math.hypot(a - x, b - z) > dome) && roofWells().every((w) => !inPoly(x, z, w) && distPoly(x, z, w) > pad)
 /** lampu di kedua sisi jalur keliling: di antara tepi dalam atap dan lajur kereta golf, dan di luar jalur pejalan kaki (config/atap.ts) */
-export const roofLamps = (): Mod[] => [8, 40].flatMap((d) => along(loop(offsetRing(d)), 24, HH.main)).filter(onRoof(4)).map(({ p, ry }) => ({ p, ry }))
-export const roofVents = (): Mod[] => along(ring(1.62), 26, HH.main).filter(onRoof(9)).map(({ p, ry }) => ({ p, ry }))
+export const roofLamps = (): Mod[] => {
+  const lubang = [...lubangSayap(), ...lubangUtara()]
+  return [...[8, 40].flatMap((d) => along(loop(offsetRing(d)), 24, HH.main)).filter(onRoof(4)).filter(({ p }) => lubang.every((k) => Math.hypot(p[0] - k.x, p[2] - k.z) > 11)).map(({ p, ry }) => ({ p, ry })), ...SOROT.map(([a, b]): Mod => { const [x, z] = fromFahd(a, b); return { p: [x, HH.main, z], ry: -FAHD.ang } })]
+}
 
 /** tempat lajur serong di tiap sudut cembung `poly` untuk modul dinding yang menonjol `tonjol` m; `w` = lebarnya. Hanya di antara dua sisi yang `boleh` */
 export function sudutCembung(poly: Pt[], tonjol: number, boleh: (r: [Pt, Pt]) => boolean = () => true): (Mod & { w: number })[] {

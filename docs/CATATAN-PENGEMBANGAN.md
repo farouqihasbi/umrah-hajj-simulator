@@ -1826,3 +1826,17 @@ Cabang `claude/dinding-mataf`, dari `main` (`ada9b9f`). Acuan dan perbedaannya: 
 - **Perkiraan**: semua ukuran selain jarak ±15 m. Di foto 2019 sisi timur berbukaan persegi, bukan lengkung.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayang") dan digabung ke `main`.
+
+## Atap masjid lama (2026-12-28)
+
+Cabang `claude/atap-masjid-lama`, dari `main` (`790f1d8`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Isi atap** yang sebelumnya kosong: hamparan karpet saf melengkung menghadap Ka'bah, lima lubang cahaya, dua blok mesin pendingin, saluran air, empat tiang lampu sorot, dan tembok tepi. Tiga lubang lebih kecil di sisi utara. Letak di sayap Raja Fahd diukur dari satelit.
+- **Dihapus**: deret bak ventilasi keliling, karena tidak ada di foto maupun gambar rujukan. Modul `ventilasi` masih ada di `masjid.glb`.
+- **Tembok tepi** sebelumnya hanya tabrakan tanpa gambar; sekarang terlihat.
+- **Aturan** di `config/atapLama.ts` dan `data/atapLama.ts`; bentuk di `render/haram/atapLamaGeo.ts`. Karpet baru disusun saat pemain naik ke atap, dan selalu menyisakan jalur jalan kaki.
+- **Segitiga per layar**, kualitas tinggi, 5 titik kali 8 arah: paling banyak 297.000 (atap dekat kubah, sebelumnya 305.000), di bawah batas 300.000.
+- **Uji**: 1.105 test, pemeriksaan tipe dan build lulus; 9 jalan otomatis (`rute-atap-lama.json`, `rute-kubah-atap.json`, `rute-menara.json`); misi interior dan umrah selesai.
+- **Belum ada**: jamaah yang salat di hamparan saf atap.
+- **Belum diuji**: FPS di laptop dan HP sungguhan; lama jeda saat pertama kali naik ke atap di HP (di komputer uji 0,2 detik).
+- **Status**: menunggu persetujuan pemilik proyek.

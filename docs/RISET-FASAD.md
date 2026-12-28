@@ -145,6 +145,21 @@ Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimann
 **Perkiraan**: semua ukuran selain jarak lengkungnya, diperkirakan dari perbandingan di gambar.
 **Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11. Foto sisi timur yang lebih baru belum ditemukan.
 
+## Atap masjid lama (2026-12-28)
+
+Letak di sayap Raja Fahd diukur dari satelit F4 (2019), dicocokkan dengan delapan titik di peta (tiga kubah dan sudut dinding), galat sampai ±2 m.
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Hamparan karpet saf hijau melengkung menghadap Ka'bah, disela lorong putih | F3 | 11 hamparan di sayap; jarak antarsaf 1,35 m |
+| Lima lubang cahaya berjajar di antara kubah dan cincin Mataf | F3, F4, F11 | 8 × 15,2 m; digeser 3,5 m supaya jalur jalan kaki lewat di antaranya |
+| Dua blok mesin beratap datar | F3 dan F4 (berpendingin), F11 (polos) | letak dan tapak dari F4; tinggi 4,2 m |
+| Empat saluran air, empat tiang lampu sorot | F4 | letak dari F4; dua saluran digeser karena di letak aslinya ada tempat wudu |
+| Tembok tepi atap | F3, F4, F11 | tinggi 1,5 m |
+| Tiga lubang lebih kecil di sisi utara | F11 | letak **perkiraan** |
+
+**Perkiraan**: semua tinggi, kaca dan rangka di dalam lubang cahaya, dan hamparan saf di luar sayap (di F3 ada saf di sekeliling Mataf, tetapi bangunannya saat itu masih dikerjakan).
+
 ## Foto dan tulisan
 
 - S1. Sayidaty, node 200411 (sayidaty.net): uraian Gerbang Raja Abdullah. Hanya terbaca lewat ringkasan mesin pencari; halamannya sendiri belum bisa dibuka dari sini.

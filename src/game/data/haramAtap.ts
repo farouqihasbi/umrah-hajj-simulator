@@ -1,9 +1,10 @@
 import { BAY, GOLF, LANE, LOKET, ROOF_Y, laneAt } from '../config/atap'
 import { ROOF2_ESC, innerWell } from '../config/haramEscalators'
+import { BLOK, LUBANG, blokMesin, lubangSayap, lubangUtara } from '../config/atapLama'
 import { FAHD, HH, type Pt } from '../config/haram'
 import { KUBAH_ATAP } from '../config/fahd'
 import { INCLINES, holeOf } from '../config/haramStairs'
-import { ROOF_DOMES, roofLamps, roofVents, type Mod } from '../render/haram/modules'
+import { ROOF_DOMES, roofLamps, type Mod } from '../render/haram/modules'
 
 /** Isi lantai atap Masjidil Haram (config/atap.ts): penaungan di atas tangga dan eskalator, kereta golf yang diparkir, loket, dan benda padatnya */
 
@@ -25,7 +26,7 @@ export interface RoofSolid { x: number; z: number; ry: number; h: number; hw: nu
 export function roofSolids(): RoofSolid[] {
   const box = (hw: number, hd: number, h: number) => ({ p, ry = 0 }: Mod): RoofSolid => ({ x: p[0], z: p[2], ry, h, hw, hd }), pole = (r: number, h: number) => (x: number, z: number): RoofSolid => ({ x, z, ry: 0, h, hw: r, hd: r, r })
   return [
-    ...roofVents().map(box(4.62, 2.12, 1.8)), ...parkedCarts().map(box(GOLF.w / 2, GOLF.d / 2, GOLF.h)), box(LOKET.w / 2, LOKET.d / 2, LOKET.h)(ticketBooth()),
+    ...[...lubangSayap(), ...lubangUtara()].map((k): RoofSolid => ({ ...k, h: LUBANG.h })), ...blokMesin().map((k): RoofSolid => ({ ...k, h: BLOK.h })), ...parkedCarts().map(box(GOLF.w / 2, GOLF.d / 2, GOLF.h)), box(LOKET.w / 2, LOKET.d / 2, LOKET.h)(ticketBooth()),
     ...roofLamps().map(({ p }) => pole(0.35, 7)(p[0], p[2])), ...ROOF_DOMES.map(([x, z]) => pole(KUBAH_ATAP.alas - 0.2, KUBAH_ATAP.puncak)(x, z)),
     ...canopies().flatMap(({ p, ry = 0 }) => [-1, 1].flatMap((i) => [-1, 1].map((j) => pole(0.16, 3)(p[0] + Math.cos(ry) * KANOPI.px * i + Math.sin(ry) * KANOPI.pz * j, p[2] - Math.sin(ry) * KANOPI.px * i + Math.cos(ry) * KANOPI.pz * j)))),
   ]
