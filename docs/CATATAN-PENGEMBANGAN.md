@@ -1721,4 +1721,4 @@ Cabang `claude/fasad-abdullah`, dari `main` (`e7fe8b4`). Acuan: `docs/RISET-FASA
 - **Rute uji diperbaiki**: tes "TAHAN dinding" di `rute-pintu.json` dan `rute-eskalator.json` mulai dari dalam gedung sejak garis dindingnya diperbarui; diganti tiga tes baru (sisi Ka'bah, utara, barat). Tiga rute eskalator lama di `rute-pintu.json` dihapus karena sudah digantikan `rute-eskalator.json`.
 - **Uji**: 1.071 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-pintu.json`, `rute-eskalator.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan fasad") dan digabung ke `main`.
