@@ -1799,3 +1799,17 @@ Cabang `claude/jembatan-pendek-ajyad`, dari `main` (`5425140`). Acuan: `docs/RIS
 - **Uji**: 1.093 test, pemeriksaan tipe dan build lulus; 21 jalan otomatis (`rute-jembatan-pendek.json`, `rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-ujung-safa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan jembatan") dan digabung ke `main`.
+
+## Marmer dinding dan tiga kubah atap (2026-12-28)
+
+Cabang `claude/batu-tiga-kubah`, dari `main` (`48d2d62`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Marmer** di seluruh `fasad_haram.glb` (dinding, gerbang, alas menara, Mas'a, Perluasan Raja Abdullah): urat kuat yang arah dan terangnya berbeda di tiap lempeng 1 × 0,93 m. Dibuat dari derau acak (`lembar_marmer`), tanpa piksel foto. Coraknya berulang tiap 4 × 5,6 m.
+- **Tiga kubah** atap sayap Raja Fahd: modul baru `fs_kubah`, menggantikan `kubah` di `masjid.glb` (yang kini tidak dipakai lagi). Puncak 33 m dan 32 jendela dari sumber; gayanya dari F11. Tapak padatnya ikut disesuaikan (`KUBAH_ATAP`).
+- **Kubah ujung Marwah** memakai model kubah Safa yang diperkecil, warna merah batanya sama.
+- **Berkas** `fasad_haram.glb` 2.460 → 2.982 KB (batas test naik dari 2,5 ke 3 MB); diunduh setelah kawasan Haram tampil.
+- **Segitiga per layar**, kualitas tinggi, 6 titik kali 8 arah: paling banyak 307.000 (atap dekat kubah) dan 305.000 (Mataf), sedikit di atas batas 300.000. Di `main` pada titik yang sama 307.000 dan 304.000, jadi bukan akibat tahap ini.
+- **Uji**: 1.094 test, pemeriksaan tipe dan build lulus; 35 jalan otomatis (`rute-kubah-atap.json`, `rute-gerbang.json`, `rute-tangga.json`); misi interior dan umrah selesai.
+- **Belum sesuai F11** (urutan usulan): dinding sekeliling Mataf, atap masjid lama yang polos, kompleks bertingkat di utara Perluasan Raja Abdullah, warna menara (sengaja mengikuti foto).
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

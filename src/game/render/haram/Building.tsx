@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
@@ -9,9 +9,8 @@ import { FAHD_HALL, GATES, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, PO
 import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
-import { MASAA, fromMasaa } from '../../config/world'
 import { MAIN_TAKIK, dindingBawah, takikSerambi } from '../../config/haramGates'
-import { levelAt } from '../../config/fahd'
+import { FAHD, levelAt } from '../../config/fahd'
 import { MENARA } from '../../config/menaraHaram'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
@@ -34,11 +33,8 @@ export function HideWhenInside({ inside, insideUpper, onRoof = false, children }
   return <group ref={ref}>{children}</group>
 }
 
-/** letak kubah merah bata (x, z, jari-jari): pendekatan */
-const DOMES = ROOF_DOMES.map<Mod>(([x, z, r]) => ({ p: [x, HH.main, z], s: [r, r, r] }))
-/** kubah segi delapan di atas ujung Marwah: terlihat di foto udara dan satelit 2019 (docs/RISET-FASAD.md), garis tengah ±28 m diukur dari satelit; tingginya PERKIRAAN */
-const MARWAH_AT = fromMasaa(0, MASAA.marwahZ + 4)
-DOMES.push({ p: [MARWAH_AT[0], HH.masaa, MARWAH_AT[1]], s: [14, 9, 14] })
+/** tiga kubah merah bata di atap sayap Raja Fahd (model: fasad_haram.glb). Dinding lehernya sejajar gerbang */
+const DOMES = ROOF_DOMES.map<Mod>(([x, z]) => ({ p: [x, HH.main, z], ry: -FAHD.ang }))
 
 /** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */
 const upperIndoors = (x: number, z: number) => inMainHall(x, z) || onEscUpper(x, z)
@@ -80,8 +76,8 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
         <mesh geometry={roof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
         {/* teras ini lantai atas yang bisa dipijak; garis safnya melanjutkan lingkaran di pelataran */}
         <mesh geometry={ringRoof} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'saf', sorot: 0.26 }} /></mesh>
-        {/* tiga kubah merah bata berusuk di atap sisi barat dan satu di ujung Marwah; kubah ujung Safa ada di Fasad.tsx */}
-        <InstLod name="kubah" items={DOMES} shadow />
+        {/* diunduh bersama fasad; kubah ujung Safa dan Marwah ada di Fasad.tsx */}
+        <Suspense fallback={null}><InstLod name="fs_kubah" items={DOMES} shadow /></Suspense>
         {/* mercon rumah tangga atap bangunan eskalator, tiang lampu dan bak ventilasi di atap */}
         <InstLod name="mercon" items={top.crest} />
         <InstLod name="lampu_atap" items={top.lamps} />

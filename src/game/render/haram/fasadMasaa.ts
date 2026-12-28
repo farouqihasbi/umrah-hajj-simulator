@@ -1,4 +1,4 @@
-import { GATES } from '../../config/haram'
+import { GATES, HH } from '../../config/haram'
 import { ANNEX, ANNEXES, annexEnd, annexMouth, annexZ } from '../../config/masaaUpper'
 import { MEZ15, PINTU_MASAA, PINTU_TIMUR } from '../../config/pintuMasaa'
 import { KUBAH_SAFA, UJUNG } from '../../config/ujungSafa'
@@ -30,6 +30,8 @@ export function isiPetak<T extends string>(len: number, modul: T, W: number, laj
 type Isi = [keyof typeof MS_W, number]
 export const isiMasaa = (len: number, modul: 'ms_lengkung' | 'ms_atas' = 'ms_lengkung'): Isi[] => isiPetak<keyof typeof MS_W>(len, modul, MS_W[modul], 'ms_polos', MS_MELAR)
 
+/** skala kubah Marwah terhadap kubah Safa (jari-jari 14 dan 14,5 m) */
+const KUBAH_MARWAH = 14 / UJUNG.kubah
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5, ZU = MASAA.marwahZ - 10.5, ZS = MASAA.safaZ + 10.5
 /** batas utara bangunan utama; di selatannya sisi barat Mas'a hanya terlihat di atas atap masjid */
 const BATAS = -153
@@ -52,6 +54,8 @@ export function petakMasaa(): PetakMs[] {
   taruh(isiMasaa(X1 - X0), X0, ZU, 'x', Math.PI)
   // ujung Safa membulat (config/ujungSafa.ts), dan kubahnya
   out.push({ m: 'ms_safa', p: [MASAA_MID_X, 0, ZS], ry: 0 }, { m: 'ms_kubah', p: [KUBAH_SAFA[0], UJUNG.h, KUBAH_SAFA[1]], ry: 0 })
+  // kubah ujung Marwah: garis tengah ±28 m dari satelit 2019; bentuknya disamakan dengan kubah Safa, seperti di F11 (PERKIRAAN)
+  out.push({ m: 'ms_kubah', p: [MASAA_MID_X, HH.masaa, MASAA.marwahZ + 4], ry: 0, s: [KUBAH_MARWAH, KUBAH_MARWAH, KUBAH_MARWAH] })
   taruh(isiMasaa(BATAS - ZU), ZU, X0, 'z', -Math.PI / 2); taruh(isiMasaa(ZS - BATAS, 'ms_atas'), BATAS, X0, 'z', -Math.PI / 2)
   const sudut: [number, number][] = [[X0, ZU], [X1, ZU], [X1, ZS], [X0, ZS]]
   // kedua bangunan naik: muka timur, dinding ujung, dan muka masuk

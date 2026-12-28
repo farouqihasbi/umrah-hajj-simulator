@@ -114,6 +114,22 @@ Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisi
 
 - Tulisan di medali dan di atas pintu.
 
+## Marmer dinding dan tiga kubah atap (2026-12-28)
+
+Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimannya (F11). Hasil perbandingan delapan sudut: marmer dan tiga kubah termasuk yang belum sesuai.
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Marmer berurat kuat, arah urat dan terang berbeda di tiap lempeng | F1 (foto 2015), F11 | sama; dibuat dari derau acak sendiri, tanpa piksel foto |
+| Warna marmer | F1 abu-abu alami; F11 kebiruan | di antara keduanya |
+| Ukuran lempeng | F11 ±1 × 0,9 m; di F1 lebih besar dan tidak seragam | 1 × 0,93 m |
+| Letak dan garis tengah tiga kubah | peta, ±15 m | leher 14 m, alas segi delapan 16,8 m |
+| Puncak 33 m; 32 jendela di leher | peta; Archnet (`docs/ARSITEKTUR-HARAM.md`). Di F11 jendelanya ±24 | mengikuti sumber: 32 |
+| Leher berlengkung batu selang-seling bertiang, daun kayu berukir, pita berbidang hijau, kubah merah bata pudar berusuk, pucuk bersabit | F11 | sama, digambar sendiri |
+| Kubah ujung Marwah | F3, F4; bentuk F11 | memakai model kubah Safa yang diperkecil |
+
+**Perkiraan**: ukuran bagian-bagian leher, pita dan alasnya. **Belum ada foto dekat** kubah aslinya, jadi hiasannya belum dipastikan.
+
 ## Foto dan tulisan
 
 - S1. Sayidaty, node 200411 (sayidaty.net): uraian Gerbang Raja Abdullah. Hanya terbaca lewat ringkasan mesin pencari; halamannya sendiri belum bisa dibuka dari sini.

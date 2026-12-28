@@ -5,9 +5,10 @@ import { FAHD_HALL, GATES, HH, MAIN_OUTER, inPoly } from '../../config/haram'
 import { ESC, ESC_BLOCKS, ESC_DOORS, MEZ_DOORS, escFootprint } from '../../config/haramEscalators'
 import { AJYAD } from '../../config/jembatanAjyad'
 import { GERBANG_TIGA, MAIN_TAKIK, PINTU_ATAS, jarakDinding, gateFrame, gatePoint, gateSpec, padatGerbang, takikSerambi } from '../../config/haramGates'
-import { MEZ, MEZ_Y, UPPER_H } from '../../config/fahd'
+import { FAHD, KUBAH_ATAP, MEZ, MEZ_Y, UPPER_H } from '../../config/fahd'
 import { PINTU } from '../../config/pintuFahd'
 import { blockedAt } from '../../data/haramObstacles'
+import { ROOF_DOMES } from './modules'
 import { FASAD_MODULES, FS_W, MELAR, dindingEskalator, dindingUtama, gerbangMods, isiRuas, type FasadModName, type Petak } from './fasadModules'
 
 const buf = readFileSync(join(import.meta.dir, '../../../../public/assets/buildings/fasad_haram.glb')), gltf = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -19,13 +20,13 @@ const NAMA = Object.keys(FASAD_MODULES) as FasadModName[]
 /** kedua ujung petak di dinding */
 const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * FS_W[m] * s![0]) / 2, p[2] - (k * Math.sin(ry) * FS_W[m] * s![0]) / 2] as [number, number])
 
-test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 2,5 MB', () => {
+test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 3 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_safa' ? 9500 : n === 'ms_kubah' ? 3000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_kubah' ? 350 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_safa' ? 9500 : n === 'ms_kubah' ? 3000 : n === 'fs_kubah' ? 9000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_kubah' ? 350 : n === 'fs_kubah' ? 550 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(2.5 * 1024 * 1024)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(3 * 1024 * 1024)
   expect(gltf.materials.map((m: { name: string }) => m.name).sort()).toEqual(['abdullah_jauh', 'fasad_batu', 'fasad_jauh', 'masaa_jauh', 'menara'])
 })
 test('ukuran model sama dengan ukuran bangunan: dinding 21 m, bukaan pintu, mezanin dan jembatan', () => {
@@ -83,4 +84,12 @@ test('serambi gerbang setinggi dua lantai: pelat dan plafon berhenti di punggung
     expect(at(7.2, -2.8)).toBe(true)
   }
   expect(MAIN_TAKIK).toHaveLength(MAIN_OUTER.length + 7 * 4); expect(takikSerambi(FAHD_HALL)).toHaveLength(FAHD_HALL.length + 4)
+})
+test('tiga kubah atap: ukurannya sama dengan skrip pembuatnya, tidak saling menyentuh, dan jalan di sela keduanya tetap lapang', () => {
+  const k = KUBAH_ATAP, b = box('fs_kubah_lod0'), py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8')
+  expect(py).toContain(`KUBAH_ATAP = {'alas': ${k.alas}, 'leher': ${k.leher}.0, 'puncak': ${k.puncak}.0, 'jendela': ${k.jendela}}`); expect(HH.main + k.puncak).toBe(33)
+  expect(b.min[1]).toBeCloseTo(0, 2); expect(b.max[1]).toBeGreaterThan(k.puncak + 1.5); expect(b.max[1]).toBeLessThan(k.puncak + 2.8); expect(b.max[0]).toBeLessThanOrEqual(k.alas + 0.01)
+  // garis tengah lehernya ±15 m seperti di peta
+  expect(k.leher * 2).toBeGreaterThan(13.5); expect(k.leher * 2).toBeLessThanOrEqual(FAHD.domeR * 2)
+  for (let i = 1; i < ROOF_DOMES.length; i++) expect(Math.hypot(ROOF_DOMES[i][0] - ROOF_DOMES[i - 1][0], ROOF_DOMES[i][1] - ROOF_DOMES[i - 1][1]) - 2 * k.alas).toBeGreaterThan(3)
 })
