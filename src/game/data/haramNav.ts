@@ -15,6 +15,7 @@ import { KA_BRIDGES } from '../config/perluasan'
 import { KA_ESC, KA_ESC_RUN, KA_LIFT, KA_U, kaAtas, kutub } from '../config/perluasanDasar'
 import { FAHD_LIFT } from '../config/fahd'
 import { jalurNav } from '../config/jalurAjyad'
+import { syubNav } from '../config/rampSyubaikah'
 import { ajyadNav } from '../config/jembatanAjyad'
 import { KAKI_15, MEZ15, PINTU_TIMUR, depanMasaa } from '../config/pintuMasaa'
 import { AIR_BASEMEN, PINTU_BAWAH, jalanBasemen } from '../config/basemenFahd'
@@ -186,6 +187,11 @@ escNodes.push(n('lt2_kubah', ...fromFahd(0, ESC.axis), 1), n('lt2_poros', ...fro
 escEdges.push({ a: 'esk_selatan_pintu', b: 'lt2_kubah', kind: 'walk' }, { a: 'lt2_kubah', b: 'lt2_poros', kind: 'walk' }, { a: 'lt2_poros', b: 'esk_utara_pintu', kind: 'walk' },
   { a: 'lt2_poros', b: 'lt2_sayap', kind: 'walk' }, { a: 'lt2_sayap', b: 'lt2_barat', kind: 'walk' },
   { a: 'esk_selatan_sudut_b', b: 'plaza', kind: 'walk' }, { a: 'esk_utara_sudut_b', b: 'umrah_out', kind: 'walk' })
+// ramp Syubaikah (config/rampSyubaikah.ts): pelataran barat → kaki → bordes belok → pintu lantai atas di dinding ujung sayap Raja Fahd
+const SY = syubNav(), jalanSy = (...ids: string[]) => { for (let i = 1; i < ids.length; i++) escEdges.push({ a: ids[i - 1], b: ids[i], kind: 'walk' }) }
+escNodes.push(n('syub_kolong', ...SY.kolong), n('syub_utara', ...SY.utara), n('syub_sisi', ...SY.sisi), n('syub_luar', ...SY.luar), n('syub_kaki', ...SY.kaki), n('syub_belok', ...SY.belok, 5), n('syub_puncak', ...SY.puncak, 1), n('syub_sudut', ...SY.sudut, 1), n('syub_pintu', ...SY.pintu, 1), n('syub_lajur', ...SY.lajur, 1))
+jalanSy('umrah_out', 'syub_kolong', 'syub_utara', 'syub_sisi', 'syub_luar', 'syub_kaki'); jalanSy('syub_kolong', 'esk_utara_sudut_a'); jalanSy('syub_puncak', 'syub_sudut', 'syub_pintu', 'syub_lajur', 'lt2_poros'); jalanSy('syub_lajur', 'lt2_sayap')
+escEdges.push({ a: 'syub_kaki', b: 'syub_belok', kind: 'ramp' }, { a: 'syub_belok', b: 'syub_puncak', kind: 'ramp' })
 
 /**
  * Eskalator dalam dan mezanin di kedua sisi Gerbang Raja Fahd (config/haramEscalators.ts, config/fahd.ts `MEZ`): dari lorong tengah ke kaki ruas pertama, naik ke mezanin (lantai
@@ -420,6 +426,7 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang', ...(gate(id).atas ? { note: 'di lantai atas, lewat Jembatan Ajyad' } : {}) })),
   { id: 'ajyad_kaki', name: 'Jembatan Ajyad (ramp ke Pintu 3, lantai atas)', cat: 'Akses lantai', note: 'panjang dan lebarnya dari sumber; letak persisnya perkiraan; di simulasi ini 1:7, lebih curam daripada ramp kursi roda yang lazim' },
+  { id: 'syub_kaki', name: 'Ramp Syubaikah (dari pelataran barat ke lantai atas)', cat: 'Akses lantai', note: 'jalurnya dari satelit 2019; ketinggian, kemiringan (1:12) dan pintunya perkiraan' },
   { id: 'jalur_kaki', name: 'Jalur timur Jembatan Ajyad (dari pelataran timur ke Pintu 3)', cat: 'Akses lantai', note: 'bentuknya dari foto udara 2019; tempat turunnya dan kemiringannya (1:10) perkiraan' },
   { id: 'ajyad_pandang', name: "Teras selatan (pandangan ke Ka'bah, dari Jembatan Ajyad)", cat: 'Pandangan' },
   { id: 'g_salam', name: SALAM.name, cat: 'Gerbang', note: "di dinding timur Mas'a" },

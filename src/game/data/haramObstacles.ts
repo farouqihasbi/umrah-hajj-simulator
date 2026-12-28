@@ -1,7 +1,8 @@
 import { basementColumns, basementWalls, downHeight, inBasement } from '../config/lantaiMataf'
 import { basemenBlocked, inBasemenFahd } from '../config/basemenFahd'
 import { MEZ_Y, bordesBelok, bordesLuar, inMezanin, mezanin } from '../config/fahd'
-import { JALUR_PEJAL, jembatanHeight, tiangJalur } from '../config/jalurAjyad'
+import { JALUR_PEJAL, tiangJalur } from '../config/jalurAjyad'
+import { SYUB_PEJAL, layangHeight, tiangSyub } from '../config/rampSyubaikah'
 import { AJYAD_PEJAL, tiangAjyad } from '../config/jembatanAjyad'
 import { BORDES_G1 } from '../config/tanggaGerbang1'
 import { dindingBawah, gateFrame, gateSpec, padatGerbang } from '../config/haramGates'
@@ -52,8 +53,8 @@ function grid(pts: Pt[], cell = 10) {
   }
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
-const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad(), tiangJalur().map((t) => t.p))
-const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL, JALUR_PEJAL], BORDES_G1.map((k) => k.poly))
+const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad(), tiangJalur().map((t) => t.p), tiangSyub().map((t) => t.p))
+const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL, JALUR_PEJAL, SYUB_PEJAL], BORDES_G1.map((k) => k.poly))
 const nearCol = grid([...hallColumns(), ...arcadeColumns()]), nearColB = grid([...basementColumns(), ...arcadeColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
@@ -107,9 +108,9 @@ export const escalatorHeight = (x: number, z: number): number | null => innerEsc
  * di antaranya hanya sah di atas jalan turun ke Mataf atau eskalator.
  */
 export function blockedAt(x: number, y: number, z: number): string | null {
-  // di atas Jembatan Ajyad, dari kakinya sampai melewati Pintu 3, dan di atas jalur timurnya
-  const j = jembatanHeight(x, z)
-  if (j !== null && Math.abs(j - y) < 0.5 && (y > 0.5 || j < 0.5)) return jembatanHeight(x, z, CLEAR.wall) === null ? 'dinding tepi jembatan' : null
+  // di atas Jembatan Ajyad, dari kakinya sampai melewati Pintu 3, di atas jalur timurnya, dan di atas ramp Syubaikah
+  const j = layangHeight(x, z)
+  if (j !== null && Math.abs(j - y) < 0.5 && (y > 0.5 || j < 0.5)) return layangHeight(x, z, CLEAR.wall) === null ? 'dinding tepi jembatan' : null
   if (y > 0.5 && y < UPPER_Y - 0.5) {
     if (Math.abs(y - MEZ_Y) < 0.3 && inMezanin(x, z)) return MEZ_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail) ? 'pagar mezanin' : null
     const h = escalatorHeight(x, z)

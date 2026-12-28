@@ -13,6 +13,7 @@ import { RELING, relingBasemen, tembokBasemen, tembokG1, tembokLuar } from '../.
 import { runBox } from './geo'
 import { JalurAjyad } from './JalurAjyad'
 import { JembatanAjyad } from './JembatanAjyad'
+import { RampSyubaikah } from './RampSyubaikah'
 import { reling, tembokBatu, type Tembok } from './pagarBatu'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2'
@@ -26,7 +27,7 @@ function InclinePart({ i }: { i: Incline }) {
   // dinding tepi berujung tegak: kotak yang dimiringkan menjorok 0,4 m ke bordes dan menahan orang yang berbelok di sana
   const sides = useMemo(() => [-1, 1].map((s) => new Float32Array([0, 0.2].flatMap((w) => [[0, 0], [run, h]].flatMap(([z, y]) => [0, SIDE_H].flatMap((u) => [s * (i.width / 2 + w), y + u, z]))))), [i, run, h])
   const posts = useMemo(() => (i.kind === 'ramp' && !digambarSendiri(i) ? Array.from({ length: Math.floor(run / 8) }, (_, k) => (k + 1) * 8).filter((z) => z < run - 2) : []), [i, run])
-  // badan, dinding tepi dan papannya digambar JembatanAjyad.tsx dan JalurAjyad.tsx
+  // badan, dinding tepi dan papannya digambar JembatanAjyad.tsx, JalurAjyad.tsx dan RampSyubaikah.tsx
   const jembatan = digambarSendiri(i)
   return (
     <>
@@ -156,5 +157,5 @@ function PintuMezanin({ s }: { s: 1 | -1 }) {
  * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
  */
 export function HaramInclines() {
-  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /><JalurAjyad /></RigidBody>
+  return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /><JalurAjyad /><RampSyubaikah /></RigidBody>
 }

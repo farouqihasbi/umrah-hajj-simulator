@@ -6,7 +6,7 @@ import { onEscUpper } from '../config/haramEscalators'
 import { HEADROOM, INCLINES, SLAB_T, bertembok, jembatan, UPPER_H, along, holeOf, holeStart, slabY, inHole, inclineHeight, runOf, slopeOf } from '../config/haramStairs'
 import { basementColumns } from '../config/lantaiMataf'
 import { HIJR, KAABA } from '../config/world'
-import { jembatanHeight } from '../config/jalurAjyad'
+import { layangHeight } from '../config/rampSyubaikah'
 import { findPath, guide, nearestNode } from '../logic/navgraph'
 import { HARAM_NAV, HOTEL_NODE, NAV_PLACES } from './haramNav'
 
@@ -42,7 +42,7 @@ describe('graf navigasi Masjidil Haram', () => {
   })
   test('simpul lantai atas berada di teras, ruang shalat lantai 2, atau lantai atas bangunan eskalator; simpul Mataf berada di pelataran', () => {
     // lantai atas = teras di atas serambi, ruang shalat lantai 2, atau bordes/galeri/jembatan bangunan eskalator, dan tidak di dalam lubang tangga/ramp
-    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1]) || onEscUpper(nd.pos[0], nd.pos[1]) || inKa(nd.pos[0], nd.pos[1]) || jembatanHeight(nd.pos[0], nd.pos[1]) === UPPER_H) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
+    for (const nd of G.nodes.filter((x) => x.floor === 1)) expect({ id: nd.id, on: (inPoly(nd.pos[0], nd.pos[1], RING_ROOF) || inMainHall(nd.pos[0], nd.pos[1]) || onEscUpper(nd.pos[0], nd.pos[1]) || inKa(nd.pos[0], nd.pos[1]) || layangHeight(nd.pos[0], nd.pos[1]) === UPPER_H) && !inHole(nd.pos[0], nd.pos[1]) }).toEqual({ id: nd.id, on: true })
     for (const id of ['mataf_w', 'mataf_nw', 'mataf_n', 'mataf_e', 'mataf_s', 'hajar']) { const nd = byId.get(id)!; expect({ id, on: inPoly(nd.pos[0], nd.pos[1], MATAF_POLY) }).toEqual({ id, on: true }) }
     expect(inPoly(byId.get('umrah_a')!.pos[0], byId.get('umrah_a')!.pos[1], MAIN_OUTER)).toBe(true)
   })
@@ -95,7 +95,7 @@ describe('graf navigasi Masjidil Haram', () => {
       for (let k = 0; k <= 40; k++) {
         const x = a.pos[0] + ((b.pos[0] - a.pos[0]) * k) / 40, z = a.pos[1] + ((b.pos[1] - a.pos[1]) * k) / 40
         if (inHole(x, z)) bad.push(`${e.a}-${e.b} (lubang)`)
-        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z) && !onEscUpper(x, z) && !inKa(x, z) && !inBridge(x, z) && jembatanHeight(x, z) !== UPPER_H) bad.push(`${e.a}-${e.b} (di luar lantai)`)
+        if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z) && !onEscUpper(x, z) && !inKa(x, z) && !inBridge(x, z) && layangHeight(x, z) !== UPPER_H) bad.push(`${e.a}-${e.b} (di luar lantai)`)
       }
     }
     expect([...new Set(bad)]).toEqual([])

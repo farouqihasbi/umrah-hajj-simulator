@@ -3,6 +3,7 @@ import { BASEMEN, FAHD_STAIR, LUAR, MEZ, MEZ2_Y, MEZ_Y, ROOF_H, UPPER_H, fromFah
 import { KA_LANES } from './perluasanDasar'
 import { JALUR, JALUR_ATAS, JALUR_KAKI } from './jalurAjyad'
 import { AJYAD, diAjyad } from './jembatanAjyad'
+import { SYUB, SYUB_RUAS } from './rampSyubaikah'
 import { G1, RUAS_G1, type RuasG1 } from './tanggaGerbang1'
 import { MATAF_Y, TURUN, type Turun } from './turunMataf'
 
@@ -24,7 +25,7 @@ export const SLAB_T = 0.6
 export const HEADROOM = 2.6
 
 export interface Incline {
-  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | `luar_${'s' | 'u'}${1 | 2}` | `basemen_${'s' | 'u'}` | 'ajyad' | 'jalur_ajyad' | RuasG1['id'] | Turun['id'] | `ka_${string}`; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
+  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | `luar_${'s' | 'u'}${1 | 2}` | `basemen_${'s' | 'u'}` | 'ajyad' | 'jalur_ajyad' | `syubaikah_${1 | 2}` | RuasG1['id'] | Turun['id'] | `ka_${string}`; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
   /** eskalator: arah jalannya */ arah?: Turun['arah']
   /** titik tengah tepi bawah dan tepi atas, dan tinggi keduanya (0 = lantai dasar) */
   bottom: Pt; top: Pt
@@ -57,6 +58,8 @@ export const INCLINES: Incline[] = [
   { id: 'ajyad', name: 'Jembatan Ajyad (Pintu 3)', kind: 'ramp', h0: 0, h1: UPPER_H, bottom: diAjyad(0, AJYAD.panjang), top: diAjyad(0, AJYAD.datar), width: AJYAD.jalan, slab: null },
   // ruas turun jalur keduanya di pelataran timur (config/jalurAjyad.ts); badannya digambar render/haram/JalurAjyad.tsx
   { id: 'jalur_ajyad', name: 'Jalur timur Jembatan Ajyad', kind: 'ramp', h0: 0, h1: UPPER_H, bottom: JALUR_KAKI, top: JALUR_ATAS, width: JALUR.jalan, slab: null },
+  // kedua ruas miring ramp Syubaikah di pelataran barat (config/rampSyubaikah.ts); badannya digambar render/haram/RampSyubaikah.tsx
+  ...SYUB_RUAS.map((r): Incline => ({ ...r, name: 'Ramp Syubaikah', kind: 'ramp', width: SYUB.jalan, slab: null })),
   // jalan turun ke lantai Mataf (config/turunMataf.ts), muncul lewat lubang di lantai dasar
   ...TURUN.map((q): Incline => ({ id: q.id, name: q.name, kind: q.arah ? 'eskalator' : 'tangga', arah: q.arah, h0: MATAF_Y, h1: 0, bottom: q.foot, top: q.top, width: q.width, slab: 'dasar' })),
   // tangga luar dari pelataran ke basemen sayap Raja Fahd (config/fahd.ts `BASEMEN`), muncul lewat lubang di pelataran
@@ -64,8 +67,8 @@ export const INCLINES: Incline[] = [
   // eskalator Perluasan Raja Abdullah ke lantai atasnya sendiri (config/perluasanDasar.ts)
   ...KA_LANES.map((q): Incline => ({ id: q.id, name: q.name, kind: 'eskalator', arah: q.arah, h0: 0, h1: UPPER_H, bottom: q.foot, top: q.top, width: q.width, slab: 'perluasan' })),
 ]
-/** Jembatan Ajyad dan jalur keduanya: badan, dinding tepi dan tiangnya digambar sendiri */
-export const jembatan = (i: Pick<Incline, 'id'>) => i.id === 'ajyad' || i.id === 'jalur_ajyad'
+/** Jembatan Ajyad, jalur keduanya, dan ramp Syubaikah: badan, dinding tepi dan tiangnya digambar sendiri */
+export const jembatan = (i: Pick<Incline, 'id'>) => i.id === 'ajyad' || i.id === 'jalur_ajyad' || i.id.startsWith('syubaikah')
 /** ruas tangga luar berbadan pejal dan bertembok batu: Pintu 78 dan 80, dan di kiri Gerbang 1 */
 export const bertembok = (i: Pick<Incline, 'id'>) => i.id.startsWith('luar') || i.id.startsWith('g1')
 /** jalan turun ke lantai Mataf saja */

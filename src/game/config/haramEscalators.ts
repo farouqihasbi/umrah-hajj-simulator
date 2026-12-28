@@ -4,6 +4,7 @@ import { DOWN, FAHD_STAIR, HEADROOM, KA_INCLINES, SLAB_T, UPPER_H, holesIn, type
 import type { Ride } from './mall'
 import { KA_BRIDGES } from './perluasan'
 import { MASAA_RIDES } from './masaaUpper'
+import { SYUB } from './rampSyubaikah'
 
 /**
  * Dua bangunan eskalator Perluasan Raja Fahd.
@@ -67,10 +68,12 @@ function onOutline(p: Pt, poly: Pt[]): Pt {
   })
   return best
 }
-/** pintu lantai atas di dinding bangunan utama: di kedua ujung sayap tempat jembatan blok eskalator masuk, dan di ujung tiga jembatan ke Perluasan Raja Abdullah */
+/** pintu lantai atas di ujung ramp Syubaikah (config/rampSyubaikah.ts) */
+export const SYUB_DOOR: Pt = onOutline(fromFahd(SYUB.dindingA, SYUB.b), MAIN_OUTER)
+/** pintu lantai atas di dinding bangunan utama: di kedua ujung sayap tempat jembatan blok eskalator masuk, di ujung ramp Syubaikah, dan di ujung tiga jembatan ke Perluasan Raja Abdullah */
 /** pintu mezanin (Pintu 80 di selatan, 78 di utara) di dinding sayap */
 export const MEZ_DOORS: Pt[] = ([1, -1] as const).map((s) => onOutline(fromFahd(s * MEZ.pintu, 6.3), MAIN_OUTER))
-export const ESC_DOORS: Pt[] = ESC_BLOCKS.map((k) => onOutline(fromFahd(k.wall, ESC.axis), MAIN_OUTER)).concat(KA_BRIDGES.map((b) => b.main))
+export const ESC_DOORS: Pt[] = ESC_BLOCKS.map((k) => onOutline(fromFahd(k.wall, ESC.axis), MAIN_OUTER)).concat(KA_BRIDGES.map((b) => b.main), [SYUB_DOOR])
 
 /** ruas dinding dipotong selebar `half` di kiri-kanan tiap titik bukaan yang menempel padanya */
 export function cutRuns(runs: [Pt, Pt][], openings: Pt[], half: number): [Pt, Pt][] {

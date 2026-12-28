@@ -49,7 +49,7 @@ describe('dua bangunan eskalator Perluasan Raja Fahd', () => {
     })
     // pintu memotong dinding selebar 2 × ESC.door, sisanya tetap berdinding
     const loop = MAIN_OUTER.map((a, i): [Pt, Pt] => [a, MAIN_OUTER[(i + 1) % MAIN_OUTER.length]]), len = (rs: [Pt, Pt][]) => rs.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0)
-    expect(len(loop) - len(cutRuns(loop, ESC_DOORS, ESC.door))).toBeCloseTo(ESC_DOORS.length * 2 * ESC.door, 3); expect(ESC_DOORS).toHaveLength(ESC_BLOCKS.length + 3)
+    expect(len(loop) - len(cutRuns(loop, ESC_DOORS, ESC.door))).toBeCloseTo(ESC_DOORS.length * 2 * ESC.door, 3); expect(ESC_DOORS).toHaveLength(ESC_BLOCKS.length + 4)
     for (const [a, b] of doorRuns()) expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeCloseTo(2 * ESC.door, 5)
   })
   test('empat lajur eskalator per blok: dua naik, dua turun, miring 30°, dari lantai dasar ke lantai atas, di dalam tapak', () => {

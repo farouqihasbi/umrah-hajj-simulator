@@ -1722,3 +1722,16 @@ Cabang `claude/fasad-abdullah`, dari `main` (`e7fe8b4`). Acuan: `docs/RISET-FASA
 - **Uji**: 1.071 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-pintu.json`, `rute-eskalator.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan fasad") dan digabung ke `main`.
+
+## Ramp Syubaikah (2026-12-28)
+
+Cabang `claude/ramp-syubaikah`, dari `main` (`ba04f3d`). Acuan: `docs/RISET-TANGGA.md`.
+
+- **Ramp ±167 m** dari pelataran barat ke lantai atas, mengitari bangunan eskalator utara, 1:12 (`config/rampSyubaikah.ts`, `render/haram/RampSyubaikah.tsx`). Bisa dilalui dua arah, dan kolongnya bisa dilewati.
+- **Pintu baru** di lantai atas, di dinding ujung utara sayap Raja Fahd.
+- **Navigasi**: tujuan baru "Ramp Syubaikah"; sebagian jamaah berjalan di ramp ini.
+- **Kode bersama**: geometri jalur layang dipindah ke `render/haram/jalurLayang.ts`, dipakai jalur Ajyad dan ramp ini.
+- **Segitiga per layar**, kualitas tinggi, 11 titik kali 8 arah: paling banyak 273.000.
+- **Uji**: 1.077 test, pemeriksaan tipe dan build lulus; 54 jalan otomatis (`rute-syubaikah.json`, `rute-tangga.json`, `rute-eskalator.json`, `rute-jalur-ajyad.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

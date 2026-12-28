@@ -1,34 +1,19 @@
 'use client'
 import { useMemo } from 'react'
-import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ConvexHullCollider, CuboidCollider } from '@react-three/rapier'
 import { UPPER_H } from '../../config/fahd'
-import type { Pt } from '../../config/haram'
 import { JALUR, JALUR_ATAS, JALUR_KAKI, JALUR_PEJAL, JALUR_SUMBU, jalurY, sejajar, tiangJalur } from '../../config/jalurAjyad'
 import { diAjyad } from '../../config/jembatanAjyad'
 import { Plaque } from '../madinah/parts'
+import { badanPejal, cembung as hull, kotak, lajur as lajurDi } from './jalurLayang'
 
-const N = JALUR_SUMBU.length
-/** balok yang mengikuti seluruh jalur di antara jarak `a` dan `b` dari sumbunya, setebal `y0`..`y1` terhadap permukaan jalan */
-function lajur(a: number, b: number, y0: number, y1: number): THREE.BufferGeometry {
-  const A = sejajar(a), B = sejajar(b), tri: number[] = [], P = (p: Pt, i: number, y: number) => [p[0], Math.max(0, jalurY(i) + y), p[1]]
-  const muka = (p: number[], q: number[], r: number[], s: number[]) => tri.push(...p, ...q, ...r, ...p, ...r, ...s)
-  for (let i = 0; i < N - 1; i++) {
-    const [a0, a1, b0, b1] = [A[i], A[i + 1], B[i], B[i + 1]], j = i + 1
-    muka(P(a0, i, y1), P(b0, i, y1), P(b1, j, y1), P(a1, j, y1)); muka(P(a0, i, y0), P(a1, j, y0), P(b1, j, y0), P(b0, i, y0))
-    muka(P(a0, i, y0), P(a0, i, y1), P(a1, j, y1), P(a1, j, y0)); muka(P(b0, i, y0), P(b1, j, y0), P(b1, j, y1), P(b0, i, y1))
-  }
-  muka(P(A[0], 0, y0), P(B[0], 0, y0), P(B[0], 0, y1), P(A[0], 0, y1)); muka(P(A[N - 1], N - 1, y0), P(A[N - 1], N - 1, y1), P(B[N - 1], N - 1, y1), P(B[N - 1], N - 1, y0))
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3)); g.computeVertexNormals(); return g
-}
-const kotak = (w: number, h: number, d: number, p: Pt, y: number, ry: number) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv'); return g.rotateY(ry).translate(p[0], y, p[1]) }
+const N = JALUR_SUMBU.length, lajur = (a: number, b: number, y0: number, y1: number) => lajurDi(JALUR_SUMBU, jalurY, a, b, y0, y1)
 
 /** bentuk jalur kedua Jembatan Ajyad: lantai pucat, dinding tepi putih pejal, balok memanjang di atas tiang berpasangan, dan badan tertutup di bagian rendahnya. Gayanya sama dengan rampnya */
 export function bentukJalur() {
   const { lebar, jalan, dinding: H, tebal: T, tiang } = JALUR, w = lebar / 2, d = jalan / 2, ts = tiangJalur(), ry = Math.atan2(JALUR_KAKI[0] - JALUR_ATAS[0], JALUR_KAKI[1] - JALUR_ATAS[1])
-  const h = UPPER_H * JALUR.pejal - T + 0.05, [p, q, r, s] = JALUR_PEJAL, pejal = new THREE.BufferGeometry()
-  pejal.setAttribute('position', new THREE.Float32BufferAttribute([[p, h, q, 0, p, 0], [s, h, s, 0, r, 0], [p, h, p, 0, s, 0], [p, h, s, 0, s, h]].flatMap((t) => [0, 2, 4].flatMap((k) => { const [x, z] = t[k] as Pt; return [x, t[k + 1] as number, z] })), 3)); pejal.computeVertexNormals()
+  const pejal = badanPejal(JALUR_PEJAL, UPPER_H * JALUR.pejal - T + 0.05)
   return {
     lantai: lajur(-d, d, -T, 0.012),
     tepi: mergeGeometries([-1, 1].flatMap((k) => { const [a, b] = k > 0 ? [d, w] : [-w, -d]; return [lajur(a, b, -T, H), lajur(a - 0.1, b + 0.1, H, H + 0.14), lajur(a - 0.08, b + 0.08, -T - 0.12, -T + 0.12), kotak(0.62, 1.44, 0.62, sejajar(k * (w - 0.15))[N - 1], 0.72, ry)] }))!,
@@ -43,7 +28,7 @@ export function bentukJalur() {
 /** jalur kedua Jembatan Ajyad (config/jalurAjyad.ts). Bidang ruas turunnya dan dinding tepinya sudah padat lewat InclinePart */
 export function JalurAjyad() {
   const g = useMemo(() => {
-    const d = JALUR.jalan / 2, a = sejajar(-d), b = sejajar(d), a1 = sejajar(-d - 0.3), b1 = sejajar(d + 0.3), hull = (P: Pt[], y0: number, y1: number) => new Float32Array(P.flatMap(([x, z]) => [x, y0, z, x, y1, z]))
+    const d = JALUR.jalan / 2, a = sejajar(-d), b = sejajar(d), a1 = sejajar(-d - 0.3), b1 = sejajar(d + 0.3)
     const datar = Array.from({ length: N - 2 }, (_, i) => i), h = UPPER_H * JALUR.pejal - JALUR.tebal
     return {
       ...bentukJalur(), tiang: tiangJalur(),

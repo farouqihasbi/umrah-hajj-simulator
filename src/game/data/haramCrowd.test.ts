@@ -133,7 +133,7 @@ describe('rombongan, pengunjung gerbang, dan petugas', () => {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [cx, cz] of cell.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) m = Math.min(m, Math.hypot(cx - x, cz - z))
       return m
     }
-    expect(GATE_ROUTES.length).toBe(5)
+    expect(GATE_ROUTES.length).toBe(6)
     for (const r of GATE_ROUTES) expect(r.pts.length).toBeGreaterThanOrEqual(3)
     const placed = FACILITIES.filter((f) => !f.drawn)
     for (const npc of buildCrowd(260).filter((n) => n.role === 'gerbang')) {
