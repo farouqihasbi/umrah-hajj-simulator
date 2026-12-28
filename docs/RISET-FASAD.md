@@ -160,6 +160,21 @@ Letak di sayap Raja Fahd diukur dari satelit F4 (2019), dicocokkan dengan delapa
 
 **Perkiraan**: semua tinggi, kaca dan rangka di dalam lubang cahaya, dan hamparan saf di luar sayap (di F3 ada saf di sekeliling Mataf, tetapi bangunannya saat itu masih dikerjakan).
 
+## Kompleks bertingkat di utara (2026-12-28)
+
+Letaknya disusun melingkar berpusat di Ka'bah, segaris dengan poros Perluasan Raja Abdullah. Satelit F4 (2019) diputar ke kisi yang sama lewat lima kubah dan Ka'bah, galat ±5 m.
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Empat jembatan di atas pelataran utara | peta (Overture 2026-12-16, © kontributor OpenStreetMap, ODbL): r 392–501 m, bawah terbuka 9,5 m, tinggi 25 m; tiga di antaranya terpetakan lengkap | sama, yang keempat dicerminkan |
+| Atap pelana hijau, lengkung kaca biru berselang, pilar bergaris | F11 | sama, digambar sendiri |
+| Empat gedung layanan radial | F4 (letak dan panjang), F11 (dinding putih, jendela hijau, dua helipad) | tinggi 46 m **perkiraan** |
+| Teras berundak di tiga kipas | F4 (undakan tiap ±20 m), F11 | delapan undakan, naik 4,9 m tiap undakan **perkiraan** |
+| Poros tangga bergapura, kaki berkubah | F4 (enam poros), F11 | sama |
+| Serambi di tepi belakang | F11 | sama |
+
+**Belum dibuat**: dua menara besar di pojok utara (ada di F11, belum tampak di F4 dan tidak ada di peta), tulisan rumah sakit di tengah teras, dua belas bangunan tangga ke tempat wudu dan toilet di pelataran (ada di peta). **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
+
 ## Foto dan tulisan
 
 - S1. Sayidaty, node 200411 (sayidaty.net): uraian Gerbang Raja Abdullah. Hanya terbaca lewat ringkasan mesin pencari; halamannya sendiri belum bisa dibuka dari sini.

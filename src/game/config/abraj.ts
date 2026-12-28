@@ -1,4 +1,5 @@
 import { ABRAJ_PARTS, NEARBY, type OsmBuilding, type OsmPart } from '../data/abrajOsm'
+import { inKompleksUtara } from './kompleksUtara'
 import { FAHD_WING, KA_EXT, MAIN_OUTER, inPoly, type Pt } from './haram'
 import { WORLD } from './world'
 
@@ -61,7 +62,7 @@ export function arcadeRuns(): Run[] {
 
 /** bangunan sekitar yang digambar: yang tapaknya tidak bertumpuk dengan Masjidil Haram di permainan */
 const HARAM = [MAIN_OUTER, FAHD_WING, KA_EXT]
-export const HOTELS_NEAR: OsmBuilding[] = NEARBY.filter((b) => !b.p.some((q) => HARAM.some((g) => inPoly(q[0], q[1], g))) && !HARAM.some((g) => g.some((q) => inPoly(q[0], q[1], b.p))))
+export const HOTELS_NEAR: OsmBuilding[] = NEARBY.filter((b) => !b.p.some((q) => HARAM.some((g) => inPoly(q[0], q[1], g))) && !HARAM.some((g) => g.some((q) => inPoly(q[0], q[1], b.p))) && !b.p.some((q) => inKompleksUtara(q[0], q[1])))
 
 /** ruas dinding yang diberi tabrakan: bangunan yang berdiri di tanah dan menyentuh kawasan jalan pemain */
 const near = ([a, b]: Run, pad = 2) => Math.min(a[0], b[0]) < WORLD.maxX + pad && Math.max(a[0], b[0]) > WORLD.minX - pad && Math.min(a[1], b[1]) < WORLD.maxZ + pad && Math.max(a[1], b[1]) > WORLD.minZ - pad

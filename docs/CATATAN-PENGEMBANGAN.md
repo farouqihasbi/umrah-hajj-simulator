@@ -1840,3 +1840,17 @@ Cabang `claude/atap-masjid-lama`, dari `main` (`790f1d8`). Acuan: `docs/RISET-FA
 - **Belum ada**: jamaah yang salat di hamparan saf atap.
 - **Belum diuji**: FPS di laptop dan HP sungguhan; lama jeda saat pertama kali naik ke atap di HP (di komputer uji 0,2 detik).
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
+
+## Kompleks bertingkat di utara, tahap 1: bangunannya (2026-12-28)
+
+Cabang `claude/kompleks-utara`, dari `main` (`0560ec6`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Bangunan**: empat jembatan beratap hijau (bisa dilewati di bawahnya), empat gedung layanan (dua berhelipad), tiga kipas teras berundak dengan enam poros tangga berkubah, dan serambi di tepi belakang. Sebelumnya di sini hanya lantai kosong dan dua gedung sementara dari peta kota.
+- **Hanya dilihat**: gedung, teras dan tangganya belum bisa dimasuki.
+- **Aturan** di `config/kompleksUtara.ts`, bentuk di `render/haram/kompleksUtaraGeo.ts`. Tanpa berkas model baru, jadi unduhan tidak bertambah selain kodenya. Tidak digambar saat pemain di dalam masjid, di atap masjid lama, atau di pelataran selatan.
+- **Segitiga per layar**, kualitas tinggi, 6 titik kali 8 arah: pelataran utara paling banyak 252.000; tertinggi tetap 297.000 di atap dekat kubah. Kompleks ini 99.000 segitiga dan belum punya versi ringan untuk kualitas rendah.
+- **Uji**: 1.112 test, pemeriksaan tipe dan build lulus; 23 jalan otomatis (`rute-kompleks-utara.json`, `rute-gerbang-abdullah.json`, `rute-dinding.json`); misi interior dan umrah selesai.
+- **Batas dunia** (z −425, x −400) masih memotong sebagian pelataran utara, jadi pemain belum bisa sampai ke semua kaki teras.
+- **Belum ada**: dua menara besar di pojok utara, dua belas bangunan tangga ke toilet dan tempat wudu, jamaah di pelataran utara.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

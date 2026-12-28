@@ -10,6 +10,7 @@ import { diMenara } from '../config/menaraHaram'
 import { diUjungSafa } from '../config/ujungSafa'
 import { MATAF_Y } from '../config/turunMataf'
 import { diTempatMinum } from '../config/tempatMinum'
+import { padatUtara } from '../config/kompleksUtara'
 import { pilarMataf } from '../config/dindingMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
@@ -98,6 +99,9 @@ const FENCES: Box[] = brassFences().map(({ p, ry = 0 }) => ({ x: p[0], z: p[2], 
 const inIsiKa = boxGrid(KA_ISI_SOLIDS), inIsiKa2 = boxGrid(KA_ISI_SOLIDS_ATAS)
 /** pilar dinding di tepi Mataf, dari lantai Mataf sampai lantai dasar */
 const inPilarMataf = boxGrid(pilarMataf())
+/** pilar jembatan, gedung dan teras kompleks utara */
+const UTARA = padatUtara()
+const inUtara = (x: number, z: number, pad: number) => z < -100 && Math.hypot(x, z) > 385 && UTARA.some((b) => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * Math.cos(b.ry) - dz * Math.sin(b.ry)) < b.hw + pad && Math.abs(dx * Math.sin(b.ry) + dz * Math.cos(b.ry)) < b.hd + pad })
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */
 const inLayanan = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === 0)), inLayanan2 = boxGrid(LAYANAN_SOLIDS.filter((b) => b.y === UPPER_H))
@@ -145,6 +149,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     const utara = kaBlocked(x, z, 0)
     if (utara) return utara
     if (inIsiKa(x, z, CLEAR.screen)) return 'sekat atau wadah Zamzam perluasan utara'
+    if (inUtara(x, z, CLEAR.facility)) return 'kompleks utara'
     if (escBlockAt(x, z, 0.4)) return 'bangunan eskalator'
     if (inPortal(x, z, CLEAR.facility)) return 'portal gerbang'
     if (diMenara(x, z, 0, PAD_MENARA)) return 'menara'

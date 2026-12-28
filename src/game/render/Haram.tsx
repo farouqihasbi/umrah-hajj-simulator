@@ -27,6 +27,7 @@ import { HaramLantaiMataf } from './haram/LantaiMataf'
 import { HaramBasemenFahd } from './haram/BasemenFahd'
 import { ShowIf } from './haram/MasaaUpper'
 import { HaramAtap } from './haram/Atap'
+import { KompleksUtara } from './haram/KompleksUtara'
 import { HaramPerluasan } from './haram/Perluasan'
 import { HaramVertikal } from './haram/Vertikal'
 
@@ -85,6 +86,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <HaramLayanan />
         <HaramMinarets />
         <HaramPerluasan night={night} />
+        <KompleksUtara night={night} />
         <HaramLighting night={night} />
         <Abraj night={night} />
       </ShowIf>
