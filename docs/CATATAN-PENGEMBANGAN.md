@@ -1839,4 +1839,4 @@ Cabang `claude/atap-masjid-lama`, dari `main` (`790f1d8`). Acuan: `docs/RISET-FA
 - **Uji**: 1.105 test, pemeriksaan tipe dan build lulus; 9 jalan otomatis (`rute-atap-lama.json`, `rute-kubah-atap.json`, `rute-menara.json`); misi interior dan umrah selesai.
 - **Belum ada**: jamaah yang salat di hamparan saf atap.
 - **Belum diuji**: FPS di laptop dan HP sungguhan; lama jeda saat pertama kali naik ke atap di HP (di komputer uji 0,2 detik).
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
