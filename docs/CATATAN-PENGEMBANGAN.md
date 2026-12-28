@@ -1812,4 +1812,4 @@ Cabang `claude/batu-tiga-kubah`, dari `main` (`48d2d62`). Acuan: `docs/RISET-FAS
 - **Uji**: 1.094 test, pemeriksaan tipe dan build lulus; 35 jalan otomatis (`rute-kubah-atap.json`, `rute-gerbang.json`, `rute-tangga.json`); misi interior dan umrah selesai.
 - **Belum sesuai F11** (urutan usulan): dinding sekeliling Mataf, atap masjid lama yang polos, kompleks bertingkat di utara Perluasan Raja Abdullah, warna menara (sengaja mengikuti foto).
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan, lalu lanjut dinding sekeliling Mataf") dan digabung ke `main`.
