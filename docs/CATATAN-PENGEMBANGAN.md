@@ -1798,4 +1798,4 @@ Cabang `claude/jembatan-pendek-ajyad`, dari `main` (`5425140`). Acuan: `docs/RIS
 - **Segitiga per layar**, kualitas tinggi, 5 titik kali 8 arah: paling banyak 273.000.
 - **Uji**: 1.093 test, pemeriksaan tipe dan build lulus; 21 jalan otomatis (`rute-jembatan-pendek.json`, `rute-jalur-ajyad.json`, `rute-ajyad.json`, `rute-ujung-safa.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan jembatan") dan digabung ke `main`.
