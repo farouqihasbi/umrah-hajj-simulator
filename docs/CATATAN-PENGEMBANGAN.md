@@ -1734,4 +1734,4 @@ Cabang `claude/ramp-syubaikah`, dari `main` (`ba04f3d`). Acuan: `docs/RISET-TANG
 - **Segitiga per layar**, kualitas tinggi, 11 titik kali 8 arah: paling banyak 273.000.
 - **Uji**: 1.077 test, pemeriksaan tipe dan build lulus; 54 jalan otomatis (`rute-syubaikah.json`, `rute-tangga.json`, `rute-eskalator.json`, `rute-jalur-ajyad.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan ramp") dan digabung ke `main`.
