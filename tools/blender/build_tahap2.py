@@ -55,7 +55,7 @@ def star(n, x, y, r, w, col=GM, h=215, m=LG, k=.54, pts=8, solid=False):
 
 
 def lancip(r, y0, y1, n):
-    """titik lengkung lancip dari kiri ke kanan (sama dengan archPoints di render/haram/gateGeo.ts)"""
+    """titik lengkung lancip dari kiri ke kanan"""
     left = [(-r * math.cos(i / n * math.pi / 2) ** .92, y0 + (y1 - y0) * (.86 * math.sin(i / n * math.pi / 2) + .14 * (i / n) ** 3)) for i in range(n + 1)]
     return left + [(-x, y) for x, y in reversed(left[:-1])]
 

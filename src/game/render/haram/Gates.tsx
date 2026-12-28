@@ -3,29 +3,29 @@ import { useMemo } from 'react'
 import { CuboidCollider } from '@react-three/rapier'
 import { GATES, HH, type Gate } from '../../config/haram'
 import { UPPER_H } from '../../config/fahd'
-import { GATE_SPECS, GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec, jarakDinding, padatGerbang } from '../../config/haramGates'
+import { GATE_SPECS, GERBANG_ABDULLAH, GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec, jarakDinding, padatGerbang } from '../../config/haramGates'
 import { Plaque } from '../madinah/parts'
-import { GATE_COLOR, gateGeometry, type GateMat } from './gateGeo'
 
 const BRONZE = '#8a6a2a'
 
-/** Satu gerbang: portal tiga lengkung atau gerbang Mas'a (gambarnya di Fasad.tsx) atau portal berlengkung lancip dari render/haram/gateGeo.ts. Sumbu lokal: x sepanjang dinding, +z ke luar bangunan. */
+/** Papan nama dan benda padat satu gerbang; gambarnya di Fasad.tsx. Sumbu lokal: x sepanjang dinding, +z ke luar bangunan. */
 function GatePortal({ g }: { g: Gate }) {
   const spec = gateSpec(g), f = useMemo(() => gateFrame(g), [g])
   const { half, pier, h, front, back, clear } = spec
   const W = half * 2, zc = (front - back) / 2, depth = front + back
   const lf = front - 0.5, lb = back >= 1 ? back - 0.5 : back
-  const geo = useMemo(() => (spec.tiga || g.on === 'masaa' ? {} : gateGeometry(spec)), [spec, g]), padat = padatGerbang(spec), ky = h / GERBANG_TIGA.h
+  const padat = padatGerbang(spec), ky = h / GERBANG_TIGA.h
   const name = g.no ? `${g.name} · ${g.no}` : g.name, signW = W - 1, signH = (signW * 224) / 512
   return (
     <group position={[f.x, 0, f.z]} rotation={[0, f.ry, 0]}>
-      {(Object.keys(geo) as GateMat[]).map((k) => <mesh key={k} geometry={geo[k]} castShadow={k === 'marble' || k === 'cream'} receiveShadow><meshStandardMaterial color={GATE_COLOR[k]} roughness={0.5} userData={{ sorot: 0.42 }} /></mesh>)}
       {/* pintu perunggu untuk gerbang yang zonanya belum dibuka */}
       {!spec.open && <mesh position={[0, clear / 2, lf - 2]}><boxGeometry args={[W, clear, 0.4]} /><meshStandardMaterial color={BRONZE} roughness={0.4} metalness={0.7} userData={{ noBrick: true }} /></mesh>}
       {/* papan nama di luar (nama gerbang yang sebenarnya; tidak ada tulisan hiasan) dan penunjuk arah di dalam */}
       {spec.tiga
         ? <><Plaque lines={[name, g.ar]} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ + 0.6]} width={4.4} /><Plaque lines={[`Keluar · Pintu ${g.no}`, 'خروج']} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ - 0.4]} ry={Math.PI} width={4.4} /></>
-        : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, g.on === 'masaa' ? front + 0.12 : lf + 0.2]} width={signW} />}
+        : g.on === 'utara'
+          ? <Plaque lines={[name, g.ar]} position={[0, 15.2, GERBANG_ABDULLAH.dindingZ + 0.4]} width={5.6} />
+          : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, front + 0.12]} width={signW} />}
       {spec.tiga ? null : spec.open
         ? g.on === 'masaa'
           ? <Plaque lines={[g.name, g.ar]} position={[0, 5.4, -lb - 0.2]} ry={Math.PI} width={4} />

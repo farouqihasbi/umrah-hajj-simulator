@@ -5,7 +5,7 @@ import { MASAA, MASAA_ANGLE, fromMasaa, toMasaa } from './world'
 
 /**
  * Ukuran portal tiap gerbang (meter), dalam sumbu lokal gerbang: x sepanjang dinding, y ke atas, +z ke LUAR bangunan.
- * Bentuknya dibuat render/haram/gateGeo.ts dari angka di sini. Letak dari OpenStreetMap; ukuran dan hiasan adalah pendekatan, BUKAN replika resmi.
+ * Bentuknya modul di fasad_haram.glb (tools/blender/build_fasad_haram.py) yang memakai angka yang sama. Letak dari OpenStreetMap; ukuran dan hiasan adalah pendekatan, BUKAN replika resmi.
  */
 export interface GateSpec {
   /** setengah lebar bukaan */ half: number
@@ -14,7 +14,7 @@ export interface GateSpec {
   /** tonjolan ke luar dan ke dalam dari garis dinding */ front: number; back: number
   /** tinggi bebas bukaan (puncak lengkung) dan tinggi awal lengkung */ clear: number; spring: number
   /** tinggi lantai tempat gerbang berdiri (kosong = lantai dasar); `h`, `clear` dan `spring` dihitung dari sini */ y?: number
-  /** portal tiga lengkung dari modul `fs_gerbang` (ukurannya `GERBANG_TIGA`), bukan geometri gateGeo.ts */ tiga?: boolean
+  /** portal tiga lengkung dari modul `fs_gerbang` (ukurannya `GERBANG_TIGA`) */ tiga?: boolean
   /** bisa dilewati? false = pintu tertutup karena zona di belakangnya belum dibuka (data/haramAccess.ts) */ open: boolean
 }
 /**
@@ -22,6 +22,11 @@ export interface GateSpec {
  * dinding dalam bertiga pintu di `dindingZ` setebal `tebal`, tiap pintu setengah lebar `pintu` dan setinggi `pintuH`; `kaki` dan `puncak` lengkungnya. Dari foto; UKURANNYA PERKIRAAN.
  */
 export const GERBANG_TIGA = { h: 30, tiang: 2.35, tiangZ: 2.4, alas: 0.5, pintu: 1.85, pintuH: 5.2, dindingZ: -2.2, tebal: 0.6, kaki: 10.9, puncak: 12.8 } as const
+/**
+ * Muka Gerbang Raja Abdullah (modul `ka_gerbang`, `KG` di skrip yang sama): tiga petak selebar `petak`, empat tiang di `tiang` dan `tiangZ` beralas setengah lebar `alas`, lengkung dari `kaki` sampai `puncak`;
+ * pintunya `KA_GATE`. Susunannya dari docs/RISET-FASAD.md; UKURANNYA PERKIRAAN, kecuali pintunya.
+ */
+export const GERBANG_ABDULLAH = { h: 44, petak: 8, tiang: [4, 12], tiangZ: 4.2, alas: 0.8, dindingZ: 0.6, kaki: 15, puncak: 20.2 } as const
 const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
 const pendek = (h: number): GateSpec => ({ ...MAIN, h, clear: (MAIN.clear * h) / MAIN.h, spring: (MAIN.spring * h) / MAIN.h })
 const MINOR: GateSpec = pendek(25)
@@ -37,7 +42,7 @@ const MASAA_GATE: GateSpec = { half: 5, pier: 3.5, h: 30, front: 0.75, back: 0.5
 export const GATE_SPECS: Record<string, GateSpec> = {
   abdulaziz: { ...MAIN },
   fahd: { ...MAIN },
-  abdullah: { half: KA_GATE.half, pier: 7, h: 44, front: 6, back: 1, clear: 16, spring: 8, open: true },
+  abdullah: { half: KA_GATE.half + 1.5, pier: 6, h: GERBANG_ABDULLAH.h, front: 6, back: 0.3, clear: GERBANG_ABDULLAH.puncak, spring: GERBANG_ABDULLAH.kaki, open: true },
   salam: { ...MASAA_GATE },
 }
 /** empat gerbang utama */
@@ -63,9 +68,11 @@ export function gatePoint(f: GateFrame, lx: number, lz: number): Pt {
   return [f.x + lx * Math.cos(f.ry) + lz * Math.sin(f.ry), f.z - lx * Math.sin(f.ry) + lz * Math.cos(f.ry)]
 }
 export const gateById = (id: string) => GATES.find((g) => g.id === id)!
+/** keempat tiang Gerbang Raja Abdullah; pilar pengapit dan tiang pintunya ada di Gates.tsx dan Perluasan.tsx */
+export const tiangAbdullah = (): [number, number, number, number][] => GERBANG_ABDULLAH.tiang.flatMap((x) => [-1, 1].map((k): [number, number, number, number] => [k * x, GERBANG_ABDULLAH.tiangZ, GERBANG_ABDULLAH.alas, GERBANG_ABDULLAH.alas]))
 /** benda padat di dalam portal tiga lengkung, dalam sumbu lokal gerbang: dua tiang tengah, tiang dinding di antara pintu, dan kedua menara pengapit. [x, z, setengah lebar, setengah dalam] */
 export const padatGerbang = (s: GateSpec): [number, number, number, number][] => {
-  if (!s.tiga) return []
+  if (!s.tiga) return s === GATE_SPECS.abdullah ? tiangAbdullah() : []
   const q = GERBANG_TIGA, sela = q.tiang - q.pintu
   return ([-1, 1] as const).flatMap((k): [number, number, number, number][] => [
     [k * q.tiang, q.tiangZ, q.alas, q.alas], [k * q.tiang, q.dindingZ, sela, q.tebal / 2], [k * (s.half - sela / 2), q.dindingZ, sela / 2, q.tebal / 2],

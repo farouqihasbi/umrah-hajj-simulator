@@ -2,9 +2,11 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GATES, HH, KA_EXT, distSeg, inPoly, type Pt } from '../../config/haram'
-import { gateSpec } from '../../config/haramGates'
-import { BRIDGE, KA_TOP } from '../../config/perluasan'
+import { GERBANG_ABDULLAH, gateById, gateFrame, gatePoint, gateSpec, padatGerbang } from '../../config/haramGates'
+import { MENARA } from '../../config/menaraHaram'
+import { BRIDGE, KA_GATE, KA_TOP } from '../../config/perluasan'
 import { KA_Y } from '../../config/perluasanDasar'
+import { blockedAt } from '../../data/haramObstacles'
 import { KA_WALLS } from '../../data/perluasan'
 import { KA_MELAR, KA_W, fasadAbdullah, isiAtas, petakAtas, petakBawah, type KaModName, type PetakKa } from './fasadAbdullah'
 
@@ -52,4 +54,21 @@ test('petaknya menghadap ke luar, dan lengkung serta jendelanya tidak ditarik le
 test("sisi panjang timur dan barat: dari pojok dekat Ka'bah dua lengkung, gerbang, lima lengkung, gerbang, lalu lima lengkung", () => {
   const pola = 'LLGLLLLLGLLLLL', baca = (i: number, balik: boolean) => { const l = diSisi(petakBawah(), sisi(KA_EXT, i)).isi.map(({ m }) => m.m as KaModName).filter((m) => m === 'ka_gapura' || m === 'ka_lengkung').map((m) => (m === 'ka_gapura' ? 'G' : 'L')); return (balik ? l.reverse() : l).join('') }
   expect(baca(0, true)).toBe(pola); expect(baca(5, false)).toBe(pola)
+})
+
+test('muka Gerbang Raja Abdullah: tiga petak lengkung sejajar dengan ketiga pintunya, ukurannya sama dengan skrip pembuatnya', () => {
+  const g = GERBANG_ABDULLAH, s = gateSpec(gateById('abdullah')), py = readFileSync(join(dir, 'tools/blender/build_fasad_haram.py'), 'utf8')
+  const kg = Object.fromEntries([...py.match(/^KG = \{(.*)\}/m)![1].matchAll(/'(\w+)': (-?[\d.]+)[,}]?/g)].map((m) => [m[1], Number(m[2])]))
+  expect(kg).toMatchObject({ half: s.half, pier: s.pier, h: g.h, depan: s.front, dinding: g.dindingZ, petak: g.petak, pintu: KA_GATE.leaf / 2, pintuH: KA_GATE.h, kaki: g.kaki })
+  expect(g.petak).toBeCloseTo(KA_GATE.leaf + KA_GATE.pier, 6); expect(g.tiang).toEqual([g.petak / 2, (3 * g.petak) / 2] as never)
+  for (const l of [0, 1, 2]) { const b = box(`ka_gerbang_lod${l}`); expect(b.max[0]).toBeGreaterThanOrEqual(s.half + s.pier - 0.01); expect(b.max[0]).toBeLessThan(s.half + s.pier + 0.6); expect(b.max[1]).toBeGreaterThan(KA_Y.top); expect(b.max[1]).toBeLessThanOrEqual(g.h + 0.05) }
+})
+test('Gerbang Raja Abdullah bisa dilalui di ketiga pintunya; tiangnya padat dan portalnya tidak menabrak menara', () => {
+  const g = gateById('abdullah'), f = gateFrame(g), s = gateSpec(g), halang = (x: number, z: number) => { const p = gatePoint(f, x, z); return blockedAt(p[0], 0, p[1]) }
+  for (const x of [-8, 0, 8]) for (let z = -5; z <= 9; z += 0.25) expect(halang(x, z), `${x} ${z}`).toBeNull()
+  const tiang = padatGerbang(s); expect(tiang).toHaveLength(4)
+  for (const [x, z] of tiang) expect(halang(x, z)).toBe('portal gerbang')
+  // lebar jalan di antara tiang: kursi roda dan pendampingnya
+  expect(GERBANG_ABDULLAH.petak - 2 * GERBANG_ABDULLAH.alas).toBeGreaterThan(6)
+  for (const m of MENARA.filter((q) => q.h > 100)) { const dx = m.x - f.x, dz = m.z - f.z, lx = Math.abs(dx * Math.cos(f.ry) - dz * Math.sin(f.ry)); expect(lx - m.w).toBeGreaterThan(s.half + s.pier) }
 })

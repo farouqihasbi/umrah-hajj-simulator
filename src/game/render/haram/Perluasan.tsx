@@ -105,7 +105,7 @@ function Bridges() {
   )
 }
 
-/** Gerbang Raja Abdullah dibagi tiga pintu setinggi 13 m: dua pilar tengah, ambang perunggu, dan enam daun pintu yang terbuka ke dalam. Sumbu lokal sama dengan portalnya (+z ke luar) */
+/** Gerbang Raja Abdullah dibagi tiga pintu setinggi 13 m: dua pilar tengah, ambang perunggu di sisi dalam, dan enam daun pintu yang terbuka ke dalam (gambar daunnya ikut modul `ka_gerbang`). Sumbu lokal sama dengan portalnya (+z ke luar) */
 function GateLeaves() {
   const f = gateFrame(GATES.find((g) => g.id === 'abdullah')!), { leaf, pier, h, half } = KA_GATE, c = (leaf + pier) / 2
   const bronze = <meshStandardMaterial color={BRONZE} roughness={0.4} metalness={0.7} userData={{ noBrick: true }} />
@@ -117,7 +117,6 @@ function GateLeaves() {
       </RigidBody>
       {[-c, c].map((x) => <mesh key={x} position={[x, h / 2, 0]} castShadow><boxGeometry args={[pier, h, 1.2]} /><meshStandardMaterial color={KREM} roughness={0.4} userData={{ noBrick: true }} /></mesh>)}
       <mesh position={[0, h + 1.5, 0]}><boxGeometry args={[half * 2, 3, 0.5]} />{bronze}</mesh>
-      {[-2 * c, 0, 2 * c].flatMap((x) => [-1, 1].map((s) => <mesh key={`${x}${s}`} position={[x + s * (leaf / 2 - 0.16), h / 2, -0.6 - leaf / 4]}><boxGeometry args={[0.22, h - 0.2, leaf / 2]} />{bronze}</mesh>))}
     </group>
   )
 }

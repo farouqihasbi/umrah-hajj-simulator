@@ -65,7 +65,21 @@ Sumber: foto udara F3 dan satelit F4 (2019), ditambah render model 3D yang dikir
 | Tingkat atas: jendela ramping berkelompok | F3 | kelompok enam jendela, jarak 3,4 m |
 
 **Perkiraan**: warna hijau dan kremnya (di F3 lubangnya tampak gelap), bagian bawah sisi Ka'bah (tertutup di foto), seluruh sisi utara selain letak pintunya (2019 masih dibangun), banyaknya lengkung sesudah gerbang kedua.
-Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; teras berkubah kecil menggantung di konsol, di foto menerus ke bawah; atap teratas mengikuti tinggi 42 m di peta, sedangkan di F3 tingkat atas tampak lebih tinggi; bangunan panjang di atas atap (F11) belum ada; muka Gerbang Raja Abdullah masih bentuk lama, di F11 tiga lengkung bertiang.
+Berbeda dari aslinya: gerbang yang menyela sisi panjang belum bisa dilewati; teras berkubah kecil menggantung di konsol, di foto menerus ke bawah; atap teratas mengikuti tinggi 42 m di peta, sedangkan di F3 tingkat atas tampak lebih tinggi; bangunan panjang di atas atap (F11) belum ada.
+
+## Muka Gerbang Raja Abdullah (2026-12-28)
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Tiga lengkung luar dan tiga lengkung dalam, tiga balkon di tengahnya, bergaya gerbang lama | uraian Sayidaty (S1) | sama |
+| Dua menara di gerbang | S1, peta | letak dari peta: 25 m di kiri dan kanan sumbunya |
+| Tiga pintu, masing-masing 7 × 13 m | Al-Madina 933973, Al Jazeera 2026-05-25 | sama |
+| Empat tiang bundar, lengkung berselang gelap-terang, bingkai hijau, tiga jendela bertiga, deret relung kecil, bidang batu, pelipit yang turun di kedua ujungnya, pagar puncak | F11 | sama, digambar sendiri |
+| Pilar batu bertingkat, pita ukir, medali bundar, jendela ramping | F11 | sama; medalinya **kosong** |
+| Pintu dan kaca berkisi hijau | F11 | sama |
+
+**Perkiraan**: semua ukuran selain pintunya. Tinggi tiap bagian dihitung dari gambar F11 dengan pembanding tinggi dinding 35,5 m, lalu bagian puncaknya dinaikkan ±2 m supaya menutup tingkat atas setinggi 42 m; puncaknya 44 m.
+Berbeda dari F11: di sana kedua menara menempel di pilar gerbang, di permainan ada jarak ±1,5 m karena letaknya mengikuti peta. **Foto dekat gerbang aslinya belum ditemukan**, jadi warna hijau dan hiasannya belum dipastikan.
 
 ## Gerbang Raja Fahd (79)
 
@@ -73,10 +87,12 @@ Foto F10 (2023) memperlihatkan tiga lengkung berselang gelap-terang, bidang sisi
 
 ## Belum dikerjakan
 
-- Muka Gerbang Raja Abdullah (tiga lengkung bertiang) dan bangunan di atas atap perluasannya.
+- Bangunan di atas atap Perluasan Raja Abdullah.
 - Tulisan di medali dan di atas pintu.
 
-## Foto
+## Foto dan tulisan
+
+- S1. Sayidaty, node 200411 (sayidaty.net): uraian Gerbang Raja Abdullah. Hanya terbaca lewat ringkasan mesin pencari; halamannya sendiri belum bisa dibuka dari sini.
 
 - F3: lihat `docs/RISET-TANGGA.md` (Great Mosque of Mecca1.jpg, 2019).
 - F1, F5, F6, F7: lihat `docs/RISET-TANGGA.md`.

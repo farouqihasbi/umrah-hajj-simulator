@@ -15,7 +15,7 @@ Menggantikan gaya balok mainan. Bagian README di bawah yang menyebut balok, stud
 - **Mas'a**: `public/assets/buildings/masaa.glb` dari `tools/blender/build_tahap3.py`: lantai dua arah dengan jalur kursi roda, bukit Safa dan Marwah, lampu hijau, plafon, tiang, dan meja Zamzam; ditata `render/haram/masaaModules.ts`.
 - **Masyair**: `public/assets/buildings/masyair.glb` dari `tools/blender/build_tahap5.py`: tenda Mina, jumrah dan jembatannya, Jabal Rahmah, potongan Masjid Namirah dan Masy'aril Haram, pohon mimba, lampu, papan batas, tikar dan kerikil. Denah dari OpenStreetMap (`tools/data_masyair.py` → `data/masyairOsm.ts`); ditata `render/masyair/modules.ts`, digambar `render/masyair/Masyair.tsx`. Hanya lantai dasar jembatan yang bisa dijelajahi, Jabal Rahmah belum bisa didaki, dan Masjid Namirah didekatkan ke Jabal Rahmah.
 - **Madinah, bandara, hotel, bus**: `nabawi.glb` (Masjid Nabawi dan Bir Ali) dan `layanan.glb` (bus, mobil, hotel, bandara, kurma, perabot) dari `tools/blender/build_tahap6_nabawi.py` dan `build_tahap6_layanan.py`. Payung halaman membuka dan menutup menurut waktu permainan. Ukuran dan sumber: `docs/UKURAN.md`.
-- **Gerbang**: `render/haram/gateGeo.ts` membuat portal berlengkung lancip dari `GATE_SPECS`, dipakai juga gerbang 38 Masjid Nabawi. Model balok (`gate_*.glb`, `nabawi_gate.glb`, `brick_*.glb`) dihapus.
+- **Gerbang** (diganti 2026-12-27/28 oleh modul di `fasad_haram.glb`): `render/haram/gateGeo.ts` membuat portal berlengkung lancip dari `GATE_SPECS`, dipakai juga gerbang 38 Masjid Nabawi. Model balok (`gate_*.glb`, `nabawi_gate.glb`, `brick_*.glb`) dihapus.
 - **Video pembuka**: `video/` (Remotion) merangkai empat adegan Blender Cycles dari `tools/blender/render_video.py`.
 - **Beban gambar**: sekitar 420–690 ribu segitiga dan 190–480 draw call di titik yang diperiksa. **FPS di HP sungguhan belum diukur**; bila berat, pilih kualitas Rendah.
 - **Batasan**: grafis di browser tidak sehalus videonya; gerakan shalat masih ilustrasi dan belum ditinjau pembimbing manasik; hiasan dan ukuran gerbang adalah pendekatan, bukan replika resmi.
@@ -1735,3 +1735,16 @@ Cabang `claude/ramp-syubaikah`, dari `main` (`ba04f3d`). Acuan: `docs/RISET-TANG
 - **Uji**: 1.077 test, pemeriksaan tipe dan build lulus; 54 jalan otomatis (`rute-syubaikah.json`, `rute-tangga.json`, `rute-eskalator.json`, `rute-jalur-ajyad.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan ramp") dan digabung ke `main`.
+
+## Muka Gerbang Raja Abdullah (2026-12-28)
+
+Cabang `claude/gerbang-abdullah`, dari `main` (`7b3d64f`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Portal lama** berlengkung lancip tunggal diganti modul `ka_gerbang`: tiga lengkung luar di atas empat tiang, tiga lengkung dalam berpintu, tiga jendela berbalkon, deret relung, pilar batu bertingkat, pelipit dan pagar puncak. Lebar 38 m, puncak 44 m.
+- **Jalannya** tetap tiga pintu 7 × 13 m. Keempat tiang baru padat dan dikenal navigasi serta jamaah.
+- **`gateGeo.ts` dihapus**: tidak ada lagi yang memakainya.
+- **Berkas** `fasad_haram.glb` 1.737 → 2.061 KB (batas test naik dari 1,9 ke 2,1 MB); diunduh setelah kawasan Haram tampil.
+- **Segitiga per layar**, kualitas tinggi, 5 titik di sekitar gerbang kali 8 arah: paling banyak 259.000. Kamera foto udara di depan gerbang (tinggi 30 m, tidak bisa dicapai pemain) 375.000.
+- **Uji**: 1.076 test, pemeriksaan tipe dan build lulus; 33 jalan otomatis (`rute-gerbang-abdullah.json`, `rute-pintu.json`, `rute-lantai-atas.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

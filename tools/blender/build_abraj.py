@@ -75,7 +75,7 @@ def run_frame(a, b):
     return (lambda u, v, d: V(a[0] + dx * u - dz * d, v, a[1] + dz * u + dx * d)), l
 def sub(F, u0, v0=0.0, d0=0.0): return lambda u, v, d: F(u0 + u, v0 + v, d0 + d)
 def lancip(r, y0, y1, n):
-    """lengkung lancip dari kiri ke kanan (sama dengan archPoints di render/haram/gateGeo.ts)"""
+    """lengkung lancip dari kiri ke kanan"""
     L = [(-r * math.cos(i / n * math.pi / 2) ** .92, y0 + (y1 - y0) * (.86 * math.sin(i / n * math.pi / 2) + .14 * (i / n) ** 3)) for i in range(n + 1)]
     return L + [(-x, y) for x, y in reversed(L[:-1])]
 

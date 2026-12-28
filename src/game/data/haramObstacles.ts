@@ -62,11 +62,11 @@ function inFacility(x: number, z: number, pad: number, lantai = 0) {
 }
 /** jarak bebas orang dari badan menara */
 const PAD_MENARA = 0.35
-/** tiang, tiang pintu dan menara portal gerbang bangunan utama (render/haram/Gates.tsx) */
+/** tiang, tiang pintu dan menara portal gerbang (render/haram/Gates.tsx) */
 const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
 const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, isi }) => {
   const dx = x - f.x, dz = z - f.z
-  if (Math.abs(dx) > 14 || Math.abs(dz) > 14) return false
+  if (Math.abs(dx) > 16 || Math.abs(dz) > 16) return false
   const lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
   return isi.some(([a, b, hw, hd]) => Math.abs(lx - a) < hw + pad && Math.abs(lz - b) < hd + pad)
 })
