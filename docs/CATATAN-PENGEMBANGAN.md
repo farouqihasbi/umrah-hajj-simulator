@@ -1825,4 +1825,4 @@ Cabang `claude/dinding-mataf`, dari `main` (`ada9b9f`). Acuan dan perbedaannya: 
 - **Uji**: 1.100 test, pemeriksaan tipe dan build lulus; 76 jalan otomatis (`rute-dinding-mataf.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-lantai-atas.json`, `rute-eskalator.json`); misi interior dan umrah selesai.
 - **Perkiraan**: semua ukuran selain jarak ±15 m. Di foto 2019 sisi timur berbukaan persegi, bukan lengkung.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayang") dan digabung ke `main`.
