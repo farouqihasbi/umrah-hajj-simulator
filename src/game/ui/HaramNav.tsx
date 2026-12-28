@@ -6,6 +6,7 @@ import { BASEMEN_POLY } from '../config/basemenFahd'
 import { BASEMENT } from '../config/lantaiMataf'
 import { PELAT_15 } from '../config/pintuMasaa'
 import { mezanin } from '../config/fahd'
+import { DENAH_UJUNG } from '../config/ujungSafa'
 import { KAABA_CORNERS, MASAA, MASAA_ANGLE, MASAA_AT, fromMasaa, kaabaToWorld } from '../config/world'
 import { HOTELS_NEAR } from '../config/abraj'
 import { ABRAJ_PARTS } from '../data/abrajOsm'
@@ -55,6 +56,7 @@ export function HaramNavScreen() {
             <rect x={VB.x0} y={VB.z0} width={VB.w} height={VB.h} fill="#eef2f0" />
             {CITY_PTS.map((p, i) => <polygon key={i} points={p} fill="#cfd8d4" />)}
             <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} transform={`translate(${MASAA_AT[0]} ${MASAA_AT[1]}) rotate(${(-MASAA_ANGLE * 180) / Math.PI})`} fill={floor === 1 ? '#e6e9e7' : '#e0efea'} stroke="#9fb3ac" />
+            <polygon points={pts(DENAH_UJUNG)} fill="#cfd8d4" stroke="#7f968e" strokeWidth={1.5} />
             <polygon points={pts(MAIN_OUTER)} fill={floor === 0 ? '#fafcfb' : '#e6e9e7'} stroke="#7f968e" strokeWidth={1.5} />
             {floor === 1 && <polygon points={pts(RING_ROOF)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}
             {floor === 3 && <polygon points={pts(MAIN_OUTER)} fill="#fafcfb" stroke="#0E4F45" strokeWidth={1.5} />}

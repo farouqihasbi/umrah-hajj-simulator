@@ -53,7 +53,7 @@ A = Petak(1024)
 for n, *r in (('marmer', 0, 0, 400, 560), ('lozenge', 404, 0, 200, 200), ('kisi', 608, 0, 200, 200), ('kisi_halus', 812, 0, 208, 200), ('ukir', 404, 204, 200, 200), ('fris', 608, 204, 412, 146), ('pita', 608, 354, 412, 100),
               ('genting', 404, 408, 200, 150), ('sisik', 608, 458, 200, 200), ('gelap_pintu', 812, 458, 208, 200), ('granit', 0, 564, 200, 90), ('krem', 204, 564, 196, 90), ('putih', 404, 562, 96, 96), ('emas', 504, 562, 100, 96),
               ('hijau', 0, 658, 96, 60), ('kelabu', 100, 658, 96, 60), ('tua', 200, 658, 96, 60), ('bousir_krem', 300, 662, 100, 96), ('bousir_emas', 404, 662, 100, 96), ('gigi', 508, 662, 300, 60), ('medali', 812, 662, 208, 208), ('muqarnas', 0, 762, 400, 120),
-              ('kayu', 404, 762, 200, 200), ('hitam', 608, 726, 96, 60), ('plafon', 608, 790, 200, 200), ('kaki', 0, 886, 400, 60), ('panel', 812, 876, 200, 140), ('corbel', 0, 952, 400, 66), ('kisi_hijau', 404, 966, 200, 52)): A.region(n, *r)
+              ('kayu', 404, 762, 200, 200), ('hitam', 608, 726, 96, 60), ('bata', 708, 726, 100, 60), ('plafon', 608, 790, 200, 200), ('kaki', 0, 886, 400, 60), ('panel', 812, 876, 200, 140), ('corbel', 0, 952, 400, 66), ('kisi_hijau', 404, 966, 200, 52)): A.region(n, *r)
 rng = np.random.default_rng(11)
 
 
@@ -171,6 +171,9 @@ isi('kisi_hijau', (14, 62, 42), 90, 90)      # kisi pintu dan jendela Perluasan 
 for i in range(-1, 5):
     for a, b in (((i * 50, -1), (i * 50 + 50, 53)), ((i * 50 + 50, -1), (i * 50, 53))): garis('kisi_hijau', [a, b], 3, (36, 98, 66), 200, 100)
     lingkar('kisi_hijau', i * 50 + 25, 26, 6, (176, 146, 74), 215, 85, 120, k=8); lingkar('kisi_hijau', i * 50, 0, 6, (176, 146, 74), 215, 85, 120, k=8); lingkar('kisi_hijau', i * 50, 52, 6, (176, 146, 74), 215, 85, 120, k=8)
+isi('bata', (176, 74, 58), 128, 110)      # satu juring kubah merah bata, dengan rusuk terang di kedua tepinya
+for y in range(0, 61, 12): garis('bata', [(0, y), (100, y)], 1.4, (160, 64, 50), 96, 120)
+for x in (1, 99): garis('bata', [(x, 0), (x, 60)], 4, (226, 170, 150), 190, 100)
 tex = A.bake(OUT, 'atlas_fasad', 1.5)
 M = {'fasad_batu': pbr('fasad_batu', tex), 'menara': pbr('menara', tex)}      # gambar yang sama; bahannya terpisah karena menara disorot lebih terang di malam hari
 B = 'fasad_batu'
@@ -218,7 +221,7 @@ def lubang(m, n, x0, x1, y0, y1, z, cx, L, du, dv, bawah=None, dalam=0, nd=None)
         t = [(a + (c - a) * min(1, max(0, X / du - u0)), d - (d - b) * min(1, (v1 - Y) / dv)) for X, Y in P4]; m.quad(B, [V(X, Y, z) for X, Y in P4], t)
     if dalam:
         nd = nd or n; e = U(nd); t = [(e[0], e[1]), (e[2], e[1]), (e[2], e[3]), (e[0], e[3])]
-        for p, q in zip([(-r, yb)] + L, L + [(r, yb)]): m.quad(B, [V(cx + p[0], p[1], z), V(cx + p[0], p[1], z - dalam), V(cx + q[0], q[1], z - dalam), V(cx + q[0], q[1], z)][::-1], t)
+        for p, q in zip([(-r, yb)] + L, L + [(r, yb)]): m.quad(B, [V(cx + p[0], p[1], z), V(cx + p[0], p[1], z - dalam), V(cx + q[0], q[1], z - dalam), V(cx + q[0], q[1], z)], t)      # menghadap ke dalam lubang
 def isi_lengkung(m, n, cx, L, bawah, z, du, dv):
     """bidang di dalam lengkung (kisi jendela), dibelah menurut titik lengkungnya"""
     a, b, c, d = U(n); r = -L[0][0]
@@ -511,7 +514,7 @@ def fs_gerbang():
 # ---------------------------------------------------------------- fasad Mas'a, setinggi 30 m (docs/RISET-FASAD.md, "Fasad Mas'a")
 # Dari foto udara dan satelit 2019: dinding panjang yang lurus, lengkung besar tiap ±10 m dengan jendela bertingkat di dalamnya, pelipit, deret jendela kecil, tembok atap putih berlubang tiga-tiga.
 # Rincian di dalam lengkung, pintu dan gerbangnya PERKIRAAN: foto dekat dari pelataran timur belum ditemukan. Ukurannya sama dengan src/game/render/haram/fasadMasaa.ts.
-HM = 30.0; MS_LEBAR = {'ms_lengkung': 9.85, 'ms_pintu': 4.5, 'ms_gerbang': 17.0, 'ms_muka': 13.0, 'ms_mezanin': 4.5}; MS_SAMBUNG = {'ms_polos': 1.0, 'ms_atas': 9.85, 'ms_sudut': 1.9}
+HM = 30.0; MS_LEBAR = {'ms_lengkung': 9.85, 'ms_pintu': 4.5, 'ms_gerbang': 17.0, 'ms_muka': 13.0, 'ms_mezanin': 4.5}; MS_SAMBUNG = {'ms_polos': 1.0, 'ms_atas': 9.85, 'ms_sudut': 1.9, 'ms_safa': 41.0, 'ms_kubah': 29.0}
 MZ, ATAP = .55, 20.4        # tonjolan muka dinding dari dasar relung, dan awal mahkota
 MS_R, MS_YS = 3.55, 15.4    # jari-jari dan kaki lengkung besar
 MS_GERBANG = {'half': 5.0, 'kaki': 4.4, 'puncak': 8.6}; MS_MUKA = {'half': 5.3, 'h': 5.0}; MS_MEZ = (5.25, 8.85)
@@ -624,7 +627,54 @@ def ms_sudut(lod=0):
             if d and lod == 0 and i == 0:
                 for yy, up in ((y0, False), (y1, True)): rata(m, 'putih', -r - d, r + d, yy, -r - d, r + d, up)
     rata(m, 'putih', -r - .06, r + .06, HM + .12, -r - .06, r + .06); return m
-BUAT_MS = {'ms_lengkung': ms_lengkung, 'ms_pintu': ms_pintu, 'ms_gerbang': ms_gerbang, 'ms_muka': ms_muka, 'ms_mezanin': ms_mezanin, 'ms_polos': ms_polos, 'ms_atas': ms_atas, 'ms_sudut': ms_sudut}
+# ujung Safa: dinding setinggi 30 m yang membulat, dari pojok ke pojok dinding selatan, dan kubah merah berleher jendela di atasnya (docs/RISET-FASAD.md, "Ujung Safa"). Angkanya sama dengan src/game/config/ujungSafa.ts
+SAFA = {'half': 20.5, 'tonjol': 12.0, 'kubah': 14.5, 'leher': 4.2, 'puncak': 10.0}
+SF_R = (SAFA['half'] ** 2 + SAFA['tonjol'] ** 2) / (2 * SAFA['tonjol']); SF_A = math.asin(SAFA['half'] / SF_R); SF_L = MS_LEBAR['ms_lengkung']; SF_N = (2 * SF_A * SF_R - 3 * SF_L) / 4
+def lengkungkan(ke, dari, s0, R, cz, maks=3.0):
+    """salin mesh datar `dari` ke `ke`, dilengkungkan mengelilingi sumbu tegak di (0, cz): x menjadi jarak di sepanjang busur dari `s0`, z jarak ke luar dari jari-jari `R`; bidang yang lebar dibelah supaya ikut membulat"""
+    def P(v): a = (s0 + v.x) / R; return V((R + v.z) * math.sin(a), v.y, (R + v.z) * math.cos(a) + cz)
+    for mat, idx, uv in dari.f:
+        p = [dari.v[i] for i in idx]; X = [q.x for q in p]; k = max(1, math.ceil((max(X) - min(X)) / maks - 1e-6))
+        if k == 1 or len(p) != 4: ke.quad(mat, [P(q) for q in p], uv); continue
+        L = lambda a, b, t: a + (b - a) * t; M2 = lambda a, b, t: (L(a[0], b[0], t), L(a[1], b[1], t)); d = 0 if abs(p[1].x - p[0].x) + abs(p[2].x - p[3].x) >= abs(p[3].x - p[0].x) + abs(p[2].x - p[1].x) else 1; p, uv = p[d:] + p[:d], list(uv[d:]) + list(uv[:d])
+        for j in range(k): a, b = j / k, (j + 1) / k; ke.quad(mat, [P(L(p[0], p[1], a)), P(L(p[0], p[1], b)), P(L(p[3], p[2], b)), P(L(p[3], p[2], a))], [M2(uv[0], uv[1], a), M2(uv[0], uv[1], b), M2(uv[3], uv[2], b), M2(uv[3], uv[2], a)])
+def sf_sempit():
+    """petak sempit di antara lengkung besar: jendela lancip di bawah, ambang berukir, jendela berlengkung batu selang-seling di atas"""
+    W = SF_N; m = Mesh(); w = W / 2; dasar_ms(m, W); E, J, K = lancip(.95, 6.6, 8.4, 5), dua_pusat(1.0, 16.4, 17.2, 7, k=2), dua_pusat(1.0, 16.4, 17.2, 7, .5, k=2)
+    lubang(m, 'marmer', -w, w, ALAS, 10.2, MZ, 0, E, 4, 5.6, 2.3, .42, 'krem'); ubin(m, 'kisi', -.97, .97, 2.3, 6.6, MZ - .4, 1.05, 1.05, -.97, 2.3); isi_ms(m, 'kisi', 0, E, 6.6, MZ - .4, 1.05, 1.05); bingkai(m, 0, E, lancip(1.25, 6.6, 8.85, 5), MZ, MZ + .1, ('krem',))
+    for q in (-1.1, 1.1): balok(m, 'krem', q - .15, q + .15, 2.3, 6.6, MZ, MZ + .1, atas=False, bawah=False)
+    balok(m, 'ukir', -1.25, 1.25, 1.2, 2.3, MZ, MZ + .16, 'putih', (0, 0, 1, .45)); balok(m, 'putih', -1.4, 1.4, 2.3, 2.5, MZ, MZ + .3); balok(m, 'putih', -1.55, 1.55, 10.2, 10.5, MZ, MZ + .32); balok(m, 'ukir', -1.4, 1.4, 10.5, 11.6, MZ, MZ + .14, 'putih', (0, 0, 1, .45))
+    lubang(m, 'marmer', -w, w, 10.2, ATAP, MZ, 0, J, 4, 5.6, 12.4, .42, 'krem'); ubin(m, 'kisi', -1.0, 1.0, 12.4, 17.1, MZ - .4, 1.05, 1.05, -1.0, 12.4); isi_ms(m, 'kisi', 0, dua_pusat(1.02, 17.1, 17.2, 6, k=1), 17.1, MZ - .4, 1.05, 1.05); bingkai(m, 0, J, K, MZ, MZ + .12, ('putih', 'tua'))
+    for q in (-1, 1):
+        a, b = sorted((q, q * 1.5))
+        for i in range(5): muka(m, 'tua' if i % 2 else 'putih', a, b, 12.4 + i * .8, 13.2 + i * .8, MZ + .12); samping(m, 'putih', q * 1.5, 12.4 + i * .8, 13.2 + i * .8, MZ, MZ + .12, q)
+    balok(m, 'putih', -1.7, 1.7, 12.1, 12.4, MZ, MZ + .28); mahkota(m, W, jendela=False); jendela_kecil(m, 0, MZ); return m
+def atap_safa(m, k=16):
+    """atap di antara dinding ujung dan busurnya"""
+    P = [(SF_R * math.sin(-SF_A + 2 * SF_A * i / k), SF_R * math.cos(-SF_A + 2 * SF_A * i / k) + SAFA['tonjol'] - SF_R) for i in range(k + 1)]; a, b, c, d = U('krem')
+    for p, q in zip(P, P[1:]): m.quad(B, [V(p[0], 29.6, p[1]), V(q[0], 29.6, q[1]), V(q[0], 29.6, -.5), V(p[0], 29.6, -.5)], [(a, b), (c, b), (c, d), (a, d)])
+def ms_safa():
+    m = Mesh(); s = -SF_A * SF_R; kolom = ms_lengkung()
+    for x in (-MS_R - 1.0, MS_R + 1.0): tiang(kolom, x, MZ + .36, ALAS, MS_YS - .9, .3, 'putih', 8); balok(kolom, 'granit', x - .42, x + .42, 0, ALAS, 0, MZ + .8, 'granit', bawah=False); balok(kolom, 'putih', x - .45, x + .45, MS_YS - .9, MS_YS - .3, MZ, MZ + .85)
+    for bagian, w in ((sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N)): lengkungkan(m, bagian, s + w / 2, SF_R, SAFA['tonjol'] - SF_R); s += w
+    atap_safa(m); return m
+def ms_kubah(lod=0):
+    """kubah ujung Safa: leher bundar dengan dua belas jendela berlengkung di antara tiang tempel, pelipit, kubah merah landai berusuk, dan pucuk emas. Asal: pusat kubah di permukaan atap"""
+    m = Mesh(); R, h, H1 = SAFA['kubah'], SAFA['leher'], SAFA['puncak']; n = 12; W = 2 * math.pi * (R - .5) / n; p = Mesh(); w = W / 2; r = 2.35; N = (6, 3, 2)[lod]; L = dua_pusat(r, .5, 1.05, N, k=1)
+    if lod == 2: muka(p, 'putih', -w, w, 0, h - .5, 0); isi_lengkung(p, 'gelap_pintu', 0, L, .5, .03, 1.6, 1.6)
+    else:
+        lubang(p, 'putih', -w, w, 0, h - .5, 0, 0, L, 4, 5, .5, .35 if lod == 0 else 0, 'krem'); isi_ms(p, 'gelap_pintu', 0, L, .5, -.33 if lod == 0 else .01, 2.4, 2.4); balok(p, 'putih', -w - .22, -w + .22, 0, h - .5, 0, .22, atas=False, bawah=False)
+        if lod == 0: bingkai(p, 0, L, dua_pusat(r, .5, 1.05, N, .2, k=1), 0, .08, ('krem',)); [balok(p, 'putih', x - .06, x + .06, .5, 3.4, -.33, -.2, atas=False, bawah=False) for x in (-.8, .8)]
+    lis(p, 'kaki', W, h - .5, h, .5, 4); g = (3, 2, 1)[lod]
+    for i in range(n): lengkungkan(m, p, i * W, R - .5, 0, (2.5, 4, 8)[lod])
+    k = 24; J = (5, 2, 1)[lod]; naik = H1 - h; Rb = ((R + .1) ** 2 + naik ** 2) / (2 * naik); a1 = math.asin((R + .1) / Rb); t = U('bata')
+    for i in range(k):
+        for j in range(J):
+            q0, q1 = a1 * (1 - j / J), a1 * (1 - (j + 1) / J); P = [(Rb * math.sin(q), H1 - Rb * (1 - math.cos(q)), e * math.tau / k) for q, e in ((q0, i), (q0, i + 1), (q1, i + 1), (q1, i))]; V4 = [V(x * math.sin(e), y, x * math.cos(e)) for x, y, e in P]; u = [(t[0], t[1] + (t[3] - t[1]) * j / J), (t[2], t[1] + (t[3] - t[1]) * j / J), (t[2], t[1] + (t[3] - t[1]) * (j + 1) / J), (t[0], t[1] + (t[3] - t[1]) * (j + 1) / J)]
+            m.quad(B, V4 if j < J - 1 else V4[:3], u if j < J - 1 else u[:3])
+    if lod < 2: m.lathe(B, [(1.1, 0), (.9, .3), (.25, .6), (.55, 1.1), (.2, 1.6), (.4, 2.0), (.12, 2.5), (0, 3.4)], 10 if lod == 0 else 6, V(0, H1 - .1, 0), U('emas'))
+    return m
+BUAT_MS = {'ms_lengkung': ms_lengkung, 'ms_pintu': ms_pintu, 'ms_gerbang': ms_gerbang, 'ms_muka': ms_muka, 'ms_mezanin': ms_mezanin, 'ms_polos': ms_polos, 'ms_atas': ms_atas, 'ms_sudut': ms_sudut, 'ms_safa': ms_safa, 'ms_kubah': ms_kubah}
 
 # ---------------------------------------------------------------- fasad Perluasan Raja Abdullah, setinggi 35,5 m, dan tingkat atasnya sampai 42 m (docs/RISET-FASAD.md, "Fasad Raja Abdullah")
 # Dari foto udara 2019. Sisi luar: lengkung tinggi berbatu selang-seling tiap ±10,6 m, bingkai persegi berukir, celah gelap mendatar di bawah pelipit. Sisi Ka'bah: gerbang menonjol berlengkung satu,
@@ -909,7 +959,7 @@ BUAT |= BUAT_MS | BUAT_KA
 MAJU = .2     # modul dinding dimajukan dari garis dinding, supaya kisi jendelanya yang menjorok ke dalam tidak tertutup dinding batu polos di belakangnya
 def benda(n, lod, m):
     o = to_object(f'{n}_lod{lod}', m, M, 30)
-    if n not in ('fs_gerbang', 'ms_sudut', 'ka_gerbang'): o.data.transform(Matrix.Translation((0, -MAJU, 0)))
+    if n not in ('fs_gerbang', 'ms_sudut', 'ka_gerbang', 'ms_safa', 'ms_kubah'): o.data.transform(Matrix.Translation((0, -MAJU, 0)))
     return o
 objs = [benda(n, 0, f()) for n, f in BUAT.items()]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
@@ -920,7 +970,10 @@ def potret(tampil, w, h, y0, px_m, berkas):
     for o in objs: o.hide_render = o.name[:-5] not in tampil
     sc.render.resolution_x, sc.render.resolution_y = round(w * px_m), round(h * px_m); cam.data.ortho_scale = max(w, h); cam.location = (0, -60, y0 + h / 2); cam.rotation_euler = (math.pi / 2, 0, 0); sc.render.filepath = berkas; bpy.ops.render.render(write_still=True); return Image.open(berkas).convert('RGBA')
 if '--cepat' in sys.argv:
-    for n in BUAT: potret([n], 25 if n == 'fs_gerbang' else MS_LEBAR.get(n, KA_LEBAR.get(n, 9)) + .4, 32 if n == 'fs_gerbang' else 31 if n in BUAT_MS else 45 if n in BUAT_KA else 22, 0, 30, os.path.join(OUT, f'lihat_{n}.png'))
+    for n in BUAT: potret([n], 25 if n == 'fs_gerbang' else MS_LEBAR.get(n, KA_LEBAR.get(n, 43 if n == 'ms_safa' else 31 if n == 'ms_kubah' else 9)) + .4, 32 if n == 'fs_gerbang' else 31 if n in BUAT_MS else 45 if n in BUAT_KA else 22, 0, 30, os.path.join(OUT, f'lihat_{n}.png'))
+    cam.data.type = 'PERSP'; cam.data.lens = 30; sc.render.resolution_x, sc.render.resolution_y = 1100, 800
+    for o in objs: o.hide_render = o.name[:-5] not in ('ms_safa', 'ms_kubah'); o.location = (0, 14.5, 30) if o.name[:-5] == 'ms_kubah' else (0, 0, 0)
+    cam.location = (30, -62, 38); cam.rotation_euler = (Vector((0, 0, 17)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(OUT, 'lihat_ujung_safa.png'); bpy.ops.render.render(write_still=True); cam.data.type = 'ORTHO'
     objs.clear()
     for n, f in BUAT_MENARA.items(): objs.append(to_object(f'{n}_lod0', f(0), M, 30)); potret([n], 26, 60 if '89' in n else 105, 30 if 'hr' in n else 0, 14, os.path.join(OUT, f'lihat_{n}.png')); print('SEGITIGA', n, tris(objs[-1]))
     sys.exit()
@@ -945,12 +998,26 @@ for n, w in MS_LEBAR.items():
     else: KOTAK[n] = ((kiri + 1) / JM, 1 - (atas + im2.height - 1) / JM, (kiri + im2.width - 1) / JM, 1 - (atas + 1) / JM); x += im2.width + 6
     jm.paste(im2, (kiri, atas))
 assert x <= JM + 6, x
+objs.append(to_object('sf_sempit_lod0', sf_sempit(), M, 30)); im = potret(['sf_sempit'], SF_N, HM, 0, MPX, os.path.join(OUT, 'potret_sf_sempit.png')); bg = Image.new('RGBA', im.size, (36, 32, 30, 255)); bg.alpha_composite(im); im2 = bg.convert('RGB').resize((im.width, 336)); jm.paste(im2, (130, 676)); KOTAK['sf_sempit'] = (131 / JM, 1 - (676 + 335) / JM, (129 + im2.width) / JM, 1 - 677 / JM); bpy.data.objects.remove(objs.pop())
 P2 = os.path.join(OUT, 'masaa_jauh.png'); jm.save(P2); print('LEBAR JAUH MAS\'A', x)
 mm = bpy.data.materials.new('masaa_jauh'); mm.use_nodes = True; bs2 = mm.node_tree.nodes['Principled BSDF']; ti2 = mm.node_tree.nodes.new('ShaderNodeTexImage'); ti2.image = bpy.data.images.load(P2); mm.node_tree.links.new(ti2.outputs['Color'], bs2.inputs['Base Color']); bs2.inputs['Roughness'].default_value = .6; mm.use_backface_culling = True; M['masaa_jauh'] = mm
 def ms_bidang(m, n, x0, x1, y0, y1, z=.6, W=None, q=(0, 1)):
     """bidang bergambar potret petak `n`; `W` lebar pemakaiannya dan `q` rentang mendatar potretnya"""
     a, b, c, d = KOTAK[n]; W = W or MS_LEBAR[n]; f = lambda x, y: (a + (c - a) * (q[0] + (q[1] - q[0]) * (x / W + .5)), b + (d - b) * min(1, y / HM)); m.quad('masaa_jauh', [V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)], [f(x0, y0), f(x1, y0), f(x1, y1), f(x0, y1)])
+def ms_safa_jauh(lod):
+    m = Mesh(); s = -SF_A * SF_R
+    for n, w, k in (('sf_sempit', SF_N, 2), ('ms_lengkung', SF_L, 3)) * 3 + (('sf_sempit', SF_N, 2),):
+        p = Mesh(); k = k if lod == 1 else 1
+        for i in range(k):
+            x0, x1 = -w / 2 + i * w / k, -w / 2 + (i + 1) * w / k
+            if lod == 1: ms_bidang(p, n, x0, x1, 0, 26.3, .6, w); ms_bidang(p, n, x0, x1, 26.3, HM + .12, .95, w); rata(p, 'putih', x0, x1, 26.3, .55, .95, False)
+            else: ms_bidang(p, n, x0, x1, 0, HM + .12, .6, w)
+            rata(p, 'putih', x0, x1, HM + .12, -.3, .95 if lod == 1 else .6)
+        lengkungkan(m, p, s + w / 2, SF_R, SAFA['tonjol'] - SF_R, 99); s += w
+    atap_safa(m, 7); return m
 def ms_jauh(n, lod):
+    if n == 'ms_safa': return ms_safa_jauh(lod)
+    if n == 'ms_kubah': return ms_kubah(lod)
     m = Mesh(); W = MS_LEBAR.get(n) or MS_SAMBUNG[n]; w = W / 2; T = HM + .12
     def atas(e, x0=-w, x1=w, y=0):
         """dinding sampai mahkota; tingkat 1 dengan pelipit yang menonjol"""

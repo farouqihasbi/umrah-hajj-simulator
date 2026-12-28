@@ -1761,6 +1761,19 @@ Cabang `claude/atap-abdullah`, dari `main` (`6855dd2`). Acuan: `docs/RISET-FASAD
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan") dan digabung ke `main`.
 
+## Ujung Safa yang membulat (2026-12-28)
+
+Cabang `claude/ujung-safa`, dari `main` (`36236a8`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Dinding ujung selatan Mas'a** kini membulat, menonjol 12 m: tiga lengkung besar bertiang dan empat jendela sempit (`ms_safa`), dengan kubah merah di atas leher berjendela (`ms_kubah`). Ukuran dan benda padatnya di `config/ujungSafa.ts`; denah peta ikut berubah.
+- **Tidak berubah**: ruang di dalam Mas'a, batu Safa, lintasan dan hitungan sa'i.
+- **Cacat lama dibetulkan**: sisi dalam lubang jendela dan lengkung di semua modul `fasad_haram.glb` menghadap ke arah yang salah (fungsi `lubang`), jadi dari dekat tampak celah langit, misalnya di atas Gerbang An-Nabi.
+- **Berkas** `fasad_haram.glb` 2.061 → 2.460 KB (batas test naik dari 2,1 ke 2,5 MB); diunduh setelah kawasan Haram tampil.
+- **Segitiga per layar**, kualitas tinggi, 8 titik kali 8 arah: paling banyak 266.000.
+- **Uji**: 1.082 test, pemeriksaan tipe dan build lulus; 41 jalan otomatis (`rute-ujung-safa.json`, `rute-masaa.json`, `rute-jalur-ajyad.json`, `rute-gerbang.json`); misi interior dan umrah selesai.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: disetujui pemilik proyek ("Tayangkan keduanya") dan digabung ke `main`.
+
 ## Tempat minum bermotif bintang di pelataran barat (2026-12-28)
 
 Cabang `claude/tempat-minum-pelataran`, dari `main` (`36236a8`). Acuan: `docs/RISET-TANGGA.md` F1.
@@ -1772,4 +1785,4 @@ Cabang `claude/tempat-minum-pelataran`, dari `main` (`36236a8`). Acuan: `docs/RI
 - **Segitiga per layar**, kualitas tinggi, 3 titik di sekitarnya kali 8 arah: paling banyak 242.000.
 - **Uji**: 1.084 test, pemeriksaan tipe dan build lulus; 45 jalan otomatis (`rute-tempat-minum.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-pintu.json`); misi interior dan umrah selesai.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek ("Tayangkan keduanya") dan digabung ke `main`.

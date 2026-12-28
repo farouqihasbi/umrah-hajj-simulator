@@ -8,6 +8,7 @@ import { WheelchairPilgrim } from './people/Wheelchair'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { HH } from '../config/haram'
 import { MATAF_Y } from '../config/turunMataf'
+import { UJUNG, busurSafa } from '../config/ujungSafa'
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../config/world'
 import { lodEvery, sidestep } from '../data/haramCrowd'
 import { KACA, TONGGAK, hillGlass, wheelPosts } from '../data/haramInterior'
@@ -113,7 +114,7 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
       shell, shellGeo: spans.map(([y0, y1]) => runsGeo(shell.filter((b) => b.y0 === y0 && b.y1 === y1).map((b) => b.run), y0, y1, 4.5)), fasciaGeo: runsGeo(fasciaRuns(), HH.ceil, CEIL_H, 4.5), upperGeo: runsGeo(upperRuns(), HH.main, HH.masaa, 4.5), cols: edgeColumns(),
       tiang: placed(edgeColumns()), ceil: placed(ceiling()), inner: placed(innerWalls()), mwall: placed(marwahWall()), beams: placed(westBeams()), pend: placed(pendants()), low: placed(lowWall()),
       lamps: placed(greenLamps()), marks: placed(greenMarks()), safa: placed(safaHill()), marwah: placed(marwahHill()),
-      posts: wheelPosts(), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
+      posts: wheelPosts(), ujung: busurSafa(14, UJUNG.muka - 0.5).slice(1).map((b, i, l) => runBox([i ? l[i - 1] : busurSafa(14, UJUNG.muka - 0.5)[0], b])), glassHalf: (hillGlass().length / 2) * KACA.w / 2,
     }
   }, [])
   const greenLen = MASAA.greenZ0 - MASAA.greenZ1, greenMid = (MASAA.greenZ0 + MASAA.greenZ1) / 2, laneX = WIDTH / 4 + 1
@@ -125,6 +126,8 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
           <LowWall z0={Z_NORTH} z1={-MASAA.gateZ} />
           <LowWall z0={MASAA.gateZ} z1={Z_SOUTH} />
           {g.shell.map((r, i) => { const b = runBox(r.run), h = (r.y1 - r.y0) / 2; return <CuboidCollider key={i} args={[b.half, h, 0.5]} position={[b.x, r.y0 + h, b.z]} rotation={[0, b.ry, 0]} /> })}
+          {/* dinding luar ujung Safa yang membulat (gambarnya modul `ms_safa`) */}
+          {g.ujung.map((b, i) => <CuboidCollider key={`u${i}`} args={[b.half + 0.1, UJUNG.h / 2, 0.5]} position={[b.x, UJUNG.h / 2, b.z]} rotation={[0, b.ry, 0]} />)}
           <group position={[MASAA_MID_X, 0, 0]}>
             <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_SOUTH + 0.3]} />
             <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_NORTH - 0.3]} />

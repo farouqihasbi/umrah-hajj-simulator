@@ -49,7 +49,18 @@ Foto dekat dinding timur Mas'a dari pelataran **belum ditemukan**. Yang terbaca 
 | Kubah segi delapan di atas ujung Marwah, garis tengah ±28 m | F3, F4 | ditambahkan dengan model kubah yang sudah ada |
 
 **Perkiraan**: ukuran dan hiasan di dalam lengkung, warna batunya (disamakan dengan dinding F1), bentuk pintu bernomor dan kedua gerbang, tinggi kubah Marwah.
-Berbeda dari aslinya: ujung Safa di foto membulat, di permainan masih persegi.
+
+## Ujung Safa (2026-12-28)
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Dinding ujung selatan membulat | F3, F4, F11 | busur dari pojok ke pojok dinding selatan, menonjol 12 m |
+| Lengkung besar bertiang berselang jendela sempit bertingkat, batu lengkung selang-seling | F11 | tiga lengkung besar (sama dengan petak sisi timur) dan empat jendela sempit |
+| Kubah merah landai di atas leher bundar berjendela lengkung | pusat, garis tengah 29 m dan puncak 40 m dari peta; bentuk F11 | leher 4,2 m dengan dua belas jendela |
+| Menara di sisi barat ujungnya | peta, F11 | sudah ada |
+
+**Perkiraan**: tonjolan 12 m, tinggi leher kubah, jumlah dan ukuran jendelanya. Tonjolannya dibatasi jalur kedua Jembatan Ajyad yang melewati sisi luarnya.
+Berbeda dari aslinya: dinding di dalam Mas'a tetap lurus dan ruang di balik lengkungnya tertutup; pintu di lengkung besarnya (F11) belum ada; blok persegi di sisi timur ujungnya (F11) tidak dibuat.
 
 ## Fasad Raja Abdullah (2026-12-27)
 
