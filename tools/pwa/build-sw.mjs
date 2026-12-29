@@ -14,7 +14,8 @@ const huruf = semua.filter((u) => u.startsWith('/_next/static/') && u.endsWith('
 const lain = semua.filter((u) => /^\/(assets\/brand|icons)\//.test(u) || u === '/manifest.webmanifest')
 // hanya satu versi sulaman kiswah yang tampil (config/kaligrafi.ts), jadi versi lainnya tidak ikut diunduh ke perangkat
 const lepas = readFileSync(join(root, 'src/game/config/kaligrafi.ts'), 'utf8').includes('KALIGRAFI_DIPERIKSA: boolean = true') ? /kiswah_kosong/ : /kiswah_(tulis|tenun)/
-const model = semua.filter((u) => /^\/assets\/.*\.(glb|webp)$/.test(u) && !lepas.test(u)).map((u) => `${u}?v=${sidik(u)}`)
+// gambar halaman pembuka hanya dilihat sebelum bermain, jadi tidak ikut disimpan untuk mode tanpa sinyal
+const model = semua.filter((u) => !u.startsWith('/assets/beranda/') && /^\/assets\/.*\.(glb|webp)$/.test(u) && !lepas.test(u)).map((u) => `${u}?v=${sidik(u)}`)
 const inti = ['/', ...kode, ...huruf, ...lain]
 
 const isi = readFileSync(join(root, 'tools/pwa/sw.js'), 'utf8')
