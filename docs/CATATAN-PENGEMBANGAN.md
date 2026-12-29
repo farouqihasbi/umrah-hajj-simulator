@@ -1406,7 +1406,7 @@ Cabang `claude/lantai-dasar`, dimulai dari kerja Perluasan Raja Abdullah yang be
 - **Muatan**: berkas inti 5,1 MB; semua model 14,8 MB.
 - **Batasan**: basemen belum dibuat; kursi roda tidak bisa ke mezanin; tiang di sayap 0,7 m lebih tinggi daripada sumber.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Letak dan nama belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 - **Riset interior** (diminta sebelum pembangunan dilanjutkan): `docs/RISET-INTERIOR-HARAM.md`, dengan peta 145 pintu `docs/peta/gerbang.svg` (dibuat ulang dengan `bun tools/peta/gerbang.ts`).
 
 ## Dua gaya bangunan di lantai dasar Masjidil Haram (2026-12-26)
@@ -1424,7 +1424,7 @@ Cabang `claude/dua-gaya-lantai-dasar`, dari `claude/lantai-dasar`. Usulan nomor 
 - **Segitiga per layar**: paling banyak 295.742 (lantai atas), batas 300.000.
 - **Perkiraan**: selang-seling lengkungan dan balok, letak tiang bulat dan persegi, tebal tiang cincin, ukuran petak lantai. Bentuk lampu gantung belum dibedakan. Lengkung lorong gerbang masih satu gaya di kedua bangunan.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
 ### Perbaikan kaki tiang (2026-12-26, permintaan pemilik)
 
@@ -1464,7 +1464,7 @@ Cabang `claude/basemen-sayap-fahd`, dari `claude/pintu-sayap-fahd`. Langkah 3 di
 - **Segitiga per layar**: di pelataran dekat tangga utara 273.148, di dalam basemen paling banyak 114.255; batas 300.000.
 - **Muatan**: `lantai_mataf.glb` 209 KB (gzip 148 KB), tidak ikut muatan awal.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Belum ditinjau pembimbing.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
 ## Terbit ke manasik.kloterin.id (2026-12-26, permintaan pemilik)
 
@@ -1528,7 +1528,7 @@ Cabang `claude/masaa-malam`, dari `main` (`3b2735f`).
 - **Uji**: 997 test dan build lulus; lima misi selesai. Malam, Magrib dan siang dibandingkan dari titik kamera yang sama.
 - **FPS** (laptop pemilik, Intel UHD, Chrome 1280 × 720, kualitas sedang, build produksi): lintasan malam 49 dan 62 (siang 48 dan 52), lantai satu malam 37 dan 47, atap malam 39. Selisih antar pengukuran lebih besar daripada selisih siang dan malam.
 - **Belum diuji**: HP sungguhan; HawkScan (belum ada kunci API). Ruang masjid di sebelah barat Mas'a masih gelap dari jauh.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
 ## Pantulan lantai marmer di ruang salat Masjidil Haram (2026-12-27)
 
@@ -1974,11 +1974,11 @@ Cabang `claude/nabawi-dalam-mirip`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah
 - Bahan baru `jendela`: terang siang, redup malam (`useNabawiDalamLight`).
 - Atlas `nabawi_dalam` menjadi 1024 × 1536; berkasnya 1,74 MB, tetap diunduh hanya di dekat masjid.
 - FPS di perangkat asli: belum diuji.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
 ## Masjid Nabawi: kelengkapan luar dari NURBS (2026-12-29)
 
 Cabang `claude/nabawi-luar-nurbs`, bertumpuk di atas `claude/nabawi-dalam-mirip`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 9.
 
 - FPS di perangkat asli: belum diuji.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
