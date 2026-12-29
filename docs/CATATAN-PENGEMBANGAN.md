@@ -1869,4 +1869,4 @@ Cabang `claude/pelataran-utara`, dari `main` (`080ab4e`). Acuan: `docs/RISET-FAS
 - **Dua menara besar** di sisi luar gedung layanan terluar, tinggi 400 m, mengikuti gambar pemilik (F11). Letak dan ukurannya diukur dari gambar itu. **Tidak ada di peta maupun satelit 2019, dan sumber tertulis hanya menghitung 13 menara** (`docs/RISET-MENARA.md`). Terlihat juga dari Mataf, di belakang Ka'bah. Mudah dilepas: `menaraUtara()` di `config/kompleksUtara.ts`. 5.760 segitiga, bentuk ringannya 2.064.
 - **Belum ada**: bagian dalam toilet, gedung dan teras.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan dengan kedua menara besar.
