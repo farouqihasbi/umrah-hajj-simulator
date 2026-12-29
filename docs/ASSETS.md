@@ -17,7 +17,7 @@ Kolom "Sekarang" adalah aset sementara di kode.
 | Gerbang utama | celah di serambi | Raja Abdul Aziz, Raja Fahd, Al-Umrah, Al-Fath, As-Salam |
 | Mas'a (Safa–Marwah) | `masaa.glb` (`build_tahap3.py`), satu lantai, lebar 40 m, miring sesuai OSM | pencocokan dengan denah atau BIM: empat lantai, tanjakan ke bukit |
 | Masyair (Mina, Arafah, Muzdalifah, Jamarat) | `masyair.glb` (`build_tahap5.py`), denah OSM | foto acuan jumrah dan papan batas; lantai atas jembatan yang bisa dijelajahi |
-| Masjid Nabawi (luar), Bir Ali | `nabawi.glb` (`build_tahap6_nabawi.py`) | kaligrafi pintu, foto acuan Kubah Hijau |
+| Masjid Nabawi (luar), Bir Ali | `nabawi_luar.glb` (`build_nabawi_luar.py`: dinding, gerbang, menara), `nabawi.glb` (`build_tahap6_nabawi.py`: kubah, payung, pagar, layanan, Bir Ali) | kaligrafi pintu, foto acuan Kubah Hijau |
 | Masjid Nabawi (dalam) | `nabawi_dalam.glb` (`build_nabawi_dalam.py`, NURBS dari `tools/rhino/interior.py`), tiga tingkat detail | kaligrafi yang sudah diperiksa; gambar kerja untuk ukuran mihrab, mimbar, mukabbariyah dan pagar kamar makam |
 | Masjid Quba | `quba.glb` (`build_quba.py`, NURBS dari `tools/rhino/interior.py`), 22 modul, tiga tingkat detail | kaligrafi yang sudah diperiksa; gambar kerja arsitek untuk jumlah kubah kecil dan atap utara |
 | Bus, hotel, bandara, kurma, perabot | `layanan.glb` (`build_tahap6_layanan.py`) | foto acuan aula bandara; kamar mandi hotel masih bentuk sederhana |

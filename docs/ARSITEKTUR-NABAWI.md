@@ -218,3 +218,23 @@ Menggantikan bagian dalam sederhana dari langkah 1 dan 2. Denah, kisi tiang dan 
 - **Belum dibuat**: tangga mukabbariyah, pagar rendah kuningan Raudhah, medali di pendentif.
 
 Sumber, perbedaan antar sumber dan semua perkiraan: `docs/UKURAN.md`, "Interior Masjid Nabawi".
+
+## Langkah 5: bentuk luar menurut gambar pemilik proyek (2026-12-29)
+
+Pemilik proyek mengirim sepuluh gambar model berbayar T1 (TurboSquid 717820). Bangunannya sudah ada, jadi gambar itu dipakai untuk melihat bentuk dan
+warna bangunan yang sebenarnya; mesh, tekstur dan gambarnya tidak disalin dan tidak disimpan di repo. Modul: `tools/blender/build_nabawi_luar.py` →
+`nabawi_luar.glb`. Denah, letak pintu, ukuran pintu dan tinggi menara tidak berubah.
+
+| Bagian | Bentuk sekarang | Status |
+|---|---|---|
+| Dinding perluasan | alas granit cokelat 2,1; granit krem kemerahan; jendela berterali; setengah lingkar berbatu belang; pita pelipit putih berjendela lima di antara medali kosong | bentuk dari gambar, ukuran perkiraan |
+| Gerbang besar | serambi lengkung belang biru-putih di atas tiang marmer berpasangan, mahkota emas, kanopi bergenting hijau; menara pintu berceruk ukiran putih dan pintu perunggu | bentuk dari gambar, ukuran perkiraan |
+| Nomor pintu | angka emas Latin dan Arab di kedua sisi ceruk menara pintu; nomor kecil di kanan bila dilihat dari luar | urutan dari nomor gerbang di peta, dicocokkan dengan nomor 35 dan 34 di gambar |
+| Gerbang Raja Fahd | tujuh kubah putih bertambur biru | bentuk dari gambar, ukuran perkiraan |
+| Dinding Utsmani | granit merah muda, setengah lingkar putih berlubang, jendela kecil berbingkai putih, gerigi | bentuk dari gambar, ukuran perkiraan |
+| Menara perluasan (104) | alas persegi, segi delapan berceruk, batang berpita zigzag biru keabuan, dua galeri, tiga balkon bermuqarnas, lentera | tinggi terverifikasi, pembagian tingkat perkiraan |
+| Menara tenggara (70) | putih, batang berzigzag merah | bentuk dari gambar, pembagian tingkat perkiraan |
+| Menara barat daya (70) | putih, puncak kerucut hijau | bentuk dari gambar, pembagian tingkat perkiraan |
+
+**Sengaja berbeda dari gambar**: bidang di atas pintu dan medali di daun pintu aslinya bertulisan; di sini kosong. Bukaan pintu Utsmani tetap 7,2 m
+(aslinya lebih sempit dan persegi) supaya jalur misi tidak berubah. Anak tangga di depan gerbang belum ada karena lantai permainan datar.

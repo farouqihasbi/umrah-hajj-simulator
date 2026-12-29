@@ -16,7 +16,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw
-from asetlib import Atlas, Mesh, V, export, pbr, to_object, tris
+from asetlib import Mesh, Petak, V, export, pbr, to_object, tris
 
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = os.path.abspath(ARG[0]); os.makedirs(OUT, exist_ok=True)
@@ -34,21 +34,6 @@ PINTU_H, PINTU_W = 4.2, 1.4
 GERBANG = {'half': 7.0, 'pier': 5.0, 'h': 30.0, 'depan': 3.0, 'dinding': -1.9, 'tiang': 2.35, 'pintu': 5.2, 'puncak': 14.0}
 
 # ---------------------------------------------------------------- atlas dekat
-class Petak(Atlas):
-    """atlas yang tiap petaknya digambar di lembarnya sendiri, jadi goresan yang melewati tepi tidak meluber ke petak lain; tepinya dilebihkan 2 titik"""
-    P = 2
-    def region(self, name, x, y, w, h):
-        super().region(name, x, y, w, h); q = ((w + 2 * self.P) * self.S, (h + 2 * self.P) * self.S); L = [Image.new(i.mode, q, c) for i, c in zip((self.c, self.h, self.r, self.m), ((12, 11, 11), 90, 190, 0))]
-        self.lembar = getattr(self, 'lembar', {}); self.lembar[name] = (L, [ImageDraw.Draw(i) for i in L]); return name
-    def buka(self, name): self.d = self.lembar[name][1]
-    def pen(self, name): _, _, w, h = self.at[name]; S, P = self.S, self.P; self.buka(name); return lambda p: [((a * w + P) * S, (b * h + P) * S) for a, b in p]
-    def bake(self, *a, **k):
-        for n, (L, _) in self.lembar.items():
-            x, y, _, _ = self.at[n]
-            for tuju, i in zip((self.c, self.h, self.r, self.m), L): tuju.paste(i, ((x - self.P) * self.S, (y - self.P) * self.S))
-        return super().bake(*a, **k)
-
-
 A = Petak(1024)
 for n, *r in (('marmer', 0, 0, 400, 560), ('lozenge', 404, 0, 200, 200), ('kisi', 608, 0, 200, 200), ('kisi_halus', 812, 0, 208, 200), ('ukir', 404, 204, 200, 200), ('fris', 608, 204, 412, 146), ('pita', 608, 354, 412, 100),
               ('genting', 404, 408, 200, 150), ('sisik', 608, 458, 200, 200), ('gelap_pintu', 812, 458, 208, 200), ('granit', 0, 564, 200, 90), ('krem', 204, 564, 196, 90), ('putih', 404, 562, 96, 96), ('emas', 504, 562, 100, 96),

@@ -159,6 +159,21 @@ class Atlas:
         return save_set(out, stem, np.asarray(dn(self.c)), h, np.asarray(dn(self.r)), np.asarray(dn(self.m)), strength, wrap=False)
 
 
+class Petak(Atlas):
+    """atlas yang tiap petaknya digambar di lembarnya sendiri, jadi goresan yang melewati tepi tidak meluber ke petak lain; tepinya dilebihkan 2 titik"""
+    P = 2
+    def region(self, name, x, y, w, h):
+        super().region(name, x, y, w, h); q = ((w + 2 * self.P) * self.S, (h + 2 * self.P) * self.S); L = [Image.new(i.mode, q, c) for i, c in zip((self.c, self.h, self.r, self.m), ((12, 11, 11), 90, 190, 0))]
+        self.lembar = getattr(self, 'lembar', {}); self.lembar[name] = (L, [ImageDraw.Draw(i) for i in L]); return name
+    def buka(self, name): self.d = self.lembar[name][1]
+    def pen(self, name): _, _, w, h = self.at[name]; S, P = self.S, self.P; self.buka(name); return lambda p: [((a * w + P) * S, (b * h + P) * S) for a, b in p]
+    def bake(self, *a, **k):
+        for n, (L, _) in self.lembar.items():
+            x, y, _, _ = self.at[n]
+            for tuju, i in zip((self.c, self.h, self.r, self.m), L): tuju.paste(i, ((x - self.P) * self.S, (y - self.P) * self.S))
+        return super().bake(*a, **k)
+
+
 def save_set(out, stem, col, h, rough, metal, strength, wrap):
     """simpan warna, normal (OpenGL, +Y ke atas) dan ORM; kembalikan jalurnya"""
     if wrap: gx, gy = np.roll(h, -1, 1) - np.roll(h, 1, 1), np.roll(h, -1, 0) - np.roll(h, 1, 0)

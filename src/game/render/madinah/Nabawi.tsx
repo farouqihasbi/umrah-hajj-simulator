@@ -1,11 +1,12 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, PLAZA, RAWDAH, SERVICES, SERVICE_H, STRIP, fenceRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, PLAZA, RAWDAH, SERVICES, SERVICE_H, STRIP, fenceRuns, type Pt } from '../../config/madinah'
 import { useGame } from '../../state/store'
-import { InstLod, useNabawiLight } from '../haram/InstLod'
+import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture, courtyardTexture } from '../textures'
 import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas } from './NabawiParts'
+import { GateNumbers } from './GateNumbers'
 import { NabawiDalam } from './NabawiDalam'
 import { mukabbariyahPosts } from './nabawiDalamModules'
 import * as N from './nabawiModules'
@@ -25,7 +26,7 @@ function Run({ a, b, h }: { a: Pt; b: Pt; h: number }) {
 
 
 export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; crowd: number }) {
-  useNabawiLight(night)
+  useNabawiLight(night); useNabawiLuarLight(night)
   const quality = useGame((s) => s.quality)
   const marble = useMemo(() => { const t = courtyardTexture(); t.repeat.set((PLAZA.x1 - PLAZA.x0) / 12, (STRIP.z1 - PLAZA.z0) / 12); return t }, [])
   const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
@@ -33,7 +34,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)', RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
-    m104: N.minaretMods('menara_nb104'), m70: N.minaretMods('menara_nb70'), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], shelves: N.shelves(),
+    oWalls: N.ottomanWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], shelves: N.shelves(),
     saudi: N.saudiColumns(), ottoman: N.ottomanColumns(),
     zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
   }), [])
@@ -42,6 +43,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <RigidBody type="fixed" colliders={false}>
         {m.solids.map((w, i) => <Run key={`w${i}`} a={w.a} b={w.b} h={MQ.wallH} />)}
         {m.big.runs.map((w, i) => <Run key={`g${i}`} a={w.a} b={w.b} h={GATE.top} />)}
+        {m.pairs.map(([x, z], i) => <CuboidCollider key={`q${i}`} args={[N.PORCH_PAIR.half, 3, N.PORCH_PAIR.half]} position={[x, 3, z]} />)}
         {m.big.towers.map((r, i) => <CuboidCollider key={`t${i}`} args={[(r.x1 - r.x0) / 2, 6, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 6, (r.z0 + r.z1) / 2]} />)}
         {ESCALATORS.map((e, i) => <CuboidCollider key={`e${i}`} args={[e.hx, 6, e.hz]} position={[e.c[0], 6, e.c[1]]} />)}
         {m.fenceRuns.map((w, i) => <Slant key={`f${i}`} a={w.a} b={w.b} h={3.2} />)}
@@ -63,8 +65,10 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <InstLod name="nb_pilar" items={m.piers} />
       <InstLod name="nb_layanan" items={m.services} shadow />
       <NearPlaques list={m.labels} />
-      <InstLod name="menara_nb104" items={m.m104} shadow />
-      <InstLod name="menara_nb70" items={m.m70} shadow />
+      <InstLod name="nb_dinding_lama" items={m.oWalls} shadow />
+      <InstLod name="nb_gerbang_lama" items={m.oGates} shadow />
+      {m.minarets.map(({ k, items }) => <InstLod key={k} name={k} items={items} shadow />)}
+      <GateNumbers night={night} />
       <InstLod name="nb_gerbang5" items={m.g5} shadow />
       <InstLod name="nb_gerbang3" items={m.g3} shadow />
       <InstLod name="nb_gerbang_fahd" items={m.gFahd} shadow />
@@ -105,7 +109,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <planeGeometry args={[RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0]} /><meshStandardMaterial map={green} roughness={0.9} />
       </mesh>
 
-      {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, 17.4, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
+      {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, BIG_GATES.some((b) => b.kind === 'fahd' && b.x === g.x && b.z === g.z) ? 22 : 17.4, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
       <Sign lines={['RAUDHAH', 'الروضة']} position={[(RAWDAH.x0 + RAWDAH.x1) / 2, 6.6, RAWDAH.z0]} width={5} />
       <Sign lines={['Zamzam']} position={[N.ZAMZAM[0][0] + 2.7, 3.2, N.ZAMZAM[0][1]]} width={3} />
       {ESCALATORS.map((e, i) => <Plaque key={`es${i}`} lines={['Eskalator · Escalators', 'سلالم كهربائية']} position={[e.c[0], 7.6, e.c[1] - e.hz - 0.25]} ry={Math.PI} width={5} />)}

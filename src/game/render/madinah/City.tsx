@@ -255,7 +255,7 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
 
       <Inst items={graves} shadow={false}><boxGeometry args={[0.5, 0.4, 0.9]} /><meshStandardMaterial color="#7c6a4b" roughness={1} /></Inst>
       <Inst items={lampPoles}><cylinderGeometry args={[0.12, 0.18, 9, 6]} /><meshStandardMaterial color="#4a4a4e" /></Inst>
-      <Inst items={lampBulbs} shadow={false}><sphereGeometry args={[0.45, 10, 8]} /><meshStandardMaterial color="#f3efdc" emissive="#ffe9a0" emissiveIntensity={night ? 2.4 : 0} /></Inst>
+      <Inst items={lampBulbs} shadow={false}><sphereGeometry args={[0.45, 6, 4]} /><meshStandardMaterial color="#f3efdc" emissive="#ffe9a0" emissiveIntensity={night ? 2.4 : 0} /></Inst>
 
       <mesh position={[BUS_STOP[0], 3, BUS_STOP[1] + 4.5]}><boxGeometry args={[9, 0.2, 2.6]} /><meshStandardMaterial color="#3f5a72" /></mesh>
       {[-4, 4].map((dx) => <mesh key={dx} position={[BUS_STOP[0] + dx, 1.5, BUS_STOP[1] + 5.5]}><cylinderGeometry args={[0.08, 0.08, 3, 6]} /><meshStandardMaterial color="#4a4a4e" /></mesh>)}

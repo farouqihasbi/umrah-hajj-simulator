@@ -85,7 +85,7 @@ function Avenue({ night, crowd }: { night: boolean; crowd: number }) {
       <Strip poly={AVENUE} width={3} color="#b98e6a" y={0.12} />
       <Palms list={trees} />
       <Inst items={lampPoles}><cylinderGeometry args={[0.09, 0.13, 6, 6]} /><meshStandardMaterial color="#4a4a4e" /></Inst>
-      <Inst items={lampBulbs} shadow={false}><sphereGeometry args={[0.35, 10, 8]} /><meshStandardMaterial color="#f3efdc" emissive="#ffe9a0" emissiveIntensity={night ? 2.4 : 0} /></Inst>
+      <Inst items={lampBulbs} shadow={false}><sphereGeometry args={[0.35, 6, 4]} /><meshStandardMaterial color="#f3efdc" emissive="#ffe9a0" emissiveIntensity={night ? 2.4 : 0} /></Inst>
       <Inst items={benches}><boxGeometry args={[2.2, 0.6, 0.7]} /><meshStandardMaterial color="#8a6a48" roughness={0.8} /></Inst>
       {marks.map((m, i) => <Sign key={i} lines={[`Masjid Quba ${KM(m.left)} km`]} position={[m.p[0], 4, m.p[1]]} width={8} />)}
       {kiosks.map(([x, z], i) => (

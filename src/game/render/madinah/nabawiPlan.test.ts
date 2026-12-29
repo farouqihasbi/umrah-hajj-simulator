@@ -222,7 +222,7 @@ test('sepuluh menara di letak peta: empat menara lama 70 m, enam menara perluasa
   const map: [number, number, number][] = [[-34.6, -23.8, 70], [45.3, -24.9, 70], [-40.4, -190.2, 70], [48.9, -190, 70], [-187.6, -86.3, 104], [199.3, -84.5, 104], [-186.6, -280.2, 104], [199.4, -281.4, 104], [-26.5, -292.3, 104], [38.1, -291.3, 104]]
   expect(MINARETS.length).toBe(10)
   MINARETS.forEach((m, i) => expect(Math.hypot(m[0] - map[i][0], m[1] - map[i][1])).toBeLessThanOrEqual(i < 2 ? 1.8 : 0.6))
-  expect(N.minaretMods('menara_nb70').length).toBe(map.filter((m) => m[2] === 70).length); expect(N.minaretMods('menara_nb104').length).toBe(map.filter((m) => m[2] === 104).length)
+  expect((['menara_salam', 'menara_utama', 'menara_nb70'] as const).map((k) => N.minaretMods(k).length)).toEqual([1, 1, 2]); expect(N.minaretMods('menara_nb104').length).toBe(map.filter((m) => m[2] === 104).length)
   // dua menara sisi kiblat: di tengah satu petak bagian Utsmani, tepat di selatan lorong Muwajahah, tidak di lorongnya
   for (const m of MINARETS.slice(0, 2)) {
     expect(N.OT_XS.some((x) => Math.abs(m[0] - x - OT_BAY.x / 2) < 1e-6)).toBe(true); expect(m[1] - MUWAJAHAH_Z).toBeCloseTo(OT_BAY.z, 5)
@@ -300,4 +300,18 @@ test('250 payung halaman di kisi 26 m: di dalam pagar, 14 m dari dinding masjid,
   for (const a of u) for (const b of u) if (Math.abs(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]) - 26) < 0.01) expect(a.s![1] !== b.s![1]).toBe(true)
   // tajuk (setengah lebar 13 m) tidak mengenai menara pintu gerbang besar
   for (const t of N.bigGateSolids().towers) for (const { p: [x, , z] } of u) expect(x < t.x0 - 13 || x > t.x1 + 13 || z < t.z0 - 13 || z > t.z1 + 13).toBe(true)
+})
+test('bagian luar: dinding Utsmani hanya di selatan perluasan, tiang serambi tidak menghalangi pintu, nomor pintu di muka menara pintu', () => {
+  for (const m of [...N.ottomanWalls(), ...N.ottomanGates()]) expect(m.p[2]).toBeGreaterThan(MQ.zWing)
+  expect(N.ottomanGates().length).toBe(6)
+  // semua pintu dan ruas dinding tetap terpasang, hanya terbagi menurut bangunannya
+  expect(N.nabawiGates().length + N.ottomanGates().length).toBe(N.gateSpots().length)
+  const pairs = N.porchPairs(), towers = N.bigGateSolids().towers; expect(pairs.length).toBe(41 * 2)
+  for (const d of N.bigDoors()) for (const q of pairs) { const along = d.alongX ? Math.abs(q[0] - d.p[0]) : Math.abs(q[1] - d.p[1]), off = d.alongX ? Math.abs(q[1] - d.p[1]) : Math.abs(q[0] - d.p[0]); if (off < 2) expect(along - N.PORCH_PAIR.half).toBeGreaterThan(GATE.doorW / 2 + 0.4) }
+  const nums = N.gateNumbers(), of = (gx: number, gz: number) => nums.filter((n) => Math.hypot(n.p[0] - gx, n.p[2] - gz) < 26).map((n) => n.t)
+  expect(nums.length).toBe(7 * 4 + 2 * 2); expect(of(MQ.x1, -116.3).sort()).toEqual(['33', '35', '٣٣', '٣٥'])
+  expect(of(137.8, MQ.zWing).sort()).toEqual(['37', '٣٧'])
+  // dilihat dari luar, nomor 35 di kiri (selatan) sisi timur; tiap angka menempel tepat di muka sebuah menara pintu
+  const z = (t: string) => nums.find((n) => n.t === t)!.p[2]; expect(z('35')).toBeGreaterThan(z('33')); expect(z('35')).toBeGreaterThan(z('٣٥'))
+  for (const n of nums) expect(towers.some((r) => n.p[0] > r.x0 - 0.1 && n.p[0] < r.x1 + 0.1 && n.p[2] > r.z0 - 0.1 && n.p[2] < r.z1 + 0.1)).toBe(true)
 })

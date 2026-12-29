@@ -188,7 +188,7 @@ Denah: `tools/data_masyair.py` (OpenStreetMap lewat Overture) → `src/game/data
 
 ## Tahap 6: Masjid Nabawi, Bir Ali, bandara, hotel, bus
 
-Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/build_tahap6_layanan.py` → `layanan.glb`. Halaman sumber [29]–[36] tidak bisa dibuka dari lingkungan kerja ini; angkanya dibaca dari cuplikan hasil pencarian, jadi sebaiknya dicek ulang ke halamannya.
+Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/build_nabawi_luar.py` → `nabawi_luar.glb` (dinding, gerbang dan menara Masjid Nabawi), `tools/blender/build_tahap6_layanan.py` → `layanan.glb`. Halaman sumber [29]–[36] tidak bisa dibuka dari lingkungan kerja ini; angkanya dibaca dari cuplikan hasil pencarian, jadi sebaiknya dicek ulang ke halamannya.
 
 | Bagian | Ukuran di model (m) | Status | Catatan |
 |---|---|---|---|
@@ -206,6 +206,8 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Masjid Nabawi: daun pintu gerbang | 3 × 6 | terverifikasi | [49] |
 | Masjid Nabawi: Gerbang Raja Fahd | tengah sisi utara (x 5,8), diapit dua menara 104; tujuh kubah, jari-jari 2,2 (tengah 2,75; menara pintu 2,3) | letak dan jumlah kubah terverifikasi, ukuran kubah estimasi | [48]; [23] |
 | Masjid Nabawi: menara lama | empat buah, 70; dua di sisi kiblat berkaki 4,7 di (−34,2; −25,5) dan (45,8; −25,5) | terverifikasi | [23] tinggi 70 dan letak (−34,6; −23,8), (45,3; −24,9); [29]. [49] menyebut 72 |
+| Masjid Nabawi: dinding luar | tinggi 13 (alas granit 2,1; pita pelipit mulai 9 dari 12, diregangkan ke 13); jendela 1,44 × 2,8; setengah lingkar jari-jari 1,6 | estimasi | bentuk dari gambar T1 di `docs/ARSITEKTUR-NABAWI.md`, langkah 5 |
+| Masjid Nabawi: serambi depan gerbang besar | menonjol 1,4 lagi dari muka gerbang; bukaan 3,9; tiang berpasangan berjarak 1; kanopi di 10; angka nomor pintu setinggi 0,85 | estimasi | sama |
 | Masjid Nabawi: bangunan eskalator | empat buah: 15 × 9 di (−189,4; −180,2) dan (201,3; −177,9); 22 × 8 di (−170,5; −77,7) dan (178; −75,7) | letak dan tapak terverifikasi, tinggi dan bentuk estimasi | [23]; [48] menyebut enam |
 | Masjid Nabawi: nomor gerbang 3, 4, 39, 40, 41 | ar-Rahmah, al-Hijrah, an-Nisa, Jibril, al-Baqi' | terverifikasi dari satu sumber | [56] |
 | Masjid Nabawi: pagar halaman | x −330 sampai 328, z −418 sampai 126; lekuk utara 52 × 26,6; di tenggara berbelok ke x 197 | terverifikasi | [23] garis pagar 71 titik, disederhanakan menjadi 13 |
@@ -217,7 +219,7 @@ Model: `tools/blender/build_tahap6_nabawi.py` → `nabawi.glb`, `tools/blender/b
 | Lengkung perluasan: bukaan 4,8, puncak 8,5, dinding di atasnya sampai 12,5 | | estimasi | awal lengkung 5,6 bersumber; tinggi puncak dari foto |
 | Menara perluasan kedua (6) | tinggi 103,6 | terverifikasi | [29] menyebut 104; halaman lain di sumber yang sama 105 |
 | Menara perluasan pertama (2) | tinggi 69,6 | terverifikasi | [29] menyebut 70; sumber lain "33 m lebih rendah" dari yang baru |
-| Menara sisi kiblat (2) | tinggi 59,6 | estimasi | Sumber sejarah menyebut 120 hasta untuk menara tenggara. Letaknya digeser beberapa meter ke luar supaya jalur Gerbang 41 bebas |
+| Menara sisi kiblat (2) | tinggi 70, pembagian tingkat dari gambar | tinggi terverifikasi, bentuk estimasi | Sumber sejarah menyebut 120 hasta untuk menara tenggara. Letaknya digeser beberapa meter ke luar supaya jalur Gerbang 41 bebas |
 | Kubah geser | 27 buah, petak 18 × 18, jari-jari 7,35, puncak 3,55 di atas atap | terverifikasi | [30], [48], [49]. Letak dari 27 petak di [23], dipaskan ke kisi tiang 6 (selisih paling besar 5,4); hiasannya estimasi; tidak bergeser di permainan |
 | Payung halaman | 250 buah; 26 × 26, tepi 14,04 dan 15,03, tertutup 21,07 | jumlah dan ukuran terverifikasi, letak estimasi | [31], [32]. Kisi 26 yang simetris terhadap sumbu Gerbang Raja Fahd; [23] tidak memuat payung |
 | Dua halaman dalam | 54 × 36,6 masing-masing | terverifikasi | [23]: 53,8 × 37,1 dan 51,8 × 37,5; dipaskan ke garis tiang bangunan lama, selisih paling besar 2,4. Dua belas payung dari [49]; ukuran payungnya estimasi |

@@ -1922,3 +1922,19 @@ Cabang `claude/belokan-gedung`, dari `main` (`480ea4e`). Acuan: F11, `docs/RISET
 - **Belum ada**: bagian dalam semua gedung dan teras. Semua tinggi masih perkiraan.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Masjid Nabawi: dinding, gerbang dan menara luar (2026-12-29)
+
+Cabang `claude/nabawi-luar`, dari `main` (`126e3ab`). Acuan: sepuluh gambar kiriman pemilik proyek, `docs/ARSITEKTUR-NABAWI.md`, langkah 5.
+
+- **Berkas baru** `nabawi_luar.glb` (1,0 MB, `tools/blender/build_nabawi_luar.py`); `nabawi.glb` turun dari 1,2 menjadi 0,8 MB karena modul lamanya dipindah.
+- **Dinding** perluasan dan dinding Utsmani sekarang berbeda, seperti aslinya. **Gerbang besar** berserambi lengkung belang, tiang berpasangan dan kanopi hijau. **Menara** empat bentuk: perluasan kedua, perluasan pertama, tenggara (zigzag merah), barat daya (puncak hijau).
+- **Nomor pintu** angka emas Latin dan Arab di sembilan gerbang besar (`gateNumbers`).
+- **Malam**: dinding dan menara disorot lampu putih hangat.
+- Tiang serambi padat (`porchPairs`); letak dan ukuran pintu tidak berubah.
+- **Beban di dalam ruang salat diringankan**: di `main` sampai 376.000 segitiga per layar (batas 300.000), sekarang paling banyak 297.000. Jarak detail interior diperpendek dan bola lampu jalan disederhanakan.
+- **Segitiga per layar**, 8 titik kali 8 arah, kualitas tinggi: paling banyak 297.000 (di dekat pintu bangunan lama), di luar 265.000.
+- **Uji**: 1.127 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Belum ada**: lantai pelataran abu-abu bermotif, warna payung, pagar hijau, bangunan layanan, atap marmer dan kubah gesernya, jendela di bawah kubah geser, anak tangga gerbang. Bukaan pintu Utsmani masih lebih lebar daripada aslinya. Ukuran hiasan perkiraan.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

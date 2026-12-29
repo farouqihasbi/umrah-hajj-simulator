@@ -18,10 +18,10 @@ const load = (f: string) => {
     box: (n: string) => { const a = prims(n).map((p) => g.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } },
   }
 }
-const NB = load('nabawi'), LY = load('layanan')
+const NB = load('nabawi'), NL = load('nabawi_luar'), LY = load('layanan')
 
 test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pembungkusnya; benda dalam ruangan ringan', () => {
-  for (const [G, T] of [[NB, N.NABAWI_MODULES], [LY, LAYANAN_MODULES]] as const) for (const [n, m] of Object.entries(T)) {
+  for (const [G, T] of [[NB, N.NABAWI_MODULES], [NL, N.NABAWI_LUAR_MODULES], [LY, LAYANAN_MODULES]] as const) for (const [n, m] of Object.entries(T)) {
     const t = [0, 1, 2].map((l) => G.tris(`${n}_lod${l}`)), b = G.box(`${n}_lod0`)
     expect(t[0]).toBeLessThanOrEqual(30000); expect(t[1], n).toBeLessThan(t[0]); expect(t[2], n).toBeLessThanOrEqual(t[1])
     const far = Math.max(...[b.min[0], b.max[0]].flatMap((x) => [b.min[1], b.max[1]].flatMap((y) => [b.min[2], b.max[2]].map((z) => Math.hypot(x, y - m.cy, z)))))
@@ -30,7 +30,7 @@ test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pe
   for (const p of PROP_NAMES) expect(LY.tris(p), p).toBeLessThan(1500)
 })
 test('ukuran yang bersumber', () => {
-  expect(NB.box('menara_nb104_lod0').max[1]).toBeCloseTo(104, -0.5); expect(NB.box('menara_nb70_lod0').max[1]).toBeCloseTo(70, -0.5); expect(NB.box('menara_birali_lod0').max[1]).toBeCloseTo(64, -0.5)
+  expect(NL.box('menara_nb104_lod0').max[1]).toBeCloseTo(104, -0.5); expect(NL.box('menara_nb70_lod0').max[1]).toBeCloseTo(70, -0.5); for (const k of ['menara_utama', 'menara_salam']) expect(NL.box(`${k}_lod0`).max[1]).toBeCloseTo(70, -0.5); expect(NB.box('menara_birali_lod0').max[1]).toBeCloseTo(64, -0.5)
   expect(NB.box('payung_lod0').max[1]).toBeCloseTo(14.04, 1); expect(NB.box('payung_tutup_lod0').max[1]).toBeCloseTo(21.07, 1); expect(NB.box('payung_lod0').max[0] * 2).toBeCloseTo(26, 0)
   const bus = LY.box('bus_lod1'); expect(bus.max[1]).toBeCloseTo(3.68, 1)
   expect(MINARETS.length).toBe(10); expect(N.birAliDomes().length).toBe(13); expect(N.birAliTowers().length + 1).toBe(5)
