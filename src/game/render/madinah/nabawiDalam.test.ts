@@ -101,8 +101,8 @@ test('gapura Raudhah berdiri di tengah petak pada garis kiblat Raudhah, tiangnya
 })
 
 test('rak mushaf Raudhah tidak memotong rute misi Masjid Nabawi, tidak menimpa mihrab, mimbar atau tiang, dan satu berdiri di bawah gapura timur', async () => {
-  const { RAUDHAH_SHELVES, RAWDAH, OT_BAY, MIMBAR_BOX } = await import('../../config/madinah'), { NABAWI_STEPS } = await import('../../data/madinahMission'), { MIHRABS } = await import('../../data/nabawiOld'), { nabawiDalamMods } = await import('./nabawiDalamModules'), N = await import('./nabawiModules')
-  expect(RAUDHAH_SHELVES.length).toBe(2); expect(nabawiDalamMods().nd_rak.length).toBe(2)
+  const C = await import('../../config/madinah'), { RAWDAH, OT_BAY, MIMBAR_BOX } = C, RAUDHAH_SHELVES = [...C.RAUDHAH_SHELVES, ...C.RAUDHAH_WOOD_SHELVES], { NABAWI_STEPS } = await import('../../data/madinahMission'), { MIHRABS } = await import('../../data/nabawiOld'), { nabawiDalamMods } = await import('./nabawiDalamModules'), N = await import('./nabawiModules')
+  expect(RAUDHAH_SHELVES.length).toBe(4); expect(nabawiDalamMods().nd_rak.length).toBe(2); expect(nabawiDalamMods().nd_rak_kayu.length).toBe(2); expect(nabawiDalamMods().nd_kipas.length).toBeGreaterThan(5); expect(nabawiDalamMods().nd_kipas.length).toBeLessThan(20)
   // badan pemain 0,4 m ditambah kelonggaran 0,3 m
   const kena = (x: number, z: number) => RAUDHAH_SHELVES.some((r) => x > r.x0 - 0.7 && x < r.x1 + 0.7 && z > r.z0 - 0.7 && z < r.z1 + 0.7)
   let dari: Pt | null = null
