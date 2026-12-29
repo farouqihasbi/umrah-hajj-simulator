@@ -261,7 +261,7 @@ dan yang khusus payung lebih rinci. Daun pintu pagar tidak digambar supaya gerba
 Acuan: gambar T1. Nilai kemiripannya di `docs/KEMIRIPAN-NABAWI.md`.
 
 - **Atap** (`roofZones`): marmer putih bergaris kembar tiap 6 m, jalur tepi kebiruan 10 m, langkan putih, atap bergelombang 8 m di tepi bangunan lama, dan atap timbal bagian Utsmani. Lebar jalurnya perkiraan.
-- **Kubah geser**: kotak berjendela kisi, bingkai biru, segitiga kuning, bunga biru. Puncaknya tetap 3,55 di atas atap.
+- **Kubah geser**: kotak berjendela kisi, bingkai biru, segitiga kuning, bunga biru. Puncaknya semula 3,55 di atas atap; lihat koreksi kubah di langkah 9.
 - **Kubah Hijau**: tambur dan kubahnya hijau seluruhnya, berjendela kecil dua baris. Kubah kecil Utsmani berwarna timbal tua.
 - **Pintu Utsmani**: persegi 4 × 4,6 dengan bingkai marmer dan dua pita hijau kosong; tabrakannya ikut menyempit dari 7,2 menjadi 4 m (`OTTOMAN_DOOR`). Ukurannya perkiraan.
 
@@ -303,3 +303,10 @@ GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat 
 - **Pagar**: pita bintang, anyaman lengkung, dan pelat pejal di kaki.
 - **Plafon**: dua balok bersilang bermedali bintang biru di tiap petak, dengan enam belas petak dalam.
 - **Belum**: anak tangga gerbang (lantai permainan datar), dan tiang berkelompok dengan bentang lebar (kisi tiangnya mengikuti jumlah tiang dari sumber tertulis).
+
+### Koreksi kubah (2026-12-29, permintaan pemilik proyek: "kubahnya masih belum mirip")
+
+- **Kubah Hijau**: dua tambur bertingkat berjendela buta, pelipit, kubah berpanel berujung lancip (NURBS), hijau lebih lembut.
+- **Kubah geser**: lebih tinggi (4,7 m di atas atap; sumber tertulis 3,55), roset dan segitiga sudut digambar ulang, celah di sudut lempengnya ditutup.
+- **Kubah timbal**: abu-abu halus tanpa garis dan tanpa mustaka emas; dua ragam terbesar bertambur dengan jendela putih.
+- **Motif dalam kubah geser**: digambar seperempat lalu dicerminkan supaya dua kali lebih tajam; kelopak panjang bergaris kembar, pita bersulur bermedali.

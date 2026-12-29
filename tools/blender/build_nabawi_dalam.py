@@ -152,40 +152,55 @@ for i in range(8): a = i / 8 * math.tau; poli(n, bulat(45 + 27 * math.cos(a), 45
 poli(n, titik_bintang(45, 45, 15), (170, 210, 236), 90, 60, 0)
 # sisi dalam kubah geser: kayu cokelat muda berukir. Lempeng persegi 17,5 m berlubang bundar 14 m; di dalamnya mawar enam belas kelopak bergaris cokelat tua dan
 # emas dengan permata biru toska di sekeliling medali tengah, dan pita gelap bermedali di tepinya. Polanya digambar ulang dari rumus kutub, tanpa huruf.
-T = 'kubah_kayu'; fill(T, KY, 128, 120); C = 254; SK = 508 / 17.5
-for y in range(0, 508, 5): line(T, [(0, y), (508, y + 2)], .8, (196, 163, 136), 124, 125)
-K = lambda r, a: (C + r * SK * math.cos(a), C + r * SK * math.sin(a)); GE = ((198, 156, 78), 160, 95, 90)
-bingkai(T, 5, 9, (150, 108, 76), 150, 120, 0); bingkai(T, 5, 2, (214, 176, 134), 180, 120, 0)
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        L = lambda d, e: [(C + sx * (8.2 - d) * SK, C + sy * (8.2 - d) * SK), (C + sx * (8.2 - d) * SK, C + sy * e * SK)] + [(C + sx * (7.55 + d * .7) * SK * math.cos(t), C + sy * (7.55 + d * .7) * SK * math.sin(t)) for t in (math.asin(min(1, e / (7.6 + d * .7))) + k / 10 * (math.pi / 2 - 2 * math.asin(min(1, e / (7.6 + d * .7)))) for k in range(11))] + [(C + sx * e * SK, C + sy * (8.2 - d) * SK)]
-        P = L(.15, 1.9); line(T, P + P[:2], 5, CK, 100, 120, 0); P = L(.65, 3.2); poli(T, P, (150, 72, 50), 100, 120, 0); line(T, P + P[:2], 1.6, *GE)
-        for i in range(8):
-            for j in range(8):
-                x, y = 7.2 - i * .6, 7.2 - j * .6
-                if math.hypot(x, y) > 8.3 and min(x, y) > 3.4: sulur_petak(T, C + sx * x * SK - 9, C + sy * y * SK - 9, C + sx * x * SK + 9, C + sy * y * SK + 9, 1, 1, (214, 172, 130), 170, 120, 0)
-R2 = 6.95; poli(T, bulat(C, C, R2 * SK, 96), CK, 100, 115, 0)
-for r in (6.9, 6.12): line(T, bulat(C, C, r * SK, 96), 3, *GE)
-for i in range(64):
-    a = (i + .5) / 64 * math.tau
-    if i % 8 not in (0, 7): x, y = K(6.5, a); sulur_petak(T, x - 8, y - 8, x + 8, y + 8, 1, 1, (182, 142, 96), 170, 110, 0)
-for i in range(8):
-    a = i / 8 * math.tau; x, y = K(6.5, a)
-    for s in (-1, 1): p, q = K(6.5, a + s * .085); poli(T, [K(6.82, a + s * .055), K(6.82, a + s * .1), K(6.18, a + s * .1), K(6.18, a + s * .055)], TQ, 150, 90, 0)
-    poli(T, bulat(x, y, 10, 20), (120, 62, 40), 140, 110, 0); line(T, bulat(x, y, 10, 20), 2, *GE); bintang(T, x, y, 7, 1.4, (206, 150, 100), 170, 110, 0)
-poli(T, bulat(C, C, 6.05 * SK, 96), KY, 128, 120, 0); hh = math.pi / 16
-for k in range(48): line(T, [K(5.4, k / 48 * math.tau), K(6.0, k / 48 * math.tau)], 1, (190, 144, 106), 122, 125, 0)
-def isi(P, w):
-    line(T, P + P[:2], w + 4.2, CK, 96, 120, 0); line(T, P + P[:2], w, *GE)
-for k in range(16):
-    a = k / 16 * math.tau
-    P = [K(3.95, a + hh * .0 + hh), K(4.45, a + hh - hh * .78), K(5.35, a + hh - hh * .72), K(5.75, a + hh - hh * .1), K(5.75, a + hh + hh * .1), K(5.35, a + hh + hh * .72), K(4.45, a + hh + hh * .78)]; isi(P, 1.5)      # sel luar bersegi lima
-    Q = [K(4.35, a + hh), K(4.68, a + hh - hh * .48), K(5.2, a + hh - hh * .46), K(5.42, a + hh), K(5.2, a + hh + hh * .46), K(4.68, a + hh + hh * .48)]; poli(T, Q, (128, 74, 44), 100, 120, 0); line(T, Q + Q[:2], 1.4, *GE); x, y = K(4.93, a + hh); sulur_petak(T, x - 10, y - 10, x + 10, y + 10, 2, 2, (196, 140, 84), 170, 110, 0)
-    P = [K(1.35, a), K(3.0, a - hh * .74), K(3.95, a - hh * .86), K(4.55, a - hh * .1), K(4.55, a + hh * .1), K(3.95, a + hh * .86), K(3.0, a + hh * .74)]; isi(P, 1.5)      # kelopak
-    Q = [K(2.45, a), K(3.1, a - hh * .5), K(3.8, a - hh * .52), K(4.22, a), K(3.8, a + hh * .52), K(3.1, a + hh * .5)]; poli(T, Q, (118, 72, 44), 100, 120, 0); line(T, Q + Q[:2], 1.4, *GE)
-    for r, s in ((2.95, 6), (3.4, 9), (3.85, 7)): x, y = K(r, a); sulur_petak(T, x - s, y - s, x + s, y + s, 2, 2, (202, 156, 104), 170, 110, 0)
-    poli(T, [K(1.6, a), K(1.95, a - hh * .26), K(2.3, a), K(1.95, a + hh * .26)], TQ, 160, 80, 0)
-P = [K(1.32 if i % 2 else .98, i / 32 * math.tau) for i in range(33)]; line(T, P, 5, CK, 96, 120, 0); poli(T, bulat(C, C, .9 * SK), (168, 134, 92), 140, 110, 0); line(T, bulat(C, C, .88 * SK), 2, *GE); poli(T, bulat(C, C, .62 * SK), TQ, 150, 80, 0); poli(T, bulat(C, C, .34 * SK), (120, 60, 44), 170, 110, 0); bintang(T, C, C, 8, 1.6, *GE)
+# Hanya seperempatnya yang digambar (pusatnya di sudut kiri atas petak), dicerminkan ke empat arah, supaya sulurnya tajam.
+T = 'kubah_kayu'; SK = 508 / 8.75; KY = (216, 188, 160); CK = (92, 50, 38); IS = (112, 74, 54); SR = (204, 164, 122); GE = ((206, 168, 92), 165, 95, 90); fill(T, KY, 128, 120)
+K = lambda r, a: (r * SK * math.cos(a), r * SK * math.sin(a)); hh = math.pi / 16
+for y in range(0, 508, 6): line(T, [(0, y), (508, y + 2)], .8, (206, 177, 149), 124, 125)
+def gelung(r, a, s, arah=1, c=SR):
+    """satu gelung sulur berdaun berjari-jari s titik di (r, a)"""
+    x, y = K(r, a); P = [(x + arah * s * (1 - k / 15) * math.cos(k * .6 + a), y + s * (1 - k / 15) * math.sin(k * .6 + a)) for k in range(15)]; line(T, P, max(1.3, s * .2), c, 170, 110, 0); poli(T, bulat(*P[-1], max(1.2, s * .2), 8), c, 170, 110, 0)
+    for q in (2, 6): px0, py0 = P[q]; poli(T, [(px0, py0), (px0 + s * .5 * math.cos(q + a), py0 + s * .5 * math.sin(q + a)), (px0 + s * .45 * math.cos(q + a + .9), py0 + s * .45 * math.sin(q + a + .9))], c, 170, 110, 0)
+def garis2(P, w=.26):
+    """garis kembar cokelat dengan sela kayu dan benang emas di tengahnya"""
+    P = [K(*q) for q in P]; P = P + P[:2]; line(T, P, w * SK, CK, 100, 120, 0); line(T, P, w * .42 * SK, KY, 128, 120, 0); line(T, P, 1.5, *GE)
+def isian(P, gel):
+    Q = [K(*q) for q in P]; poli(T, Q, IS, 104, 120, 0); line(T, Q + Q[:2], 2.2, *GE); [gelung(*g) for g in gel]
+# lempeng luar: bingkai ukir di tepi, segitiga berukir di sudut
+line(T, [(0, 502), (502, 502), (502, 0)], 14, (166, 126, 96), 150, 120, 0); line(T, [(0, 490), (490, 490), (490, 0)], 2.4, *GE)
+for q in range(44): x = 6 + q * 11.6; [poli(T, [(a - 4, b), (a, b - 4), (a + 4, b), (a, b + 4)], (120, 80, 58), 110, 120, 0) for a, b in ((x, 502), (502, x))]
+def sudut(d, e):
+    X = (8.2 - d) * SK; R = 7.3 + d * .8; t0 = math.asin(min(1, e / R)); return [(X, X), (X, e * SK)] + [K(R, t0 + k / 14 * (math.pi / 2 - 2 * t0)) for k in range(15)] + [(e * SK, X)]
+P = sudut(.12, 1.7); line(T, P + P[:2], 9, CK, 100, 120, 0); line(T, P + P[:2], 3, KY, 128, 120, 0); P = sudut(.62, 3.5); poli(T, P, (128, 66, 50), 104, 120, 0); line(T, P + P[:2], 2.2, *GE)
+for i in range(12):
+    for j in range(12):
+        x, y = 7.35 - i * .42, 7.35 - j * .42
+        if math.hypot(x, y) > 8.12 and min(x, y) > 3.55: gelung(math.hypot(x, y), math.atan2(y, x), 9.5, 1 if (i + j) % 2 else -1, (214, 174, 136))
+# pita gelap bersulur emas, medali di tiap seperdelapannya
+def cincin2(r0, r1, c, h=100): poli(T, [K(r0, k / 64 * math.pi / 2) for k in range(65)] + [K(r1, k / 64 * math.pi / 2) for k in range(64, -1, -1)], c, h, 115, 0)
+cincin2(6.12, 6.98, CK)
+for r, w in ((6.94, 3.2), (6.8, 1.2), (6.3, 1.2), (6.17, 3.2)): line(T, [K(r, k / 64 * math.pi / 2) for k in range(65)], w, *GE)
+for i in range(-1, 49):
+    a = i / 48 * math.pi / 2 + .016; q = (a / (math.pi / 4)) % 1
+    if .13 < q < .87: gelung(6.55, a, 10, 1 if i % 2 else -1, (196, 158, 104)); poli(T, [K(6.74, a + .012), K(6.7, a + .02), K(6.66, a + .012)], (196, 158, 104), 165, 110, 0)
+for i in range(3):
+    a = i * math.pi / 4
+    for s in (-1, 1):
+        for r0, r1 in ((6.6, 6.78), (6.32, 6.5)): poli(T, [K(r0, a + s * .045), K(r1, a + s * .07), K(r1, a + s * .1), K(r0, a + s * .1)], TQ, 150, 90, 0)
+    x, y = K(6.55, a); poli(T, bulat(x, y, 20, 28), (128, 66, 48), 140, 110, 0); line(T, bulat(x, y, 20, 28), 3, *GE); poli(T, bulat(x, y, 13, 24), (166, 104, 70), 150, 110, 0); bintang(T, x, y, 12, 2, (92, 50, 38), 110, 110, 0, k=.4); poli(T, bulat(x, y, 3.5), *GE)
+for k in range(25): line(T, [K(5.86, k / 24 * math.pi / 2), K(6.1, k / 24 * math.pi / 2)], 1.4, (198, 166, 136), 118, 125, 0)
+# mawar enam belas kelopak: kelopak panjang bertemu di bintang tengah, sel bersegi lima di sela ujungnya
+for k in range(-1, 6):
+    a = k / 8 * math.pi; b = a + hh
+    garis2([(4.12, b), (4.62, b - hh * .84), (5.45, b - hh * .8), (5.74, b - hh * .52), (5.74, b + hh * .52), (5.45, b + hh * .8), (4.62, b + hh * .84)])
+for k in range(-1, 6):
+    a = k / 8 * math.pi; garis2([(1.18, a), (2.9, a - hh * .62), (3.95, a - hh * .9), (4.6, a - hh * .16), (4.6, a + hh * .16), (3.95, a + hh * .9), (2.9, a + hh * .62)])
+for k in range(-1, 6):
+    a = k / 8 * math.pi; b = a + hh
+    isian([(4.55, b), (4.78, b - hh * .5), (5.3, b - hh * .5), (5.46, b - hh * .3), (5.46, b + hh * .3), (5.3, b + hh * .5), (4.78, b + hh * .5)], [(5.26, b - hh * .22, 10, -1), (5.26, b + hh * .22, 10), (4.96, b - hh * .25, 9), (4.96, b + hh * .25, 9, -1), (4.72, b, 6)])
+    isian([(2.35, a), (3.05, a - hh * .4), (3.82, a - hh * .55), (4.32, a), (3.82, a + hh * .55), (3.05, a + hh * .4)], [(r, a + s * hh * w, z, s) for r, w, z in ((2.95, .16, 6.5), (3.3, .22, 9), (3.68, .27, 11), (3.98, .16, 7)) for s in (-1, 1)] + [(2.62, a, 5)])
+    P = [K(1.42, a), K(1.86, a - hh * .34), K(2.24, a), K(1.86, a + hh * .34)]; poli(T, P, TQ, 160, 80, 0); line(T, P + P[:2], 1.5, *GE)
+poli(T, bulat(0, 0, 1.0 * SK, 48), (186, 150, 112), 140, 110, 0); line(T, bulat(0, 0, .97 * SK, 48), 3, *GE); [gelung(.8, k / 12 * math.pi + .1, 7, 1 if k % 2 else -1, (110, 74, 54)) for k in range(-1, 8)]
+poli(T, bulat(0, 0, .62 * SK, 40), (72, 152, 186), 150, 80, 0); line(T, bulat(0, 0, .62 * SK, 40), 3, *GE); poli(T, bulat(0, 0, .3 * SK, 30), (122, 64, 50), 170, 110, 0); line(T, bulat(0, 0, .3 * SK, 30), 2, *GE)
 # kapital kuningan: tiga tingkat relief geometris
 fill('kapital', EM[0], 128, 85, LG)
 for t in range(3):
@@ -405,7 +420,7 @@ def nd_dinding(lod):
 def nd_ruang_kubah(lod):
     """dinding di bawah kubah geser, tetap di tempatnya: pelipit bergerigi hijau di puncak dinding dan deret jendela kisi (tiga kelompok lima tiap sisi); y = 0 di
     langit-langit (12,55 m)"""
-    m = Mesh(); W, h0, h1, L = 8.75, .16, 1.42, 1.62; n = (48, 24, 12)[lod]; k = (8, 4, 2)[lod]; R = 6.98; top = 3.8; x0, y0, x1, y1 = uv('kubah_kayu'); st = lambda p: (x0 + (p.x / (2 * W) + .5) * (x1 - x0), y0 + (.5 - p.z / (2 * W)) * (y1 - y0))
+    m = Mesh(); W, h0, h1, L = 8.75, .16, 1.42, 1.62; n = (48, 24, 12)[lod]; k = (8, 4, 2)[lod]; R = 6.98; top = 3.8; x0, y0, x1, y1 = uv('kubah_kayu'); st = lambda p: (x0 + min(1, abs(p.x) / W) * (x1 - x0), y1 - min(1, abs(p.z) / W) * (y1 - y0))
     for s in SISI:
         F0 = side_frame(-s, 0); F = lambda u, v, d: F0(u, v, -d); E = 8.28
         tegak(m, F, -E, E, -.4, -.2, E + .08, 'pita_gerigi', (0, 0, 1, .5)); tegak(m, F, -E, E, -.2, .0, E, 'gading', (.4, .4, .6, .6))
@@ -424,7 +439,7 @@ def nd_ruang_kubah(lod):
 
 def nd_kubah_geser(lod):
     """sisi dalam kubah geser, ikut bergeser bersama kubah luarnya: lempeng kayu berlubang bundar dan kubah rendah berlapis kayu bermotif mawar; y = 0 di langit-langit"""
-    m = Mesh(); W, h0, h1, L = 8.75, .16, 1.42, 1.62; n = (48, 24, 12)[lod]; k = (8, 4, 2)[lod]; R = 6.98; top = 3.8; x0, y0, x1, y1 = uv('kubah_kayu'); st = lambda p: (x0 + (p.x / (2 * W) + .5) * (x1 - x0), y0 + (.5 - p.z / (2 * W)) * (y1 - y0))
+    m = Mesh(); W, h0, h1, L = 8.75, .16, 1.42, 1.62; n = (48, 24, 12)[lod]; k = (8, 4, 2)[lod]; R = 6.98; top = 3.8; x0, y0, x1, y1 = uv('kubah_kayu'); st = lambda p: (x0 + min(1, abs(p.x) / W) * (x1 - x0), y1 - min(1, abs(p.z) / W) * (y1 - y0))
     # lempeng kayu: dari lingkaran ke tepi persegi
     for i in range(n):
         t0, t1 = i / n * math.tau, (i + 1) / n * math.tau; K2 = lambda t: V(math.cos(t), 0, math.sin(t)) * (W / max(abs(math.cos(t)), abs(math.sin(t)))) + V(0, L, 0); K1 = lambda t: V(math.cos(t) * R, L, math.sin(t) * R)

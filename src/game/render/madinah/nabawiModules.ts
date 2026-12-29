@@ -22,7 +22,7 @@ export const NABAWI_LUAR_MODULES: Record<NabawiLuarModName, ModSpec> = {
   nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_dinding_lama: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang_lama: { lod: [45, 130], r: 10.3, cy: 7.6 },
   nb_gerbang5: { lod: [45, 130], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [45, 130], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [45, 130], r: 25.5, cy: 10 },
   nb_pagar: { lod: [24, 70], r: 2.6, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.2, cy: 2.8 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 },
-  kubah_geser: { lod: [45, 140], r: 13.4, cy: 1.8 }, kubah_bingkai: { lod: [45, 140], r: 12.8, cy: 0.4 }, kubah_hijau: { lod: [80, 220], r: 14.5, cy: 8.5 }, kubah_perak: { lod: [18, 60], r: 1.7, cy: 0.6 }, nb_langkan: { lod: [24, 70], r: 3.3, cy: 0.6, far: 420 }, nb_ombak: { lod: [40, 120], r: 5.4, cy: 0.8 }, nb_rel: { lod: [45, 120], r: 29.5, cy: 0.2, far: 420 }, nb_tembok: { lod: [30, 90], r: 5.8, cy: 1.4, far: 300 }, nb_daun_pagar: { lod: [22, 60], r: 2.2, cy: 1.3 }, kubah_timbal_tinggi: { lod: [18, 60], r: 1.7, cy: 0.7 },
+  kubah_geser: { lod: [45, 140], r: 13.4, cy: 1.8 }, kubah_bingkai: { lod: [45, 140], r: 12.8, cy: 0.4 }, kubah_hijau: { lod: [80, 220], r: 15.6, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.7, cy: 0.6 }, nb_langkan: { lod: [24, 70], r: 3.3, cy: 0.6, far: 420 }, nb_ombak: { lod: [40, 120], r: 5.4, cy: 0.8 }, nb_rel: { lod: [45, 120], r: 29.5, cy: 0.2, far: 420 }, nb_tembok: { lod: [30, 90], r: 5.8, cy: 1.4, far: 300 }, nb_daun_pagar: { lod: [22, 60], r: 2.2, cy: 1.3 }, kubah_timbal_tinggi: { lod: [18, 60], r: 1.7, cy: 0.7 },
   payung: { lod: [34, 80], r: 19.7, cy: 7 }, payung_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 }, payung_dalam: { lod: [34, 80], r: 19.7, cy: 7 }, payung_dalam_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 },
   menara_nb104: { lod: [60, 170], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_utama: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_salam: { lod: [50, 150], r: 35.3, cy: 34.8 },
 }
@@ -326,11 +326,13 @@ export function roofWaves(): Mod[] {
 export function silverDomes(): Mod[] {
   const big = (b: { x: number; z: number }) => BIG_DOMES.some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 1)
   // garis tengahnya berselang besar dan kecil, seperti di gambar; yang terbesar tetap muat di petaknya (5 m)
-  const ukuran = [2, 1.55, 1.8, 1.4, 1.95]
-  return ottomanBays().filter((b) => b.domed).map((b): Mod => { const k = big(b) ? 3.1 : ukuran[domeKind(b.x, b.z)]; return { p: [b.x, MQ.roof, b.z], s: [k, k, k] } })
+  const ukuran = [2, 1.5, 2.05, 1.4, 1.65]
+  return ottomanBays().filter((b) => b.domed).map((b): Mod => { const k = big(b) ? 3.1 : inRect(b.x, b.z, CHAMBER, 3) ? 1.35 : ukuran[domeKind(b.x, b.z)]; return { p: [b.x, MQ.roof, b.z], s: [k, k, k] } })
 }
 /** ragam kubah timbal di petak (x, z): 0 sampai 4, berselang ke dua arah */
 export const domeKind = (x: number, z: number) => (Math.round(x / OT_BAY.x) * 2 + Math.round(z / OT_BAY.z) * 3 + 500) % 5
+/** kubah timbal bertambur berjendela: dua ragam terbesar */
+export const tallDome = (d: Mod) => d.s![0] >= 2
 /** kubah kecil di antara empat kubah petak, sebagian lonjong; letak dan ukurannya PERKIRAAN dari gambar */
 export function smallDomes(): Mod[] {
   const d = silverDomes(), out: Mod[] = []
