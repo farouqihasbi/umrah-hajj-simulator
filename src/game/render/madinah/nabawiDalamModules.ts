@@ -8,13 +8,13 @@ import * as N from './nabawiModules'
  * diberi cahaya oleh tools/blender/build_nabawi_dalam.py. Letak tiang, lengkung dan petaknya dari nabawiModules.ts. Data murni.
  */
 export type NabawiDalamModName = 'nd_tiang' | 'nd_lengkung' | 'nd_plafon' | 'nd_lampu' | 'nd_kubah_geser' | 'nd_tiang_lama' | 'nd_tiang_raudhah' | 'nd_lengkung_lama' | 'nd_kubah_lama' | 'nd_langit_lama' | 'nd_tutup'
-  | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_dakka' | 'nd_dinding'
+  | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_dakka' | 'nd_dinding' | 'nd_ruang_kubah'
 export const NABAWI_DALAM_MODULES: Record<NabawiDalamModName, ModSpec> = {
   nd_tiang: { lod: [8.5, 22], r: 6, cy: 5.8, far: 150 }, nd_lengkung: { lod: [9, 24], r: 4.9, cy: 9.05, far: 120 }, nd_plafon: { lod: [11, 24], r: 4.4, cy: 12.2, far: 120 }, nd_lampu: { lod: [8, 22], r: 3.8, cy: -2.8, far: 90 }, nd_kubah_geser: { lod: [32, 80], r: 13.1, cy: 1.8, far: 140 },
   nd_tiang_lama: { lod: [11, 30], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [13, 34], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [14, 34], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [14, 34], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
   nd_balok: { lod: [11, 26], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [13, 30], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
   nd_mihrab_nabawi: { lod: [16, 40], r: 3.2, cy: 2.5, far: 120 }, nd_mihrab_sulaimani: { lod: [16, 40], r: 3.1, cy: 2.4, far: 120 }, nd_mihrab_utsmani: { lod: [16, 40], r: 3.6, cy: 2.7, far: 120 },
-  nd_mimbar: { lod: [15, 40], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [14, 40], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_dakka: { lod: [14, 36], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 },
+  nd_mimbar: { lod: [15, 40], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [14, 40], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_dakka: { lod: [14, 36], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
 }
 const U = Math.PI, Q = Math.PI / 2
 /** tebal badan mihrab (interior.json `tebal`) dan muka dinding kiblat di sisi ruangan */
@@ -38,7 +38,7 @@ export function nabawiDalamMods(): Record<NabawiDalamModName, Mod[]> {
   const diKamar = (x: number, z: number) => x > CHAMBER.x0 - 0.1 && x < CHAMBER.x1 + 0.1 && z > CHAMBER.z0 - 0.1 && z < CHAMBER.z1 + 0.1, W = (N.OT_XS[17] - N.OT_XS[0]) / 17
   const utsmani = mih.utsmani[0], tepi = bays.filter((b) => Math.abs(b.z + b.d / 2 - MQ.zQibla) < 0.01)
   return {
-    nd_tiang: N.saudiColumns().map(tegak), nd_lengkung: N.saudiArches(), nd_plafon: N.saudiCeiling(), nd_lampu: N.nabawiLamps(), nd_kubah_geser: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })),
+    nd_tiang: N.saudiColumns().map(tegak), nd_lengkung: N.saudiArches(), nd_plafon: N.saudiCeiling(), nd_lampu: N.nabawiLamps(), nd_kubah_geser: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })), nd_ruang_kubah: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })),
     nd_tiang_lama: ot.filter((p) => !diRaudhah(p)).map(tegak), nd_tiang_raudhah: ot.filter(diRaudhah).map(tegak), nd_lengkung_lama: arches,
     nd_kubah_lama: domed.map((b) => ({ p: [b.x, 0, b.z], s: [SX, 1, 1] })), nd_langit_lama: bays.filter((b) => !b.domed && !diKamar(b.x, b.z)).map((b) => ({ p: [b.x, OT_BAY.ceil, b.z], s: [b.w, 1, b.d] })),
     // dinding di atas deret muka bagian Utsmani, menutup selisih tinggi langit-langitnya (10,4 m) dan langit-langit bagian Saudi (12,55 m)

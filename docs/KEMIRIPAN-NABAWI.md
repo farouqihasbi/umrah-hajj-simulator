@@ -6,18 +6,18 @@ Target pemilik proyek (2026-12-29): **95 persen**. Acuannya sepuluh gambar T1 da
 Nilainya jumlah angka dibagi banyaknya ciri. Ini penilaian mata oleh pembuatnya sendiri, bukan ukuran dari perangkat; pemilik proyek boleh mengubah angka mana pun.
 Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut dihitung.
 
-**Nilai sekarang: 92 persen** (52,5 dari 57 ciri); bagian luar saja 93 persen.
+**Nilai sekarang: 96 persen** (55 dari 57 ciri); bagian luar saja 98 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding perluasan | 100 persen |
 | Gerbang besar | 90 persen |
 | Menara | 100 persen |
-| Pelataran | 80 persen |
+| Pelataran | 100 persen |
 | Payung | 100 persen |
 | Sisi Utsmani | 100 persen |
-| Atap | 86 persen |
-| Ruang dalam | 86 persen |
+| Atap | 100 persen |
+| Ruang dalam | 91 persen |
 
 ## Rincian
 
@@ -48,8 +48,8 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Pelataran | Granit abu-abu berpetak garis hitam | 1 |  |
 | Pelataran | Motif merah, hitam dan segi enam | 1 |  |
 | Pelataran | Marmer putih di sekeliling masjid | 1 |  |
-| Pelataran | Pagar hijau dan pilar membulat | 0,5 | daun dan hiasan emasnya ada; pola jerujinya masih berbeda |
-| Pelataran | Bangunan layanan granit abu-abu | 0,5 | gapura, teralis dan langkannya ada; aslinya terbagi dua sayap berlorong terbuka |
+| Pelataran | Pagar hijau dan pilar membulat | 1 |  |
+| Pelataran | Bangunan layanan granit abu-abu | 1 |  |
 | Payung | Kanopi bergelombang bersudut runcing | 1 |  |
 | Payung | Motif kelopak dan leher biru | 1 |  |
 | Payung | Lengan bergaris emas-hijau | 1 |  |
@@ -66,7 +66,7 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Atap | Jalur tepi kebiruan dan langkan | 1 |  |
 | Atap | Kubah geser berbingkai biru dan bunga | 1 |  |
 | Atap | Rel kubah geser | 1 |  |
-| Atap | Kubah geser bisa terbuka | 0 | selalu tertutup |
+| Atap | Kubah geser bisa terbuka | 1 |  |
 | Atap | Atap bergelombang bangunan lama | 1 |  |
 | Atap | Kubah timbal tua atap Utsmani | 1 |  |
 | Ruang dalam | Deret tiang marmer bermahkota emas | 1 |  |
@@ -75,7 +75,7 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Ruang dalam | Balok batu kelabu di atas mahkota | 1 |  |
 | Ruang dalam | Lampu kotak emas di tiap tiang | 1 |  |
 | Ruang dalam | Lampu gantung cincin besar | 1 |  |
-| Ruang dalam | Plafon berpetak berukir | 0,5 | balok besarnya belum bermedali bintang |
+| Ruang dalam | Plafon berpetak berukir | 1 |  |
 | Ruang dalam | Jendela di bawah kubah geser | 1 |  |
 | Ruang dalam | Kubah cokelat bermotif | 1 |  |
 | Ruang dalam | Dinding dalam bermarmer dan berjendela | 1 |  |

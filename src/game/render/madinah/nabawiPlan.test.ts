@@ -347,6 +347,8 @@ test('tembok rendah, rel kubah geser dan kubah timbal: pintu tetap bebas, rel ti
   for (const { p } of N.ottomanGates()) if (p[0] > 0) expect(p[2] < N.LOW_WALL.z0 - 4.5 || p[2] > N.LOW_WALL.z1 + 4.5).toBe(true)
   const c = N.slidingDomes().map((d) => d.p)
   for (const a of c) { for (const b of c) if (a[0] === b[0] && b[2] < a[2]) expect(a[2] - 27.4).toBeGreaterThan(b[2] + 9); expect(a[2] - 27.4).toBeGreaterThan(MQ.zNorth + 10) }
+  // kubah yang bergeser penuh tetap di landasannya dan tidak menyentuh kubah di utaranya
+  expect(N.DOME_SLIDE).toBe(DOME_SPAN * NB_BAY)
   const s = N.silverDomes(); expect(new Set(s.map((d) => d.s![0])).size).toBeGreaterThan(4)
   for (const a of s) for (const b of s) if (a !== b) expect(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])).toBeGreaterThan((a.s![0] + b.s![0]) * 0.98)
 })

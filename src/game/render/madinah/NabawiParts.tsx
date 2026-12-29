@@ -12,7 +12,7 @@ import { InstLod, NABAWI_LUAR_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { makeLook } from '../people/look'
-import { nabawiSitters, roofZones, type RoofKind } from './nabawiModules'
+import { DOME_SLIDE, nabawiSitters, roofZones, type RoofKind } from './nabawiModules'
 import { roofGridTexture, roofSlabTexture } from '../textures'
 import { Plaque } from './parts'
 
@@ -78,6 +78,17 @@ export function Umbrellas({ list, open, name = 'payung' }: { list: Mod[]; open: 
     }
   })
   return state === 'gerak' ? <primitive object={g.group} /> : <InstLod name={state === 'buka' ? name : `${name}_tutup`} items={list} shadow />
+}
+
+/** pergeseran kubah geser ke utara (m, negatif): 27 kubah bergerak bersama selama 20 detik saat keadaannya berganti; jadwal dan lamanya skenario permainan */
+export function useSlidingDomes(open: boolean) {
+  const z = useRef(open ? -DOME_SLIDE : 0), k = useRef(open ? 1 : 0)
+  useFrame((_, dt) => {
+    const t = open ? 1 : 0; if (k.current === t) return
+    k.current = t > k.current ? Math.min(t, k.current + dt / 20) : Math.max(t, k.current - dt / 20)
+    z.current = -DOME_SLIDE * k.current * k.current * (3 - 2 * k.current)
+  })
+  return z
 }
 
 /** tinggi karpet merah yang digambar (m) */

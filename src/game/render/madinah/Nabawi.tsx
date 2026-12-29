@@ -5,7 +5,7 @@ import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture } from '../textures'
-import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas } from './NabawiParts'
+import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas, useSlidingDomes } from './NabawiParts'
 import { PlazaFloor } from './PlazaFloor'
 import { GateNumbers } from './GateNumbers'
 import { NabawiDalam } from './NabawiDalam'
@@ -28,6 +28,8 @@ function Run({ a, b, h }: { a: Pt; b: Pt; h: number }) {
 
 export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; crowd: number }) {
   useNabawiLight(night); useNabawiLuarLight(night)
+  // kubah geser terbuka saat halaman teduh (sore dan malam), kebalikan jadwal payung
+  const geser = useSlidingDomes(!open)
   const quality = useGame((s) => s.quality)
   const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
   const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing); return t }, [])
@@ -82,7 +84,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <NabawiRoof night={night} />
       </NabawiGroup>
       <NabawiGroup kind="rooftop">
-        <InstLod name="kubah_geser" items={m.domes} />
+        <InstLod name="kubah_geser" items={m.domes} geserZ={geser} />
+        <InstLod name="kubah_bingkai" items={m.domes} />
         <InstLod name="nb_rel" items={m.domes} />
         <InstLod name="kubah_hijau" items={m.green} />
         <InstLod name="kubah_perak" items={m.silver} />
@@ -91,7 +94,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <InstLod name="nb_ombak" items={m.waves} />
       </NabawiGroup>
       <NabawiGroup kind="room">
-        <NabawiDalam night={night} />
+        <NabawiDalam night={night} geser={geser} />
         <InstLod name="nb_eskalator" items={m.esc} />
         <InstLod name="nb_rak" items={m.shelves} />
         <InstLod name="nb_zamzam" items={m.zamzam} />

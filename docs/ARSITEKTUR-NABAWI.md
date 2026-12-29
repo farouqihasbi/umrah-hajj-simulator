@@ -285,7 +285,6 @@ GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat 
 - **NURBS**: siku kanopi gerbang, kubah ceruk menara pintu, mahkota jendela Utsmani, muqarnas balkon menara, dan kubah beralur menara utama.
 - **Bidang datar biasa**: tembok rendah 9,6 × 2,5 m di antara dua pintu timur (`LOW_WALL`, ikut menahan pemain) dan rel kubah geser 36 m.
 - **Kubah timbal**: lima ukuran berselang, jari-jari 1,4 sampai 2 m; dua kubah besar tetap.
-- **Belum**: kubah geser yang bisa terbuka. Atap, langit-langit, dan cahayanya harus ikut berubah.
 
 ### Tambahan langkah 9: payung melipat, pagar, lantai, menara dan kubah kecil
 
@@ -295,4 +294,12 @@ GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat 
 - **Menara**: bingkai jendela segi delapan timbul; puncak menara perluasan berbentuk botol dengan cincin emas (NURBS).
 - **Pita putih**: tiang kecil, lengkung, medali dan gigi daun timbul pada jarak dekat.
 - **Kubah timbal**: kubah kecil di sela petak, sebagian lonjong (`smallDomes`), dan satu ragam bertambur berjendela.
-- **Bangunan layanan**: gapura menonjol, lorong berteralis, sudut berjendela kembar, langkan putih. Massa bangunannya masih lebih sederhana daripada gambar.
+- **Bangunan layanan**: gapura menonjol, lorong berteralis, sudut berjendela kembar, langkan putih.
+
+### Tambahan langkah 9: kubah geser terbuka, sayap toilet, jeruji, plafon bersilang
+
+- **Kubah geser** (`useSlidingDomes`): 27 kubah bergeser 18 m ke utara selama 20 detik. Terbuka pada sore dan malam, tertutup pada pagi dan siang; jadwal dan lamanya skenario permainan. Dinding jendelanya (`kubah_bingkai`, `nd_ruang_kubah`) tetap di tempat. Cahaya ruangan tidak berubah saat terbuka.
+- **Bangunan layanan**: dua sayap gapura berlorong terbuka, badan rendah beratap hijau, halaman samping berlangkan. Tabrakannya tetap satu kotak.
+- **Pagar**: pita bintang, anyaman lengkung, dan pelat pejal di kaki.
+- **Plafon**: dua balok bersilang bermedali bintang biru di tiap petak, dengan enam belas petak dalam.
+- **Belum**: anak tangga gerbang (lantai permainan datar), dan tiang berkelompok dengan bentang lebar (kisi tiangnya mengikuti jumlah tiang dari sumber tertulis).

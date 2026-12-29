@@ -21,14 +21,14 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 O, NX, NZ = V(0, 0, 0), V(1, 0, 0), V(0, 0, 1)
 
 # ---------------------------------------------------------------- atlas
-A = Petak(1024, 1290)
+A = Petak(1024, 1446)
 WARNA = {'putih': ((243, 240, 234), 100, 0), 'gading': ((232, 220, 200), 115, 0), 'emas': ((208, 164, 74), 75, 160), 'marmer': ((244, 241, 234), 60, 0), 'abu': ((138, 144, 150), 110, 0), 'gelap': ((44, 42, 42), 130, 30),
          'hijau': ((28, 104, 66), 95, 0), 'timbal': ((150, 164, 180), 110, 0), 'kayu': ((104, 60, 32), 120, 0), 'merah': ((168, 84, 66), 120, 0), 'muda': ((206, 172, 158), 95, 0), 'pagar': ((30, 58, 54), 90, 60), 'kain_polos': ((250, 251, 252), 130, 0), 'krem': ((240, 233, 214), 130, 0), 'kaca': ((66, 78, 88), 40, 60)}
 for i, n in enumerate(WARNA): A.region(n, 2 + (i % 5 + 5 * (i > 9)) * 40, 960 + (i // 5 % 2 if i < 10 else 0) * 32, 36, 28)
 for n, *r in (('batu', 2, 2, 300, 300), ('dasar', 306, 2, 200, 200), ('pelipit', 510, 2, 510, 170), ('muqarnas', 306, 206, 200, 48), ('impos', 306, 258, 200, 66), ('belang', 510, 176, 510, 44), ('pintu', 2, 306, 150, 300),
               ('kisi', 156, 306, 146, 146), ('terali', 156, 456, 146, 150), ('ukir', 306, 328, 250, 250), ('mawar', 510, 224, 200, 100), ('bunga', 714, 224, 200, 100), ('genting', 560, 328, 200, 60), ('plakat', 560, 392, 256, 44),
               ('tambur', 560, 440, 256, 60), ('zigzag', 560, 504, 160, 160), ('zigzag_merah', 724, 504, 160, 160), ('relung', 820, 328, 200, 172), ('kapital', 306, 582, 200, 60), ('pintu_kayu', 2, 610, 150, 300), ('ceruk', 156, 610, 146, 300),
-              ('ceruk_kecil', 510, 668, 100, 200), ('galeri', 306, 646, 200, 120), ('kain', 614, 668, 280, 280), ('lipat', 898, 668, 120, 280), ('merahmuda', 156, 914, 100, 40), ('batu_abu', 306, 770, 200, 180), ('jeruji', 510, 872, 100, 76), ('gerbang_abu', 898, 504, 120, 160), ('pahat', 918, 224, 102, 100), ('pita_bintang', 420, 958, 120, 44), ('lampu', 546, 954, 60, 66), ('kubah_atas', 2, 1030, 254, 254), ('gores', 260, 1030, 120, 254), ('timbal_tua', 384, 1030, 120, 120), ('ombak', 384, 1154, 120, 60), ('langkan', 384, 1218, 120, 50), ('pintu_utsmani', 508, 1030, 130, 254), ('dinding_kubah', 642, 1030, 378, 80), ('pita_hijau', 642, 1114, 256, 40)): A.region(n, *r)
+              ('ceruk_kecil', 510, 668, 100, 200), ('galeri', 306, 646, 200, 120), ('kain', 614, 668, 280, 280), ('lipat', 898, 668, 120, 280), ('merahmuda', 156, 914, 100, 40), ('batu_abu', 306, 770, 200, 180), ('jeruji', 2, 1292, 220, 150), ('gerbang_abu', 898, 504, 120, 160), ('pahat', 918, 224, 102, 100), ('pita_bintang', 420, 958, 120, 44), ('lampu', 546, 954, 60, 66), ('kubah_atas', 2, 1030, 254, 254), ('gores', 260, 1030, 120, 254), ('timbal_tua', 384, 1030, 120, 120), ('ombak', 384, 1154, 120, 60), ('langkan', 384, 1218, 120, 50), ('pintu_utsmani', 508, 1030, 130, 254), ('dinding_kubah', 642, 1030, 378, 80), ('pita_hijau', 642, 1114, 256, 40)): A.region(n, *r)
 rng = np.random.default_rng(7)
 
 
@@ -181,12 +181,16 @@ for _ in range(500): x, y = rng.uniform(0, 100), rng.uniform(0, 40); garis('mera
 isi('batu_abu', (150, 156, 162), 96, 130)
 for j in range(4):
     for i in range(-1, 3): t = int(rng.uniform(-9, 9)); x = i * 100 + (j % 2) * 50; a, b = max(-2, x + .8), min(202, x + 99); b > a and kotak2('batu_abu', a, j * 45 + .8, b, j * 45 + 44, tuple(q + t for q in (182, 188, 193)), 140, 120)
-isi('jeruji', (150, 168, 166), 60, 120)
-for y in (38,):
-    for i in range(5): x = 10 + i * 20; [garis('jeruji', [(x - 10, 14 + k * 12), (x, 20 + k * 12), (x + 10, 14 + k * 12)], 2, WARNA['pagar'][0], 170, 90, 60) for k in range(4)]; garis('jeruji', [(x, 14), (x, 62)], 2.4, WARNA['pagar'][0], 180, 90, 60)
-kotak2('jeruji', -2, -2, 102, 12, WARNA['pagar'][0], 190, 90, 60); kotak2('jeruji', -2, 62, 102, 78, WARNA['pagar'][0], 190, 90, 60)
-for i in range(5): bintang('jeruji', 10 + i * 20, 69, 5, 1.2, (150, 160, 120), 200, 80, 60)
-for x in (0, 100): garis('jeruji', [(x, 0), (x, 76)], 6, WARNA['pagar'][0], 200, 90, 60)
+# jeruji pagar 2 × 1,8 m: pita bintang di atas dan bawah, anyaman lengkung silang di tengah, palang kembar, dan pelat pejal di kakinya
+isi('jeruji', (158, 174, 172), 50, 120); HP = (WARNA['pagar'][0], 185, 90, 60)
+for q in range(-1, 15):
+    for e in (1, -1): garis('jeruji', [(q * 16 + 8 + e * 8 * math.sin(k / 6 * math.pi), 30 + k * 2.6) for k in range(26)], 2, *HP)
+for y0 in (6, 98):
+    kotak2('jeruji', -2, y0 - 3, 222, y0 + 25, *HP)
+    for q in range(10): x = 11 + q * 22; kotak2('jeruji', x - 9, y0 + 2, x + 9, y0 + 20, (150, 166, 158), 90, 110, 20); bintang('jeruji', x, y0 + 11, 8, 1.8, *HP); lingkar('jeruji', x, y0 + 11, 2.6, *HP)
+for y in (31, 88, 94): garis('jeruji', [(-2, y), (222, y)], 3, *HP)
+kotak2('jeruji', -2, 122, 222, 152, *HP); kotak2('jeruji', 8, 128, 104, 146, (36, 66, 62), 165, 90, 60); kotak2('jeruji', 116, 128, 212, 146, (36, 66, 62), 165, 90, 60)
+for x in (0, 110, 220): garis('jeruji', [(x, 0), (x, 152)], 8, *HP)
 isi('gerbang_abu', (182, 188, 193), 140, 120); poli('gerbang_abu', busur(14, 106, 12, 162), (244, 245, 246), 175, 100); poli('gerbang_abu', busur(26, 94, 26, 162), (214, 219, 223), 100, 110); poli('gerbang_abu', busur(36, 84, 58, 162), (40, 46, 52), 50, 110)
 for x in range(42, 84, 7): garis('gerbang_abu', [(x, 70), (x, 160)], 1.6, (86, 96, 102), 90, 100)
 # kubah geser dilihat dari atas, seperempatnya (dicerminkan): lempeng putih berbingkai garis biru, segitiga kuning di sudut, kubah putih berhias bunga biru
@@ -743,12 +747,12 @@ def payung_dalam_tutup(lod): return payung_lipat(lod, True)
 
 
 def nb_pagar(lod):
-    """pagar halaman sepanjang 4 m setinggi 2 m: alas granit merah muda, jeruji hijau tua berbintang, ujung tombak emas"""
+    """pagar halaman sepanjang 4 m setinggi 2 m: jeruji hijau tua berpita bintang dan pelat pejal di kakinya, ujung tombak emas"""
     m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0)
     for G in (F, B):
-        for a in (-2, 0) if lod < 2 else (-2,): papan(m, G, a, a + (2 if lod < 2 else 4), .3, 1.85, .03, 'jeruji')
+        for a in (-2, 0) if lod < 2 else (-2,): papan(m, G, a, a + (2 if lod < 2 else 4), .06, 1.85, .03, 'jeruji')
     if lod == 2: return m
-    for G in (F, B): papan(m, G, -2, 2, 0, .34, .2, 'merahmuda'); flat(m, [G(-2, .34, .2), G(2, .34, .2), G(2, .34, 0), G(-2, .34, 0)], 'merahmuda')
+    for x in (-1, 0, 1): kotak(m, F, x - .04, x + .04, .06, 1.9, -.06, .06, 'pagar', True)
     kotak(m, F, -2, 2, 1.82, 1.92, -.06, .06, 'pagar', True); kotak(m, F, -2.07, -1.93, .3, 2.0, -.07, .07, 'pagar', True)
     if lod == 0:
         for i in range(10): x = -1.8 + i * .4; flat(m, [F(x - .03, 1.92, 0), F(x + .03, 1.92, 0), F(x, 2.12, 0)], 'emas'); flat(m, [B(-x - .03, 1.92, 0), B(-x + .03, 1.92, 0), B(-x, 2.12, 0)], 'emas')
@@ -791,40 +795,49 @@ def nb_pilar(lod):
 
 
 def nb_layanan(lod):
-    """bangunan layanan halaman (toilet dan tempat wudu): tapak 15 × 15 m (diskala ke tapaknya di peta) setinggi 7 m, granit abu-abu; muka utara dan selatan
-    bergapura lengkung putih, atap tengah hijau. Tinggi dan pembagiannya PERKIRAAN dari gambar"""
-    m = Mesh(); h, H = 7.5, 5.8
-    for i, nrm in enumerate((NZ, NX, -NZ, -NX)):
-        F = side_frame(nrm, 0)
-        if lod == 2: polos(m, F, -h, h, 0, H, h, 'batu_abu')
-        else: batu(m, F, -h, h, 0, H, h, 'batu_abu', 3.75)
-        if i % 2 == 0:
-            if lod == 2: papan(m, F, -2.2, 2.2, 0, 5.4, h + .05, 'gerbang_abu'); [papan(m, F, c - 1.4, c + 1.4, 0, 3.6, h + .05, 'gerbang_abu') for c in (-5, 5)]
-            if lod < 2:
-                P = [(-1.5, 2.6)] + lengkung(1.5, 4.1, 1.5, 10) + [(1.5, 2.6)]; Q = [(-1.2, 2.75)] + lengkung(1.2, 4.05, 1.25, 10) + [(1.2, 2.75)]; m.quad(B0, [F(x, y, h + .3) for x, y in P[::-1]], [mid('putih')] * len(P)); m.quad(B0, [F(x, y, h + .32) for x, y in Q[::-1]], [mid('abu')] * len(Q))
-                for (a0, b0), (a1, b1) in zip(P, P[1:]): flat(m, [F(a0, b0, h + .3), F(a1, b1, h + .3), F(a1, b1, h), F(a0, b0, h)], 'putih')
-                for c in (-3.3, 3.3): polos(m, F, c - 1.0, c + 1.0, 0, 3.5, h + .07, 'gelap'); papan(m, F, c - .95, c + .95, 0, 2.6, h + .1, 'jeruji'); kotak(m, F, c - 1.15, c + 1.15, 3.4, 3.75, h, h + .3, 'abu')
-                for c in (-6.7, 6.7): kotak(m, F, c - .8, c + .8, 3.6, H + .75, h, h + .35, 'batu_abu', True); kotak(m, F, c - .85, c + .85, H + .75, H + .95, h - .1, h + .42, 'putih', True); [papan(m, F, c + s * .36 - .27, c + s * .36 + .27, 3.9, 5.5, h + .37, 'ceruk_kecil') for s in (-1, 1)]
-                for c in (-5.75, 5.75):      # bangku rendah berlangkan putih
-                    kotak(m, F, c - 1.75, c + 1.75, 0, .35, h, h + .4, 'gelap', True); kotak(m, F, c - 1.75, c + 1.75, .35, .5, h, h + .4, 'putih', True); kotak(m, F, c - 1.75, c + 1.75, 1.0, 1.15, h, h + .4, 'putih', True)
-                    for q in range(11 if lod == 0 else 5): x = c - 1.65 + q * 3.3 / (10 if lod == 0 else 4); kotak(m, F, x - .07, x + .07, .5, 1.0, h + .22, h + .34, 'putih')
-        elif lod < 2:
-            for c in (-5, -1.7, 1.7, 5): kotak(m, F, c - .5, c + .5, 3.2, 4.8, h, h + .1, 'putih'); papan(m, F, c - .36, c + .36, 3.35, 4.65, h + .12, 'terali')
-        kotak(m, F, -h, h, H - .35, H, h, h + (.25 if lod < 2 else .1), 'putih')
-        if lod < 2:
-            batu(m, F, -h, h, H, H + .6, h, 'batu_abu', 3.75); flat(m, [F(-h, H + .6, h), F(h, H + .6, h), F(h - .4, H + .6, h - .4), F(-h + .4, H + .6, h - .4)], 'abu'); polos(m, side_frame(-nrm, 0), -h + .4, h - .4, H, H + .6, -h + .4, 'abu')
-            for c in (-2.6, 0, 2.6) if i % 2 == 0 else (): kotak(m, F, c - .55, c + .55, H + .1, H + 1.1, h - .5, h + .02, 'batu_abu', True); [papan(m, F, c + s * .24 - .16, c + s * .24 + .16, H + .3, H + .95, h + .04, 'ceruk_kecil') for s in (-1, 1)] if lod == 0 else None
-        polos(m, F, -4, 4, H, 6.5, 4, 'putih'); q4(m, [F(-4.3, 6.4, 4.3), F(4.3, 6.4, 4.3), F(1.2, 7.0, 1.2), F(-1.2, 7.0, 1.2)], 'genting')
-    flat(m, [V(-h, H, h), V(h, H, h), V(h, H, -h), V(-h, H, -h)], 'putih'); flat(m, [V(-1.2, 7, 1.2), V(1.2, 7, 1.2), V(1.2, 7, -1.2), V(-1.2, 7, -1.2)], 'hijau'); return m
+    """bangunan layanan halaman (toilet dan tempat wudu): tapak 15 × 15 m (diskala ke tapaknya di peta), granit abu-abu. Dua sayap gapura di utara dan selatan setinggi
+    5,8 m dengan lengkung putih dan dua lorong terbuka berteralis; di antaranya badan rendah beratap hijau, diapit halaman samping berlangkan putih. Pembagiannya
+    PERKIRAAN dari gambar"""
+    m = Mesh(); h, H, d0 = 7.5, 5.8, 4.7; w0, w1, hp = 2.2, 4.6, 3.6      # sayap: kedalaman d0..h, lorong selebar w0..w1 setinggi hp
+    kb = lambda F, *a: kotak(m, F, *a, back=True)
+    for nrm in (NZ, -NZ):
+        F, B = side_frame(nrm, 0), side_frame(-nrm, 0)
+        if lod == 2:
+            polos(m, F, -h, h, 0, H, h, 'batu_abu'); polos(m, B, -h, h, 0, H, -d0, 'batu_abu')
+            for s in (-1, 1): polos(m, side_frame(V(s, 0, 0), h), *((-h, -d0) if (s > 0) == (nrm.z > 0) else (d0, h)), 0, H, 0, 'batu_abu'); a, b = sorted((s * w0, s * w1)); polos(m, F, a, b, 0, hp, h + .05, 'gelap')
+            papan(m, F, -1.6, 1.6, 0, 5.4, h + .05, 'gerbang_abu'); flat(m, [F(-h, H, h), F(h, H, h), F(h, H, d0), F(-h, H, d0)], 'putih'); continue
+        for G, e in ((F, h), (B, -d0)):
+            for a, b in ((-h, -w1), (-w0, w0), (w1, h)): batu(m, G, a, b, 0, hp, e, 'batu_abu', 3.75)
+            batu(m, G, -h, h, hp, H, e, 'batu_abu', 3.75)
+        for s in (-1, 1):
+            G = side_frame(V(s, 0, 0), h); u = (-h, -d0) if (s > 0) == (nrm.z > 0) else (d0, h); batu(m, G, *u, 0, H, 0, 'batu_abu', 3.75)
+            a, b = sorted((s * w0, s * w1)); flat(m, [F(a, hp, d0), F(b, hp, d0), F(b, hp, h), F(a, hp, h)], 'abu')
+            for x, n in ((a, 1), (b, -1)): P = [F(x, 0, h), F(x, 0, d0), F(x, hp, d0), F(x, hp, h)]; flat(m, P if n < 0 else P[::-1], 'abu')
+            c = (a + b) / 2; papan(m, F, a, b, 0, 2.4, h - .5, 'jeruji'); papan(m, B, -b, -a, 0, 2.4, -(h - .5), 'jeruji'); kb(F, a - .12, b + .12, hp, hp + .28, h, h + .25, 'abu')
+            for q in (a, b): kb(F, q - .12, q + .12, 0, hp, h, h + .12, 'abu')
+            c = s * 6.75; kb(F, c - .8, c + .8, 3.6, H + .75, h - .2, h + .35, 'batu_abu'); kb(F, c - .88, c + .88, H + .75, H + .95, h - .3, h + .43, 'putih'); [papan(m, F, c + q * .36 - .27, c + q * .36 + .27, 3.9, 5.5, h + .37, 'ceruk_kecil') for q in (-1, 1)]
+        P = [(-1.5, 1.2)] + lengkung(1.5, 4.0, 1.5, 10) + [(1.5, 1.2)]; Q = [(-1.2, 1.4)] + lengkung(1.2, 3.95, 1.25, 10) + [(1.2, 1.4)]; m.quad(B0, [F(x, y, h + .3) for x, y in P[::-1]], [mid('putih')] * len(P)); m.quad(B0, [F(x, y, h + .32) for x, y in Q[::-1]], [mid('abu')] * len(Q))
+        for (a0, b0), (a1, b1) in zip(P, P[1:]): flat(m, [F(a0, b0, h + .3), F(a1, b1, h + .3), F(a1, b1, h), F(a0, b0, h)], 'putih')
+        flat(m, [F(-h, H, h), F(h, H, h), F(h, H, d0), F(-h, H, d0)], 'putih'); kb(F, -h, h, H, H + .18, h - .35, h + .1, 'putih'); kb(F, -h, h, H, H + .18, d0 - .1, d0 + .25, 'putih')
+        for c in (-4.6, -3.4, -2.2, 2.2, 3.4, 4.6): kb(F, c - .48, c + .48, H + .18, H + 1.1, h - .5, h + .05, 'batu_abu'); lod == 0 and [papan(m, F, c + s * .22 - .15, c + s * .22 + .15, H + .3, H + .98, h + .07, 'ceruk_kecil') for s in (-1, 1)]
+        kb(F, -1.75, 1.75, H + .18, H + 1.35, h - .5, h + .12, 'batu_abu')
+    # badan rendah beratap hijau, dan halaman samping berlangkan
+    for s in (-1, 1):
+        G = side_frame(V(s, 0, 0), 0); batu(m, G, -d0, d0, 0, 4.3, w1, 'batu_abu', 3.75) if lod < 2 else polos(m, G, -d0, d0, 0, 4.3, w1, 'batu_abu'); q4(m, [G(-d0, 4.3, w1 + .35), G(d0, 4.3, w1 + .35), G(d0, 5.3, .5), G(-d0, 5.3, .5)], 'genting')
+        if lod == 2: polos(m, G, -d0, d0, 0, 1.1, h - .1, 'putih'); continue
+        for c in (-3.1, 0, 3.1): kotak(m, G, c - .62, c + .62, 2.3, 3.7, w1, w1 + .1, 'putih'); papan(m, G, c - .48, c + .48, 2.45, 3.55, w1 + .12, 'terali')
+        kotak(m, G, -d0, d0, 0, .4, h - .6, h - .05, 'gelap', True); kotak(m, G, -d0, d0, .4, .52, h - .65, h, 'putih', True); kotak(m, G, -d0, d0, 1.02, 1.16, h - .65, h, 'putih', True); k = 22 if lod == 0 else 8
+        for q in range(k): x = -d0 + .15 + q * (2 * d0 - .3) / (k - 1); kotak(m, G, x - .07, x + .07, .52, 1.02, h - .38, h - .22, 'putih', lod == 0)
+    flat(m, [V(-.5, 5.3, d0), V(.5, 5.3, d0), V(.5, 5.3, -d0), V(-.5, 5.3, -d0)], 'hijau'); return m
 
 
 # ---------------------------------------------------------------- atap
 def kubah_geser(lod):
-    """kubah geser di atas petak 18 × 18 m: kotak putih berjendela kisi setinggi 1,3 m, lempeng berbingkai biru, dan kubah berjari-jari 7,35 m yang puncaknya 3,55 m di
+    """kubah geser di atas petak 18 × 18 m, bagian yang bergerak (dinding jendelanya kubah_bingkai): lempeng berbingkai biru, dan kubah berjari-jari 7,35 m yang puncaknya 3,55 m di
     atas atap (sumber: docs/UKURAN.md); y = 0 di permukaan atap. Hiasannya dari gambar; sisi dalamnya nd_kubah_geser di nabawi_dalam.glb"""
     m = Mesh(); n = (32, 16, 8)[lod]; r, h = 7.35, 1.3; W = 9.2; uv = lambda p: at('kubah_atas', min(1, abs(p.x) / W), 1 - min(1, abs(p.z) / W))
     for i in range(4):
-        F = side_frame((NZ, NX, -NZ, -NX)[i], 0); papan(m, F, -9, 9, -.55, h - .2, 9, 'dinding_kubah')
+        F = side_frame((NZ, NX, -NZ, -NX)[i], 0)
         for a, b in ((-W, 0), (0, W)):
             P = [F(a, h, W), F(b, h, W), F(b * .6, h, W * .6), F(a * .6, h, W * .6)]; m.quad(B0, P, [uv(p) for p in P])
         polos(m, F, -W, W, h - .2, h, W, 'putih'); lod < 2 and flat(m, [F(-W, h - .2, W), F(W, h - .2, W), F(W, h - .2, 9), F(-W, h - .2, 9)][::-1], 'putih')
@@ -833,6 +846,13 @@ def kubah_geser(lod):
     for j in range(len(pr) - 1):
         for i in range(n): P = [Q(i, j), Q(i + 1, j), Q(i + 1, j + 1), Q(i, j + 1)]; m.quad(B0, P, [uv(p) for p in P])
     if lod < 2: putar(m, [(.3, 3.5), (.12, 3.7), (.24, 3.9), (0, 4.5)], 6, 'emas')
+    return m
+
+
+def kubah_bingkai(lod):
+    """dinding putih berjendela kisi di sekeliling petak kubah geser, setinggi 1,1 m di atas atap; tetap di tempatnya saat kubahnya bergeser"""
+    m = Mesh()
+    for i in range(4): F = side_frame((NZ, NX, -NZ, -NX)[i], 0); papan(m, F, -9, 9, -.55, 1.09, 9, 'dinding_kubah'); flat(m, [F(-9, 1.09, 9), F(9, 1.09, 9), F(8.7, 1.09, 8.7), F(-8.7, 1.09, 8.7)], 'putih'); lod == 0 and kotak(m, F, -9.05, 9.05, .92, 1.09, 9, 9.1, 'putih')
     return m
 
 
@@ -885,13 +905,17 @@ def nb_ombak(lod):
 
 
 def nb_rel(lod):
-    """sepasang rel kubah geser sepanjang 36 m ke utara dari petaknya (petak kubah 18 m ditambah tempat kubah bergeser), y = 0 di permukaan atap; -z ke utara"""
+    """landasan kubah geser: dua dinding putih rendah berjendela sepanjang 36 m ke utara dari petaknya (petak 18 m ditambah tempat kubah bergeser), relnya di atasnya,
+    setinggi 1,08 m; y = 0 di permukaan atap, -z ke utara"""
     m = Mesh(); W = lambda u, v, d: V(u, d, -v)
     for s in (-1, 1):
-        a, b = sorted((s * 9.35, s * 9.75)); kotak(m, W, a, b, -9, 27, 0, .3, 'putih'); c, e = sorted((s * 9.48, s * 9.62)); lod < 2 and kotak(m, W, c, e, -9, 27, .3, .42, 'abu')
+        for x, n in ((s * 9.75, s), (s * 9.35, -s)):
+            G = side_frame(V(n, 0, 0), 0); g = (lambda z: z) if G(1, 0, 0).z > 0 else (lambda z: -z)
+            for z0, z1 in ((-27, -9), (-9, 9)): a, b = sorted((g(z0), g(z1))); papan(m, G, a, b, 0, .98, abs(x) if n == s else -abs(x), 'dinding_kubah')
+        a, b = sorted((s * 9.3, s * 9.8)); kotak(m, W, a, b, -9, 27, .98, 1.04, 'putih')
+        if lod < 2: c, e = sorted((s * 9.48, s * 9.62)); kotak(m, W, c, e, -9, 27, 1.04, 1.09, 'abu')
         if lod == 0:
-            for i in range(10): z = -8.6 + i * 3.9; kotak(m, W, a - .12, b + .12, z - .2, z + .2, 0, .34, 'abu')
-    if lod < 2: kotak(m, W, -9.75, 9.75, 27, 27.4, 0, .45, 'putih')
+            for i in range(13): z = -9 + i * 3; q = min(26.8, z + .2); kotak(m, W, a - .06, b + .06, z, q, 0, 1.06, 'putih')      # pilaster
     return m
 
 
@@ -909,7 +933,7 @@ def nb_tembok(lod):
     return m
 
 
-NAMA = [nb_daun_pagar, kubah_timbal_tinggi, nb_rel, nb_tembok, kubah_geser, kubah_hijau, kubah_perak, nb_langkan, nb_ombak, nb_layanan, nb_pilar, nb_pagar, payung, payung_tutup, payung_dalam, payung_dalam_tutup, nb_dinding, nb_dinding_lama, nb_gerbang, nb_gerbang_lama, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, menara_nb104, menara_nb70, menara_utama, menara_salam]
+NAMA = [nb_daun_pagar, kubah_timbal_tinggi, nb_rel, nb_tembok, kubah_geser, kubah_bingkai, kubah_hijau, kubah_perak, nb_langkan, nb_ombak, nb_layanan, nb_pilar, nb_pagar, payung, payung_tutup, payung_dalam, payung_dalam_tutup, nb_dinding, nb_dinding_lama, nb_gerbang, nb_gerbang_lama, nb_gerbang5, nb_gerbang3, nb_gerbang_fahd, menara_nb104, menara_nb70, menara_utama, menara_salam]
 objs = []
 for f in NAMA:
     t = []
