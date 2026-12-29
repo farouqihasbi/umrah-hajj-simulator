@@ -341,6 +341,7 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Mihrab Utsmani**: mawar besar bertepi lekuk di dinding di atasnya. **Mihrab Nabawi**: dua bilah kisi kuningan bersandar di kiri dan kanannya.
 - **Bidang tipis** (bilah kipas, siku gapura, bilah kisi) dibuat dua muka berjarak 8 mm (`dua`), karena muka rangkap dihapus saat mesh dirapikan.
 - **Dakkat al-Aghawat**: karpetnya ikut hijau.
+- **Perbandingan ulang dengan gambar**: badan Mihrab Nabawi (ceruk marmer beralur, dua bilah batu hitam berbingkai emas), bingkai pita hijau di sekeliling Mihrab Utsmani, ubin dinding biru-putih yang lebih halus, pita dinding hijau dan merah yang lebih cerah, panel tiang Raudhah bergaris tipis dengan lonjong hitam bercincin emas.
 - **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
 - **Belum dibuat**: jam dinding.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

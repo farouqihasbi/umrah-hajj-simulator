@@ -30,7 +30,7 @@ for n, *r in (('koper_kisi', 0, 0, 98, 98), ('koper_permata', 102, 0, 98, 98), (
               ('pita_medali', 790, 496, 228, 50), ('pita_hijau', 790, 552, 228, 40), ('pita_merah', 790, 598, 228, 64), ('kisi_kuningan', 674, 446, 110, 150), ('kisi_hijau', 674, 602, 110, 150), ('kisi_emas', 412, 622, 160, 170), ('papan_hijau', 790, 668, 228, 50), ('ceruk', 0, 572, 90, 210), ('marmer', 96, 572, 200, 200),
               ('pintu', 302, 572, 100, 190), ('sisi_mimbar', 0, 788, 260, 236), ('papan_mimbar', 302, 768, 104, 30), ('porselen', 412, 798, 90, 50), ('panel_marmer', 508, 798, 120, 50), ('jendela_bundar', 634, 758, 120, 120), ('panel_kiblat', 266, 804, 140, 170), ('pagar_emas', 412, 854, 130, 60), ('roset', 760, 758, 256, 256),
               ('pita', 412, 920, 340, 36), ('kubah_lukis', 778, 1298, 160, 160), ('atap_mihrab', 942, 1298, 80, 112), ('kotak_lampu', 778, 1462, 160, 36), ('pendentif', 898, 210, 122, 122)): A.region(n, *r)
-SW = {'krem': (KR, 130, 0), 'marmer_muda': (MM, 65, 0), 'emas': (EM[0], 80, LG), 'gading': (GD, 140, 0), 'gading_tua': (GT, 140, 0), 'hijau_tua': ((28, 70, 50), 110, 0), 'karpet': ((40, 84, 62), 210, 0), 'papan_putih': ((240, 226, 188), 90, 40), 'putih': (PT, 140, 0), 'mushaf': ((146, 172, 148), 150, 0), 'kayu': (KAYU, 120, 0)}
+SW = {'krem': (KR, 130, 0), 'marmer_muda': (MM, 65, 0), 'emas': (EM[0], 80, LG), 'gading': (GD, 140, 0), 'gading_tua': (GT, 140, 0), 'hijau_tua': ((28, 70, 50), 110, 0), 'karpet': ((40, 84, 62), 210, 0), 'papan_putih': ((240, 226, 188), 90, 40), 'putih': (PT, 140, 0), 'mushaf': ((146, 172, 148), 150, 0), 'kayu': (KAYU, 120, 0), 'hitam': ((32, 30, 34), 60, 0)}
 for i, n in enumerate(SW): A.region(n, 412 + (i % 8) * 42, 962 + (i // 8) * 32, 28, 28)
 def px(n, pts): _, _, w, h = A.at[n]; return A.pen(n)([(a / w, b / h) for a, b in pts])
 def rect(n, x0, y0, x1, y1, col, h=128, r=110, m=0): A.poly(px(n, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), col, h, r, m)
@@ -229,10 +229,14 @@ fill('piring', EM[0], 100, 90, LG)
 for r in (45, 76, 105): line('piring', bulat(110, 110, r, 48), 4, (240, 204, 122), 200, 70, LG)
 for i in range(16): a = i * math.pi / 8; bintang('piring', 110 + math.cos(a) * 90, 110 + math.sin(a) * 90, 14, 2.6, (108, 74, 28), 50, 120, LG); bintang('piring', 110 + math.cos(a + .2) * 60, 110 + math.sin(a + .2) * 60, 10, 2.2, (108, 74, 28), 50, 120, LG)
 # ubin biru bersulur putih dan merah bata, seperti ubin Utsmani
-fill('ubin_biru', (232, 236, 236), 128, 50)
-for i in range(4):
-    for j in range(4): cx, cy = 16 + i * 32, 16 + j * 32; bintang('ubin_biru', cx, cy, 15, 3, BR, 120, 50, k=.5); poli('ubin_biru', titik_bintang(cx, cy, 6, 6, .5), (38, 130, 142), 120, 50, 0); poli('ubin_biru', bulat(cx + 16, cy + 16, 4, 10), (166, 60, 44), 120, 50, 0)
-for k in range(0, 129, 32): line('ubin_biru', [(0, k), (128, k)], 1, (198, 202, 200), 90, 90); line('ubin_biru', [(k, 0), (k, 128)], 1, (198, 202, 200), 90, 90)
+# ubin dinding: putih bermawar biru kecil, daun toska dan titik merah, bersulur halus (pola sendiri mengikuti kesan ubin biru-putih pada gambar acuan)
+fill('ubin_biru', (236, 240, 242), 128, 50); KB = (36, 74, 150)
+for i in range(5):
+    for j in range(5):
+        cx, cy = i * 32, j * 32; line('ubin_biru', [(cx - 16, cy), (cx - 8, cy - 7), (cx, cy), (cx + 8, cy + 7), (cx + 16, cy)], 1, KB, 122, 50); line('ubin_biru', [(cx, cy - 16), (cx + 7, cy - 8), (cx, cy), (cx - 7, cy + 8), (cx, cy + 16)], 1, KB, 122, 50)
+        for q in range(8): a = q * math.pi / 4; poli('ubin_biru', bulat(cx + 16 + 6.5 * math.cos(a), cy + 16 + 6.5 * math.sin(a), 2.6, 8), KB, 122, 50, 0)
+        poli('ubin_biru', bulat(cx + 16, cy + 16, 2.4, 8), (180, 58, 46), 122, 50, 0); poli('ubin_biru', bulat(cx, cy, 3.2, 8), (44, 140, 150), 122, 50, 0)
+        for dx, dy in ((8, 0), (-8, 0), (0, 8), (0, -8)): poli('ubin_biru', [(cx + dx - 3 * (dx != 0) - 1.4 * (dx == 0), cy + dy - 1.4 * (dy == 0) - 3 * (dy != 0)), (cx + dx, cy + dy), (cx + dx + 3 * (dx != 0) + 1.4 * (dx == 0), cy + dy + 1.4 * (dy == 0) + 3 * (dy != 0))], (44, 140, 150), 122, 50, 0)
 fill('kelopak', MM, 128, 70)
 for j in range(2):
     for i in range(5): x = i * 22; y = j * 45; poli('kelopak', [(x + 2, y + 43), (x + 2, y + 16), (x + 11, y + 3), (x + 20, y + 16), (x + 20, y + 43)], [(176, 112, 96), (112, 142, 124), (218, 198, 156), (124, 118, 114), (226, 216, 196)][(i + 2 * j) % 5], 112, 75, 0); line('kelopak', [(x + 2, y + 43), (x + 2, y + 16), (x + 11, y + 3), (x + 20, y + 16), (x + 20, y + 43)], 1.8, *EM)
@@ -249,7 +253,7 @@ fill('pita_emas', (188, 142, 62), 110, 95, LG); sulur('pita_emas', 14, 8, 14, (2
 for y in (2, 26): line('pita_emas', [(-2, y), (230, y)], 2.4, (244, 210, 130), 200, 70, LG)
 fill('kisi_ac', (62, 44, 22), 60, 140, 60); [line('kisi_ac', [(2, y), (58, y)], 2.6, *EM) for y in range(5, 40, 6)]; bingkai('kisi_ac', 2, 4, *EM)
 # pita dinding kiblat dan papan: TANPA TULISAN; hanya warna dasar, bingkai, dan medali
-for n, c in (('pita_medali', MR), ('pita_hijau', HJ), ('pita_merah', MR), ('papan_hijau', HJ), ('papan_mimbar', HJ)): fill(n, c, 118, 110); bingkai(n, 3, 3, *EM)
+for n, c in (('pita_medali', (156, 46, 36)), ('pita_hijau', (26, 124, 76)), ('pita_merah', (156, 46, 36)), ('papan_hijau', HJ), ('papan_mimbar', HJ)): fill(n, c, 118, 110); bingkai(n, 3, 3, *EM)
 for i in range(7): x = 16 + i * 32.6; poli('pita_medali', bulat(x, 25, 14, 24), HJ, 126, 100, 0); line('pita_medali', bulat(x, 25, 14, 24), 2, *EM); bintang('pita_medali', x, 25, 8, 1.6, *EM)
 sulur('pita_hijau', 20, 8, 19, *EM); [line('pita_merah', [(6, y), (222, y)], 1.2, *EM) for y in (10, 54)]
 for n in ('papan_hijau', 'pita_merah'):
@@ -271,10 +275,11 @@ for cx in (27.5, 82.5):
 rect(n, -2, 136, 112, 152, EM[0], 170, 90, LG); line(n, [(-2, 136), (112, 136)], 2, (150, 108, 44), 90, 110, LG)
 for x in (1.5, 55, 108.5): line(n, [(x, 0), (x, 150)], 3.4, *EM)
 # lapis marmer tiang Raudhah: panel tinggi bergaris hijau dan emas dengan isian batu kemerahan dan gelang emas
-fill('ceruk', MM, 128, 65); urat('ceruk', 6, (220, 218, 213)); P = [(11, 202), (11, 40), (20, 22), (45, 9), (70, 22), (79, 40), (79, 202), (11, 202)]; Q = [(a + (45 - a) * .2, b + (4 if b < 60 else -5)) for a, b in P]
-line('ceruk', P, 5, HJ, 150, 90); line('ceruk', P, 1.6, *EM); line('ceruk', Q, 2.4, *EM)
-for y0, y1 in ((54, 100), (136, 186)): R = [(31, y1), (31, y0 + 10), (45, y0), (59, y0 + 10), (59, y1)]; poli('ceruk', R, (170, 92, 58), 108, 60, 0); line('ceruk', R + R[:1], 2, *EM)
-poli('ceruk', bulat(45, 118, 13, 24), *EM); poli('ceruk', bulat(45, 118, 8, 20), (198, 132, 52), 110, 60, 0); line('ceruk', bulat(45, 118, 13, 24), 1.6, HJ, 140, 90)
+fill('ceruk', MM, 128, 65); urat('ceruk', 6, (220, 218, 213)); P = [(12, 203), (12, 36), (22, 20), (45, 8), (68, 20), (78, 36), (78, 203), (12, 203)]; Q = [(a + (45 - a) * .17, b + (4 if b < 60 else -4)) for a, b in P]
+line('ceruk', P, 3.4, (40, 112, 70), 146, 90); line('ceruk', Q, 1.5, *EM); line('ceruk', [(a + (45 - a) * .3, b + (7 if b < 60 else -7)) for a, b in P], 1, (40, 112, 70), 140, 90)
+for y0, y1 in ((44, 98), (140, 192)): R = [(38, y1), (38, y0 + 8), (45, y0), (52, y0 + 8), (52, y1)]; poli('ceruk', R, (186, 118, 72), 108, 55, 0); line('ceruk', R + R[:1], 1.4, *EM)
+Ov = lambda rx, ry: [(45 + rx * math.cos(k / 12 * math.pi), 119 + ry * math.sin(k / 12 * math.pi)) for k in range(24)]
+poli('ceruk', Ov(12, 15), *EM); poli('ceruk', Ov(8.5, 11.5), (30, 30, 34), 70, 40, 0); line('ceruk', Ov(12, 15) + Ov(12, 15)[:1], 1.2, (40, 112, 70), 140, 90)
 # kubah kecil bagian Utsmani dari bawah: seperempat, dicerminkan. Putih berlukis karangan bunga dalam bingkai hijau, pita biru tua di kaki kubah. Tanpa huruf
 n = 'kubah_lukis'; fill(n, (246, 244, 238), 128, 150); Kq = lambda r, a: (r * math.cos(a), r * math.sin(a)); busur = lambda r, a0, a1, k=24: [Kq(r, a0 + (a1 - a0) * i / k) for i in range(k + 1)]; Hq = math.pi / 2
 poli(n, busur(162, 0, Hq) + busur(143, Hq, 0), BT2, 120, 140, 0); line(n, busur(143, 0, Hq), 2, *EM); line(n, busur(137, 0, Hq), 2.2, HJ, 132, 140)
@@ -560,7 +565,10 @@ def nd_balok(lod):
 
 def nd_mihrab_nabawi(lod):
     """Mihrab Nabawi: badan dari Rhino, di atasnya pelipit marmer, mahkota daun emas, dan atap limas bermuka merah dengan medali polos"""
-    m = ubah_rhino('nd_mihrab_nabawi', lod, lambda q: None if q['uv'] == 'emas' and yr(q)[0] > 4.78 else q); z0, z1, a, b, t = -.05, 1.05, 5.14, 7.25, 1.62
+    m = ubah_rhino('nd_mihrab_nabawi', lod, lambda q: None if q['uv'] == 'emas' and yr(q)[0] > 4.78 else {**q, 'uv': 'panel_marmer'} if q['uv'] == 'kelopak' else q); z0, z1, a, b, t = -.05, 1.05, 5.14, 7.25, 1.62
+    for s in (-1, 1):      # dua bilah batu hitam berbingkai emas di muka badan, mengapit ceruk
+        x0, x1 = sorted((s * 1.02, s * 1.4)); sisi(m, [V(x0, .5, 1.012), V(x1, .5, 1.012), V(x1, 1.95, 1.012), V(x0, 1.95, 1.012)], V(0, 0, 1), 'hitam')
+        if lod < 2: sisi(m, [V(x0 - .04, .46, 1.006), V(x1 + .04, .46, 1.006), V(x1 + .04, 1.99, 1.006), V(x0 - .04, 1.99, 1.006)], V(0, 0, 1), 'emas')
     kot(m, -1.95, 1.95, 4.8, 5.0, -.25, 1.3, 'marmer_muda'); kot(m, -1.86, 1.86, 5.0, 5.14, -.16, 1.2, 'emas', alas=False)
     for z, n in ((z1, V(0, 0, 1)), (z0, V(0, 0, -1))):
         for s in (-1, 1): sisi(m, [V(0, a, z), V(s * t, a, z), V(0, b, .5)], n, 'atap_mihrab', [(0, 0), (1, 0), (0, 1)])
@@ -593,6 +601,10 @@ def nd_rak(lod, rangka='emas', punggung='kisi_emas'):
 def nd_mihrab_utsmani(lod):
     """Mihrab Utsmani dari Rhino, dengan mawar besar bertepi lekuk di dinding di atasnya (tanpa huruf)"""
     m = ubah_rhino('nd_mihrab_utsmani', lod, lambda q: q); k = 32 if lod == 0 else 16 if lod == 1 else 8; R = lambda i: 1.15 * (1 + (.07 * math.cos(i / k * 16 * math.pi) if lod == 0 else 0))
+    # bingkai pita hijau di dinding, mengelilingi mihrab (aslinya bertulisan; di sini bersulur)
+    for x0, x1 in ((-2.31, -1.97), (1.97, 2.31)):
+        for y0, y1 in ((.25, 2.98), (2.98, 5.72)): sisi(m, [V(x0, y0, .13), V(x1, y0, .13), V(x1, y1, .13), V(x0, y1, .13)], V(0, 0, 1), 'pita_hijau', [(0, 0), (0, 1), (1, 1), (1, 0)])
+    for x0, x1 in ((-1.97, 0), (0, 1.97)): sisi(m, [V(x0, 5.36, .13), V(x1, 5.36, .13), V(x1, 5.72, .13), V(x0, 5.72, .13)], V(0, 0, 1), 'pita_hijau', SEGI)
     sisi(m, [V(R(i) * math.cos(i / k * math.tau), 7.55 + R(i) * math.sin(i / k * math.tau), .06) for i in range(k)], V(0, 0, 1), 'roset', [(.5 + .5 * math.cos(i / k * math.tau), .5 + .5 * math.sin(i / k * math.tau)) for i in range(k)])
     return m
 
