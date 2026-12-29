@@ -38,19 +38,27 @@ export const BLOK = { maju: 3.2, celah: 10, tepi: 4.5, tangga: 6.5 } as const
 export const DINDING_TENGAH = { maju: 6, half: 6.5, serong: 3 } as const
 /** halaman bertangga di kipas tengah: menggantikan undakan ke-`dari` sampai ke-`sampai`, naik sampai teras teratas di depan gapura besar */
 export const HALAMAN = { kipas: 1, bagian: 1, dari: 5, sampai: 7 } as const
-/** sayap belakang gedung layanan terluar, ke arah luar, di utara menara besar */
-export const SAYAP = { r0: 612, r1: 690, lebar: 22 } as const
+/**
+ * Belokan kedua gedung layanan terluar, diukur dari F11 (galat ±10 m): di belakang lehernya, gedung melebar `dalam` m ke arah dalam (blok melintang r0 sampai r1), lalu memanjang ke belakang
+ * sebagai lengan selebar `lengan`. Ruang di antara lengan dan sisi luarnya berbeda di kedua sisi: di timur blok setinggi gedung yang melebar ke luar (`SAYAP`), di barat bangunan beratap rendah.
+ */
+export const BELOKAN = { r0: 586, r1: 615, dalam: 46, lengan: 14, rendah: 30 } as const
+/** sayap gedung terluar timur ke arah luar, di utara menara besar */
+export const SAYAP = { r0: 615, r1: 690, lebar: 22 } as const
 export const undakR = (j: number) => UNDAK.r0 + j * UNDAK.langkah
 export const undakY = (j: number) => (j < 0 ? 0 : UNDAK.y0 + j * UNDAK.naik)
-/** batas sudut kipas pada jarak `r`: sampai satu meter di dalam dinding gedung layanan di kedua sisinya */
-export const batasKipas = (k: { a0: number; a1: number }, r: number): [number, number] => { const g = Math.asin(((r < GEDUNG.kepala ? GEDUNG.halfKepala : GEDUNG.half) - 1) / r) * DEG; return [k.a0 + g, k.a1 - g] }
+/** batas sudut kipas pada jarak `r`: sampai satu meter di dalam dinding gedung layanan di kedua sisinya. `depan` = pakai dinding di depan belokan gedung terluar, untuk lantai yang berakhir di sana */
+export const batasKipas = (k: { a0: number; a1: number }, r: number, depan = false): [number, number] => {
+  const g = (a: number) => Math.asin(((r < GEDUNG.kepala ? GEDUNG.halfKepala : r >= BELOKAN.r0 && !depan && Math.abs(a) === POROS[3] ? BELOKAN.dalam : GEDUNG.half) - 1) / r) * DEG; return [k.a0 + g(k.a0), k.a1 - g(k.a1)]
+}
 /** ketiga bagian kipas pada jarak `r`, dipisahkan kedua poros tangga */
-export const bagianKipas = (k: (typeof KIPAS)[number], r: number): [number, number][] => { const [a, b] = batasKipas(k, r), L = [a, ...k.tangga, b]; return [0, 1, 2].map((i) => [L[i], L[i + 1]]) }
-export interface Ruas { a0: number; a1: number; blok: boolean }
-/** susunan muka satu undakan di satu bagian kipas: mundur, blok, celah gapura, blok, mundur (derajat) */
+export const bagianKipas = (k: (typeof KIPAS)[number], r: number, depan = false): [number, number][] => { const [a, b] = batasKipas(k, r, depan), L = [a, ...k.tangga, b]; return [0, 1, 2].map((i) => [L[i], L[i + 1]]) }
+export interface Ruas { a0: number; a1: number; blok: boolean; /** gapura berdiri di tengah ruas ini */ gapura?: boolean }
+/** susunan muka satu undakan di satu bagian kipas: mundur, blok, celah gapura, blok, mundur (derajat). Bagian sempit di samping belokan gedung: celah gapura, blok, mundur */
 export function susunanBaris(k: (typeof KIPAS)[number], bagian: number, r: number): Ruas[] {
   const [s0, s1] = bagianKipas(k, r)[bagian], m = DEG / r, e0 = (bagian === 0 ? BLOK.tepi : BLOK.tangga) * m, e1 = (bagian === 2 ? BLOK.tepi : BLOK.tangga) * m, c = (s0 + s1) / 2, h = (BLOK.celah / 2) * m
-  const L = [s0, s0 + e0, c - h, c + h, s1 - e1, s1]; return [0, 1, 2, 3, 4].map((i) => ({ a0: L[i], a1: L[i + 1], blok: i % 2 === 1 }))
+  if ((s1 - s0) / m < 40 && bagian !== 1) { const q: Ruas[] = bagian === 0 ? [{ a0: s0, a1: s0 + 2 * h, blok: false, gapura: true }, { a0: s0 + 2 * h, a1: s1 - e1, blok: true }, { a0: s1 - e1, a1: s1, blok: false }] : [{ a0: s0, a1: s0 + e0, blok: false }, { a0: s0 + e0, a1: s1 - 2 * h, blok: true }, { a0: s1 - 2 * h, a1: s1, blok: false, gapura: true }]; return q }
+  const L = [s0, s0 + e0, c - h, c + h, s1 - e1, s1]; return [0, 1, 2, 3, 4].map((i) => ({ a0: L[i], a1: L[i + 1], blok: i % 2 === 1, gapura: i === 2 }))
 }
 
 /** kawasan kompleks beserta pelatarannya; gedung sementara dari peta kota di dalamnya tidak digambar */

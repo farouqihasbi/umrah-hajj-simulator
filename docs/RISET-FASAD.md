@@ -14,7 +14,7 @@ Hasil membandingkan dua belas sudut F11 dengan permainan, khusus bagian yang mas
 | Empat jembatan beratap hijau, empat gedung layanan, dua helipad, tiga kipas teras, tangga berkubah, serambi belakang, dua menara besar | ada |
 | Teras tidak seragam: blok menjorok, celah gapura, lubang cahaya berbibir | ada; di F11 beberapa undakan bawahnya masih lebih beragam |
 | Halaman bertangga terbuka di tengah kipas tengah, dengan gapura besar di belakangnya | ada, belum bisa didatangi |
-| Sayap lebar di belakang kedua gedung terluar | ada di sisi luar; belokan gedung ke sisi dalam **belum ada** |
+| Kedua gedung terluar berbelok ke dalam di belakang lehernya; ruang di belakangnya tidak setangkup: blok tinggi yang lebar di timur, atap rendah di barat | ada. Diukur dari F11 (kamera gambarnya dicocokkan dengan dua belas titik, selisih umumnya di bawah 13 piksel): geser 54 m, dipakai 46 m supaya teras di sampingnya tetap muat |
 | Blok berjendela hijau di tepi belakang | ada, di kedua ujung tiap kipas |
 | Dinding belakang: deret lengkung besar di bawah, balkon di atas | ada; dinding polos di antaranya lebih tinggi daripada di F11, karena teras di permainan lebih tinggi |
 | Dinding rumah sakit di tengah teras, bertulisan | ada, dengan papan nama; lambang kementerian **tidak dipasang** |

@@ -1910,3 +1910,15 @@ Cabang `claude/rincian-utara`, dari `main` (`b215976`). Acuan: `docs/RISET-FASAD
 - **Belum ada**: belokan gedung terluar ke sisi dalam, bagian dalam semua gedung dan teras. **Semua tinggi masih perkiraan.**
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Belokan gedung terluar kompleks utara (2026-12-29)
+
+Cabang `claude/belokan-gedung`, dari `main` (`480ea4e`). Acuan: F11, `docs/RISET-FASAD.md`, "Aturan acuan".
+
+- Kedua gedung layanan terluar sekarang berbelok ke arah dalam di belakang lehernya: blok melintang berjendela hijau yang menghadap teras, lalu lengan sempit sampai tepi belakang (`BELOKAN`). Teras di sampingnya memendek dan memakai susunan sempit.
+- Kedua sisinya tidak setangkup, seperti di F11: di timur blok setinggi gedung yang melebar ke luar, di barat bangunan beratap rendah. Tahap sebelumnya memasang sayap yang sama di kedua sisi; itu keliru dan sudah dibetulkan.
+- **Segitiga kompleks**: 99.000, versi ringan 39.000. Per layar, 6 titik kali 8 arah: paling banyak 289.000 (tinggi) dan 211.000 (rendah), keduanya di atap.
+- **Uji**: 1.126 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis, misi interior dan umrah selesai.
+- **Belum ada**: bagian dalam semua gedung dan teras. Semua tinggi masih perkiraan.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

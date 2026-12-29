@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Pt } from '../../config/haram'
-import { BLOK, DINDING_TENGAH, GEDUNG, HALAMAN, HELIPAD, JEMBATAN, KIPAS, POROS, SAYAP, TANGGA_UTARA, TEPI_UTARA, UNDAK, bagianKipas, batasKipas, susunanBaris, undakR, undakY } from '../../config/kompleksUtara'
+import { BELOKAN, BLOK, DINDING_TENGAH, GEDUNG, HALAMAN, HELIPAD, JEMBATAN, KIPAS, POROS, SAYAP, TANGGA_UTARA, TEPI_UTARA, UNDAK, bagianKipas, batasKipas, susunanBaris, undakR, undakY } from '../../config/kompleksUtara'
 import { kutub } from '../../config/perluasanDasar'
 
 /** Bentuk kompleks bertingkat di utara Perluasan Raja Abdullah (config/kompleksUtara.ts), digambar sendiri. Tiap bagian menjadi satu geometri dinding dan satu geometri kaca */
@@ -130,8 +130,8 @@ function jendelaHijau(w: Dinding, t0: number, t1: number, mulai: number, atas: n
 }
 /** gedung layanan radial di poros ke-`i`, dengan kepala berhelipad di dua poros tengah */
 export function gedung(i: number): Bagian {
-  const b = baru(), a = POROS[i], G = GEDUNG, luar = i === 0 ? 't' : i === 3 ? 'b' : null
-  const K = polos(b, a, G.r0, G.kepala, G.halfKepala, G.dasar, G.h, 'putih', 'lantai'), B = polos(b, a, G.kepala, G.r1, G.half, 0, G.h, 'putih', 'lantai')
+  const b = baru(), a = POROS[i], G = GEDUNG, luar: 't' | 'b' | null = i === 0 ? 't' : i === 3 ? 'b' : null
+  const K = polos(b, a, G.r0, G.kepala, G.halfKepala, G.dasar, G.h, 'putih', 'lantai'), B = polos(b, a, G.kepala, luar ? BELOKAN.r0 : G.r1, G.half, 0, G.h, 'putih', 'lantai')
   for (const k of ['k', 'b', 't'] as const) {
     const w = K[k]
     for (const [p, q] of ruas(0, w.L, 8.4)) w.lengkung(p, q, 0, G.dasar, q - p - 2.6, 0, 8.6, 13.2, 1.1, 'krem', 'kacaBiru', true)
@@ -139,10 +139,25 @@ export function gedung(i: number): Bagian {
   }
   for (const k of ['b', 't'] as const) jendelaHijau(B[k], 2, B[k].L, k === luar ? 6 : G.dasar + 2.2, G.h)
   if (luar) {
-    // sayap belakang ke arah luar: dasar berlengkung kaca biru, dinding putih berjendela hijau
-    const S = SAYAP, n1 = luar === 'b' ? 1 : -1, W = empat(b, a, S.r0, S.r1, S.lebar / 2, n1 * (G.half + S.lebar / 2))
-    for (const q of ['k', 'u', luar] as const) { const w = W[q]; w.bidang(0, w.L, G.dasar, G.h, 0, 'putih'); for (const [p, t] of ruas(0, w.L, 8.4)) w.lengkung(p, t, 0, G.dasar, t - p - 2.6, 0, 8.6, 13.2, 1.1, 'krem', 'kacaBiru', true); w.balok(-0.3, w.L + 0.3, G.dasar - 1.1, G.dasar, 0, 0.5, 'terang'); w.balok(-0.15, w.L + 0.15, 0, 1.1, 0, 0.15, 'gelap'); jendelaHijau(w, 1, w.L - 1, G.dasar + 2.2, G.h) }
-    const s0 = n1 * G.half, s1 = n1 * (G.half + S.lebar); datar(b, [kutub(S.r0, a, s0), kutub(S.r0, a, s1), kutub(S.r1, a, s1), kutub(S.r1, a, s0)], G.h, 'lantai')
+    // belokan ke arah dalam: blok melintang di belakang leher, lengan sempit ke belakang, dan pengisi di antara lengan dan sisi luarnya
+    const L = BELOKAN, S = SAYAP, n1 = luar === 'b' ? 1 : -1, dlm = luar === 'b' ? ('t' as const) : ('b' as const), timur = i === 0
+    /** kotak dari `s0` sampai `s1` (jarak ke arah luar dari poros), dengan muka yang disebut saja */
+    const kotak = (r0: number, r1: number, s0: number, s1: number, y1: number, muka: ('k' | 'u' | 'b' | 't')[], dasar: ('k' | 'u' | 'b' | 't')[], atap: Warna) => {
+      const W = empat(b, a, r0, r1, (s1 - s0) / 2, (n1 * (s0 + s1)) / 2)
+      for (const q of muka) {
+        const w = W[q], d = dasar.includes(q); w.bidang(0, w.L, d ? G.dasar : 0, y1, 0, y1 === G.h ? 'putih' : 'krem')
+        if (d) { for (const [p, t] of ruas(0, w.L, 8.4)) w.lengkung(p, t, 0, G.dasar, t - p - 2.6, 0, 8.6, 13.2, 1.1, 'krem', 'kacaBiru', true); w.balok(-0.3, w.L + 0.3, G.dasar - 1.1, G.dasar, 0, 0.5, 'terang'); w.balok(-0.15, w.L + 0.15, 0, 1.1, 0, 0.15, 'gelap') }
+        jendelaHijau(w, 1, w.L - 1, d ? G.dasar + 2.2 : q === luar || q === 'u' ? L.rendah + 1.5 : 25, y1)
+      }
+      datar(b, [kutub(r0, a, n1 * s0), kutub(r0, a, n1 * s1), kutub(r1, a, n1 * s1), kutub(r1, a, n1 * s0)], y1, atap)
+    }
+    kotak(L.r0, L.r1, -L.dalam, G.half, G.h, ['k', dlm, ...(timur ? [] : ['u' as const]), luar], [luar], 'lantai')
+    kotak(L.r1, G.r1, -L.dalam, L.lengan - L.dalam, G.h, [dlm, 'u', ...(timur ? [] : [luar])], ['u'], 'lantai')
+    if (timur) kotak(S.r0, S.r1, L.lengan - L.dalam, G.half + S.lebar, G.h, ['k', 'u', luar], ['u', luar], 'lantai')
+    else {
+      // sisi barat: atap rendah berwarna krem, dengan satu bagian yang lebih rendah lagi di tepi luarnya
+      kotak(L.r1, G.r1, L.lengan - L.dalam, 0, L.rendah, ['u', luar], ['u'], 'krem'); kotak(L.r1 + 8, G.r1 - 10, 0, G.half, L.rendah - 6, ['k', 'u', luar], ['u', luar], 'krem')
+    }
   }
   if ((HELIPAD.poros as readonly number[]).includes(a)) {
     const H = HELIPAD, c = kutub(H.r, a), n = 28, at = (R: number, k: number, y: number): V3 => { const t = (k / n) * 2 * Math.PI; return [c[0] + Math.cos(t) * R, y, c[1] + Math.sin(t) * R] }
@@ -211,7 +226,7 @@ export function kipas(i: number): Bagian {
   /** pembatas tepi teras: pita gelap di antara dua lis terang, dan punggungnya */
   const pembatas = (A: Pt, B: Pt, luar: Pt, y: number) => { const w = new Dinding(b, A, B, luar); w.lis(0, w.L, y - 0.25, y + 0.95, 0.25, 'terang'); w.bidang(0.15, w.L - 0.15, y + 0.1, y + 0.6, 0.28, 'pita'); new Dinding(b, A, B, balik(luar)).bidang(0, w.L, y, y + 0.95, 0.15, 'terang') }
   for (let j = 0; j < U.n; j++) {
-    const r = undakR(j), y0 = undakY(j - 1), y1 = undakY(j), rb = j < U.n - 1 ? undakR(j + 1) : TEPI_UTARA.r0, rf = r - BLOK.maju, depan = bagianKipas(k, r), belakang = bagianKipas(k, rb)
+    const r = undakR(j), y0 = undakY(j - 1), y1 = undakY(j), rb = j < U.n - 1 ? undakR(j + 1) : TEPI_UTARA.r0, rf = r - BLOK.maju, depan = bagianKipas(k, r), belakang = bagianKipas(k, rb, r < BELOKAN.r0)
     for (let m = 0; m < 3; m++) {
       const [s0, s1] = depan[m], [e0, e1] = belakang[m], c = (s0 + s1) / 2, tengah = j === 0 && m === 1
       if (!tangga(j, m) || j === HALAMAN.sampai) { const n = Math.max(2, Math.round(((s1 - s0) * Math.PI * r) / 180 / 12)), f = (p: number, q: number, t: number) => p + ((q - p) * t) / n; for (let q = 0; q < n; q++) datar(b, [kutub(r, f(s0, s1, q)), kutub(r, f(s0, s1, q + 1)), kutub(rb, f(e0, e1, q + 1)), kutub(rb, f(e0, e1, q))], y1, 'lantai') }
@@ -234,7 +249,7 @@ export function kipas(i: number): Bagian {
         // lubang cahaya berbibir putih di depan blok
         if (j) { const g = 57.3 / r, l0 = q.a0 + g, l1 = q.a1 - g, r0 = rf - 3.4, r1 = rf - 0.6; datar(b, [kutub(r0, l0), kutub(r0, l1), kutub(r1, l1), kutub(r1, l0)], y0 + 0.06, 'gelap'); const w = new Dinding(b, kutub(r0, l0), kutub(r0, l1), keKabah((l0 + l1) / 2)); w.balok(0, w.L, y0, y0 + 0.75, -0.3, 0, 'terang') }
       }
-      gapura(b, c, r - 2.6, r + 3, 3.6, y0, y1 + 2.6, 'kaca')
+      for (const q of susunanBaris(k, m, r)) if (q.gapura) gapura(b, (q.a0 + q.a1) / 2, r - 2.6, r + 3, 3.6, y0, y1 + 2.6, 'kaca')
     }
     // poros tangga: menara gapura di tiap undakan, dihubungkan lorong beratap datar yang berjendela lengkung
     for (const t of k.tangga) { if (j) gapura(b, t, r - 5, r + 1.5, T.half, y0, y1 + T.h - 1.2, 'kaca'); const s = j ? r + 1.5 : r; if (j < U.n - 1) polos(b, t, s, rb - 5, T.half - 0.7, y1, y1 + 3.6, 'krem', 'terang') }
