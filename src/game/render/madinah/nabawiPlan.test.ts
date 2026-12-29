@@ -4,7 +4,7 @@ import { inPoly } from '../../config/haram'
 import { NABAWI_STEPS, QUBA_STEPS } from '../../data/madinahMission'
 import { MIHRABS, MUWAJAHAH, PILLARS } from '../../data/nabawiOld'
 import { DOME_BAYS, DOME_MAP, DOME_SPAN, SLIDING_DOMES } from './domes'
-import { MARBLE_RING, floorUv } from './pelataran'
+import { FLOOR_MOTIFS, MARBLE_RING, floorUv, foldUmbrella } from './pelataran'
 import * as N from './nabawiModules'
 import { nabawiDalamMods } from './nabawiDalamModules'
 
@@ -323,7 +323,7 @@ test('lantai pelataran: marmer putih mengelilingi bangunan di dalam pagar, sudut
   for (const p of MARBLE_RING) expect(inPoly(p[0], p[1], PLAZA_RING)).toBe(true)
   // seluruh gerbang besar beserta serambi depannya berada di atas marmer
   for (const [x, z] of N.porchPairs()) expect(inPoly(x, z, MARBLE_RING)).toBe(true)
-  for (const { p } of N.plazaUmbrellas()) for (const v of floorUv(p[0], p[2])) expect(Math.abs(v * 2 - Math.round(v * 2))).toBeLessThan(1e-6)
+  for (const { p } of N.plazaUmbrellas()) for (const v of floorUv(p[0], p[2])) expect(Math.abs(v * 3 - Math.round(v * 3))).toBeLessThan(1e-6)
 })
 test('atap: pembagian bidangnya menutup luas yang sama, timbal hanya di bagian Utsmani, benda atap tidak menimpa kubah geser, halaman atau menara', () => {
   const zones = N.roofZones(), A = (l: { x0: number; x1: number; z0: number; z1: number }[]) => l.reduce((t, r) => t + (r.x1 - r.x0) * (r.z1 - r.z0), 0)
@@ -349,4 +349,18 @@ test('tembok rendah, rel kubah geser dan kubah timbal: pintu tetap bebas, rel ti
   for (const a of c) { for (const b of c) if (a[0] === b[0] && b[2] < a[2]) expect(a[2] - 27.4).toBeGreaterThan(b[2] + 9); expect(a[2] - 27.4).toBeGreaterThan(MQ.zNorth + 10) }
   const s = N.silverDomes(); expect(new Set(s.map((d) => d.s![0])).size).toBeGreaterThan(4)
   for (const a of s) for (const b of s) if (a !== b) expect(Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2])).toBeGreaterThan((a.s![0] + b.s![0]) * 0.98)
+})
+test('payung melipat: terbuka tidak berubah, terlipat merapat ke tiang, ujungnya naik dulu, tiang dan lampu diam', () => {
+  for (const p of [[13, 14.04, 13], [13, 14.04, 0], [2, 12, 1], [0, 15, 0]] as const) foldUmbrella(p[0], p[1], p[2], 1).forEach((v, i) => expect(v).toBeCloseTo(p[i], 6))
+  const [x, y, z] = foldUmbrella(13, 14.04, 13, 0); expect(Math.hypot(x, z)).toBeLessThan(1.3); expect(y).toBeGreaterThan(18); expect(y).toBeLessThan(21.1)
+  expect(foldUmbrella(0.5, 6, 0.2, 0)).toEqual([0.5, 6, 0.2]); expect(foldUmbrella(0.9, 9.6, 0, 0.4)).toEqual([0.9, 9.6, 0])
+  const t = foldUmbrella(13, 14.04, 0, 0.5); expect(t[1]).toBeGreaterThan(17); expect(t[0]).toBeGreaterThan(6)
+})
+test('daun gerbang pagar terbuka ke dalam dan tidak menutup jalan; kubah kecil Utsmani tidak menabrak kubah besar; urutan motif lantai', () => {
+  const l = N.fenceLeaves(); expect(l.length).toBe(2 * FENCE_GATES.length)
+  for (const { p, ry = 0 } of l) expect(N.inPlaza(p[0] + Math.cos(ry) * 2.6, p[2] - Math.sin(ry) * 2.6)).toBe(true)
+  for (const g of FENCE_GATES) for (const { p, ry = 0 } of l) for (const t of [0, 1.3, 2.6]) expect(Math.hypot(p[0] + Math.cos(ry) * t - g.x, p[2] - Math.sin(ry) * t - g.z)).toBeGreaterThan(1.5)
+  const s = N.smallDomes(), b = N.silverDomes(); expect(s.length).toBeGreaterThan(40)
+  for (const a of s) for (const c of b) expect(Math.hypot(a.p[0] - c.p[0], a.p[2] - c.p[2])).toBeGreaterThan(a.s![0] * 1.08 + c.s![0] * 1.08 - 0.15)
+  expect(FLOOR_MOTIFS.map((r) => r.length)).toEqual([3, 3, 3])
 })

@@ -286,3 +286,13 @@ GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat 
 - **Bidang datar biasa**: tembok rendah 9,6 × 2,5 m di antara dua pintu timur (`LOW_WALL`, ikut menahan pemain) dan rel kubah geser 36 m.
 - **Kubah timbal**: lima ukuran berselang, jari-jari 1,4 sampai 2 m; dua kubah besar tetap.
 - **Belum**: kubah geser yang bisa terbuka. Atap, langit-langit, dan cahayanya harus ikut berubah.
+
+### Tambahan langkah 9: payung melipat, pagar, lantai, menara dan kubah kecil
+
+- **Payung melipat** (`foldUmbrella`): lengannya terangkat ke atas lalu merapat ke tiang selama 7 detik. Lintasannya perkiraan; jadwalnya tetap skenario permainan.
+- **Pagar**: dua daun terbuka ke dalam di tiap gerbang (`fenceLeaves`, ikut menahan pemain), gagang dan ikal emas, lampu di pilar. Daunnya selalu terbuka.
+- **Lantai**: urutan motif menurut `FLOOR_MOTIFS`, berulang tiap 78 m.
+- **Menara**: bingkai jendela segi delapan timbul; puncak menara perluasan berbentuk botol dengan cincin emas (NURBS).
+- **Pita putih**: tiang kecil, lengkung, medali dan gigi daun timbul pada jarak dekat.
+- **Kubah timbal**: kubah kecil di sela petak, sebagian lonjong (`smallDomes`), dan satu ragam bertambur berjendela.
+- **Bangunan layanan**: gapura menonjol, lorong berteralis, sudut berjendela kembar, langkan putih. Massa bangunannya masih lebih sederhana daripada gambar.

@@ -1,3 +1,4 @@
+import { FLOOR_MOTIFS } from './madinah/pelataran'
 import * as THREE from 'three'
 import { fitCanvas, texAniso } from './hemat'
 import { SAF_GAP, SLOT_GAP } from '../config/haramPrayer'
@@ -207,26 +208,26 @@ export function boardTexture(rows: [string, string][]) {
 
 // ---------- Madinah ----------
 /**
- * lantai granit pelataran Masjid Nabawi: satu ubin = 2 × 2 petak payung (52 × 52 m). Petaknya berganti-ganti: ketupat merah putus-putus dengan bujur sangkar
+ * lantai granit pelataran Masjid Nabawi: satu ubin = 3 × 3 petak payung (78 × 78 m). Petaknya berganti menurut FLOOR_MOTIFS: ketupat merah putus-putus dengan bujur sangkar
  * hitam, granit polos berbingkai, segi enam biru dan merah muda, silang merah. Digambar sendiri; susunannya dilihat dari gambar kiriman pemilik proyek
  */
 export function plazaTexture() {
-  return canvasTexture(1024, 1024, (g, w) => {
-    const P = w / 2, m = w / 52, box = (x: number, y: number, s: number, lw: number, c: string) => { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(x - s / 2, y - s / 2, s, s) }
+  return canvasTexture(1536, 1536, (g, w) => {
+    const P = w / 3, m = w / 78, box = (x: number, y: number, s: number, lw: number, c: string) => { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(x - s / 2, y - s / 2, s, s) }
     g.fillStyle = '#9aa2a6'; g.fillRect(0, 0, w, w)
     // lempeng granit 1,3 m yang ronanya berbeda tipis
-    for (let r = 0; r < 40; r++) for (let c = 0; c < 40; c++) { const t = Math.random(); g.fillStyle = `rgba(${t < 0.5 ? '40,54,66' : '214,224,232'},${(Math.abs(t - 0.5) * 0.16).toFixed(3)})`; g.fillRect((c * w) / 40, (r * w) / 40, w / 40, w / 40) }
-    g.strokeStyle = 'rgba(48,60,70,.22)'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k <= 40; k++) { const q = (k * w) / 40; g.moveTo(q, 0); g.lineTo(q, w); g.moveTo(0, q); g.lineTo(w, q) } g.stroke()
+    for (let r = 0; r < 60; r++) for (let c = 0; c < 60; c++) { const t = Math.random(); g.fillStyle = `rgba(${t < 0.5 ? '40,54,66' : '214,224,232'},${(Math.abs(t - 0.5) * 0.16).toFixed(3)})`; g.fillRect((c * w) / 60, (r * w) / 60, w / 60, w / 60) }
+    g.strokeStyle = 'rgba(48,60,70,.22)'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k <= 60; k++) { const q = (k * w) / 60; g.moveTo(q, 0); g.lineTo(q, w); g.moveTo(0, q); g.lineTo(w, q) } g.stroke()
     const RED = '#b5474c', BLACK = '#20262c', PINK = '#cf9a98'
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
-      const cx = (i + 0.5) * P, cy = (j + 0.5) * P, k = j * 2 + i
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      const cx = (i + 0.5) * P, cy = (j + 0.5) * P, k = FLOOR_MOTIFS[j][i]
       box(cx, cy, 21.5 * m, 0.42 * m, BLACK); box(cx, cy, 20.2 * m, 0.2 * m, BLACK)
-      if (k === 0 || k === 3) {
+      if (k === 'K' || k === 'S') {
         g.save(); g.translate(cx, cy); g.setLineDash([0.95 * m, 0.55 * m]); g.strokeStyle = RED; g.lineWidth = 0.75 * m
-        if (k === 0) { g.beginPath(); g.moveTo(0, -8.2 * m); g.lineTo(8.2 * m, 0); g.lineTo(0, 8.2 * m); g.lineTo(-8.2 * m, 0); g.closePath(); g.stroke(); for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { g.save(); g.translate(a * 7.4 * m, b * 7.4 * m); g.rotate(Math.PI / 4); g.strokeRect(-1.3 * m, -1.3 * m, 2.6 * m, 2.6 * m); g.restore() } g.setLineDash([1.5 * m, 0.5 * m]); box(0, 0, 4 * m, 0.95 * m, BLACK) }
+        if (k === 'K') { g.beginPath(); g.moveTo(0, -8.2 * m); g.lineTo(8.2 * m, 0); g.lineTo(0, 8.2 * m); g.lineTo(-8.2 * m, 0); g.closePath(); g.stroke(); for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { g.save(); g.translate(a * 7.4 * m, b * 7.4 * m); g.rotate(Math.PI / 4); g.strokeRect(-1.3 * m, -1.3 * m, 2.6 * m, 2.6 * m); g.restore() } g.setLineDash([1.5 * m, 0.5 * m]); box(0, 0, 4 * m, 0.95 * m, BLACK) }
         else { g.beginPath(); for (const s of [-1, 1]) { g.moveTo(-8 * m, s * 8 * m); g.lineTo(8 * m, -s * 8 * m) } g.moveTo(0, -5.4 * m); g.lineTo(5.4 * m, 0); g.lineTo(0, 5.4 * m); g.lineTo(-5.4 * m, 0); g.closePath(); g.stroke() }
         g.restore()
-      } else if (k === 1) {
+      } else if (k === 'H') {
         // segi enam: tiap yang keempat merah muda
         g.save(); g.beginPath(); g.rect(cx - 9.6 * m, cy - 9.6 * m, 19.2 * m, 19.2 * m); g.clip(); const R = 0.95 * m, dx = R * Math.sqrt(3)
         for (let b = -8; b <= 8; b++) for (let a = -7; a <= 7; a++) { const x = cx + a * dx + (b & 1 ? dx / 2 : 0), y = cy + b * R * 1.5; g.beginPath(); for (let q = 0; q < 6; q++) g.lineTo(x + Math.sin((q * Math.PI) / 3) * R * 0.92, y + Math.cos((q * Math.PI) / 3) * R * 0.92); g.closePath(); g.fillStyle = b % 2 === 0 && a % 2 === 0 ? PINK : (a + b) % 2 ? '#7387a3' : '#93a3b8'; g.fill() }
