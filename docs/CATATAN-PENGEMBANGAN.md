@@ -2006,6 +2006,15 @@ Cabang `claude/adzan`, bertumpuk di atas `claude/nabawi-pintu`. Permintaan pemil
 - **Belum diuji**: suara di HP dan speaker sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
+## Alamat baru: simulator.kloterin.id (2026-12-29)
+
+Cabang `claude/alamat-simulator`. Permintaan pemilik proyek.
+
+- Alamat di sertifikat, halaman spesifikasi, dan teks yang dibagikan diganti.
+- Alamat lama berpindah sendiri ke alamat baru dan membawa progres satu kali. Progres yang sudah ada di alamat baru tidak ditimpa. Tanpa sinyal, permainan tetap terbuka di alamat lama.
+- Ikon yang sudah dipasang di HP masih menunjuk alamat lama; perlu dipasang ulang dari alamat baru supaya tampil sebagai aplikasi.
+- **Belum diuji**: HP sungguhan.
+
 ## Raudhah menurut gambar pemilik proyek (2026-12-29)
 
 Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-NABAWI.md` langkah 11.

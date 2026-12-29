@@ -65,7 +65,7 @@ export function drawCertificate(cv: HTMLCanvasElement, cert: Certificate, logo?:
   foot('NOMOR', cert.no, W / 2 + 300)
   ;(c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px'
   text('Sertifikat ini tanda selesai latihan di simulator, bukan bukti pelaksanaan ibadah umrah.', 1006, `italic 21px ${SERIF}`, MUTE)
-  text('manasik.kloterin.id', 1040, `700 18px ${SANS}`, GREEN_2, 2)
+  text('simulator.kloterin.id', 1040, `700 18px ${SANS}`, GREEN_2, 2)
 }
 
 /** kartu sertifikat: kolom nama, pratinjau, dan tombol unduh */

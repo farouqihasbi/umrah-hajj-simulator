@@ -1,6 +1,6 @@
 # Umrah & Hajj Simulator 3D
 
-Simulator manasik umrah dan haji di browser, untuk HP dan komputer, dalam bahasa Indonesia. Tayang di [manasik.kloterin.id](https://manasik.kloterin.id).
+Simulator manasik umrah dan haji di browser, untuk HP dan komputer, dalam bahasa Indonesia. Tayang di [simulator.kloterin.id](https://simulator.kloterin.id).
 
 **Ini alat belajar, bukan pengganti ibadah atau bimbingan pembimbing manasik.** Semua doa dan penjelasan hukum masih berstatus "belum ditinjau pembimbing manasik"; daftarnya di [`docs/TINJAUAN.md`](docs/TINJAUAN.md).
 
