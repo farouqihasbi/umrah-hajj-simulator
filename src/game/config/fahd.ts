@@ -24,8 +24,8 @@ export const levelAt = (y: number): -1 | 0 | 1 | 2 => (y > ROOF_H - 2 ? 2 : y > 
  *  - domes: pusat tiga kubah (a, b); domeR: jari-jari kubah di atap
  *  - depth: jarak batas dalam sayap (bekas fasad barat bangunan lama) dari titik asal
  */
-/** kubah di atap sayap: jari-jari alas segi delapan dan lehernya (PERKIRAAN dari render F11), tinggi puncaknya dari atap (33 m di peta), dan jumlah jendela lehernya (Archnet). Sama dengan `KUBAH_ATAP` di tools/blender/build_fasad_haram.py */
-export const KUBAH_ATAP = { alas: 8.4, leher: 7.0, puncak: 12, jendela: 32 } as const
+/** kubah di atap sayap: jari-jari alas segi delapan dan lehernya (PERKIRAAN dari render F11), tinggi puncaknya dari atap (33 m di peta), dan jumlah lengkung lehernya (24, dihitung dari foto udara 2019; di sisi dalam 32 menurut Archnet). Sama dengan `KUBAH_ATAP` di tools/blender/build_fasad_haram.py */
+export const KUBAH_ATAP = { alas: 8.4, leher: 7.0, puncak: 12, jendela: 24 } as const
 export const FAHD = { at: [-218.2, 137.4] as Pt, ang: (55.84 * Math.PI) / 180, step: 5, row0: 78.7, nave: 7.5, domes: [[-20, 86.2], [0, 86.2], [20, 86.2]] as Pt[], domeR: 7.3, depth: 119.6 } as const
 const FU: Pt = [Math.cos(FAHD.ang), Math.sin(FAHD.ang)], FV: Pt = [Math.sin(FAHD.ang), -Math.cos(FAHD.ang)]
 export const fromFahd = (a: number, b: number): Pt => [FAHD.at[0] + a * FU[0] + b * FV[0], FAHD.at[1] + a * FU[1] + b * FV[1]]

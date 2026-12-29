@@ -695,11 +695,11 @@ def ms_kubah(lod=0):
             m.quad(B, V4 if j < J - 1 else V4[:3], u if j < J - 1 else u[:3])
     if lod < 2: m.lathe(B, [(1.1, 0), (.9, .3), (.25, .6), (.55, 1.1), (.2, 1.6), (.4, 2.0), (.12, 2.5), (0, 3.4)], 10 if lod == 0 else 6, V(0, H1 - .1, 0), U('emas'))
     return m
-# tiga kubah di atap sayap Raja Fahd. Letak dan garis tengahnya dari peta (config/fahd.ts); puncaknya (33 m) juga dari peta, dan jumlah jendela lehernya (32) dari Archnet (docs/ARSITEKTUR-HARAM.md). Gaya leher, pita dan alasnya dari render F11 (docs/RISET-FASAD.md)
-KUBAH_ATAP = {'alas': 8.4, 'leher': 7.0, 'puncak': 12.0, 'jendela': 32}
+# tiga kubah di atap sayap Raja Fahd. Letak dan garis tengahnya dari peta (config/fahd.ts); puncaknya (33 m) juga dari peta, jumlah lengkung lehernya (24), lebar bukaannya dan dua belas bidang hijau di pitanya dihitung dari foto udara 2019 (F3); angka 32 dari Archnet dipakai di sisi dalam. Gaya leher, pita dan alasnya dari render F11 (docs/RISET-FASAD.md)
+KUBAH_ATAP = {'alas': 8.4, 'leher': 7.0, 'puncak': 12.0, 'jendela': 24}
 def fs_kubah(lod=0):
-    """alas segi delapan miring, leher bertiang dengan 32 lengkung berbatu selang-seling dan daun kayu berukir, pelipit melebar, pita berbidang hijau, kubah tembaga cokelat, dan pucuk emas bersabit. Asal: pusat di permukaan atap"""
-    m = Mesh(); Ra, R, HT = KUBAH_ATAP['alas'], KUBAH_ATAP['leher'], KUBAH_ATAP['puncak']; n = KUBAH_ATAP['jendela']; W = math.tau * R / n; w = W / 2; YA = .95; r, ys = .45, YA + 2.85; YT = YA + 4.05
+    """alas segi delapan miring, leher bertiang dengan 24 lengkung berbatu selang-seling dan daun kayu berukir, pelipit melebar, pita berbidang hijau, kubah tembaga cokelat, dan pucuk emas bersabit. Asal: pusat di permukaan atap"""
+    m = Mesh(); Ra, R, HT = KUBAH_ATAP['alas'], KUBAH_ATAP['leher'], KUBAH_ATAP['puncak']; n = KUBAH_ATAP['jendela']; W = math.tau * R / n; w = W / 2; YA = .95; r, ys = .58, YA + 2.35; YT = YA + 4.05
     kel = lambda rr, y, t: V(rr * math.sin(t), y, rr * math.cos(t))
     for i in range(8):
         t0, t1 = (i - .5) * math.tau / 8, (i + .5) * math.tau / 8
@@ -715,7 +715,7 @@ def fs_kubah(lod=0):
     if lod == 0: tiang(p, -w, .2, YA, ys - .12, .1, 'kelabu', 7); balok(p, 'tua', -w - .17, -w + .17, ys - .12, ys + .1, 0, .36)
     elif lod == 1: balok(p, 'kelabu', -w - .1, -w + .1, YA, ys, 0, .24, atas=False, bawah=False)
     for i in range(n): lengkungkan(m, p, i * W, R, 0, (1.0, 2, 4)[lod])
-    s8 = U('sabuk'); seg = 24 if lod < 2 else 12; k3 = 3 if lod < 2 else 1.5
+    s8 = U('sabuk'); seg = 24 if lod < 2 else 12; k3 = 4 if lod < 2 else 2      # satu bidang hijau untuk tiap dua lengkung
     cincin_ = lambda prof, warna: m.lathe(B, prof, seg, V(0, 0, 0), warna)
     cincin_([(R, YT - .02), (R + .12, YT + .12), (R + .18, YT + .32), (R + .75, YT + .7), (R + .8, YT + .92), (R + .04, YT + .98)] if lod < 2 else [(R, YT - .02), (R + .8, YT + .8), (R + .04, YT + .98)], U('putih', .1, .1, .9, .9)); cincin_([(R + .05, YT + .95), (R + .05, YT + 1.3)], U('tua', .2, .2, .8, .8)); y0, y1 = YT + 1.3, YT + 2.15
     for i in range(seg):

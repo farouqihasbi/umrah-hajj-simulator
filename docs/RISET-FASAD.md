@@ -124,13 +124,15 @@ Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimann
 | Warna marmer | F1 abu-abu alami; F11 kebiruan | di antara keduanya |
 | Ukuran lempeng | F11 ±1 × 0,9 m; di F1 lebih besar dan tidak seragam | 1 × 0,93 m |
 | Letak dan garis tengah tiga kubah | peta, ±15 m | leher 14 m, alas segi delapan 16,8 m |
-| Puncak 33 m; 32 jendela di leher | peta; Archnet (`docs/ARSITEKTUR-HARAM.md`). Di F11 jendelanya ±24 | mengikuti sumber: 32 |
+| Puncak 33 m; 32 jendela di leher | peta; Archnet (`docs/ARSITEKTUR-HARAM.md`). Di F11 jendelanya ±24 | luar 24 (dihitung dari F3, lihat bawah), dalam 32 |
 | Leher berlengkung batu selang-seling bertiang, daun kayu berukir, pita berbidang hijau, kubah merah bata pudar berusuk, pucuk bersabit | F11 | sama, digambar sendiri |
 | Kubah ujung Marwah | F3, F4; bentuk F11 | memakai model kubah Safa yang diperkecil |
 
 **Perkiraan**: ukuran bagian-bagian leher, pita dan alasnya. **Belum ada foto dekat** kubah aslinya, jadi hiasannya belum dipastikan.
 
-**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. **Warnanya sudah diubah** (2026-12-29) menurut F3: kubah tembaga cokelat polos tanpa rusuk terang, pita putih berbidang hijau tua. Kubah Safa dan Marwah memakai warna yang sama; di F3 keduanya juga cokelat, kubah Marwah lebih abu-abu dan bentuknya segi banyak runcing. Jumlah lengkung (32) dan bentuk kubah Marwah belum diubah.
+**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. **Warnanya sudah diubah** (2026-12-29) menurut F3: kubah tembaga cokelat polos tanpa rusuk terang, pita putih berbidang hijau tua. Kubah Safa dan Marwah memakai warna yang sama; di F3 keduanya juga cokelat, kubah Marwah lebih abu-abu dan bentuknya segi banyak runcing. Bentuk kubah Marwah belum diubah.
+
+**Hitungan lengkung leher** (F3, 2019): letak sembilan lengkung yang terlihat di kubah terdepan dan enam di kubah tengah dicocokkan dengan lingkaran. Hasilnya 22 sampai 25, paling cocok 24; bidang hijau di pitanya 12 sampai 13. Di F11 juga ±24. Dipakai **24 lengkung dan 12 bidang hijau**. Bukaannya ±60% dari jarak antarlengkung, jadi lebarnya 1,16 m. Tinggi bukaan 2,9 m perkiraan dari foto yang sama.
 
 ## Dinding sekeliling Mataf (2026-12-28)
 

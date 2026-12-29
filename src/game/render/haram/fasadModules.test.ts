@@ -88,6 +88,8 @@ test('serambi gerbang setinggi dua lantai: pelat dan plafon berhenti di punggung
 test('tiga kubah atap: ukurannya sama dengan skrip pembuatnya, tidak saling menyentuh, dan jalan di sela keduanya tetap lapang', () => {
   const k = KUBAH_ATAP, b = box('fs_kubah_lod0'), py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8')
   expect(py).toContain(`KUBAH_ATAP = {'alas': ${k.alas}, 'leher': ${k.leher}.0, 'puncak': ${k.puncak}.0, 'jendela': ${k.jendela}}`); expect(HH.main + k.puncak).toBe(33)
+  // foto udara 2019: 24 lengkung di sisi luar, satu bidang hijau untuk tiap dua lengkung
+  expect(k.jendela).toBe(24); expect(py).toContain('k3 = 4 if lod < 2 else 2')
   expect(b.min[1]).toBeCloseTo(0, 2); expect(b.max[1]).toBeGreaterThan(k.puncak + 1.5); expect(b.max[1]).toBeLessThan(k.puncak + 2.8); expect(b.max[0]).toBeLessThanOrEqual(k.alas + 0.01)
   // garis tengah lehernya ±15 m seperti di peta
   expect(k.leher * 2).toBeGreaterThan(13.5); expect(k.leher * 2).toBeLessThanOrEqual(FAHD.domeR * 2)
