@@ -1909,4 +1909,4 @@ Cabang `claude/rincian-utara`, dari `main` (`b215976`). Acuan: `docs/RISET-FASAD
 - **Uji**: 1.125 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis, misi interior dan umrah selesai.
 - **Belum ada**: belokan gedung terluar ke sisi dalam, bagian dalam semua gedung dan teras. **Semua tinggi masih perkiraan.**
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
