@@ -35,7 +35,7 @@ export function HideWhenInside({ inside, insideUpper, onRoof = false, children }
   return <group ref={ref}>{children}</group>
 }
 
-/** tiga kubah merah bata di atap sayap Raja Fahd (model: fasad_haram.glb). Dinding lehernya sejajar gerbang */
+/** tiga kubah tembaga cokelat di atap sayap Raja Fahd (model: fasad_haram.glb). Dinding lehernya sejajar gerbang */
 const DOMES = ROOF_DOMES.map<Mod>(([x, z]) => ({ p: [x, HH.main, z], ry: -FAHD.ang }))
 
 /** pemain di lantai atas berada di dalam ruangan: ruang salat lantai 2, atau bordes, galeri dan jembatan bangunan eskalator */

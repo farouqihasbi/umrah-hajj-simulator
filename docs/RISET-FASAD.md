@@ -130,7 +130,7 @@ Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimann
 
 **Perkiraan**: ukuran bagian-bagian leher, pita dan alasnya. **Belum ada foto dekat** kubah aslinya, jadi hiasannya belum dipastikan.
 
-**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. Belum diubah; menunggu pilihan pemilik.
+**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. **Warnanya sudah diubah** (2026-12-29) menurut F3: kubah tembaga cokelat polos tanpa rusuk terang, pita putih berbidang hijau tua. Kubah Safa dan Marwah memakai warna yang sama; di F3 keduanya juga cokelat, kubah Marwah lebih abu-abu dan bentuknya segi banyak runcing. Jumlah lengkung (32) dan bentuk kubah Marwah belum diubah.
 
 ## Dinding sekeliling Mataf (2026-12-28)
 

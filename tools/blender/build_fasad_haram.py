@@ -53,7 +53,7 @@ A = Petak(1024)
 for n, *r in (('marmer', 0, 0, 400, 560), ('lozenge', 404, 0, 200, 200), ('kisi', 608, 0, 200, 200), ('kisi_halus', 812, 0, 208, 200), ('ukir', 404, 204, 200, 200), ('fris', 608, 204, 412, 146), ('pita', 608, 354, 412, 100),
               ('genting', 404, 408, 200, 150), ('sisik', 608, 458, 200, 200), ('gelap_pintu', 812, 458, 208, 200), ('granit', 0, 564, 200, 90), ('krem', 204, 564, 196, 90), ('putih', 404, 562, 96, 96), ('emas', 504, 562, 100, 96),
               ('hijau', 0, 658, 96, 60), ('kelabu', 100, 658, 96, 60), ('tua', 200, 658, 96, 60), ('bousir_krem', 300, 662, 100, 96), ('bousir_emas', 404, 662, 100, 96), ('gigi', 508, 662, 300, 60), ('medali', 812, 662, 208, 208), ('muqarnas', 0, 762, 400, 120),
-              ('kayu', 404, 762, 200, 200), ('hitam', 608, 726, 96, 60), ('bata', 708, 726, 100, 60), ('plafon', 608, 790, 200, 200), ('kaki', 0, 886, 400, 60), ('panel', 812, 876, 200, 140), ('corbel', 0, 952, 400, 66), ('kisi_hijau', 404, 966, 200, 52), ('sabuk', 0, 723, 296, 35)): A.region(n, *r)
+              ('kayu', 404, 762, 200, 200), ('hitam', 608, 726, 96, 60), ('tembaga', 708, 726, 100, 60), ('plafon', 608, 790, 200, 200), ('kaki', 0, 886, 400, 60), ('panel', 812, 876, 200, 140), ('corbel', 0, 952, 400, 66), ('kisi_hijau', 404, 966, 200, 52), ('sabuk', 0, 723, 296, 35)): A.region(n, *r)
 rng = np.random.default_rng(11)
 
 
@@ -187,14 +187,14 @@ isi('kisi_hijau', (14, 62, 42), 90, 90)      # kisi pintu dan jendela Perluasan 
 for i in range(-1, 5):
     for a, b in (((i * 50, -1), (i * 50 + 50, 53)), ((i * 50 + 50, -1), (i * 50, 53))): garis('kisi_hijau', [a, b], 3, (36, 98, 66), 200, 100)
     lingkar('kisi_hijau', i * 50 + 25, 26, 6, (176, 146, 74), 215, 85, 120, k=8); lingkar('kisi_hijau', i * 50, 0, 6, (176, 146, 74), 215, 85, 120, k=8); lingkar('kisi_hijau', i * 50, 52, 6, (176, 146, 74), 215, 85, 120, k=8)
-isi('bata', (192, 118, 104), 128, 200)      # satu juring kubah merah bata pudar, dengan rusuk terang di kedua tepinya
-for _ in range(500): x, y = rng.uniform(0, 100), rng.uniform(0, 60); garis('bata', [(x, y), (x + rng.uniform(1, 5), y + rng.uniform(-1, 1))], 1, [(201, 128, 113), (180, 107, 94)][rng.integers(2)], 128, 200)
-for x in (1, 99): garis('bata', [(x, 0), (x, 60)], 2.6, (236, 206, 194), 190, 170)
-# pita di kaki kubah atap: bidang hijau memanjang berselang bunga, di atas dasar merah muda pucat (F11)
-isi('sabuk', (232, 208, 184), 128, 110)
-for y in (2, 33): garis('sabuk', [(-2, y), (298, y)], 2, (206, 150, 116), 170, 100)
-for q in range(2):
-    c = 148 * q + 48; kotak('sabuk', c - 34, 8, c + 34, 27, (92, 138, 78), 100, 130); [lingkar('sabuk', c + k * 34, 17.5, 9.5, (92, 138, 78), 100, 130, k=12) for k in (-1, 1)]; lingkar('sabuk', c + 74, 17.5, 11, (214, 164, 128), 170, 100, k=16); lingkar('sabuk', c + 74, 17.5, 8, (246, 230, 206), 200, 100, k=16); cincin('sabuk', c + 74, 17.5, 4.5, 2, (214, 170, 100), 220, 90)
+# satu juring kubah tembaga cokelat, polos dan agak mengilap, dengan sambungan lembaran yang samar. Warnanya menurut foto udara 2019 (F3)
+isi('tembaga', (132, 104, 88), 128, 118, 70)
+for _ in range(500): x, y = rng.uniform(0, 100), rng.uniform(0, 60); garis('tembaga', [(x, y), (x + rng.uniform(1, 5), y + rng.uniform(-1, 1))], 1, [(140, 111, 94), (124, 97, 82)][rng.integers(2)], 128, 118, 70)
+for x in (0, 100): garis('tembaga', [(x, 0), (x, 60)], 1.6, (112, 87, 73), 110, 130, 60)
+# pita di kaki kubah atap: bidang hijau tua memanjang di atas dasar putih (F3)
+isi('sabuk', (236, 232, 220), 128, 110)
+for y in (2, 33): garis('sabuk', [(-2, y), (298, y)], 2, (204, 197, 180), 170, 110)
+for q in range(2): c = 148 * q + 74; kotak('sabuk', c - 54, 10, c + 54, 25, (62, 98, 74), 100, 130)
 tex = A.bake(OUT, 'atlas_fasad', 1.5)
 M = {'fasad_batu': pbr('fasad_batu', tex), 'menara': pbr('menara', tex)}      # gambar yang sama; bahannya terpisah karena menara disorot lebih terang di malam hari
 B = 'fasad_batu'
@@ -648,7 +648,7 @@ def ms_sudut(lod=0):
             if d and lod == 0 and i == 0:
                 for yy, up in ((y0, False), (y1, True)): rata(m, 'putih', -r - d, r + d, yy, -r - d, r + d, up)
     rata(m, 'putih', -r - .06, r + .06, HM + .12, -r - .06, r + .06); return m
-# ujung Safa: dinding setinggi 30 m yang membulat, dari pojok ke pojok dinding selatan, dan kubah merah berleher jendela di atasnya (docs/RISET-FASAD.md, "Ujung Safa"). Angkanya sama dengan src/game/config/ujungSafa.ts
+# ujung Safa: dinding setinggi 30 m yang membulat, dari pojok ke pojok dinding selatan, dan kubah tembaga berleher jendela di atasnya (docs/RISET-FASAD.md, "Ujung Safa"). Angkanya sama dengan src/game/config/ujungSafa.ts
 SAFA = {'half': 20.5, 'tonjol': 12.0, 'kubah': 14.5, 'leher': 4.2, 'puncak': 10.0}
 SF_R = (SAFA['half'] ** 2 + SAFA['tonjol'] ** 2) / (2 * SAFA['tonjol']); SF_A = math.asin(SAFA['half'] / SF_R); SF_L = MS_LEBAR['ms_lengkung']; SF_N = (2 * SF_A * SF_R - 3 * SF_L) / 4
 def lengkungkan(ke, dari, s0, R, cz, maks=3.0):
@@ -680,7 +680,7 @@ def ms_safa():
     for bagian, w in ((sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N), (kolom, SF_L), (sf_sempit(), SF_N)): lengkungkan(m, bagian, s + w / 2, SF_R, SAFA['tonjol'] - SF_R); s += w
     atap_safa(m); return m
 def ms_kubah(lod=0):
-    """kubah ujung Safa: leher bundar dengan dua belas jendela berlengkung di antara tiang tempel, pelipit, kubah merah landai berusuk, dan pucuk emas. Asal: pusat kubah di permukaan atap"""
+    """kubah ujung Safa: leher bundar dengan dua belas jendela berlengkung di antara tiang tempel, pelipit, kubah tembaga landai, dan pucuk emas. Asal: pusat kubah di permukaan atap"""
     m = Mesh(); R, h, H1 = SAFA['kubah'], SAFA['leher'], SAFA['puncak']; n = 12; W = 2 * math.pi * (R - .5) / n; p = Mesh(); w = W / 2; r = 2.35; N = (6, 3, 2)[lod]; L = dua_pusat(r, .5, 1.05, N, k=1)
     if lod == 2: muka(p, 'putih', -w, w, 0, h - .5, 0); isi_lengkung(p, 'gelap_pintu', 0, L, .5, .03, 1.6, 1.6)
     else:
@@ -688,7 +688,7 @@ def ms_kubah(lod=0):
         if lod == 0: bingkai(p, 0, L, dua_pusat(r, .5, 1.05, N, .2, k=1), 0, .08, ('krem',)); [balok(p, 'putih', x - .06, x + .06, .5, 3.4, -.33, -.2, atas=False, bawah=False) for x in (-.8, .8)]
     lis(p, 'kaki', W, h - .5, h, .5, 4); g = (3, 2, 1)[lod]
     for i in range(n): lengkungkan(m, p, i * W, R - .5, 0, (2.5, 4, 8)[lod])
-    k = 24; J = (5, 2, 1)[lod]; naik = H1 - h; Rb = ((R + .1) ** 2 + naik ** 2) / (2 * naik); a1 = math.asin((R + .1) / Rb); t = U('bata')
+    k = 24; J = (5, 2, 1)[lod]; naik = H1 - h; Rb = ((R + .1) ** 2 + naik ** 2) / (2 * naik); a1 = math.asin((R + .1) / Rb); t = U('tembaga')
     for i in range(k):
         for j in range(J):
             q0, q1 = a1 * (1 - j / J), a1 * (1 - (j + 1) / J); P = [(Rb * math.sin(q), H1 - Rb * (1 - math.cos(q)), e * math.tau / k) for q, e in ((q0, i), (q0, i + 1), (q1, i + 1), (q1, i))]; V4 = [V(x * math.sin(e), y, x * math.cos(e)) for x, y, e in P]; u = [(t[0], t[1] + (t[3] - t[1]) * j / J), (t[2], t[1] + (t[3] - t[1]) * j / J), (t[2], t[1] + (t[3] - t[1]) * (j + 1) / J), (t[0], t[1] + (t[3] - t[1]) * (j + 1) / J)]
@@ -698,7 +698,7 @@ def ms_kubah(lod=0):
 # tiga kubah di atap sayap Raja Fahd. Letak dan garis tengahnya dari peta (config/fahd.ts); puncaknya (33 m) juga dari peta, dan jumlah jendela lehernya (32) dari Archnet (docs/ARSITEKTUR-HARAM.md). Gaya leher, pita dan alasnya dari render F11 (docs/RISET-FASAD.md)
 KUBAH_ATAP = {'alas': 8.4, 'leher': 7.0, 'puncak': 12.0, 'jendela': 32}
 def fs_kubah(lod=0):
-    """alas segi delapan miring, leher bertiang dengan 32 lengkung berbatu selang-seling dan daun kayu berukir, pelipit melebar, pita berbidang hijau, kubah merah bata berusuk, dan pucuk emas bersabit. Asal: pusat di permukaan atap"""
+    """alas segi delapan miring, leher bertiang dengan 32 lengkung berbatu selang-seling dan daun kayu berukir, pelipit melebar, pita berbidang hijau, kubah tembaga cokelat, dan pucuk emas bersabit. Asal: pusat di permukaan atap"""
     m = Mesh(); Ra, R, HT = KUBAH_ATAP['alas'], KUBAH_ATAP['leher'], KUBAH_ATAP['puncak']; n = KUBAH_ATAP['jendela']; W = math.tau * R / n; w = W / 2; YA = .95; r, ys = .45, YA + 2.85; YT = YA + 4.05
     kel = lambda rr, y, t: V(rr * math.sin(t), y, rr * math.cos(t))
     for i in range(8):
@@ -717,10 +717,10 @@ def fs_kubah(lod=0):
     for i in range(n): lengkungkan(m, p, i * W, R, 0, (1.0, 2, 4)[lod])
     s8 = U('sabuk'); seg = 24 if lod < 2 else 12; k3 = 3 if lod < 2 else 1.5
     cincin_ = lambda prof, warna: m.lathe(B, prof, seg, V(0, 0, 0), warna)
-    cincin_([(R, YT - .02), (R + .12, YT + .12), (R + .18, YT + .32), (R + .75, YT + .7), (R + .8, YT + .92), (R + .04, YT + .98)] if lod < 2 else [(R, YT - .02), (R + .8, YT + .8), (R + .04, YT + .98)], U('putih', .1, .1, .9, .9)); cincin_([(R + .05, YT + .95), (R + .05, YT + 1.3)], U('kayu', .01, .3, .03, .5)); y0, y1 = YT + 1.3, YT + 2.15
+    cincin_([(R, YT - .02), (R + .12, YT + .12), (R + .18, YT + .32), (R + .75, YT + .7), (R + .8, YT + .92), (R + .04, YT + .98)] if lod < 2 else [(R, YT - .02), (R + .8, YT + .8), (R + .04, YT + .98)], U('putih', .1, .1, .9, .9)); cincin_([(R + .05, YT + .95), (R + .05, YT + 1.3)], U('tua', .2, .2, .8, .8)); y0, y1 = YT + 1.3, YT + 2.15
     for i in range(seg):
         t0, t1 = i * math.tau / seg, (i + 1) * math.tau / seg; f = lambda q: s8[0] + (s8[2] - s8[0]) * q; q0 = (i % k3) / k3; m.quad(B, [kel(R + .1, y0, t0), kel(R + .1, y0, t1), kel(R + .1, y1, t1), kel(R + .1, y1, t0)], [(f(q0), s8[1]), (f(min(1, q0 + 1 / k3)), s8[1]), (f(min(1, q0 + 1 / k3)), s8[3]), (f(q0), s8[3])])
-    naik = HT - y1; Rb = ((R + .1) ** 2 + naik ** 2) / (2 * naik); a1 = math.acos((Rb - naik) / Rb); t = U('bata'); J = (6, 3, 2)[lod]; n = 24
+    naik = HT - y1; Rb = ((R + .1) ** 2 + naik ** 2) / (2 * naik); a1 = math.acos((Rb - naik) / Rb); t = U('tembaga'); J = (6, 3, 2)[lod]; n = 24
     for i in range(n):
         for j in range(J):
             q0, q1 = a1 * (1 - j / J), a1 * (1 - (j + 1) / J); P = [kel(Rb * math.sin(q), HT - Rb * (1 - math.cos(q)), g * math.tau / n) for q, g in ((q0, i), (q0, i + 1), (q1, i + 1), (q1, i))]; v = lambda k: t[1] + (t[3] - t[1]) * k / J; u = [(t[0], v(j)), (t[2], v(j)), (t[2], v(j + 1)), (t[0], v(j + 1))]; m.quad(B, P if j < J - 1 else P[:3], u if j < J - 1 else u[:3])

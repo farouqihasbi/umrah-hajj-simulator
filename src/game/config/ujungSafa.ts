@@ -2,7 +2,7 @@ import type { Pt } from './haram'
 import { MASAA, MASAA_MID_X, fromMasaa, toMasaa } from './world'
 
 /**
- * Ujung selatan Mas'a di belakang bukit Safa: dinding luar yang membulat di antara kedua pojok dinding selatan, dan kubah merah berleher jendela di atasnya (docs/RISET-FASAD.md, "Ujung Safa").
+ * Ujung selatan Mas'a di belakang bukit Safa: dinding luar yang membulat di antara kedua pojok dinding selatan, dan kubah tembaga berleher jendela di atasnya (docs/RISET-FASAD.md, "Ujung Safa").
  *  - DARI PETA: pusat kubah, garis tengah 29 m, puncak 40 m (OSM way 136524020).
  *  - PERKIRAAN: tonjolan 12 m dan tinggi leher kubahnya.
  * Ruang di dalam Mas'a tidak berubah: dinding dalamnya tetap lurus, dan ruang di balik lengkungnya tertutup. Angkanya sama dengan `SAFA` di tools/blender/build_fasad_haram.py. KERANGKA LOKAL Mas'a.

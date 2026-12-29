@@ -1870,3 +1870,15 @@ Cabang `claude/pelataran-utara`, dari `main` (`080ab4e`). Acuan: `docs/RISET-FAS
 - **Belum ada**: bagian dalam toilet, gedung dan teras.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan dengan kedua menara besar.
+
+## Warna tiga kubah (2026-12-29)
+
+Cabang `claude/warna-tiga-kubah`, dari `main` (`72e8e34`). Acuan: foto udara F3 (2019), `docs/RISET-FASAD.md`.
+
+- **Tiga kubah** atap sayap Raja Fahd: dari merah bata berusuk menjadi tembaga cokelat polos yang agak mengilap. Pita di kakinya putih berbidang hijau tua, garis di bawahnya gelap.
+- **Kubah Safa dan Marwah** ikut cokelat, karena di foto yang sama keduanya juga bukan merah.
+- Hanya gambar di `fasad_haram.glb` yang berubah; bentuk, tapak dan jumlah segitiga tetap. Skrip: `tools/blender/build_fasad_haram.py` (petak `tembaga` dan `sabuk`).
+- **Uji**: 1.120 test dan build lulus; 2 rute di sekitar kubah, misi interior dan umrah selesai.
+- **Belum sesuai foto**: lengkung leher 32 buah, di foto sekitar 20 sampai 24; kubah Marwah di foto runcing bersegi.
+- **Belum diuji**: FPS di laptop dan HP sungguhan. Foto sesudah 2019 belum ditemukan.
+- **Status**: menunggu persetujuan pemilik proyek.
