@@ -77,6 +77,13 @@ test('pejalan yang mengikuti pembimbing menyelesaikan misi Nabawi tanpa menyentu
     expect(st.index > akhir || st.done).toBe(true)
   }
 })
+test('ruang di bawah kubah geser, lampu tiang dan dinding dalam memakai bahan yang diatur siang dan malam', () => {
+  expect(g.materials.map((m: { name: string }) => m.name).sort()).toEqual(['cahaya', 'dalam', 'jendela'])
+  const b = box('nd_kubah_geser_lod0'); expect(b.max[0]).toBeLessThan((DOME_SPAN * NB_BAY) / 2); expect(b.min[1]).toBeGreaterThan(-0.5)      // ruang jendelanya di dalam kotak kubah luar
+  expect(mods.nd_dinding).toEqual(N.nabawiWalls()); const d = box('nd_dinding_lod0'); expect(d.max[2]).toBeLessThan(-0.75); expect(d.min[2]).toBeGreaterThan(-1)      // menempel di sisi dalam dinding setebal 1,5 m
+  // balok, pilar dan lampu kotaknya di atas kepala jamaah: tidak mengubah tabrakan tiang
+  expect(box('nd_tiang_lod0').max[1]).toBeLessThan(MQ.ceil)
+})
 test('interior baru diunduh saat pemain mendekati masjid', () => {
   expect(nearNabawi(16, -44)).toBe(true); expect(nearNabawi(0, 20)).toBe(true); expect(nearNabawi(640, 3100)).toBe(false)
 })

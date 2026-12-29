@@ -422,8 +422,8 @@ Tidak ada gambar kerja arsitek yang terbaca. Yang bersumber ditulis sebagai bers
 | Benda | Ukuran atau bentuk di model | Keyakinan | Sumber |
 |---|---|---|---|
 | Tiang perluasan Raja Fahd | bulat, garis tengah 0,8; awal lengkung 5,6 m; mahkota tumbuhan keemasan; kisi udara sejuk di umpak | awal lengkung, mahkota dan kisi bersumber; garis tengah dan umpak perkiraan | [M1]; jumlah tiang dan jarak 6 dan 18 m [M8] |
-| Lengkung perluasan | batu belang hitam putih, 21 batu tiap lengkung, puncak 9 m | belang dari foto; jumlah dan puncak perkiraan | [M9] |
-| Kubah geser dari dalam | 27 buah, petak 18 × 18 m; kayu berukir bersepuh emas dan batu hijau kebiruan | jumlah dan petak bersumber; **bahan berbeda antar sumber** | lapis kayu maple, cedar Maroko dan amazonit [M3]; cedar utuh dengan pirus [M4]. Pola bintang 16 perkiraan |
+| Lengkung perluasan | batu belang biru sangat tua dan putih, 21 batu tiap lengkung, puncak 9 m | warna mengikuti gambar kiriman pemilik proyek (di foto terbaca hitam); jumlah dan puncak perkiraan | [M9] |
+| Kubah geser dari dalam | 27 buah, petak 18 × 18 m; kayu berukir bergaris emas dan batu biru toska, di atas deret jendela kisi | jumlah dan petak bersumber; **bahan berbeda antar sumber** | lapis kayu maple, cedar Maroko dan amazonit [M3]; cedar utuh dengan pirus [M4]. Pola bintang 16 perkiraan |
 | Lampu | lampu di kepala tiang dan lampu gantung bertingkat | keberadaan bersumber, jumlah di model berbeda | 307 lampu gantung dan 8.000 lampu tiang [M5]; di model 241 lampu gantung: 179 di perluasan, 62 di bagian Utsmani |
 | Tiang bagian Utsmani | garis tengah 0,56; gelang kuningan di 2,5 m; tiang Raudhah berlapis marmer | gelang dan marmer bersumber; garis tengah perkiraan | [M1] |
 | Kubah bagian Utsmani | 125 kubah, satu di tiap petak penuh, bukaan 4,4 m | **berbeda** | sumber menyebut 170 kubah [M6] |

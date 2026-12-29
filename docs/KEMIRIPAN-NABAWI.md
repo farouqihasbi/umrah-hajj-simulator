@@ -6,7 +6,7 @@ Target pemilik proyek (2026-12-29): **95 persen**. Acuannya sepuluh gambar T1 da
 Nilainya jumlah angka dibagi banyaknya ciri. Ini penilaian mata oleh pembuatnya sendiri, bukan ukuran dari perangkat; pemilik proyek boleh mengubah angka mana pun.
 Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut dihitung.
 
-**Nilai sekarang: 70 persen** (39,0 dari 56 ciri); bagian luar saja 76 persen.
+**Nilai sekarang: 78 persen** (44,5 dari 57 ciri); bagian luar saja 76 persen.
 
 | Bagian | Nilai |
 |---|---|
@@ -17,7 +17,7 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Payung | 83 persen |
 | Sisi Utsmani | 67 persen |
 | Atap | 64 persen |
-| Ruang dalam | 40 persen |
+| Ruang dalam | 86 persen |
 
 ## Rincian
 
@@ -70,12 +70,13 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Atap | Atap bergelombang bangunan lama | 1 |  |
 | Atap | Kubah timbal tua atap Utsmani | 0,5 | ukurannya masih seragam |
 | Ruang dalam | Deret tiang marmer bermahkota emas | 1 |  |
-| Ruang dalam | Lengkung belang | 0,5 | hitam, aslinya biru tua |
-| Ruang dalam | Dua lapis lengkung tinggi dan rendah | 0 | baru satu lapis |
-| Ruang dalam | Balok batu kelabu di atas mahkota | 0 | belum ada |
-| Ruang dalam | Lampu kotak emas di tiap tiang | 0,5 | bentuknya masih kelopak |
-| Ruang dalam | Lampu gantung cincin besar | 0,5 | susunan lampunya berbeda |
-| Ruang dalam | Plafon berpetak berukir | 0,5 | lebih sederhana |
-| Ruang dalam | Jendela di bawah kubah geser | 0 | belum ada |
-| Ruang dalam | Kubah cokelat bermotif | 0,5 | pola dan warnanya berbeda |
-| Ruang dalam | Dinding dalam bermarmer dan berjendela | 0,5 | susunannya berbeda |
+| Ruang dalam | Lengkung belang biru tua dan putih | 1 |  |
+| Ruang dalam | Tinggi lengkung seragam | 1 | dulu dibaca dua lapis; setelah dihitung perspektifnya ternyata satu tinggi |
+| Ruang dalam | Balok batu kelabu di atas mahkota | 1 |  |
+| Ruang dalam | Lampu kotak emas di tiap tiang | 1 |  |
+| Ruang dalam | Lampu gantung cincin besar | 1 |  |
+| Ruang dalam | Plafon berpetak berukir | 0,5 | balok besarnya belum bermedali bintang |
+| Ruang dalam | Jendela di bawah kubah geser | 1 |  |
+| Ruang dalam | Kubah cokelat bermotif | 1 |  |
+| Ruang dalam | Dinding dalam bermarmer dan berjendela | 1 |  |
+| Ruang dalam | Tiang berkelompok dan bentang lebar tanpa lengkung | 0 | di permainan tiangnya satu-satu tiap 6 m |

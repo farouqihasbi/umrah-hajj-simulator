@@ -124,8 +124,10 @@ export function useQubaLight(night: boolean) {
 export function useNabawiDalamLight(night: boolean) {
   const { materials } = useGLTF(NABAWI_DALAM_URL)
   useEffect(() => {
-    const { cahaya, dalam } = materials as Record<string, THREE.MeshStandardMaterial>
+    const { cahaya, dalam, jendela } = materials as Record<string, THREE.MeshStandardMaterial>
     cahaya.emissiveIntensity = night ? 1.7 : 1.1
+    // jendela kisi di bawah kubah geser: siang terang oleh langit, malam redup
+    jendela.emissiveMap = jendela.map; jendela.emissive.set(night ? '#ffe6c0' : '#f2f7ff'); jendela.emissiveIntensity = night ? 0.25 : 0.95; jendela.needsUpdate = true
     // kubah dan plafonnya satu sisi: tanpa DoubleSide matahari menembus dari atas
     dalam.shadowSide = THREE.DoubleSide
     dalam.emissiveMap = dalam.map; dalam.emissive.set('#ffe6c0'); dalam.emissiveIntensity = night ? 0.3 : 0.12; dalam.needsUpdate = true

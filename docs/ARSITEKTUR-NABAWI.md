@@ -264,3 +264,15 @@ Acuan: gambar T1. Nilai kemiripannya di `docs/KEMIRIPAN-NABAWI.md`.
 - **Kubah geser**: kotak berjendela kisi, bingkai biru, segitiga kuning, bunga biru. Puncaknya tetap 3,55 di atas atap.
 - **Kubah Hijau**: tambur dan kubahnya hijau seluruhnya, berjendela kecil dua baris. Kubah kecil Utsmani berwarna timbal tua.
 - **Pintu Utsmani**: persegi 4 × 4,6 dengan bingkai marmer dan dua pita hijau kosong; tabrakannya ikut menyempit dari 7,2 menjadi 4 m (`OTTOMAN_DOOR`). Ukurannya perkiraan.
+
+## Langkah 8: ruang dalam perluasan (2026-12-29)
+
+Acuan: gambar T1 bagian dalam, dilihat bentuk dan warnanya saja. Skrip: `tools/blender/build_nabawi_dalam.py`. Semua ukurannya perkiraan dari gambar.
+
+- **Tiang**: di atas kepala kuningan ada balok kelabu berukir, pilar krem dengan empat lampu kotak kuningan, lalu pilar sempit berpanel putih sampai plafon.
+- **Lengkung**: batu biru sangat tua dan putih. Foto lama di `docs/UKURAN.md` membacanya hitam; gambar T1 biru tua. Bentuk dan tingginya tidak berubah.
+- **Plafon**: sembilan petak dalam tiap 6 m, berdasar kisi atau permata biru, dengan balok bergerigi daun di tepinya.
+- **Ruang kubah geser**: deret jendela kisi setinggi 1,2 m di dalam kotak kubah luar, lempeng kayu, dan kubah rendah bermotif mawar enam belas kelopak. Medali yang aslinya bertulisan diganti ukiran tanpa huruf.
+- **Lampu gantung**: cincin 3,9 m, dua belas lengan, tabung kaca di tengah.
+- **Dinding dalam** (`nd_dinding`): panel berlengkung, jendela tinggi, dan relung berjendela bintang. Bangunan Utsmani tidak berubah.
+- **Sengaja berbeda**: gambar T1 berlantai marmer kosong; karpet merah tetap dipasang karena ruang shalatnya berkarpet.

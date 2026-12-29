@@ -1965,3 +1965,13 @@ Cabang `claude/nabawi-atap`, bertumpuk di atas `claude/nabawi-pelataran` yang be
 - **Belum ada**: semua ciri bernilai 0 dan 0,5 di `docs/KEMIRIPAN-NABAWI.md`.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Masjid Nabawi: ruang dalam mengikuti gambar (2026-12-29)
+
+Cabang `claude/nabawi-dalam-mirip`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 8; nilai kemiripan: `docs/KEMIRIPAN-NABAWI.md`.
+
+- Tiang, lengkung, plafon, lampu gantung dan ruang kubah geser perluasan digambar ulang; `nd_dinding` melapisi dinding dalamnya. `baca_rhino` menerima `pakai` untuk menyaring permukaan.
+- Bahan baru `jendela`: terang siang, redup malam (`useNabawiDalamLight`).
+- Atlas `nabawi_dalam` menjadi 1024 × 1536; berkasnya 1,74 MB, tetap diunduh hanya di dekat masjid.
+- FPS di perangkat asli: belum diuji.
+- **Status**: menunggu persetujuan pemilik proyek.

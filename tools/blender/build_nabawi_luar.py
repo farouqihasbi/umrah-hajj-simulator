@@ -331,8 +331,9 @@ def dalam(m, B, T, lod):
 
 
 def nb_dinding(lod):
-    """petak dinding perluasan 6 × 12 m setebal 1,5 m: alas granit cokelat, granit krem kemerahan, jendela berterali, setengah lingkar berbatu belang di atasnya, dan pita pelipit putih"""
-    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); T = .75; dalam(m, B, T, lod); flat(m, [F(-3, 12, T), F(3, 12, T), F(3, 12, -T), F(-3, 12, -T)], 'putih')
+    """petak dinding perluasan 6 × 12 m setebal 1,5 m: alas granit cokelat, granit krem kemerahan, jendela berterali, setengah lingkar berbatu belang di atasnya, dan pita pelipit putih.
+    Sisi dalamnya polos: dilapisi nd_dinding (nabawi_dalam.glb) begitu pemain mendekat"""
+    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); T = .75; polos(m, B, -3, 3, 0, 12, T, 'batu'); flat(m, [F(-3, 12, T), F(3, 12, T), F(3, 12, -T), F(-3, 12, -T)], 'putih')
     if lod == 2:
         polos(m, F, -3, 3, 0, 2.1, T, 'dasar'); polos(m, F, -3, 3, 2.1, 9, T, 'batu'); papan(m, F, -.75, .75, 2.5, 5.4, T + .05, 'terali'); papan(m, F, -1.5, 1.5, 6.1, 7.6, T + .05, 'mawar'); pelipit(m, F, -3, 3, T, 9, 12, 2); return m
     alas(m, F, -3, 3, T, ends=False); w, y0, y1 = .72, 2.55, 5.35
