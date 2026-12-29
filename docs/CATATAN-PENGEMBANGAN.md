@@ -1882,4 +1882,4 @@ Cabang `claude/warna-tiga-kubah`, dari `main` (`72e8e34`). Acuan: foto udara F3 
 - **Uji**: 1.120 test dan build lulus; 2 rute di sekitar kubah, misi interior dan umrah selesai.
 - **Belum sesuai foto**: kubah Marwah di foto runcing bersegi.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Foto sesudah 2019 belum ditemukan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
