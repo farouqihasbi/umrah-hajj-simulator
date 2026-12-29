@@ -85,4 +85,4 @@ Rekaman muadzin sungguhan, bukan suara buatan mesin. Lafaznya tidak diubah; hany
 | `adzan.mp3` (3.16) | Asim Javed, direkam 2024-05-17; ia juga pengunggahnya | archive.org, `icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed` | CC0 1.0 | Ucapan sesudah adzan (mulai detik 196) dipotong |
 | `adzan_subuh.mp3` (2.17) | Fouad Adan, diunggah atas namanya sendiri | archive.org, `AdanAlfajrFouadAdan` | Public Domain Mark 1.0 | Tidak ada |
 
-**Belum didengarkan pemilik proyek dan pembimbing.** Yang diperiksa baru pola jeda kalimatnya: 12 bagian untuk adzan biasa dan 13 untuk Subuh. Jumlah 13 menandakan takbir pembuka dua kali, sedangkan di Masjidil Haram dan Masjid Nabawi empat kali. Keduanya bukan rekaman dari kedua masjid itu.
+**Penayangannya disetujui pemilik proyek 2026-12-29; belum ditinjau pembimbing.** Yang diperiksa baru pola jeda kalimatnya: 12 bagian untuk adzan biasa dan 13 untuk Subuh. Jumlah 13 menandakan takbir pembuka dua kali, sedangkan di Masjidil Haram dan Masjid Nabawi empat kali. Keduanya bukan rekaman dari kedua masjid itu.

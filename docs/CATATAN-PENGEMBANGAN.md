@@ -1991,7 +1991,7 @@ Cabang `claude/nabawi-pintu`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 10.
 - **Segitiga per layar** (11 titik, 8 arah): paling banyak 294.000 di kualitas tinggi dan 190.000 di kualitas rendah.
 - **Uji**: 1.140 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
 - FPS di perangkat asli: belum diuji.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
 
 ## Suara adzan pada waktu shalat (2026-12-29)
 
@@ -2004,4 +2004,4 @@ Cabang `claude/adzan`, bertumpuk di atas `claude/nabawi-pintu`. Permintaan pemil
 - **Pengaturan**: volume, contoh suara, dan waktu adzan berikutnya, di menu utama dan layar jeda.
 - **Tidak berubah**: jamaah NPC tidak berkumpul atau shalat berjamaah saat adzan. Tanpa internet suaranya tidak terdengar; lafaznya tetap bisa dibaca.
 - **Belum diuji**: suara di HP dan speaker sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
