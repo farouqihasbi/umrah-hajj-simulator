@@ -228,7 +228,7 @@ warna bangunan yang sebenarnya; mesh, tekstur dan gambarnya tidak disalin dan ti
 | Bagian | Bentuk sekarang | Status |
 |---|---|---|
 | Dinding perluasan | alas granit cokelat 2,1; granit krem kemerahan; jendela berterali; setengah lingkar berbatu belang; pita pelipit putih berjendela lima di antara medali kosong | bentuk dari gambar, ukuran perkiraan |
-| Gerbang besar | serambi lengkung belang biru-putih di atas tiang marmer berpasangan, mahkota emas, kanopi bergenting hijau; menara pintu berceruk ukiran putih dan pintu perunggu | bentuk dari gambar, ukuran perkiraan |
+| Gerbang besar | serambi lengkung lancip dua pusat, belang biru-putih, di atas tiang marmer berpasangan, mahkota emas, kanopi bergenting hijau; menara pintu berceruk ukiran putih dan pintu perunggu | bentuk dari gambar, ukuran perkiraan |
 | Nomor pintu | angka emas Latin dan Arab di kedua sisi ceruk menara pintu; nomor kecil di kanan bila dilihat dari luar | urutan dari nomor gerbang di peta, dicocokkan dengan nomor 35 dan 34 di gambar |
 | Gerbang Raja Fahd | tujuh kubah putih bertambur biru | bentuk dari gambar, ukuran perkiraan |
 | Dinding Utsmani | granit merah muda, setengah lingkar putih berlubang, jendela kecil berbingkai putih, gerigi | bentuk dari gambar, ukuran perkiraan |

@@ -50,7 +50,7 @@ def ketupat(n, step, w, c, *a):
     for i in range(-int(H // step) - 1, int(W // step) + 2): garis(n, [(i * step, 0), (i * step + H, H)], w, c, *a); garis(n, [(i * step + H, 0), (i * step, H)], w, c, *a)
 
 
-PU, EM, BIRU, BIRUM = WARNA['putih'][0], (WARNA['emas'][0], 180, 75, 160), (120, 142, 172), (182, 196, 214)
+PU, EM, BIRU, BIRUM = WARNA['putih'][0], (WARNA['emas'][0], 180, 75, 160), (144, 162, 188), (194, 206, 221)
 for n, (c, r, m) in WARNA.items(): isi(n, c, 128, r, m)
 # granit krem kemerahan berbalok (petak 3 × 3 m: enam lapis, balok 1 m), dan granit cokelat kemerahan untuk alas (petak 2 × 2 m)
 for n, W, bw, bh, c, dv, r in (('batu', 300, 100, 50, (230, 206, 185), 8, 125), ('dasar', 200, 100, 50, (182, 146, 130), 7, 80)):
@@ -77,7 +77,8 @@ for j in range(3):
 isi('impos', (240, 238, 232), 128, 100); [garis('impos', [(-2, y), (202, y)], w, c, 150, 95) for y, w, c in ((3, 5, (226, 222, 214)), (11, 4, BIRU), (55, 4, BIRU), (63, 5, (226, 222, 214)))]
 for i in range(6): x = 17 + i * 33.3; bintang('impos', x, 33, 15, 2.2, BIRU, 110, 95); lingkar('impos', x, 33, 4, BIRUM, 160, 90)
 # batu lengkung berselang biru keabuan dan putih
-for i in range(17): kotak2('belang', i * 30 - 2, -2, i * 30 + 30, 46, (246, 244, 238) if i % 2 else BIRU, 140, 95); garis('belang', [(i * 30, 0), (i * 30, 44)], 1.2, (170, 176, 186), 95, 120)
+for i in range(17): kotak2('belang', i * 30 - 2, -2, i * 30 + 30, 46, (246, 244, 238) if i % 2 else BIRU, 140, 95); garis('belang', [(i * 30, 0), (i * 30, 44)], 1.2, (186, 192, 202), 95, 120)
+for i in range(1, 17, 2): [bintang('belang', i * 30 + 14, y, 8, 1.6, (222, 219, 211), 105, 105) for y in (11, 33)]
 # daun pintu perunggu keemasan: kisi ketupat, medali polos di tengah, kisi lengkung di atas
 isi('pintu', (58, 42, 20), 70, 110, 60); kotak2('pintu', 0, 0, 150, 300, *EM); kotak2('pintu', 14, 62, 136, 286, (52, 38, 18), 70, 110, 60)
 for i in range(-14, 9): garis('pintu', [(14 + i * 18, 62), (14 + i * 18 + 224, 286)], 2.6, *EM); garis('pintu', [(14 + i * 18 + 224, 62), (14 + i * 18, 286)], 2.6, *EM)
@@ -161,7 +162,11 @@ def alas(m, F, u0, u1, d, h=2.1, t=.18, ends=True):
         flat(m, P(u1), 'dasar'); flat(m, P(u0)[::-1], 'dasar')
 
 
-def lengkung(hw, sp, rise, n): return [(-hw * math.cos(i / n * math.pi), sp + rise * lancip(abs(math.cos(i / n * math.pi)))) for i in range(n + 1)]
+def lengkung(hw, sp, rise, n):
+    """lengkung lancip dua pusat (tiap sisi busur lingkaran, bertemu di puncak) setinggi rise di atas kakinya, dibagi n ruas sama panjang; n genap supaya puncaknya ikut"""
+    h = max(rise / hw, 1.06); R = (1 + h * h) / 2; a = math.asin(min(1, h / R)); a = a if R >= 1 and h <= R else math.pi - a; k = n // 2
+    kiri = [(R - 1 - R * math.cos(a * i / k), R * math.sin(a * i / k)) for i in range(k + 1)]; q = rise / h
+    return [(x * hw, sp + y * q) for x, y in kiri] + [(-x * hw, sp + y * q) for x, y in kiri[-2::-1]]
 
 
 def muka(m, F, w, top, hw, sp, rise, d, n, k='batu', ring=0.0, y0=0.0, sz=3.0, rd=.06):
@@ -272,7 +277,7 @@ def daun(m, x, za, zb, k='pintu', h=6.0):
 
 def portal(lod, lama):
     """portal pintu tunggal selebar 10 m setinggi 14 m dengan bukaan lengkung 7,2 m (tabrakannya tidak berubah), daun pintu terbuka ke dalam"""
-    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (18, 8, 4)[lod]; T = 1.25; hw, sp, rs = 3.6, 5.4, 3.2; top = 13 if lama else 10.4
+    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (34, 10, 4)[lod]; T = 1.25; hw, sp, rs = 3.6, 4.7, 3.9; top = 13 if lama else 10.4
     for s in (-1, 1): G = side_frame(V(s, 0, 0), 5); batu(m, G, -T, T, 0, 14 if not lama else 13, 0); daun(m, s * (hw - .1), -T - 3.3, -T, 'pintu_kayu' if lama else 'pintu', 6.6)
     muka(m, F, 5, top, hw, sp, rs, T, n, ring=0 if lod == 2 else .8 if not lama else 0); muka(m, B, 5, 13 if lama else 14, hw, sp, rs, T, n, 'gading', ring=.55 if lod == 0 else 0); rongga(m, F, hw, sp, rs, -T, T, n, 'putih')
     flat(m, [F(-5, 13 if lama else 14, T), F(5, 13 if lama else 14, T), F(5, 13 if lama else 14, -T), F(-5, 13 if lama else 14, -T)], 'putih')
@@ -308,20 +313,29 @@ def kubah_putih(m, c, r, lod):
     if lod < 2: putar(m, [(.1, t), (.2, t + .35), (.05, t + .6), (.12, t + .85), (0, t + 1.6)], 6, 'emas', c)
 
 
+KISI = (7.0, 1.75)      # awal dan tinggi lengkung kisi di atas pintu: puncaknya 8,75, sedikit di bawah lengkung serambi
+
+
+def kisi_pintu(m, F, d, n):
+    """kisi putih yang mengisi seluruh bukaan di atas ambang pintu (6 m)"""
+    papan(m, F, -1.5, 1.5, 6.0, KISI[0], d, 'kisi', ((0, 0), (1, 0), (1, .33), (0, .33))); P = lengkung(1.5, *KISI, n)
+    m.quad(B0, [F(x, y, d) for x, y in P[::-1]], [at('kisi', (x + 1.5) / 3, .33 + (y - KISI[0]) / 3) for x, y in P[::-1]])
+
+
 def gerbang_besar(lod, doors, domes=False):
     """balok gerbang yang menonjol 6 m dari garis dinding (z = 0, +z ke luar): satu pintu 3 × 6 m tiap petak 6 m, di depannya serambi lengkung belang di atas
     tiang marmer berpasangan, kanopi bergenting hijau dan pita pelipit; diapit dua menara pintu 6 × 9,75 m setinggi 16,5 m berceruk ukiran putih"""
-    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (14, 7, 4)[lod]; Wf = doors * 3.0; Z0, Z1, D, top, tt = 5.4, 6.6, 8.0, 14.0, 16.5
+    m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (34, 10, 4)[lod]; nk = (16, 8, 4)[lod]; Wf = doors * 3.0; Z0, Z1, D, top, tt = 5.4, 6.6, 8.0, 14.0, 16.5; SK, RK = KISI
     for i in range(doors):
         cx = (i - (doors - 1) / 2) * 6.0; Fc, Bc = geser(F, cx), geser(B, -cx)
-        muka(m, Bc, 3, top, 1.5, 6.0, 1.7, -Z0, n, 'gading'); rongga(m, Fc, 1.5, 6.0, 1.7, Z0, Z1, n, 'gading')
+        muka(m, Bc, 3, top, 1.5, SK, RK, -Z0, nk, 'gading'); rongga(m, Fc, 1.5, SK, RK, Z0, Z1, nk, 'gading')
         for a, b in ((-3, -1.5), (1.5, 3)): polos(m, Fc, a, b, 0, 2.1, Z1, 'dasar'); batu(m, Fc, a, b, 2.1, 10.2, Z1)
-        muka(m, Fc, 1.5, 10.2, 1.5, 6.0, 1.7, Z1, n, y0=6.0); isian(m, Fc, 1.5, 6.0, 1.7, 6.2, n, 'kisi'); isian(m, Bc, 1.5, 6.0, 1.7, -6.12, n, 'kisi')
+        muka(m, Fc, 1.5, 10.2, 1.5, SK, RK, Z1, nk, y0=6.0); kisi_pintu(m, Fc, 6.2, nk); kisi_pintu(m, Bc, -6.12, nk)
         for sd in (-1, 1): daun(m, cx + sd * 1.44, Z0 - 1.5, Z0)
-        if lod < 2: kotak(m, Fc, -1.5, 1.5, 5.9, 6.04, Z0 + .15, Z1 - .1, 'emas', True); papan(m, Fc, -1.3, 1.3, 6.06, 6.5, 6.26, 'plakat')
+        if lod < 2: kotak(m, Fc, -1.5, 1.5, 5.9, 6.04, Z0 + .15, Z1 - .1, 'emas', True); papan(m, Fc, -1.5, 1.5, 6.04, 6.56, 6.26, 'plakat')
         # serambi: lengkung belang di atas balok impos dan tiang
-        hw, sp, rs = 1.95, 6.75, 2.0
-        P = lengkung(hw, sp, rs, n); muka(m, Fc, 3, 10.2, hw, sp, rs, D, n, ring=.85 if lod < 2 else 0, y0=sp); rongga(m, Fc, hw, sp, rs, Z1, D, n, 'putih', y0=sp, belang=True)
+        hw, sp, rs = 1.95, 6.8, 2.2
+        P = lengkung(hw, sp, rs, n); muka(m, Fc, 3, 10.2, hw, sp, rs, D, n, ring=.8 if lod < 2 else 0, y0=sp); rongga(m, Fc, hw, sp, rs, Z1, D, n, 'putih', y0=sp, belang=True)
         for s in (-1, 1):
             a, b = (hw, 3) if s > 0 else (-3, -hw); papan(m, Fc, a, b, 5.7, sp, D + .1, 'impos', ((0, 0), (.5, 0), (.5, 1), (0, 1))); G = side_frame(V(-s, 0, 0), -(s * cx + hw)); sg = 1 if s > 0 else -1
             Q = [V(cx + s * hw, 5.7, Z1), V(cx + s * hw, 5.7, D + .1), V(cx + s * hw, sp, D + .1), V(cx + s * hw, sp, Z1)]; q4(m, Q if s > 0 else [Q[1], Q[0], Q[3], Q[2]], 'impos', ((0, 0), (.6, 0), (.6, 1), (0, 1)))
@@ -348,12 +362,12 @@ def gerbang_besar(lod, doors, domes=False):
         for a, b in ((-3, -hp), (hp, 3)): batu(m, Fc, a, b, 2.1 if lod < 2 else 0, 15.2, 9)
         if lod == 2: papan(m, Fc, -hp, hp, 0, 14.2, 9, 'ceruk'); polos(m, Fc, -hp, hp, 14.2, 15.2, 9, 'putih')
         else:
-            muka(m, Fc, hp, 14.0, 1.6, 9.4, 2.2, 9, n, 'ukir', y0=8.0, sz=4.0)
+            muka(m, Fc, hp, 14.0, 1.6, 9.7, 1.9, 9, nk, 'ukir', y0=8.0, sz=4.0)
             for a, b in ((-hp, -1.6), (1.6, hp)): polos(m, Fc, a, b, 0, 8.0, 9, 'putih')
-            polos(m, Fc, -hp, hp, 14.0, 15.2, 9, 'putih'); rongga(m, Fc, 1.6, 9.4, 2.2, Zn, 9, n, 'gading'); polos(m, Fc, -1.6, 1.6, 0, 9.4, Zn, 'gading'); isian(m, Fc, 1.6, 9.4, 2.2, Zn, n, 'ukir')
+            polos(m, Fc, -hp, hp, 14.0, 15.2, 9, 'putih'); rongga(m, Fc, 1.6, 9.7, 1.9, Zn, 9, nk, 'gading'); polos(m, Fc, -1.6, 1.6, 0, 9.7, Zn, 'gading'); isian(m, Fc, 1.6, 9.7, 1.9, Zn, nk, 'ukir')
             kotak(m, Fc, -hp, hp, 13.7, 14.0, 9, 9.14, 'putih'); papan(m, Fc, -1.5, 1.5, 6.1, 6.62, Zn + .05, 'plakat')
             if lod == 0:
-                for s in (-1, 1): kotak(m, Fc, min(s * 1.6, s * 2.05), max(s * 1.6, s * 2.05), 8.0, 8.4, 9, 9.16, 'putih'); papan(m, Fc, s * .75 - .4, s * .75 + .4, 7.1, 9.1, Zn + .05, 'ceruk_kecil')
+                for s in (-1, 1): [kotak(m, Fc, min(s * u, s * 2.05), max(s * u, s * 2.05), y, y + .5, 7.6, 9 + e, 'putih') for u, y, e in ((1.52, 8.7, .06), (1.4, 9.2, .16))]; papan(m, Fc, s * .75 - .4, s * .75 + .4, 7.1, 9.1, Zn + .05, 'ceruk_kecil')
                 kotak(m, Fc, -.012, .012, 8.9, 11.5, 8, 8.024, 'emas', True); m.box('cahaya', Fc, -.16, .16, 8.35, 8.9, 7.85, 8.17, (0, 0, 1, 1), back=True)
         zp = 9.04 if lod == 2 else Zn + .06
         for h in (-1, 1): a, b = (-1.5, 0) if h < 0 else (0, 1.5); papan(m, Fc, a, b, 0, 6, zp, 'pintu')

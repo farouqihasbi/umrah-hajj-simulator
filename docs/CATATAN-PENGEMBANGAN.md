@@ -1929,6 +1929,7 @@ Cabang `claude/nabawi-luar`, dari `main` (`126e3ab`). Acuan: sepuluh gambar kiri
 
 - **Berkas baru** `nabawi_luar.glb` (1,0 MB, `tools/blender/build_nabawi_luar.py`); `nabawi.glb` turun dari 1,2 menjadi 0,8 MB karena modul lamanya dipindah.
 - **Dinding** perluasan dan dinding Utsmani sekarang berbeda, seperti aslinya. **Gerbang besar** berserambi lengkung belang, tiang berpasangan dan kanopi hijau. **Menara** empat bentuk: perluasan kedua, perluasan pertama, tenggara (zigzag merah), barat daya (puncak hijau).
+- **Lengkung dibetulkan** atas permintaan pemilik proyek: lancip dua pusat (sebelumnya hampir setengah lingkaran), kisi di atas pintu setinggi 2,75 m mengisi lengkungnya, biru lebih pucat, ceruk menara pintu bertumpu di dua undak tatakan. Lengkung di dalam ruang salat belum diubah.
 - **Nomor pintu** angka emas Latin dan Arab di sembilan gerbang besar (`gateNumbers`).
 - **Malam**: dinding dan menara disorot lampu putih hangat.
 - Tiang serambi padat (`porchPairs`); letak dan ukuran pintu tidak berubah.

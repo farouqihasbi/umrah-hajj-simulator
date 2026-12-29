@@ -106,7 +106,7 @@ export function useNabawiLuarLight(night: boolean) {
   const { materials } = useGLTF(NABAWI_LUAR_URL)
   useEffect(() => {
     const { cahaya, nb_luar: m } = materials as Record<string, THREE.MeshStandardMaterial>
-    cahaya.emissiveIntensity = night ? 1.7 : 0.7; m.emissiveMap = m.map; m.emissive.set('#fff0d8'); m.emissiveIntensity = night ? 0.42 : 0.06; m.needsUpdate = true
+    cahaya.emissiveIntensity = night ? 1.7 : 0.7; m.emissiveMap = m.map; m.emissive.set('#fff0d8'); m.emissiveIntensity = night ? 0.42 : 0.12; m.needsUpdate = true
   }, [materials, night])
 }
 /** Masjid Quba: lampu, dan tenda halaman yang tembus cahaya siang */
