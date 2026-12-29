@@ -1982,3 +1982,13 @@ Cabang `claude/nabawi-luar-nurbs`, bertumpuk di atas `claude/nabawi-dalam-mirip`
 
 - FPS di perangkat asli: belum diuji.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Masjid Nabawi: pintu agung, warna motif kubah, dan perbaikan gerbang (2026-12-29)
+
+Cabang `claude/nabawi-pintu`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 10.
+
+- **Cacat yang sempat tayang**: di `pelipit`, variabel `c` tertimpa sehingga bibir atap gerbang menjadi blok putih penutup bukaan pada jarak dekat. `nabawiMuka.test.ts` gagal pada berkas lama dan lulus pada yang baru.
+- **Segitiga per layar** (11 titik, 8 arah): paling banyak 294.000 di kualitas tinggi dan 190.000 di kualitas rendah.
+- **Uji**: 1.140 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- FPS di perangkat asli: belum diuji.
+- **Status**: menunggu persetujuan pemilik proyek.

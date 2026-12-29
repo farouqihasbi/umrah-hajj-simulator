@@ -310,3 +310,12 @@ GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat 
 - **Kubah geser**: lebih tinggi (4,7 m di atas atap; sumber tertulis 3,55), roset dan segitiga sudut digambar ulang, celah di sudut lempengnya ditutup.
 - **Kubah timbal**: abu-abu halus tanpa garis dan tanpa mustaka emas; dua ragam terbesar bertambur dengan jendela putih.
 - **Motif dalam kubah geser**: digambar seperempat lalu dicerminkan supaya dua kali lebih tajam; kelopak panjang bergaris kembar, pita bersulur bermedali.
+
+## Langkah 10: pintu agung dan warna motif kubah (2026-12-29)
+
+Acuan: enam gambar pintu dan satu foto kubah kiriman pemilik proyek, dilihat bentuk dan warnanya saja. Ukuran daunnya perkiraan dari gambar.
+
+- **Pintu** (`separuh_pintu`): kayu merah kecokelatan, kisi emas menyilang berpaku, bata kayu bersusun, bingkai rantai, medali bundar berkuncup, pelat emas di kaki dan di atas. Dipakai di semua gerbang dan pintu menara. Pada jarak dekat cembungan medalinya timbul (NURBS).
+- **Kaligrafi medali**: dibiarkan polos. Perlu aset kaligrafi yang sudah diperiksa pemilik proyek.
+- **Motif dalam kubah geser**: krem muda, garis cokelat karamel, emas, dan biru toska muda menurut foto.
+- **Perbaikan**: bibir atap gerbang melebar menjadi blok putih yang menutup bukaan pintu pada jarak dekat; cacat ini sempat tayang. Penjaganya `nabawiMuka.test.ts`.

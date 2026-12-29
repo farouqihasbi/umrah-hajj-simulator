@@ -25,10 +25,10 @@ A = Petak(1024, 1446)
 WARNA = {'putih': ((243, 240, 234), 100, 0), 'gading': ((232, 220, 200), 115, 0), 'emas': ((208, 164, 74), 75, 160), 'marmer': ((244, 241, 234), 60, 0), 'abu': ((138, 144, 150), 110, 0), 'gelap': ((44, 42, 42), 130, 30),
          'hijau': ((28, 104, 66), 95, 0), 'timbal': ((150, 164, 180), 110, 0), 'kayu': ((104, 60, 32), 120, 0), 'merah': ((168, 84, 66), 120, 0), 'muda': ((206, 172, 158), 95, 0), 'pagar': ((30, 58, 54), 90, 60), 'kain_polos': ((250, 251, 252), 130, 0), 'krem': ((240, 233, 214), 130, 0), 'kaca': ((66, 78, 88), 40, 60)}
 for i, n in enumerate(WARNA): A.region(n, 2 + (i % 5 + 5 * (i > 9)) * 40, 960 + (i // 5 % 2 if i < 10 else 0) * 32, 36, 28)
-for n, *r in (('batu', 2, 2, 300, 300), ('dasar', 306, 2, 200, 200), ('pelipit', 510, 2, 510, 170), ('muqarnas', 306, 206, 200, 48), ('impos', 306, 258, 200, 66), ('belang', 510, 176, 510, 44), ('pintu', 2, 306, 150, 300),
+for n, *r in (('batu', 2, 2, 300, 300), ('dasar', 306, 2, 200, 200), ('pelipit', 510, 2, 510, 170), ('muqarnas', 306, 206, 200, 48), ('impos', 306, 258, 200, 66), ('belang', 510, 176, 510, 44),
               ('kisi', 156, 306, 146, 146), ('terali', 156, 456, 146, 150), ('ukir', 306, 328, 250, 250), ('mawar', 510, 224, 200, 100), ('bunga', 714, 224, 200, 100), ('genting', 560, 328, 200, 60), ('plakat', 560, 392, 256, 44),
               ('tambur', 560, 440, 256, 60), ('zigzag', 560, 504, 160, 160), ('zigzag_merah', 724, 504, 160, 160), ('relung', 820, 328, 200, 172), ('kapital', 306, 582, 200, 60), ('pintu_kayu', 2, 610, 150, 300), ('ceruk', 156, 610, 146, 300),
-              ('ceruk_kecil', 510, 668, 100, 200), ('galeri', 306, 646, 200, 120), ('kain', 614, 668, 280, 280), ('lipat', 898, 668, 120, 280), ('merahmuda', 156, 914, 100, 40), ('batu_abu', 306, 770, 200, 180), ('jeruji', 2, 1292, 220, 150), ('hijau_kubah', 230, 1292, 150, 150), ('hijau_t1', 388, 1292, 150, 58), ('hijau_t2', 388, 1356, 150, 86), ('hijau_muda', 546, 1292, 28, 28), ('gerbang_abu', 898, 504, 120, 160), ('pahat', 918, 224, 102, 100), ('pita_bintang', 420, 958, 120, 44), ('lampu', 546, 954, 60, 66), ('kubah_atas', 2, 1030, 254, 254), ('gores', 260, 1030, 120, 254), ('timbal_tua', 384, 1030, 120, 120), ('ombak', 384, 1154, 120, 60), ('langkan', 384, 1218, 120, 50), ('pintu_utsmani', 508, 1030, 130, 254), ('dinding_kubah', 642, 1030, 378, 80), ('pita_hijau', 642, 1114, 256, 40)): A.region(n, *r)
+              ('ceruk_kecil', 510, 668, 100, 200), ('galeri', 306, 646, 200, 120), ('kain', 614, 668, 280, 280), ('lipat', 898, 668, 120, 280), ('merahmuda', 156, 914, 100, 40), ('batu_abu', 306, 770, 200, 180), ('jeruji', 2, 1292, 220, 150), ('hijau_kubah', 230, 1292, 150, 150), ('hijau_t1', 388, 1292, 150, 58), ('hijau_t2', 388, 1356, 150, 86), ('hijau_muda', 978, 1262, 28, 26), ('pintu_agung', 546, 1292, 474, 150), ('gerbang_abu', 898, 504, 120, 160), ('pahat', 918, 224, 102, 100), ('pita_bintang', 420, 958, 120, 44), ('lampu', 546, 954, 60, 66), ('kubah_atas', 2, 1030, 254, 254), ('gores', 260, 1030, 120, 254), ('timbal_tua', 384, 1030, 120, 120), ('ombak', 384, 1154, 120, 60), ('langkan', 384, 1218, 120, 50), ('pintu_utsmani', 508, 1030, 130, 254), ('dinding_kubah', 642, 1030, 378, 80), ('pita_hijau', 642, 1114, 256, 40)): A.region(n, *r)
 rng = np.random.default_rng(7)
 
 
@@ -79,12 +79,59 @@ for i in range(6): x = 17 + i * 33.3; bintang('impos', x, 33, 15, 2.2, BIRU, 110
 # batu lengkung berselang biru keabuan dan putih
 for i in range(17): kotak2('belang', i * 30 - 2, -2, i * 30 + 30, 46, (246, 244, 238) if i % 2 else BIRU, 140, 95); garis('belang', [(i * 30, 0), (i * 30, 44)], 1.2, (186, 192, 202), 95, 120)
 for i in range(1, 17, 2): [bintang('belang', i * 30 + 14, y, 8, 1.6, (222, 219, 211), 105, 105) for y in (11, 33)]
-# daun pintu perunggu keemasan: kisi ketupat, medali polos di tengah, kisi lengkung di atas
-isi('pintu', (58, 42, 20), 70, 110, 60); kotak2('pintu', 0, 0, 150, 300, *EM); kotak2('pintu', 14, 62, 136, 286, (52, 38, 18), 70, 110, 60)
-for i in range(-14, 9): garis('pintu', [(14 + i * 18, 62), (14 + i * 18 + 224, 286)], 2.6, *EM); garis('pintu', [(14 + i * 18 + 224, 62), (14 + i * 18, 286)], 2.6, *EM)
-kotak2('pintu', 0, 60, 12, 300, *EM); kotak2('pintu', 138, 60, 152, 300, *EM); kotak2('pintu', 0, 286, 150, 302, *EM); kotak2('pintu', 0, -2, 150, 62, *EM)
-lingkar('pintu', 75, 172, 44, *EM); lingkar('pintu', 75, 172, 36, (232, 190, 96), 215, 60, 170); lingkar('pintu', 75, 172, 24, *EM)
-for i in range(4): poli('pintu', busur(10 + i * 34, 38 + i * 34, 10, 50), (40, 32, 20), 70, 110, 40); garis('pintu', busur(10 + i * 34, 38 + i * 34, 10, 50), 2, (240, 204, 116), 215, 60, 170)
+# separuh pintu agung perluasan Raja Fahd (1,5 × 6 m, digambar rebah: sumbu mendatar petak = tinggi pintu, sumbu tegaknya dari engsel ke tengah pintu), dari foto dan
+# gambar kiriman pemilik proyek: kayu cokelat kemerahan beranyam, kisi emas miring berpaku, bingkai rantai emas, medali emas berkelopak di tengah, dan pelat emas di
+# kaki serta puncaknya. Medali dan dua kotak di atasnya aslinya bertulisan; di sini polos tanpa huruf
+n = 'pintu_agung'; KP, KPT, KPM = (104, 50, 36), (70, 32, 24), (126, 64, 46); ME = ((214, 170, 80), 185, 70, 175); MT = ((240, 206, 122), 220, 55, 180); MG = ((150, 108, 42), 120, 90, 160)
+pd = lambda x, y: (y * 79, x * 100)
+def pp(P, *a): poli(n, [pd(*q) for q in P], *a)
+def pg(P, w, a): garis(n, [pd(*q) for q in P], w, *a)
+def pk(x0, x1, y0, y1, *a): pp([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], *a)
+def pb(x, y, r, *a, k=14): pp([(x + r * math.cos(q / k * math.tau), y + r * math.sin(q / k * math.tau)) for q in range(k)], *a)
+def paku(x, y, r=.035): pb(x, y, r * 1.35, *MG); pb(x, y, r, *MT)
+isi(n, KP, 128, 120)
+C5 = .3      # setengah sisi petak anyam
+for a in range(-2, 9):
+    for b in range(-9, 4):
+        cx, cy = 1.5 + (a + b) * C5, 2.72 + (a - b) * C5
+        if not (.1 < cx < 1.8 and .7 < cy < 4.7): continue
+        for d, (ux, uy) in ((1, (.7071, .7071)), (-1, (-.7071, .7071))):
+            for q in (-.105, .105):
+                ox, oy = cx - uy * q * d, cy + ux * q * d; pg([(ox - ux * .2, oy - uy * .2), (ox + ux * .2, oy + uy * .2)], 1.5, (KPT, 80, 140, 0))
+        pg([(cx - .06, cy - .15), (cx + .15, cy + .06)], 1.2, (KPM, 160, 120, 0))
+for q in range(-12, 13):
+    for d in (1, -1): x0 = 1.5 + q * 2 * C5 + C5; pg([(x0 - 3, 2.72 - 3 * d), (x0 + 3, 2.72 + 3 * d)], 4.2, MG); pg([(x0 - 3, 2.72 - 3 * d), (x0 + 3, 2.72 + 3 * d)], 2.6, ME)
+for a in range(-4, 5):
+    for b in range(-9, 10):
+        if (a + b) % 2 == 0: x, y = 1.5 + a * C5, 2.72 + b * C5; .4 < x < 1.52 and .95 < y < 4.45 and paku(x, y, .042)
+# bingkai kayu dan rantai emas
+for x0, x1, y0, y1 in ((-.1, .44, -.1, 6.1), (-.1, 1.6, -.1, 1.0), (-.1, 1.6, 4.42, 6.1)): pk(x0, x1, y0, y1, KP, 150, 120, 0)
+for x, y0, y1 in ((.44, 1.0, 4.42), (.2, .72, 4.7), (.13, 0, 6)): pg([(x, y0), (x, y1)], 2, (KPT, 60, 140, 0))
+for y, x0 in ((1.0, .44), (4.42, .44), (.72, .2), (4.7, .2)): pg([(x0, y), (1.6, y)], 2, (KPT, 60, 140, 0))
+def rantai(x, y, mendatar):
+    e = [(x + (.034 if mendatar else .06) * math.cos(q / 12 * math.tau), y + (.06 if mendatar else .034) * math.sin(q / 12 * math.tau)) for q in range(13)]; pg(e, 2.4, ME)
+for q in range(24): y = .86 + q * 3.7 / 23; rantai(.32, y, False) if q % 2 == 0 else (pb(.32, y, .03, *MT), pb(.36, y, .02, *ME))
+for q in range(9): x = .42 + q * .13; [rantai(x, y, True) if q % 2 == 0 else pb(x, y, .032, *MT) for y in (.86, 4.56)]
+for q in range(16): paku(.065, .15 + q * .385, .02)
+# medali: kuncup besar dan kecil di sekelilingnya, tepi bergerigi, sulur berlingkar, dua gelang, cembungan polos
+cx, cy = 1.5, 2.72; T = lambda r, a: (cx - r * math.cos(a), cy + r * math.sin(a))
+for q in range(-6, 7):
+    a = q / 6 * math.pi / 2 * 1.0; b = q % 2 == 0; r = .98 if b else .88; w = .085 if b else .05
+    pp([T(.68, a - w * .5), T(.78, a - w * 1.1), T(.86, a - w * 1.25), T(.9, a - w * .5), T(r, a), T(.9, a + w * .5), T(.86, a + w * 1.25), T(.78, a + w * 1.1), T(.68, a + w * .5)], *ME)
+pp([T(.735 + .018 * math.cos(q / 96 * math.tau * 24), q / 96 * math.tau) for q in range(96)], *MG); pp([T(.72 + .018 * math.cos(q / 96 * math.tau * 24), q / 96 * math.tau) for q in range(96)], *ME)
+for q in range(-9, 10):
+    a = q / 8 * math.pi / 2; e = [T(.575 + .07 * math.cos(t), a + .11 * math.sin(t)) for t in (z / 12 * math.tau * .8 for z in range(13))]; pg(e, 3, MG); pg(e, 2, MT); pb(*T(.505, a + math.pi / 32), .02, *MT, k=8); pp([T(.56, a - .03), T(.61, a), T(.56, a + .03), T(.53, a)], *MT); pp([T(.645, a + .07), T(.69, a + .1), T(.65, a + .13)], *MT)
+for r, g in ((.47, MG), (.455, MT), (.43, MG), (.415, MT), (.39, MG)): pb(cx, cy, r, *g, k=40)
+pb(cx, cy, .375, (226, 184, 94), 200, 50, 180, k=40)
+# pelat emas di kaki, pelat berpaku dan panel ukir di atas
+for y0, y1, x0 in ((.03, .6, .15), (4.84, 5.14, .34), (5.24, 5.68, .26)): pk(x0, 1.6, y0, y1, *MG); pk(x0 + .015, 1.6, y0 + .02, y1 - .02, *ME)
+for r, y in enumerate((.12, .32, .5)): [paku(x, y, .026) for x in (.24 + (.15 if r % 2 else 0) + q * .3 for q in range(5))]
+for r, y in enumerate((4.9, 4.99, 5.08)): [paku(x, y, .018) for x in (.42 + (.09 if r % 2 else 0) + q * .18 for q in range(7))]
+pg([(.55, 5.26), (.55, 5.66)], 2.4, MG)
+for q in range(5):
+    x = .67 + q * .2
+    for d in (0, math.pi / 4): pg([(x + .085 * math.cos(d + z * math.pi / 2), 5.46 + .15 * math.sin(d + z * math.pi / 2)) for z in range(5)], 1.8, MG)
+pg([(1.496, 0), (1.496, 6)], 1.6, ((40, 20, 14), 30, 160, 0))
 # daun pintu kayu berpetak (pintu lama di sisi Utsmani)
 isi('pintu_kayu', (110, 62, 32), 130, 105)
 for j in range(6):
@@ -445,15 +492,28 @@ def nb_dinding_lama(lod):
     return m
 
 
-def daun(m, x, za, zb, k='pintu', h=6.0):
-    """daun pintu tegak lurus muka gerbang, terlihat dari dua sisi"""
-    Gp, Gn = side_frame(NX, x), side_frame(-NX, -x); q4(m, [Gp(-zb, 0, .03), Gp(-za, 0, .03), Gp(-za, h, .03), Gp(-zb, h, .03)], k); q4(m, [Gn(za, 0, .03), Gn(zb, 0, .03), Gn(zb, h, .03), Gn(za, h, .03)], k)
+def separuh_pintu(m, F, seam, s, w, h, d, lod):
+    """separuh pintu agung selebar w dan setinggi h pada bingkai F: tengah pintu di u = seam, engselnya ke arah s; medalinya mencembung (NURBS) di tingkat terdekat"""
+    a, b = sorted((seam, seam + s * w)); U = lambda u, y: at('pintu_agung', y / h, abs(u - seam) / w); P = ((a, 0), (b, 0), (b, h), (a, h)); m.quad(B0, [F(u, y, d) for u, y in P], [U(u, y) for u, y in P])
+    if lod: return
+    q = w / 1.5; e = h / 6; cy = 2.72 * e; R = .39 * q; K = [[F(seam + s * R * math.sin(t) * math.cos(f), cy + R * e / q * math.sin(t) * math.sin(f), d + .17 * math.cos(t)) for f in (i / 6 * math.pi - math.pi / 2 for i in range(7))] for t in (i / 4 * math.pi / 2 + .001 for i in range(5))]
+    n = F(0, 0, 1) - F(0, 0, 0); nurbs(m, K, 'emas', lambda p: n, 1, 1, uvs=(.3, .3, .7, .7))
+    for r0, r1, z0, z1 in ((.455, .43, 0, .035), (.43, .4, .035, 0)):      # gelang di kaki cembungan
+        for i in range(8): f0, f1 = (z / 8 * math.pi - math.pi / 2 for z in (i, i + 1)); c = lambda r, f, z: F(seam + s * r * q * math.cos(f), cy + r * e * math.sin(f), d + z); G = [c(r0, f0, z0), c(r0, f1, z0), c(r1, f1, z1), c(r1, f0, z1)]; flat(m, G if (G[1] - G[0]).cross(G[2] - G[0]).dot(n) > 0 else G[::-1], 'emas')
+
+
+def daun(m, x, za, zb, k='pintu', h=6.0, lod=1):
+    """daun pintu tegak lurus muka gerbang, terlihat dari dua sisi; za = tepi bebasnya, zb = engselnya. Daun selebar lebih dari 2 m bergambar pintu lengkap"""
+    Gp, Gn = side_frame(NX, x), side_frame(-NX, -x)
+    if k != 'pintu': q4(m, [Gp(-zb, 0, .03), Gp(-za, 0, .03), Gp(-za, h, .03), Gp(-zb, h, .03)], k); q4(m, [Gn(za, 0, .03), Gn(zb, 0, .03), Gn(zb, h, .03), Gn(za, h, .03)], k); return
+    if zb - za > 2: c, w = (za + zb) / 2, (zb - za) / 2; [separuh_pintu(m, G, e * c, s, w, h, .03, lod) for G, e in ((Gp, -1), (Gn, 1)) for s in (-1, 1)]; return
+    separuh_pintu(m, Gp, -za, -1, zb - za, h, .03, lod); separuh_pintu(m, Gn, za, 1, zb - za, h, .03, lod)
 
 
 def portal(lod, lama):
     """portal pintu tunggal selebar 10 m setinggi 14 m dengan bukaan lengkung 7,2 m (tabrakannya tidak berubah), daun pintu terbuka ke dalam"""
     m = Mesh(); F, B = side_frame(NZ, 0), side_frame(-NZ, 0); n = (34, 10, 4)[lod]; T = 1.25; hw, sp, rs = 3.6, 4.7, 3.9; top = 13 if lama else 10.4
-    for s in (-1, 1): G = side_frame(V(s, 0, 0), 5); batu(m, G, -T, T, 0, 14 if not lama else 13, 0); daun(m, s * (hw - .1), -T - 3.3, -T, 'pintu_kayu' if lama else 'pintu', 6.6)
+    for s in (-1, 1): G = side_frame(V(s, 0, 0), 5); batu(m, G, -T, T, 0, 14 if not lama else 13, 0); daun(m, s * (hw - .1), -T - 3.3, -T, 'pintu_kayu' if lama else 'pintu', 6.6, lod)
     muka(m, F, 5, top, hw, sp, rs, T, n, ring=0 if lod == 2 else .8 if not lama else 0); muka(m, B, 5, 13 if lama else 14, hw, sp, rs, T, n, 'gading', ring=.55 if lod == 0 else 0); rongga(m, F, hw, sp, rs, -T, T, n, 'putih')
     flat(m, [F(-5, 13 if lama else 14, T), F(5, 13 if lama else 14, T), F(5, 13 if lama else 14, -T), F(-5, 13 if lama else 14, -T)], 'putih')
     if lama:
@@ -529,7 +589,7 @@ def gerbang_besar(lod, doors, domes=False):
         muka(m, Bc, 3, top, 1.5, SK, RK, -Z0, nk, 'gading'); rongga(m, Fc, 1.5, SK, RK, Z0, Z1, nk, 'gading')
         for a, b in ((-3, -1.5), (1.5, 3)): polos(m, Fc, a, b, 0, 2.1, Z1, 'dasar'); batu(m, Fc, a, b, 2.1, 10.2, Z1)
         muka(m, Fc, 1.5, 10.2, 1.5, SK, RK, Z1, nk, y0=6.0); kisi_pintu(m, Fc, 6.2, nk); kisi_pintu(m, Bc, -6.12, nk)
-        for sd in (-1, 1): daun(m, cx + sd * 1.44, Z0 - 1.5, Z0)
+        for sd in (-1, 1): daun(m, cx + sd * 1.44, Z0 - 1.5, Z0, lod=lod)
         if lod < 2: kotak(m, Fc, -1.5, 1.5, 5.9, 6.04, Z0 + .15, Z1 - .1, 'emas', True); papan(m, Fc, -1.5, 1.5, 6.04, 6.56, 6.26, 'plakat')
         # serambi: lengkung belang di atas balok impos dan tiang
         hw, sp, rs = 1.95, 6.8, 2.2
@@ -568,7 +628,7 @@ def gerbang_besar(lod, doors, domes=False):
                 for s in (-1, 1): [kotak(m, Fc, min(s * u, s * 2.05), max(s * u, s * 2.05), y, y + .5, 7.6, 9 + e, 'putih') for u, y, e in ((1.52, 8.7, .06), (1.4, 9.2, .16))]; papan(m, Fc, s * .75 - .4, s * .75 + .4, 7.1, 9.1, Zn + .05, 'ceruk_kecil')
                 kotak(m, Fc, -.012, .012, 8.9, 11.5, 8, 8.024, 'emas', True); m.box('cahaya', Fc, -.16, .16, 8.35, 8.9, 7.85, 8.17, (0, 0, 1, 1), back=True)
         zp = 9.04 if lod == 2 else Zn + .06
-        for h in (-1, 1): a, b = (-1.5, 0) if h < 0 else (0, 1.5); papan(m, Fc, a, b, 0, 6, zp, 'pintu')
+        for h in (-1, 1): separuh_pintu(m, Fc, 0, h, 1.5, 6, zp, lod)
         # pelipit atas keliling
         for G, (a, b), d in ((Fc, (-3, 3), 9), (Go, uo, 0), (Gi, ui(-.75, 9), 0)):
             if lod == 2: polos(m, G, a, b, 15.2, tt, d + .1, 'putih'); continue
