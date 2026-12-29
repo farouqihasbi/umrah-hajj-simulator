@@ -2027,4 +2027,4 @@ Cabang `claude/halaman-pembuka`. Permintaan pemilik proyek: pengalaman seperti s
 - **Uji**: 1.159 test, pemeriksaan tipe, dan build lulus. Di Chrome: ukuran 360×640, 412×870, 870×412, dan 1440×900 tanpa geser samping; jalur pengunjung baru, pemain lama, jelajah, alat uji, pindahan alamat, dan gerak dikurangi. Misi `umrah` otomatis selesai.
 - **Belum ada**: kerumunan sangat padat di Mataf, bahasa Inggris.
 - **Belum diuji**: HP sungguhan, Safari, FPS gulir di perangkat asli.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-30 WIB, ditayangkan lewat PR #37.
