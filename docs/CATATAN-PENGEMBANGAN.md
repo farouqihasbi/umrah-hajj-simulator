@@ -1975,3 +1975,10 @@ Cabang `claude/nabawi-dalam-mirip`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah
 - Atlas `nabawi_dalam` menjadi 1024 × 1536; berkasnya 1,74 MB, tetap diunduh hanya di dekat masjid.
 - FPS di perangkat asli: belum diuji.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Masjid Nabawi: kelengkapan luar dari NURBS (2026-12-29)
+
+Cabang `claude/nabawi-luar-nurbs`, bertumpuk di atas `claude/nabawi-dalam-mirip`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 9.
+
+- FPS di perangkat asli: belum diuji.
+- **Status**: menunggu persetujuan pemilik proyek.

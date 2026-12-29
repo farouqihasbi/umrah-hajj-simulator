@@ -6,17 +6,17 @@ Target pemilik proyek (2026-12-29): **95 persen**. Acuannya sepuluh gambar T1 da
 Nilainya jumlah angka dibagi banyaknya ciri. Ini penilaian mata oleh pembuatnya sendiri, bukan ukuran dari perangkat; pemilik proyek boleh mengubah angka mana pun.
 Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut dihitung.
 
-**Nilai sekarang: 78 persen** (44,5 dari 57 ciri); bagian luar saja 76 persen.
+**Nilai sekarang: 86 persen** (49,0 dari 57 ciri); bagian luar saja 86 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding perluasan | 90 persen |
-| Gerbang besar | 80 persen |
-| Menara | 79 persen |
+| Gerbang besar | 90 persen |
+| Menara | 86 persen |
 | Pelataran | 70 persen |
 | Payung | 83 persen |
-| Sisi Utsmani | 67 persen |
-| Atap | 64 persen |
+| Sisi Utsmani | 100 persen |
+| Atap | 79 persen |
 | Ruang dalam | 86 persen |
 
 ## Rincian
@@ -32,15 +32,15 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Gerbang besar | Tiang marmer berpasangan bermahkota emas | 1 |  |
 | Gerbang besar | Balok berukir di atas tiang | 1 |  |
 | Gerbang besar | Kisi putih di atas pintu | 1 |  |
-| Gerbang besar | Kanopi bergenting hijau dan siku penyangga | 0,5 | siku masih kotak |
+| Gerbang besar | Kanopi bergenting hijau dan siku penyangga | 1 |  |
 | Gerbang besar | Pintu perunggu keemasan | 1 |  |
-| Gerbang besar | Menara pintu berceruk ukiran putih | 0,5 | bagian dalam ceruk belum berkubah dan berukir |
+| Gerbang besar | Menara pintu berceruk ukiran putih | 1 |  |
 | Gerbang besar | Nomor emas Latin dan Arab | 1 |  |
 | Gerbang besar | Anak tangga granit | 0 | lantai permainan datar |
 | Gerbang besar | Kubah putih bertambur biru di Gerbang Raja Fahd | 1 |  |
 | Menara | Alas persegi berceruk | 1 |  |
 | Menara | Segi delapan berjendela | 0,5 | lengkung digambar, belum menembus |
-| Menara | Balkon bermuqarnas | 0,5 | muqarnas digambar |
+| Menara | Balkon bermuqarnas | 1 |  |
 | Menara | Pita zigzag | 1 |  |
 | Menara | Puncak bertingkat dan mustaka | 0,5 | tingkatnya lebih sedikit |
 | Menara | Menara utama putih berzigzag merah | 1 |  |
@@ -57,18 +57,18 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Payung | Bentuk terlipat | 1 |  |
 | Payung | Gerakan melipat | 0 | masih mengecil |
 | Sisi Utsmani | Dinding granit, pelipit dan gerigi | 1 |  |
-| Sisi Utsmani | Setengah lingkar putih berlubang | 0,5 | aslinya bundar di tengah |
+| Sisi Utsmani | Setengah lingkar putih berlubang | 1 |  |
 | Sisi Utsmani | Pintu persegi berbingkai marmer dan pita hijau | 1 |  |
-| Sisi Utsmani | Jendela kecil berbingkai putih | 0,5 | mahkota jendelanya belum ada |
-| Sisi Utsmani | Tembok rendah di depan dinding timur | 0 | belum dibuat |
+| Sisi Utsmani | Jendela kecil berbingkai putih | 1 |  |
+| Sisi Utsmani | Tembok rendah di depan dinding timur | 1 |  |
 | Sisi Utsmani | Kubah Hijau hijau seluruhnya berjendela kecil | 1 |  |
 | Atap | Marmer putih bergaris kembar tiap 6 m | 1 |  |
 | Atap | Jalur tepi kebiruan dan langkan | 1 |  |
 | Atap | Kubah geser berbingkai biru dan bunga | 1 |  |
-| Atap | Rel kubah geser | 0 | belum dibuat |
+| Atap | Rel kubah geser | 1 |  |
 | Atap | Kubah geser bisa terbuka | 0 | selalu tertutup |
 | Atap | Atap bergelombang bangunan lama | 1 |  |
-| Atap | Kubah timbal tua atap Utsmani | 0,5 | ukurannya masih seragam |
+| Atap | Kubah timbal tua atap Utsmani | 0,5 | aslinya lebih rapat, sebagian lonjong dan berjendela |
 | Ruang dalam | Deret tiang marmer bermahkota emas | 1 |  |
 | Ruang dalam | Lengkung belang biru tua dan putih | 1 |  |
 | Ruang dalam | Tinggi lengkung seragam | 1 | dulu dibaca dua lapis; setelah dihitung perspektifnya ternyata satu tinggi |

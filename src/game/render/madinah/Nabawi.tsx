@@ -34,7 +34,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)', RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(), rails: N.roofRails(), waves: N.roofWaves(),
-    oWalls: N.ottomanWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), outerU: N.plazaUmbrellas(), innerU: N.courtUmbrellas(), shelves: N.shelves(),
+    oWalls: N.ottomanWalls(), low: N.lowWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), outerU: N.plazaUmbrellas(), innerU: N.courtUmbrellas(), shelves: N.shelves(),
     saudi: N.saudiColumns(), ottoman: N.ottomanColumns(),
     zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
   }), [])
@@ -49,6 +49,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         {m.fenceRuns.map((w, i) => <Slant key={`f${i}`} a={w.a} b={w.b} h={3.2} />)}
         {m.piers.map(({ p }, i) => <CuboidCollider key={`p${i}`} args={[0.75, 3, 0.75]} position={[p[0], 3, p[2]]} />)}
         {SERVICES.map((v) => <CuboidCollider key={`s${v.n}`} args={[v.w / 2, SERVICE_H / 2, v.d / 2]} position={[v.x, SERVICE_H / 2, v.z]} />)}
+        <CuboidCollider args={[(N.LOW_WALL.x1 - N.LOW_WALL.x0) / 2, 1.5, (N.LOW_WALL.z1 - N.LOW_WALL.z0) / 2]} position={[(N.LOW_WALL.x0 + N.LOW_WALL.x1) / 2, 1.5, (N.LOW_WALL.z0 + N.LOW_WALL.z1) / 2]} />
         {MINARETS.map(([x, z], i) => <CuboidCollider key={`m${i}`} args={[i < 2 ? 2.35 : i < 4 ? 3.3 : 3.6, 6, i < 2 ? 2.35 : i < 4 ? 3.3 : 3.6]} position={[x, 6, z]} />)}
         <CuboidCollider args={[(CHAMBER.x1 - CHAMBER.x0) / 2, 3.5, (CHAMBER.z1 - CHAMBER.z0) / 2]} position={[(CHAMBER.x0 + CHAMBER.x1) / 2, 3.5, (CHAMBER.z0 + CHAMBER.z1) / 2]} />
         {[MIMBAR_BOX, DAKKA_BOX].map((b, i) => <CuboidCollider key={`b${i}`} args={[(b.x1 - b.x0) / 2, 1.5, (b.z1 - b.z0) / 2]} position={[(b.x0 + b.x1) / 2, 1.5, (b.z0 + b.z1) / 2]} />)}
@@ -66,6 +67,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <InstLod name="nb_layanan" items={m.services} shadow />
       <NearPlaques list={m.labels} />
       <InstLod name="nb_dinding_lama" items={m.oWalls} shadow />
+      <InstLod name="nb_tembok" items={m.low} />
       <InstLod name="nb_gerbang_lama" items={m.oGates} shadow />
       {m.minarets.map(({ k, items }) => <InstLod key={k} name={k} items={items} shadow />)}
       <GateNumbers night={night} />
@@ -79,6 +81,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       </NabawiGroup>
       <NabawiGroup kind="rooftop">
         <InstLod name="kubah_geser" items={m.domes} />
+        <InstLod name="nb_rel" items={m.domes} />
         <InstLod name="kubah_hijau" items={m.green} />
         <InstLod name="kubah_perak" items={m.silver} />
         <InstLod name="nb_langkan" items={m.rails} />

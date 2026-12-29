@@ -16,13 +16,13 @@ export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
   menara_birali: { lod: [80, 220], r: 32.6, cy: 31.9 }, menara_sudut: { lod: [60, 170], r: 13.5, cy: 13 }, kubah_birali: { lod: [14, 45], r: 2.1, cy: 1.2 }, ba_teduh: { lod: [35, 100], r: 9.3, cy: 3.5 }, ba_wudhu: { lod: [35, 100], r: 11.9, cy: 2.5 }, ba_kolam: { lod: [25, 80], r: 4, cy: 1.1 },
 }
 /** Bagian luar masjid: dinding, gerbang dan menara (public/assets/buildings/nabawi_luar.glb, tools/blender/build_nabawi_luar.py) */
-export type NabawiLuarModName = 'nb_dinding' | 'nb_dinding_lama' | 'nb_gerbang' | 'nb_gerbang_lama' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak' | 'nb_langkan' | 'nb_ombak' | 'payung' | 'payung_tutup' | 'payung_dalam' | 'payung_dalam_tutup' | MinaretKind
+export type NabawiLuarModName = 'nb_dinding' | 'nb_dinding_lama' | 'nb_gerbang' | 'nb_gerbang_lama' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak' | 'nb_langkan' | 'nb_ombak' | 'nb_rel' | 'nb_tembok' | 'payung' | 'payung_tutup' | 'payung_dalam' | 'payung_dalam_tutup' | MinaretKind
 export type MinaretKind = 'menara_nb104' | 'menara_nb70' | 'menara_utama' | 'menara_salam'
 export const NABAWI_LUAR_MODULES: Record<NabawiLuarModName, ModSpec> = {
   nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_dinding_lama: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang_lama: { lod: [45, 130], r: 10.3, cy: 7.6 },
   nb_gerbang5: { lod: [45, 130], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [45, 130], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [45, 130], r: 25.5, cy: 10 },
   nb_pagar: { lod: [24, 70], r: 2.6, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.2, cy: 2.8 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 },
-  kubah_geser: { lod: [45, 140], r: 13.4, cy: 1.8 }, kubah_hijau: { lod: [80, 220], r: 14.5, cy: 8.5 }, kubah_perak: { lod: [18, 60], r: 1.7, cy: 0.6 }, nb_langkan: { lod: [24, 70], r: 3.3, cy: 0.6, far: 420 }, nb_ombak: { lod: [40, 120], r: 5.4, cy: 0.8 },
+  kubah_geser: { lod: [45, 140], r: 13.4, cy: 1.8 }, kubah_hijau: { lod: [80, 220], r: 14.5, cy: 8.5 }, kubah_perak: { lod: [18, 60], r: 1.7, cy: 0.6 }, nb_langkan: { lod: [24, 70], r: 3.3, cy: 0.6, far: 420 }, nb_ombak: { lod: [40, 120], r: 5.4, cy: 0.8 }, nb_rel: { lod: [45, 120], r: 29.5, cy: 0.2, far: 420 }, nb_tembok: { lod: [30, 90], r: 5.8, cy: 1.4, far: 300 },
   payung: { lod: [34, 80], r: 19.7, cy: 7 }, payung_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 }, payung_dalam: { lod: [34, 80], r: 19.7, cy: 7 }, payung_dalam_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 },
   menara_nb104: { lod: [60, 170], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_utama: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_salam: { lod: [50, 150], r: 35.3, cy: 34.8 },
 }
@@ -273,6 +273,9 @@ export function nabawiLamps(): Mod[] {
   for (let a = 2; a + 1 < OLD_XS.length; a += 3) for (let b = 1; b + 1 < OLD_ZS.length; b += 3) { const x = (OLD_XS[a] + OLD_XS[a + 1]) / 2, z = (OLD_ZS[b] + OLD_ZS[b + 1]) / 2; if (!COURTS.some((c) => inRect(x, z, c, 3))) out.push(at(x, z, y)) }
   return out
 }
+/** tembok rendah di depan dinding timur bangunan Utsmani, di antara dua pintunya (letak dan ukurannya PERKIRAAN dari gambar kiriman pemilik proyek) */
+export const LOW_WALL: Rect = { x0: MQ.oldX1 + 0.75, x1: MQ.oldX1 + 3.2, z0: -45.3, z1: -35.7 }
+export const lowWalls = (): Mod[] => [{ p: [LOW_WALL.x1 - 0.2, 0, (LOW_WALL.z0 + LOW_WALL.z1) / 2], ry: Math.PI / 2 }]
 export const slidingDomes = (): Mod[] => SLIDING_DOMES.map(([x, z]) => at(x, z, MQ.roof))
 /** batas tiap petak kubah */
 export const domeCourts = (): Rect[] => DOME_BAYS.map(([i, j]) => ({ x0: gx(i), x1: gx(i + DOME_SPAN), z0: gz(j), z1: gz(j + DOME_SPAN) }))
@@ -310,7 +313,9 @@ export function roofWaves(): Mod[] {
 }
 export function silverDomes(): Mod[] {
   const big = (b: { x: number; z: number }) => BIG_DOMES.some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 1)
-  return ottomanBays().filter((b) => b.domed).map((b): Mod => ({ p: [b.x, MQ.roof, b.z], s: big(b) ? [3.1, 3.1, 3.1] : [2, 2, 2] }))
+  // garis tengahnya berselang besar dan kecil, seperti di gambar; yang terbesar tetap muat di petaknya (5 m)
+  const ukuran = [2, 1.55, 1.8, 1.4, 1.95]
+  return ottomanBays().filter((b) => b.domed).map((b): Mod => { const k = big(b) ? 3.1 : ukuran[(Math.round(b.x / OT_BAY.x) * 2 + Math.round(b.z / OT_BAY.z) * 3 + 500) % 5]; return { p: [b.x, MQ.roof, b.z], s: [k, k, k] } })
 }
 /** empat menara lama 70 m (dua yang di sisi kiblat berkaki 4,7 m menurut tapaknya di peta), enam menara perluasan Raja Fahd 104 m */
 /** menara per bentuk: barat daya (Bab as-Salam), tenggara (menara utama), dua dari perluasan pertama, enam dari perluasan kedua */

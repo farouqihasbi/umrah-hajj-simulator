@@ -276,3 +276,13 @@ Acuan: gambar T1 bagian dalam, dilihat bentuk dan warnanya saja. Skrip: `tools/b
 - **Lampu gantung**: cincin 3,9 m, dua belas lengan, tabung kaca di tengah.
 - **Dinding dalam** (`nd_dinding`): panel berlengkung, jendela tinggi, dan relung berjendela bintang. Bangunan Utsmani tidak berubah.
 - **Sengaja berbeda**: gambar T1 berlantai marmer kosong; karpet merah tetap dipasang karena ruang shalatnya berkarpet.
+
+## Langkah 9: kelengkapan luar dari permukaan NURBS (2026-12-29)
+
+Acuan: gambar T1. Bentuk lengkungnya dibuat sebagai permukaan NURBS di Blender (`permukaan_nurbs` di `tools/blender/asetlib.py`), lalu diubah menjadi mesh untuk
+GLB. Semua ukurannya perkiraan dari gambar. Bagian yang sudah jadi tidak dibuat ulang.
+
+- **NURBS**: siku kanopi gerbang, kubah ceruk menara pintu, mahkota jendela Utsmani, muqarnas balkon menara, dan kubah beralur menara utama.
+- **Bidang datar biasa**: tembok rendah 9,6 × 2,5 m di antara dua pintu timur (`LOW_WALL`, ikut menahan pemain) dan rel kubah geser 36 m.
+- **Kubah timbal**: lima ukuran berselang, jari-jari 1,4 sampai 2 m; dua kubah besar tetap.
+- **Belum**: kubah geser yang bisa terbuka. Atap, langit-langit, dan cahayanya harus ikut berubah.

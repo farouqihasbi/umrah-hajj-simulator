@@ -98,6 +98,33 @@ def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True, pakai=lambd
     return m
 
 
+def permukaan_nurbs(P, ru=2, rv=2, ou=4, ov=4):
+    """permukaan NURBS Blender dari kisi titik kendali P[baris][kolom] (Vector, ujungnya dilewati), lalu diubah menjadi kisi titik mesh; ru dan rv = ruas
+    per titik kendali. Hasilnya daftar baris berisi titik"""
+    nu, nv = len(P[0]), len(P); c = bpy.data.curves.new('nurbs', 'SURFACE'); c.dimensions = '3D'; o = bpy.data.objects.new('nurbs', c); bpy.context.scene.collection.objects.link(o)
+    for r in P:
+        s = c.splines.new('NURBS'); s.points.add(nu - 1)
+        for p, q in zip(s.points, r): p.co = (*q, 1); p.select = True
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.curve.select_all(action='SELECT'); bpy.ops.curve.make_segment(); bpy.ops.object.mode_set(mode='OBJECT')
+    s, = c.splines; tukar = (s.point_count_u, s.point_count_v) != (nu, nv); a, b = (nv, nu) if tukar else (nu, nv); s.order_u, s.order_v = min(ov if tukar else ou, a), min(ou if tukar else ov, b); s.use_endpoint_u = s.use_endpoint_v = True
+    s.resolution_u, s.resolution_v = (rv, ru) if tukar else (ru, rv); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    T = [v.co.copy() for v in me.vertices]; w = max(b for e in me.edges for a, b in (sorted(e.vertices),) if a == 0); bpy.data.objects.remove(o); bpy.data.curves.remove(c); bpy.data.meshes.remove(me)
+    # Blender menulis titiknya baris demi baris; panjang barisnya = tetangga titik 0 selain titik 1
+    B = [T[i:i + w] for i in range(0, len(T), w)]; sudut = (P[0][0], P[0][-1], P[-1][0], P[-1][-1])
+    # arah baris dan kolomnya disamakan dengan P menurut keempat sudutnya
+    calon = [k[::a] for k in (B, [list(q) for q in zip(*B)]) for a in (1, -1)]; calon += [[q[::-1] for q in k] for k in calon]
+    return min(calon, key=lambda k: sum((a - b).length for a, b in zip((k[0][0], k[0][-1], k[-1][0], k[-1][-1]), sudut)) + (0 if (len(k), len(k[0])) == (nv * rv, nu * ru) else 1))
+
+
+def tempel(m, mat, B, uv, luar):
+    """kisi titik B (dari permukaan_nurbs) menjadi sisi mesh; uv(u, v) 0..1 memberi titik atlas; luar(p) = arah hadap di titik p"""
+    nv, nu = len(B), len(B[0]); n = sum(((B[j + 1][i + 1] - B[j][i]).cross(B[j + 1][i] - B[j][i + 1]).dot(luar(B[j][i])) for j in range(nv - 1) for i in range(nu - 1)))
+    for j in range(nv - 1):
+        for i in range(nu - 1):
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; q = q if n > 0 else q[::-1]; m.quad(mat, [B[b][a].copy() for a, b in q], [uv(a / (nu - 1), b / (nv - 1)) for a, b in q])
+
+
 def to_object(name, m, mats, sharp=38):
     names = list(dict.fromkeys(f[0] for f in m.f))
     me = bpy.data.meshes.new(name)
