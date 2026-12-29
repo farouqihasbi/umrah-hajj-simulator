@@ -2025,3 +2025,16 @@ Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-
 - Teks langkah misi Raudhah menjadi "karpet hijau muda"; jumlah dan urutan langkah tidak berubah.
 - FPS di perangkat asli: belum diuji.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Halaman pembuka (2026-12-29)
+
+Cabang `claude/halaman-pembuka`. Permintaan pemilik proyek: pengalaman seperti simulator lain yang dijadikan contoh. Yang diambil hanya gagasan adanya halaman pembuka; kode, gambar, dan teksnya buatan sendiri.
+
+- **Siapa yang melihat** (`logic/beranda.ts`): hanya yang belum punya simpanan di perangkat itu. Pemain lama, aplikasi terpasang, pindahan dari alamat lama, dan tautan alat uji langsung ke permainan. `?beranda=1` atau menu "Tentang simulator ini" membukanya lagi.
+- **Satu putaran** (`ui/beranda/Putaran.tsx`): 72 gambar dari dunia 3D sendiri, berlawanan arah jarum jam dari Hajar Aswad, bergerak mengikuti gulir. Bukan 3D langsung, supaya ringan di HP. Bila gerak dikurangi atau hemat data menyala, hanya lima gambar yang dimuat.
+- **Isi lain** (`data/beranda.ts`): urutan umrah beserta doa dari buku doa (sumber dan label belum ditinjau ikut tampil), tujuh waktu, tempat di Madinah dan Masyair, cara belajar, spesifikasi HP, tanya jawab.
+- **Muatan**: putaran penuh 2,8 MB di HP dan 5,1 MB di layar lebar, dimuat bertahap. Dunia 3D baru diunduh sesudah tombol ditekan. Gambarnya tidak ikut disimpan untuk mode tanpa sinyal. Buat ulang: `tools/beranda/README.md`.
+- **Uji**: 1.159 test, pemeriksaan tipe, dan build lulus. Di Chrome: ukuran 360×640, 412×870, 870×412, dan 1440×900 tanpa geser samping; jalur pengunjung baru, pemain lama, jelajah, alat uji, pindahan alamat, dan gerak dikurangi. Misi `umrah` otomatis selesai.
+- **Belum ada**: kerumunan sangat padat di Mataf, bahasa Inggris.
+- **Belum diuji**: HP sungguhan, Safari, FPS gulir di perangkat asli.
+- **Status**: disetujui pemilik proyek 2026-12-30 WIB, ditayangkan lewat PR #37.
