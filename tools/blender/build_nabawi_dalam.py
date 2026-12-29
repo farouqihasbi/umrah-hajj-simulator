@@ -531,9 +531,18 @@ def nd_tiang_raudhah(lod):
     return ubah_rhino('nd_tiang_raudhah', lod, lambda q: {**q, 'p': [c * (1 if i % 3 == 1 else 1.32) for i, c in enumerate(q['p'])]} if yr(q)[1] < 2.7 else q)
 
 
+def nd_lampu_lama(lod):
+    """lampu gantung bagian Utsmani: lingkarnya diperbesar 1,6 kali, lentera di lengannya porselen putih bergaris biru; tabung kaca di tengah tetap menyala"""
+    def ubah(q):
+        if yr(q)[1] < -4: q['p'] = [c * (1 if i % 3 == 1 else 1.6) for i, c in enumerate(q['p'])]; q['a'] = [q['a'][0]] + [c * 1.6 for c in q['a'][1:]] if q['a'][0] == 'r' else q['a']
+        if q['b'] == 'cahaya' and q['a'][0] == 'r' and (q['a'][1] or q['a'][2]): q.update(uv='porselen', b='dalam', m='uv')
+        return q
+    return ubah_rhino('nd_lampu_lama', lod, ubah)
+
+
 def nd_balok(lod):
-    """balok kuningan berlentera, dengan dua kotak lampu panjang di bawahnya"""
-    m = ubah_rhino('nd_balok', lod, lambda q: q); y0, y1, w = 5.03, 5.28, .12
+    """balok kuningan berlentera porselen, dengan dua kotak lampu panjang di bawahnya"""
+    m = ubah_rhino('nd_balok', lod, lambda q: {**q, 'uv': 'porselen', 'b': 'dalam', 'm': 'uv'} if q['b'] == 'cahaya' else q); y0, y1, w = 5.03, 5.28, .12
     for x0, x1 in ((.36, 1.96), (-1.96, -.36)):
         sisi(m, [V(x0, y0, -w), V(x1, y0, -w), V(x1, y0, w), V(x0, y0, w)], V(0, -1, 0), None, bahan='cahaya')
         if lod == 2: continue
@@ -584,7 +593,7 @@ def nd_gapura(lod):
     return m
 
 
-SENDIRI = {'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
+SENDIRI = {'nd_lampu_lama': nd_lampu_lama, 'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
 def buat(n, l): return SENDIRI[n](l) if n in SENDIRI else baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, uv_kubah if n == 'nd_kubah_lama' else uv, bahan=lambda q: 'dalam' if q['b'] == 'quba' else q['b'], cermin_z=n not in SEARAH)
 objs = {}
 for n in TATA['mods']:

@@ -335,6 +335,7 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Mimbar**: sisinya marmer dengan segitiga kisi emas dan medali lonjong.
 - **Pintu pagar kamar makam sisi kiblat**: dua daun berkisi dengan lengkung lancip berkuncup, kisi gelap di atasnya, alas kuningan polos.
 - **Tiang di keliling pagar kamar makam** ikut berlapis marmer seperti tiang Raudhah.
+- **Lampu**: lentera di balok dan di lengan lampu gantung menjadi porselen putih bergaris biru; lingkar lampu gantung diperbesar 1,6 kali.
 - **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
-- **Belum dibuat**: tangga gapura, lampu gantung porselen, rak kayu panjang di selatan Raudhah, kipas angin, jam dinding.
+- **Belum dibuat**: tangga gapura, mangkuk porselen besar di bawah lampu gantung, rak kayu panjang di selatan Raudhah, kipas angin, jam dinding.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.
