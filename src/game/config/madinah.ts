@@ -41,6 +41,8 @@ export const CHAMBER: Rect = { x0: DOME[0] - 8, x1: DOME[0] + 8, z0: DOME[1] - 7
 export const RAWDAH: Rect = { x0: CHAMBER.x0 - 4 * OT_BAY.x, x1: CHAMBER.x0, z0: CHAMBER.z0, z1: CHAMBER.z1 }
 /** punggung mimbar di ujung barat Raudhah, di garis kiblatnya; badannya memanjang ke utara sampai pintu dan anak tangganya (ukuran tapak PERKIRAAN) */
 export const MIMBAR: Pt = [RAWDAH.x0 + OT_BAY.x / 2, RAWDAH.z1 - 0.1], MIMBAR_BOX: Rect = { x0: MIMBAR[0] - 0.95, x1: MIMBAR[0] + 0.95, z0: MIMBAR[1] - 4.15, z1: MIMBAR[1] }
+/** rak mushaf kuningan di garis kiblat Raudhah (3,7 × 0,5 m, setinggi 1,7 m; letak dan ukuran PERKIRAAN dari gambar acuan): satu di barat mimbar, satu di bawah gapura timur. Menahan pemain */
+export const RAUDHAH_SHELVES: Rect[] = [-0.5, 3.5].map((k) => ({ x0: RAWDAH.x0 + k * OT_BAY.x - 1.85, x1: RAWDAH.x0 + k * OT_BAY.x + 1.85, z0: RAWDAH.z1 - 0.25, z1: RAWDAH.z1 + 0.25 }))
 /** mukabbariyah (panggung muazin) di petak barat laut Raudhah, di utara mimbar; tapak 4,2 × 3,4 m PERKIRAAN. Orang bisa lewat di bawahnya */
 export const MUKABBARIYAH: Pt = [MIMBAR[0], RAWDAH.z0 + OT_BAY.z / 2]
 /** Dakkat al-Aghawat: pelataran rendah berpagar di utara pagar kamar makam, satu baris petak darinya; tapak 14,4 × 3,8 m PERKIRAAN */

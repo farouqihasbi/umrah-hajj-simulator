@@ -310,10 +310,10 @@ export function carpetTexture(base: string, line: string, width: number, depth: 
   return t
 }
 
-/** karpet Raudhah: hijau tua bermotif hijau muda, dengan jalur saf tiap 1,3 m. Motifnya buatan sendiri, mengikuti kesan gambar acuan pemilik proyek */
-export function raudhahCarpetTexture(width: number, depth: number) {
+/** karpet bagian Utsmani dan Raudhah: hijau bermotif hijau muda, dengan jalur saf tiap 1,3 m; `dasar` membedakan Raudhah (lebih muda). Motifnya buatan sendiri, mengikuti kesan gambar acuan pemilik proyek */
+export function raudhahCarpetTexture(width: number, depth: number, dasar = '#2b5843') {
   const t = canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#2b5843'; g.fillRect(0, 0, w, h)
+    g.fillStyle = dasar; g.fillRect(0, 0, w, h)
     grain(g, w, h, 10)
     const muda = '#a9c2a0', tua = '#1b3f30'
     for (const y0 of [0, h / 2]) {

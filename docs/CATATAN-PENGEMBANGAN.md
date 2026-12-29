@@ -2011,7 +2011,8 @@ Cabang `claude/adzan`, bertumpuk di atas `claude/nabawi-pintu`. Permintaan pemil
 Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-NABAWI.md` langkah 11.
 
 - Atlas `nabawi_dalam` tidak membesar (empat petak baru di ruang kosongnya); berkasnya 1,81 MB.
-- **Segitiga per layar** di empat titik sekitar Raudhah, 8 arah: paling banyak 284.000 di kualitas tinggi (sebelum diringankan 332.000). Kualitas rendah diukur sebelum diringankan: 178.000.
-- **Uji**: 1.150 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Segitiga per layar** di empat titik sekitar Raudhah, 8 arah: paling banyak 285.000 di kualitas tinggi (sebelum diringankan 332.000) dan 172.000 di kualitas rendah.
+- **Uji**: 1.151 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- Teks langkah misi Raudhah menjadi "karpet hijau muda"; jumlah dan urutan langkah tidak berubah.
 - FPS di perangkat asli: belum diuji.
 - **Status**: menunggu persetujuan pemilik proyek.

@@ -329,7 +329,9 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Balok**: dua kotak lampu panjang di bawah tiap balok kuningan.
 - **Mihrab Nabawi**: pelipit marmer, mahkota daun emas, dan atap limas bermuka merah.
 - **Gapura kuningan** (`nd_gapura`): dua buah di garis kiblat Raudhah, bertiang ulir dan berpapan hijau. Tidak menahan pemain.
-- **Karpet Raudhah**: hijau tua bermotif (`raudhahCarpetTexture`).
+- **Karpet**: seluruh bagian Utsmani hijau tua bermotif, Raudhah hijau lebih muda (`raudhahCarpetTexture`). Sebelumnya merah.
+- **Rak mushaf kuningan** (`nd_rak`, `RAUDHAH_SHELVES`): satu di barat mimbar, satu di bawah gapura timur. Menahan pemain; rute misi diuji tidak terpotong.
+- **Alas dinding kiblat**: panel ubin putih bersulur biru berbingkai biru dan hijau.
 - **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
-- **Belum dibuat**: rak mushaf kuningan, pagar rendah dan pelataran berpagar, tangga gapura, lampu gantung porselen, ubin dan pita dinding kiblat yang lebih rinci, mimbar berkisi emas, pintu pagar kamar makam yang lebih rinci.
+- **Belum dibuat**: tangga gapura, lampu gantung porselen, mimbar berkisi emas, pintu pagar kamar makam yang lebih rinci, rak kayu panjang di selatan Raudhah, lapis marmer besar di tiang sudut kamar makam.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

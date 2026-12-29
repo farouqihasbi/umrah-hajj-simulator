@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, RAUDHAH_SHELVES, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture, raudhahCarpetTexture } from '../textures'
@@ -32,8 +32,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const geser = useSlidingDomes(!open)
   const quality = useGame((s) => s.quality)
   const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
-  const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing); return t }, [])
-  const green = useMemo(() => { return raudhahCarpetTexture(RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0) }, [])
+  const redOld = useMemo(() => { return raudhahCarpetTexture(MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing, '#24493a') }, [])
+  const green = useMemo(() => { return raudhahCarpetTexture(RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0, '#3f7a5a') }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: [...N.silverDomes().filter((d) => !N.tallDome(d)), ...N.smallDomes()], silverTall: N.silverDomes().filter((d) => N.tallDome(d)), leaves: N.fenceLeaves(), rails: N.roofRails(), waves: N.roofWaves(),
     oWalls: N.ottomanWalls(), low: N.lowWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), outerU: N.plazaUmbrellas(), innerU: N.courtUmbrellas(), shelves: N.shelves(),
@@ -62,6 +62,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         {m.ottoman.map(([x, z], i) => <CylinderCollider key={`o${i}`} args={[3, 0.5]} position={[x, 3, z]} />)}
         <ScreenColliders list={NABAWI_SCREENS} />
         {MIHRABS.map((h) => <CuboidCollider key={h.id} args={[2, 2.5, 0.8]} position={[h.p[0], 2.5, h.p[1]]} />)}
+        {RAUDHAH_SHELVES.map((r) => <CuboidCollider key={r.x0} args={[(r.x1 - r.x0) / 2, 0.85, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 0.85, (r.z0 + r.z1) / 2]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
       <InstLod name="nb_gerbang" items={m.gates} shadow />

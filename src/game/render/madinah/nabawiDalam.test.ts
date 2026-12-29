@@ -99,3 +99,23 @@ test('gapura Raudhah berdiri di tengah petak pada garis kiblat Raudhah, tiangnya
     for (const h of MIHRABS) expect(Math.abs(h.p[0] - m.p[0]) > 3 || Math.abs(h.p[1] - m.p[2]) > 3).toBe(true)
   }
 })
+
+test('rak mushaf Raudhah tidak memotong rute misi Masjid Nabawi, tidak menimpa mihrab, mimbar atau tiang, dan satu berdiri di bawah gapura timur', async () => {
+  const { RAUDHAH_SHELVES, RAWDAH, OT_BAY, MIMBAR_BOX } = await import('../../config/madinah'), { NABAWI_STEPS } = await import('../../data/madinahMission'), { MIHRABS } = await import('../../data/nabawiOld'), { nabawiDalamMods } = await import('./nabawiDalamModules'), N = await import('./nabawiModules')
+  expect(RAUDHAH_SHELVES.length).toBe(2); expect(nabawiDalamMods().nd_rak.length).toBe(2)
+  // badan pemain 0,4 m ditambah kelonggaran 0,3 m
+  const kena = (x: number, z: number) => RAUDHAH_SHELVES.some((r) => x > r.x0 - 0.7 && x < r.x1 + 0.7 && z > r.z0 - 0.7 && z < r.z1 + 0.7)
+  let dari: Pt | null = null
+  for (const s of NABAWI_STEPS) {
+    if (s.zone !== 'city') { dari = null; continue }
+    const jalur: Pt[] = [...(dari ? [dari] : []), ...(s.route as Pt[])]
+    for (let k = 1; k < jalur.length; k++) { const [a, b] = [jalur[k - 1], jalur[k]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4); for (let i = 0; i <= n; i++) expect(kena(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n), s.id).toBe(false) }
+    dari = jalur.at(-1)!
+  }
+  for (const r of RAUDHAH_SHELVES) {
+    for (const h of MIHRABS) expect(h.p[0] < r.x0 - 2 || h.p[0] > r.x1 + 2 || Math.abs(h.p[1] - r.z0) > 1.5).toBe(true)
+    expect(r.x1 < MIMBAR_BOX.x0 || r.x0 > MIMBAR_BOX.x1).toBe(true)
+    for (const [x, z] of N.ottomanColumns()) expect(x < r.x0 - 0.5 || x > r.x1 + 0.5 || Math.abs(z - (r.z0 + r.z1) / 2) > 0.8).toBe(true)
+  }
+  expect(nabawiDalamMods().nd_gapura.some((g) => Math.abs(g.p[0] - (RAWDAH.x0 + 3.5 * OT_BAY.x)) < 0.01)).toBe(true)
+})
