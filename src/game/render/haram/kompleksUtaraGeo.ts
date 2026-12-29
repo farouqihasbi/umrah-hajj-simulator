@@ -4,14 +4,14 @@ import { GEDUNG, HELIPAD, JEMBATAN, KIPAS, POROS, TANGGA_UTARA, TEPI_UTARA, UNDA
 import { kutub } from '../../config/perluasanDasar'
 
 /** Bentuk kompleks bertingkat di utara Perluasan Raja Abdullah (config/kompleksUtara.ts), digambar sendiri. Tiap bagian menjadi satu geometri dinding dan satu geometri kaca */
-type V3 = [number, number, number]
-const WARNA = { krem: '#d9cfb6', terang: '#ebe5d6', putih: '#efece3', gelap: '#8f8a7e', selang: '#8d7f6c', pita: '#a08a78', lantai: '#e8e5dc', hijau: '#1f6a4e', hijauTua: '#185441', biru: '#7f95cf', garis: '#f4f4f0', kaca: '#1f2a2c', kacaBiru: '#46658a', kacaHijau: '#1d6b4b', kisi: '#77766f' } as const
-type Warna = keyof typeof WARNA
+export type V3 = [number, number, number]
+const WARNA = { krem: '#d9cfb6', terang: '#ebe5d6', putih: '#efece3', gelap: '#8f8a7e', selang: '#8d7f6c', pita: '#a08a78', lantai: '#e8e5dc', hijau: '#1f6a4e', hijauTua: '#185441', biru: '#7f95cf', garis: '#f4f4f0', kaca: '#1f2a2c', kacaBiru: '#46658a', kacaHijau: '#1d6b4b', kisi: '#77766f', batu: '#8d98a8', batuMuda: '#a3acb8', batuTua: '#77839a', mawar: '#c2a08c', kayu: '#7d3d1f', teralis: '#2e2820', genteng: '#3f9a72', gentengTua: '#2f7f5d', emas: '#c9983a' } as const
+export type Warna = keyof typeof WARNA
 const C = Object.fromEntries(Object.entries(WARNA).map(([k, v]) => [k, new THREE.Color(v)])) as Record<Warna, THREE.Color>
 
 /** bentuk sederhana untuk kualitas rendah; hanya berlaku selama `bagianUtara` berjalan */
 let HEMAT = false
-class Badan {
+export class Badan {
   pos: number[] = []; warna: number[] = []
   /** segi empat p-q-r-t; `n` = arah luar, menentukan urutan titiknya */
   muka(p: V3, q: V3, r: V3, t: V3, n: V3, c: Warna) {
@@ -23,7 +23,7 @@ class Badan {
   geometri() { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(this.warna, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); return g }
 }
 export interface Bagian { badan: Badan; kaca: Badan }
-const baru = (): Bagian => ({ badan: new Badan(), kaca: new Badan() })
+export const baru = (): Bagian => ({ badan: new Badan(), kaca: new Badan() })
 const d3 = (p: Pt, y: number): V3 => [p[0], y, p[1]]
 
 /** bidang tegak dari A ke B (dilihat dari luar), dengan sumbu sendiri: t sepanjang dinding, y tinggi, d keluar (+) atau masuk (−) */

@@ -23,6 +23,13 @@ export const TEPI_UTARA = { r0: 675, r1: 692, h: 52 } as const
 export const KIPAS = [{ a0: POROS[0], a1: POROS[1], tangga: [-27.7, -22.4] }, { a0: POROS[1], a1: POROS[2], tangga: [-3.1, 3.1] }, { a0: POROS[2], a1: POROS[3], tangga: [22.4, 27.7] }] as const
 export const TANGGA_UTARA = { r0: 484, half: 3.6, h: 6.2 } as const
 export const HELIPAD = { r: 521, jari: 18.5, y: 52.5, poros: [POROS[1], POROS[2]] } as const
+/**
+ * Dua menara besar di sisi luar gedung layanan terluar. Sumbernya HANYA gambar rujukan pemilik (F11): letak, lebar dan tingginya diukur dari gambar itu setelah kameranya dicocokkan dengan
+ * denah (galat tinggi ±10%). Tidak ada di peta, belum ada di satelit 2019, dan sumber tertulis menghitung 13 menara yang semuanya sudah ada di `MINARETS`; karena itu tidak dimasukkan ke sana.
+ * `s` = jarak sumbunya ke luar dari poros gedung, `half` = setengah lebar alas.
+ */
+export const MENARA_UTARA = { r: 590, s: 14, half: 15, h: 400 } as const
+export const menaraUtara = (): { x: number; z: number; a: number; sisi: 1 | -1 }[] => ([[POROS[0], -1], [POROS[3], 1]] as const).map(([a, sisi]) => { const [x, z] = kutub(MENARA_UTARA.r, a, sisi * MENARA_UTARA.s); return { x, z, a, sisi } })
 
 const DEG = 180 / Math.PI
 export const undakR = (j: number) => UNDAK.r0 + j * UNDAK.langkah

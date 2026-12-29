@@ -30,3 +30,12 @@ Dua pembandingnya cocok, jadi galatnya diperkirakan beberapa persen. Lebar badan
 - Empat menara 137,5 m Perluasan Raja Abdullah: foto dekatnya belum ada. Bentuknya disamakan, dengan tiga balkon.
 - Sembilan menara 89 m memakai satu bentuk; fotonya hanya di Gerbang 1 (F5, F6).
 - Di sekitar Gerbang 1 aslinya badan menara menonjol di luar dinding. Letak dari peta jatuh di dalam garis dinding permainan yang disederhanakan, jadi alas sampai tanahnya hanya dibuat untuk menara yang menonjol. Yang lain mulai dari atap, supaya tidak menelan tiang dan jalur di ruang salat.
+
+## Dua menara besar di kompleks utara (2026-12-29)
+
+Dibuat atas permintaan pemilik proyek. **Sumbernya hanya gambar rujukannya (F11), sebuah model 3D; keberadaannya di lokasi belum terbukti.**
+
+- [Saudipedia](https://saudipedia.com/en/the-third-saudi-expansion-of-the-grand-mosque): perluasan ketiga menambah empat menara. Keempatnya sudah ada di permainan (137,5 m), sehingga jumlahnya 13. Ringkasan pencarian berita Arab menyebut hal yang sama (dua di Gerbang Raja Abdullah, dua di pojok timur laut dan barat laut), tetapi halaman beritanya belum bisa dibuka dari lingkungan kerja ini.
+- Tidak ada di peta (Overture 2026-12-16) dan tidak tampak di satelit 2019 (F4).
+- Ukuran: kamera gambar F11 dicocokkan dengan 19 titik yang dikenal (menara, helipad, Ka'bah, dinding), selisih umumnya di bawah 10 piksel, satu titik 25 piksel. Hasilnya: menara barat 393 m, timur 409 m, lebar alas sekitar 29 m, jarak dari Ka'bah sekitar 600 m. Dipakai 400 m, 30 m dan 590 m. Tinggi menara lain di gambar itu meleset -10% sampai +18% dari peta, jadi angka 400 m pun kasar.
+- Tidak dimasukkan ke `MINARETS`, supaya 13 menara yang bersumber peta tetap terpisah.

@@ -173,7 +173,7 @@ Letaknya disusun melingkar berpusat di Ka'bah, segaris dengan poros Perluasan Ra
 | Poros tangga bergapura, kaki berkubah | F4 (enam poros), F11 | sama |
 | Serambi di tepi belakang | F11 | sama |
 
-**Belum dibuat**: dua menara besar di pojok utara (ada di F11, belum tampak di F4 dan tidak ada di peta), dan tulisan rumah sakit di tengah teras. **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
+**Dua menara besar** di pojok utara dibuat dari F11 saja; belum tampak di F4 dan tidak ada di peta (lihat `RISET-MENARA.md`). **Belum dibuat**: tulisan rumah sakit di tengah teras. **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
 
 ## Pelataran utara (2026-12-29)
 

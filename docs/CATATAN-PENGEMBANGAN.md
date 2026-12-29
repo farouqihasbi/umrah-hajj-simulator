@@ -1864,8 +1864,9 @@ Cabang `claude/pelataran-utara`, dari `main` (`080ab4e`). Acuan: `docs/RISET-FAS
 - **Batas jalan** dibuka di utara dan barat, jadi semua kaki teras bisa didatangi. Batas barunya di sisi luar kedua jembatan tepi. Test memenuhi pelataran dengan langkah 1 m dan memastikan tidak ada celah keluar.
 - **Peta dan navigasi**: tujuan baru "Pelataran utara · depan teras bertingkat" dan dua toilet terdekat dari Gerbang Raja Abdullah. Bingkai peta melebar bila pemain atau tujuannya di utara.
 - **Versi ringan** kompleks utara untuk kualitas Rendah dan Sangat ringan: 99.000 menjadi 40.000 segitiga.
-- **Segitiga per layar**, 4 titik kali 8 arah: kualitas tinggi paling banyak 267.000 (depan Gerbang Raja Abdullah), kualitas rendah 200.000.
-- **Uji**: 1.118 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis (`rute-pelataran-utara.json`, `rute-kompleks-utara.json`, `rute-gerbang-abdullah.json`, `rute-dinding.json`); misi interior dan umrah selesai. Tiga rute tahap 1 dipindah karena garis lurusnya sekarang melewati toilet.
-- **Belum ada**: bagian dalam toilet, gedung dan teras; dua menara besar di pojok utara.
+- **Segitiga per layar**, 6 titik kali 8 arah, dengan kedua menara: kualitas tinggi paling banyak 290.000 (atap) dan 273.000 (depan Gerbang Raja Abdullah), kualitas rendah 202.000.
+- **Uji**: 1.120 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis (`rute-pelataran-utara.json`, `rute-kompleks-utara.json`, `rute-gerbang-abdullah.json`, `rute-dinding.json`); misi interior dan umrah selesai. Tiga rute tahap 1 dipindah karena garis lurusnya sekarang melewati toilet.
+- **Dua menara besar** di sisi luar gedung layanan terluar, tinggi 400 m, mengikuti gambar pemilik (F11). Letak dan ukurannya diukur dari gambar itu. **Tidak ada di peta maupun satelit 2019, dan sumber tertulis hanya menghitung 13 menara** (`docs/RISET-MENARA.md`). Terlihat juga dari Mataf, di belakang Ka'bah. Mudah dilepas: `menaraUtara()` di `config/kompleksUtara.ts`. 5.760 segitiga, bentuk ringannya 2.064.
+- **Belum ada**: bagian dalam toilet, gedung dan teras.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
