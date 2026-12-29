@@ -1894,4 +1894,4 @@ Cabang `claude/kubah-marwah`, dari `main` (`f3448d7`). Acuan: `docs/RISET-FASAD.
 - **Uji**: 1.122 test, pemeriksaan tipe dan build lulus; 2 rute atap, misi interior dan umrah selesai.
 - **Berbeda dari aslinya**: letaknya ±16 m lebih ke selatan, karena bangunan Mas'a di permainan lebih pendek di utara. Sisi dalam kubah belum ada.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
