@@ -8,7 +8,7 @@ export const SPEC: SpecRow[] = [
   { item: 'Internet', min: '4G', best: 'Wi-Fi atau 4G stabil' },
   { item: 'Kuota', min: 'Sekitar 10 MB untuk mulai bermain', best: 'Sekitar 15 MB untuk semua tempat, cukup sekali unduh' },
 ]
-export const SPEC_URL = 'https://manasik.kloterin.id'
+export const SPEC_URL = 'https://simulator.kloterin.id'
 export const TIPS = [
   'Tutup aplikasi lain sebelum bermain.',
   'Matikan mode hemat daya di pengaturan HP, karena mode itu memperlambat gambar.',
