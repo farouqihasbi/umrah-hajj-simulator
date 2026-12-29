@@ -1938,4 +1938,4 @@ Cabang `claude/nabawi-luar`, dari `main` (`126e3ab`). Acuan: sepuluh gambar kiri
 - **Uji**: 1.127 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
 - **Belum ada**: lantai pelataran abu-abu bermotif, warna payung, pagar hijau, bangunan layanan, atap marmer dan kubah gesernya, jendela di bawah kubah geser, anak tangga gerbang. Bukaan pintu Utsmani masih lebih lebar daripada aslinya. Ukuran hiasan perkiraan.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
