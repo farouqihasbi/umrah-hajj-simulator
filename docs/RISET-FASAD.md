@@ -12,11 +12,12 @@ Hasil membandingkan dua belas sudut F11 dengan permainan, khusus bagian yang mas
 | Bagian di F11 | Di permainan |
 | --- | --- |
 | Empat jembatan beratap hijau, empat gedung layanan, dua helipad, tiga kipas teras, tangga berkubah, serambi belakang, dua menara besar | ada |
-| Teras tidak seragam: blok menjorok dan mundur, menara tangga bergapura, celah halaman | **disederhanakan** menjadi delapan baris yang rata |
-| Halaman bertangga terbuka di tengah kipas tengah, dengan gapura besar di belakangnya | **belum ada** |
-| Sayap lebar di belakang kedua gedung terluar, dan empat blok berjendela hijau di tepi belakang | **belum ada** |
-| Dinding belakang: deret lengkung besar di bawah, balkon di atas | **berbeda**: empat baris jendela seragam |
-| Dinding rumah sakit di tengah teras, bertulisan | **belum ada** |
+| Teras tidak seragam: blok menjorok, celah gapura, lubang cahaya berbibir | ada; di F11 beberapa undakan bawahnya masih lebih beragam |
+| Halaman bertangga terbuka di tengah kipas tengah, dengan gapura besar di belakangnya | ada, belum bisa didatangi |
+| Sayap lebar di belakang kedua gedung terluar | ada di sisi luar; belokan gedung ke sisi dalam **belum ada** |
+| Blok berjendela hijau di tepi belakang | ada, di kedua ujung tiap kipas |
+| Dinding belakang: deret lengkung besar di bawah, balkon di atas | ada; dinding polos di antaranya lebih tinggi daripada di F11, karena teras di permainan lebih tinggi |
+| Dinding rumah sakit di tengah teras, bertulisan | ada, dengan papan nama; lambang kementerian **tidak dipasang** |
 
 ## Dinding (F1)
 
@@ -200,7 +201,7 @@ Letaknya disusun melingkar berpusat di Ka'bah, segaris dengan poros Perluasan Ra
 | Poros tangga bergapura, kaki berkubah | F4 (enam poros), F11 | sama |
 | Serambi di tepi belakang | F11 | sama |
 
-**Dua menara besar** di pojok utara dibuat dari F11 saja; belum tampak di F4 dan tidak ada di peta (lihat `RISET-MENARA.md`). **Belum dibuat**: tulisan rumah sakit di tengah teras. **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
+**Dua menara besar** di pojok utara dibuat dari F11 saja; belum tampak di F4 dan tidak ada di peta (lihat `RISET-MENARA.md`). Rinciannya: lihat "Aturan acuan". **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
 
 ## Pelataran utara (2026-12-29)
 

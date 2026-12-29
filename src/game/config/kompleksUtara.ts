@@ -32,10 +32,26 @@ export const MENARA_UTARA = { r: 590, s: 14, half: 15, h: 400 } as const
 export const menaraUtara = (): { x: number; z: number; a: number; sisi: 1 | -1 }[] => ([[POROS[0], -1], [POROS[3], 1]] as const).map(([a, sisi]) => { const [x, z] = kutub(MENARA_UTARA.r, a, sisi * MENARA_UTARA.s); return { x, z, a, sisi } })
 
 const DEG = 180 / Math.PI
+/** blok menjorok di muka teras: sejauh `maju` m; di antaranya bidang mundur untuk gapura (`celah`) dan di tepi (`tepi`, atau `tangga` di samping poros tangga) */
+export const BLOK = { maju: 3.2, celah: 10, tepi: 4.5, tangga: 6.5 } as const
+/** dinding tengah di lantai dasar bagian di antara dua poros tangga, menjorok ke pelataran: rumah sakit di kipas tengah, dinding berlengkung buta di kedua kipas samping */
+export const DINDING_TENGAH = { maju: 6, half: 6.5, serong: 3 } as const
+/** halaman bertangga di kipas tengah: menggantikan undakan ke-`dari` sampai ke-`sampai`, naik sampai teras teratas di depan gapura besar */
+export const HALAMAN = { kipas: 1, bagian: 1, dari: 5, sampai: 7 } as const
+/** sayap belakang gedung layanan terluar, ke arah luar, di utara menara besar */
+export const SAYAP = { r0: 612, r1: 690, lebar: 22 } as const
 export const undakR = (j: number) => UNDAK.r0 + j * UNDAK.langkah
 export const undakY = (j: number) => (j < 0 ? 0 : UNDAK.y0 + j * UNDAK.naik)
 /** batas sudut kipas pada jarak `r`: sampai satu meter di dalam dinding gedung layanan di kedua sisinya */
 export const batasKipas = (k: { a0: number; a1: number }, r: number): [number, number] => { const g = Math.asin(((r < GEDUNG.kepala ? GEDUNG.halfKepala : GEDUNG.half) - 1) / r) * DEG; return [k.a0 + g, k.a1 - g] }
+/** ketiga bagian kipas pada jarak `r`, dipisahkan kedua poros tangga */
+export const bagianKipas = (k: (typeof KIPAS)[number], r: number): [number, number][] => { const [a, b] = batasKipas(k, r), L = [a, ...k.tangga, b]; return [0, 1, 2].map((i) => [L[i], L[i + 1]]) }
+export interface Ruas { a0: number; a1: number; blok: boolean }
+/** susunan muka satu undakan di satu bagian kipas: mundur, blok, celah gapura, blok, mundur (derajat) */
+export function susunanBaris(k: (typeof KIPAS)[number], bagian: number, r: number): Ruas[] {
+  const [s0, s1] = bagianKipas(k, r)[bagian], m = DEG / r, e0 = (bagian === 0 ? BLOK.tepi : BLOK.tangga) * m, e1 = (bagian === 2 ? BLOK.tepi : BLOK.tangga) * m, c = (s0 + s1) / 2, h = (BLOK.celah / 2) * m
+  const L = [s0, s0 + e0, c - h, c + h, s1 - e1, s1]; return [0, 1, 2, 3, 4].map((i) => ({ a0: L[i], a1: L[i + 1], blok: i % 2 === 1 }))
+}
 
 /** kawasan kompleks beserta pelatarannya; gedung sementara dari peta kota di dalamnya tidak digambar */
 export const inKompleksUtara = (x: number, z: number, pad = 0) => { const r = Math.hypot(x, z), { s } = terhadap(0, x, z), a = Math.asin(Math.max(-1, Math.min(1, s / r))) * DEG; return terhadap(0, x, z).r > 0 && r > 380 - pad && r < TEPI_UTARA.r1 + pad && Math.abs(a) < 38.5 }
@@ -50,6 +66,9 @@ export const padatUtara = (): PadatUtara[] => [
   ...pilarJembatan(),
   ...POROS.map((a) => kotak(a, (GEDUNG.r0 + GEDUNG.kepala) / 2, 0, GEDUNG.halfKepala, (GEDUNG.kepala - GEDUNG.r0) / 2, 20)),
   ...KIPAS.flatMap((k) => { const [a, b] = batasKipas(k, UNDAK.r0), n = 8, w = (b - a) / n; return Array.from({ length: n }, (_, i) => kotak(a + (i + 0.5) * w, UNDAK.r0 + 5, 0, (UNDAK.r0 * w) / DEG / 2 + 0.6, 5, 20)) }),
+  // blok menjorok di lantai dasar, dan dinding tengah di antara kedua poros tangga
+  ...KIPAS.flatMap((k) => [0, 2].flatMap((b) => susunanBaris(k, b, UNDAK.r0).filter((q) => q.blok).flatMap((q) => { const n = 3, w = (q.a1 - q.a0) / n; return Array.from({ length: n }, (_, i) => kotak(q.a0 + (i + 0.5) * w, UNDAK.r0 - BLOK.maju / 2, 0, (UNDAK.r0 * w) / DEG / 2 + 0.2, BLOK.maju / 2 + 0.3, 20)) }))),
+  ...KIPAS.map((k) => kotak((k.tangga[0] + k.tangga[1]) / 2, UNDAK.r0 - DINDING_TENGAH.maju / 2, 0, DINDING_TENGAH.half + DINDING_TENGAH.serong / 2, DINDING_TENGAH.maju / 2, 20)),
   ...KIPAS.flatMap((k) => k.tangga.map((a) => kotak(a, (TANGGA_UTARA.r0 + UNDAK.r0) / 2, 0, TANGGA_UTARA.half, (UNDAK.r0 - TANGGA_UTARA.r0) / 2, 20))),
 ]
 /** pelataran marmer sampai kaki teras; bagian yang di luar batas dunia hanya dilihat */

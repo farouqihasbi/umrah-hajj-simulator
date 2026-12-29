@@ -1895,3 +1895,18 @@ Cabang `claude/kubah-marwah`, dari `main` (`f3448d7`). Acuan: `docs/RISET-FASAD.
 - **Berbeda dari aslinya**: letaknya ±16 m lebih ke selatan, karena bangunan Mas'a di permainan lebih pendek di utara. Sisi dalam kubah belum ada.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Rincian kompleks utara menurut gambar rencana (2026-12-29)
+
+Cabang `claude/rincian-utara`, dari `main` (`b215976`). Acuan: `docs/RISET-FASAD.md`, "Aturan acuan".
+
+- **Teras**: muka tiap undakan sekarang berselang blok menjorok 3,2 m, celah bergapura, dan bidang mundur, dengan lubang cahaya berbibir putih di depan blok (`susunanBaris`).
+- **Halaman bertangga** di tengah kipas tengah, tiga undakan tangga selebar halaman, dan gapura besar di serambi belakang.
+- **Dinding rumah sakit** di lantai dasar kipas tengah, berpanel ukir dan berpapan nama; dinding berlengkung buta di kedua kipas samping. Keduanya padat.
+- **Dinding belakang**: deret lengkung besar berkaca biru, dinding polos, lalu serambi; kedua ujung serambi berjendela hijau.
+- **Sayap belakang** dua gedung layanan terluar, di utara menara besar.
+- **Segitiga kompleks**: 101.000 (sebelumnya 99.000), versi ringan 41.000. Per layar, 6 titik kali 8 arah: paling banyak 289.000 (tinggi, atap) dan 202.000 (rendah).
+- **Uji**: 1.125 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis, misi interior dan umrah selesai.
+- **Belum ada**: belokan gedung terluar ke sisi dalam, bagian dalam semua gedung dan teras. **Semua tinggi masih perkiraan.**
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

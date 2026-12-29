@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { HOTELS_NEAR } from '../../config/abraj'
 import { KA_EXT, inPoly } from '../../config/haram'
-import { GEDUNG, JEMBATAN, KIPAS, POROS, TANGGA_UTARA, TEPI_UTARA, UNDAK, batasKipas, inKompleksUtara, padatUtara, pilarJembatan, undakR, undakY } from '../../config/kompleksUtara'
+import { BLOK, DINDING_TENGAH, GEDUNG, HALAMAN, JEMBATAN, KIPAS, MENARA_UTARA, POROS, SAYAP, TANGGA_UTARA, TEPI_UTARA, UNDAK, bagianKipas, batasKipas, inKompleksUtara, padatUtara, pilarJembatan, susunanBaris, undakR, undakY } from '../../config/kompleksUtara'
 import { LAJUR_R } from '../../config/pelataranUtara'
 import { KA_ESC, KA_Y, kutub, terhadap } from '../../config/perluasanDasar'
 import { HARAM_NAV } from '../../data/haramNav'
@@ -45,7 +45,7 @@ test('bentuknya di dalam kawasannya, berdiri di tanah, dan ringan', () => {
   expect(bagian).toHaveLength(11); let tri = 0
   for (const b of bagian) for (const q of [b.badan, b.kaca]) {
     tri += q.pos.length / 9
-    for (let i = 0; i < q.pos.length; i += 3) { const x = q.pos[i], y = q.pos[i + 1], z = q.pos[i + 2]; if (!Number.isFinite(x + y + z)) throw new Error('titik rusak'); if (y < -0.01 || y > 56) throw new Error(`tinggi ${y}`); const { r } = terhadap(0, x, z); if (r < 280 || Math.hypot(x, z) > 700) throw new Error(`di luar kawasan ${x},${z}`) }
+    for (let i = 0; i < q.pos.length; i += 3) { const x = q.pos[i], y = q.pos[i + 1], z = q.pos[i + 2]; if (!Number.isFinite(x + y + z)) throw new Error('titik rusak'); if (y < -0.01 || y > 60) throw new Error(`tinggi ${y}`); const { r } = terhadap(0, x, z); if (r < 280 || Math.hypot(x, z) > 700) throw new Error(`di luar kawasan ${x},${z}`) }
   }
   expect(tri).toBeLessThan(105000)
   // versi hemat untuk kualitas rendah: paling banyak separuhnya, dan tidak memengaruhi bentuk lengkapnya
@@ -56,4 +56,21 @@ test('bentuknya di dalam kawasannya, berdiri di tanah, dan ringan', () => {
 test('disembunyikan hanya dari tempat yang tertutup gedung lain', () => {
   expect(utaraTampak(...([kutub(430, 0)[0], 0, kutub(430, 0)[1]] as [number, number, number]))).toBe(true); expect(utaraTampak(-300, 0, -20)).toBe(true); expect(utaraTampak(-330, 0, 60)).toBe(true)
   expect(utaraTampak(0, -4.9, 20)).toBe(false); expect(utaraTampak(-160, 21, 100)).toBe(false); expect(utaraTampak(kutub(300, 0)[0], 0, kutub(300, 0)[1])).toBe(false); expect(utaraTampak(-60, 0, 250)).toBe(false)
+})
+test('muka teras menurut gambar rencana: blok menjorok dan celah gapura berselang di tiap bagian, menyambung tanpa sela, dan tidak menutup poros tangga', () => {
+  for (const k of KIPAS) for (let j = 0; j < UNDAK.n; j++) for (const m of [0, 1, 2]) {
+    const r = undakR(j), q = susunanBaris(k, m, r), [s0, s1] = bagianKipas(k, r)[m], lebar = (u: { a0: number; a1: number }) => ((u.a1 - u.a0) * Math.PI * r) / 180
+    expect(q.map((u) => u.blok)).toEqual([false, true, false, true, false]); expect(q[0].a0).toBe(s0); expect(q[4].a1).toBe(s1)
+    for (let i = 0; i < 5; i++) { expect(lebar(q[i])).toBeGreaterThan(4); if (i) expect(q[i].a0).toBe(q[i - 1].a1) }
+    for (const t of k.tangga) for (const u of q.filter((v) => v.blok)) expect(Math.min(Math.abs(u.a0 - t), Math.abs(u.a1 - t)) * Math.PI * r / 180).toBeGreaterThan(TANGGA_UTARA.half)
+  }
+  expect(BLOK.maju).toBeLessThan(5)
+})
+test('halaman bertangga dan sayap belakang: sampai di teras teratas, dan sayapnya tidak menabrak menara besar', () => {
+  expect(undakY(HALAMAN.sampai)).toBe(undakY(UNDAK.n - 1)); expect(undakY(HALAMAN.dari - 1)).toBeLessThan(undakY(HALAMAN.sampai)); expect(HALAMAN.dari).toBeLessThan(HALAMAN.sampai)
+  expect(SAYAP.r0).toBeGreaterThan(MENARA_UTARA.r + MENARA_UTARA.half)
+  for (const s of [-1, 1]) for (const r of [SAYAP.r0, SAYAP.r1]) { const [x, z] = kutub(r, s * 35.1, s * (GEDUNG.half + SAYAP.lebar)); expect(inKompleksUtara(x, z)).toBe(true) }
+})
+test('dinding tengah dan blok lantai dasar tidak bisa ditembus, pelataran di depannya tetap terbuka', () => {
+  for (const k of KIPAS) { const c = (k.tangga[0] + k.tangga[1]) / 2; expect(blockedAt(kutub(UNDAK.r0 - DINDING_TENGAH.maju + 1, c)[0], 0, kutub(UNDAK.r0 - DINDING_TENGAH.maju + 1, c)[1])).toBe('kompleks utara'); expect(blockedAt(kutub(UNDAK.r0 - DINDING_TENGAH.maju - 3, c)[0], 0, kutub(UNDAK.r0 - DINDING_TENGAH.maju - 3, c)[1])).toBeNull() }
 })
