@@ -5,6 +5,7 @@ import { MIQAT_STEPS } from '../data/miqat'
 import { IHRAM_LABEL, IHRAM_ORDER, clothedForIhram, inIhram } from '../logic/ihram'
 import { useGame } from '../state/store'
 import { DuaSource } from './Review'
+import { mandiri } from '../logic/learn'
 
 /** satu bacaan dari buku doa: Arab, cara baca, arti, rujukan (teks diambil dari data/duas.ts, tidak ditulis ulang di sini) */
 function Reading({ id }: { id: 'niat' | 'talbiyah' }) {
@@ -30,7 +31,7 @@ export function MiqatScreen() {
   const ihramDo = useGame((s) => s.ihramDo), set = useGame((s) => s.set)
   const [clean, setClean] = useState(false)
   // Mode Latihan: pemain memilih sendiri apa yang memulai ihram, sebelum lafaz niat ditampilkan
-  const practice = useGame((s) => s.run.learn === 'latihan' && !s.hintOn), err = useGame((s) => s.err)
+  const practice = useGame((s) => mandiri(s.run.learn) && !s.hintOn), err = useGame((s) => s.err)
   const [knows, setKnows] = useState(false)
   const clothed = clothedForIhram(female, prep)
   // langkah niat dibuka setelah briefing mutawwif

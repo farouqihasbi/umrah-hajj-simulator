@@ -31,7 +31,7 @@ export const TEX_MIN = 128
 export const texScale = (q: Quality, w: number, h: number) => (isThrifty(q) && Math.max(w, h) > TEX_MIN * 2 && Math.min(w, h) >= TEX_MIN ? 0.5 : 1)
 
 /** benda yang tampak lebih kecil dari ini (jari-jari dibagi jarak) tidak digambar */
-export const SMALL: Record<Quality, number> = { lite: 0.012, low: 0.006, medium: 0.002, high: 0.0015 }
+export const SMALL: Record<Quality, number> = { lite: 0.012, low: 0.006, medium: 0.002, high: 0.0015, ultra: 0.001 }
 /** `was` = sedang digambar: batasnya sedikit dilonggarkan supaya benda tidak berkedip saat pemain berdiri di batas */
 export const tooSmall = (r: number, d: number, q: Quality, was: boolean) => r < d * SMALL[q] * (was ? 0.85 : 1)
 

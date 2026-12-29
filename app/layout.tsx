@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: 'Simulasi manasik umrah dan haji 3D: latihan tawaf tujuh putaran di Masjidil Haram.',
   manifest: '/manifest.webmanifest',
   icons: { apple: '/icons/ikon-apple-180.png' },
-  appleWebApp: { capable: true, title: 'Manasik 3D', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Simulator 3D', statusBarStyle: 'black-translucent' },
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: 'cover', themeColor: '#0E4F45' }
 

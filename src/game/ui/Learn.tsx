@@ -1,8 +1,10 @@
 'use client'
+import { bagikan, MisiPapan } from './Misi'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { KEDUDUKAN_LABEL, KESALAHAN_BY_ID, kesalahanSpoken, type Dalil, type Kesalahan } from '../data/kesalahan'
 import { HAID, HAID_CASE, KEDUDUKAN_UMRAH, PANDUAN } from '../data/panduan'
-import { LEARN_LABEL, NEXT_AFTER_TAWAF, mistakeRows, type LearnMode } from '../logic/learn'
+import { LEARN_LABEL, NEXT_AFTER_TAWAF, mandiri, mistakeRows, type LearnMode } from '../logic/learn'
+import { hasilGame } from '../logic/score'
 import { AUTOPILOT } from '../render/Player'
 import { useGame } from '../state/store'
 import { ReviewTag } from './Review'
@@ -70,8 +72,9 @@ export function MistakeScreen() {
 const BEDA = PANDUAN.filter((r) => ['pakaian', 'ramal', 'tahallul'].includes(r.id))
 /** pilihan cara belajar umrah utuh: Belajar (dipandu), Latihan (tanpa petunjuk), Jelajah (bebas) */
 export function LearnMenu() {
-  const start = useGame((s) => s.startUmrah), explore = useGame((s) => s.explore), set = useGame((s) => s.set), female = useGame((s) => s.gender === 'wanita')
-  const [haid, setHaid] = useState(false)
+  const start = useGame((s) => s.startUmrah), explore = useGame((s) => s.explore), set = useGame((s) => s.set), best = useGame((s) => s.best), female = useGame((s) => s.gender === 'wanita')
+  const [haid, setHaid] = useState(false), [misi, setMisi] = useState(false)
+  if (misi) return <MisiPapan onBack={() => setMisi(false)} />
   return (
     <div className="overlay">
       <div className="panel learn" role="dialog" aria-label="Pilih cara belajar umrah">
@@ -80,9 +83,11 @@ export function LearnMenu() {
         <p className="lead">Dimainkan bersambung tanpa kembali ke menu. Pilih caranya:</p>
         <div className="menu-list">
           <button className="btn primary big" onClick={() => start('belajar', haid)}>Belajar<small>Dipandu langkah demi langkah: penanda tujuan, hitungan putaran, doa, dan suara pembimbing</small></button>
-          <button className="btn big" onClick={() => start('latihan', haid)}>Latihan<small>Tanpa petunjuk. Hitung sendiri putaran Anda; bila keliru, dijelaskan cara memperbaikinya</small></button>
+          <button className="btn big" onClick={() => start('latihan', haid)}>Manasik<small>Seperti praktik sebenarnya, tanpa petunjuk. Hitung sendiri putaran Anda; bila keliru, dijelaskan cara memperbaikinya</small></button>
+          <button className="btn big" data-mode="game" onClick={() => start('game', haid)}>Game<small>Tantangan tanpa petunjuk dengan skor, bintang, dan lencana{best > 0 ? ` · skor terbaik ${best}` : ''}</small></button>
           <button className="btn big" onClick={() => explore('haram')}>Jelajah<small>Bebas berjalan di Masjidil Haram. Boleh mencoba tawaf atau sa&apos;i kapan saja</small></button>
         </div>
+        <button className="btn" data-buka="misi" onClick={() => setMisi(true)}>Misi, lencana, dan main bareng rombongan</button>
         <div className="quality" data-pilih="jamaah">
           <span className="label">Sebagai jamaah</span>
           <div className="seg">{([['pria', 'Pria'], ['wanita', 'Wanita']] as const).map(([v, t]) => <button key={v} className={female === (v === 'wanita') ? 'on' : ''} aria-pressed={female === (v === 'wanita')} onClick={() => { set({ gender: v }); setHaid(false) }}>{t}</button>)}</div>
@@ -187,15 +192,31 @@ export function NextAfterTawaf({ next }: { next: () => void }) {
   )
 }
 
+/** hasil Mode Game */
+function GameScore() {
+  const run = useGame((s) => s.run), best = useGame((s) => s.best), skipped = useGame((s) => s.skipped), h = hasilGame(run)
+  if (skipped) return null
+  return (
+    <div className="card" data-skor={h.skor} data-bintang={h.bintang}>
+      <span className="label">Skor latihan</span>
+      <b>{'★'.repeat(h.bintang)}{'☆'.repeat(3 - h.bintang)} {h.skor}</b>
+      {h.lencana.length > 0 && <div className="meaning">Lencana: {h.lencana.join(', ')}</div>}
+      <button className="btn" onClick={() => bagikan(h.skor, h.bintang)}>Bagikan ke rombongan</button>
+      <div className="source">Skor terbaik: {Math.max(best, h.skor)}. Ini skor latihan di simulator, bukan nilai atau pahala ibadah.</div>
+    </div>
+  )
+}
+
 /** ringkasan akhir: tata cara yang perlu diulang dan petunjuk yang dibuka; bukan nilai ibadah */
 export function RunSummary() {
   const run = useGame((s) => s.run), rows = mistakeRows(run)
   return (
     <section className="run-summary" aria-label="Catatan latihan" data-mistakes={rows.length}>
+      {run.learn === 'game' && <GameScore />}
       <h3>{rows.length ? 'Tata cara yang perlu diulang' : 'Catatan latihan'}</h3>
       {!rows.length && <p className="lead">Tidak ada kesalahan tata cara yang tercatat.</p>}
       {rows.map((k) => <details key={k.id} className="fold"><summary><span>{k.judul}<small>{KEDUDUKAN_LABEL[k.kedudukan]}</small></span><i>{k.n}×</i></summary><div><MistakeBody k={k} /></div></details>)}
-      <p className="note">{LEARN_LABEL[run.learn]}{run.learn === 'latihan' ? ` · petunjuk dibuka ${run.hints}×` : ''}. Catatan ini hanya mengukur pemahaman tata cara, bukan nilai atau sahnya ibadah.</p>
+      <p className="note">{LEARN_LABEL[run.learn]}{mandiri(run.learn) ? ` · petunjuk dibuka ${run.hints}×` : ''}. Catatan ini hanya mengukur pemahaman tata cara, bukan nilai atau sahnya ibadah.</p>
     </section>
   )
 }
@@ -206,7 +227,7 @@ export function LearnPicker() {
   return (
     <div className="quality">
       <span className="label">Cara belajar</span>
-      <div className="seg">{(['belajar', 'latihan'] as LearnMode[]).map((m) => <button key={m} className={learn === m ? 'on' : ''} aria-pressed={learn === m} onClick={() => setLearn(m)}>{LEARN_LABEL[m]}</button>)}</div>
+      <div className="seg">{(['belajar', 'latihan', 'game'] as LearnMode[]).map((m) => <button key={m} className={learn === m ? 'on' : ''} aria-pressed={learn === m} onClick={() => setLearn(m)}>{LEARN_LABEL[m]}</button>)}</div>
     </div>
   )
 }

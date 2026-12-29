@@ -23,6 +23,7 @@ import { LangkahBar } from './Langkah'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
 import { COMPANION_LINES, PRAY_ADAB, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
+import { mandiri } from '../logic/learn'
 
 const TWO_PI = Math.PI * 2
 /** kalimat pendamping yang sudah disampaikan pada permainan ini (tiap kalimat cukup sekali, walau HUD dipasang ulang) */
@@ -97,7 +98,7 @@ export function Hud() {
   const p: Phase = phase
   useHintTimer()
   // petunjuk (arah, hitungan, doa otomatis, kalimat mutawwif) disembunyikan di Mode Latihan kecuali diminta
-  const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && (s.mode === 'umrah' || s.mode === 'sai'))
+  const guide = useGame(isGuided), practice = useGame((s) => mandiri(s.run.learn) && (s.mode === 'umrah' || s.mode === 'sai'))
   const hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint), startHere = useGame((s) => s.startHere), finishHere = useGame((s) => s.finishHere)
   // tombol "mulai dari sini": di pelataran tawaf untuk tawaf, di Mas'a untuk sa'i (Mode Latihan, dan sukarela di jelajah bebas)
   const place = useGame((s) => { const [x, z] = s.mm, r = Math.hypot(x, z), [mx, mz] = toMasaa(x, z); const fl = navFloor(s.savedY); return fl === 1 || fl === 3 ? '' : fl === 4 && r > MATAF.inner && r < MATAF.outer - 5 ? 'mataf' : mx > MASAA.x0 && mx < MASAA.x1 && mz < MASAA.safaZ + 6 && mz > MASAA.marwahZ - 6 ? 'masaa' : '' })

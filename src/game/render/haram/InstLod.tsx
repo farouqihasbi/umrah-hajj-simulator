@@ -53,7 +53,7 @@ const ALL: Record<AnyMod, ModSpec> = { ...ATAP_ABDULLAH_MODULES, ...ABRAJ_MODULE
 const urlOf = (name: AnyMod) => (name in NABAWI_LUAR_MODULES ? NABAWI_LUAR_URL : name in ATAP_ABDULLAH_MODULES ? ATAP_ABDULLAH_URL : name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
-const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
+const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4, ultra: 1.8 } as const
 /** benda yang menjatuhkan bayangan tetap digambar di sekitar kamera walaupun di luar pandangan */
 const SHADOW_NEAR = 60
 /** lewat jarak ini (ditambah dua kali jari-jari bendanya) bayangan tidak sampai ke petak bayangan 140 × 140 m di sekitar pemain, juga saat matahari rendah; bendanya tidak digambar lagi di peta bayangan */

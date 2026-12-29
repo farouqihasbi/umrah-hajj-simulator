@@ -1,4 +1,5 @@
 'use client'
+import { titikKuis } from '../logic/kuisLokasi'
 import { spotNear, HARAM_SPOTS } from '../data/haramInfo'
 import { FACILITY_TITLES, facilityNear } from '../data/haramFacilities'
 import type { Ride } from '../config/mall'
@@ -33,6 +34,7 @@ import { useGame, type Phase } from '../state/store'
 import { Character, type Act } from './Character'
 import { useCamClip } from './camClip'
 import { clothingState, playerLook } from './people/look'
+import { mandiri } from '../logic/learn'
 
 /** titik di garis awal yang dituju pemain */
 const START_R = 20
@@ -123,9 +125,9 @@ export function Player() {
     // permainan baru sudah dimulai: komponen lama tidak menulis lagi ke store
     if (g.runId !== run) return
     const pos = b.translation()
-    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen && !g.stepsOpen
+    const playing = g.screen === 'playing' && !g.bookOpen && !g.navOpen && !g.mistake && !g.guideOpen && !g.reportOpen && !g.stepsOpen && !titikKuis(g)
     // Mode Latihan dan jelajah bebas: tawaf dan sa'i dimulai dan diakhiri oleh pemain sendiri lewat tombol
-    const manual = g.mode === 'free' || (g.run.learn === 'latihan' && (g.mode === 'umrah' || g.mode === 'sai'))
+    const manual = g.mode === 'free' || (mandiri(g.run.learn) && (g.mode === 'umrah' || g.mode === 'sai'))
     playerPos.x = pos.x; playerPos.z = pos.z; playerPos.y = pos.y
     const level = levelAt(pos.y), floor = floorAt(pos.x, pos.z, pos.y), ritual = g.phase === 'tawaf' || g.phase === 'sai'
 

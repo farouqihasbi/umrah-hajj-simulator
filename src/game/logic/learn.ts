@@ -4,19 +4,23 @@ import { KESALAHAN_BY_ID } from '../data/kesalahan'
 import { TOTAL_TRIPS, type SaiState } from './sai'
 import { TOTAL_LAPS, type TawafState } from './tawaf'
 
-export type LearnMode = 'belajar' | 'latihan'
-export const LEARN_LABEL: Record<LearnMode, string> = { belajar: 'Mode Belajar', latihan: 'Mode Latihan' }
+/** `latihan` tampil sebagai Mode Manasik (id lama dipertahankan supaya simpanan tetap terbaca); `game` = sama tanpa petunjuk, diberi skor */
+export type LearnMode = 'belajar' | 'latihan' | 'game'
+export const LEARN_LABEL: Record<LearnMode, string> = { belajar: 'Mode Belajar', latihan: 'Mode Manasik', game: 'Mode Game' }
+/** cara bermain tanpa petunjuk: urutan dan hitungan diingat sendiri */
+export const mandiri = (l: LearnMode): boolean => l !== 'belajar'
 
 /** satu permainan umrah: cara belajarnya, alur utuh atau satu misi, skenario haid, kesalahan yang terjadi, dan petunjuk yang dibuka */
-export interface Run { learn: LearnMode; /** alur utuh miqat → bus → umrah tanpa layar menu di antaranya */ flow: boolean; /** sertakan latihan keadaan haid */ haid: boolean; mistakes: Record<string, number>; hints: number }
-export const newRun = (p: Partial<Run> = {}): Run => ({ learn: 'belajar', flow: false, haid: false, mistakes: {}, hints: 0, ...p })
+export interface Run { learn: LearnMode; /** alur utuh miqat → bus → umrah tanpa layar menu di antaranya */ flow: boolean; /** sertakan latihan keadaan haid */ haid: boolean; mistakes: Record<string, number>; hints: number; /** kuis lokasi Mode Game yang sudah dijawab: titik → benar? */ kuis: Record<string, boolean> }
+export const newRun = (p: Partial<Run> = {}): Run => ({ learn: 'belajar', flow: false, haid: false, mistakes: {}, hints: 0, kuis: {}, ...p })
 /** simpanan yang rusak atau dari versi lama kembali ke nilai aman; id kesalahan yang tidak dikenal dibuang */
 export function safeRun(v: unknown): Run {
   const r = (v ?? {}) as Partial<Run>, m = typeof r.mistakes === 'object' && r.mistakes ? r.mistakes : {}
   return newRun({
-    learn: r.learn === 'latihan' ? 'latihan' : 'belajar', flow: r.flow === true, haid: r.haid === true,
+    learn: r.learn === 'latihan' || r.learn === 'game' ? r.learn : 'belajar', flow: r.flow === true, haid: r.haid === true,
     mistakes: Object.fromEntries(Object.entries(m).filter(([k, n]) => k in KESALAHAN_BY_ID && typeof n === 'number' && n > 0)),
     hints: typeof r.hints === 'number' && r.hints > 0 ? r.hints : 0,
+    kuis: Object.fromEntries(Object.entries(typeof r.kuis === 'object' && r.kuis ? r.kuis : {}).filter(([, v]) => typeof v === 'boolean')),
   })
 }
 
@@ -25,7 +29,7 @@ export const LEARN_MODES = ['umrah', 'sai']
 export const LEARN_STEPS = ['mqsiap', 'mqniat']
 /** petunjuk (penanda tujuan, panah, hitungan, doa otomatis, kalimat mutawwif) boleh tampil */
 export const guided = (run: Run, mode: string, hint: boolean, step?: string): boolean =>
-  run.learn === 'belajar' || hint || !(LEARN_MODES.includes(mode) || (mode === 'miqat' && !!step && LEARN_STEPS.includes(step)))
+  !mandiri(run.learn) || hint || !(LEARN_MODES.includes(mode) || (mode === 'miqat' && !!step && LEARN_STEPS.includes(step)))
 
 /** kesalahan yang bisa terjadi berkali-kali dalam hitungan detik: layar penjelasannya hanya dibuka pertama kali, selebihnya cukup spanduk */
 const ONCE = ['arah', 'balikSai']

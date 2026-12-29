@@ -9,7 +9,7 @@ import type { Quality } from '../../state/store'
  * Orang, karpet, pagar dan lengkungan tidak ikut terpantul.
  */
 /** jumlah langkah penelusuran tiang; 0 = hanya lampu plafon, null = tanpa pantulan */
-export const KILAP_LANGKAH: Record<Quality, number | null> = { lite: null, low: 0, medium: 12, high: 16 }
+export const KILAP_LANGKAH: Record<Quality, number | null> = { lite: null, low: 0, medium: 12, high: 16, ultra: 16 }
 /** lebar peta dalam titik; peta kecil cukup bila tiang tidak ditelusuri */
 export const ukuranPeta = (q: Quality) => (KILAP_LANGKAH[q] ? 2048 : 1024)
 

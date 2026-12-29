@@ -36,6 +36,8 @@ import { checkout, newWallet, pack, type CartLine, type CheckoutResult, type Wal
 import { newSai, type SaiState } from '../logic/sai'
 import { newTawaf, type TawafState } from '../logic/tawaf'
 import type { SubLine } from '../logic/subtitle'
+import { hasilGame } from '../logic/score'
+import { catatSkor, tambahMisi, type Skor } from '../logic/misi'
 import { addMistake, checkpointOf, claimSai, claimStart, claimTawaf, guided, newRun, rewindSai, rewindTawaf, safeRun, type CheckpointId, type LearnMode, type Run } from '../logic/learn'
 import { MAQAM_PRAY, SPAWN, START_ANGLE, ZAMZAM_STAND } from '../config/world'
 import { relAngle } from '../logic/tawaf'
@@ -48,7 +50,7 @@ export type Mode = (typeof MODES)[number]
 /** `explore` = berjalan kaki mengikuti langkah misi (mode `jelajah`: sebelum tawaf dan setelah tahallul) */
 export type Phase = 'explore' | 'toStart' | 'tawaf' | 'maqam' | 'zamzam' | 'toSafa' | 'sai' | 'tahallul' | 'done'
 /** `lite` = Sangat ringan, untuk HP yang masih tersendat di Rendah */
-export type Quality = 'lite' | 'low' | 'medium' | 'high'
+export type Quality = 'lite' | 'low' | 'medium' | 'high' | 'ultra'
 export type CamMode = 'third' | 'first'
 export { TIMES, type TimeOfDay } from '../config/timeOfDay'
 
@@ -57,6 +59,7 @@ export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: nu
   low: { dpr: 1, shadows: false, crowd: 60, label: 'Rendah' },
   medium: { dpr: 1.5, shadows: true, crowd: 140, label: 'Sedang' },
   high: { dpr: 2, shadows: true, crowd: 260, label: 'Tinggi' },
+  ultra: { dpr: 3, shadows: true, crowd: 260, label: 'Sangat tajam' },
 }
 
 export const PHASE_LABEL: Record<Phase, string> = {
@@ -161,6 +164,13 @@ interface GameState {
   bookOpen: boolean
   /** sertifikat latihan manasik terakhir; null = belum pernah menyelesaikan umrah */
   cert: Certificate | null
+  /** skor tertinggi Mode Game di perangkat ini */
+  best: number
+  /** misi Mode Game yang sudah tercapai (id `logic/misi.ts`) */
+  badges: string[]
+  /** nama pemain untuk papan skor rombongan di perangkat ini */
+  pemain: string
+  papan: Skor[]
   certOpen: boolean
   /** bertambah setiap permainan baru agar pemain dipasang ulang */
   runId: number
@@ -402,6 +412,10 @@ export const useGame = create<GameState>()(
       joySide: 'kiri',
       textSize: 1,
       cert: null,
+      best: 0,
+      badges: [],
+      pemain: '',
+      papan: [],
       runId: 0,
       zone: 'city',
       mission: newMission(),
@@ -563,7 +577,7 @@ export const useGame = create<GameState>()(
       saiDone: () => set((s) => s.mode === 'free' ? { phase: 'done', wrongWay: false, outside: false, inGreen: false, autoWalk: false, card: arahanCard('saiBebas') } : { screen: 'tahallul', phase: 'tahallul', wrongWay: false, outside: false, inGreen: false }),
       // sertifikat hanya terbit bila tawaf dan sa'i benar-benar lengkap dalam alur umrah
       // misi jelajah: setelah tahallul permainan berlanjut (berjalan kembali ke hotel); misi ditutup oleh missionDone
-      doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), ...(s.mode === 'umrah' && belumLengkap(s.tawaf, s.sai).length ? { skipped: true } : { progress: mark(s.progress, 'jamaah', s.mode) }) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
+      doTahallul: () => set((s) => ({ ...(s.mode === 'jelajah' ? { screen: 'playing' as Screen, phase: 'explore' as Phase } : { screen: 'complete' as Screen, phase: 'done' as Phase, ...chapterEnd(s), ...(s.mode === 'umrah' && belumLengkap(s.tawaf, s.sai).length ? { skipped: true } : { progress: mark(s.progress, 'jamaah', s.mode) }) }), prepIhram: false, ihram: ihramNext(s.ihram, 'tahallul'), ...(s.run.learn === 'game' && earned(s.mode, s.tawaf, s.sai) ? { best: Math.max(s.best, hasilGame(s.run).skor), badges: tambahMisi(s.badges, s.run), papan: catatSkor(s.papan, s.pemain, hasilGame(s.run)) } : {}), ...(earned(s.mode, s.tawaf, s.sai) ? { cert: newCertificate(new Date(), Math.random, s.cert?.name || s.avatar.name) } : {}) })),
       travelTo: (to, by = 'bus', arrive) => set({ travel: { to, by, arrive }, busMenu: false, liftOpen: false, prompt: null }),
       busTo: (to) => {
         const s = get()
@@ -628,7 +642,7 @@ export const useGame = create<GameState>()(
       // `migrate` hanya berjalan bila versinya berbeda, jadi isi yang rusak disaring di sini setiap kali dimuat
       merge: (saved, now) => safeSave(saved, now, (defaults ??= now)),
       // hanya ini yang disimpan ke localStorage
-      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, zone: s.zone, mission: s.mission, tod: s.tod, todAuto: s.todAuto, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
+      partialize: (s) => ({ mode: s.mode, phase: s.phase, tawaf: s.tawaf, sai: s.sai, savedPos: s.savedPos, quality: s.quality, qualityAuto: s.qualityAuto, cap30: s.cap30, specSeen: s.specSeen, cam: s.cam, voice: s.voice, gender: s.gender, wear: s.wear, bodyH: s.bodyH, avatar: s.avatar, autoJog: s.autoJog, prepIhram: s.prepIhram, presets: s.presets, role: s.role, progress: s.progress, mgr: s.mgr, navAccess: s.navAccess, sens: s.sens, textSize: s.textSize, sepi: s.sepi, joySide: s.joySide, cert: s.cert, best: s.best, badges: s.badges, pemain: s.pemain, papan: s.papan, zone: s.zone, mission: s.mission, tod: s.tod, todAuto: s.todAuto, wallet: s.wallet, keycard: s.keycard, shoes: s.shoes, stay: s.stay, ihram: s.ihram, journey: s.journey, run: s.run, learned: s.learned, asked: s.asked, notes: s.notes, subs: s.subs, subSize: s.subSize, voiceVol: s.voiceVol, party: s.party, meal: s.meal, fed: s.fed, savedY: s.savedY, stamped: s.stamped, luggage: s.luggage, tag: s.tag }),
     },
   ),
 )

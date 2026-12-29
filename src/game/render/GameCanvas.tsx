@@ -58,6 +58,7 @@ function GoalMarker() {
 /** matahari (atau cahaya bulan) mengikuti pemain supaya bayangan tetap tajam di seluruh dunia */
 function Sun({ shadows, color, power, offset }: { shadows: boolean; color: string; power: number; offset: [number, number, number] }) {
   const ref = useRef<THREE.DirectionalLight>(null)
+  const hd = useGame((s) => (s.quality === 'ultra' ? 4096 : 2048))
   useFrame(() => {
     const l = ref.current
     if (!l) return
@@ -68,7 +69,7 @@ function Sun({ shadows, color, power, offset }: { shadows: boolean; color: strin
   return (
     <directionalLight
       ref={ref} intensity={power} color={color} castShadow={shadows}
-      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.14}
+      key={hd} shadow-mapSize={[hd, hd]} shadow-bias={-0.0004} shadow-normalBias={0.14}
       shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} shadow-camera-near={10} shadow-camera-far={260}
     />
   )
@@ -128,7 +129,7 @@ export function GameCanvas() {
   setSorot(sorotFor(timeInfo(tod).lamps, tod === 'magrib' || tod === 'subuh'))
   const atmos = useMemo(() => (jam === null ? haramAtmos(tod) : langitHaram(new Date(jam))), [tod, jam]), lamps = timeInfo(tod).lamps
   return (
-    <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
+    <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [quality === 'ultra' ? 1.5 : 1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
       {AUTOPILOT && <AutoAdvance />}
       {STATS && <StatsProbe />}
@@ -159,7 +160,7 @@ export function GameCanvas() {
               <HideIfBoth when={dalamPerluasan}><Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} /></HideIfBoth>
               <Player key={runId} />
             </Physics>
-            {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.crowd, tod, sepi)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
+            {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.crowd, tod, sepi)} pray={timeInfo(tod).pray} shadows={(quality === 'high' || quality === 'ultra') && atmos.sun.shadow} />}
             <Companion />
             <GoalMarker />
             <NavTrail />

@@ -40,6 +40,8 @@ import { ReportScreen } from './ui/Report'
 import { SpecScreen, Unsupported } from './ui/Spec'
 import { LangkahScreen } from './ui/Langkah'
 import { startOffline } from './ui/Offline'
+import { titikKuis } from './logic/kuisLokasi'
+import { KuisLokasi } from './ui/Misi'
 import { HaidScreen, LearnMenu, MistakeScreen, PanduanScreen } from './ui/Learn'
 
 /** zona dari alamat alat uji; yang tidak dikenal diabaikan */
@@ -177,6 +179,7 @@ export default function Game() {
   const practiceOpen = useGame((s) => s.practiceOpen)
   const paham = useGame((s) => s.learned.join(',') || '-')
   const cerita = useGame((s) => storyProgress({ journey: s.journey, mode: s.mode, missionIndex: s.mission.index, missionDone: s.mission.done, phase: s.phase, ihram: s.ihram }).done)
+  const kuis = useGame(titikKuis)
   const stepsOpen = useGame((s) => s.stepsOpen), reportOpen = useGame((s) => s.reportOpen), specOpen = useGame((s) => s.specOpen), mistake = useGame((s) => s.mistake), guideOpen = useGame((s) => s.guideOpen), learnOpen = useGame((s) => s.learnOpen), keliru = useGame((s) => Object.keys(s.run.mistakes).join(',') || '-')
   const talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
   // pengaturan pemain: kepekaan kamera dan ukuran teks
@@ -199,7 +202,7 @@ export default function Game() {
   if (!ready) return <div className="loading"><img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} />Memuat…</div>
   // peramban tanpa grafis 3D (`?webgl=tidak` = alat uji)
   if (!readDevice().webgl2 || new URLSearchParams(window.location.search).get('webgl') === 'tidak') return <Unsupported />
-  const playing = screen === 'playing' && !talk && !navOpen && !bookOpen && !busMenu && !travel && !mapOpen && !infoId && !shopOpen && !suitOpen && !wardOpen && !bagOpen && !claimOpen && !checkOpen && !liftOpen && !miqatOpen && !askOpen && !journalOpen && !mistake && !guideOpen && !reportOpen && !stepsOpen
+  const playing = screen === 'playing' && !kuis && !talk && !navOpen && !bookOpen && !busMenu && !travel && !mapOpen && !infoId && !shopOpen && !suitOpen && !wardOpen && !bagOpen && !claimOpen && !checkOpen && !liftOpen && !miqatOpen && !askOpen && !journalOpen && !mistake && !guideOpen && !reportOpen && !stepsOpen
   return (
     <main className="game">
       <GameCanvas />
@@ -240,6 +243,7 @@ export default function Game() {
       {reportOpen && <ReportScreen />}
       {specOpen && <SpecScreen />}
       {guideOpen && <PanduanScreen key={`panduan-${guideOpen}`} />}
+      {kuis && !mistake && !AUTOPILOT && <KuisLokasi key={kuis} titik={kuis} />}
       {mistake && <MistakeScreen key={`salah-${mistake}`} />}
       {journalOpen && <JournalScreen />}
       {AUTOPILOT && <div id="autotest" hidden>{`laps=${laps} trips=${trips} phase=${phase} screen=${screen} step=${mStep} zone=${zone} pos=${Math.round(pos[0])},${Math.round(pos[1])} y=${savedY} saldo=${saldo} koper=${luggage ? 1 : 0} kamar=${stayRoom} ihram=${ihram} bab=${bab} keliru=${keliru} cerita=${cerita} pendamping=${!companionStats.seen ? '-' : companionStats.breach ? 'langgar' : 'ok'} tahallul=${trailText(tahallulTrail.current)} paham=${paham} shalat=${useGame.getState().prayWarnN}/${prayRig.list.length} rombongan=${partyStats.shown} npc=${useGame.getState().nearNpc ?? '-'} tl=${partyStats.lead ? `${partyStats.lead[0].toFixed(1)},${partyStats.lead[1].toFixed(1)}` : '-'} duduk=${boarded(useGame.getState().party).length} bus=${groupStatus(useGame.getState().party)} berangkat=${boardingLog.departs} bantu=${boardingLog.helped} bicara=${boardingLog.talk || '-'}`}</div>}

@@ -23,6 +23,7 @@ import { stepView } from '../logic/mission'
 import { CHAPTERS } from '../logic/journey'
 import { EXPLORER_PLACES, JAMAAH_MISSIONS, MISSION_GROUPS, MW_MISSIONS, TL_MISSIONS, canPlay, roleDef, summary } from '../logic/roles'
 import { PHASE_LABEL, QUALITY, isArrival, useGame, type Mode, type Quality } from '../state/store'
+import { mandiri } from '../logic/learn'
 
 const RESUME_NAME: Record<string, string> = { ziarahMd: 'ziarah sejarah Madinah', ziarahMk: 'ziarah sejarah Makkah', kereta: 'perjalanan kereta ke Madinah', tibaJed: 'kedatangan di Jeddah', tibaMed: 'kedatangan di Madinah', interior: 'eksplorasi interior Masjidil Haram', jelajah: 'menjelajahi Masjidil Haram', hari1: 'hari pertama di Madinah', haji: 'latihan manasik haji', quba: 'ziarah Masjid Quba', belanja: 'belanja oleh-oleh', zamzam: 'misi Tower Zamzam', miqat: 'misi miqat Bir Ali', keMakkah: 'perjalanan bus ke Makkah', nabawi: 'kunjungan Masjid Nabawi', madinah: 'ziarah Madinah', tlQuba: 'memimpin rombongan', mwHaram: 'sesi bimbingan' }
 
@@ -129,7 +130,7 @@ export function MainMenu() {
         <div className="menu-start">
           {canResume && <button className="btn primary big" onClick={resume}><small>Lanjutkan</small>{stepsFor(mode) ? `${cap(RESUME_NAME[mode] ?? 'misi')} (langkah ${mStep + 1}/${stepsFor(mode)?.length})` : mode === 'umrah' || mode === 'sai' ? `${mode === 'sai' ? "Latihan sa'i" : 'Umrah'} (tahap: ${PHASE_LABEL[phase]})` : 'Jelajah dari posisi terakhir'}</button>}
           {role === 'jamaah' && <button className={`btn big${canResume ? '' : ' primary'}`} onClick={() => set({ journeyOpen: true })}><small>{canResume ? 'Cerita lengkap' : 'Mulai di sini'}</small>Perjalanan umrah lengkap<small>{journeyDone ? `${journeyDone} dari ${CHAPTERS.length} bab selesai` : `${CHAPTERS.length} bab: Madinah → Bir Ali → Makkah`}</small></button>}
-          {role === 'jamaah' && <button className="btn big" onClick={() => set({ learnOpen: true })}><small>Belajar tata cara</small>Umrah utuh: miqat sampai tahallul<small>Belajar, Latihan, atau Jelajah</small></button>}
+          {role === 'jamaah' && <button className="btn big" onClick={() => set({ learnOpen: true })}><small>Belajar tata cara</small>Umrah utuh: miqat sampai tahallul<small>Belajar, Manasik, Game, atau Jelajah</small></button>}
           {role === 'manager' && <button className="btn primary big" onClick={() => set({ mgrOpen: true })}><small>Mulai di sini</small>Buka dasbor operasional<small>Paket, jamaah contoh, rooming list, manifest bus, petugas, jadwal</small></button>}
         </div>
         {role === 'jamaah' && (
@@ -233,7 +234,7 @@ export function PauseMenu() {
 
 export function TawafDoneScreen() {
   const next = useGame((s) => s.continueAfterTawaf)
-  const practice = useGame((s) => s.run.learn === 'latihan')
+  const practice = useGame((s) => mandiri(s.run.learn))
   if (practice) return (
     <div className="overlay">
       <div className="panel learn">
@@ -529,7 +530,7 @@ export function CompleteScreen() {
             <button className="btn" onClick={() => newGame('makkahFree')}>Jelajah Makkah<small>Masjidil Haram, Abraj Al-Bait Mall dan hotel</small></button>
             <button className="btn" onClick={() => set({ screen: 'intercity' })}>Lanjut ke Madinah<small>Masjid Nabawi dan tempat ziarah</small></button>
             <button className="btn" onClick={() => newGame('umrah')}>Ulangi umrah</button>
-            <button className="btn" onClick={() => set({ screen: 'menu', learnOpen: true })}>Coba Mode Latihan<small>Miqat sampai tahallul tanpa petunjuk</small></button>
+            <button className="btn" onClick={() => set({ screen: 'menu', learnOpen: true })}>Coba Mode Manasik<small>Miqat sampai tahallul tanpa petunjuk</small></button>
             <button className="btn" onClick={toMenu}>Menu utama</button>
           </div>
           <p className="note">Sertifikat tersimpan di perangkat ini dan bisa dibuka lagi dari menu utama. Ini tanda selesai latihan simulasi, bukan bukti ibadah.</p>

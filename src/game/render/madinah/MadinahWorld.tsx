@@ -144,7 +144,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
         {rooming && <RoomingDriver />}
         {party && (zone === 'city' || zone === 'makkah' || zone === 'zlobby') && <PartyNpcs key={`p${runId}${zone}`} zone={zone} skip={PARTY_SKIP[mode]} />}
       </Physics>
-      {zone === 'makkah' && <Crowd count={crowd} shadows={quality === 'high'} />}
+      {zone === 'makkah' && <Crowd count={crowd} shadows={quality === 'high' || quality === 'ultra'} />}
       {zone === 'makkah' && <NavTrail />}
     </>
   )

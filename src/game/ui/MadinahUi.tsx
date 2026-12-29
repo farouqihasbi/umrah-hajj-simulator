@@ -32,6 +32,7 @@ import { TRAVEL_GROUP } from '../data/npc'
 import { isGuided } from '../state/store'
 import { DuaSource } from './Review'
 import { useHintTimer } from './Learn'
+import { mandiri } from '../logic/learn'
 
 const TOD_ICON = Object.fromEntries(TIMES.map((t) => [t, TIME_INFO[t].icon])) as Record<TimeOfDay, string>
 const SITE: Rect = { x0: -150, x1: 150, z0: -150, z1: 150 }
@@ -125,7 +126,7 @@ export function MadinahHud() {
   const exit = step && viaBus ? exitFor(zone, step.zone as ZoneId) : null
   useHintTimer()
   // Mode Latihan di miqat: langkah bersiap dan berniat harus diingat sendiri
-  const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && s.mode === 'miqat'), hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint)
+  const guide = useGame(isGuided), practice = useGame((s) => mandiri(s.run.learn) && s.mode === 'miqat'), hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint)
   const text = !guide ? 'Lakukan yang perlu dilakukan di miqat sebelum berangkat ke Makkah' : exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
   const where = zone !== 'city' ? ZONES[zone].name : mm[1] > 2900 ? 'Kawasan Masjid Quba' : mm[1] > 300 && mm[0] < 560 ? 'Quba Avenue' : ZONES.city.name
   const dua = card?.dua ? DUAS[card.dua] : null

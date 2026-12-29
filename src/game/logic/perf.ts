@@ -32,6 +32,6 @@ export function tick(m: Meter, dt: number, capped = false): boolean {
   return true
 }
 /** kualitas satu tingkat di bawahnya; null = sudah paling rendah. Tidak pernah naik sendiri, supaya tidak naik-turun bolak-balik */
-export const lowerQuality = (q: Quality): Quality | null => (q === 'high' ? 'medium' : q === 'medium' ? 'low' : q === 'low' ? 'lite' : null)
+export const lowerQuality = (q: Quality): Quality | null => (q === 'ultra' ? 'high' : q === 'high' ? 'medium' : q === 'medium' ? 'low' : q === 'low' ? 'lite' : null)
 /** hasil ukur terakhir untuk layar `?stats=1` dan laporan masalah */
 export const perf = newMeter()
