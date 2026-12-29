@@ -124,10 +124,10 @@ class Atlas:
     """tiga gambar sekaligus: warna, tinggi (jadi peta normal), dan kasar/logam. Digambar 2× lalu dikecilkan."""
     S = 2
 
-    def __init__(self, size):
-        self.n = size; w = size * self.S
-        self.c = Image.new('RGB', (w, w), (12, 11, 11)); self.h = Image.new('L', (w, w), 90)
-        self.r = Image.new('L', (w, w), 190); self.m = Image.new('L', (w, w), 0)
+    def __init__(self, size, tinggi=None):
+        self.n = size; self.nh = tinggi or size; w = size * self.S; t = self.nh * self.S
+        self.c = Image.new('RGB', (w, t), (12, 11, 11)); self.h = Image.new('L', (w, t), 90)
+        self.r = Image.new('L', (w, t), 190); self.m = Image.new('L', (w, t), 0)
         self.d = [ImageDraw.Draw(i) for i in (self.c, self.h, self.r, self.m)]
         self.at = {}
 
@@ -135,8 +135,8 @@ class Atlas:
         self.at[name] = (x, y, w, h); return name
 
     def uv(self, name, pad=1.5):
-        x, y, w, h = self.at[name]; n = self.n
-        return ((x + pad) / n, 1 - (y + h - pad) / n, (x + w - pad) / n, 1 - (y + pad) / n)
+        x, y, w, h = self.at[name]; n, t = self.n, self.nh
+        return ((x + pad) / n, 1 - (y + h - pad) / t, (x + w - pad) / n, 1 - (y + pad) / t)
 
     def pen(self, name):
         x, y, w, h = self.at[name]; S = self.S
@@ -153,7 +153,7 @@ class Atlas:
         self.d[0].text((xy[0] * self.S, xy[1] * self.S), s, font=f, fill=col, anchor='mm')
 
     def bake(self, out, stem, strength=2.0, grain=0.0):
-        n = self.n; dn = lambda i: i.resize((n, n), Image.LANCZOS)
+        dn = lambda i: i.resize((self.n, self.nh), Image.LANCZOS)
         h = np.asarray(dn(self.h), float) / 255
         if grain: h = h + np.random.default_rng(7).normal(0, grain, h.shape)
         return save_set(out, stem, np.asarray(dn(self.c)), h, np.asarray(dn(self.r)), np.asarray(dn(self.m)), strength, wrap=False)

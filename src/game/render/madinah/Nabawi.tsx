@@ -33,7 +33,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing); return t }, [])
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)', RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0); return t }, [])
   const m = useMemo(() => ({
-    walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
+    walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(), rails: N.roofRails(), waves: N.roofWaves(),
     oWalls: N.ottomanWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), outerU: N.plazaUmbrellas(), innerU: N.courtUmbrellas(), shelves: N.shelves(),
     saudi: N.saudiColumns(), ottoman: N.ottomanColumns(),
     zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
@@ -75,10 +75,14 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <Umbrellas list={m.outerU} open={open} />
       <Umbrellas list={m.innerU} open={open} name="payung_dalam" />
       <NabawiGroup kind="roof">
-        <NabawiRoof />
+        <NabawiRoof night={night} />
+      </NabawiGroup>
+      <NabawiGroup kind="rooftop">
         <InstLod name="kubah_geser" items={m.domes} />
         <InstLod name="kubah_hijau" items={m.green} />
         <InstLod name="kubah_perak" items={m.silver} />
+        <InstLod name="nb_langkan" items={m.rails} />
+        <InstLod name="nb_ombak" items={m.waves} />
       </NabawiGroup>
       <NabawiGroup kind="room">
         <NabawiDalam night={night} />

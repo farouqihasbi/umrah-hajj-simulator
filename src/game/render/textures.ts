@@ -235,6 +235,24 @@ export function plazaTexture() {
     }
   }, true)
 }
+/** atap marmer putih perluasan Nabawi: garis kembar abu-abu tiap 6 m dan belah ketupat di persilangannya; satu ubin = 12 m, garisnya di kisi tiang */
+export function roofGridTexture() {
+  return canvasTexture(512, 512, (g, w) => {
+    const P = w / 2; g.fillStyle = '#eef2f5'; g.fillRect(0, 0, w, w)
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = `rgba(150,172,190,${(Math.random() * 0.1).toFixed(3)})`; g.fillRect(c * 64, r * 64, 64, 64) }
+    g.strokeStyle = 'rgba(150,165,180,.3)'; g.lineWidth = 1.5; for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, w); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke() }
+    g.strokeStyle = '#9aa9b5'; g.lineWidth = 4
+    for (let k = 0; k <= 2; k++) for (const o of [-12, 12]) { g.beginPath(); g.moveTo(k * P + o, 0); g.lineTo(k * P + o, w); g.moveTo(0, k * P + o); g.lineTo(w, k * P + o); g.stroke() }
+    for (let a = 0; a <= 2; a++) for (let b = 0; b <= 2; b++) { g.save(); g.translate(a * P, b * P); g.rotate(Math.PI / 4); g.fillStyle = '#eef2f5'; g.fillRect(-19, -19, 38, 38); g.strokeStyle = '#7f909e'; g.lineWidth = 4; g.strokeRect(-19, -19, 38, 38); g.fillStyle = '#8c9caa'; g.fillRect(-8, -8, 16, 16); g.restore() }
+  }, true)
+}
+/** lempeng marmer berselang rona untuk jalur tepi atap (kebiruan) dan atap bangunan lama (putih); satu ubin = 6 m */
+export function roofSlabTexture(rgb: [number, number, number], amount: number) {
+  return canvasTexture(256, 256, (g, w, h) => {
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { const d = (Math.random() - 0.5) * amount; g.fillStyle = `rgb(${rgb.map((v) => Math.round(v + d)).join(',')})`; g.fillRect((c * w) / 6, (r * h) / 6, w / 6 + 1, h / 6 + 1) }
+    g.strokeStyle = 'rgba(110,124,138,.3)'; g.lineWidth = 1.3; g.beginPath(); for (let k = 0; k <= 6; k++) { const q = (k * w) / 6; g.moveTo(q, 0); g.lineTo(q, h); g.moveTo(0, q); g.lineTo(w, q) } g.stroke()
+  }, true)
+}
 /** marmer putih di sekeliling masjid: lempeng 1,5 m bernat tipis; satu ubin = 6 m */
 export function marbleGridTexture() {
   return canvasTexture(256, 256, (g, w, h) => {

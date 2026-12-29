@@ -11,7 +11,8 @@ import { InstLod, NABAWI_LUAR_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { makeLook } from '../people/look'
-import { nabawiRoof, nabawiSitters } from './nabawiModules'
+import { nabawiSitters, roofZones, type RoofKind } from './nabawiModules'
+import { roofGridTexture, roofSlabTexture } from '../textures'
 import { Plaque } from './parts'
 
 // Bagian Masjid Nabawi yang bergerak atau bergantung pada letak pemain. Penataan modul: nabawiModules.ts; tingkat keyakinan: data/nabawiRef.ts.
@@ -19,25 +20,28 @@ import { Plaque } from './parts'
 /** pemain berada di dalam bangunan masjid (perluasan Raja Fahd beserta bangunan lama di tengahnya, atau ujung selatan bangunan lama) */
 export const inNabawi = (x: number, z: number) => (x > MQ.x0 && x < MQ.x1 && z > MQ.zNorth && z < MQ.zWing) || (x > MQ.oldX0 && x < MQ.oldX1 && z >= MQ.zWing && z < MQ.zQibla)
 
-/** `roof`: disembunyikan hanya bila pemain di dalam dan kamera naik di atas atap. `room`: isi ruang shalat, digambar bila pemain di dalam atau dekat bangunan, atau kamera di atas atap */
-export function NabawiGroup({ kind, children }: { kind: 'roof' | 'room'; children: ReactNode }) {
+/** `rooftop`: benda di atas atap, tidak digambar selagi kamera di bawah atap. `roof`: disembunyikan hanya bila pemain di dalam dan kamera naik di atas atap. `room`: isi ruang shalat, digambar bila pemain di dalam atau dekat bangunan, atau kamera di atas atap */
+export function NabawiGroup({ kind, children }: { kind: 'roof' | 'rooftop' | 'room'; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   useFrame(({ camera: c }) => {
     if (!ref.current) return
     const { x, z } = playerPos
-    ref.current.visible = kind === 'roof' ? !(inNabawi(x, z) && c.position.y > MQ.wallH - 0.3) : c.position.y > MQ.wallH || (c.position.x > MQ.x0 - 26 && c.position.x < MQ.x1 + 26 && c.position.z > MQ.zNorth - 26 && c.position.z < MQ.zQibla + 14)
+    ref.current.visible = kind === 'rooftop' ? !inNabawi(c.position.x, c.position.z) || c.position.y > MQ.wallH : kind === 'roof' ? !(inNabawi(x, z) && c.position.y > MQ.wallH - 0.3) : c.position.y > MQ.wallH || (c.position.x > MQ.x0 - 26 && c.position.x < MQ.x1 + 26 && c.position.z > MQ.zNorth - 26 && c.position.z < MQ.zQibla + 14)
   })
   return <group ref={ref}>{children}</group>
 }
 
 /** bidang atap datar; langit-langitnya modul nb_plafon, dan dari jauh (modul itu tidak digambar lagi) sisi bawah bidang inilah yang terlihat */
-export function NabawiRoof() {
-  const geo = useMemo(() => {
-    const p: number[] = [], i: number[] = []
-    for (const r of nabawiRoof()) { const b = p.length / 3; p.push(r.x0, 0, r.z1, r.x1, 0, r.z1, r.x1, 0, r.z0, r.x0, 0, r.z0); i.push(b, b + 1, b + 2, b, b + 2, b + 3) }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(i); g.computeVertexNormals(); return g
+export function NabawiRoof({ night }: { night: boolean }) {
+  const parts = useMemo(() => {
+    const maps = { petak: roofGridTexture(), pinggir: roofSlabTexture([200, 212, 224], 34), lama: roofSlabTexture([232, 236, 239], 12), timbal: roofSlabTexture([112, 118, 126], 14) }
+    return (Object.keys(maps) as RoofKind[]).map((kind) => {
+      const p: number[] = [], uv: number[] = [], i: number[] = [], k = kind === 'petak' ? 12 : 6
+      for (const r of roofZones()) if (r.kind === kind) { const b = p.length / 3; for (const [x, z] of [[r.x0, r.z1], [r.x1, r.z1], [r.x1, r.z0], [r.x0, r.z0]]) { p.push(x, 0, z); uv.push((x - MQ.x0) / k, -(z - MQ.zNorth) / k) } i.push(b, b + 1, b + 2, b, b + 2, b + 3) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(i); g.computeVertexNormals(); return { kind, g, map: maps[kind] }
+    })
   }, [])
-  return <mesh geometry={geo} position={[0, MQ.roof, 0]} receiveShadow><meshStandardMaterial color="#ece6d8" roughness={0.6} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
+  return <group position={[0, MQ.roof, 0]}>{parts.map(({ kind, g, map }) => <mesh key={kind} geometry={g} receiveShadow><meshStandardMaterial map={map} roughness={0.55} side={THREE.DoubleSide} emissiveMap={map} emissive="#ffe6c4" emissiveIntensity={night ? 0.14 : 0} userData={{ noBrick: true }} /></mesh>)}</group>
 }
 
 /**

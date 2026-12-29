@@ -1953,3 +1953,15 @@ Cabang `claude/nabawi-pelataran`, dari `main` (`31e72f9`). Acuan: gambar kiriman
 - **Belum ada**: atap marmer dan hiasan kubah geser, kubah timah atap Utsmani, jendela di bawah kubah geser, anak tangga gerbang. Saat membuka dan menutup, payung masih digambar sebagai kanopi yang mengecil, bukan lengan yang melipat.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+## Masjid Nabawi: atap dan sisi Utsmani (2026-12-29)
+
+Cabang `claude/nabawi-atap`, bertumpuk di atas `claude/nabawi-pelataran` yang belum ditayangkan. Target pemilik proyek: kemiripan 95 persen.
+
+- Rinciannya di `docs/ARSITEKTUR-NABAWI.md`, langkah 7. **Nilai kemiripan sekarang 70 persen** (penilaian mata, `docs/KEMIRIPAN-NABAWI.md`); bagian luar 76, ruang dalam 40.
+- Benda di atas atap tidak digambar selagi kamera berada di bawah atap.
+- **Segitiga per layar**, 11 titik kali 8 arah, kualitas tinggi: paling banyak 280.000. Kualitas rendah tidak diukur ulang di tahap ini.
+- **Uji**: 1.131 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Belum ada**: semua ciri bernilai 0 dan 0,5 di `docs/KEMIRIPAN-NABAWI.md`.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

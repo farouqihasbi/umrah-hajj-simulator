@@ -255,3 +255,12 @@ Keduanya hanya dilihat; motif kain, ukiran dan mesh digambar sendiri di `tools/b
 
 **Sengaja berbeda**: warna hijau zigzag dan kain krem mengikuti gambar payung (2380022); di gambar T1 kainnya putih dan pitanya biru. Kedua gambar tidak sama,
 dan yang khusus payung lebih rinci. Daun pintu pagar tidak digambar supaya gerbangnya selalu terbuka.
+
+## Langkah 7: atap dan sisi Utsmani (2026-12-29)
+
+Acuan: gambar T1. Nilai kemiripannya di `docs/KEMIRIPAN-NABAWI.md`.
+
+- **Atap** (`roofZones`): marmer putih bergaris kembar tiap 6 m, jalur tepi kebiruan 10 m, langkan putih, atap bergelombang 8 m di tepi bangunan lama, dan atap timbal bagian Utsmani. Lebar jalurnya perkiraan.
+- **Kubah geser**: kotak berjendela kisi, bingkai biru, segitiga kuning, bunga biru. Puncaknya tetap 3,55 di atas atap.
+- **Kubah Hijau**: tambur dan kubahnya hijau seluruhnya, berjendela kecil dua baris. Kubah kecil Utsmani berwarna timbal tua.
+- **Pintu Utsmani**: persegi 4 × 4,6 dengan bingkai marmer dan dua pita hijau kosong; tabrakannya ikut menyempit dari 7,2 menjadi 4 m (`OTTOMAN_DOOR`). Ukurannya perkiraan.

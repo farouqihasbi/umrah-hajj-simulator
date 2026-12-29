@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, PLAZA_RING, SERVICES, fenceRuns, MIMBAR, MIMBAR_BOX, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
 import { inPoly } from '../../config/haram'
+import { NABAWI_STEPS, QUBA_STEPS } from '../../data/madinahMission'
 import { MIHRABS, MUWAJAHAH, PILLARS } from '../../data/nabawiOld'
 import { DOME_BAYS, DOME_MAP, DOME_SPAN, SLIDING_DOMES } from './domes'
 import { MARBLE_RING, floorUv } from './pelataran'
@@ -76,11 +77,11 @@ test('tiap pintu tunggal bisa dilalui: 8 m ke dalam dan ke luar dari sumbunya ti
     expect(k - Math.floor(k)).toBeCloseTo(0.5, 5)
   }
 })
-test('bukaan pintu bebas dari ruas dinding padat: orang selebar bahu bisa lewat di tengah dan 2,5 m ke kiri-kanannya', () => {
+test('bukaan pintu bebas dari ruas dinding padat: orang selebar bahu bisa lewat di tengah dan 2,5 m ke kiri-kanannya (1,3 m di pintu Utsmani yang lebih sempit)', () => {
   // kotak tabrakan tiap ruas dinding seperti di Nabawi.tsx: tebal paling sedikit 1,5 m, ditambah 0,4 m jari-jari badan pemain
   const runs = N.wallSolids()
   const solid = (x: number, z: number) => runs.some(({ a, b }) => Math.abs(x - (a[0] + b[0]) / 2) < Math.max(1.5, Math.abs(b[0] - a[0])) / 2 + 0.4 && Math.abs(z - (a[1] + b[1]) / 2) < Math.max(1.5, Math.abs(b[1] - a[1])) / 2 + 0.4)
-  for (const g of N.gateSpots()) for (const o of [-2.5, 0, 2.5]) for (let d = -3; d <= 3; d += 0.25) {
+  for (const g of N.gateSpots()) for (const o of !g.alongX && g.z > MQ.zWing ? [-1.3, 0, 1.3] : [-2.5, 0, 2.5]) for (let d = -3; d <= 3; d += 0.25) {
     const x = g.alongX ? g.x + o : g.x + d, z = g.alongX ? g.z + d : g.z + o
     expect({ g, o, d, solid: solid(x, z) }).toEqual({ g, o, d, solid: false })
   }
@@ -311,11 +312,11 @@ test('bagian luar: dinding Utsmani hanya di selatan perluasan, tiang serambi tid
   const pairs = N.porchPairs(), towers = N.bigGateSolids().towers; expect(pairs.length).toBe(41 * 2)
   for (const d of N.bigDoors()) for (const q of pairs) { const along = d.alongX ? Math.abs(q[0] - d.p[0]) : Math.abs(q[1] - d.p[1]), off = d.alongX ? Math.abs(q[1] - d.p[1]) : Math.abs(q[0] - d.p[0]); if (off < 2) expect(along - N.PORCH_PAIR.half).toBeGreaterThan(GATE.doorW / 2 + 0.4) }
   const nums = N.gateNumbers(), of = (gx: number, gz: number) => nums.filter((n) => Math.hypot(n.p[0] - gx, n.p[2] - gz) < 26).map((n) => n.t)
-  expect(nums.length).toBe(7 * 4 + 2 * 2); expect(of(MQ.x1, -116.3).sort()).toEqual(['33', '35', '٣٣', '٣٥'])
+  expect(nums.length).toBe(7 * 4 + 2 * 2 + 10 * 2); expect(of(MQ.x1, -116.3).sort()).toEqual(['33', '35', '٣٣', '٣٥'])
   expect(of(137.8, MQ.zWing).sort()).toEqual(['37', '٣٧'])
   // dilihat dari luar, nomor 35 di kiri (selatan) sisi timur; tiap angka menempel tepat di muka sebuah menara pintu
   const z = (t: string) => nums.find((n) => n.t === t)!.p[2]; expect(z('35')).toBeGreaterThan(z('33')); expect(z('35')).toBeGreaterThan(z('٣٥'))
-  for (const n of nums) expect(towers.some((r) => n.p[0] > r.x0 - 0.1 && n.p[0] < r.x1 + 0.1 && n.p[2] > r.z0 - 0.1 && n.p[2] < r.z1 + 0.1)).toBe(true)
+  for (const n of nums.slice(0, 32)) expect(towers.some((r) => n.p[0] > r.x0 - 0.1 && n.p[0] < r.x1 + 0.1 && n.p[2] > r.z0 - 0.1 && n.p[2] < r.z1 + 0.1)).toBe(true)
 })
 test('lantai pelataran: marmer putih mengelilingi bangunan di dalam pagar, sudut petak granit tepat di tiang payung', () => {
   for (const s of MOSQUE_WALLS) for (const p of [s.a, s.b]) expect(inPoly(p[0], p[1], MARBLE_RING)).toBe(true)
@@ -323,4 +324,22 @@ test('lantai pelataran: marmer putih mengelilingi bangunan di dalam pagar, sudut
   // seluruh gerbang besar beserta serambi depannya berada di atas marmer
   for (const [x, z] of N.porchPairs()) expect(inPoly(x, z, MARBLE_RING)).toBe(true)
   for (const { p } of N.plazaUmbrellas()) for (const v of floorUv(p[0], p[2])) expect(Math.abs(v * 2 - Math.round(v * 2))).toBeLessThan(1e-6)
+})
+test('atap: pembagian bidangnya menutup luas yang sama, timbal hanya di bagian Utsmani, benda atap tidak menimpa kubah geser, halaman atau menara', () => {
+  const zones = N.roofZones(), A = (l: { x0: number; x1: number; z0: number; z1: number }[]) => l.reduce((t, r) => t + (r.x1 - r.x0) * (r.z1 - r.z0), 0)
+  expect(A(zones)).toBeCloseTo(A(N.nabawiRoof()), 3); for (const k of ['petak', 'pinggir', 'lama', 'timbal']) expect(zones.some((z) => z.kind === k)).toBe(true)
+  for (const z of zones) if (z.kind === 'timbal') { expect(z.z0).toBeGreaterThanOrEqual(MQ.zOttoman); expect(z.x0).toBeGreaterThan(MQ.oldX0 - 6) }
+  for (const m of [...N.roofRails(), ...N.roofWaves()]) {
+    expect(m.p[1]).toBe(MQ.roof); expect(SLIDING_DOMES.some((d) => Math.abs(d[0] - m.p[0]) < 9 && Math.abs(d[1] - m.p[2]) < 9)).toBe(false)
+    expect(N.COURTS.some((c) => m.p[0] > c.x0 - 4 && m.p[0] < c.x1 + 4 && m.p[2] > c.z0 - 1 && m.p[2] < c.z1 + 1)).toBe(false)
+  }
+  for (const m of N.roofWaves()) for (const q of MINARETS) expect(Math.hypot(q[0] - m.p[0], q[1] - m.p[2])).toBeGreaterThan(8)
+})
+test('pintu Utsmani menyempit menjadi 4 m; jalur misi, rombongan dan kunjungan yang menembus dindingnya lewat di tengah pintu', () => {
+  const doors = N.gateSpots().filter((g) => !g.alongX && g.z > MQ.zWing); expect(doors.length).toBe(6)
+  for (const g of doors) { const near = N.wallSolids().filter((r) => r.a[0] === g.x && r.b[0] === g.x).flatMap((r) => [r.a[1], r.b[1]]).map((z) => Math.abs(z - g.z)); expect(Math.min(...near)).toBeCloseTo(N.OTTOMAN_DOOR, 5) }
+  let n = 0
+  for (const steps of [NABAWI_STEPS, QUBA_STEPS]) { let from: Pt | null = null; for (const s of steps) { if (s.zone !== 'city') { from = null; continue } const path: Pt[] = [...(from ? [from] : []), ...(s.route as Pt[])]; from = path.at(-1)!
+    for (let i = 1; i < path.length; i++) for (const x of [MQ.oldX0, MQ.oldX1]) { const [a, b] = [path[i - 1], path[i]]; if ((a[0] - x) * (b[0] - x) >= 0) continue; const z = a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]); if (z < MQ.zWing || z > MQ.zQibla) continue; n++; expect({ s: s.id, z, ok: doors.some((g) => g.x === x && Math.abs(g.z - z) < N.OTTOMAN_DOOR - 0.9) }).toEqual({ s: s.id, z, ok: true }) } } }
+  expect(n).toBeGreaterThan(0)
 })

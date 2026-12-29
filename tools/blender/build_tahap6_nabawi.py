@@ -242,46 +242,6 @@ def nb_eskalator(lod):
     return m
 
 
-def kubah_geser(lod):
-    """kubah geser di atas petak 18 × 18 m: rangka persegi dan kubah berjari-jari 7,35 m yang puncaknya 3,55 m di atas atap dan 16,65 m di atas lantai
-    (sumber: docs/UKURAN.md); y = 0 di permukaan atap, langit-langit ruang di -0,55"""
-    m = Mesh(); n = (32, 16, 8)[lod]; W = world_frame(); r = 7.35; C = -.55
-    kotak(m, W, -9, 9, -9, 9, C, .5, 'gading')
-    if lod < 2: kotak(m, W, -9.2, 9.2, -9.2, 9.2, .42, .62, 'putih'); cincin(m, [(8.1, .55), (7.9, .95), (7.6, 1.05)], 16 if lod == 0 else 8, 'tambur', 4 if lod == 0 else 2, turn=math.pi / 16)
-    y0 = 1.0 if lod < 2 else .5; P = [(a, y0 + b) for a, b in kubah(r, 3.55 - y0, (12, 6, 3)[lod])]
-    cincin(m, P, n, 'marmer', n // 8 if lod < 2 else 2)
-    if lod < 2: putar(m, [(r + .25, .98), (r + .25, 1.2), (r - .02, 1.34)], n, 'emas')
-    if lod == 0:
-        for i in range(16):
-            t = i * math.pi / 8; c, s = V(math.sin(t), 0, math.cos(t)), V(math.cos(t), 0, -math.sin(t)) * .09
-            for (a, b), (a1, b1) in zip(P[:-1], P[1:]): flat(m, [c * (a + .1) - s + V(0, b, 0), c * (a + .1) + s + V(0, b, 0), c * (a1 + .1) + s + V(0, b1 + .06, 0), c * (a1 + .1) - s + V(0, b1 + .06, 0)], 'emas')
-    mustaka(m, 3.55, .8, lod)
-    return m      # sisi dalamnya: nd_kubah_geser di nabawi_dalam.glb
-
-
-def kubah_hijau(lod):
-    """Kubah Hijau: alas persegi bergerigi, tambur 16 jendela, kubah bergaris tengah 16,4 m; y = 0 di permukaan atap"""
-    m = Mesh(); n = (48, 24, 12)[lod]; W = world_frame(); r = 8.2
-    kotak(m, W, -9, 9, -9, 9, -.5, .6, 'gading'); cincin(m, [(r + .15, .5), (r + .05, 5.2)], n, 'tambur', 4 if lod < 2 else 2)
-    P = [(a, 5.2 + b) for a, b in kubah(r + .1, 9.4, (16, 8, 4)[lod], .94)]; cincin(m, P, n, 'sisik', n // 6 if lod < 2 else 3)
-    if lod < 2: putar(m, [(r + .1, 5.0), (r + .45, 5.15), (r + .45, 5.45), (r + .1, 5.6)], n, 'emas'); putar(m, [(r + .1, .5), (r + .4, .6), (r + .4, .95), (r + .1, 1.05)], n, 'emas')
-    if lod == 0:
-        for i in range(4):
-            F = side_frame((NZ, NX, -NZ, -NX)[i], 8.6)
-            for j in range(9): x = -8 + j * 2; kotak(m, F, x - .6, x + .6, .6, 1.35, -.2, .3, 'putih', True); kotak(m, F, x - .28, x + .28, 1.35, 1.75, -.15, .25, 'putih', True)
-        for x in (-8.4, 8.4):
-            for z in (-8.4, 8.4): p = V(x, 0, z); putar(m, [(.8, .5), (.7, 2.4), (.85, 2.5), (.85, 2.75), (.0, 4.2)], 8, 'gading', p)
-    mustaka(m, 14.5, 1.15, lod); return m
-
-
-def kubah_perak(lod):
-    """kubah kecil bagian lama, jari-jari 1 m (diskala), dengan leher"""
-    m = Mesh(); n = (16, 10, 6)[lod]; putar(m, [(1.04, 0), (1.04, .32), (1.0, .36)], n, 'gading')
-    putar(m, [(a, .36 + b) for a, b in kubah(1, 1.02, (7, 4, 2)[lod])], n, 'perak')
-    if lod < 2: putar(m, [(.07, 1.36), (.09, 1.48), (.02, 1.56), (0, 1.9)], 5, 'emas')
-    return m
-
-
 def nb_rak(lod):
     m = Mesh(); W = world_frame(); F = side_frame(NZ, .25); B = side_frame(-NZ, .25); kotak(m, W, -.6, .6, -.25, .25, 0, 1.4, 'kayu')
     for G in (F, B): q4(m, [G(-.56, .06, .01), G(.56, .06, .01), G(.56, 1.34, .01), G(-.56, 1.34, .01)], 'rak')
@@ -447,7 +407,7 @@ def nb_sekat(lod):
     return m
 
 
-NAMA = [nb_eskalator, kubah_geser, kubah_hijau, kubah_perak, nb_rak, nb_sekat, nb_zamzam,
+NAMA = [nb_eskalator, nb_rak, nb_sekat, nb_zamzam,
         ba_lengkung, ba_kubah_panjang, ba_ujung, ba_dinding, ba_gerbang, menara_birali, menara_sudut, kubah_birali, ba_teduh, ba_wudhu, ba_kolam]
 objs = []
 for f in NAMA:
