@@ -46,7 +46,8 @@ import { HaidScreen, LearnMenu, MistakeScreen, PanduanScreen } from './ui/Learn'
 /** zona dari alamat alat uji; yang tidak dikenal diabaikan */
 const zoneOf = (z: string | null): ZoneId => (z && Object.keys(ZONES).includes(z) ? (z as ZoneId) : useGame.getState().zone)
 
-export default function Game() {
+/** `tujuan`: tombol yang ditekan di halaman pembuka (ui/beranda) */
+export default function Game({ tujuan = 'menu' }: { tujuan?: 'menu' | 'belajar' | 'jelajah' }) {
   const screen = useGame((s) => s.screen)
   const bookOpen = useGame((s) => s.bookOpen)
   const certOpen = useGame((s) => s.certOpen)
@@ -182,6 +183,8 @@ export default function Game() {
   const azanOpen = useGame((s) => s.azanOpen), talk = useGame((s) => s.talk), navOpen = useGame((s) => s.navOpen), roleOpen = useGame((s) => s.roleOpen), mgrOpen = useGame((s) => s.mgrOpen)
   // pengaturan pemain: kepekaan kamera dan ukuran teks
   const sens = useGame((s) => s.sens), textSize = useGame((s) => s.textSize), charOpen = useGame((s) => s.charOpen)
+  // sesudah penataan awal di atas, yang selalu kembali ke menu; pemain yang sudah punya progres tidak dipindahkan dari sana
+  useEffect(() => { const s = useGame.getState(); if (tujuan === 'belajar') s.set({ learnOpen: true }); else if (tujuan === 'jelajah' && !s.hasSave()) s.explore('haram') }, [tujuan])
   useEffect(() => { startOffline() }, [])
   useEffect(() => { camRig.sens = sens }, [sens])
   useEffect(() => { document.documentElement.style.fontSize = `${Math.round(16 * textSize)}px` }, [textSize])
