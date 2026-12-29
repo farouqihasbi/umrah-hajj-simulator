@@ -1939,3 +1939,17 @@ Cabang `claude/nabawi-luar`, dari `main` (`126e3ab`). Acuan: sepuluh gambar kiri
 - **Belum ada**: lantai pelataran abu-abu bermotif, warna payung, pagar hijau, bangunan layanan, atap marmer dan kubah gesernya, jendela di bawah kubah geser, anak tangga gerbang. Bukaan pintu Utsmani masih lebih lebar daripada aslinya. Ukuran hiasan perkiraan.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Masjid Nabawi: pelataran, payung, pagar dan bangunan layanan (2026-12-29)
+
+Cabang `claude/nabawi-pelataran`, dari `main` (`31e72f9`). Acuan: gambar kiriman pemilik proyek, `docs/ARSITEKTUR-NABAWI.md`, langkah 6.
+
+- **Lantai**: granit abu-abu berpetak dengan motif merah, hitam dan biru; marmer putih di sekeliling bangunan (`pelataran.ts`, `PlazaFloor.tsx`). Sudut petaknya tepat di tiang payung.
+- **Payung** digambar ulang, terbuka dan terlipat; dua belas payung halaman dalam bertiang marmer putih.
+- **Pagar** hijau tua dengan pilar granit membulat; **bangunan layanan** granit abu-abu bergapura putih. Letak, ukuran tapak dan tabrakannya tidak berubah.
+- Modul-modul ini pindah dari `nabawi.glb` (0,7 MB) ke `nabawi_luar.glb` (1,3 MB).
+- **Segitiga per layar**: kualitas tinggi paling banyak 298.000 (dekat pintu bangunan lama), di luar 277.000 atau kurang; kualitas rendah 182.000.
+- **Uji**: 1.129 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Belum ada**: atap marmer dan hiasan kubah geser, kubah timah atap Utsmani, jendela di bawah kubah geser, anak tangga gerbang. Saat membuka dan menutup, payung masih digambar sebagai kanopi yang mengecil, bukan lengan yang melipat.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

@@ -238,3 +238,20 @@ warna bangunan yang sebenarnya; mesh, tekstur dan gambarnya tidak disalin dan ti
 
 **Sengaja berbeda dari gambar**: bidang di atas pintu dan medali di daun pintu aslinya bertulisan; di sini kosong. Bukaan pintu Utsmani tetap 7,2 m
 (aslinya lebih sempit dan persegi) supaya jalur misi tidak berubah. Anak tangga di depan gerbang belum ada karena lantai permainan datar.
+
+## Langkah 6: pelataran, payung, pagar dan bangunan layanan (2026-12-29)
+
+Acuan: gambar T1 di atas, dan halaman beserta dua puluh gambar model berbayar "Masjid Al Nabawi Umbrella" (TurboSquid 2380022) yang dikirim pemilik proyek.
+Keduanya hanya dilihat; motif kain, ukiran dan mesh digambar sendiri di `tools/blender/build_nabawi_luar.py`.
+
+| Bagian | Bentuk sekarang | Status |
+|---|---|---|
+| Payung terbuka | 26 × 26, tepi kain 14,04; enam lengkungan tiap sisi, sudut runcing; motif kelopak berbelah ketupat biru, leher biru; empat lengan lebar ke sudut, empat sempit, enam belas jari; kerucut tengah dan mustaka sampai 15,9 | ukuran 26 dan 14,04 bersumber; sisanya perkiraan dari gambar |
+| Payung terlipat | delapan bilah krem bergaris emas-hijau, puncak 21,07 | tinggi bersumber, bentuk dari gambar |
+| Tiang payung | umpak persegi, segi delapan granit merah muda, mahkota berpahat, pita tiga bintang, empat lampu berbingkai emas. Dua belas payung halaman dalam: marmer putih bermahkota emas | bentuk dari gambar, ukuran perkiraan |
+| Lantai | granit abu-abu berpetak 26 m dengan empat motif merah, hitam dan biru; marmer putih 16 m di sekeliling bangunan dan di dua halaman samping bangunan Utsmani (`pelataran.ts`) | susunan motif dan lebar marmer perkiraan |
+| Pagar | jeruji hijau tua di atas alas granit, setinggi 2; pilar granit membulat 5,2 | bentuk dari gambar, ukuran perkiraan |
+| Bangunan layanan | granit abu-abu, gapura lengkung putih, atap hijau | bentuk dari gambar, ukuran perkiraan |
+
+**Sengaja berbeda**: warna hijau zigzag dan kain krem mengikuti gambar payung (2380022); di gambar T1 kainnya putih dan pitanya biru. Kedua gambar tidak sama,
+dan yang khusus payung lebih rinci. Daun pintu pagar tidak digambar supaya gerbangnya selalu terbuka.

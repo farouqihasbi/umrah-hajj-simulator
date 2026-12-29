@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test'
 import { BIG_GATES, CHAMBER, DOME, ESCALATORS, FENCE_GATES, GATE, PLAZA_RING, SERVICES, fenceRuns, MIMBAR, MIMBAR_BOX, MINARETS, gateDoors, gateFace, MOSQUE_WALLS, MQ, MUWAJAHAH_Z, NB_BAY, OLD_AXIS, OLD_WALLS, OT_BAY, RAWDAH, solidRuns, type Pt } from '../../config/madinah'
+import { inPoly } from '../../config/haram'
 import { MIHRABS, MUWAJAHAH, PILLARS } from '../../data/nabawiOld'
 import { DOME_BAYS, DOME_MAP, DOME_SPAN, SLIDING_DOMES } from './domes'
+import { MARBLE_RING, floorUv } from './pelataran'
 import * as N from './nabawiModules'
 import { nabawiDalamMods } from './nabawiDalamModules'
 
@@ -314,4 +316,11 @@ test('bagian luar: dinding Utsmani hanya di selatan perluasan, tiang serambi tid
   // dilihat dari luar, nomor 35 di kiri (selatan) sisi timur; tiap angka menempel tepat di muka sebuah menara pintu
   const z = (t: string) => nums.find((n) => n.t === t)!.p[2]; expect(z('35')).toBeGreaterThan(z('33')); expect(z('35')).toBeGreaterThan(z('٣٥'))
   for (const n of nums) expect(towers.some((r) => n.p[0] > r.x0 - 0.1 && n.p[0] < r.x1 + 0.1 && n.p[2] > r.z0 - 0.1 && n.p[2] < r.z1 + 0.1)).toBe(true)
+})
+test('lantai pelataran: marmer putih mengelilingi bangunan di dalam pagar, sudut petak granit tepat di tiang payung', () => {
+  for (const s of MOSQUE_WALLS) for (const p of [s.a, s.b]) expect(inPoly(p[0], p[1], MARBLE_RING)).toBe(true)
+  for (const p of MARBLE_RING) expect(inPoly(p[0], p[1], PLAZA_RING)).toBe(true)
+  // seluruh gerbang besar beserta serambi depannya berada di atas marmer
+  for (const [x, z] of N.porchPairs()) expect(inPoly(x, z, MARBLE_RING)).toBe(true)
+  for (const { p } of N.plazaUmbrellas()) for (const v of floorUv(p[0], p[2])) expect(Math.abs(v * 2 - Math.round(v * 2))).toBeLessThan(1e-6)
 })

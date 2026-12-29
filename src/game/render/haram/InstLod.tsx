@@ -91,11 +91,10 @@ export function useAbrajLight(night: boolean) {
   }, [materials, night])
 }
 
-/** terang lampu model Masjid Nabawi dan Bir Ali, serta model bandara, hotel dan bus (lampu dan jendela kamar hotel) */
+/** kubah dan benda dalam Masjid Nabawi, dan Bir Ali: malam disorot lampu hangat (lampunya sendiri ada di `useNabawiLuarLight`) */
 export function useNabawiLight(night: boolean) {
   const { materials } = useGLTF(NABAWI_URL)
   useEffect(() => {
-    (materials.cahaya as THREE.MeshStandardMaterial).emissiveIntensity = night ? 1.7 : 0.7
     // malam: bangunan disorot lampu dari bawah, didekati dengan pancaran tipis berwarna hangat
     const m = materials.nabawi as THREE.MeshStandardMaterial
     m.emissiveMap = m.map; m.emissive.set('#ffe0ae'); m.emissiveIntensity = night ? 0.3 : 0; m.needsUpdate = true

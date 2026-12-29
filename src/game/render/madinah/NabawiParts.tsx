@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { MQ, SEKAT_NB, type Screen } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { PRAY_POSE } from '../../data/haramPrayer'
-import { InstLod, NABAWI_URL, partsOf } from '../haram/InstLod'
+import { InstLod, NABAWI_LUAR_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { makeLook } from '../people/look'
@@ -44,13 +44,13 @@ export function NabawiRoof() {
  * Payung halaman yang membuka dan menutup sekitar 7 detik saat waktu permainan berganti. Terbuka atau tertutup penuh: dua model berbeda dengan tiga tingkat detail.
  * Selama bergerak: kanopi payung terbuka yang dilipat bersama. Jadwal buka-tutupnya skenario permainan.
  */
-export function Umbrellas({ list, open }: { list: Mod[]; open: boolean }) {
+export function Umbrellas({ list, open, name = 'payung' }: { list: Mod[]; open: boolean; /** `payung_dalam`: bertiang marmer putih, di dua halaman dalam */ name?: 'payung' | 'payung_dalam' }) {
   const [state, setState] = useState<'buka' | 'tutup' | 'gerak'>(open ? 'buka' : 'tutup')
-  const { nodes } = useGLTF(NABAWI_URL), k = useRef(open ? 1 : 0)
+  const { nodes } = useGLTF(NABAWI_LUAR_URL), k = useRef(open ? 1 : 0)
   const g = useMemo(() => {
-    const group = new THREE.Group(), ims = partsOf(nodes, 'payung_lod1').map((m) => { const im = new THREE.InstancedMesh(m.geometry, m.material, list.length); im.frustumCulled = false; group.add(im); return im })
+    const group = new THREE.Group(), ims = partsOf(nodes, `${name}_lod1`).map((m) => { const im = new THREE.InstancedMesh(m.geometry, m.material, list.length); im.frustumCulled = false; group.add(im); return im })
     return { group, ims, M: new THREE.Matrix4(), q: new THREE.Quaternion(), P: new THREE.Vector3(), S: new THREE.Vector3() }
-  }, [nodes, list])
+  }, [nodes, list, name])
   useFrame((_, dt) => {
     const target = open ? 1 : 0
     if (k.current === target) { const s = open ? 'buka' : 'tutup'; if (state !== s) setState(s); return }
@@ -60,7 +60,7 @@ export function Umbrellas({ list, open }: { list: Mod[]; open: boolean }) {
     list.forEach((u, i) => { const s = u.s ?? [1, 1, 1]; g.M.compose(g.P.set(...u.p), g.q, g.S.set(s[0] * w, s[1] * h, s[2] * w)); g.ims.forEach((im) => im.setMatrixAt(i, g.M)) })
     g.ims.forEach((im) => { im.instanceMatrix.needsUpdate = true })
   })
-  return state === 'gerak' ? <primitive object={g.group} /> : <InstLod name={state === 'buka' ? 'payung' : 'payung_tutup'} items={list} shadow />
+  return state === 'gerak' ? <primitive object={g.group} /> : <InstLod name={state === 'buka' ? name : `${name}_tutup`} items={list} shadow />
 }
 
 /** tinggi karpet merah yang digambar (m) */

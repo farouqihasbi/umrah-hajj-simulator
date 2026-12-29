@@ -207,26 +207,39 @@ export function boardTexture(rows: [string, string][]) {
 
 // ---------- Madinah ----------
 /**
- * lantai halaman Masjid Nabawi: ubin halus bersambungan dengan dua rona, bingkai abu-abu, dan motif geometris di tengah tiap petak.
- * Satu pengulangan = satu petak 12 m. Motifnya pendekatan bergaya balok, bukan salinan pola lantai asli.
+ * lantai granit pelataran Masjid Nabawi: satu ubin = 2 × 2 petak payung (52 × 52 m). Petaknya berganti-ganti: ketupat merah putus-putus dengan bujur sangkar
+ * hitam, granit polos berbingkai, segi enam biru dan merah muda, silang merah. Digambar sendiri; susunannya dilihat dari gambar kiriman pemilik proyek
  */
-export function courtyardTexture() {
+export function plazaTexture() {
+  return canvasTexture(1024, 1024, (g, w) => {
+    const P = w / 2, m = w / 52, box = (x: number, y: number, s: number, lw: number, c: string) => { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(x - s / 2, y - s / 2, s, s) }
+    g.fillStyle = '#9aa2a6'; g.fillRect(0, 0, w, w)
+    // lempeng granit 1,3 m yang ronanya berbeda tipis
+    for (let r = 0; r < 40; r++) for (let c = 0; c < 40; c++) { const t = Math.random(); g.fillStyle = `rgba(${t < 0.5 ? '40,54,66' : '214,224,232'},${(Math.abs(t - 0.5) * 0.16).toFixed(3)})`; g.fillRect((c * w) / 40, (r * w) / 40, w / 40, w / 40) }
+    g.strokeStyle = 'rgba(48,60,70,.22)'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k <= 40; k++) { const q = (k * w) / 40; g.moveTo(q, 0); g.lineTo(q, w); g.moveTo(0, q); g.lineTo(w, q) } g.stroke()
+    const RED = '#b5474c', BLACK = '#20262c', PINK = '#cf9a98'
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const cx = (i + 0.5) * P, cy = (j + 0.5) * P, k = j * 2 + i
+      box(cx, cy, 21.5 * m, 0.42 * m, BLACK); box(cx, cy, 20.2 * m, 0.2 * m, BLACK)
+      if (k === 0 || k === 3) {
+        g.save(); g.translate(cx, cy); g.setLineDash([0.95 * m, 0.55 * m]); g.strokeStyle = RED; g.lineWidth = 0.75 * m
+        if (k === 0) { g.beginPath(); g.moveTo(0, -8.2 * m); g.lineTo(8.2 * m, 0); g.lineTo(0, 8.2 * m); g.lineTo(-8.2 * m, 0); g.closePath(); g.stroke(); for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { g.save(); g.translate(a * 7.4 * m, b * 7.4 * m); g.rotate(Math.PI / 4); g.strokeRect(-1.3 * m, -1.3 * m, 2.6 * m, 2.6 * m); g.restore() } g.setLineDash([1.5 * m, 0.5 * m]); box(0, 0, 4 * m, 0.95 * m, BLACK) }
+        else { g.beginPath(); for (const s of [-1, 1]) { g.moveTo(-8 * m, s * 8 * m); g.lineTo(8 * m, -s * 8 * m) } g.moveTo(0, -5.4 * m); g.lineTo(5.4 * m, 0); g.lineTo(0, 5.4 * m); g.lineTo(-5.4 * m, 0); g.closePath(); g.stroke() }
+        g.restore()
+      } else if (k === 1) {
+        // segi enam: tiap yang keempat merah muda
+        g.save(); g.beginPath(); g.rect(cx - 9.6 * m, cy - 9.6 * m, 19.2 * m, 19.2 * m); g.clip(); const R = 0.95 * m, dx = R * Math.sqrt(3)
+        for (let b = -8; b <= 8; b++) for (let a = -7; a <= 7; a++) { const x = cx + a * dx + (b & 1 ? dx / 2 : 0), y = cy + b * R * 1.5; g.beginPath(); for (let q = 0; q < 6; q++) g.lineTo(x + Math.sin((q * Math.PI) / 3) * R * 0.92, y + Math.cos((q * Math.PI) / 3) * R * 0.92); g.closePath(); g.fillStyle = b % 2 === 0 && a % 2 === 0 ? PINK : (a + b) % 2 ? '#7387a3' : '#93a3b8'; g.fill() }
+        g.restore()
+      } else box(cx, cy, 14 * m, 0.24 * m, BLACK)
+    }
+  }, true)
+}
+/** marmer putih di sekeliling masjid: lempeng 1,5 m bernat tipis; satu ubin = 6 m */
+export function marbleGridTexture() {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#f4efe3'; g.fillRect(0, 0, w, h)
-    // ubin berselang rona
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? '#f7f3ea' : '#ece5d5'; g.fillRect(c * 32, r * 32, 32, 32) }
-    // bingkai petak
-    g.fillStyle = '#b9b3a6'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h)
-    g.fillStyle = '#d9d2c2'; g.fillRect(10, 10, w - 20, 6); g.fillRect(10, h - 16, w - 20, 6); g.fillRect(10, 10, 6, h - 20); g.fillRect(w - 16, 10, 6, h - 20)
-    // motif bintang segi delapan di tengah
-    g.save(); g.translate(w / 2, h / 2)
-    g.fillStyle = '#c9c1ae'; g.fillRect(-46, -46, 92, 92); g.rotate(Math.PI / 4); g.fillRect(-46, -46, 92, 92)
-    g.fillStyle = '#f7f3ea'; g.fillRect(-30, -30, 60, 60); g.rotate(-Math.PI / 4); g.fillRect(-30, -30, 60, 60)
-    g.fillStyle = '#9aa58e'; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill()
-    g.restore()
-    // sambungan ubin
-    g.strokeStyle = 'rgba(90,84,70,.28)'; g.lineWidth = 1
-    for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke() }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const v = 238 + Math.round(Math.random() * 9); g.fillStyle = `rgb(${v},${v},${v - 1})`; g.fillRect(c * 64, r * 64, 64, 64) }
+    grain(g, w, h, 5); g.strokeStyle = 'rgba(120,130,140,.35)'; g.lineWidth = 1.4; g.beginPath(); for (let k = 0; k <= 4; k++) { g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.moveTo(0, k * 64); g.lineTo(w, k * 64) } g.stroke()
   }, true)
 }
 /** fasad gedung: satu ubin = 4x4 jendela (16 m x 14 m) */

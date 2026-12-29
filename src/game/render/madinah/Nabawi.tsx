@@ -1,11 +1,12 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, PLAZA, RAWDAH, SERVICES, SERVICE_H, STRIP, fenceRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
 import { useGame } from '../../state/store'
 import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
-import { carpetTexture, courtyardTexture } from '../textures'
+import { carpetTexture } from '../textures'
 import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas } from './NabawiParts'
+import { PlazaFloor } from './PlazaFloor'
 import { GateNumbers } from './GateNumbers'
 import { NabawiDalam } from './NabawiDalam'
 import { mukabbariyahPosts } from './nabawiDalamModules'
@@ -28,13 +29,12 @@ function Run({ a, b, h }: { a: Pt; b: Pt; h: number }) {
 export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; crowd: number }) {
   useNabawiLight(night); useNabawiLuarLight(night)
   const quality = useGame((s) => s.quality)
-  const marble = useMemo(() => { const t = courtyardTexture(); t.repeat.set((PLAZA.x1 - PLAZA.x0) / 12, (STRIP.z1 - PLAZA.z0) / 12); return t }, [])
   const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
   const redOld = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing); return t }, [])
   const green = useMemo(() => { const t = carpetTexture('#1f8a48', 'rgba(255,240,190,.6)', RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0); return t }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: N.silverDomes(),
-    oWalls: N.ottomanWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), umbrellas: [...N.plazaUmbrellas(), ...N.courtUmbrellas()], shelves: N.shelves(),
+    oWalls: N.ottomanWalls(), oGates: N.ottomanGates(), pairs: N.porchPairs(), minarets: (['menara_nb104', 'menara_nb70', 'menara_utama', 'menara_salam'] as const).map((k) => ({ k, items: N.minaretMods(k) })), g5: N.bigGateMods('utama'), g3: N.bigGateMods('tiga'), gFahd: N.bigGateMods('fahd'), esc: N.escalatorMods(), solids: N.wallSolids(), big: N.bigGateSolids(), outerU: N.plazaUmbrellas(), innerU: N.courtUmbrellas(), shelves: N.shelves(),
     saudi: N.saudiColumns(), ottoman: N.ottomanColumns(),
     zamzam: N.ZAMZAM.map(([x, z]) => ({ p: [x, 0, z] as [number, number, number] })),
   }), [])
@@ -53,7 +53,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <CuboidCollider args={[(CHAMBER.x1 - CHAMBER.x0) / 2, 3.5, (CHAMBER.z1 - CHAMBER.z0) / 2]} position={[(CHAMBER.x0 + CHAMBER.x1) / 2, 3.5, (CHAMBER.z0 + CHAMBER.z1) / 2]} />
         {[MIMBAR_BOX, DAKKA_BOX].map((b, i) => <CuboidCollider key={`b${i}`} args={[(b.x1 - b.x0) / 2, 1.5, (b.z1 - b.z0) / 2]} position={[(b.x0 + b.x1) / 2, 1.5, (b.z0 + b.z1) / 2]} />)}
         {mukabbariyahPosts().map(([x, z]) => <CylinderCollider key={`k${x},${z}`} args={[1.2, 0.3]} position={[x, 1.2, z]} />)}
-        {m.umbrellas.map(({ p }, i) => <CylinderCollider key={`u${i}`} args={[3, 0.9]} position={[p[0], 3, p[2]]} />)}
+        {[...m.outerU, ...m.innerU].map(({ p }, i) => <CylinderCollider key={`u${i}`} args={[3, 0.9]} position={[p[0], 3, p[2]]} />)}
         {m.saudi.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.7]} position={[x, 3, z]} />)}
         {m.ottoman.map(([x, z], i) => <CylinderCollider key={`o${i}`} args={[3, 0.5]} position={[x, 3, z]} />)}
         <ScreenColliders list={NABAWI_SCREENS} />
@@ -72,7 +72,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <InstLod name="nb_gerbang5" items={m.g5} shadow />
       <InstLod name="nb_gerbang3" items={m.g3} shadow />
       <InstLod name="nb_gerbang_fahd" items={m.gFahd} shadow />
-      <Umbrellas list={m.umbrellas} open={open} />
+      <Umbrellas list={m.outerU} open={open} />
+      <Umbrellas list={m.innerU} open={open} name="payung_dalam" />
       <NabawiGroup kind="roof">
         <NabawiRoof />
         <InstLod name="kubah_geser" items={m.domes} />
@@ -91,9 +92,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       </NabawiGroup>
 
       {/* lantai halaman, karpet ruang shalat, lantai marmer halaman dalam, karpet hijau Raudhah */}
-      <mesh position={[(PLAZA.x0 + PLAZA.x1) / 2, 0.03, (PLAZA.z0 + STRIP.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[PLAZA.x1 - PLAZA.x0, STRIP.z1 - PLAZA.z0]} /><meshStandardMaterial map={marble} roughness={0.35} />
-      </mesh>
+      <PlazaFloor night={night} />
       <mesh position={[(MQ.x0 + MQ.x1) / 2, CARPET_Y, (MQ.zNorth + MQ.zWing) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth]} /><meshStandardMaterial map={red} roughness={0.9} emissiveMap={red} emissive="#ffe0ae" emissiveIntensity={night ? 0.35 : 0.08} />
       </mesh>

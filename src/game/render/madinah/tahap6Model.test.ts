@@ -29,9 +29,13 @@ test('tiap modul punya tiga tingkat detail yang makin ringan dan muat di bola pe
   }
   for (const p of PROP_NAMES) expect(LY.tris(p), p).toBeLessThan(1500)
 })
+test('bahan yang diatur terang lampunya ada di berkasnya', () => {
+  const mats = (f: string) => { const b = readFileSync(join(import.meta.dir, `../../../../public/assets/buildings/${f}.glb`)); return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).materials as { name: string }[]).map((m) => m.name) }
+  expect(mats('nabawi')).toContain('nabawi'); for (const n of ['nb_luar', 'cahaya']) expect(mats('nabawi_luar')).toContain(n)
+})
 test('ukuran yang bersumber', () => {
   expect(NL.box('menara_nb104_lod0').max[1]).toBeCloseTo(104, -0.5); expect(NL.box('menara_nb70_lod0').max[1]).toBeCloseTo(70, -0.5); for (const k of ['menara_utama', 'menara_salam']) expect(NL.box(`${k}_lod0`).max[1]).toBeCloseTo(70, -0.5); expect(NB.box('menara_birali_lod0').max[1]).toBeCloseTo(64, -0.5)
-  expect(NB.box('payung_lod0').max[1]).toBeCloseTo(14.04, 1); expect(NB.box('payung_tutup_lod0').max[1]).toBeCloseTo(21.07, 1); expect(NB.box('payung_lod0').max[0] * 2).toBeCloseTo(26, 0)
+  /* tepi kain 14,04 m; mustakanya sampai 15,9 m */ expect(NL.box('payung_lod0').max[1]).toBeCloseTo(15.9, 1); expect(NL.box('payung_tutup_lod0').max[1]).toBeCloseTo(21.07, 1); expect(NL.box('payung_lod0').max[0] * 2).toBeCloseTo(26, 0)
   const bus = LY.box('bus_lod1'); expect(bus.max[1]).toBeCloseTo(3.68, 1)
   expect(MINARETS.length).toBe(10); expect(N.birAliDomes().length).toBe(13); expect(N.birAliTowers().length + 1).toBe(5)
   expect(N.plazaUmbrellas().length).toBe(250)

@@ -5,22 +5,24 @@ import { along, type Mod, type ModSpec } from '../haram/modules'
 import { DOME_BAYS, DOME_SPAN, SLIDING_DOMES } from './domes'
 
 /** Penataan modul Masjid Nabawi dan Masjid Bir Ali (public/assets/buildings/nabawi.glb, tools/blender/build_tahap6_nabawi.py). Data murni, dipakai tampilan dan tabrakan. */
-export type NabawiModName = 'nb_eskalator' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'nb_rak' | 'nb_zamzam' | 'nb_sekat' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
-  | 'payung' | 'payung_tutup' | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
+export type NabawiModName = 'nb_eskalator' | 'nb_rak' | 'nb_zamzam' | 'nb_sekat' | 'kubah_geser' | 'kubah_hijau' | 'kubah_perak'
+  | 'ba_lengkung' | 'ba_kubah_panjang' | 'ba_ujung' | 'ba_dinding' | 'ba_gerbang' | 'menara_birali' | 'menara_sudut' | 'kubah_birali' | 'ba_teduh' | 'ba_wudhu' | 'ba_kolam'
 export const NABAWI_MODULES: Record<NabawiModName, ModSpec> = {
   nb_eskalator: { lod: [30, 80], r: 10.8, cy: 6.3 },
-  nb_pagar: { lod: [24, 70], r: 2.5, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.6, cy: 3.2 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 }, nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
+  nb_rak: { lod: [12, 40], r: 1.1, cy: 0.7 }, nb_zamzam: { lod: [10, 30], r: 1, cy: 0.6 },
   nb_sekat: { lod: [9, 32], r: 1.6, cy: 0.95, far: 120 }, kubah_geser: { lod: [55, 170], r: 13.6, cy: 2.2 }, kubah_hijau: { lod: [90, 260], r: 16.4, cy: 9.2 }, kubah_perak: { lod: [18, 60], r: 1.8, cy: 0.9 },
-  payung: { lod: [40, 110], r: 19.7, cy: 7 }, payung_tutup: { lod: [40, 120], r: 10.7, cy: 10.5 },
+ 
   ba_lengkung: { lod: [24, 65], r: 7.2, cy: 5.5 }, ba_kubah_panjang: { lod: [24, 65], r: 6.6, cy: 2.5 }, ba_ujung: { lod: [24, 65], r: 4.8, cy: 2.6 }, ba_dinding: { lod: [30, 95], r: 9.4, cy: 8.4 }, ba_gerbang: { lod: [45, 130], r: 11.3, cy: 10 },
   menara_birali: { lod: [80, 220], r: 32.6, cy: 31.9 }, menara_sudut: { lod: [60, 170], r: 13.5, cy: 13 }, kubah_birali: { lod: [14, 45], r: 2.1, cy: 1.2 }, ba_teduh: { lod: [35, 100], r: 9.3, cy: 3.5 }, ba_wudhu: { lod: [35, 100], r: 11.9, cy: 2.5 }, ba_kolam: { lod: [25, 80], r: 4, cy: 1.1 },
 }
 /** Bagian luar masjid: dinding, gerbang dan menara (public/assets/buildings/nabawi_luar.glb, tools/blender/build_nabawi_luar.py) */
-export type NabawiLuarModName = 'nb_dinding' | 'nb_dinding_lama' | 'nb_gerbang' | 'nb_gerbang_lama' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | MinaretKind
+export type NabawiLuarModName = 'nb_dinding' | 'nb_dinding_lama' | 'nb_gerbang' | 'nb_gerbang_lama' | 'nb_gerbang5' | 'nb_gerbang3' | 'nb_gerbang_fahd' | 'nb_pagar' | 'nb_pilar' | 'nb_layanan' | 'payung' | 'payung_tutup' | 'payung_dalam' | 'payung_dalam_tutup' | MinaretKind
 export type MinaretKind = 'menara_nb104' | 'menara_nb70' | 'menara_utama' | 'menara_salam'
 export const NABAWI_LUAR_MODULES: Record<NabawiLuarModName, ModSpec> = {
   nb_dinding: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_dinding_lama: { lod: [30, 95], r: 7.4, cy: 6.5 }, nb_gerbang: { lod: [45, 130], r: 10.3, cy: 7.6 }, nb_gerbang_lama: { lod: [45, 130], r: 10.3, cy: 7.6 },
   nb_gerbang5: { lod: [45, 130], r: 24.5, cy: 8.5 }, nb_gerbang3: { lod: [45, 130], r: 19, cy: 8.5 }, nb_gerbang_fahd: { lod: [45, 130], r: 25.5, cy: 10 },
+  nb_pagar: { lod: [24, 70], r: 2.6, cy: 1 }, nb_pilar: { lod: [22, 70], r: 3.2, cy: 2.8 }, nb_layanan: { lod: [40, 120], r: 11.6, cy: 3.6 },
+  payung: { lod: [34, 80], r: 19.7, cy: 7 }, payung_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 }, payung_dalam: { lod: [34, 80], r: 19.7, cy: 7 }, payung_dalam_tutup: { lod: [36, 110], r: 10.7, cy: 10.5 },
   menara_nb104: { lod: [60, 170], r: 52.3, cy: 51.8 }, menara_nb70: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_utama: { lod: [50, 150], r: 35.3, cy: 34.8 }, menara_salam: { lod: [50, 150], r: 35.3, cy: 34.8 },
 }
 const at = (x: number, z: number, y = 0): Mod => ({ p: [x, y, z] })
@@ -76,7 +78,7 @@ export function plazaLabels(): Label[] {
     const lines = [`Gerbang ${g.n} · Gate ${g.n}`, `بوابة ${g.n.replace('–', ' - ')}`], ux = Math.cos(ang) * (g.half + 0.1), uz = Math.sin(ang) * (g.half + 0.1)
     for (const sd of [1, -1]) out.push({ lines, p: [g.x - ux * sd + nx * sd * 0.72, 3.5, g.z - uz * sd + nz * sd * 0.72], ry: Math.atan2(nx * sd, nz * sd), w: 3.2 })
   }
-  for (const v of SERVICES) for (const sd of [1, -1]) out.push({ lines: [`${v.n} · Toilet · Wudu`, 'دورات المياه · وضوء'], p: [v.x, SERVICE_H - 1.35, v.z + sd * (v.d / 2 + 0.2)], ry: sd > 0 ? 0 : Math.PI, w: 5.4 })
+  for (const v of SERVICES) for (const sd of [1, -1]) out.push({ lines: [`${v.n} · Toilet · Wudu`, 'دورات المياه · وضوء'], p: [v.x, SERVICE_H - 1.35, v.z + sd * (v.d / 2 + 0.45)], ry: sd > 0 ? 0 : Math.PI, w: 5.4 })
   return out
 }
 /** titik tengah tiap pintu tunggal (dinding luar dan dinding bangunan lama), dengan arah dindingnya */
@@ -305,9 +307,11 @@ const nearBigGate = (x: number, z: number) => BIG_GATES.some((g) => {
  * Tiang payung di kisi 26 m: di dalam pagar (paling sedikit 9 m dari pagar), 14 m dari dinding masjid, di luar bangunan layanan,
  * poros jalan dan depan gerbang. Dari titik kisi yang lolos diambil 250 yang terdekat ke masjid. Jumlah dari sumber; LETAKNYA perkiraan.
  */
+/** satu titik kisi payung: 13 m di timur sumbu Gerbang Raja Fahd */
+export const umbrellaOrigin: Pt = [(MQ.x0 + MQ.x1) / 2 + UMBRELLA_PITCH / 2, 1]
 export function plazaUmbrellas(): Mod[] {
   // kisi simetris terhadap sumbu Gerbang Raja Fahd: tiang 13 m di kiri dan kanan sumbu
-  const ox = (MQ.x0 + MQ.x1) / 2 + UMBRELLA_PITCH / 2, oz = 1
+  const [ox, oz] = umbrellaOrigin
   const c: { x: number; z: number; i: number; j: number; d: number }[] = []
   for (let i = -14; i <= 14; i++) for (let j = -22; j <= 6; j++) {
     const x = ox + i * UMBRELLA_PITCH, z = oz + j * UMBRELLA_PITCH
