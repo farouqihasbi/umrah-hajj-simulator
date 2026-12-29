@@ -338,6 +338,8 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Lampu**: lentera di balok dan di lengan lampu gantung menjadi porselen putih bergaris biru; lingkar lampu gantung diperbesar 1,6 kali.
 - **Rak mushaf kayu** (`nd_rak_kayu`, `RAUDHAH_WOOD_SHELVES`): dua buah di baris tiang selatan Raudhah. Menahan pemain.
 - **Kipas angin gantung** (`nd_kipas`) di petak tanpa lampu gantung di sekitar Raudhah; diam. Mangkuk porselen lampu gantung diperbesar.
+- **Mihrab Utsmani**: mawar besar bertepi lekuk di dinding di atasnya. **Mihrab Nabawi**: dua bilah kisi kuningan bersandar di kiri dan kanannya.
+- **Bidang tipis** (bilah kipas, siku gapura, bilah kisi) dibuat dua muka berjarak 8 mm (`dua`), karena muka rangkap dihapus saat mesh dirapikan.
 - **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
-- **Belum dibuat**: tangga gapura dan jam dinding.
+- **Belum dibuat**: jam dinding.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

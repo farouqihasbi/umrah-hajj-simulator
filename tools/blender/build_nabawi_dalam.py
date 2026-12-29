@@ -510,6 +510,10 @@ def sisi(m, P, luar, reg, T=None, bahan='dalam'):
     if n.dot(luar) < 0: P, T = P[::-1], T[::-1]
     m.quad(bahan, P, [(x0 + a * (x1 - x0), y0 + b * (y1 - y0)) for a, b in T])
 SEGI = [(0, 0), (1, 0), (1, 1), (0, 1)]
+def dua(m, P, n, reg, T=None, bahan='dalam'):
+    """bidang tipis yang terlihat dari dua sisi: dua muka berjarak 8 mm, supaya tidak dianggap rangkap dan dihapus saat mesh dirapikan"""
+    n = n.normalized()
+    for s in (1, -1): sisi(m, [q + n * (.004 * s) for q in P], n * s, reg, T, bahan)
 def kot(m, x0, x1, y0, y1, z0, z1, reg, gambar=False, alas=True):
     """kotak; gambar=True menempel petak atlas utuh di muka depan dan belakangnya"""
     for z, n in ((z1, V(0, 0, 1)), (z0, V(0, 0, -1))): sisi(m, [V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)], n, reg, SEGI if gambar else None)
@@ -564,6 +568,12 @@ def nd_mihrab_nabawi(lod):
             for i in range(15): x = -1.75 + i * .25; sisi(m, [V(x - .12, a, z * 1.1 + (.06 if z > 0 else -.02)), V(x + .12, a, z * 1.1 + (.06 if z > 0 else -.02)), V(x, a + .3, z * 1.1 + (.06 if z > 0 else -.02))], n, 'emas')
     for s in (-1, 1): sisi(m, [V(s * t, a, z0), V(s * t, a, z1), V(0, b, .5)], V(s, .5, 0), 'marmer_muda')
     if lod < 2: putar(m, [(.09, 0), (.13, .1), (.05, .2), (0, .42)], 6, V(0, b - .06, .5), 'emas')
+    # dua bilah kisi kuningan yang bersandar miring di kiri dan kanan badan mihrab
+    for s in (-1, 1):
+        P = [V(s * 2.32, 0, .62), V(s * 2.32, 0, 1.06), V(s * 1.78, 4.75, 1.06), V(s * 1.78, 4.75, .62)]
+        dua(m, P, V(s, .12, 0), 'kisi_emas', [(0, 0), (.3, 0), (.3, 1), (0, 1)])
+        if lod == 0:
+            for z in (.62, 1.06): sisi(m, [V(s * 2.32, 0, z - .03), V(s * 2.32, 0, z + .03), V(s * 1.78, 4.75, z + .03), V(s * 1.78, 4.75, z - .03)], V(s, .2, 0), 'emas')
     return m
 
 
@@ -580,6 +590,13 @@ def nd_rak(lod, rangka='emas', punggung='kisi_emas'):
     return m
 
 
+def nd_mihrab_utsmani(lod):
+    """Mihrab Utsmani dari Rhino, dengan mawar besar bertepi lekuk di dinding di atasnya (tanpa huruf)"""
+    m = ubah_rhino('nd_mihrab_utsmani', lod, lambda q: q); k = 32 if lod == 0 else 16 if lod == 1 else 8; R = lambda i: 1.15 * (1 + (.07 * math.cos(i / k * 16 * math.pi) if lod == 0 else 0))
+    sisi(m, [V(R(i) * math.cos(i / k * math.tau), 7.55 + R(i) * math.sin(i / k * math.tau), .06) for i in range(k)], V(0, 0, 1), 'roset', [(.5 + .5 * math.cos(i / k * math.tau), .5 + .5 * math.sin(i / k * math.tau)) for i in range(k)])
+    return m
+
+
 def nd_rak_kayu(lod): return nd_rak(lod, 'kayu', 'kayu')
 
 
@@ -589,7 +606,7 @@ def nd_kipas(lod):
     if lod < 2: putar(m, [(0, 6.93), (.13, 6.97), (.13, 7.08), (.03, 7.14)], 8 if lod == 0 else 5, V(0, 0, 0), 'putih')
     for i in range(3):
         a = i * math.tau / 3; c, s = math.cos(a), math.sin(a); P = [V(c * r - s * w, 7.0, s * r + c * w) for r, w in ((.1, -.05), (.85, -.09), (.85, .09), (.1, .05))]
-        for n in (V(0, 1, 0), V(0, -1, 0)): sisi(m, P, n, 'putih')
+        dua(m, P, V(0, 1, 0), 'putih')
     return m
 
 
@@ -598,16 +615,15 @@ def nd_gapura(lod):
     m = Mesh(); W = 1.78; ulir = [(.05, .6 + i * .12) if i % 2 == 0 else (.068, .6 + i * .12) for i in range(31)] if lod == 0 else [(.06, .6), (.06, 4.2)]
     for s in (-1, 1): putar(m, [(.09, 0), (.09, .5), (.05, .56)] + ulir + [(.07, 4.26), (.07, 4.32)], 7 if lod == 0 else 4, V(s * W, 0, 0), 'emas')
     kot(m, -W - .12, W + .12, 4.3, 4.92, -.035, .035, 'papan_hijau', True)
-    for z, n in ((.03, V(0, 0, 1)), (-.03, V(0, 0, -1))):
-        for s in (-1, 1):
-            sisi(m, [V(s * W, 4.3, 0), V(s * (W - 1.0), 4.3, 0), V(s * W, 3.3, 0)], n, 'kisi_emas', [(0, 1), (.9, 1), (0, .1)])
-            if lod < 2: sisi(m, [V(s * 1.5, 4.92, 0), V(s * .42, 4.92, 0), V(s * .5, 5.3, 0)], n, 'emas')
-        if lod < 2:
-            sisi(m, [V(.46 * math.cos(i / 9 * math.pi), 5.42 + .46 * math.sin(i / 9 * math.pi), z * .3) for i in range(18)], n, 'emas'); sisi(m, [V(.39 * math.cos(i / 9 * math.pi), 5.42 + .39 * math.sin(i / 9 * math.pi), z) for i in range(18)], n, 'hijau_tua')
+    for s in (-1, 1):
+        dua(m, [V(s * W, 4.3, 0), V(s * (W - 1.0), 4.3, 0), V(s * W, 3.3, 0)], V(0, 0, 1), 'kisi_emas', [(0, 1), (.9, 1), (0, .1)])
+        if lod < 2: dua(m, [V(s * 1.5, 4.92, 0), V(s * .42, 4.92, 0), V(s * .5, 5.3, 0)], V(0, 0, 1), 'emas')
+    if lod < 2:
+        for z, n in ((.03, V(0, 0, 1)), (-.03, V(0, 0, -1))): sisi(m, [V(.46 * math.cos(i / 9 * math.pi), 5.42 + .46 * math.sin(i / 9 * math.pi), z * .3) for i in range(18)], n, 'emas'); sisi(m, [V(.39 * math.cos(i / 9 * math.pi), 5.42 + .39 * math.sin(i / 9 * math.pi), z) for i in range(18)], n, 'hijau_tua')
     return m
 
 
-SENDIRI = {'nd_lampu_lama': nd_lampu_lama, 'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_rak_kayu': nd_rak_kayu, 'nd_kipas': nd_kipas, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
+SENDIRI = {'nd_mihrab_utsmani': nd_mihrab_utsmani, 'nd_lampu_lama': nd_lampu_lama, 'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_rak_kayu': nd_rak_kayu, 'nd_kipas': nd_kipas, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
 def buat(n, l): return SENDIRI[n](l) if n in SENDIRI else baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, uv_kubah if n == 'nd_kubah_lama' else uv, bahan=lambda q: 'dalam' if q['b'] == 'quba' else q['b'], cermin_z=n not in SEARAH)
 objs = {}
 for n in TATA['mods']:
