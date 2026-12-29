@@ -221,8 +221,17 @@ for n, c1, c2 in (('muka', (240, 230, 208), GT), ('arabes', None, None)):
         for j in range(5): line(n, [(0, j * 45), (200, j * 45)], 1.6, GT, 92, 140); [line(n, [(i * 50 + (j % 2) * 25, j * 45), (i * 50 + (j % 2) * 25, j * 45 + 45)], 1.2, GT, 96, 140) for i in range(5)]
         for sx in (30, 170): poli(n, bulat(sx, 34, 25), (232, 212, 190), 120, 140, 0); line(n, bulat(sx, 34, 25), 1.6, GT, 150, 140); sulur_petak(n, sx - 17, 17, sx + 17, 51, 3, 3, (206, 184, 158), 160, 140)
     else:
-        for i in range(5):
-            for j in range(4): cx, cy = 20 + i * 40, 22.5 + j * 45; bintang(n, cx, cy, 18, 2.2, *EM); bintang(n, cx, cy, 9, 1.8, (150, 48, 44), 120, 90, 0, pts=4); [poli(n, bulat(cx + sx * 20, cy + 22.5, 3.4, 10), HJ, 130, 90, 0) for sx in (-1, 1)]
+        # muka atas mihrab: tatahan marmer hitam di atas putih. Tepi bergerigi, sulur berpilin di kedua sudut atas, titik jingga, dan susunan batu berundak di kiri kanan lengkung
+        urat(n, 7, (226, 223, 216)); HM = (30, 28, 32); JG = (206, 84, 44)
+        for i in range(25): rect(n, i * 8, 0, i * 8 + 4, 5, HM, 110, 70); rect(n, i * 8 + 4, 175, i * 8 + 8, 180, HM, 110, 70)
+        for j in range(22): rect(n, 0, j * 8 + 4, 5, j * 8 + 8, HM, 110, 70); rect(n, 195, j * 8, 200, j * 8 + 4, HM, 110, 70)
+        line(n, [(9, 9), (191, 9), (191, 171), (9, 171), (9, 9)], 1.6, HM, 110, 70)
+        for sx in (-1, 1):
+            X = lambda v: 100 + sx * v
+            line(n, [(X(46 + 20 * math.cos(t / 10 * math.pi)), 34 + 20 * math.sin(t / 10 * math.pi)) for t in range(-4, 13)], 4.5, HM, 110, 70); line(n, [(X(46 + 9 * math.cos(t / 10 * math.pi)), 34 + 9 * math.sin(t / 10 * math.pi)) for t in range(6, 24)], 3.5, HM, 110, 70)
+            line(n, [(X(78 + 12 * math.cos(t / 10 * math.pi)), 30 + 12 * math.sin(t / 10 * math.pi)) for t in range(2, 19)], 3.5, HM, 110, 70); line(n, [(X(66), 36), (X(72), 60), (X(86), 78)], 3.5, HM, 110, 70); line(n, [(X(26), 22), (X(14), 16), (X(4), 22)], 3.5, HM, 110, 70)
+            for a, b, r in ((46, 34, 4.2), (78, 30, 3.6), (88, 60, 3.6), (22, 40, 3.2), (62, 14, 3)): poli(n, bulat(X(a), b, r, 12), JG, 126, 70, 0)
+            for j in range(9): rect(n, X(84) - 5 + (j % 2) * 5 - 2.5, 92 + j * 9, X(84) + (j % 2) * 5 + 2.5, 97 + j * 9, HM, 110, 70)
 fill('friz', GD, 128, 140); sulur('friz', 30, 15, 25, (243, 234, 214), 180, 140, 0)
 for y in (4, 56): line('friz', [(-2, y), (202, y)], 4, *EM)
 fill('piring', EM[0], 100, 90, LG)
@@ -248,7 +257,7 @@ for j in range(0, 9, 2): P = [(i * 9.2, j * 10 + (5 if i % 2 else -4)) for i in 
 fill('sinar', PT, 128, 70)
 for i in range(0, 25, 2):                                             # batu pancar saling mengunci
     x0, x1 = i * 228 / 25, (i + 1) * 228 / 25; poli('sinar', [(x0, 62), (x0, 40), (x0 + 3, 36), (x0 - 2, 26), (x0, 20), (x0, -2), (x1, -2), (x1, 20), (x1 + 2, 26), (x1 - 3, 36), (x1, 40), (x1, 62)], HT, 128, 70, 0)
-line('sinar', [(0, 3), (228, 3)], 4, *EM); line('sinar', [(0, 57), (228, 57)], 4, *EM)
+[poli('sinar', bulat((i + .5) * 228 / 25, 30, 2.6, 8), (206, 84, 44), 126, 70, 0) for i in range(1, 25, 2)]; line('sinar', [(0, 3), (228, 3)], 4, *EM); line('sinar', [(0, 57), (228, 57)], 4, *EM)
 fill('pita_emas', (188, 142, 62), 110, 95, LG); sulur('pita_emas', 14, 8, 14, (244, 210, 130), 195, 70, LG)
 for y in (2, 26): line('pita_emas', [(-2, y), (230, y)], 2.4, (244, 210, 130), 200, 70, LG)
 fill('kisi_ac', (62, 44, 22), 60, 140, 60); [line('kisi_ac', [(2, y), (58, y)], 2.6, *EM) for y in range(5, 40, 6)]; bingkai('kisi_ac', 2, 4, *EM)
@@ -631,6 +640,8 @@ def nd_gapura(lod):
         dua(m, [V(s * W, 4.3, 0), V(s * (W - 1.0), 4.3, 0), V(s * W, 3.3, 0)], V(0, 0, 1), 'kisi_emas', [(0, 1), (.9, 1), (0, .1)])
         if lod < 2: dua(m, [V(s * 1.5, 4.92, 0), V(s * .42, 4.92, 0), V(s * .5, 5.3, 0)], V(0, 0, 1), 'emas')
     if lod < 2:
+        if lod == 0:
+            for i in range(14): a = i / 14 * math.tau; dua(m, [V(.44 * math.cos(a - .15), 5.42 + .44 * math.sin(a - .15), 0), V(.44 * math.cos(a + .15), 5.42 + .44 * math.sin(a + .15), 0), V(.63 * math.cos(a), 5.42 + .63 * math.sin(a), 0)], V(0, 0, 1), 'emas')
         for z, n in ((.03, V(0, 0, 1)), (-.03, V(0, 0, -1))): sisi(m, [V(.46 * math.cos(i / 9 * math.pi), 5.42 + .46 * math.sin(i / 9 * math.pi), z * .3) for i in range(18)], n, 'emas'); sisi(m, [V(.39 * math.cos(i / 9 * math.pi), 5.42 + .39 * math.sin(i / 9 * math.pi), z) for i in range(18)], n, 'hijau_tua')
     return m
 
