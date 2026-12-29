@@ -215,7 +215,7 @@ Menggantikan bagian dalam sederhana dari langkah 1 dan 2. Denah, kisi tiang dan 
 - **Perluasan Raja Fahd**: tiang bermahkota, lengkung belang, plafon petak, lampu tiang, sisi dalam 27 kubah geser.
 - **Bagian Utsmani**: tiang bergelang, lengkung dan kubah berhias, balok dengan lampu, dinding kiblat, tiga mihrab, mimbar, mukabbariyah, Dakkat al-Aghawat.
 - **Kamar makam**: dua belas petak pagar, hanya sisi luar. Bagian dalamnya tidak digambarkan.
-- **Belum dibuat**: tangga mukabbariyah, pagar rendah kuningan Raudhah, medali di pendentif.
+- **Belum dibuat**: tangga mukabbariyah, pagar rendah kuningan Raudhah. (Medali pendentif dibuat di langkah 11.)
 
 Sumber, perbedaan antar sumber dan semua perkiraan: `docs/UKURAN.md`, "Interior Masjid Nabawi".
 
@@ -319,3 +319,17 @@ Acuan: enam gambar pintu dan satu foto kubah kiriman pemilik proyek, dilihat ben
 - **Kaligrafi medali**: dibiarkan polos. Perlu aset kaligrafi yang sudah diperiksa pemilik proyek.
 - **Motif dalam kubah geser**: krem muda, garis cokelat karamel, emas, dan biru toska muda menurut foto.
 - **Perbaikan**: bibir atap gerbang melebar menjadi blok putih yang menutup bukaan pintu pada jarak dekat; cacat ini sempat tayang. Penjaganya `nabawiMuka.test.ts`.
+
+## Langkah 11: Raudhah menurut gambar pemilik proyek (2026-12-29)
+
+Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk dan warnanya saja. Ukurannya perkiraan dari gambar. Skrip: `tools/blender/build_nabawi_dalam.py`; rangkanya tetap dari Rhino dan permukaannya diubah lewat `ubah_rhino`.
+
+- **Kubah kecil** (`nd_kubah_lama`): putih berlukis karangan bunga dalam bingkai hijau, pita biru tua di kakinya; pendentif bermedali hijau.
+- **Tiang Raudhah**: lapis marmer lebih gemuk (garis tengah 1,1 m) berpanel hijau, emas, dan batu kemerahan.
+- **Balok**: dua kotak lampu panjang di bawah tiap balok kuningan.
+- **Mihrab Nabawi**: pelipit marmer, mahkota daun emas, dan atap limas bermuka merah.
+- **Gapura kuningan** (`nd_gapura`): dua buah di garis kiblat Raudhah, bertiang ulir dan berpapan hijau. Tidak menahan pemain.
+- **Karpet Raudhah**: hijau tua bermotif (`raudhahCarpetTexture`).
+- **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
+- **Belum dibuat**: rak mushaf kuningan, pagar rendah dan pelataran berpagar, tangga gapura, lampu gantung porselen, ubin dan pita dinding kiblat yang lebih rinci, mimbar berkisi emas, pintu pagar kamar makam yang lebih rinci.
+- **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

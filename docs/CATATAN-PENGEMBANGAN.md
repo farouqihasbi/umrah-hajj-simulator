@@ -2005,3 +2005,13 @@ Cabang `claude/adzan`, bertumpuk di atas `claude/nabawi-pintu`. Permintaan pemil
 - **Tidak berubah**: jamaah NPC tidak berkumpul atau shalat berjamaah saat adzan. Tanpa internet suaranya tidak terdengar; lafaznya tetap bisa dibaca.
 - **Belum diuji**: suara di HP dan speaker sungguhan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Raudhah menurut gambar pemilik proyek (2026-12-29)
+
+Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-NABAWI.md` langkah 11.
+
+- Atlas `nabawi_dalam` tidak membesar (empat petak baru di ruang kosongnya); berkasnya 1,81 MB.
+- **Segitiga per layar** di empat titik sekitar Raudhah, 8 arah: paling banyak 284.000 di kualitas tinggi (sebelum diringankan 332.000). Kualitas rendah diukur sebelum diringankan: 178.000.
+- **Uji**: 1.150 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- FPS di perangkat asli: belum diuji.
+- **Status**: menunggu persetujuan pemilik proyek.

@@ -87,3 +87,15 @@ test('ruang di bawah kubah geser, lampu tiang dan dinding dalam memakai bahan ya
 test('interior baru diunduh saat pemain mendekati masjid', () => {
   expect(nearNabawi(16, -44)).toBe(true); expect(nearNabawi(0, 20)).toBe(true); expect(nearNabawi(640, 3100)).toBe(false)
 })
+
+test('gapura Raudhah berdiri di tengah petak pada garis kiblat Raudhah, tiangnya merapat ke tiang marmer sehingga lorongnya tetap terbuka', async () => {
+  const { nabawiDalamMods } = await import('./nabawiDalamModules'), { RAWDAH, OT_BAY } = await import('../../config/madinah'), { MIHRABS } = await import('../../data/nabawiOld')
+  const g = nabawiDalamMods().nd_gapura, kolom = nabawiDalamMods().nd_tiang_raudhah.map((m) => [m.p[0], m.p[2]])
+  expect(g.length).toBe(2)
+  for (const m of g) {
+    expect(m.p[2]).toBe(RAWDAH.z1); expect(((m.p[0] - RAWDAH.x0) / OT_BAY.x) % 1).toBeCloseTo(0.5, 6)
+    // setengah jarak tiang gapura 1,78 m (build_nabawi_dalam.py): tiap tiangnya kurang dari 1 m dari sebuah tiang marmer
+    for (const s of [-1.78, 1.78]) expect(Math.min(...kolom.map(([x, z]) => Math.hypot(x - m.p[0] - s, z - m.p[2])))).toBeLessThan(1)
+    for (const h of MIHRABS) expect(Math.abs(h.p[0] - m.p[0]) > 3 || Math.abs(h.p[1] - m.p[2]) > 3).toBe(true)
+  }
+})

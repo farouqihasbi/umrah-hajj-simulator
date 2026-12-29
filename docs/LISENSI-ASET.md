@@ -86,3 +86,5 @@ Rekaman muadzin sungguhan, bukan suara buatan mesin. Lafaznya tidak diubah; hany
 | `adzan_subuh.mp3` (2.17) | Fouad Adan, diunggah atas namanya sendiri | archive.org, `AdanAlfajrFouadAdan` | Public Domain Mark 1.0 | Tidak ada |
 
 **Penayangannya disetujui pemilik proyek 2026-12-29; belum ditinjau pembimbing.** Yang diperiksa baru pola jeda kalimatnya: 12 bagian untuk adzan biasa dan 13 untuk Subuh. Jumlah 13 menandakan takbir pembuka dua kali, sedangkan di Masjidil Haram dan Masjid Nabawi empat kali. Keduanya bukan rekaman dari kedua masjid itu.
+
+Raudhah (2026-12-29): enam belas gambar model Raudhah kiriman pemilik proyek (tampak seperti model berbayar) hanya dilihat untuk bentuk dan warna. Lukisan kubah, panel tiang, dan motif karpet digambar ulang oleh skrip proyek sendiri; mesh, tekstur, dan kaligrafinya tidak disalin dan gambarnya tidak disimpan di repositori.

@@ -310,6 +310,29 @@ export function carpetTexture(base: string, line: string, width: number, depth: 
   return t
 }
 
+/** karpet Raudhah: hijau tua bermotif hijau muda, dengan jalur saf tiap 1,3 m. Motifnya buatan sendiri, mengikuti kesan gambar acuan pemilik proyek */
+export function raudhahCarpetTexture(width: number, depth: number) {
+  const t = canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#2b5843'; g.fillRect(0, 0, w, h)
+    grain(g, w, h, 10)
+    const muda = '#a9c2a0', tua = '#1b3f30'
+    for (const y0 of [0, h / 2]) {
+      g.fillStyle = tua; g.fillRect(0, y0, w, 14); g.fillStyle = muda; g.fillRect(0, y0 + 2, w, 1.5); g.fillRect(0, y0 + 10.5, w, 1.5)
+      for (let x = 8; x < w; x += 16) { g.beginPath(); g.arc(x, y0 + 7, 2.2, 0, Math.PI * 2); g.fill() }
+      g.strokeStyle = muda; g.lineWidth = 1.6
+      for (let x = 32; x < w; x += 64) {
+        const y = y0 + 71
+        g.beginPath(); g.moveTo(x, y - 40); g.quadraticCurveTo(x + 26, y - 20, x + 26, y); g.quadraticCurveTo(x + 26, y + 20, x, y + 40); g.quadraticCurveTo(x - 26, y + 20, x - 26, y); g.quadraticCurveTo(x - 26, y - 20, x, y - 40); g.stroke()
+        g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x + 14, y); g.lineTo(x, y + 24); g.lineTo(x - 14, y); g.closePath(); g.stroke()
+        g.fillStyle = muda; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill()
+        for (const [a, b] of [[32, 0], [-32, 0]]) { g.beginPath(); g.arc(x + a, y + b, 3, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + a, y - 30, 2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + a, y + 30, 2, 0, Math.PI * 2); g.fill() }
+      }
+    }
+  }, true)
+  t.repeat.set(width / 2.6, depth / 2.6)
+  return t
+}
+
 /** granit kelabu berbintik untuk dinding Masjid Quba, 1,6 m per ulangan, bernat tiap setengahnya */
 export function graniteTexture() {
   return canvasTexture(256, 256, (g, w, h) => {
