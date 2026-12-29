@@ -6,14 +6,14 @@ Target pemilik proyek (2026-12-29): **95 persen**. Acuannya sepuluh gambar T1 da
 Nilainya jumlah angka dibagi banyaknya ciri. Ini penilaian mata oleh pembuatnya sendiri, bukan ukuran dari perangkat; pemilik proyek boleh mengubah angka mana pun.
 Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut dihitung.
 
-**Nilai sekarang: 93 persen** (53,0 dari 57 ciri); bagian luar saja 95 persen.
+**Nilai sekarang: 92 persen** (52,5 dari 57 ciri); bagian luar saja 93 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding perluasan | 100 persen |
 | Gerbang besar | 90 persen |
 | Menara | 100 persen |
-| Pelataran | 90 persen |
+| Pelataran | 80 persen |
 | Payung | 100 persen |
 | Sisi Utsmani | 100 persen |
 | Atap | 86 persen |
@@ -48,7 +48,7 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Pelataran | Granit abu-abu berpetak garis hitam | 1 |  |
 | Pelataran | Motif merah, hitam dan segi enam | 1 |  |
 | Pelataran | Marmer putih di sekeliling masjid | 1 |  |
-| Pelataran | Pagar hijau dan pilar membulat | 1 |  |
+| Pelataran | Pagar hijau dan pilar membulat | 0,5 | daun dan hiasan emasnya ada; pola jerujinya masih berbeda |
 | Pelataran | Bangunan layanan granit abu-abu | 0,5 | gapura, teralis dan langkannya ada; aslinya terbagi dua sayap berlorong terbuka |
 | Payung | Kanopi bergelombang bersudut runcing | 1 |  |
 | Payung | Motif kelopak dan leher biru | 1 |  |
