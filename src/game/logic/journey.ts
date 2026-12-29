@@ -111,11 +111,11 @@ export const NOTES_MAX = 4000
 /**
  * Data belajar dan pengaturan suara yang ditambahkan di skema simpanan versi 2:
  * `learned` = topik knowledge base yang sudah lulus soal pemahaman; `asked` = pertanyaan yang pernah diajukan ke pembimbing;
- * `notes` = catatan perjalanan di jurnal; `subs`/`subSize` = subtitle; `voiceVol` = volume suara pembimbing (0..1).
+ * `notes` = catatan perjalanan di jurnal; `subs`/`subSize` = subtitle; `voiceVol` = volume suara pembimbing (0..1); `azanVol` = volume suara adzan (0 = mati).
  * Ini catatan belajar, bukan nilai ibadah, dan tidak memengaruhi status ritual.
  */
-export interface Learning { learned: string[]; asked: string[]; notes: string; subs: boolean; subSize: number; voiceVol: number }
-export const newLearning = (): Learning => ({ learned: [], asked: [], notes: '', subs: true, subSize: 1, voiceVol: 1 })
+export interface Learning { learned: string[]; asked: string[]; notes: string; subs: boolean; subSize: number; voiceVol: number; azanVol: number }
+export const newLearning = (): Learning => ({ learned: [], asked: [], notes: '', subs: true, subSize: 1, voiceVol: 1, azanVol: 0.7 })
 
 /** versi skema simpanan; naikkan bila bentuk data berubah dan tambahkan langkah di `migrateSave` */
 export const SAVE_VERSION = 4
@@ -142,5 +142,6 @@ export function migrateSave(state: Record<string, unknown> | null | undefined, f
   s.subs = typeof s.subs === 'boolean' ? s.subs : d.subs
   s.subSize = SUB_SIZES.includes(s.subSize as number) ? s.subSize : d.subSize
   s.voiceVol = typeof s.voiceVol === 'number' && Number.isFinite(s.voiceVol) ? Math.min(1, Math.max(0, s.voiceVol)) : d.voiceVol
+  s.azanVol = typeof s.azanVol === 'number' && Number.isFinite(s.azanVol) ? Math.min(1, Math.max(0, s.azanVol)) : d.azanVol
   return s
 }

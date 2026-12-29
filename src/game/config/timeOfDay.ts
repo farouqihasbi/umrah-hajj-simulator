@@ -1,6 +1,6 @@
 /**
  * Tujuh waktu (master prompt V2 bagian 12): Subuh, Pagi, Zuhur, Asar, Magrib, Isya, Larut malam.
- * INI SUASANA, BUKAN JADWAL SHALAT: tidak ada azan. Suasana mengikuti jam Arab Saudi yang sebenarnya (logic/suasana.ts; peralihan halusnya di
+ * INI SUASANA, BUKAN JADWAL SHALAT. Suara adzan diatur terpisah (logic/adzan.ts), dari perhitungan matahari. Suasana mengikuti jam Arab Saudi yang sebenarnya (logic/suasana.ts; peralihan halusnya di
  * config/langit.ts) kecuali pemain memilih sendiri. Jadwal shalat baru ditambahkan setelah pemilik proyek memberi jadwal yang tervalidasi. Kunci lama (`siang`, `sore`, `malam`) dipertahankan supaya simpanan
  * pemain tetap terbaca; yang tampil ke pemain adalah `label`.
  */
@@ -20,7 +20,7 @@ export interface TimeInfo {
    */ crowd: number
   /**
    * bagian jamaah yang berada di zona shalat (shalat sunnah sendiri-sendiri atau duduk). PERKIRAAN SUASANA, bukan jadwal:
-   * tidak ada azan dan tidak ada shalat berjamaah di permainan ini.
+   * tidak ada shalat berjamaah di permainan ini; adzan (logic/adzan.ts) hanya suara dan tidak mengubah jamaah.
    */ pray: number
 }
 export const TIME_INFO: Record<TimeOfDay, TimeInfo> = {

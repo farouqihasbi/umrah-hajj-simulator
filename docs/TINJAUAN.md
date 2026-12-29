@@ -2,7 +2,7 @@
 
 Berkas ini disusun otomatis dari data permainan dengan `bun run tinjauan`. Jangan mengubah tabelnya langsung: jawaban pembimbing dicatat di data, lalu berkas ini dibuat ulang.
 
-**339 butir, 0 sudah ditinjau.** Selama belum ditinjau, permainan menampilkan label "belum ditinjau pembimbing manasik".
+**351 butir, 0 sudah ditinjau.** Selama belum ditinjau, permainan menampilkan label "belum ditinjau pembimbing manasik".
 
 ## Cara mengisi
 
@@ -66,6 +66,7 @@ Semua bacaan di buku doa.
 | D-hijau | **Di antara dua lampu hijau** (Sa'i di Safa dan Marwah)<br>رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ<br>*Rabbighfir warham, innaka antal-a'azzul-akram*<br>Artinya: Ya Tuhanku, ampunilah dan rahmatilah. Sungguh Engkau Maha Perkasa lagi Maha Mulia. Laki-laki disunnahkan berlari kecil di area ini.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | Atsar sahabat (Ibnu Mas'ud dan Ibnu Umar), riwayat Ibnu Abi Syaibah; bukan hadits marfu' | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-saiumum | **Selama sa'i** (Sa'i di Safa dan Marwah)<br>سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ<br>*Subhanallah, walhamdulillah, wa la ilaha illallah, wallahu akbar*<br>Artinya: Tidak ada bacaan wajib khusus untuk tiap lintasan. Perbanyak zikir dan doa.<br>Ditampilkan sebagai lafaz atau zikir umum | Zikir umum | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-masuk | **Masuk masjid** (Adab di masjid)<br>اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ<br>*Allahummaftah li abwaba rahmatik*<br>Artinya: Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu. Masuk dengan kaki kanan.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Muslim no. 713 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| D-sesudah-azan | **Sesudah adzan** (Adab di masjid)<br>اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ<br>*Allahumma rabba hadzihid-da'watit-tammah, wash-shalatil-qa'imah, ati Muhammadanil-wasilata wal-fadhilah, wab'atshu maqamam mahmudanil-ladzi wa'adtah*<br>Artinya: Ya Allah, Tuhan pemilik seruan yang sempurna ini dan shalat yang akan didirikan, berikanlah kepada Muhammad wasilah dan keutamaan, dan bangkitkanlah beliau pada kedudukan terpuji yang telah Engkau janjikan.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Bukhari no. 614 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-keluar | **Keluar masjid** (Adab di masjid)<br>اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ<br>*Allahumma inni as'aluka min fadhlik*<br>Artinya: Ya Allah, aku memohon karunia-Mu. Keluar dengan kaki kiri.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Muslim no. 713 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-nabawi | **Keutamaan shalat di Masjid Nabawi** (Madinah dan ziarah)<br>صَلَاةٌ فِي مَسْجِدِي هٰذَا خَيْرٌ مِنْ أَلْفِ صَلَاةٍ فِيمَا سِوَاهُ إِلَّا الْمَسْجِدَ الْحَرَامَ<br>*Shalatun fi masjidi hadza khairun min alfi shalatin fima siwahu illal-masjidal-haram*<br>Artinya: Shalat di masjidku ini lebih baik daripada seribu shalat di masjid lain, kecuali Masjidil Haram. Ini hadits tentang keutamaan, bukan lafaz doa.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Bukhari no. 1190; Muslim no. 1394 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-raudhah | **Raudhah** (Madinah dan ziarah)<br>مَا بَيْنَ بَيْتِي وَمِنْبَرِي رَوْضَةٌ مِنْ رِيَاضِ الْجَنَّةِ<br>*Ma baina baiti wa minbari raudhatun min riyadhil-jannah*<br>Artinya: Antara rumahku dan mimbarku adalah taman dari taman-taman surga. Ini hadits tentang keutamaan tempat; berdoalah dengan doa apa saja.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Bukhari no. 1196; Muslim no. 1391 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
@@ -76,7 +77,25 @@ Semua bacaan di buku doa.
 | D-uhud | **Gunung Uhud** (Madinah dan ziarah)<br>أُحُدٌ جَبَلٌ يُحِبُّنَا وَنُحِبُّهُ<br>*Uhudun jabalun yuhibbuna wa nuhibbuh*<br>Artinya: Uhud adalah gunung yang mencintai kita dan kita mencintainya. Ucapkan salam dan doakan para syuhada.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | HR. Bukhari no. 4422; Muslim no. 1393 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | D-safar | **Naik kendaraan** (Perjalanan)<br>سُبْحَانَ الَّذِي سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ<br>*Subhanalladzi sakhkhara lana hadza wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun*<br>Artinya: Mahasuci Allah yang menundukkan kendaraan ini bagi kami, padahal kami tidak mampu menguasainya, dan kepada Tuhan kamilah kami kembali.<br>Ditampilkan sebagai bacaan khusus tempat atau waktu ini | QS. Az-Zukhruf: 13–14; HR. Muslim no. 1342 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 3. Rukun, wajib, dan sunnah umrah
+## 3. Adzan
+
+Lafaz dan jawaban yang tampil saat adzan berkumandang. Suara rekamannya juga perlu didengarkan pembimbing.
+
+| Kode | Materi | Sumber | Status | Benar | Perlu diubah | Catatan |
+|---|---|---|---|---|---|---|
+| AZ-1 | 4 kali<br>اللَّهُ أَكْبَرُ<br>*Allahu akbar*<br>Artinya: Allah Maha Besar. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-2 | 2 kali<br>أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ<br>*Asyhadu alla ilaha illallah*<br>Artinya: Aku bersaksi bahwa tiada tuhan yang berhak disembah selain Allah. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-3 | 2 kali<br>أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ<br>*Asyhadu anna Muhammadar rasulullah*<br>Artinya: Aku bersaksi bahwa Muhammad utusan Allah. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-4 | 2 kali<br>حَيَّ عَلَى الصَّلَاةِ<br>*Hayya 'alash-shalah*<br>Artinya: Marilah menuju shalat.<br>Jawaban: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ<br>*La haula wa la quwwata illa billah*<br>Artinya: Tiada daya dan kekuatan kecuali dengan pertolongan Allah. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500; jawaban: HR. Muslim no. 383, 384 dan 385 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-5 | 2 kali<br>حَيَّ عَلَى الْفَلَاحِ<br>*Hayya 'alal-falah*<br>Artinya: Marilah menuju kemenangan.<br>Jawaban: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ<br>*La haula wa la quwwata illa billah*<br>Artinya: Tiada daya dan kekuatan kecuali dengan pertolongan Allah. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500; jawaban: HR. Muslim no. 383, 384 dan 385 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-6 | 2 kali, hanya Subuh<br>الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ<br>*Ash-shalatu khairum minan-naum*<br>Artinya: Shalat lebih baik daripada tidur. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-7 | 2 kali<br>اللَّهُ أَكْبَرُ<br>*Allahu akbar*<br>Artinya: Allah Maha Besar. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-8 | 1 kali<br>لَا إِلَهَ إِلَّا اللَّهُ<br>*La ilaha illallah*<br>Artinya: Tiada tuhan yang berhak disembah selain Allah. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-jawab | **Cara menjawab**: Pendengar mengucapkan seperti yang diucapkan muadzin, kecuali pada "Hayya 'alash-shalah" dan "Hayya 'alal-falah". Setelah adzan selesai, membaca shalawat lalu doa sesudah adzan. | HR. Muslim no. 383, 384 dan 385 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-pendapat | **Perbedaan pendapat**: Ulama berbeda dalam jumlah lafaz adzan. Hadis Abu Dawud no. 499 memuat takbir empat kali tanpa mengulang syahadat; hadis Muslim no. 379 memuat takbir pembuka dua kali dan syahadat yang diulang (tarji'). Keduanya bersumber dari hadis. | HR. Abu Dawud no. 499; tambahan pada adzan Subuh: HR. Abu Dawud no. 500 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+| AZ-catatan | Waktunya dihitung dari letak matahari dan bisa berbeda beberapa menit dari jadwal resmi masjid. Untuk ibadah, ikuti adzan dan jadwal masjid setempat. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
+
+## 4. Rukun, wajib, dan sunnah umrah
 
 Ditampilkan di layar "Panduan pria dan wanita".
 
@@ -88,7 +107,7 @@ Ditampilkan di layar "Panduan pria dan wanita".
 | H-4 | **Akibat bila tertinggal**: Rukun tertinggal: umrah belum selesai. Harus dikerjakan dan tidak bisa diganti dam. Wajib tertinggal: umrah tetap sah, tetapi membayar dam. Sunnah tertinggal: umrah sah tanpa denda, hanya kurang keutamaannya. | NU Online, "5 Rukun Umrah yang Tidak Boleh Ditinggalkan" dan "4 Perbedaan Haji dan Umrah"; al-Mausu'ah al-Fiqhiyyah al-Kuwaitiyyah, bahasan umrah | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | H-5 | **Perbedaan pendapat**: Susunan ini mengikuti mazhab Syafi'i. Mazhab Maliki dan Hanbali menghitung rukun umrah tiga: ihram, tawaf, dan sa'i. Dalam mazhab Hanafi rukunnya adalah tawaf, ihram dihitung syarat, sedangkan sa'i dan memotong rambut wajib. | NU Online, "5 Rukun Umrah yang Tidak Boleh Ditinggalkan" dan "4 Perbedaan Haji dan Umrah"; al-Mausu'ah al-Fiqhiyyah al-Kuwaitiyyah, bahasan umrah | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 4. Kesalahan dan cara memperbaikinya
+## 5. Kesalahan dan cara memperbaikinya
 
 Muncul saat pemain keliru.
 
@@ -111,7 +130,7 @@ Muncul saat pemain keliru.
 | R-saiBebas | **Sa'i tujuh lintasan selesai**: Sa'i berakhir di Marwah. Dalam umrah, setelah ini tahallul. Anda kembali menjelajah bebas. | Lihat M-sai | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | R-lampuHijau | **Area lampu hijau**: Area lampu hijau: laki-laki disunnahkan berlari kecil (tahan Shift atau tombol lari). | Lihat P-hijau | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 5. Panduan pria dan wanita
+## 6. Panduan pria dan wanita
 
 | Kode | Materi | Sumber | Status | Benar | Perlu diubah | Catatan |
 |---|---|---|---|---|---|---|
@@ -123,7 +142,7 @@ Muncul saat pemain keliru.
 | P-hijau | **Antara dua lampu hijau saat sa'i**<br>Pria: Berlari kecil di antara dua lampu hijau.<br>Wanita: Berjalan biasa di seluruh lintasan. | HR. Muslim no. 1218 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | P-tahallul | **Tahallul**<br>Pria: Mencukur habis (lebih utama) atau memendekkan rambut secara merata.<br>Wanita: Memotong ujung rambut kira-kira satu ruas jari. Tidak mencukur habis. | HR. Bukhari no. 1727; Muslim no. 1301; Abu Dawud no. 1985 | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 6. Haid dan nifas
+## 7. Haid dan nifas
 
 Penjelasan umum; keadaan pribadi selalu diarahkan kepada pembimbing.
 
@@ -140,7 +159,7 @@ Penjelasan umum; keadaan pribadi selalu diarahkan kepada pembimbing.
 | HD-pendapat | **Perbedaan pendapat**: Jumhur ulama memandang suci sebagai syarat sah tawaf; dalam mazhab Hanafi dihitung wajib tawaf. Pemakaian obat penunda haid perlu dibicarakan dengan dokter dan pembimbing. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | HD-latihan | **Latihan**: Rombongan sudah tiba di Makkah dan Anda masih berihram. Sebelum berangkat ke Masjidil Haram, jamaah dalam cerita ini mengalami haid. Apa yang sebaiknya dilakukan?<br>Tetap berangkat dan tawaf bersama rombongan: belum tepat. (penjelasan S-haid)<br>Membatalkan ihram: ganti pakaian dan potong rambut: belum tepat. Ihram tidak selesai karena haid atau berganti pakaian. Ihram ditutup dengan tahallul setelah tawaf dan sa'i. Jadi status ihram tetap berlaku dan larangannya tetap dijaga.<br>Menunggu di hotel sampai suci, tetap dalam ihram: benar. Tepat. Tetap berihram, jaga larangannya, perbanyak zikir dan doa. Setelah suci dan mandi, barulah tawaf, sa'i, dan tahallul.<br>Beberapa hari kemudian jamaah sudah suci dan sudah mandi. Pembimbing mengantarnya ke Masjidil Haram untuk mengerjakan umrah. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 7. Penjelasan pembimbing di permainan
+## 8. Penjelasan pembimbing di permainan
 
 Dipakai pendamping, mutawwif, tanya jawab, dan soal latihan. Kunci jawaban soal diambil dari kalimat di bagian ini.
 
@@ -226,7 +245,7 @@ Dipakai pendamping, mutawwif, tanya jawab, dan soal latihan. Kunci jawaban soal 
 | T-ziarahsejarah-umrah | **Tanya:** Apakah ziarah sejarah termasuk bagian dari umrah?<br>**Jawab:** Bukan. Ziarah ini adalah wisata sejarah untuk mengenal tempat-tempat bersejarah. Rangkaian umrah adalah ihram, tawaf, sa'i dan tahallul. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | T-ziarahsejarah-adab | **Tanya:** Apa yang dilakukan di tempat ziarah sejarah?<br>**Jawab:** Dengarkan penjelasan pembimbing, jaga ketenangan, dan ikuti arahan petugas setempat. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 8. Langkah umrah dan pengenalan Masjidil Haram
+## 9. Langkah umrah dan pengenalan Masjidil Haram
 
 Teks langkah, kartu, titik informasi, dan jawaban mutawwif.
 
@@ -316,7 +335,7 @@ Teks langkah, kartu, titik informasi, dan jawaban mutawwif.
 | J-mutawwif-mwbuka | **Sesi bimbingan**: Rombongan sudah berkumpul. Sesi ini mengelilingi Ka'bah searah tawaf dan berhenti di enam titik. Pilih yang ingin Anda sampaikan, lalu mulai. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | J-mutawwif-mwbuka-1 | **Tanya:** Sampaikan urutan titik<br>**Jawab:** Anda menyampaikan urutan titik: Hajar Aswad, Maqam Ibrahim, Pintu Ka'bah, Hijir Ismail, Ka'bah, Rukun Yamani. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 9. Haji
+## 10. Haji
 
 Alur haji baru dilengkapi di Tahap 4, jadi bagian ini boleh ditinjau belakangan.
 
@@ -338,7 +357,7 @@ Alur haji baru dilengkapi di Tahap 4, jadi bagian ini boleh ditinjau belakangan.
 | A-haji-wustha | **Lanjut ke Jumrah Wustha (yang tengah)** | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | A-haji-aqabah2 | **Terakhir, Jumrah Aqabah di sisi barat**<br>Selesai melempar: Jamaah boleh meninggalkan Mina pada 12 Dzulhijjah (nafar awal) atau 13 Dzulhijjah (nafar tsani). Sebelum meninggalkan Makkah, jamaah melakukan tawaf wada'. Rincian hukumnya berbeda antar-mazhab; ikuti arahan pembimbing dan petugas haji. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 10. Madinah, ziarah, dan sejarah
+## 11. Madinah, ziarah, dan sejarah
 
 Kisah hanya ditampilkan sebagai narasi. Terjemahan Arab dan Inggris teks sejarah perlu diperiksa bersama teks Indonesianya.
 
@@ -418,7 +437,7 @@ Kisah hanya ditampilkan sebagai narasi. Terjemahan Arab dan Inggris teks sejarah
 | J-hari1-mutawwif-2 | **Tanya:** Di mana saya bisa membaca lebih lanjut?<br>**Jawab:** Di halaman dalam ada papan informasi tentang sejarah dan keutamaan masjid ini. Misi "Ziarah Masjid Quba" di menu utama membahasnya lebih lengkap. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 | J-tl-tlbrief-1 | **Tanya:** Sampaikan jadwal<br>**Jawab:** Anda menyampaikan: jalan kaki ke halte, naik bus ke Masjid Quba, mendengar penjelasan mutawwif, lalu kembali ke hotel. | - | belum ditinjau pembimbing manasik | ☐ | ☐ | |
 
-## 11. Kalimat ibadah di misi perjalanan
+## 12. Kalimat ibadah di misi perjalanan
 
 Hanya langkah yang menyebut ibadah atau tempat ibadah.
 

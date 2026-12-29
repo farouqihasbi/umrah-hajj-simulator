@@ -130,6 +130,14 @@ const ENTRIES: DuaEntry[] = [
     specific: true,
   },
   {
+    id: 'sesudah-azan', category: 'masjid', title: 'Sesudah adzan',
+    arabic: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
+    latin: "Allahumma rabba hadzihid-da'watit-tammah, wash-shalatil-qa'imah, ati Muhammadanil-wasilata wal-fadhilah, wab'atshu maqamam mahmudanil-ladzi wa'adtah",
+    meaning: 'Ya Allah, Tuhan pemilik seruan yang sempurna ini dan shalat yang akan didirikan, berikanlah kepada Muhammad wasilah dan keutamaan, dan bangkitkanlah beliau pada kedudukan terpuji yang telah Engkau janjikan.',
+    source: 'HR. Bukhari no. 614',
+    specific: true,
+  },
+  {
     id: 'keluar', category: 'masjid', title: 'Keluar masjid',
     arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
     latin: "Allahumma inni as'aluka min fadhlik",

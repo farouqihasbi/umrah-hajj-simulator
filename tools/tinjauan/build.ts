@@ -2,6 +2,7 @@
 // Jalankan `bun run tinjauan` setiap kali materi berubah; uji tinjauan.test.ts gagal bila berkasnya tertinggal.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ADZAN, LAFAZ } from '../../src/game/data/adzan'
 import { ARAHAN } from '../../src/game/data/arahan'
 import { CATEGORIES, DUAS, DUA_LIST } from '../../src/game/data/duas'
 import { FACILITIES } from '../../src/game/data/haramFacilities'
@@ -87,6 +88,10 @@ export function bagian(): Bagian[] {
         .concat({ kode: 'U-pilihan', isi: ['Pilihan sesudah tawaf di Mode Latihan:', ...NEXT_AFTER_TAWAF.map((n) => `${n.teks}: ${n.salah ? `dijelaskan sebagai keliru (S-${n.salah})` : 'benar'}`)], sumber: '-', status: BELUM }) },
     { judul: 'Doa dan bacaan', ket: 'Semua bacaan di buku doa.', items: CATEGORIES.flatMap((c) => DUA_LIST.filter((d) => d.category === c.id).map((d) => ({
       kode: `D-${d.id}`, isi: [`**${d.title}** (${c.label})`, d.arabic, `*${d.latin}*`, `Artinya: ${d.meaning}`, d.specific ? 'Ditampilkan sebagai bacaan khusus tempat atau waktu ini' : 'Ditampilkan sebagai lafaz atau zikir umum'], sumber: d.source, status: reviewText(d) }))) },
+    { judul: 'Adzan', ket: 'Lafaz dan jawaban yang tampil saat adzan berkumandang. Suara rekamannya juga perlu didengarkan pembimbing.', items: [
+      ...LAFAZ.map((l, i) => ({ kode: `AZ-${i + 1}`, isi: [`${l.kali} kali${l.hanya ? ', hanya Subuh' : ''}`, l.arab, `*${l.latin}*`, `Artinya: ${l.arti}`, ...(l.jawab ? [`Jawaban: ${l.jawab.arab}`, `*${l.jawab.latin}*`, `Artinya: ${l.jawab.arti}`] : [])], sumber: l.jawab ? `${ADZAN.sumber}; jawaban: ${ADZAN.sumberJawab}` : ADZAN.sumber, status: reviewText(ADZAN) })),
+      { kode: 'AZ-jawab', isi: [`**Cara menjawab**: ${ADZAN.menjawab}`], sumber: ADZAN.sumberJawab, status: reviewText(ADZAN) }, { kode: 'AZ-pendapat', isi: [`**Perbedaan pendapat**: ${ADZAN.pendapat}`], sumber: ADZAN.sumber, status: reviewText(ADZAN) }, { kode: 'AZ-catatan', isi: [ADZAN.catatan], sumber: '-', status: reviewText(ADZAN) },
+    ] },
     { judul: 'Rukun, wajib, dan sunnah umrah', ket: 'Ditampilkan di layar "Panduan pria dan wanita".', items: [
       ['Rukun', K.rukun.join('; ')], ['Wajib', K.wajib.join('; ')], ['Sunnah', K.sunnah.join('; ')], ['Akibat bila tertinggal', K.akibat.join(' ')], ['Perbedaan pendapat', K.pendapat],
     ].map(([a, b], i) => ({ kode: `H-${i + 1}`, isi: [`**${a}**: ${b}`], sumber: K.sumber, status: sK })) },

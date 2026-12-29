@@ -557,7 +557,7 @@ Keputusan pemilik proyek 2026-11-16: kiswah Ka'bah V2 memakai pita emas tanpa tu
 
 ### Fase G: tujuh waktu (suasana, tanpa jam)
 - **Tujuh waktu** (`config/timeOfDay.ts`): Subuh, Pagi, Zuhur, Asar, Magrib, Isya, Larut malam. Isya baru; enam lainnya sudah ada di dunia Madinah dengan kunci lama (`siang` tampil sebagai Zuhur, `sore` sebagai Asar, `malam` sebagai Larut malam) supaya simpanan pemain tetap terbaca.
-- **Ini pilihan suasana, bukan jadwal shalat**: tidak ada jam, tidak ada azan, dan waktu tidak berjalan sendiri. Jam baru ditambahkan setelah ada jadwal shalat yang tervalidasi. Uji memastikan nama waktu tidak memuat angka.
+- **Ini pilihan suasana, bukan jadwal shalat**: tidak ada jam, tidak ada azan (sejak 2026-12-29 ada, lihat "Suara adzan pada waktu shalat"), dan waktu tidak berjalan sendiri. Jam baru ditambahkan setelah ada jadwal shalat yang tervalidasi. Uji memastikan nama waktu tidak memuat angka.
 - **Masjidil Haram sekarang mengikuti waktu** (sebelumnya selalu siang di mode umrah, sa'i, jelajah, interior, bebas): warna langit dan kabut, arah dan warna matahari, cahaya lingkungan. Dari Magrib sampai Subuh lampu menyala: plafon ruang shalat, lentera lengkung, lampu halaman, tiga lampu sorot Mataf, dan satu lampu yang mengikuti pemain untuk menerangi ruang shalat di sekitarnya. Zuhur memakai angka cahaya yang sama dengan tampilan semula (dijaga uji).
 - **Kepadatan jamaah menurut waktu**: Magrib dan Isya 100%, Subuh dan Zuhur 80%, Asar 70%, Pagi 60%, Larut malam 45% dari jumlah menurut kualitas grafis. **Ini perkiraan suasana untuk permainan, bukan data kepadatan.** Berlaku untuk jamaah tawaf dan sa'i. Akibatnya jamaah pada Zuhur sekarang 80% dari sebelumnya.
 - **Memilih waktu**: menu Jeda, bagian "Waktu (suasana)". Mode Masjidil Haram selalu mulai pada Zuhur. Di dunia Madinah tombol waktu yang lama sekarang berputar lewat tujuh waktu. Alat uji `?tod=<kunci>` sudah ada sebelumnya.
@@ -1991,4 +1991,17 @@ Cabang `claude/nabawi-pintu`. Rincian: `docs/ARSITEKTUR-NABAWI.md` langkah 10.
 - **Segitiga per layar** (11 titik, 8 arah): paling banyak 294.000 di kualitas tinggi dan 190.000 di kualitas rendah.
 - **Uji**: 1.140 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
 - FPS di perangkat asli: belum diuji.
+- **Status**: menunggu persetujuan pemilik proyek.
+
+## Suara adzan pada waktu shalat (2026-12-29)
+
+Cabang `claude/adzan`, bertumpuk di atas `claude/nabawi-pintu`. Permintaan pemilik proyek; mengganti batasan lama "tidak ada azan".
+
+- **Waktu** (`logic/adzan.ts`): dihitung di perangkat dengan ketentuan Umm al-Qura untuk letak Makkah dan Madinah. Ini perkiraan, bukan jadwal resmi, dan layarnya mengatakan itu. `?jam=12.24` menguji satu waktu.
+- **Tempat**: kawasan Masjidil Haram dan kota Madinah, di mode yang mengikuti jam Arab Saudi. Tidak di dalam gedung, kendaraan, haji, dan cerita hari pertama.
+- **Suara** (`ui/Adzan.tsx`): diunduh saat adzan diputar, jadi tidak menambah muatan awal. Pembimbing suara diam selama adzan. Berhenti sementara saat dijeda. Rekaman dan lisensinya di `docs/LISENSI-ASET.md`.
+- **Layar lafaz** (`data/adzan.ts`): Arab, latin, arti, jawaban, doa sesudahnya, perbedaan pendapat, sumber, dan status belum ditinjau.
+- **Pengaturan**: volume, contoh suara, dan waktu adzan berikutnya, di menu utama dan layar jeda.
+- **Tidak berubah**: jamaah NPC tidak berkumpul atau shalat berjamaah saat adzan. Tanpa internet suaranya tidak terdengar; lafaznya tetap bisa dibaca.
+- **Belum diuji**: suara di HP dan speaker sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.

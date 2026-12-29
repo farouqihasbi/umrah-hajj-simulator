@@ -20,6 +20,7 @@ import { LiftUi } from './LiftUi'
 import { say, speak, stopSpeaking } from './voice'
 import { FAST_X, ritualPace } from '../logic/auto'
 import { LangkahBar } from './Langkah'
+import { AdzanTanda } from './Adzan'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
 import { COMPANION_LINES, PRAY_ADAB, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
@@ -256,6 +257,7 @@ export function Hud() {
       {outside && p === 'sai' && <div className="banner">Anda di luar lintasan Mas&apos;a. Hitungan dijeda sampai Anda kembali.</div>}
       {guide && inGreen && p === 'sai' && !wrongWay && <div className="banner green">{ARAHAN.lampuHijau.body}</div>}
 
+      <AdzanTanda />
       <Subtitle />
       {canStart && !card && <button className="interact" data-start={canStart} onClick={startHere}>{canStart === 'tawaf' ? (free ? 'Coba tawaf dari sini' : 'Mulai tawaf dari sini') : free ? "Coba sa'i dari sini" : "Mulai sa'i dari sini"}</button>}
       {near && p === 'explore' && walkStep?.kind === 'interact' && <button className="interact" onClick={interact}>{walkStep.prompt ?? 'Lanjut'} <kbd>E</kbd></button>}

@@ -16,7 +16,7 @@ Ditinjau 23 Desember 2026: halaman pembuka, awal umrah (talbiyah, awal tawaf), p
 | Layar bermain lega | Kartu memenuhi layar HP, tombol lari menutupi doa | **Diterapkan**: hitungan diringkas, tombol lari dipindah |
 | Waktu siang/magrib/malam, peta, gerbang, suara, ukuran teks, luring | Sudah ada | Tetap |
 | Nomor halaman buku panduan resmi pada tiap langkah | Sumber hadis dan rujukan fikih | **Usulan**: pembimbing menilai buku "Tata Cara Umrah" (Presidensi Urusan Agama, 1446 H) sebagai rujukan tambahan |
-| Jadwal shalat asli dan azan | Waktu hanya suasana | **Belum**: perlu keputusan pemilik |
+| Jadwal shalat asli dan azan | Suara adzan pada waktu hasil perhitungan Umm al-Qura | **Sebagian**: bukan jadwal resmi |
 | Banyak bahasa | Bahasa Indonesia | **Belum**: perlu penerjemah dan peninjau |
 | Haji per hari dalam tujuh bab | Misi haji ringkas | Bahan untuk Tahap 4 |
 | Tautan layanan perjalanan di dalam panduan | Tidak ada | Tidak dipakai, supaya tetap murni alat belajar |

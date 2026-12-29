@@ -9,7 +9,7 @@ import { HARAM_NAV } from './haramNav'
 
 /**
  * Tempat berdiri di saf dan siklus gerakan shalat jamaah NPC (master prompt V3 bagian 9).
- * - Hanya NPC yang shalat; pemain tidak. Yang diperagakan adalah shalat sunnah sendiri-sendiri, tanpa imam, azan atau jadwal,
+ * - Hanya NPC yang shalat; pemain tidak. Yang diperagakan adalah shalat sunnah sendiri-sendiri, tanpa imam atau jadwal,
  *   karena waktu di permainan ini hanya pilihan suasana (config/timeOfDay.ts).
  * - Gerakan adalah PERAGAAN EDUKATIF yang disederhanakan, dengan tempo yang dipercepat; urutan turun ke sujud mengikuti klip `Salat` karakter utama.
  *   SIMULASI INI TIDAK MENGGANTIKAN IBADAH NYATA dan bukan tuntunan tata cara shalat; teks dan urutannya belum ditinjau pembimbing manasik.

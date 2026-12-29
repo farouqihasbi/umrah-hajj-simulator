@@ -259,7 +259,7 @@ export function facilityAction(f: Facility, shoes: string | null): FacilityResul
     case 'toilet':
       return { card: { title: 'Toilet', body: `Di permainan ini toilet berada di pelataran, di luar ruang shalat, terpisah untuk pria dan wanita. Sebaiknya ke toilet sebelum masuk masjid, karena dari Mataf jaraknya jauh dan jalannya padat. Di lokasi, ikuti papan petunjuk dan arahan petugas. ${NOTE}` } }
     case 'pray':
-      return { card: { title: 'Area shalat', body: `Karpet di samping lorong ini adalah area shalat. Tiap saf satu deret karpet: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tanpa azan dan tanpa jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
+      return { card: { title: 'Area shalat', body: `Karpet di samping lorong ini adalah area shalat. Tiap saf satu deret karpet: semuanya melengkung menghadap Ka'bah. Jamaah di sini sedang shalat sunnah sendiri-sendiri atau duduk; jangan berjalan tepat di depan orang yang sedang shalat, lewatlah di lorong. Di permainan ini saf pria di depan dan saf wanita di belakang; di lokasi, area shalat pria dan wanita diatur petugas. Gerakan jamaah di sini peragaan yang disederhanakan dan dipercepat, tidak mengikuti jadwal. ${PRAYER_NOTE} Tanyakan tata caranya kepada pembimbing Anda. ${NOTE}` } }
     case 'info':
       return { card: { title: f.name, dua: f.info!.dua, body: `${f.info!.fungsi}\n\nAdab: ${f.info!.adab}\n\n${NOTE}` } }
   }

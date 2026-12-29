@@ -10,3 +10,5 @@ Butuh `playwright`. Jalankan dari folder ini, sesudah `bun run build` dan `bash 
 | `node rinci.js "luar gerbang"` | penyumbang segitiga terbesar di satu titik `titik.json`; ulangi bila angkanya jauh lebih kecil dari `sapu.js`, artinya modelnya belum selesai dimuat |
 | `node ap3.js interior umrah sai` | jalankan misi otomatis sampai selesai |
 | `node jalan.js rute-pintu.json` | jalan otomatis lewat pintu; juga `rute-eskalator.json`, `rute-dinding.json`, `rute-lantai-atas.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-gerbang-1.json` , `rute-gerbang.json` (semua gerbang bangunan utama), `rute-menara.json`, `rute-ajyad.json`, `rute-masaa.json` dan `rute-jalur-ajyad.json`, `rute-syubaikah.json`, `rute-gerbang-abdullah.json`, `rute-ujung-safa.json`, `rute-tempat-minum.json`, `rute-jembatan-pendek.json`, `rute-kubah-atap.json`, `rute-dinding-mataf.json`, `rute-atap-lama.json`, `rute-kompleks-utara.json`, `rute-pelataran-utara.json` |
+
+`node adzan.js [port] [folder gambar]`: menguji suara adzan (waktu masuk, layar lafaz, jeda, henti, tidak berulang, gagal dimuat). Suaranya sendiri tetap harus didengarkan orang.

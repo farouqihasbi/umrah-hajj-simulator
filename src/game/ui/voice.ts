@@ -6,6 +6,7 @@ import { useGame } from '../state/store'
  *
  * `say` membacakan teks penggal demi penggal dengan suara bawaan peramban (Web Speech API) dan menampilkan penggal yang
  * sedang dibacakan sebagai subtitle (`store.sub`). Bila peramban tidak punya mesin suara, penggal berganti menurut waktu.
+ * Selagi adzan berkumandang pembimbing diam; penggalnya tetap tampil menurut waktu.
  * Huruf Arab tidak dibacakan mesin (`voiceText`).
  */
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -19,7 +20,7 @@ export function say(speaker: string, text: string, opts: { caption?: boolean } =
   const chunks = splitSubtitle(text)
   const caption = opts.caption !== false && g.subs
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
-  const canSpeak = !!synth && typeof SpeechSynthesisUtterance !== 'undefined' && g.voiceVol > 0
+  const canSpeak = !!synth && typeof SpeechSynthesisUtterance !== 'undefined' && g.voiceVol > 0 && !g.azan
   const step = (i: number) => {
     if (my !== token) return
     if (i >= chunks.length) { if (caption) useGame.setState({ sub: null }); return }
