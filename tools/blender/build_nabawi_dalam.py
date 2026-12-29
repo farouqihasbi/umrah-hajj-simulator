@@ -261,6 +261,15 @@ for n, dasar, g, a in (('kisi_kuningan', (44, 34, 20), EM, 13.75), ('kisi_hijau'
     for j in range(int(h / a) + 2):
         for i in range(int(w / a) + 1): cx, cy = (i + .5) * a, (j + .5) * a; bintang(n, cx, cy, a * .56, 2, *g, k=.62)
 for sx in (28, 82): poli('kisi_kuningan', bulat(sx, 62, 13, 24), (30, 24, 18), 60, 120, 0); line('kisi_kuningan', bulat(sx, 62, 13, 24), 4, (222, 220, 214), 200, 70, LG)
+# pintu pagar sisi kiblat: dua daun berkisi dengan lengkung berujung lancip dan kuncup di puncaknya, kisi gelap di atas lengkung, dan alas kuningan polos
+n = 'kisi_kuningan'
+for cx in (27.5, 82.5):
+    Q = [(cx - 26, 44), (cx - 19, 32), (cx - 7, 26), (cx, 13), (cx + 7, 26), (cx + 19, 32), (cx + 26, 44)]; poli(n, [(cx - 27.5, -2)] + Q + [(cx + 27.5, -2)], (30, 26, 20), 60, 120, 0)
+    for k in range(1, 5): line(n, [(cx - 27.5 + k * 11, 0), (cx - 27.5 + k * 11, 44)], 1.2, *EM)
+    for y in (10, 22, 34): line(n, [(cx - 27.5, y), (cx + 27.5, y)], 1.2, *EM)
+    poli(n, Q[1:-1], (44, 34, 20), 60, 120, 0); line(n, Q, 3, *EM); poli(n, bulat(cx, 10, 4, 12), *EM); poli(n, bulat(cx, 34, 5, 12), *EM)
+rect(n, -2, 136, 112, 152, EM[0], 170, 90, LG); line(n, [(-2, 136), (112, 136)], 2, (150, 108, 44), 90, 110, LG)
+for x in (1.5, 55, 108.5): line(n, [(x, 0), (x, 150)], 3.4, *EM)
 # lapis marmer tiang Raudhah: panel tinggi bergaris hijau dan emas dengan isian batu kemerahan dan gelang emas
 fill('ceruk', MM, 128, 65); urat('ceruk', 6, (220, 218, 213)); P = [(11, 202), (11, 40), (20, 22), (45, 9), (70, 22), (79, 40), (79, 202), (11, 202)]; Q = [(a + (45 - a) * .2, b + (4 if b < 60 else -5)) for a, b in P]
 line('ceruk', P, 5, HJ, 150, 90); line('ceruk', P, 1.6, *EM); line('ceruk', Q, 2.4, *EM)
@@ -297,10 +306,16 @@ for k in range(2):
     for j in range(4): rect('pintu', x0, 6 + j * 46, x0 + 45, 48 + j * 46, (92, 48, 26), 100, 115); bintang('pintu', x0 + 22.5, 27 + j * 46, 18, 2.6, (166, 104, 58), 185, 100); poli('pintu', titik_bintang(x0 + 22.5, 27 + j * 46, 7), *EM)
 line('pintu', [(50, 0), (50, 190)], 3, *EM)
 # sisi mimbar: kerawang bintang emas di atas marmer, medali di tengah segitiga
-n = 'sisi_mimbar'; fill(n, MM, 128, 75)
-for i in range(11):
-    for j in range(10): bintang(n, 12 + i * 23.6, 12 + j * 23.6, 14.5, 2.8, *EM, k=.66); poli(n, bulat(12 + i * 23.6, 12 + j * 23.6, 3, 8), HJ, 128, 90, 0)
-poli(n, bulat(82, 150, 34, 32), (240, 228, 196), 128, 80, 0); [line(n, bulat(82, 150, r, 32), w, *EM) for r, w in ((34, 5), (25, 2))]; bintang(n, 82, 150, 22, 3, *EM); poli(n, bulat(82, 150, 6), MR, 130, 90, 0); bingkai(n, 3, 6, *EM)
+# sisi mimbar (kiri = punggung, kanan = pintu): marmer dengan segitiga kisi emas di bawah garis tangga, medali lonjong, dan deret panel berkisi di kakinya
+n = 'sisi_mimbar'; fill(n, MM, 128, 75); urat(n, 9, (224, 221, 214)); A0, B0, C0 = (8, 10), (8, 174), (252, 174); poli(n, [A0, B0, C0], (58, 46, 24), 70, 110, 0)
+di3 = lambda x, y: x > 12 and y < 170 and (y - 10) / 164 > (x - 8) / 244 + .04
+for i in range(22):
+    for j in range(16):
+        x, y = 14 + i * 11 + (j % 2) * 5.5, 16 + j * 10
+        if di3(x, y) and ((x - 92) / 40) ** 2 + ((y - 124) / 46) ** 2 > 1: line(n, [(x - 5, y), (x, y - 4.5), (x + 5, y), (x, y + 4.5), (x - 5, y)], 1.3, *EM)
+line(n, [A0, B0, C0, A0], 4.5, *EM); El = lambda rx, ry: [(92 + rx * math.cos(k / 20 * math.pi), 124 + ry * math.sin(k / 20 * math.pi)) for k in range(40)]
+poli(n, El(36, 42), *EM); poli(n, El(32, 38), (236, 232, 222), 120, 70, 0); line(n, El(22, 28) + El(22, 28)[:1], 1.6, *EM); poli(n, titik_bintang(92, 124, 15, 8), *EM)
+for k in range(4): x0 = 10 + k * 61; rect(n, x0, 182, x0 + 56, 230, (58, 46, 24), 70, 110); [bintang(n, x0 + 9 + q * 13, 206, 8, 1.4, *EM, k=.6) for q in range(4)]; line(n, [(x0, 182), (x0 + 56, 182), (x0 + 56, 230), (x0, 230), (x0, 182)], 3, *EM)
 fill('porselen', (240, 242, 244), 128, 35); sulur('porselen', 25, 11, 15, BR, 122, 35, 0); [line('porselen', [(-2, y), (92, y)], 3, BR, 122, 35) for y in (4, 46)]
 fill('panel_marmer', MM, 128, 65)
 for i in range(4): x = i * 30; line('panel_marmer', [(x + 4, 46), (x + 4, 18), (x + 15, 6), (x + 26, 18), (x + 26, 46), (x + 4, 46)], 2, (204, 200, 190), 84, 90)

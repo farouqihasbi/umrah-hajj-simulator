@@ -19,8 +19,8 @@ export const NABAWI_DALAM_MODULES: Record<NabawiDalamModName, ModSpec> = {
 const U = Math.PI, Q = Math.PI / 2
 /** tebal badan mihrab (interior.json `tebal`) dan muka dinding kiblat di sisi ruangan */
 const TEBAL = { nabawi: 1, sulaimani: 0.95 } as const, WALL_Z = MQ.zQibla - 0.9
-/** tiang di petak Raudhah, tepinya termasuk: berlapis marmer sampai gelang 2,5 m */
-const diRaudhah = ([x, z]: Pt) => x > RAWDAH.x0 - 0.1 && x < RAWDAH.x1 + 0.1 && z > RAWDAH.z0 - 0.1 && z < RAWDAH.z1 + 0.1
+/** tiang di petak Raudhah dan di keliling pagar kamar makam, tepinya termasuk: berlapis marmer sampai gelang 2,5 m */
+const diRaudhah = ([x, z]: Pt) => x > RAWDAH.x0 - 0.1 && x < CHAMBER.x1 + 0.1 && z > RAWDAH.z0 - 0.1 && z < RAWDAH.z1 + 0.1
 const tegak = (p: Pt): Mod => ({ p: [p[0], 0, p[1]] })
 /** modul Utsmani dibuat untuk petak 5 × 5 m; ke arah barat-timur diregangkan ke 5,33 m */
 const SX = OT_BAY.x / 5
