@@ -1,6 +1,7 @@
 import { GATES, HH } from '../../config/haram'
 import { ANNEX, ANNEXES, annexEnd, annexMouth, annexZ } from '../../config/masaaUpper'
 import { MEZ15, PINTU_MASAA, PINTU_TIMUR } from '../../config/pintuMasaa'
+import { KUBAH_MARWAH } from '../../config/ujungMarwah'
 import { KUBAH_SAFA, UJUNG } from '../../config/ujungSafa'
 import { MASAA, MASAA_MID_X, toMasaa } from '../../config/world'
 import type { Mod, ModSpec } from './modules'
@@ -10,11 +11,11 @@ import type { Mod, ModSpec } from './modules'
  * Dari foto udara dan satelit 2019: dinding timur lurus, lengkung besar tiap ±10 m, dan dua bangunan naik setinggi atap yang menonjol. Letak pintu dan gerbang dari peta.
  * Semua dalam KERANGKA LOKAL Mas'a (config/world.ts). Data murni; tabrakannya di render/Masaa.tsx, MasaaUpper.tsx dan Gates.tsx.
  */
-export type MsModName = 'ms_lengkung' | 'ms_pintu' | 'ms_mezanin' | 'ms_gerbang' | 'ms_muka' | 'ms_polos' | 'ms_atas' | 'ms_sudut' | 'ms_safa' | 'ms_kubah'
+export type MsModName = 'ms_lengkung' | 'ms_pintu' | 'ms_mezanin' | 'ms_gerbang' | 'ms_muka' | 'ms_polos' | 'ms_atas' | 'ms_sudut' | 'ms_safa' | 'ms_kubah' | 'ms_marwah'
 const D: ModSpec = { lod: [42, 120], r: 16, cy: 15 }
-export const MS_MODULES: Record<MsModName, ModSpec> = { ms_lengkung: D, ms_pintu: D, ms_mezanin: D, ms_gerbang: { ...D, r: 17.5 }, ms_muka: { ...D, r: 16.6 }, ms_polos: D, ms_atas: { ...D, r: 7.2, cy: 25.3 }, ms_sudut: { ...D, r: 15.6 }, ms_safa: { lod: [55, 140], r: 28.5, cy: 15 }, ms_kubah: { lod: [32, 110], r: 21.5, cy: 5 } }
+export const MS_MODULES: Record<MsModName, ModSpec> = { ms_lengkung: D, ms_pintu: D, ms_mezanin: D, ms_gerbang: { ...D, r: 17.5 }, ms_muka: { ...D, r: 16.6 }, ms_polos: D, ms_atas: { ...D, r: 7.2, cy: 25.3 }, ms_sudut: { ...D, r: 15.6 }, ms_safa: { lod: [55, 140], r: 28.5, cy: 15 }, ms_kubah: { lod: [32, 110], r: 21.5, cy: 5 }, ms_marwah: { lod: [45, 130], r: 27, cy: 8 } }
 /** lebar modul (m), sama dengan `MS_LEBAR` dan `MS_SAMBUNG` di skrip pembuatnya */
-export const MS_W: Record<Exclude<MsModName, 'ms_sudut' | 'ms_safa' | 'ms_kubah'>, number> = { ms_lengkung: 9.85, ms_pintu: 4.5, ms_mezanin: 4.5, ms_gerbang: 17, ms_muka: 13, ms_polos: 1, ms_atas: 9.85 }
+export const MS_W: Record<Exclude<MsModName, 'ms_sudut' | 'ms_safa' | 'ms_kubah' | 'ms_marwah'>, number> = { ms_lengkung: 9.85, ms_pintu: 4.5, ms_mezanin: 4.5, ms_gerbang: 17, ms_muka: 13, ms_polos: 1, ms_atas: 9.85 }
 /** petak lengkung ditarik atau dirapatkan paling banyak sekian bagian */
 export const MS_MELAR = 0.1
 
@@ -30,8 +31,6 @@ export function isiPetak<T extends string>(len: number, modul: T, W: number, laj
 type Isi = [keyof typeof MS_W, number]
 export const isiMasaa = (len: number, modul: 'ms_lengkung' | 'ms_atas' = 'ms_lengkung'): Isi[] => isiPetak<keyof typeof MS_W>(len, modul, MS_W[modul], 'ms_polos', MS_MELAR)
 
-/** skala kubah Marwah terhadap kubah Safa (jari-jari 14 dan 14,5 m) */
-const KUBAH_MARWAH = 14 / UJUNG.kubah
 const X1 = MASAA.x1 + 0.5, X0 = MASAA.x0 - 0.5, ZU = MASAA.marwahZ - 10.5, ZS = MASAA.safaZ + 10.5
 /** batas utara bangunan utama; di selatannya sisi barat Mas'a hanya terlihat di atas atap masjid */
 const BATAS = -153
@@ -54,8 +53,8 @@ export function petakMasaa(): PetakMs[] {
   taruh(isiMasaa(X1 - X0), X0, ZU, 'x', Math.PI)
   // ujung Safa membulat (config/ujungSafa.ts), dan kubahnya
   out.push({ m: 'ms_safa', p: [MASAA_MID_X, 0, ZS], ry: 0 }, { m: 'ms_kubah', p: [KUBAH_SAFA[0], UJUNG.h, KUBAH_SAFA[1]], ry: 0 })
-  // kubah ujung Marwah: garis tengah ±28 m dari satelit 2019; bentuknya disamakan dengan kubah Safa, seperti di F11 (PERKIRAAN)
-  out.push({ m: 'ms_kubah', p: [MASAA_MID_X, HH.masaa, MASAA.marwahZ + 4], ry: 0, s: [KUBAH_MARWAH, KUBAH_MARWAH, KUBAH_MARWAH] })
+  // kubah segi delapan ujung Marwah (config/ujungMarwah.ts)
+  out.push({ m: 'ms_marwah', p: [KUBAH_MARWAH[0], HH.masaa, KUBAH_MARWAH[1]], ry: 0 })
   taruh(isiMasaa(BATAS - ZU), ZU, X0, 'z', -Math.PI / 2); taruh(isiMasaa(ZS - BATAS, 'ms_atas'), BATAS, X0, 'z', -Math.PI / 2)
   const sudut: [number, number][] = [[X0, ZU], [X1, ZU], [X1, ZS], [X0, ZS]]
   // kedua bangunan naik: muka timur, dinding ujung, dan muka masuk

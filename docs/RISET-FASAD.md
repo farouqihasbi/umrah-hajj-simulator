@@ -3,6 +3,21 @@
 Atas permintaan pemilik proyek: fasad dibuat semirip mungkin, termasuk lengkung, jendela, tiang dan gerbang.
 Foto hanya dilihat untuk bentuk dan warna; tidak ada piksel foto di dalam permainan. **Semua ukuran perkiraan dari foto**, dibandingkan dengan tinggi orang (±1,75 m) dan tinggi dinding di peta (21 m).
 
+## Aturan acuan (keputusan pemilik proyek, 2026-12-29)
+
+F11 adalah **gambar rencana masa depan**. Bangunan yang **sudah ada** mengikuti aslinya (foto, peta, satelit). Bangunan yang **belum ada** mengikuti F11.
+
+Hasil membandingkan dua belas sudut F11 dengan permainan, khusus bagian yang masih rencana (kompleks utara):
+
+| Bagian di F11 | Di permainan |
+| --- | --- |
+| Empat jembatan beratap hijau, empat gedung layanan, dua helipad, tiga kipas teras, tangga berkubah, serambi belakang, dua menara besar | ada |
+| Teras tidak seragam: blok menjorok dan mundur, menara tangga bergapura, celah halaman | **disederhanakan** menjadi delapan baris yang rata |
+| Halaman bertangga terbuka di tengah kipas tengah, dengan gapura besar di belakangnya | **belum ada** |
+| Sayap lebar di belakang kedua gedung terluar, dan empat blok berjendela hijau di tepi belakang | **belum ada** |
+| Dinding belakang: deret lengkung besar di bawah, balkon di atas | **berbeda**: empat baris jendela seragam |
+| Dinding rumah sakit di tengah teras, bertulisan | **belum ada** |
+
 ## Dinding (F1)
 
 | Bagian, dari bawah | Di foto | Di permainan |
@@ -126,11 +141,21 @@ Pemilik proyek menanyakan apakah bangunannya sudah sesuai dengan gambar kirimann
 | Letak dan garis tengah tiga kubah | peta, ±15 m | leher 14 m, alas segi delapan 16,8 m |
 | Puncak 33 m; 32 jendela di leher | peta; Archnet (`docs/ARSITEKTUR-HARAM.md`). Di F11 jendelanya ±24 | luar 24 (dihitung dari F3, lihat bawah), dalam 32 |
 | Leher berlengkung batu selang-seling bertiang, daun kayu berukir, pita berbidang hijau, kubah merah bata pudar berusuk, pucuk bersabit | F11 | sama, digambar sendiri |
-| Kubah ujung Marwah | F3, F4; bentuk F11 | memakai model kubah Safa yang diperkecil |
+| Kubah ujung Marwah | peta, F3 | lihat "Kubah Marwah" |
 
 **Perkiraan**: ukuran bagian-bagian leher, pita dan alasnya. **Belum ada foto dekat** kubah aslinya, jadi hiasannya belum dipastikan.
 
-**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. **Warnanya sudah diubah** (2026-12-29) menurut F3: kubah tembaga cokelat polos tanpa rusuk terang, pita putih berbidang hijau tua. Kubah Safa dan Marwah memakai warna yang sama; di F3 keduanya juga cokelat, kubah Marwah lebih abu-abu dan bentuknya segi banyak runcing. Bentuk kubah Marwah belum diubah.
+**Temuan sesudahnya**: F3 (2019) yang diperbesar memperlihatkan ketiga kubah berwarna **cokelat tembaga**, bukan merah bata seperti F11, dengan 20–24 lengkung di sekeliling lehernya. Angka 32 dari Archnet mungkin jendela di sisi dalam. **Warnanya sudah diubah** (2026-12-29) menurut F3: kubah tembaga cokelat polos tanpa rusuk terang, pita putih berbidang hijau tua. Kubah Safa dan Marwah memakai warna yang sama; di F3 keduanya juga cokelat.
+
+## Kubah Marwah (2026-12-29)
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Segi delapan, jari-jari 19,1 m sampai sudut, sejajar sumbu Mas'a; atap limas 5 m, puncak 44 m | peta (OSM way 136524024); cocok dengan F4 dan ukuran di F3 | sama |
+| Tiga lengkung di tiap sisi, dinding melebar di bawah cucuran, pucuk emas | F3 | sama; ukuran lengkungnya perkiraan dari foto |
+| Pusat di 92,6 / -302,3 | peta | digeser ±16 m ke selatan, karena bangunan Mas'a di permainan lebih pendek di ujung utaranya |
+
+Berbeda dari F11, yang menggambarnya bundar dan merah: bangunan ini sudah ada, jadi mengikuti aslinya.
 
 **Hitungan lengkung leher** (F3, 2019): letak sembilan lengkung yang terlihat di kubah terdepan dan enam di kubah tengah dicocokkan dengan lingkaran. Hasilnya 22 sampai 25, paling cocok 24; bidang hijau di pitanya 12 sampai 13. Di F11 juga ±24. Dipakai **24 lengkung dan 12 bidang hijau**. Bukaannya ±60% dari jarak antarlengkung, jadi lebarnya 1,16 m. Tinggi bukaan 2,9 m perkiraan dari foto yang sama.
 

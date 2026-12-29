@@ -1883,3 +1883,15 @@ Cabang `claude/warna-tiga-kubah`, dari `main` (`72e8e34`). Acuan: foto udara F3 
 - **Belum sesuai foto**: kubah Marwah di foto runcing bersegi.
 - **Belum diuji**: FPS di laptop dan HP sungguhan. Foto sesudah 2019 belum ditemukan.
 - **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
+
+## Kubah Marwah (2026-12-29)
+
+Cabang `claude/kubah-marwah`, dari `main` (`f3448d7`). Acuan: `docs/RISET-FASAD.md`, "Kubah Marwah".
+
+- Kubah bundar di ujung Marwah diganti bangunan segi delapan beratap limas (modul `ms_marwah`, `config/ujungMarwah.ts`): tiga lengkung di tiap sisi, atap tembaga cokelat, pucuk emas. Ukuran, arah dan tingginya dari peta.
+- 3.556 segitiga dari dekat, 616 dari jauh. `fasad_haram.glb` 3.049 KB, **mendekati batas 3.072 KB**: modul berikutnya perlu berkas baru.
+- **Aturan acuan** dari pemilik proyek dicatat: yang sudah ada mengikuti aslinya, yang belum ada mengikuti F11. Daftar kekurangan kompleks utara terhadap F11 ada di berkas riset.
+- **Uji**: 1.122 test, pemeriksaan tipe dan build lulus; 2 rute atap, misi interior dan umrah selesai.
+- **Berbeda dari aslinya**: letaknya ±16 m lebih ke selatan, karena bangunan Mas'a di permainan lebih pendek di utara. Sisi dalam kubah belum ada.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

@@ -45,5 +45,5 @@ test('tiap pintu dan gerbang di peta mendapat petaknya sendiri, tepat di tengahn
 })
 test('semua petak menghadap ke luar bangunannya', () => {
   const kotak = [[X0, X1, Z0, Z1], ...ANNEXES.map((k) => [ANNEX.x0, ANNEX.x1, ...annexZ(k)])]
-  for (const { m, p, ry = 0 } of petakMasaa()) if (m !== 'ms_sudut' && m !== 'ms_kubah') { const x = p[0] + Math.sin(ry) * 0.5, z = p[2] + Math.cos(ry) * 0.5; expect(kotak.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), `${m} ${p}`).toBe(false) }
+  for (const { m, p, ry = 0 } of petakMasaa()) if (m !== 'ms_sudut' && m !== 'ms_kubah' && m !== 'ms_marwah') { const x = p[0] + Math.sin(ry) * 0.5, z = p[2] + Math.cos(ry) * 0.5; expect(kotak.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), `${m} ${p}`).toBe(false) }
 })

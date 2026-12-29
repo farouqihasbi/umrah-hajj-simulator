@@ -535,7 +535,7 @@ def fs_gerbang():
 # ---------------------------------------------------------------- fasad Mas'a, setinggi 30 m (docs/RISET-FASAD.md, "Fasad Mas'a")
 # Dari foto udara dan satelit 2019: dinding panjang yang lurus, lengkung besar tiap ±10 m dengan jendela bertingkat di dalamnya, pelipit, deret jendela kecil, tembok atap putih berlubang tiga-tiga.
 # Rincian di dalam lengkung, pintu dan gerbangnya PERKIRAAN: foto dekat dari pelataran timur belum ditemukan. Ukurannya sama dengan src/game/render/haram/fasadMasaa.ts.
-HM = 30.0; MS_LEBAR = {'ms_lengkung': 9.85, 'ms_pintu': 4.5, 'ms_gerbang': 17.0, 'ms_muka': 13.0, 'ms_mezanin': 4.5}; MS_SAMBUNG = {'ms_polos': 1.0, 'ms_atas': 9.85, 'ms_sudut': 1.9, 'ms_safa': 41.0, 'ms_kubah': 29.0}
+HM = 30.0; MS_LEBAR = {'ms_lengkung': 9.85, 'ms_pintu': 4.5, 'ms_gerbang': 17.0, 'ms_muka': 13.0, 'ms_mezanin': 4.5}; MS_SAMBUNG = {'ms_polos': 1.0, 'ms_atas': 9.85, 'ms_sudut': 1.9, 'ms_safa': 41.0, 'ms_kubah': 29.0, 'ms_marwah': 36.0}
 MZ, ATAP = .55, 20.4        # tonjolan muka dinding dari dasar relung, dan awal mahkota
 MS_R, MS_YS = 3.55, 15.4    # jari-jari dan kaki lengkung besar
 MS_GERBANG = {'half': 5.0, 'kaki': 4.4, 'puncak': 8.6}; MS_MUKA = {'half': 5.3, 'h': 5.0}; MS_MEZ = (5.25, 8.85)
@@ -695,6 +695,36 @@ def ms_kubah(lod=0):
             m.quad(B, V4 if j < J - 1 else V4[:3], u if j < J - 1 else u[:3])
     if lod < 2: m.lathe(B, [(1.1, 0), (.9, .3), (.25, .6), (.55, 1.1), (.2, 1.6), (.4, 2.0), (.12, 2.5), (0, 3.4)], 10 if lod == 0 else 6, V(0, H1 - .1, 0), U('emas'))
     return m
+# kubah segi delapan ujung Marwah: denah, tinggi dan atap limasnya dari peta, susunan lengkungnya dari foto udara 2019 (F3; docs/RISET-FASAD.md, "Kubah Marwah"). Angkanya sama dengan src/game/config/ujungMarwah.ts
+MARWAH = {'sudut': 19.1, 'dinding': 18.1, 'cucuran': 9.0, 'puncak': 14.0, 'lengkung': 3}
+def ms_marwah(lod=0):
+    """dinding segi delapan dengan tiga jendela lengkung di tiap sisi, melebar bertingkat di bawah cucuran, atap limas tembaga, dan pucuk emas. Asal: pusat di permukaan atap; satu sisi datar menghadap +z"""
+    m = Mesh(); R, Rd, HC, HT, g = (MARWAH[k] for k in ('sudut', 'dinding', 'cucuran', 'puncak', 'lengkung')); q8 = math.pi / 8; ap = Rd * math.cos(q8); w = Rd * math.sin(q8); HD = 7.2; P3 = 3.5; r = 1.32; ys = 4.85; N = (4, 2, 2)[lod]
+    L = dua_pusat(r, ys - .01, ys, N, k=1); p = Mesh(); a = g * P3 / 2; dalam = .4 if lod == 0 else 0
+    for s in (-1, 1): x0, x1 = sorted((s * a, s * w)); ubin(p, 'putih', x0, x1, 0, HD, 0, 20, 20)
+    for i in range(g):
+        c = (i - (g - 1) / 2) * P3
+        if lod == 2: ubin(p, 'putih', c - P3 / 2, c + P3 / 2, 0, HD, 0, 20, 20); isi_lengkung(p, 'gelap_pintu', c, L, .9, .05, 2.7, 2.7); continue
+        lubang(p, 'putih', c - P3 / 2, c + P3 / 2, 0, HD, 0, c, L, 20, 20, .9, dalam, 'krem'); isi_ms(p, 'gelap_pintu', c, L, .9, -.38 if lod == 0 else .02, 2.7, 2.7)
+        if lod == 0: bingkai(p, c, L, dua_pusat(r, ys - .01, ys, N, .24, k=1), 0, .1, ('krem',)); muka(p, 'putih', c - .07, c + .07, .9, 6.2, -.3); muka(p, 'putih', c - r, c + r, 3.4, 3.54, -.3)
+    def letak(v, k): t = k * math.pi / 4; z = ap + v.z; return V(z * math.sin(t) + v.x * math.cos(t), v.y, z * math.cos(t) - v.x * math.sin(t))
+    for k in range(8):
+        for mat, idx, uv in p.f: m.quad(mat, [letak(p.v[i], k) for i in idx], uv)
+    kel = lambda rr, y, t: V(rr * math.sin(t), y, rr * math.cos(t))
+    # kaki, lalu dinding yang melebar bertingkat sampai cucuran
+    tingkat = [(Rd + .25, 0, Rd + .25, .45, 'krem'), (Rd + .25, .45, Rd, .55, 'putih'), (Rd, HD, Rd + .18, HD + .15, 'krem'), (Rd + .18, HD + .15, Rd + .18, HD + .5, 'putih'), (Rd + .18, HD + .5, Rd + .6, HD + .95, 'krem'), (Rd + .6, HD + .95, Rd + .6, HD + 1.25, 'putih'), (Rd + .6, HD + 1.25, R, HC - .3, 'krem'), (R, HC - .3, R, HC, 'putih')] if lod < 2 else [(Rd, HD, R, HC - .3, 'krem'), (R, HC - .3, R, HC, 'putih')]
+    J = (2, 1, 1)[lod]; b = U('tembaga'); e = U('tembaga', 0, 0, .06, 1)
+    for k in range(8):
+        t0, t1 = (k - .5) * math.pi / 4, (k + .5) * math.pi / 4
+        for r0, y0, r1, y1, n in tingkat: u = U(n, .05, .05, .95, .95); m.quad(B, [kel(r0, y0, t0), kel(r0, y0, t1), kel(r1, y1, t1), kel(r1, y1, t0)], [(u[0], u[1]), (u[2], u[1]), (u[2], u[3]), (u[0], u[3])])
+        for j in range(J):
+            f0, f1 = 1 - j / J, 1 - (j + 1) / J; T = [kel(R * f0, HT - (HT - HC) * f0, t0), kel(R * f0, HT - (HT - HC) * f0, t1), kel(R * f1, HT - (HT - HC) * f1, t1), kel(R * f1, HT - (HT - HC) * f1, t0)]; x = lambda f, s: b[0] + (b[2] - b[0]) * (.5 + s * f * .45); y = lambda f: b[1] + (b[3] - b[1]) * (1 - f)
+            u = [(x(f0, -1), y(f0)), (x(f0, 1), y(f0)), (x(f1, 1), y(f1)), (x(f1, -1), y(f1))]; m.quad(B, T if f1 > 0 else T[:3], u if f1 > 0 else u[:3])
+        if lod < 2:      # bubungan tipis di tiap rusuk atap, dari dua bidang miring
+            d = .3 / R; puncak = lambda f, h, s: kel(R * f, HT - (HT - HC) * f + h, t0 + (s * d / max(f, .08)))
+            for s in (-1, 1): Q = [puncak(1, .02, s), puncak(1, .16, 0), puncak(.08, .16, 0), puncak(.08, .02, s)]; m.quad(B, Q if s < 0 else Q[::-1], [(e[0], e[1]), (e[2], e[1]), (e[2], e[3]), (e[0], e[3])])
+    if lod < 2: m.lathe(B, [(1.5, 0), (1.55, .35), (1.05, .6), (1.35, 1.2), (1.25, 1.75), (.6, 2.35), (.25, 2.7), (.42, 3.05), (.14, 3.4), (0, 4.1)], 12 if lod == 0 else 6, V(0, HT - .35, 0), U('emas', .2, .2, .8, .8))
+    return m
 # tiga kubah di atap sayap Raja Fahd. Letak dan garis tengahnya dari peta (config/fahd.ts); puncaknya (33 m) juga dari peta, jumlah lengkung lehernya (24), lebar bukaannya dan dua belas bidang hijau di pitanya dihitung dari foto udara 2019 (F3); angka 32 dari Archnet dipakai di sisi dalam. Gaya leher, pita dan alasnya dari render F11 (docs/RISET-FASAD.md)
 KUBAH_ATAP = {'alas': 8.4, 'leher': 7.0, 'puncak': 12.0, 'jendela': 24}
 def fs_kubah(lod=0):
@@ -729,7 +759,7 @@ def fs_kubah(lod=0):
         for t0, t1 in zip(T8, T8[1:]):      # sabit terbuka ke atas, tampak dari kedua sisi
             Q = [(.3 * math.cos(t0), .3 * math.sin(t0)), (.3 * math.cos(t1), .3 * math.sin(t1)), (.23 * math.cos(t1), .06 + .23 * math.sin(t1)), (.23 * math.cos(t0), .06 + .23 * math.sin(t0))]; q = [V(x, HT + 1.98 + y, 0) for x, y in Q]; m.quad(B, q, [e0[:2]] * 4); m.quad(B, q[::-1], [e0[:2]] * 4)
     return m
-BUAT_MS = {'ms_lengkung': ms_lengkung, 'ms_pintu': ms_pintu, 'ms_gerbang': ms_gerbang, 'ms_muka': ms_muka, 'ms_mezanin': ms_mezanin, 'ms_polos': ms_polos, 'ms_atas': ms_atas, 'ms_sudut': ms_sudut, 'ms_safa': ms_safa, 'ms_kubah': ms_kubah}
+BUAT_MS = {'ms_lengkung': ms_lengkung, 'ms_pintu': ms_pintu, 'ms_gerbang': ms_gerbang, 'ms_muka': ms_muka, 'ms_mezanin': ms_mezanin, 'ms_polos': ms_polos, 'ms_atas': ms_atas, 'ms_sudut': ms_sudut, 'ms_safa': ms_safa, 'ms_kubah': ms_kubah, 'ms_marwah': ms_marwah}
 
 # ---------------------------------------------------------------- fasad Perluasan Raja Abdullah, setinggi 35,5 m, dan tingkat atasnya sampai 42 m (docs/RISET-FASAD.md, "Fasad Raja Abdullah")
 # Dari foto udara 2019. Sisi luar: lengkung tinggi berbatu selang-seling tiap ±10,6 m, bingkai persegi berukir, celah gelap mendatar di bawah pelipit. Sisi Ka'bah: gerbang menonjol berlengkung satu,
@@ -1014,7 +1044,7 @@ BUAT |= BUAT_MS | BUAT_KA | {'fs_kubah': fs_kubah}
 MAJU = .2     # modul dinding dimajukan dari garis dinding, supaya kisi jendelanya yang menjorok ke dalam tidak tertutup dinding batu polos di belakangnya
 def benda(n, lod, m):
     o = to_object(f'{n}_lod{lod}', m, M, 30)
-    if n not in ('fs_gerbang', 'ms_sudut', 'ka_gerbang', 'ms_safa', 'ms_kubah', 'fs_kubah'): o.data.transform(Matrix.Translation((0, -MAJU, 0)))
+    if n not in ('fs_gerbang', 'ms_sudut', 'ka_gerbang', 'ms_safa', 'ms_kubah', 'ms_marwah', 'fs_kubah'): o.data.transform(Matrix.Translation((0, -MAJU, 0)))
     return o
 objs = [benda(n, 0, f()) for n, f in BUAT.items()]
 for o in objs: print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])
@@ -1075,6 +1105,7 @@ def ms_safa_jauh(lod):
 def ms_jauh(n, lod):
     if n == 'ms_safa': return ms_safa_jauh(lod)
     if n == 'ms_kubah': return ms_kubah(lod)
+    if n == 'ms_marwah': return ms_marwah(lod)
     m = Mesh(); W = MS_LEBAR.get(n) or MS_SAMBUNG[n]; w = W / 2; T = HM + .12
     def atas(e, x0=-w, x1=w, y=0):
         """dinding sampai mahkota; tingkat 1 dengan pelipit yang menonjol"""

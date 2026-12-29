@@ -119,6 +119,7 @@ Skrip: `tools/blender/build_tahap3.py`; pilar, dinding, plafon, lampu, batu, gel
 | Lebar Mas'a | 40 | terverifikasi | [18]. Garis luar bangunan di OpenStreetMap 44 sampai 45, termasuk dinding [23] |
 | Lantai Mas'a | dua lantai yang bisa dimasuki: lantai dasar dan lantai satu | berbeda dari aslinya | Aslinya empat lantai dan atap [18]; bangunan awalnya dua lantai [15] |
 | Arah dan letak lintasan | miring 6,6° terhadap utara; sumbunya 126,5 di timur Ka'bah | terverifikasi | Garis luar "المسعى" (relasi OSM 12790673): sisi barat 6,2° sampai 6,6°, sisi timur 7,0°; sumbunya melewati pusat kubah Safa dan Marwah [23]. Garis antara titik Safa dan Marwah sendiri 4,9° |
+| Kubah Marwah | segi delapan, jari-jari 19,1 sampai sudut, cucuran 39, puncak 44 | terverifikasi (denah, tinggi), estimasi (lengkung); letaknya digeser ±16 ke selatan | way OSM 136524024 [23]; `docs/RISET-FASAD.md` |
 | Kubah Safa | garis tengah 29, puncak 40; leher berjendela 4,2 | terverifikasi (garis tengah, puncak), estimasi (leher) | way OSM 136524020 [23]; bentuknya `docs/RISET-FASAD.md` |
 | Ujung selatan Mas'a | membulat, menonjol 12 dari dinding selatan, tinggi 30 | estimasi | Bentuk bundarnya terlihat di foto udara dan satelit 2019 (`docs/RISET-FASAD.md`) |
 | Batas lampu hijau | 75 sampai 130 dari titik Safa | estimasi | Tidak ditemukan sumber yang menyebut jaraknya |
