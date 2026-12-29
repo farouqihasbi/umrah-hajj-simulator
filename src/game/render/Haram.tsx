@@ -4,7 +4,8 @@ import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier
 import { diBasemen } from '../config/basemenFahd'
 import { BASEMENT } from '../config/lantaiMataf'
 import { MATAF_Y } from '../config/turunMataf'
-import { MAQAM, WORLD } from '../config/world'
+import { MAQAM } from '../config/world'
+import { tembokDunia } from '../config/pelataranUtara'
 import { Abraj } from './Abraj'
 import { Maqam, TawafLamp } from './Kaaba'
 import { HaramArches, HaramColumns, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
@@ -27,6 +28,7 @@ import { HaramLantaiMataf } from './haram/LantaiMataf'
 import { HaramBasemenFahd } from './haram/BasemenFahd'
 import { ShowIf } from './haram/MasaaUpper'
 import { HaramAtap } from './haram/Atap'
+import { PelataranUtara } from './haram/PelataranUtara'
 import { KompleksUtara } from './haram/KompleksUtara'
 import { HaramPerluasan } from './haram/Perluasan'
 import { HaramVertikal } from './haram/Vertikal'
@@ -51,14 +53,10 @@ export function Mataf() {
 const diAtas = (x: number, y: number, z: number) => !diBasemen(x, y, z)
 /** Masjidil Haram pada skala asli: lantai dunia, Mataf, bangunan utama, tiang, lengkung, gerbang, menara, perluasan utara, Abraj Al-Bait */
 export function Haram({ night = false }: { night?: boolean }) {
-  const W = { w: WORLD.maxX - WORLD.minX, d: WORLD.maxZ - WORLD.minZ, cx: (WORLD.minX + WORLD.maxX) / 2, cz: (WORLD.minZ + WORLD.maxZ) / 2 }
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[W.w / 2, 10, 1]} position={[W.cx, 10, WORLD.minZ - 1]} />
-        <CuboidCollider args={[W.w / 2, 10, 1]} position={[W.cx, 10, WORLD.maxZ + 1]} />
-        <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.minX - 1, 10, W.cz]} />
-        <CuboidCollider args={[1, 10, W.d / 2]} position={[WORLD.maxX + 1, 10, W.cz]} />
+        {tembokDunia().map((t, i) => <CuboidCollider key={i} args={[t.hx, 10, t.hz]} position={[t.x, 10, t.z]} />)}
       </RigidBody>
       <HaramLantaiMataf night={night} />
       <HaramBasemenFahd night={night} />
@@ -87,6 +85,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <HaramMinarets />
         <HaramPerluasan night={night} />
         <KompleksUtara night={night} />
+        <PelataranUtara />
         <HaramLighting night={night} />
         <Abraj night={night} />
       </ShowIf>

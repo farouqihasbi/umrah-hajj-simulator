@@ -173,7 +173,16 @@ Letaknya disusun melingkar berpusat di Ka'bah, segaris dengan poros Perluasan Ra
 | Poros tangga bergapura, kaki berkubah | F4 (enam poros), F11 | sama |
 | Serambi di tepi belakang | F11 | sama |
 
-**Belum dibuat**: dua menara besar di pojok utara (ada di F11, belum tampak di F4 dan tidak ada di peta), tulisan rumah sakit di tengah teras, dua belas bangunan tangga ke tempat wudu dan toilet di pelataran (ada di peta). **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
+**Belum dibuat**: dua menara besar di pojok utara (ada di F11, belum tampak di F4 dan tidak ada di peta), dan tulisan rumah sakit di tengah teras. **Foto terbaru dari dekat belum ditemukan**; di F4 kompleks ini masih dikerjakan.
+
+## Pelataran utara (2026-12-29)
+
+| Bagian | Sumber | Di permainan |
+| --- | --- | --- |
+| Sebelas bangunan toilet, tinggi 2,5 m; tujuh pria, empat wanita | peta (Overture 2026-12-16, © kontributor OpenStreetMap, ODbL) | letak dan tapak sama; ruangnya di bawah tanah dan belum dibuat |
+| Bentuk bangunan toilet, arah pintunya, papan namanya | **perkiraan** | dinding batu rendah, atap datar, dua pintu |
+| Tiang lampu | F4: tiap ±30–40 m | 21 tiang, letaknya diratakan; tinggi 14 m **perkiraan** |
+| Jamaah | rancangan permainan | berjalan, berdiri berkelompok, dan petugas |
 
 ## Foto dan tulisan
 

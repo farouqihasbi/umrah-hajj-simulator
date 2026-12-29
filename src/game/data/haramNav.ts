@@ -8,6 +8,7 @@ import { ANNEX, ANNEXES, ANNEX_LIFT, MASAA_UP, MATAF_FLOOR, MEZ2_FLOOR, MEZ_FLOO
 import { ABRAJ_DOOR } from '../config/abraj'
 import type { NavEdge, NavGraph, NavNode } from '../logic/navgraph'
 import type { Pt } from '../logic/mission'
+import { LAJUR_A, LAJUR_R, TERAS_R } from '../config/pelataranUtara'
 import { FACILITIES, PLAZA_PATH } from './haramFacilities'
 import { BERDIRI_MINUM } from '../config/tempatMinum'
 import { BILIK, DEPAN_5, TITIK_KERETA, bilik, bukaan, depanBilik, depanKereta } from '../config/layananHaram'
@@ -342,6 +343,10 @@ const kaNodes: NavNode[] = [], kaEdges: NavEdge[] = []
   p('ka_s0', kutub(S)); p('ka_s18', kutub(S, 18 * KA_U)); p('ka_s22', kutub(S, -22 * KA_U)); p('ka_s_belok', [-89, -184]); p('ka_fath_belok', [-9, -198])
   p('ka_poros', kutub(262)); p('ka_kubah', G); p('ka_gerbang_dalam', kutub(378)); p('g_abdullah', gate('abdullah').pos); p('ka_luar', kutub(396))
   w('g_quds', 'ka_s0', 'ka_poros', 'ka_kubah', 'ka_gerbang_dalam', 'g_abdullah', 'ka_luar'); w('g_hudaybiyah', 'ka_s18', 'ka_s0'); w('g_fath', 'ka_fath_belok', 'ka_s22', 'ka_s_belok', 'ka_s0')
+  // pelataran utara (config/pelataranUtara.ts): lajur melintang di bawah kedua jembatan tengah, depan teras, dan dua toilet terdekat
+  LAJUR_A.forEach((a, i) => { for (const [k, s] of [['b', 1], ['t', -1]] as const) if (i || s > 0) p(i ? `ut_${k}${i}` : 'ut_0', kutub(LAJUR_R, s * a)) })
+  p('ut_teras', kutub(TERAS_R)); w('ka_luar', 'ut_0', 'ut_teras'); for (const k of ['b', 't']) w('ut_0', ...LAJUR_A.slice(1).map((_, i) => `ut_${k}${i + 1}`))
+  for (const f of FACILITIES.filter((q) => q.id.startsWith('toilet_utara'))) { p(f.node, f.stand); w('ut_0', f.node) }
   p('ka_lift0', KA_LIFT.stand); p('ka_lift1', KA_LIFT.stand, 1); w('ka_poros', 'ka_lift0'); kaEdges.push({ a: 'ka_lift0', b: 'ka_lift1', kind: 'lift' })
   for (const [id, belok] of [['b1', [[-189, -170]]], ['t1', [[-106, -226]]]] as [string, Pt[]][]) {
     const g = KA_ESC.find((e) => e.id === id)!, foot = g.r + KA_ESC_RUN, q = `ka_${id}`
@@ -427,7 +432,7 @@ export const NAV_PLACES: NavPlace[] = [
   { id: 'marwah_1', name: "Mas'a lantai satu · ujung Marwah", cat: 'Ibadah', note: 'garis tengah bukaan bundar perkiraan; kursi roda lewat Lift Al-Arqam atau Lift Marwah' },
   { id: 'balkon', name: "Balkon lantai atas (pandangan ke Ka'bah)", cat: 'Pandangan' },
   { id: 'maqam', name: 'Maqam Ibrahim (tempat shalat di belakangnya)', cat: 'Ibadah' },
-  ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: f.kind === 'pray' ? 'Ibadah' : 'Fasilitas', note: f.id === 'zamzam' ? undefined : 'penempatan simulasi' })),
+  ...FACILITIES.filter((f) => f.node).map((f): NavPlace => ({ id: f.node, name: f.name, cat: f.kind === 'pray' ? 'Ibadah' : 'Fasilitas', note: f.id === 'zamzam' ? undefined : f.id.startsWith('toilet_utara') ? 'letak dari peta terbuka; bentuk dan arah pintunya perkiraan' : 'penempatan simulasi' })),
   { id: 'umrah', name: 'Gerbang Umrah (40)', cat: 'Gerbang' },
   { id: 'abdulaziz', name: 'Gerbang Raja Abdulaziz (1)', cat: 'Gerbang' },
   ...EXTRA_GATES.map((id): NavPlace => ({ id: `g_${id}`, name: `${gate(id).name} (${gate(id).no})`, cat: 'Gerbang', ...(gate(id).atas ? { note: 'di lantai atas, lewat Jembatan Ajyad' } : {}) })),
@@ -473,6 +478,7 @@ export const NAV_PLACES: NavPlace[] = [
   ...ESC_BLOCKS.map((k): NavPlace => ({ id: `esk_${k.id}_depan`, name: `${k.name} (Perluasan Raja Fahd)`, cat: 'Akses lantai', note: 'tapak dari peta; susunan di dalamnya perkiraan' })),
   { id: 'lt2_kubah', name: 'Ruang salat lantai atas sayap Raja Fahd (bawah kubah tengah)', cat: 'Ibadah' },
   { id: 'g_abdullah', name: 'Gerbang Raja Abdullah (100)', cat: 'Gerbang', note: 'di Perluasan Raja Abdullah' },
+  { id: 'ut_teras', name: 'Pelataran utara · depan teras bertingkat', cat: 'Pandangan', note: 'letak pelataran dari peta dan satelit; tinggi terasnya perkiraan' },
   { id: 'ka_kubah', name: 'Perluasan Raja Abdullah · lorong kehormatan (bawah kubah utama)', cat: 'Ibadah', note: 'letak kubah dari peta; tiang dan lebar lorongnya perkiraan' },
   { id: 'ka_pandang', name: 'Perluasan Raja Abdullah · balkon lantai atas di sisi kubah', cat: 'Pandangan', note: 'letak kubah dari peta; tiang dan pagarnya perkiraan' },
   { id: 'ka_pandang_t', name: 'Perluasan Raja Abdullah · balkon lantai atas di sisi kubah (timur)', cat: 'Pandangan', note: 'letak kubah dari peta; tiang dan pagarnya perkiraan' },

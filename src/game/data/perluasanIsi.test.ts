@@ -64,7 +64,7 @@ test('jamaah: jumlahnya tepat di semua kualitas dan waktu, dan tidak ada yang me
     expect(list).toHaveLength(n); expect(list.filter((c) => c.pray).length).toBeGreaterThan(n * 0.35)
   }
   for (const n of buildKa(kaCount(260), 0.1)) for (let t = 0; t < (n.path ? 500 : 1); t += 0.7) { crowdPose(n, t, P); expect({ role: n.role, x: P.x, z: P.z, halang: n.role === 'berdoa' ? null : blockedAt(P.x, 0, P.z) }).toEqual({ role: n.role, x: P.x, z: P.z, halang: null }) }
-  expect(FACILITIES.filter((f) => f.utara)).toHaveLength(7)
+  expect(FACILITIES.filter((f) => f.utara && f.kind !== 'toilet')).toHaveLength(7)
 })
 test('penghalang lembut memuat jamaah dari kedua kerumunan', () => {
   setWorshippers('a', [{ x: 0, z: 0, ry: 0 }]); setWorshippers('b', [{ x: 9, z: 0, ry: 0 }]); expect(prayRig.list).toHaveLength(2)

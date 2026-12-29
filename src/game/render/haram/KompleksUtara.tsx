@@ -3,10 +3,10 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { MAIN_OUTER, inPoly } from '../../config/haram'
-import { padatUtara, pelataranUtara } from '../../config/kompleksUtara'
+import { padatUtara } from '../../config/kompleksUtara'
 import { inKa } from '../../config/perluasan'
-import { FLOOR } from '../stoneStyle'
-import { capGeo } from './geo'
+import { isThrifty } from '../../logic/device'
+import { useGame } from '../../state/store'
 import { ShowIf } from './MasaaUpper'
 import { bagianUtara } from './kompleksUtaraGeo'
 
@@ -15,17 +15,18 @@ export const utaraTampak = (x: number, y: number, z: number) => !(z > 150 || inP
 
 /** kompleks bertingkat di utara Perluasan Raja Abdullah (config/kompleksUtara.ts); belum bisa dimasuki */
 export function KompleksUtara({ night }: { night: boolean }) {
-  const g = useMemo(() => ({ bagian: bagianUtara().map((b) => ({ badan: b.badan.geometri(), kaca: b.kaca.geometri() })), padat: padatUtara(), lantai: capGeo(pelataranUtara(), [], -0.03) }), [])
+  const hemat = useGame((s) => isThrifty(s.quality)), padat = useMemo(padatUtara, [])
+  // kualitas rendah memakai bentuk yang lebih sederhana: tanpa kedalaman bukaan dan lis
+  const bagian = useMemo(() => bagianUtara(hemat).map((b) => ({ badan: b.badan.geometri(), kaca: b.kaca.geometri() })), [hemat])
   const bahan = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, userData: { sorot: 0.34 } }), [])
   const kaca = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.1, emissive: new THREE.Color('#ffcf8a'), emissiveIntensity: night ? 0.13 : 0, userData: { noBrick: true } }), [night])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        {g.padat.map((p, i) => <CuboidCollider key={i} args={[p.hw, p.h / 2, p.hd]} position={[p.x, p.h / 2, p.z]} rotation={[0, p.ry, 0]} />)}
+        {padat.map((p, i) => <CuboidCollider key={i} args={[p.hw, p.h / 2, p.hd]} position={[p.x, p.h / 2, p.z]} rotation={[0, p.ry, 0]} />)}
       </RigidBody>
       <ShowIf when={utaraTampak}>
-        <mesh geometry={g.lantai} receiveShadow><meshStandardMaterial {...FLOOR} userData={{ lantai: 'pelataran', sorot: 0.26 }} /></mesh>
-        {g.bagian.map((b, i) => <group key={i}><mesh geometry={b.badan} material={bahan} castShadow={i < 4} receiveShadow /><mesh geometry={b.kaca} material={kaca} /></group>)}
+        {bagian.map((b, i) => <group key={i}><mesh geometry={b.badan} material={bahan} castShadow={i < 4} receiveShadow /><mesh geometry={b.kaca} material={kaca} /></group>)}
       </ShowIf>
     </>
   )

@@ -1,7 +1,10 @@
 'use client'
 import { HARAM_ACCESS, HARAM_NAV_OPEN } from '../data/haramAccess'
 import { useMemo, useState } from 'react'
-import { MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, type Pt } from '../config/haram'
+import { KA_EXT, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, type Pt } from '../config/haram'
+import { pelataranUtara } from '../config/kompleksUtara'
+import { TOILET_UTARA } from '../config/pelataranUtara'
+import { kutub } from '../config/perluasanDasar'
 import { BASEMEN_POLY } from '../config/basemenFahd'
 import { BASEMENT } from '../config/lantaiMataf'
 import { PELAT_15 } from '../config/pintuMasaa'
@@ -17,12 +20,16 @@ import { useGame } from '../state/store'
 
 // denah: x timur ke kanan, z selatan ke bawah
 const VB = { x0: -260, z0: -310, w: 420, h: 640 }
+/** bingkai lebar sampai pelataran utara, dipakai bila pemain atau tujuannya di sana */
+const VB_LUAS = { x0: -470, z0: -510, w: 660, h: 850 }
 const pts = (p: Pt[]) => p.map(([x, z]) => `${x},${z}`).join(' ')
 const byId = new Map(HARAM_NAV.nodes.map((n) => [n.id, n]))
 /** tapak Abraj Al-Bait dan hotel yang masuk bingkai peta */
 const CITY_PTS = [...ABRAJ_PARTS, ...HOTELS_NEAR].filter((b) => b.y0 < 10 && b.p.some(([x, z]) => x > VB.x0 && x < VB.x0 + VB.w && z > VB.z0 && z < VB.z0 + VB.h)).map((b) => pts(b.p))
 /** pelat mezanin yang bisa dipijak: Gerbang Raja Fahd dan Pintu 15 Mas'a */
 const MEZ_PTS = [...([1, -1] as const).flatMap((s) => mezanin(s).polys), ...PELAT_15.map(([a, b, c, d]): Pt[] => [fromMasaa(a, c), fromMasaa(b, c), fromMasaa(b, d), fromMasaa(a, d)])].map(pts)
+const KA_PTS = pts(KA_EXT), PELATARAN_PTS = pts(pelataranUtara())
+const TOILET_PTS = TOILET_UTARA.map((q) => pts([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => kutub(q.r + j * q.hd, q.a, i * q.hw))))
 const KAABA_PTS = pts(KAABA_CORNERS.map(([x, z]) => kaabaToWorld(x, z)))
 
 /** peta dan pemilih tujuan Masjidil Haram: pilih lantai, cari tempat, mulai navigasi, atau kembali ke hotel */
@@ -43,6 +50,7 @@ export function HaramNavScreen() {
     if (!r) set({ navOpen: false, hnav: null, card: { title: 'Tidak ada rute', body: 'Belum ada jalur yang bisa dilalui ke tujuan itu dari posisi Anda dengan pengaturan rute sekarang.' } })
     else set({ navOpen: false, hnav: r.arrived ? null : { to }, card: r.arrived ? { title: 'Anda sudah di tujuan', body: NAV_PLACES.find((p) => p.id === to)?.name ?? '' } : null })
   }
+  const jauh = (p?: readonly number[]) => !!p && (p[0] < VB.x0 || p[1] < VB.z0), V = jauh(mm) || jauh(hnav ? byId.get(hnav.to)?.pos : undefined) ? VB_LUAS : VB
   const seg = (ids: string[]) => ids.map((id) => byId.get(id)!).filter((n) => n.floor === floor)
   return (
     <div className="overlay book-overlay">
@@ -52,8 +60,11 @@ export function HaramNavScreen() {
           <button className="btn primary" onClick={() => set({ navOpen: false })}>Tutup</button>
         </div>
         <div className="map-grid nav-grid">
-          <svg className="map-svg" viewBox={`${VB.x0} ${VB.z0} ${VB.w} ${VB.h}`} role="img" aria-label={`Denah ${FLOOR_NAME[floor]} Masjidil Haram dengan posisi pemain dan tujuan`}>
-            <rect x={VB.x0} y={VB.z0} width={VB.w} height={VB.h} fill="#eef2f0" />
+          <svg className="map-svg" viewBox={`${V.x0} ${V.z0} ${V.w} ${V.h}`} role="img" aria-label={`Denah ${FLOOR_NAME[floor]} Masjidil Haram dengan posisi pemain dan tujuan`}>
+            <rect x={V.x0} y={V.z0} width={V.w} height={V.h} fill="#eef2f0" />
+            <polygon points={PELATARAN_PTS} fill="#fafcfb" stroke="#b9c7c1" strokeWidth={1} />
+            <polygon points={KA_PTS} fill={floor <= 1 ? '#fafcfb' : '#e6e9e7'} stroke="#7f968e" strokeWidth={1.5} />
+            {TOILET_PTS.map((p, i) => <polygon key={`t${i}`} points={p} fill="#cfd8d4" />)}
             {CITY_PTS.map((p, i) => <polygon key={i} points={p} fill="#cfd8d4" />)}
             <rect x={MASAA.x0} y={MASAA.marwahZ} width={MASAA.x1 - MASAA.x0} height={MASAA.safaZ - MASAA.marwahZ} transform={`translate(${MASAA_AT[0]} ${MASAA_AT[1]}) rotate(${(-MASAA_ANGLE * 180) / Math.PI})`} fill={floor === 1 ? '#e6e9e7' : '#e0efea'} stroke="#9fb3ac" />
             <polygon points={pts(DENAH_UJUNG)} fill="#cfd8d4" stroke="#7f968e" strokeWidth={1.5} />

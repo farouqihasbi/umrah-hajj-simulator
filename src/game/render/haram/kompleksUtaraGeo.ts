@@ -9,6 +9,8 @@ const WARNA = { krem: '#d9cfb6', terang: '#ebe5d6', putih: '#efece3', gelap: '#8
 type Warna = keyof typeof WARNA
 const C = Object.fromEntries(Object.entries(WARNA).map(([k, v]) => [k, new THREE.Color(v)])) as Record<Warna, THREE.Color>
 
+/** bentuk sederhana untuk kualitas rendah; hanya berlaku selama `bagianUtara` berjalan */
+let HEMAT = false
 class Badan {
   pos: number[] = []; warna: number[] = []
   /** segi empat p-q-r-t; `n` = arah luar, menentukan urutan titiknya */
@@ -42,11 +44,13 @@ class Dinding {
   balok(t0: number, t1: number, y0: number, y1: number, d0: number, d1: number, c: Warna) {
     const q = this.b.badan, U: V3 = [this.u[0], 0, this.u[1]], V: V3 = [-U[0], 0, -U[2]]
     this.bidang(t0, t1, y0, y1, d1, c)
+    if (HEMAT) return
     q.muka(this.p(t0, y1, d0), this.p(t1, y1, d0), this.p(t1, y1, d1), this.p(t0, y1, d1), [0, 1, 0], c); q.muka(this.p(t0, y0, d0), this.p(t1, y0, d0), this.p(t1, y0, d1), this.p(t0, y0, d1), [0, -1, 0], c)
     q.muka(this.p(t0, y0, d0), this.p(t0, y0, d1), this.p(t0, y1, d1), this.p(t0, y1, d0), V, c); q.muka(this.p(t1, y0, d0), this.p(t1, y0, d1), this.p(t1, y1, d1), this.p(t1, y1, d0), U, c)
   }
   /** bukaan persegi masuk sedalam `m`, berisi kaca */
   jendela(t0: number, t1: number, y0: number, y1: number, a0: number, a1: number, b0: number, b1: number, m: number, c: Warna, k: Warna) {
+    if (HEMAT) { this.bidang(t0, t1, y0, y1, 0, c); this.bidang(a0, a1, b0, b1, 0.04, k, true); return }
     this.bidang(t0, t1, y0, b0, 0, c); this.bidang(t0, t1, b1, y1, 0, c); this.bidang(t0, a0, b0, b1, 0, c); this.bidang(a1, t1, b0, b1, 0, c)
     const q = this.b.badan, U: V3 = [this.u[0], 0, this.u[1]], V: V3 = [-U[0], 0, -U[2]]
     q.muka(this.p(a0, b0), this.p(a0, b0, -m), this.p(a0, b1, -m), this.p(a0, b1), U, 'gelap'); q.muka(this.p(a1, b0), this.p(a1, b0, -m), this.p(a1, b1, -m), this.p(a1, b1), V, 'gelap')
@@ -55,6 +59,7 @@ class Dinding {
   }
   /** satu lengkung lancip di tengah ruas: `w` lebar bukaan, `s` awal lengkung, `h` puncak, `m` dalam; `isi` kaca, atau tembus bila kosong. `selang` = batu gelap-terang */
   lengkung(t0: number, t1: number, y0: number, y1: number, w: number, dasar: number, s: number, h: number, m: number, c: Warna, isi: Warna | null, selang = false, ruas = 4) {
+    if (HEMAT) { ruas = 2; if (isi) { const x = (t0 + t1) / 2, a = this.p(x - w / 2, s, 0.04), b = this.p(x + w / 2, s, 0.04), t = this.p(x, h, 0.04); this.bidang(t0, t1, y0, y1, 0, c); this.bidang(x - w / 2, x + w / 2, dasar, s, 0.04, isi, true); this.b.kaca.muka(a, b, t, t, this.N, isi); return } }
     const cx = (t0 + t1) / 2, r = w / 2, q = this.b.badan, U: V3 = [this.u[0], 0, this.u[1]], V: V3 = [-U[0], 0, -U[2]]
     const kiri = Array.from({ length: ruas + 1 }, (_, i): [number, number] => { const t = (i / ruas) * Math.acos(0.3 / 1.3), H = Math.sqrt(1.6); return [-(1.3 * Math.cos(t) - 0.3) * r, (1.3 * Math.sin(t) * (h - s)) / H] })
     const L = [...kiri, ...kiri.slice(0, -1).reverse().map(([x, y]): [number, number] => [-x, y])].map(([x, y]): [number, number] => [cx + x, s + y])
@@ -202,4 +207,4 @@ export function kipas(i: number): Bagian {
   return b
 }
 /** bagian-bagian yang digambar terpisah supaya yang di luar pandangan tidak ikut digambar */
-export const bagianUtara = (): Bagian[] => [...POROS.map(jembatan), ...POROS.map((_, i) => gedung(i)), ...KIPAS.map((_, i) => kipas(i))]
+export function bagianUtara(hemat = false): Bagian[] { HEMAT = hemat; try { return [...POROS.map(jembatan), ...POROS.map((_, i) => gedung(i)), ...KIPAS.map((_, i) => kipas(i))] } finally { HEMAT = false } }

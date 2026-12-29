@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { HOTELS_NEAR } from '../../config/abraj'
 import { KA_EXT, inPoly } from '../../config/haram'
 import { GEDUNG, JEMBATAN, KIPAS, POROS, TANGGA_UTARA, TEPI_UTARA, UNDAK, batasKipas, inKompleksUtara, padatUtara, pilarJembatan, undakR, undakY } from '../../config/kompleksUtara'
+import { LAJUR_R } from '../../config/pelataranUtara'
 import { KA_ESC, KA_Y, kutub, terhadap } from '../../config/perluasanDasar'
 import { HARAM_NAV } from '../../data/haramNav'
 import { blockedAt } from '../../data/haramObstacles'
@@ -29,7 +30,7 @@ test('pilar jembatan berdiri di luar gedung perluasan, dan semua jalan di peta b
 })
 test('di bawah jembatan bisa dilewati; pilar, gedung, teras dan kaki tangga tidak bisa ditembus', () => {
   const buka = (r: number, a: number, s = 0) => blockedAt(kutub(r, a, s)[0], 0, kutub(r, a, s)[1])
-  for (const a of [-15.1, 15.1]) for (const s of [-20, -5, 0, 5, 20]) expect(buka(398.7 + JEMBATAN.pilar, a, s), `${a} ${s}`).toBeNull()
+  for (const a of [-15.1, 15.1]) for (const s of [-20, -5, 0, 5, 20]) expect(buka(LAJUR_R, a, s), `${a} ${s}`).toBeNull()
   for (const a of [-15.1, 15.1]) expect(buka(505, a)).toBe('kompleks utara')
   for (const a of [0, 8, 20]) expect(buka(505, a)).toBe('kompleks utara')
   expect(buka(TANGGA_UTARA.r0 + 3, 3.1)).toBe('kompleks utara'); expect(buka(470, 3.1)).toBeNull()
@@ -47,6 +48,9 @@ test('bentuknya di dalam kawasannya, berdiri di tanah, dan ringan', () => {
     for (let i = 0; i < q.pos.length; i += 3) { const x = q.pos[i], y = q.pos[i + 1], z = q.pos[i + 2]; if (!Number.isFinite(x + y + z)) throw new Error('titik rusak'); if (y < -0.01 || y > 56) throw new Error(`tinggi ${y}`); const { r } = terhadap(0, x, z); if (r < 280 || Math.hypot(x, z) > 700) throw new Error(`di luar kawasan ${x},${z}`) }
   }
   expect(tri).toBeLessThan(105000)
+  // versi hemat untuk kualitas rendah: paling banyak separuhnya, dan tidak memengaruhi bentuk lengkapnya
+  const hemat = bagianUtara(true).reduce((s, q) => s + (q.badan.pos.length + q.kaca.pos.length) / 9, 0); expect(hemat).toBeLessThan(tri / 2)
+  expect(bagianUtara().reduce((s, q) => s + (q.badan.pos.length + q.kaca.pos.length) / 9, 0)).toBe(tri)
   expect(KA_Y.top).toBeGreaterThan(JEMBATAN.bubung)
 })
 test('disembunyikan hanya dari tempat yang tertutup gedung lain', () => {

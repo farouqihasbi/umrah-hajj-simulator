@@ -1854,3 +1854,18 @@ Cabang `claude/kompleks-utara`, dari `main` (`0560ec6`). Acuan: `docs/RISET-FASA
 - **Belum ada**: dua menara besar di pojok utara, dua belas bangunan tangga ke toilet dan tempat wudu, jamaah di pelataran utara.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
 - **Status**: disetujui pemilik proyek ("Tayangkan tahap 1") dan digabung ke `main`.
+
+## Kompleks utara, tahap 2: isi pelatarannya (2026-12-29)
+
+Cabang `claude/pelataran-utara`, dari `main` (`080ab4e`). Acuan: `docs/RISET-FASAD.md`.
+
+- **Sebelas bangunan toilet** di letaknya di peta, berpapan pria atau wanita. Laporan tahap 1 menyebut dua belas; yang tercatat di peta sebelas.
+- **Tiang lampu** 21 buah, dan **jamaah** yang berjalan dari dan ke gerbang, menyusuri lajur di bawah jembatan, ke toilet, atau berdiri di depan teras. Mereka hanya digambar selama pemain di pelataran ini.
+- **Batas jalan** dibuka di utara dan barat, jadi semua kaki teras bisa didatangi. Batas barunya di sisi luar kedua jembatan tepi. Test memenuhi pelataran dengan langkah 1 m dan memastikan tidak ada celah keluar.
+- **Peta dan navigasi**: tujuan baru "Pelataran utara · depan teras bertingkat" dan dua toilet terdekat dari Gerbang Raja Abdullah. Bingkai peta melebar bila pemain atau tujuannya di utara.
+- **Versi ringan** kompleks utara untuk kualitas Rendah dan Sangat ringan: 99.000 menjadi 40.000 segitiga.
+- **Segitiga per layar**, 4 titik kali 8 arah: kualitas tinggi paling banyak 267.000 (depan Gerbang Raja Abdullah), kualitas rendah 200.000.
+- **Uji**: 1.118 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis (`rute-pelataran-utara.json`, `rute-kompleks-utara.json`, `rute-gerbang-abdullah.json`, `rute-dinding.json`); misi interior dan umrah selesai. Tiga rute tahap 1 dipindah karena garis lurusnya sekarang melewati toilet.
+- **Belum ada**: bagian dalam toilet, gedung dan teras; dua menara besar di pojok utara.
+- **Belum diuji**: FPS di laptop dan HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

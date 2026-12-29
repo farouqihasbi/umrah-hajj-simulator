@@ -10,6 +10,7 @@ import { diMenara } from '../config/menaraHaram'
 import { diUjungSafa } from '../config/ujungSafa'
 import { MATAF_Y } from '../config/turunMataf'
 import { diTempatMinum } from '../config/tempatMinum'
+import { padatPelataran } from '../config/pelataranUtara'
 import { padatUtara } from '../config/kompleksUtara'
 import { pilarMataf } from '../config/dindingMataf'
 import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
@@ -100,7 +101,7 @@ const inIsiKa = boxGrid(KA_ISI_SOLIDS), inIsiKa2 = boxGrid(KA_ISI_SOLIDS_ATAS)
 /** pilar dinding di tepi Mataf, dari lantai Mataf sampai lantai dasar */
 const inPilarMataf = boxGrid(pilarMataf())
 /** pilar jembatan, gedung dan teras kompleks utara */
-const UTARA = padatUtara()
+const UTARA = [...padatUtara(), ...padatPelataran()]
 const inUtara = (x: number, z: number, pad: number) => z < -100 && Math.hypot(x, z) > 385 && UTARA.some((b) => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * Math.cos(b.ry) - dz * Math.sin(b.ry)) < b.hw + pad && Math.abs(dx * Math.sin(b.ry) + dz * Math.cos(b.ry)) < b.hd + pad })
 const inScreen = boxGrid(SCREENS), inPier = boxGrid(PIERS), inCart = boxGrid(CARTS), inFence = boxGrid(FENCES)
 /** ruang salat wanita dan titik kereta listrik (data/haramLayanan.ts); yang di atap diperiksa haramLayanan.test.ts */

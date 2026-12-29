@@ -1,6 +1,7 @@
 import { AISLES, FAHD as FAHD_WING_FRAME, GATES, MATAF_POLY, distPoly, distSeg, fromFahd, groundY, hallColumns, type Pt } from '../config/haram'
 import { PRAYER_NOTE, PRAYER_SECTORS } from '../config/haramPrayer'
 import { KA_U, kaRy, kutub } from '../config/perluasanDasar'
+import { TOILET_UTARA, depanToilet } from '../config/pelataranUtara'
 import { UPPER_H } from '../config/fahd'
 import { BILIK, TITIK_KERETA, depanBilik, depanKereta, type Bilik } from '../config/layananHaram'
 import { MASAA, MASAA_ANGLE, fromMasaa, ZAMZAM, ZAMZAM_STAND } from '../config/world'
@@ -154,6 +155,8 @@ export const FACILITIES: Facility[] = [
   { id: 'istirahat_umrah', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Umrah)', ...bench('umrah', 30, 1), node: 'f_istirahat_umrah', link: UMRAH },
   { id: 'istirahat_abdulaziz', kind: 'rest', name: 'Bangku istirahat (lorong Gerbang Raja Abdulaziz)', ...bench('abdulaziz', 48, -1), node: 'f_istirahat_abdulaziz', link: AZIZ },
   { id: 'wudhu_selatan', kind: 'wudhu', name: 'Tempat wudhu (pelataran selatan)', ...plazaSide(22, 1), node: 'f_wudhu_selatan', link: PLAZA },
+  // dua bangunan toilet terdekat dari Gerbang Raja Abdullah; bangunannya digambar PelataranUtara.tsx, simpulnya dirangkai di data/haramNav.ts
+  ...TOILET_UTARA.filter((q) => Math.abs(q.a) < 4).map((q): Facility => ({ id: q.wanita ? 'toilet_utara_wanita' : 'toilet_utara_pria', kind: 'toilet', name: `Toilet ${q.wanita ? 'wanita' : 'pria'} (pelataran utara)`, pos: depanToilet(q, 0), ry: kaRy(q.a), stand: depanToilet(q, 1.8), node: q.wanita ? 'f_toilet_utara_w' : 'f_toilet_utara_p', link: [], drawn: true, utara: true })),
   { id: 'toilet_selatan', kind: 'toilet', name: 'Toilet (pelataran selatan)', ...plazaSide(40, 1), node: 'f_toilet_selatan', link: PLAZA },
   // papan "Area shalat" di tepi lorong, di sisi zona shalatnya (config/haramPrayer.ts)
   ...PRAYER_SECTORS.map((s): Facility => ({ id: `shalat_${s.id}`, kind: 'pray', name: s.name, ...beside(s.gate, s.signD, s.side), node: `f_shalat_${s.id}`, link: LINK[s.gate] })),

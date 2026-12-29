@@ -500,6 +500,7 @@ Tingkat dan hubungannya bersumber (`docs/ARSITEKTUR-HARAM.md`, bagian "Lantai Ma
 | Tangga dan eskalator lingkar luar | tangga 3,2 m; eskalator 30° | letak dari peta; lebar, kemiringan dan arah eskalator **perkiraan** |
 | Tiang `lm_tiang` | 0,84 m persegi, umpak 1,1 m, tinggi 4,3 m | **perkiraan** |
 | Dinding lengkung tepi Mataf (`config/dindingMataf.ts`) | petak ±15,1 (10–18,3); pilar 3,0 × 1,5; awal lengkung 3,4 dan puncak 9,15 di atas lantai dasar; balok −0,9 sampai 0,95; talang menjorok 1,9 | jarak dari foto udara 2019 (F3); sisanya **perkiraan** dari F11 |
+| Toilet pelataran utara (`config/pelataranUtara.ts`) | sebelas bangunan, 10,8–13,6 × 18–22, tinggi 2,5 | peta; bentuknya **perkiraan** |
 | Dinding `lm_dinding` | petak 4,9 m, relung 2,9 × 3,2 m | **rancangan simulasi** |
 
 ## Layanan lansia, difabel dan wanita di Masjidil Haram (2026-12-27)
