@@ -343,7 +343,7 @@ def pelipit(m, F, u0, u1, d, y0, y1, lod, bay=6.0, depan=.5):
             for j in range(5):
                 P = [(X(59 + j * 80 + 36 * (1 - math.cos(k / 6 * math.pi))), a + (b - a) * (.62 + .24 * math.sin(k / 6 * math.pi))) for k in range(7)]
                 for (p0, q0), (p1, q1) in zip(P, P[1:]): flat(m, [F(p0, q0, d + .11), F(p1, q1, d + .11), F(p1, q1 + .1, d + .11), F(p0, q0 + .1, d + .11)], 'putih')
-            if i: c, y = o, a + (b - a) * .48; kotak(m, F, c - 32 * r, c + 32 * r, y - 27 * r, y + 27 * r, d + .02, d + .08, 'putih'); m.quad(B0, [F(c + 19 * r * math.cos(k / 8 * math.tau), y + 19 * r * math.sin(k / 8 * math.tau), d + .1) for k in range(8)], [mid('timbal')] * 8)
+            if i: mx, y = o, a + (b - a) * .48; kotak(m, F, mx - 32 * r, mx + 32 * r, y - 27 * r, y + 27 * r, d + .02, d + .08, 'putih'); m.quad(B0, [F(mx + 19 * r * math.cos(k / 8 * math.tau), y + 19 * r * math.sin(k / 8 * math.tau), d + .1) for k in range(8)], [mid('timbal')] * 8)
         g = max(1, round((u1 - u0) / .3))
         for i in range(g): x = u0 + (i + .5) * (u1 - u0) / g; flat(m, [F(x - .13, a, d + .05), F(x + .13, a, d + .05), F(x, a + h * .075, d + .14)], 'putih')
         for i in range(t): e, f = u0 + (u1 - u0) * i / t, u0 + (u1 - u0) * (i + 1) / t; q4(m, [F(e, b, d + .04), F(f, b, d + .04), F(f, c, d + depan * .8), F(e, c, d + depan * .8)], 'muqarnas')
