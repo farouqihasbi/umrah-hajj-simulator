@@ -1921,4 +1921,4 @@ Cabang `claude/belokan-gedung`, dari `main` (`480ea4e`). Acuan: F11, `docs/RISET
 - **Uji**: 1.126 test, pemeriksaan tipe dan build lulus; 30 jalan otomatis, misi interior dan umrah selesai.
 - **Belum ada**: bagian dalam semua gedung dan teras. Semua tinggi masih perkiraan.
 - **Belum diuji**: FPS di laptop dan HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik proyek 2026-12-29, ditayangkan.
