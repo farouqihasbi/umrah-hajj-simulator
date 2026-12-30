@@ -64,4 +64,5 @@ export const TANYA = [
   { t: 'Apakah catatan latihan saya tersimpan?', j: 'Ya, di HP atau komputer yang Anda pakai. Catatan itu tidak ikut pindah ke perangkat lain dan hilang bila data peramban dihapus.' },
   { t: 'Bisakah dipakai orang tua yang jarang bermain game?', j: 'Bisa dicoba. Ada pilihan teks lebih besar, kamera lebih pelan, jalan otomatis, dan suasana sepi. Untuk pertama kali, sebaiknya ditemani.' },
   { t: 'Adakah panduan khusus wanita?', j: 'Ada, termasuk pakaian ihram dan apa yang dilakukan bila haid datang sebelum tawaf.' },
+  { t: 'Dari mana denah dan gambarnya?', j: 'Denahnya memakai data peta © kontributor OpenStreetMap (openstreetmap.org/copyright). Film dan fotonya dirender dari model 3D simulator ini. Bangunannya pendekatan, bukan replika resmi.' },
 ]

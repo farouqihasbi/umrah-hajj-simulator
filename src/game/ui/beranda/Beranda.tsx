@@ -68,7 +68,6 @@ export function Beranda({ mulai, lanjut }: { mulai: (t: Tujuan) => void; lanjut:
           <svg viewBox="0 0 400 400" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <circle key={i} cx="200" cy="200" r={78 + i * 19} />)}</svg>
           <div><h2>Coba satu putaran hari ini</h2><p>Tanpa mendaftar dan tanpa memasang aplikasi.</p><div className="bd-tombol">{utama}{kedua}</div></div>
         </div>
-        <p className="bd-lebar bd-kecil">Alat belajar, bukan pengganti ibadah atau bimbingan pembimbing manasik. Materi doa dan hukum belum ditinjau pembimbing manasik. Bangunan adalah pendekatan, bukan replika resmi. Film dan foto di halaman ini dirender dari model 3D simulator sendiri. Denah: © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
       </footer>
     </div>
   )

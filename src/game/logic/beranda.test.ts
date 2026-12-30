@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TOOL_KEYS, isToolLink } from '../config/alatUji'
-import { BABAK, BINGKAI, LANGKAH, TEMPAT, bingkaiUrl, filmUrl, fotoUrl, hpUrl, sampulUrl, waktuUrl } from '../data/beranda'
+import { BABAK, BINGKAI, LANGKAH, TANYA, TEMPAT, bingkaiUrl, filmUrl, fotoUrl, hpUrl, sampulUrl, waktuUrl } from '../data/beranda'
 import { TIMES } from '../config/timeOfDay'
 import { DUA_LIST } from '../data/duas'
 import { babakKe, bacaTujuan, bingkaiKe, bukaan, bukaBeranda, majuGulir, nyalaKata, tautanMain, terdekat, urutanMuat } from './beranda'
@@ -54,4 +54,9 @@ test('kemajuan gulir dan bukaan lingkaran tidak pernah keluar batas', () => {
   expect(majuGulir(100, 2000, 800)).toBe(0); expect(majuGulir(-600, 2000, 800)).toBe(0.5); expect(majuGulir(-5000, 2000, 800)).toBe(1); expect(majuGulir(0, 800, 800)).toBe(0)
   expect(bukaan(0)).toBe(1); expect(bukaan(0.7)).toBeCloseTo(0.24); expect(bukaan(1)).toBeCloseTo(0)
   for (let p = 0.01; p <= 1; p += 0.01) expect(bukaan(p)).toBeLessThanOrEqual(bukaan(p - 0.01) + 1e-9)
+})
+
+test('kredit peta, label belum ditinjau, dan "bukan pengganti manasik" tetap ada di tanya jawab', () => {
+  const isi = TANYA.map((q) => q.t + ' ' + q.j).join(' ')
+  expect(isi).toContain('© kontributor OpenStreetMap'); expect(isi).toContain('belum ditinjau pembimbing manasik'); expect(isi).toContain('Tetap ikuti manasik')
 })
