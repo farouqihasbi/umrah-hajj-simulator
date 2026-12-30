@@ -1,27 +1,34 @@
 import { expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { TOOL_KEYS } from '../config/alatUji'
+import { TOOL_KEYS, isToolLink } from '../config/alatUji'
 import { BABAK, BINGKAI, LANGKAH, TEMPAT, bingkaiUrl, filmUrl, fotoUrl, hpUrl, sampulUrl, waktuUrl } from '../data/beranda'
 import { TIMES } from '../config/timeOfDay'
 import { DUA_LIST } from '../data/duas'
-import { babakKe, bingkaiKe, bukaan, bukaBeranda, majuGulir, nyalaKata, terdekat, urutanMuat } from './beranda'
+import { babakKe, bacaTujuan, bingkaiKe, bukaan, bukaBeranda, majuGulir, nyalaKata, tautanMain, terdekat, urutanMuat } from './beranda'
 
-const buka = (search = '', o: { hash?: string; simpanan?: string | null; aplikasi?: boolean } = {}) => bukaBeranda(search, o.hash ?? '', o.simpanan ?? null, !!o.aplikasi, TOOL_KEYS)
+const buka = (search = '', jalur = '/') => bukaBeranda(jalur, search, TOOL_KEYS)
 
-test('halaman pembuka hanya untuk yang baru datang', () => {
-  expect(buka()).toBe(true); expect(buka('?utm_source=wa&fbclid=x')).toBe(true)
-  expect(buka('', { simpanan: '{}' })).toBe(false); expect(buka('', { aplikasi: true })).toBe(false)
-  expect(buka('', { hash: '#pindah=abc' })).toBe(false)
-})
-test('tautan alat uji tetap langsung ke permainan, dan ?beranda=1 membuka halaman pembuka lagi', () => {
-  expect(buka('?spek=1')).toBe(false); expect(buka('?beranda=1&spawn=0,0')).toBe(false)
-  expect(buka('?beranda=1', { simpanan: '{}', aplikasi: true })).toBe(true)
+test('halaman pembuka adalah halaman utama; tautan lama ?beranda=1 tetap membukanya', () => {
+  expect(buka()).toBe(true); expect(buka('?utm_source=wa&fbclid=x')).toBe(true); expect(buka('?beranda=1')).toBe(true)
   expect(TOOL_KEYS).not.toContain('beranda')
+})
+test('permainan ada di /app, juga untuk ikon aplikasi dan tautan alat uji', () => {
+  expect(buka('', '/app')).toBe(false); expect(buka('?spek=1')).toBe(false); expect(buka('?beranda=1&spawn=0,0')).toBe(false)
+  const m = JSON.parse(readFileSync(join(import.meta.dir, '../../../public/manifest.webmanifest'), 'utf8'))
+  // id tetap '/', supaya aplikasi yang sudah terpasang tidak dianggap aplikasi lain
+  expect(m.start_url).toBe('/app'); expect(m.id).toBe('/')
+})
+test('tombol di halaman pembuka sampai ke permainan dengan pilihannya, dan tidak dianggap tautan alat uji', () => {
+  for (const t of ['menu', 'belajar', 'jelajah'] as const) {
+    const u = new URL(tautanMain(t), 'https://x')
+    expect(u.pathname).toBe('/app'); expect(bacaTujuan(u.search)).toBe(t); expect(isToolLink(u.search)).toBe(false)
+  }
+  expect(bacaTujuan('?mulai=lain')).toBe('menu')
 })
 test('fungsinya berdiri sendiri, karena ikut ditulis ke kepala halaman', () => {
   const f = new Function(`return (${bukaBeranda.toString()})`)() as typeof bukaBeranda
-  expect(f('', '', null, false, TOOL_KEYS)).toBe(true); expect(f('?mode=free', '', null, false, TOOL_KEYS)).toBe(false)
+  expect(f('/', '', TOOL_KEYS)).toBe(true); expect(f('/', '?mode=free', TOOL_KEYS)).toBe(false)
 })
 test('gulir memetakan ke gambar dan babak', () => {
   expect(bingkaiKe(-1, 72)).toBe(0); expect(bingkaiKe(1.2, 72)).toBe(71); expect(bingkaiKe(0.5, 73)).toBe(36)

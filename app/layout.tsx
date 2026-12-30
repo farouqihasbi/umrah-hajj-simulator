@@ -13,7 +13,6 @@ import '@fontsource/plus-jakarta-sans/latin-800.css'
 import './globals.css'
 import './beranda.css'
 import { TOOL_KEYS } from '@/game/config/alatUji'
-import { SAVE_KEY } from '@/game/config/build'
 import { bukaBeranda } from '@/game/logic/beranda'
 
 export const metadata: Metadata = {
@@ -28,8 +27,8 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: 'cover', themeColor: '#0E4F45' }
 
-// Dijalankan sebelum halaman digambar: pemain lama langsung ke permainan tanpa sempat melihat halaman pembuka.
-const PILIH = `try{if((${bukaBeranda.toString()})(location.search,location.hash,localStorage.getItem(${JSON.stringify(SAVE_KEY)}),matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,${JSON.stringify(TOOL_KEYS)}))document.documentElement.classList.add('beranda-aktif')}catch(e){}`
+// Dijalankan sebelum halaman digambar: halaman pembuka hanya tampil di alamat utama.
+const PILIH = `try{if((${bukaBeranda.toString()})(location.pathname,location.search,${JSON.stringify(TOOL_KEYS)}))document.documentElement.classList.add('beranda-aktif')}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

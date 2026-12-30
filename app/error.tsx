@@ -3,7 +3,7 @@ import { SAVE_KEY } from '@/game/config/build'
 
 /** kesalahan tak terduga: tanpa layar ini pemain hanya melihat pesan bahasa Inggris dan tidak punya jalan keluar */
 export default function ErrorScreen() {
-  const again = () => window.location.assign('/')
+  const again = () => window.location.assign('/app')
   const reset = () => {
     if (!window.confirm('Semua progres dan catatan jurnal di perangkat ini akan dihapus. Lanjutkan?')) return
     localStorage.removeItem(SAVE_KEY); again()
