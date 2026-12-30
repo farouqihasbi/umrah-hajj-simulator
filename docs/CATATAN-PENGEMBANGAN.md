@@ -2053,6 +2053,6 @@ Cabang `claude/pembuka-halaman-utama`. Permintaan pemilik proyek: simulator.klot
 - **Ikon aplikasi** (`start_url`) dan tombol "Buka lagi" sesudah galat menuju `/app`. Ikon yang sudah terpasang baru ikut sesudah peramban memperbarui manifestnya.
 - **Tautan alat uji** di alamat utama diteruskan ke `/app`.
 - **Tanpa sinyal**: kedua halaman disimpan (`tools/pwa/sw.js`).
-- **Uji**: 1.163 test, pemeriksaan tipe, dan build lulus. Di Chrome terhadap hasil build: pemain baru, pemain lama (tawaf putaran ke-3 tetap), jelajah, muat ulang, tombol kembali, `#pindah=`, tautan alat uji, dan tanpa sinyal.
+- **Uji**: 1.162 test, pemeriksaan tipe, dan build lulus. Di Chrome terhadap hasil build: pemain baru, pemain lama (tawaf putaran ke-3 tetap), jelajah, muat ulang, tombol kembali, `#pindah=`, tautan alat uji, dan tanpa sinyal.
 - **Belum diuji**: HP sungguhan dan Safari.
 - **Status**: menunggu persetujuan pemilik proyek.
