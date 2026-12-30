@@ -19,7 +19,7 @@ import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { AtapLama } from './AtapLama'
 import { DindingMataf } from './DindingMataf'
 import { InstLod, useMasjidLight } from './InstLod'
-import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, terraceRail, type Mod } from './modules'
+import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
 const ARCH = 4.5
@@ -92,13 +92,13 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
 /** dari dalam atau belakang Perluasan Raja Abdullah, serambi Mataf hanya terlihat lewat pintu-pintu sisi Ka'bah dan jembatannya */
 const dariUtara = (c: THREE.Vector3) => (dibalikPerluasan(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatPintu(c.x, c.z, [x, z], r + 1) : null)
 
-/** serambi di tepi Mataf: dinding lengkung besar, pagar teras dan pagar tepi atap dengan lampu bola */
+/** serambi di tepi Mataf: dinding lengkung besar beserta pagar dan lampu terasnya, dan pagar tepi atap dengan lampu bola */
 export function HaramArches({ night = false }: { night?: boolean }) {
   useMasjidLight(night)
-  const g = useMemo(() => { const rail = [...terraceRail(), ...roofRail()]; return { rail, bola: railLamps(rail) } }, [])
+  const g = useMemo(() => { const rail = roofRail(); return { rail, bola: railLamps(rail) } }, [])
   return (
     <>
-      <DindingMataf />
+      <DindingMataf night={night} />
       <HideWhenInside inside={hallBelow}>
         <InstLod name="pagar" items={g.rail} />
         <InstLod name="bola" items={g.bola} />

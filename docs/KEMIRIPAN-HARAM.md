@@ -1,0 +1,85 @@
+# Daftar periksa kemiripan Masjidil Haram
+
+Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut luar, atap, Mataf dan ruang dalam, sebagian garis rangka dan sebagian berwarna. **Hanya dilihat** bentuk dan warnanya; tidak ada mesh, tekstur atau tulisan yang disalin, dan gambarnya tidak disimpan di repo.
+
+**Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
+Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
+
+**Nilai sekarang: 57 persen** (27 dari 47 ciri). Sebelum tahap dinding Mataf: 46 persen.
+
+| Bagian | Nilai |
+|---|---|
+| Dinding Mataf | 80 persen |
+| Serambi Utsmani | 67 persen |
+| Ka'bah | 83 persen |
+| Gerbang besar | 43 persen |
+| Menara | 50 persen |
+| Sisi Mas'a | 60 persen |
+| Ujung Safa | 50 persen |
+| Ujung Marwah | 75 persen |
+| Sisi melengkung luar | 0 persen |
+| Atap | 75 persen |
+| Lorong lantai atas | 33 persen |
+| Lorong lantai Mataf | 50 persen |
+
+## Urutan pengerjaan yang diusulkan
+
+1. **Dinding sekeliling Mataf**: selesai di cabang `claude/haram-mataf`.
+2. **Lorong lantai atas**: langit-langit bintang biru, pilar bersudut berkepala sarang tawon.
+3. **Sisi Mas'a, ujung Safa dan Marwah**: tiang bulat berkaki gembung, kisi gelap, bidang putih berukir.
+4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda.
+5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
+
+**Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya; dan apakah tingkat lengkung putih-emas di atas dinding Mataf dipertahankan (sesuai tinggi 21 m di peta) atau diganti.
+
+## Rincian
+
+| Bagian | Ciri | Nilai | Kekurangan |
+|---|---|---|---|
+| Dinding Mataf | Lengkung lancip besar berbingkai batu, satu per ±15 m | 1 |  |
+| Dinding Mataf | Empat jendela bertingkat di dalam tiap lengkung | 1 |  |
+| Dinding Mataf | Sepasang lengkung berpagar kerawang di bawahnya | 1 |  |
+| Dinding Mataf | Kerawang batu dan lis di antaranya | 1 |  |
+| Dinding Mataf | Pilar kelabu berbidang, beralas granit hitam | 1 |  |
+| Dinding Mataf | Atap menjorok dengan kotak kerawang di langit-langitnya | 1 |  |
+| Dinding Mataf | Pita kerawang di bibir atap | 0,5 | warnanya lebih cokelat |
+| Dinding Mataf | Pagar tipis di tepi atap | 1 |  |
+| Dinding Mataf | Tiang lampu bermahkota | 0,5 | empat lengan, di gambar delapan |
+| Dinding Mataf | Di atas atap itu langsung langit | 0 | di permainan masih ada satu tingkat lengkung putih dan emas, karena tinggi atap 21 m menurut peta |
+| Serambi Utsmani | Lengkung bata, tiang putih beralas hitam, mercon, kubah kecil | 1 |  |
+| Serambi Utsmani | Warna bata jingga | 0,5 | lebih cokelat |
+| Serambi Utsmani | Tangga berpagar di belakang serambi | 0,5 | letaknya berbeda |
+| Ka'bah | Kiswah, sabuk, tirai pintu, talang emas | 1 |  |
+| Ka'bah | Hijr Ismail dan tiga lampunya, Maqam Ibrahim | 1 |  |
+| Ka'bah | Alas batu miring di kaki dinding | 0,5 | kurang jelas |
+| Gerbang besar | Tiga lengkung belang di atas empat tiang putih | 1 |  |
+| Gerbang besar | Bidang berukir, tiga jendela bertiga, deret konsol | 1 |  |
+| Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | lerengnya belum ada |
+| Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 0 | masih jendela kembar cokelat |
+| Gerbang besar | Dinding serambi dari marmer putih berpanel | 0 | masih marmer biru |
+| Gerbang besar | Langit-langit serambi berukir | 0,5 | panel polos |
+| Gerbang besar | Dinding belakang ke arah Mataf dengan tiga bidang hijau | 0 |  |
+| Menara | Kaki marmer gelap, dua balkon segi delapan, pucuk emas | 1 |  |
+| Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |
+| Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; perlu keputusan |
+| Sisi Mas'a | Lengkung tinggi berselang batu belang | 1 |  |
+| Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 0 |  |
+| Sisi Mas'a | Kisi gelap dan bidang putih berukir | 0,5 | kisinya masih emas |
+| Sisi Mas'a | Dinding puncak bercelah | 1 |  |
+| Sisi Mas'a | Pintu berkanopi dan tangga luar | 0,5 |  |
+| Ujung Safa | Dinding membulat, tiga lengkung besar, relung sempit di sela | 0,5 | tanpa tiang, relungnya sederhana |
+| Ujung Safa | Kubah landai di atas leher | 0,5 | di gambar lehernya terbuka bertiang |
+| Ujung Marwah | Atap segi delapan berjendela bertiga | 1 |  |
+| Ujung Marwah | Tiga lengkung bertiang, balkon putih di dalamnya | 0,5 | tanpa tiang dan balkon |
+| Sisi melengkung luar | Tiga lengkung batu kelabu muda berlapis dengan konsol sarang tawon | 0 | masih dinding marmer biru berjendela emas |
+| Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 0 |  |
+| Atap | Tiga kubah cokelat berleher belang | 1 |  |
+| Atap | Blok mesin polos di sekeliling cincin | 0,5 | baru sebagian |
+| Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 0 | panel krem polos |
+| Lorong lantai atas | Balok berlapis pita kerawang | 0,5 | tanpa kerawang |
+| Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 0 |  |
+| Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 0,5 | sisi dalamnya belum berukir |
+| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuknya lain |
+| Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 0,5 | garisnya merah bata |
+| Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 0,5 | kotaknya polos |
+| Lorong lantai Mataf | Pilar segi delapan beralas hitam | 0,5 | persegi |
