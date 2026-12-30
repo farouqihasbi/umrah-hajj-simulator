@@ -2024,7 +2024,7 @@ Cabang `claude/alamat-simulator`. Permintaan pemilik proyek.
 - **Uji**: 1.155 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
 - Teks langkah misi Raudhah menjadi "karpet hijau muda"; jumlah dan urutan langkah tidak berubah.
 - FPS di perangkat asli: belum diuji.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui dan ditayangkan 2026-12-30 (PR 36).
 - **Corak diperhalus (2026-12-30)**: atlas kedua, dinding barat dan timur, pintu kayu dan jam, jendela kaca warna. Kemiripan 76 persen menurut penilaian sendiri (`docs/KEMIRIPAN-RAUDHAH.md`).
 - **Pemeriksaan putaran ini**: 1.165 test lulus; misi Nabawi dan Madinah selesai; paling banyak 287.000 segitiga di kualitas tinggi dan 176.000 di kualitas rendah (lima titik, 8 arah). Peladen uji `layani.py` mengenal alamat `/app`. FPS di HP sungguhan **belum diuji**.
 
@@ -2112,3 +2112,16 @@ Diukur dengan `tools/browser-test/haram/ukur.js` (kualitas Ringan, 412 × 870, C
 - **Uji**: 1.174 test, pemeriksaan tipe, dan build lulus. Misi `nabawi`, `madinah`, dan `umrah` otomatis selesai. Foto sebelum dan sesudah di sembilan tempat sama.
 - **Kekurangan**: muatan kawasan Haram tetap sekitar 12 sampai 13 MB. Layar kosong sekejap saat kualitas turun sendiri, sama seperti sebelumnya. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 42).
+
+## Raudhah putaran ketiga (2026-12-30)
+
+Cabang `claude/raudhah-95`. Permintaan pemilik proyek: "lanjutkan Raudhah sampai 95 persen".
+
+- **Isi**: kedua belas ciri yang masih setengah nilai dikerjakan; rinciannya di `docs/ARSITEKTUR-NABAWI.md` langkah 11, "Putaran ketiga".
+- **Nilai**: 91 persen, sementara (`docs/KEMIRIPAN-RAUDHAH.md`). Dinilai dari catatan, karena gambar acuannya tidak tersimpan di proyek. Tiga ciri menunggu dicocokkan pemilik; kaligrafi menunggu berkasnya.
+- **Papan nama** Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya.
+- **Berkas**: `nabawi_dalam.glb` 1,78 MB (sebelumnya 1,93 MB).
+- **Segitiga per layar** (6 titik, 8 arah): paling banyak 283.000 di kualitas tinggi dan 174.000 di kualitas rendah (3 titik). Jarak model rinci tiang, balok, kubah, lengkung dan lampu Utsmani dipendekkan, karena sebelumnya 298.000.
+- **Uji**: 1.175 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Belum diuji**: HP sungguhan, Safari, dan FPS di perangkat asli.
+- **Status**: menunggu persetujuan pemilik proyek.

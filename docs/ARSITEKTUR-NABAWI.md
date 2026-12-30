@@ -353,3 +353,11 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Putaran kedua**: kisi bersilang di atas pagar kamar makam (`nd_kisi_apa`, dipotong menurut lengkung bingkainya), empat panel ubin bersulur rapat tiap petak, jendela berkaca bunga, tiang krem berselubung putih dan berkisi pendingin, rak kuningan berkerawang, siku gapura dari bilah lengkung, pintu tapal kuda, mawar batu Mihrab Utsmani.
 - **Penilaian kemiripan**: `docs/KEMIRIPAN-RAUDHAH.md`.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.
+- **Putaran ketiga** (12 ciri yang masih setengah nilai):
+  - Bentuk timbul dan tembus: ikal dan daun kepala tiang (`kepala_timbul`), mahkota dan sulur atap Mihrab Nabawi, bilah bersandar, pagar tangga mimbar, dan bintang di pintu mimbar. Semuanya hanya di detail penuh.
+  - Medali pendentif digambar lewat `bengkok`, yang membalik lengkung permukaannya supaya bulat di ruangan (perbandingan lebarnya 1,03; sebelumnya 1,12).
+  - Tatahan muka mihrab diisi `isi_sela` sampai rapat. Pita mihrab emas berbidang kaligrafi kosong. Kotak lampu dua deret. Rantai lampu bermata dan tabung kacanya beralur.
+  - Papan merah di sisi Mihrab Utsmani dan dua deret kotak lampu adalah TAFSIRAN dari catatan, belum dicocokkan dengan gambar.
+  - Papan nama Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya (`namePlaques`, diuji), supaya mawar dan atapnya tidak tertutup.
+  - Karpet digambar 1024 titik di Raudhah, 512 titik di bagian Utsmani lain.
+  - Berkasnya 1,78 MB (sebelumnya 1,93): peta kasar dan logam setengah ukuran, kompres memakai `--ringkas`.
