@@ -42,7 +42,7 @@ import { MAQAM_PRAY, SPAWN, START_ANGLE, ZAMZAM_STAND } from '../config/world'
 import { relAngle } from '../logic/tawaf'
 
 /** `haid` = latihan mengambil keputusan saat haid, di antara tiba di Makkah dan umrah (hanya bila dipilih di menu) */
-export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity' | 'haid'
+export type Screen = 'menu' | 'playing' | 'paused' | 'tawafDone' | 'tahallul' | 'complete' | 'intercity' | 'haid' | 'film'
 /** umrah = alur lengkap; sai = latihan sa'i; free = jelajah Makkah; madinah = misi ziarah; madinahFree = jelajah Madinah */
 export const MODES = ['umrah', 'sai', 'free', 'madinah', 'madinahFree', 'quba', 'belanja', 'makkahFree', 'tibaJed', 'tibaMed', 'haji', 'hari1', 'interior', 'tlQuba', 'mwHaram', 'zamzam', 'miqat', 'keMakkah', 'kereta', 'ziarahMk', 'ziarahMd', 'nabawi', 'jelajah'] as const
 export type Mode = (typeof MODES)[number]
@@ -212,6 +212,9 @@ interface GameState {
   /** rombongan NPC penting: state tiap NPC dan ringkasan rombongan (skema simpanan versi 4; lihat logic/group.ts) */
   party: Party
   startChapter: (id: string) => void
+  /** mulai bab lewat layar film pembukanya; permainannya baru berjalan sesudah `mulaiBab` */
+  bukaBab: (id: string) => void
+  mulaiBab: () => void
   resetJourney: () => void
   miqatOpen: boolean
   ihramDo: (e: IhramEvent) => void
@@ -481,6 +484,8 @@ export const useGame = create<GameState>()(
         const skipQuba = id === ZIARAH_CHAPTER && !!s.journey.qubaDone && !s.journey.done.includes(id)
         set({ journey: { ...s.journey, active: true, current: id }, party: partyForChapter(id), ihram: ihramForChapter(id), ...(wallet ? { wallet } : {}), ...(skipQuba ? { zone: 'city' as ZoneId, savedPos: HOTEL_START, mission: { ...newMission(), index: ZIARAH.afterQuba } } : {}) })
       },
+      bukaBab: (id) => { const s = get(); if (!canStart(s.journey, id)) return; s.startChapter(id); set({ screen: 'film' }) },
+      mulaiBab: () => set((s) => (s.screen === 'film' ? { screen: 'playing' } : {})),
       resetJourney: () => set({ journey: newJourney(), party: partyForJourney(newJourney()) }),
       ihramDo: (e) => set((s) => ({ ihram: ihramNext(s.ihram, e) })),
       continueToMakkah: () => { const keep = get().ihram; get().newGame('zamzam'); set({ ihram: keep }) },

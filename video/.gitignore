@@ -8,3 +8,5 @@ out
 
 # bahan film halaman pembuka, dibuat ulang lewat tools/beranda
 public/halaman
+# bahan film pembuka bab, dibuat ulang lewat tools/bab
+public/bab

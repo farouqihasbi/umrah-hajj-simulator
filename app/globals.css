@@ -484,3 +484,21 @@ a.btn { text-decoration: none; }
 .device-note { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold-ink); background: var(--ivory-2); }
 .device-note p { margin: 0 0 8px; }
 .device-note div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* layar film pembuka bab: filmnya di belakang, judul dan tombol di bawah, di atas lapisan gelap supaya selalu terbaca */
+.film-bab { position: absolute; inset: 0; z-index: 60; overflow: hidden; background: var(--deep); color: var(--ivory); display: flex; align-items: flex-end; }
+.film-bab > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-bab > video { opacity: 0; transition: opacity .5s; }
+.film-bab > video.siap { opacity: 1; }
+.film-bab-isi { position: relative; width: 100%; max-height: 100%; overflow: auto; padding: 88px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: linear-gradient(to top, rgba(5,28,24,.94) 0%, rgba(5,28,24,.82) 62%, rgba(5,28,24,0) 100%); }
+.film-bab-isi > * { max-width: 640px; }
+.film-bab-no { color: var(--gold-2); font-weight: 700; font-size: 1rem; }
+.film-bab h2 { font: 600 clamp(1.7rem, 5vw, 2.7rem)/1.15 var(--disp); margin: 4px 0 8px; color: #fff; text-wrap: balance; }
+.film-bab-isi > p { font-size: 1.05rem; line-height: 1.5; }
+.film-bab-tombol { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+.film-bab-tombol .btn { min-height: 52px; font-size: 1.05rem; }
+.film-bab .film-bab-ket { font-size: .85rem; color: #cfe0da; }
+@media (max-width: 480px) { .film-bab-tombol .btn { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .film-bab > video { transition: none; } }
+.film-bab-tombol .btn { color: #fff; border-color: rgba(255,255,255,.75); background: rgba(5,28,24,.5); }
+.film-bab-tombol .btn.primary { background: var(--gold-2); border-color: var(--gold-2); color: var(--deep); }

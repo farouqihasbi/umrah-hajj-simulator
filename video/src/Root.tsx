@@ -1,3 +1,4 @@
+import { FilmBab } from "./Bab";
 import { MyComposition } from "./Composition";
 import { HalamanLebar, HalamanTegak } from "./Halaman";
 
@@ -7,6 +8,7 @@ export const RemotionRoot: React.FC = () => {
       <MyComposition />
       <HalamanLebar />
       <HalamanTegak />
+      <FilmBab />
     </>
   );
 };

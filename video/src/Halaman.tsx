@@ -6,14 +6,15 @@ import { AbsoluteFill, CanvasImage, Composition, Easing, Interactive, interpolat
  * Perpindahannya satu lingkaran emas yang digambar berlawanan arah jarum jam seperti arah tawaf, lalu membuka tempat berikutnya.
  * Bahan ada di public/halaman/ dan tidak ikut di git; cara membuatnya di tools/beranda/README.md.
  */
-const TERBANG = 156, DIAM = 66, LINGKAR = 26, GAMBAR = 13;
+export const LINGKAR = 26;
+const TERBANG = 156, DIAM = 66, GAMBAR = 13;
 const TEMPAT = ["atas", "masaa", "nabawi", "arafah"];
 const PANJANG = TERBANG + DIAM * TEMPAT.length;
 type Ukuran = { ukuran: "lebar" | "tegak" };
 const jepit = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /** membuka isinya dari lingkaran di tengah: garis emas digambar dulu, lalu melebar memenuhi layar */
-const Lingkar: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const Lingkar: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const kecil = Math.min(width, height) * 0.2, penuh = Math.hypot(width, height) / 2 + 12;

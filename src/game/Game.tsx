@@ -17,6 +17,7 @@ import { BusMenu, InfoScreen, IntercityScreen, MadinahHud, MapScreen, TravelOver
 import { BagScreen, ShopScreen, SuitcaseScreen } from './ui/ShopUi'
 import { CheckInScreen, LiftPanel } from './ui/HotelUi'
 import { MiqatScreen } from './ui/Miqat'
+import { FilmBab } from './ui/FilmBab'
 import { JourneyScreen } from './ui/Journey'
 import { AskPanel } from './ui/Ask'
 import { JournalScreen } from './ui/Journal'
@@ -138,6 +139,9 @@ export default function Game({ tujuan = 'menu' }: { tujuan?: 'menu' | 'belajar' 
       useGame.getState().startChapter(babIds[babNo - 1])
       if (sp && sp.length === 2 && sp.every(Number.isFinite)) useGame.setState({ savedPos: [sp[0], sp[1]], zone: zoneOf(q.get('zone')) })
     }
+    // alat uji: ?film=2 membuka layar film pembuka bab ke-2
+    const fl = Number(q.get('film'))
+    if (fl >= 1 && fl <= babIds.length) { useGame.setState({ journey: { active: false, current: null, done: babIds.slice(0, fl - 1) } }); useGame.getState().bukaBab(babIds[fl - 1]) }
     // alat uji: ?langkah=5 melompat ke langkah misi ke-5 (mulai dari 0); ?open=bus membuka menu halte
     const lk = Number(q.get('langkah'))
     if (q.get('langkah') && Number.isInteger(lk) && lk >= 0) useGame.setState({ mission: { ...useGame.getState().mission, index: lk }, ...(GROUP_MODES.includes(useGame.getState().mode) ? { party: placeAt(useGame.getState().party, useGame.getState().zone) } : {}) })
@@ -162,7 +166,7 @@ export default function Game({ tujuan = 'menu' }: { tujuan?: 'menu' | 'belajar' 
     if (q.get('ihram')) useGame.setState({ ihram: q.get('ihram') as 'IN_IHRAM' })
     if (q.get('mstep')) useGame.setState({ mission: { ...useGame.getState().mission, index: Number(q.get('mstep')) } })
     return bindKeyboard({
-      escape: () => { const s = useGame.getState(); if (s.azanOpen) s.set({ azanOpen: false }); else if (s.mistake) s.set({ mistake: null }); else if (s.specOpen) s.set({ specOpen: false }); else if (s.reportOpen) s.set({ reportOpen: false }); else if (s.stepsOpen) s.set({ stepsOpen: false }); else if (s.guideOpen) s.set({ guideOpen: null }); else if (s.learnOpen) s.set({ learnOpen: false }); else if (s.journalOpen) s.set({ journalOpen: false }); else if (s.bookOpen && s.practiceOpen) s.set({ bookOpen: false }); else if (s.practiceOpen) s.set({ practiceOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
+      escape: () => { const s = useGame.getState(); if (s.screen === 'film') s.mulaiBab(); else if (s.azanOpen) s.set({ azanOpen: false }); else if (s.mistake) s.set({ mistake: null }); else if (s.specOpen) s.set({ specOpen: false }); else if (s.reportOpen) s.set({ reportOpen: false }); else if (s.stepsOpen) s.set({ stepsOpen: false }); else if (s.guideOpen) s.set({ guideOpen: null }); else if (s.learnOpen) s.set({ learnOpen: false }); else if (s.journalOpen) s.set({ journalOpen: false }); else if (s.bookOpen && s.practiceOpen) s.set({ bookOpen: false }); else if (s.practiceOpen) s.set({ practiceOpen: false }); else if (s.askOpen) s.set({ askOpen: false }); else if (s.journeyOpen) s.set({ journeyOpen: false }); else if (s.checkOpen || s.liftOpen || s.miqatOpen) s.set({ checkOpen: false, liftOpen: false, miqatOpen: false }); else if (s.shopOpen || s.suitOpen || s.wardOpen || s.bagOpen || s.claimOpen) s.set({ shopOpen: null, suitOpen: false, wardOpen: false, bagOpen: false, claimOpen: false }); else if (s.navOpen) s.set({ navOpen: false }); else if (s.talk) s.set({ talk: null }); else if (s.infoId) s.set({ infoId: null }); else if (s.mapOpen) s.set({ mapOpen: false }); else if (s.bookOpen) s.set({ bookOpen: false }); else if (s.certOpen) s.set({ certOpen: false }); else if (s.charOpen) s.set({ charOpen: false }); else if (s.roleOpen) s.set({ roleOpen: false }); else if (s.mgrOpen) s.set({ mgrOpen: false }); else if (s.screen === 'playing') s.pause(); else if (s.screen === 'paused') s.unpause() },
       cam: () => { const s = useGame.getState(); s.set({ cam: s.cam === 'third' ? 'first' : 'third' }) },
       interact: () => useGame.getState().interact(),
       map: () => { const s = useGame.getState(); if (s.screen === 'playing' && (!isMadinah(s.mode) || s.zone === 'makkah') && !s.travel && !s.bookOpen) { s.set({ navOpen: !s.navOpen }); return } if (s.screen === 'playing' && isMadinah(s.mode) && s.mode !== 'haji' && !isTransit(s.zone) && !s.travel && !s.busMenu) s.set({ mapOpen: !s.mapOpen }) },
@@ -235,6 +239,7 @@ export default function Game({ tujuan = 'menu' }: { tujuan?: 'menu' | 'belajar' 
       {screen === 'menu' && roleOpen && <RoleSelect />}
       {screen === 'menu' && charOpen && <CreateCharacter />}
       {screen === 'menu' && certOpen && <CertificateScreen />}
+      {screen === 'film' && <FilmBab />}
       {screen === 'paused' && <PauseMenu />}
       {screen === 'tawafDone' && <TawafDoneScreen />}
       {screen === 'tahallul' && <TahallulScreen />}

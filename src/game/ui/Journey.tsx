@@ -8,7 +8,7 @@ const STATUS: Record<ChapterStatus, string> = { LOCKED: 'terkunci', AVAILABLE: '
 /** daftar bab perjalanan umrah: status tiap bab, tombol mulai, dan status ihram yang terbawa */
 export function JourneyScreen() {
   const journey = useGame((s) => s.journey), ihram = useGame((s) => s.ihram)
-  const start = useGame((s) => s.startChapter), reset = useGame((s) => s.resetJourney), set = useGame((s) => s.set)
+  const start = useGame((s) => s.bukaBab), reset = useGame((s) => s.resetJourney), set = useGame((s) => s.set)
   const next = nextChapter(journey)
   return (
     <div className="overlay book-overlay">
@@ -41,7 +41,7 @@ export function JourneyScreen() {
 /** layar akhir satu bab saat bermain dalam perjalanan berbab: ringkasan, status ihram, dan tombol ke bab berikutnya */
 export function ChapterDone() {
   const journey = useGame((s) => s.journey), ihram = useGame((s) => s.ihram)
-  const start = useGame((s) => s.startChapter), toMenu = useGame((s) => s.toMenu), set = useGame((s) => s.set)
+  const start = useGame((s) => s.bukaBab), toMenu = useGame((s) => s.toMenu), set = useGame((s) => s.set)
   const cur = chapterById(journey.current), next = nextChapter(journey), no = CHAPTERS.findIndex((c) => c.id === journey.current) + 1
   return (
     <div className="overlay">
