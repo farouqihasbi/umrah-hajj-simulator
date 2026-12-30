@@ -6,14 +6,15 @@ import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { AP, AP_GUIDE, AP_LANE_X } from '../../config/airport'
 import { AIRPORTS, type ArrivalCity } from '../../data/arrival'
+import { BANGKU, PEMBIMBING } from '../../data/bandaraJamaah'
 import { BAG_COLORS } from '../../logic/arrival'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
 import { GUIDE_LOOK } from '../people/look'
 import { Block, Inst, Palms, Plaque, Sign, type InstItem } from '../madinah/parts'
-import { PolyWalkers } from '../madinah/Quba'
 import { InstLod, LAYANAN_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
+import { PenumpangBandara } from './Penumpang'
 import { BusAt, PropInst, Solid } from './Props'
 import { airportColumns, hajjMasts, hajjTents } from './layananModules'
 
@@ -37,7 +38,7 @@ function Hung({ lines, z, width, y = 5.8 }: { lines: string[]; z: number; width:
 }
 
 /** koper yang berputar di sabuk bagasi */
-function BeltBags({ count = 10 }: { count?: number }) {
+function BeltBags({ count = 18 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const m4 = useMemo(() => new THREE.Matrix4(), []), { nodes } = useGLTF(LAYANAN_URL)
   // koper direbahkan supaya terletak di atas ban
@@ -81,12 +82,9 @@ export function Airport({ city, crowd }: { city: ArrivalCity; crowd: number }) {
     for (const c of AP.counters) for (const s of [-1.5, 1.5]) for (let z = -38; z <= -24; z += 2.8) if (Math.hypot(Math.abs(c + s) - 15, z + 36) > 1.6) out.push({ p: [c + s, 0.5, z] })
     return out
   }, [])
-  const queue = useMemo(() => {
-    const per = crowd > 100 ? 3 : 2, out: [number, number][] = []
-    for (const g of gaps) if (g !== AP_LANE_X) for (let i = 0; i < per; i++) out.push([g, -22.4 - i * 1.5])
-    return out
-  }, [crowd]) // eslint-disable-line react-hooks/exhaustive-deps
-  const benches = useMemo<Mod[]>(() => [-18, -14, 14, 18].flatMap((x) => [20, 25].map((z) => ({ p: [x * 1.25, 0, z] as [number, number, number] }))), [])
+  // tali pembatas di antara dua tiang antrean yang bersebelahan
+  const ropes = useMemo<InstItem[]>(() => posts.flatMap(({ p: [x, , z] }) => (posts.some(({ p }) => p[0] === x && Math.abs(p[2] - z - 2.8) < 0.01) ? [{ p: [x, 0.88, z + 1.4] as [number, number, number] }] : [])), [posts])
+  const benches = useMemo<Mod[]>(() => BANGKU.map(([x, z]) => ({ p: [x, 0, z] })), [])
   const m = useMemo(() => ({
     cols: airportColumns(city), tents: hajjTents(), belt: [{ p: [AP.belt.x, 0, AP.belt.z] }] as Mod[], booths: AP.counters.map((c): Mod => ({ p: [c, 0, AP.zCounter] })), shops: [{ p: [-27.4, 0, 20], ry: Math.PI / 2 }, { p: [27.4, 0, 20], ry: -Math.PI / 2 }] as Mod[],
     trolleys: Array.from({ length: 7 }, (_, i): Mod => ({ p: [-24 + i * 0.75, 0, 11.6], ry: Math.PI })),
@@ -94,7 +92,6 @@ export function Airport({ city, crowd }: { city: ArrivalCity; crowd: number }) {
     glass: [...[-27.5, -22.5, -17.5, -12.5, -7.5, 7.5, 12.5, 17.5, 22.5, 27.5].map((x): Mod => ({ p: [x, 0, AP.zFront] })), ...[-2.5, 2.5].map((x): Mod => ({ p: [x, 5, AP.zFront], s: [1, 0.75, 1] })), ...[-1, 1].flatMap((s) => Array.from({ length: 14 }, (_, i): Mod => ({ p: [s * (HX + 0.25), 5, AP.zHall + 2.6 + i * 5.14], ry: Math.PI / 2, s: [1.03, 0.75, 1] })))],
   }), [city])
   const masts = city === 'jed' ? hajjMasts().filter(([x]) => Math.abs(x) < 45) : []
-  const hall = useMemo<[number, number][]>(() => [[-22, 22], [22, 22]], [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -163,6 +160,7 @@ export function Airport({ city, crowd }: { city: ArrivalCity; crowd: number }) {
       <PropInst name="gerai" items={m.shops} />
       <PropInst name="troli" items={m.trolleys} />
       <Inst items={posts} shadow={false}><cylinderGeometry args={[0.05, 0.08, 1, 8]} /><meshStandardMaterial color="#D4A646" metalness={0.5} roughness={0.4} /></Inst>
+      <Inst items={ropes} shadow={false}><boxGeometry args={[0.025, 0.06, 2.75]} /><meshStandardMaterial color="#0E4F45" roughness={0.8} /></Inst>
       <BeltBags />
       <Palms list={PALMS0} />
 
@@ -178,13 +176,10 @@ export function Airport({ city, crowd }: { city: ArrivalCity; crowd: number }) {
       <Plaque lines={['Penukaran uang']} position={[24.7, 3, 20]} ry={-Math.PI / 2} width={4.6} />
       <Sign lines={['ROMBONGAN UMRAH', 'titik kumpul']} position={[AP_GUIDE[0] - 1.5, 3.3, AP_GUIDE[1] + 1.2]} width={4.4} />
 
-      {/* petugas imigrasi, bea cukai, pembimbing, penumpang */}
-      {AP.counters.map((c) => <group key={c} position={[c, 0, AP.zCounter]} rotation={[0, SOUTH, 0]}><Character speed={still} outfit="staff" /></group>)}
+      {/* petugas bea cukai, pembimbing, penumpang (transit/Penumpang.tsx, letaknya data/bandaraJamaah.ts) */}
       <group position={[8, 0, 18.6]} rotation={[0, SOUTH, 0]}><Character speed={still} outfit="staff" /></group>
-      <group position={[AP_GUIDE[0] - 1.5, 0, AP_GUIDE[1] + 1.2]} rotation={[0, SOUTH, 0]}><Character speed={still} outfit="staff" look={GUIDE_LOOK} hero pose="RaiseFlag" /></group>
-      {queue.map(([x, z], i) => <group key={i} position={[x, 0, z]}><Character speed={still} outfit={i % 3 ? 'thobe' : 'ihram'} /></group>)}
-      {[[-9, -6.2], [6, -6.2], [-14.2, 1], [14.2, 3], [-5, 8.2]].map(([x, z], i) => <group key={i} position={[x, 0, z]} rotation={[0, Math.atan2(-x, 1 - z), 0]}><Character speed={still} outfit="thobe" /></group>)}
-      <PolyWalkers poly={hall} count={Math.max(4, Math.round(crowd * 0.05))} />
+      <group position={[PEMBIMBING[0], 0, PEMBIMBING[1]]} rotation={[0, SOUTH, 0]}><Character speed={still} outfit="staff" look={GUIDE_LOOK} hero pose="RaiseFlag" /></group>
+      <PenumpangBandara crowd={crowd} ihram={city === 'jed'} />
 
       {[-52, -30, -4, 22].map((z) => <pointLight key={z} position={[0, 7, z]} intensity={70} distance={70} decay={1.4} color="#fff4dc" />)}
     </>
