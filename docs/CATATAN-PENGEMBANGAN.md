@@ -2111,4 +2111,4 @@ Diukur dengan `tools/browser-test/haram/ukur.js` (kualitas Ringan, 412 × 870, C
 - **FPS di mesin uji yang sama** (640 × 420, Sangat ringan): pelataran Haram 13 menjadi 21, serambi 13 menjadi 19. Angka ini hanya untuk membandingkan, bukan FPS HP.
 - **Uji**: 1.174 test, pemeriksaan tipe, dan build lulus. Misi `nabawi`, `madinah`, dan `umrah` otomatis selesai. Foto sebelum dan sesudah di sembilan tempat sama.
 - **Kekurangan**: muatan kawasan Haram tetap sekitar 12 sampai 13 MB. Layar kosong sekejap saat kualitas turun sendiri, sama seperti sebelumnya. **Belum diuji**: FPS di HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 42).
