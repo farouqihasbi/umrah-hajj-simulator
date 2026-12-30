@@ -2042,4 +2042,4 @@ Cabang `claude/halaman-pembuka-2`. Pemilik proyek menilai versi 1 "masih kurang 
 - **Muatan terukur**: saat dibuka 3,4 MB di layar HP dan 4,4 MB di layar lebar (film 2,6 dan 3,6 MB); digulir sampai bawah 6,7 dan 10,1 MB, bertahap.
 - **Uji**: 1.161 test, pemeriksaan tipe, dan build lulus. Diperiksa di Chrome pada 360x640, 412x870, 870x412, dan 1440x900: tanpa geser samping dan tanpa galat. Alur pengunjung baru, pemain lama, jelajah, tautan alat, dan pindah alamat berjalan; misi `umrah` otomatis selesai.
 - **Belum diuji**: HP sungguhan, Safari, dan kelancaran (FPS) film serta guliran di perangkat asli.
-- **Status**: menunggu persetujuan pemilik; belum tayang.
+- **Status**: disetujui pemilik 2026-12-30 WIB dan ditayangkan (PR 38).
