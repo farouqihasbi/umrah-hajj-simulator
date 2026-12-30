@@ -4,16 +4,16 @@ Acuannya enam belas gambar kiriman pemilik proyek (2026-12-29), dilihat bentuk d
 0,5 = ada tetapi disederhanakan; 0 = belum ada. Ini penilaian mata oleh pembuatnya sendiri, bukan hasil ukur; pemilik proyek boleh mengubah angka mana pun.
 Berbeda dari `KEMIRIPAN-NABAWI.md`, kaligrafi ikut dihitung di sini karena memenuhi hampir setiap bidang di gambar.
 
-**Nilai sekarang: 66 persen** (19,0 dari 29). Penilaian sebelumnya (2026-12-30, sebelum corak diperhalus): sekitar 45 persen.
+**Nilai sekarang: 76 persen** (22,0 dari 29). Perjalanannya: sekitar 45 persen, lalu 66 persen, lalu 76 persen (semuanya 2026-12-30).
 
 | Ciri | Nilai | Kekurangan |
 |---|---|---|
 | Lengkung putih polos | 1 |  |
 | Kubah berlukis karangan bunga berpita biru tua | 1 | lukisannya lebih sederhana |
-| Pendentif bermedali hijau | 0,5 | sulurnya lebih jarang, medali kosong |
+| Pendentif bermedali hijau | 0,5 | medalinya melonjong, aslinya bulat |
 | Tiang Raudhah berlapis marmer berpanel hijau-emas | 1 |  |
 | Gelang daun emas di tiang Raudhah | 1 |  |
-| Tiang krem beralas kuningan | 0,5 | bagian bawah aslinya lebih gemuk dan putih, sebagian berkisi pendingin |
+| Tiang krem beralas kuningan dengan selubung putih berkisi pendingin | 1 | di aslinya hanya sebagian tiang yang berkisi |
 | Kepala tiang merah dan emas | 0,5 | aslinya ukiran timbul berikal |
 | Lampu gantung porselen | 0,5 | tabung kaca dan rantainya disederhanakan |
 | Balok kuningan berkotak lampu | 0,5 | kotaknya aslinya bertulisan dan berderet dua |
@@ -24,16 +24,16 @@ Berbeda dari `KEMIRIPAN-NABAWI.md`, kaligrafi ikut dihitung di sini karena memen
 | Atap limas dan mahkota ukirnya | 0,5 | ukiran aslinya tembus dan timbul |
 | Bilah bersandar di sisi mihrab | 0,5 | aslinya kerawang tembus |
 | Mimbar | 0,5 | pintu dan kisinya lebih sederhana |
-| Gapura kuningan | 0,5 | siku dan mahkota sinarnya lebih sederhana |
-| Rak mushaf | 0,5 | kisi rak aslinya lebih halus |
+| Gapura kuningan bersiku kerawang dan bermahkota sinar | 1 | papannya kosong, dihitung di kaligrafi |
+| Rak mushaf kuningan berkerawang | 1 |  |
 | Pintu kuningan pagar kamar makam | 1 |  |
-| Kisi lengkung di atas pagar kamar makam | 0,5 | bentuk lubangnya beda |
+| Kisi lengkung di atas pagar kamar makam | 1 |  |
 | Pita dinding hijau-merah-hijau dengan jalur bunga | 1 |  |
 | Papan dan medali merah berselang-seling | 1 |  |
-| Panel ubin bunga berbingkai biru dan hijau | 0,5 | bunganya lebih besar dan lebih jarang |
+| Panel ubin bunga berbingkai biru dan hijau | 1 |  |
 | Ubin biru sampai langit-langit | 1 |  |
-| Jendela lengkung berkaca warna | 0,5 | motif kacanya petak, aslinya bunga |
-| Mihrab Utsmani dan mawarnya | 0,5 | mawar aslinya batu cokelat timbul |
-| Dinding barat berpintu kayu dan berjam | 0,5 | letaknya perkiraan, lengkung pintunya beda |
+| Jendela lengkung berkaca bunga warna-warni | 1 |  |
+| Mihrab Utsmani dan mawarnya | 0,5 | papan merah di kiri kanannya belum ada, dan mawarnya tertutup papan nama dari depan |
+| Dinding barat berpintu kayu dan berjam | 0,5 | letaknya perkiraan, panelnya lebih sedikit |
 | Karpet hijau berjalur saf | 0,5 | motif aslinya lebih halus |
 | Kaligrafi di pita, papan, dan medali | 0 | menunggu berkas kaligrafi yang sudah diperiksa pemilik proyek |

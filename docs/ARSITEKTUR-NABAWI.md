@@ -350,5 +350,6 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Dinding kiblat** (`nd_kiblat`): jalur ubin bunga di antara pita, papan dan medali merah berselang-seling, ubin biru rapat, jendela lengkung berkaca warna.
 - **Mihrab Nabawi**: kubah ceruk emas, konsol kecil, mahkota ukir di tepi atap, dua bilah kayu bersulur kuningan. **Tiang Raudhah**: gelang daun emas kecil.
 - **Tanda "perlu aset kaligrafi"** dulu tidak tergambar di papan dalam ruangan; sekarang tampil dan terbaca dari kedua sisi.
+- **Putaran kedua**: kisi bersilang di atas pagar kamar makam (`nd_kisi_apa`, dipotong menurut lengkung bingkainya), empat panel ubin bersulur rapat tiap petak, jendela berkaca bunga, tiang krem berselubung putih dan berkisi pendingin, rak kuningan berkerawang, siku gapura dari bilah lengkung, pintu tapal kuda, mawar batu Mihrab Utsmani.
 - **Penilaian kemiripan**: `docs/KEMIRIPAN-RAUDHAH.md`.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

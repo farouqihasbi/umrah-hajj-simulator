@@ -6,7 +6,7 @@ const [, , port = 4173, dir] = process.argv
   let salah = 0; const cek = (n, ok, k = '') => { console.log(ok ? 'LULUS' : 'GAGAL', n, k); if (!ok) salah++ }
   const buka = async (q, opsi = {}) => {
     const c = await b.newContext({ viewport: { width: 1000, height: 600 }, ...opsi }); await c.addInitScript(() => { const A = window.Audio; window.__a = []; window.Audio = function (...x) { const e = new A(...x); window.__a.push(e); return e } })
-    const p = await c.newPage(), minta = []; p.on('request', (r) => { if (r.url().includes('/audio/')) minta.push(r.url().split('/').pop()) }); await p.goto(`http://localhost:${port}/?kualitas=lite&${q}`); return { c, p, minta }
+    const p = await c.newPage(), minta = []; p.on('request', (r) => { if (r.url().includes('/audio/')) minta.push(r.url().split('/').pop()) }); await p.goto(`http://localhost:${port}/app?kualitas=lite&${q}`); return { c, p, minta }
   }
   const main = (p) => p.evaluate(() => (window.__a[0] ? { jalan: !window.__a[0].paused, t: window.__a[0].currentTime } : null))
   // waktu hari ini menurut logika permainan sendiri
@@ -32,7 +32,7 @@ const [, , port = 4173, dir] = process.argv
     const { c, p, minta } = await buka(q); await p.waitForTimeout(20000); cek(`${n}: hening dan tidak mengunduh`, !(await p.$('[data-azan]')) && !minta.length, minta.join()); await c.close()
   }
   { // berkas suara gagal dimuat
-    const { c, p } = await buka('kosong=1'); await c.route('**/audio/**', (r) => r.abort()); await p.goto(`http://localhost:${port}/?kualitas=lite&spawn=62,-60&mode=madinahFree&zone=city&jam=${jam(1, 'asar', 'madinah')}`)
+    const { c, p } = await buka('kosong=1'); await c.route('**/audio/**', (r) => r.abort()); await p.goto(`http://localhost:${port}/app?kualitas=lite&spawn=62,-60&mode=madinahFree&zone=city&jam=${jam(1, 'asar', 'madinah')}`)
     await p.waitForSelector('[data-azan] button:has-text("tidak bisa dimuat")', { timeout: 60000 }).then(() => cek('suara gagal dimuat: lafaz tetap ditawarkan', true), () => cek('suara gagal dimuat: lafaz tetap ditawarkan', false)); await c.close()
   }
   await b.close(); console.log(salah ? `${salah} GAGAL` : 'SEMUA LULUS'); process.exit(salah ? 1 : 0)
