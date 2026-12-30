@@ -344,5 +344,11 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
 - **Perbandingan ulang dengan gambar**: badan Mihrab Nabawi (ceruk marmer beralur, dua bilah batu hitam berbingkai emas), bingkai pita hijau di sekeliling Mihrab Utsmani, ubin dinding biru-putih yang lebih halus, pita dinding hijau dan merah yang lebih cerah, panel tiang Raudhah bergaris tipis dengan lonjong hitam bercincin emas.
 - **Muka atas ketiga mihrab** (petak `arabes`): tatahan marmer hitam di atas putih, tepi bergerigi, sulur berpilin, titik jingga. **Medali gapura** bermahkota sinar emas.
 - **Tanpa huruf**: medali, papan, dan pita yang aslinya bertulisan dibiarkan polos atau bertanda "perlu aset kaligrafi".
-- **Belum dibuat**: jam dinding.
+- **Atlas kedua** (`atlas_raudhah`, 1024 × 1024, bahan `raudhah`): corak Raudhah digambar dua kali lebih tajam. Berkas interiornya 1,9 MB (batas uji 2 MB).
+- **Dinding barat dan timur** (`sidePanels`): petak yang tidak berpintu dilapisi seperti dinding kiblat, 1,27 m dari garis dinding supaya di depan modul gerbang. Menahan pemain.
+- **Pintu kayu dan jam** (`nd_pintu_lama`): di antara Bab as-Salam dan Bab Abu Bakar; letaknya PERKIRAAN. Jarum jamnya diam.
+- **Dinding kiblat** (`nd_kiblat`): jalur ubin bunga di antara pita, papan dan medali merah berselang-seling, ubin biru rapat, jendela lengkung berkaca warna.
+- **Mihrab Nabawi**: kubah ceruk emas, konsol kecil, mahkota ukir di tepi atap, dua bilah kayu bersulur kuningan. **Tiang Raudhah**: gelang daun emas kecil.
+- **Tanda "perlu aset kaligrafi"** dulu tidak tergambar di papan dalam ruangan; sekarang tampil dan terbaca dari kedua sisi.
+- **Penilaian kemiripan**: `docs/KEMIRIPAN-RAUDHAH.md`.
 - **Model jarak sedang dipakai lebih dekat** untuk tiang, lengkung, kubah, dan lampu bagian Utsmani, supaya jumlah segitiga tetap di bawah batas.

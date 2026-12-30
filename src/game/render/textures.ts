@@ -310,23 +310,24 @@ export function carpetTexture(base: string, line: string, width: number, depth: 
   return t
 }
 
-/** karpet bagian Utsmani dan Raudhah: hijau bermotif hijau muda, dengan jalur saf tiap 1,3 m; `dasar` membedakan Raudhah (lebih muda). Motifnya buatan sendiri, mengikuti kesan gambar acuan pemilik proyek */
+/** karpet bagian Utsmani dan Raudhah: hijau kelabu berbintik sulur rapat, dengan jalur saf gelap bermotif tiap 1,3 m; `dasar` membedakan Raudhah (lebih muda). Motifnya buatan sendiri, mengikuti kesan gambar acuan pemilik proyek */
 export function raudhahCarpetTexture(width: number, depth: number, dasar = '#2b5843') {
-  const t = canvasTexture(256, 256, (g, w, h) => {
+  const t = canvasTexture(512, 512, (g, w, h) => {
+    const bulat = (x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill() }
     g.fillStyle = dasar; g.fillRect(0, 0, w, h)
-    grain(g, w, h, 10)
-    const muda = '#a9c2a0', tua = '#1b3f30'
+    // sulur rapat: bunga kecil dan daun, berulang tiap 32 px sehingga menyambung di tepi petak
+    const muda = 'rgba(158,172,146,0.55)', tua = 'rgba(24,34,32,0.6)'
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+      const x = i * 32 + (j % 2) * 16, y = j * 32 + 16
+      for (const a of [0, 1, 2, 3, 4]) bulat(x + Math.cos(a * 1.257) * 5, y + Math.sin(a * 1.257) * 5, 2.6, muda)
+      bulat(x, y, 2.2, tua); g.strokeStyle = (i + j) % 2 ? muda : tua; g.lineWidth = 1.6
+      g.beginPath(); g.moveTo(x + 7, y); g.quadraticCurveTo(x + 16, y - 12, x + 25, y); g.stroke(); g.beginPath(); g.moveTo(x, y + 7); g.quadraticCurveTo(x + 11, y + 14, x + 5, y + 22); g.stroke()
+    }
+    grain(g, w, h, 22)
     for (const y0 of [0, h / 2]) {
-      g.fillStyle = tua; g.fillRect(0, y0, w, 14); g.fillStyle = muda; g.fillRect(0, y0 + 2, w, 1.5); g.fillRect(0, y0 + 10.5, w, 1.5)
-      for (let x = 8; x < w; x += 16) { g.beginPath(); g.arc(x, y0 + 7, 2.2, 0, Math.PI * 2); g.fill() }
-      g.strokeStyle = muda; g.lineWidth = 1.6
-      for (let x = 32; x < w; x += 64) {
-        const y = y0 + 71
-        g.beginPath(); g.moveTo(x, y - 40); g.quadraticCurveTo(x + 26, y - 20, x + 26, y); g.quadraticCurveTo(x + 26, y + 20, x, y + 40); g.quadraticCurveTo(x - 26, y + 20, x - 26, y); g.quadraticCurveTo(x - 26, y - 20, x, y - 40); g.stroke()
-        g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x + 14, y); g.lineTo(x, y + 24); g.lineTo(x - 14, y); g.closePath(); g.stroke()
-        g.fillStyle = muda; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill()
-        for (const [a, b] of [[32, 0], [-32, 0]]) { g.beginPath(); g.arc(x + a, y + b, 3, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + a, y - 30, 2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + a, y + 30, 2, 0, Math.PI * 2); g.fill() }
-      }
+      // jalur saf: pita gelap diapit dua garis terang, berisi mawar dan belah ketupat
+      g.fillStyle = '#1e2a2b'; g.fillRect(0, y0, w, 52); g.fillStyle = '#8b9a80'; for (const y of [3, 9, 41, 47]) g.fillRect(0, y0 + y, w, 2)
+      for (let x = 16; x < w; x += 32) { for (const a of [0, 1, 2, 3, 4, 5]) bulat(x + Math.cos(a * 1.047) * 6, y0 + 26 + Math.sin(a * 1.047) * 6, 2.8, '#8f9f8a'); bulat(x, y0 + 26, 2.6, '#6d4a40'); g.fillStyle = '#5f7a68'; g.beginPath(); g.moveTo(x + 16, y0 + 17); g.lineTo(x + 20, y0 + 26); g.lineTo(x + 16, y0 + 35); g.lineTo(x + 12, y0 + 26); g.fill() }
     }
   }, true)
   t.repeat.set(width / 2.6, depth / 2.6)

@@ -78,7 +78,7 @@ test('pejalan yang mengikuti pembimbing menyelesaikan misi Nabawi tanpa menyentu
   }
 })
 test('ruang di bawah kubah geser, lampu tiang dan dinding dalam memakai bahan yang diatur siang dan malam', () => {
-  expect(g.materials.map((m: { name: string }) => m.name).sort()).toEqual(['cahaya', 'dalam', 'jendela'])
+  expect(g.materials.map((m: { name: string }) => m.name).sort()).toEqual(['cahaya', 'dalam', 'jendela', 'raudhah'])
   const b = box('nd_ruang_kubah_lod0'); expect(box('nd_kubah_geser_lod0').min[1]).toBeGreaterThan(b.max[1] - 0.05); expect(b.max[0]).toBeLessThan((DOME_SPAN * NB_BAY) / 2); expect(b.min[1]).toBeGreaterThan(-0.5)      // ruang jendelanya di dalam kotak kubah luar
   expect(mods.nd_dinding).toEqual(N.nabawiWalls()); const d = box('nd_dinding_lod0'); expect(d.max[2]).toBeLessThan(-0.75); expect(d.min[2]).toBeGreaterThan(-1)      // menempel di sisi dalam dinding setebal 1,5 m
   // balok, pilar dan lampu kotaknya di atas kepala jamaah: tidak mengubah tabrakan tiang
@@ -118,4 +118,19 @@ test('rak mushaf Raudhah tidak memotong rute misi Masjid Nabawi, tidak menimpa m
     for (const [x, z] of N.ottomanColumns()) expect(x < r.x0 - 0.5 || x > r.x1 + 0.5 || Math.abs(z - (r.z0 + r.z1) / 2) > 0.8).toBe(true)
   }
   expect(nabawiDalamMods().nd_gapura.some((g) => Math.abs(g.p[0] - (RAWDAH.x0 + 3.5 * OT_BAY.x)) < 0.01)).toBe(true)
+})
+
+test('lapisan dinding barat dan timur bagian Utsmani tidak menutup pintu, tidak memotong rute misi Nabawi, dan pintu kayu serta jamnya menempel di lapisan itu', async () => {
+  const { sidePanels, SIDE_FACE, OLD_DOOR_Z, nabawiDalamMods } = await import('./nabawiDalamModules'), C = await import('../../config/madinah'), { NABAWI_STEPS } = await import('../../data/madinahMission'), N = await import('./nabawiModules')
+  const { barat, timur } = sidePanels(), M = C.MQ, sempit = (x: number) => C.MOSQUE_WALLS.find((s) => s.a[0] === x && s.b[0] === x)!.gates
+  expect(barat.length).toBeGreaterThan(5); expect(timur.length).toBeGreaterThan(5)
+  const kotak = [...barat, ...timur].map((m) => ({ x: m.p[0], z0: m.p[2] - (m.s![0] * 5.33) / 2, z1: m.p[2] + (m.s![0] * 5.33) / 2 }))
+  for (const [sisi, x] of [[barat, M.oldX0], [timur, M.oldX1]] as const) for (const m of sisi) for (const g of sempit(x)) expect(Math.abs(m.p[2] - g) - (m.s![0] * 5.33) / 2).toBeGreaterThan(N.OTTOMAN_DOOR - 0.05)
+  for (const s of NABAWI_STEPS) {
+    if (s.zone !== 'city') continue
+    const jalur = s.route as Pt[]
+    for (let k = 1; k < jalur.length; k++) { const [a, b] = [jalur[k - 1], jalur[k]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4); for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; expect(kotak.some((r) => Math.abs(x - r.x) < 0.8 && z > r.z0 - 0.4 && z < r.z1 + 0.4), s.id).toBe(false) } }
+  }
+  const [d] = nabawiDalamMods().nd_pintu_lama
+  expect(d.p[0]).toBeCloseTo(M.oldX0 + SIDE_FACE, 6); expect(barat.some((m) => Math.abs(m.p[2] - OLD_DOOR_Z) < 0.01)).toBe(true); expect(nabawiDalamMods().nd_kiblat.length).toBeGreaterThan(barat.length + timur.length)
 })

@@ -2025,6 +2025,8 @@ Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-
 - Teks langkah misi Raudhah menjadi "karpet hijau muda"; jumlah dan urutan langkah tidak berubah.
 - FPS di perangkat asli: belum diuji.
 - **Status**: menunggu persetujuan pemilik proyek.
+- **Corak diperhalus (2026-12-30)**: atlas kedua, dinding barat dan timur, pintu kayu dan jam, jendela kaca warna. Kemiripan 66 persen menurut penilaian sendiri (`docs/KEMIRIPAN-RAUDHAH.md`).
+- **Pemeriksaan putaran ini**: 1.162 test lulus; misi Nabawi dan Madinah selesai; paling banyak 282.000 segitiga di kualitas tinggi dan 172.000 di kualitas rendah (lima titik, 8 arah). FPS di HP sungguhan **belum diuji**.
 
 ## Halaman pembuka (2026-12-29)
 
