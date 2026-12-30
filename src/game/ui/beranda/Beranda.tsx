@@ -1,86 +1,50 @@
 'use client'
-import { useState } from 'react'
-import { TIMES, TIME_INFO, type TimeOfDay } from '../../config/timeOfDay'
-import { ADEGAN, CARA, FOLDER, LANGKAH, TANYA, TEMPAT, TEMPAT_LAIN, waktuUrl } from '../../data/beranda'
-import { DUA_LIST } from '../../data/duas'
+import { useEffect, useState } from 'react'
+import { CARA, TANYA, fotoUrl } from '../../data/beranda'
 import { SPEC, TIPS } from '../../data/spec'
-import { DuaSource } from '../Review'
+import { Tempat, Urutan, Waktu } from './Bagian'
+import { Kalimat, Pembuka } from './Pembuka'
 import { Putaran } from './Putaran'
 
 export type Tujuan = 'menu' | 'belajar' | 'jelajah'
 
-function Doa({ id }: { id: string }) {
-  const d = DUA_LIST.find((x) => x.id === id)
-  if (!d) return null
-  return (
-    <details className="bd-doa">
-      <summary>{d.title}</summary>
-      <div><p className="arabic" dir="rtl" lang="ar">{d.arabic}</p><p className="latin">{d.latin}</p><p className="meaning">{d.meaning}</p><DuaSource d={d} /></div>
-    </details>
-  )
-}
-
-function Waktu() {
-  const [t, setT] = useState<TimeOfDay>('subuh')
-  return (
-    <section className="bd-waktu" aria-labelledby="bd-waktu">
-      <div className="bd-lebar">
-        <h2 id="bd-waktu">Lihat suasananya dari Subuh sampai larut malam</h2>
-        <p>Cahaya, lampu masjid, dan ramainya jamaah ikut berubah. Di dalam simulator, waktunya juga bisa mengikuti jam Arab Saudi.</p>
-        <div className="bd-jam" role="group" aria-label="Pilih waktu">{TIMES.map((x) => <button key={x} aria-pressed={x === t} onClick={() => setT(x)}>{TIME_INFO[x].label}</button>)}</div>
-        <img src={waktuUrl(t)} alt={`Ka'bah dan pelataran tawaf pada waktu ${TIME_INFO[t].label}`} width={1200} height={750} loading="lazy" />
-        <p className="bd-kecil">Ini perkiraan suasana, bukan jadwal shalat.</p>
-      </div>
-    </section>
-  )
-}
-
 /** halaman pembuka simulator; `lanjut` = pemain sudah punya catatan latihan di perangkat ini */
 export function Beranda({ mulai, lanjut }: { mulai: (t: Tujuan) => void; lanjut: boolean }) {
+  const [turun, setTurun] = useState(false)
+  useEffect(() => {
+    const lihat = () => setTurun(window.scrollY > window.innerHeight * 0.6)
+    lihat(); window.addEventListener('scroll', lihat, { passive: true })
+    return () => window.removeEventListener('scroll', lihat)
+  }, [])
   const utama = lanjut
     ? <button className="bd-btn utama" onClick={() => mulai('menu')}>Buka simulator</button>
     : <button className="bd-btn utama" onClick={() => mulai('belajar')}>Mulai latihan umrah</button>
   const kedua = lanjut ? null : <button className="bd-btn" onClick={() => mulai('jelajah')}>Jelajahi dulu</button>
-  const kepala = (
-    <header className="bd-kepala">
-      <img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} />
-      <button className="bd-btn kecil" onClick={() => mulai('menu')}>Buka menu</button>
-    </header>
-  )
   return (
     <div className="beranda">
+      <header className={turun ? 'bd-kepala turun' : 'bd-kepala'}>
+        <img src="/assets/brand/kloterin-light.svg" alt="kloterin" width={632} height={150} />
+        <button className={turun ? 'bd-btn kecil utama' : 'bd-btn kecil'} onClick={() => mulai('menu')}>Buka menu</button>
+      </header>
       <main>
-        <Putaran kepala={kepala} tombol={<>{utama}{kedua}</>} />
-
-        <section className="bd-lebar bd-urutan" aria-labelledby="bd-urutan">
-          <h2 id="bd-urutan">Umrah utuh, dari miqat sampai tahallul</h2>
-          <ol>
-            {LANGKAH.map((l, i) => {
-              const a = l.adegan && ADEGAN[l.adegan]
-              return (
-                <li key={l.judul} className={a ? '' : 'polos'}>
-                  {a && <img src={`${FOLDER}/${a.gambar}.webp`} alt={a.alt} width={1200} height={750} loading="lazy" />}
-                  <div><h3><span>{i + 1}</span>{l.judul}</h3><p>{l.isi}</p>{l.doa.map((d) => <Doa key={d} id={d} />)}</div>
-                </li>
-              )
-            })}
-          </ol>
-          <p className="bd-kecil">Ada juga latihan urutan haji: Mina, Arafah, Muzdalifah, dan Jamarat.</p>
-        </section>
-
+        <Pembuka tombol={<>{utama}{kedua}</>} />
+        <Kalimat />
+        <Putaran tombol={<>{utama}{kedua}</>} />
         <Waktu />
+        <Urutan />
+        <Tempat />
 
-        <section className="bd-lebar bd-tempat" aria-labelledby="bd-tempat">
-          <h2 id="bd-tempat">Berjalan sampai Madinah dan Arafah</h2>
-          <div className="bd-foto">{TEMPAT.map((t) => <figure key={t.nama}><img src={`${FOLDER}/${t.gambar}.webp`} alt={t.alt} width={1200} height={750} loading="lazy" /><figcaption><b>{t.nama}</b>{t.isi}</figcaption></figure>)}</div>
-          <p>Bisa dikunjungi juga: {TEMPAT_LAIN.slice(0, -1).join(', ')}, dan {TEMPAT_LAIN.at(-1)}.</p>
+        <section className="bd-layar" aria-labelledby="bd-layar">
+          <header className="bd-lebar"><h2 id="bd-layar">Begini tampilannya di HP dan laptop</h2><p>Ini layar simulator yang sebenarnya. Foto lain di halaman ini dirender dari model 3D yang sama dengan cahaya dan jumlah jamaah yang lebih banyak, supaya tempatnya mudah dikenali. Di HP, tampilannya lebih sederhana agar tetap lancar.</p></header>
+          <div className="bd-alat-foto">
+            <div className="laptop"><img src={fotoUrl('layar-laptop')} alt="Layar simulator di laptop: pemain berdiri di pelataran tawaf dengan petunjuk langkah" width={1440} height={900} loading="lazy" /></div>
+            <div className="hp"><img src={fotoUrl('layar-hp')} alt="Layar simulator di HP dengan tombol jalan dan petunjuk langkah" width={824} height={1740} loading="lazy" /></div>
+          </div>
         </section>
 
-        <section className="bd-cara" aria-labelledby="bd-cara">
-          <div className="bd-lebar">
-            <h2 id="bd-cara">Tiga cara memakainya</h2>
-            <dl>{CARA.map((c) => <div key={c.nama}><dt>{c.nama}</dt><dd>{c.isi}</dd></div>)}</dl>
-          </div>
+        <section className="bd-lebar bd-cara" aria-labelledby="bd-cara">
+          <h2 id="bd-cara">Tiga cara memakainya</h2>
+          <dl>{CARA.map((c) => <div key={c.nama}><dt>{c.nama}</dt><dd>{c.isi}</dd></div>)}</dl>
         </section>
 
         <section className="bd-lebar bd-alat" aria-labelledby="bd-alat">
@@ -101,12 +65,11 @@ export function Beranda({ mulai, lanjut }: { mulai: (t: Tujuan) => void; lanjut:
         </section>
       </main>
       <footer className="bd-kaki">
-        <div className="bd-lebar">
-          <h2>Coba satu putaran hari ini</h2>
-          <p>Tanpa mendaftar dan tanpa memasang aplikasi.</p>
-          <div className="bd-tombol">{utama}{kedua}</div>
-          <p className="bd-kecil">Alat belajar, bukan pengganti ibadah atau bimbingan pembimbing manasik. Materi doa dan hukum belum ditinjau pembimbing manasik. Bangunan adalah pendekatan, bukan replika resmi. Semua gambar di halaman ini diambil dari dalam simulator. Denah: © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
+        <div className="bd-ajak">
+          <svg viewBox="0 0 400 400" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <circle key={i} cx="200" cy="200" r={78 + i * 19} />)}</svg>
+          <div><h2>Coba satu putaran hari ini</h2><p>Tanpa mendaftar dan tanpa memasang aplikasi.</p><div className="bd-tombol">{utama}{kedua}</div></div>
         </div>
+        <p className="bd-lebar bd-kecil">Alat belajar, bukan pengganti ibadah atau bimbingan pembimbing manasik. Materi doa dan hukum belum ditinjau pembimbing manasik. Bangunan adalah pendekatan, bukan replika resmi. Film dan foto di halaman ini dirender dari model 3D simulator sendiri. Denah: © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
       </footer>
     </div>
   )

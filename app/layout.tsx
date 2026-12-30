@@ -4,6 +4,7 @@ import '@fontsource/amiri/arabic-400.css'
 import '@fontsource/amiri/arabic-700.css'
 import '@fontsource/amiri/latin-400.css'
 import '@fontsource/fraunces/latin-600.css'
+import '@fontsource/fraunces/latin-400.css'
 import '@fontsource/plus-jakarta-sans/latin-400.css'
 import '@fontsource/plus-jakarta-sans/latin-500.css'
 import '@fontsource/plus-jakarta-sans/latin-600.css'
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   title: 'Umrah & Hajj Simulator 3D · kloterin',
   description: 'Berlatih umrah dan haji di Masjidil Haram 3D, langsung dari HP: miqat, tawaf, sa\'i, sampai tahallul, dipandu langkah demi langkah.',
   metadataBase: new URL('https://simulator.kloterin.id'),
-  openGraph: { title: 'Umrah & Hajj Simulator 3D', description: 'Kenali jalannya sebelum Anda sampai di sana. Latihan umrah dan haji 3D langsung dari HP.', url: '/', locale: 'id_ID', type: 'website', images: [{ url: '/assets/beranda/v1/bagikan.jpg', width: 1200, height: 630 }] },
+  openGraph: { title: 'Umrah & Hajj Simulator 3D', description: 'Kenali jalannya sebelum Anda sampai di sana. Latihan umrah dan haji 3D langsung dari HP.', url: '/', locale: 'id_ID', type: 'website', images: [{ url: '/assets/beranda/v2/bagikan.jpg', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
   manifest: '/manifest.webmanifest',
   icons: { apple: '/icons/ikon-apple-180.png' },
