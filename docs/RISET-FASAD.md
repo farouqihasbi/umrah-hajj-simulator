@@ -160,18 +160,24 @@ Berbeda dari F11, yang menggambarnya bundar dan merah: bangunan ini sudah ada, j
 
 **Hitungan lengkung leher** (F3, 2019): letak sembilan lengkung yang terlihat di kubah terdepan dan enam di kubah tengah dicocokkan dengan lingkaran. Hasilnya 22 sampai 25, paling cocok 24; bidang hijau di pitanya 12 sampai 13. Di F11 juga ±24. Dipakai **24 lengkung dan 12 bidang hijau**. Bukaannya ±60% dari jarak antarlengkung, jadi lebarnya 1,16 m. Tinggi bukaan 2,9 m perkiraan dari foto yang sama.
 
-## Dinding sekeliling Mataf (2026-12-28)
+## Dinding sekeliling Mataf (2026-12-28, isi lengkungnya 2026-12-30)
+
+F12 = 45 gambar model 3D kiriman pemilik proyek (2026-12-30), hanya dilihat bentuk dan warnanya. Daftar perbandingan lengkap: `KEMIRIPAN-HARAM.md`.
 
 | Bagian | Sumber | Di permainan |
 | --- | --- | --- |
-| Lengkung besar setinggi dua lantai, tepat di tepi Mataf di belakang serambi Utsmani; satu lengkung per ±3 petak serambi | F3 (2019), F11 | jarak rata-rata ±15 m; di tiga sisi pilarnya digeser supaya jalur jalan kaki bebas |
-| Balok berpanel dengan pegangan tipis di lantai tengah | F3, F11 | muka atas 0,95 m, pegangan 1,25 m |
-| Pilar batu abu-abu bersudut, pelipit di awal lengkung | F11 | lebar 3 m, tebal 1,5 m |
-| Medali bundar di antara lengkung, **bertulisan** | F11 | **kosong** (aturan kaligrafi proyek) |
-| Talang krem menjorok ke arah Mataf, berkonsol | F3 (tepinya menjorok), F11 | menjorok 1,9 m |
+| Lengkung besar tepat di tepi Mataf di belakang serambi Utsmani; satu lengkung per ±3 petak serambi | F3 (2019), F11, F12 | jarak rata-rata ±15 m; di tiga sisi pilarnya digeser supaya jalur jalan kaki bebas |
+| Sepasang lengkung berpagar kerawang di lantai dasar | F12 | awal lengkung 2 m, puncak 4,15 m, pagar 1,1 m |
+| Empat jendela di atasnya: rendah, tinggi, tinggi, rendah | F12 | puncak 7,5 dan 8,15 m |
+| Kerawang batu di sekeliling bukaan, dua lis di antara tingkat | F12 | jalinan lingkaran, digambar sendiri |
+| Pilar batu abu-abu bersudut, alas granit hitam | F11, F12 | lebar 3 m, tebal 1,5 m |
+| Medali bundar di antara lengkung, **bertulisan** | F11, F12 | **kosong** (aturan kaligrafi proyek) |
+| Atap krem menjorok ke arah Mataf, langit-langitnya berkotak kerawang, bibirnya berpita | F3 (tepinya menjorok), F12 | menjorok 3,6 m; bisa dipijak sampai pagarnya |
+| Pagar tipis tiga batang dan tiang lampu bermahkota di tepi atap | F12 | pagar 1,15 m; tiang 5,4 m, satu per pilar |
 
 **Perkiraan**: semua ukuran selain jarak lengkungnya, diperkirakan dari perbandingan di gambar.
-**Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11. Foto sisi timur yang lebih baru belum ditemukan.
+**Berbeda dari F12**: di gambar tidak ada tingkat lengkung lagi di atas atap yang menjorok. Di permainan ada, karena tinggi atap 21 m diambil dari peta. Menunggu keputusan pemilik.
+**Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11 dan F12. Foto sisi timur yang lebih baru belum ditemukan.
 
 ## Atap masjid lama (2026-12-28)
 

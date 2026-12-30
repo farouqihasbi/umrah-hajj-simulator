@@ -497,3 +497,38 @@ export function deckTexture(): THREE.CanvasTexture {
   }, true)
   t.repeat.set(1 / 8, 1 / 8); return t
 }
+
+/**
+ * Kerawang batu dinding sekeliling Mataf (petaknya: `PETAK` di render/haram/dindingMatafGeo.ts): jalinan lingkaran, pagar tembus pandang, kotak langit-langit dan pita bibir atap.
+ * Digambar sendiri dari lingkaran dan garis; warnanya dikalikan warna batu di geometri. Tanpa tulisan.
+ */
+export function matafScreenTexture() {
+  return canvasTexture(1024, 1024, (g) => {
+    const petak = (x: number, y: number, w: number, h: number, gambar: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); gambar(); g.restore() }
+    const garis = (warna: string, tebal: number, isi: () => void) => { g.strokeStyle = warna; g.lineWidth = tebal; g.beginPath(); isi(); g.stroke() }
+    const lingkaran = (w: number, h: number, r: number, langkah: number) => { for (let y = 0; y <= h + r; y += langkah) for (let x = 0; x <= w + r; x += langkah) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 2 * Math.PI) } }
+    // jalinan lingkaran: tiap lingkaran melewati pusat tetangganya, jadi terbentuk kelopak; bayangan di bawah garisnya
+    petak(0, 0, 1024, 512, () => {
+      g.fillStyle = '#c3c1bb'; g.fillRect(0, 0, 1024, 512)
+      g.save(); g.translate(1.5, 2); garis('#96948e', 5, () => lingkaran(1024, 512, 32, 32)); g.restore()
+      garis('#ffffff', 5, () => lingkaran(1024, 512, 32, 32)); garis('#f4f2ec', 3, () => lingkaran(1024, 512, 7, 32))
+    })
+    // pagar: jalinan segi delapan dan silang; selanya tembus pandang
+    petak(0, 512, 1024, 128, () => {
+      const n = 16, l = 64
+      garis('#ffffff', 11, () => { for (let i = 0; i <= n; i++) for (const y of [32, 96]) { const x = i * l, a = 13, b = 31; g.moveTo(x - a, y - b); g.lineTo(x + a, y - b); g.lineTo(x + b, y - a); g.lineTo(x + b, y + a); g.lineTo(x + a, y + b); g.lineTo(x - a, y + b); g.lineTo(x - b, y + a); g.lineTo(x - b, y - a); g.closePath(); g.moveTo(x - 20, y); g.lineTo(x + 20, y); g.moveTo(x, y - 20); g.lineTo(x, y + 20) } })
+      garis('#ffffff', 10, () => { g.moveTo(0, 4); g.lineTo(1024, 4); g.moveTo(0, 124); g.lineTo(1024, 124) })
+    })
+    // kotak langit-langit: bingkai krem, garis hitam, lalu bidang kerawang yang lebih teduh
+    petak(0, 640, 384, 384, () => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 384, 384); g.fillStyle = '#2a2623'; g.fillRect(14, 14, 356, 356); g.fillStyle = '#fbf4e8'; g.fillRect(21, 21, 342, 342); g.fillStyle = '#e8dcc8'; g.fillRect(58, 58, 268, 268); g.fillStyle = '#bcab92'; g.fillRect(68, 68, 248, 248)
+      g.beginPath(); g.rect(68, 68, 248, 248); g.clip()
+      garis('#fff4e0', 7, () => { for (let i = -8; i < 16; i++) { g.moveTo(68 + i * 36, 68); g.lineTo(68 + i * 36 + 248, 316); g.moveTo(68 + i * 36, 316); g.lineTo(68 + i * 36 + 248, 68) } }); garis('#fff4e0', 5, () => { for (let y = 68; y <= 316; y += 36) for (let x = 68; x <= 316; x += 36) { g.moveTo(x + 11, y); g.arc(x, y, 11, 0, 2 * Math.PI) } })
+    })
+    // pita bibir atap: sisik kecil berselang di antara dua garis
+    petak(384, 640, 640, 128, () => {
+      g.fillStyle = '#cbb698'; g.fillRect(0, 0, 640, 128)
+      garis('#f6e9d2', 6, () => { for (let i = -4; i < 24; i++) { g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, 128); g.moveTo(i * 32, 128); g.lineTo(i * 32 + 128, 0) } }); garis('#fff6e4', 14, () => { g.rect(0, 0, 640, 128) })
+    })
+  })
+}

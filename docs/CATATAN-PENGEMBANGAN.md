@@ -2124,4 +2124,16 @@ Cabang `claude/raudhah-95`. Permintaan pemilik proyek: "lanjutkan Raudhah sampai
 - **Segitiga per layar** (6 titik, 8 arah): paling banyak 283.000 di kualitas tinggi dan 174.000 di kualitas rendah (3 titik). Jarak model rinci tiang, balok, kubah, lengkung dan lampu Utsmani dipendekkan, karena sebelumnya 298.000.
 - **Uji**: 1.175 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; misi `nabawi` dan `madinah` selesai di Chrome.
 - **Belum diuji**: HP sungguhan, Safari, dan FPS di perangkat asli.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Masjidil Haram menurut gambar pemilik: dinding Mataf (2026-12-30)
+
+Cabang `claude/haram-mataf`, dari `main` (`c8dcb33`). Permintaan pemilik proyek: lanjutkan Masjidil Haram menurut gambar kirimannya (F12, 45 gambar). Hasil membandingkan 16 sudut ada di `docs/KEMIRIPAN-HARAM.md`: 46 persen sebelum tahap ini, 57 persen sesudahnya. Bagian yang paling terlihat berbeda dikerjakan lebih dulu.
+
+- **Isi lengkung** (`config/dindingMataf.ts`, `render/haram/dindingMatafGeo.ts`): sepasang lengkung berpagar di lantai dasar, empat jendela di atasnya, dinding kerawang di antaranya. Awal lengkung besarnya dinaikkan supaya keempat jendela muat.
+- **Atap menjorok** 3,6 m dengan kotak kerawang, pagar tipis, dan tiang lampu. Teras lantai atas ikut melebar sampai pagar barunya (`tepiTeras`, `Upper.tsx`). Pagar berbola lampu yang lama di tepi teras dihapus.
+- **Kerawang** (`matafScreenTexture`): satu gambar yang dibuat sendiri dari lingkaran dan garis, tanpa tulisan dan tanpa berkas baru untuk diunduh.
+- **Segitiga per layar** (6 titik, 8 arah): paling banyak 275.000 di kualitas tinggi dan 167.000 di kualitas rendah (3 titik). Satu arah di Mataf selatan tidak terbaca.
+- **Uji**: 1.176 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; 18 uji jalan di tepi Mataf dan 4 di teras yang menjorok lulus di Chrome (`rute-dinding-mataf.json`); misi `umrah` selesai. Uji jalan di tepi Mataf dijalankan sebelum perbaikan pagar teras.
+- **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.

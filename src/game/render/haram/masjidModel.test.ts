@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { HH, KA_EXT, MAIN_OUTER, MATAF_POLY, PORTICO, PORTICO_FRONT, PORTICO_POLY, RING, RING_OUTER, porticoColumns, porticoPiers, distPoly, inPoly, wallRuns, GATES } from '../../config/haram'
 import { DECOR } from '../../data/haramDecor'
 import { UPPER_Y } from '../../data/interior'
-import { BAY, FASAD_W, MODULES, balconyRail, portico, porticoStand, roofLamps, roofRail, terraceEnds, terraceRail, type ModName } from './modules'
+import { BAY, FASAD_W, MODULES, balconyRail, portico, porticoStand, roofLamps, roofRail, terraceEnds, type ModName } from './modules'
 import { dindingUtama } from './fasadModules'
 import { extCrest, raGlass } from '../../data/perluasan'
 
@@ -41,7 +41,7 @@ test('dinding luar: modul menghadap ke luar bangunan dan tidak menutup bukaan ge
 })
 
 test('pagar tidak bertumpuk di sisi yang sama', () => {
-  const at = [...terraceRail(), ...roofRail(), ...terraceEnds(), ...balconyRail()].map(({ p }) => p.map((v) => v.toFixed(1)).join())
+  const at = [...roofRail(), ...terraceEnds(), ...balconyRail()].map(({ p }) => p.map((v) => v.toFixed(1)).join())
   expect(new Set(at).size).toBe(at.length)
 })
 

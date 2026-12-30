@@ -44,7 +44,6 @@ const has = (poly: Pt[], p: Pt) => poly.some((q) => q[0] === p[0] && q[1] === p[
 const notMataf = ([a, b]: [Pt, Pt]) => !(has(MATAF_POLY, a) && has(MATAF_POLY, b))
 
 /** pagar tepi teras (di atas serambi) dan tepi atap utama; satu pagar per sisi, tidak bertumpuk */
-export const terraceRail = () => along(loop(MATAF_POLY), BAY, HH.ring)
 export const roofRail = () => along(loop(RING_OUTER), BAY, HH.main)
 /** tepi teras yang tidak berimpit dengan Mataf, dan balkon lantai 2 yang tidak berimpit dengan Mataf */
 export const terraceEnds = () => along(loop(RING_ROOF).filter((r) => notMataf(r) && !(has(RING_OUTER, r[0]) && has(RING_OUTER, r[1]))), BAY, UPPER_Y)
