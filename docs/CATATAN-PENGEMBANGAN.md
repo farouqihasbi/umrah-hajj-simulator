@@ -2084,4 +2084,4 @@ Cabang `claude/film-bab`. Permintaan pemilik proyek: "Buat film pembuka bab".
 - **Kaligrafi**: pola tanpa huruf atau bertanda "perlu aset kaligrafi", seperti di permainan. Tokohnya tanpa wajah.
 - **Uji**: test, pemeriksaan tipe, dan build lulus; `tools/browser-test/haram/film.js` 13 dari 13 lulus di 360 × 640, 412 × 870, 800 × 360, dan 1280 × 720. Alat uji baru: `?film=2`.
 - **Kekurangan**: jamaah yang lewat dekat kamera sedikit berbayang; bus dan bandara tampak sepi. **Belum diuji**: HP sungguhan, Safari, dan kelancaran film di perangkat asli.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 41).
