@@ -2,11 +2,10 @@
 import { useEffect, useState } from 'react'
 import { CARA, TANYA, fotoUrl } from '../../data/beranda'
 import { SPEC, TIPS } from '../../data/spec'
+import type { Tujuan } from '../../logic/beranda'
 import { Tempat, Urutan, Waktu } from './Bagian'
 import { Kalimat, Pembuka } from './Pembuka'
 import { Putaran } from './Putaran'
-
-export type Tujuan = 'menu' | 'belajar' | 'jelajah'
 
 /** halaman pembuka simulator; `lanjut` = pemain sudah punya catatan latihan di perangkat ini */
 export function Beranda({ mulai, lanjut }: { mulai: (t: Tujuan) => void; lanjut: boolean }) {

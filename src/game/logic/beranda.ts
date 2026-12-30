@@ -1,17 +1,22 @@
 // Halaman pembuka (tanpa rendering): siapa yang melihatnya, dan gambar mana yang tampil saat digulir.
 
 /**
- * Benar bila halaman pembuka yang tampil, bukan langsung permainan.
- * Hanya untuk yang belum pernah membuka permainan di perangkat ini; `?beranda=1` selalu membukanya.
+ * Benar bila halaman pembuka yang tampil. Ia halaman utama untuk semua orang, juga pemain lama; permainan ada di /app.
+ * Tautan alat uji di alamat utama diteruskan ke /app.
  *
- * Fungsi ini juga ditulis ke kepala halaman (app/layout.tsx) supaya pemain lama tidak sempat melihat halaman pembuka,
+ * Fungsi ini juga ditulis ke kepala halaman (app/layout.tsx) supaya tautan alat uji tidak sempat melihat halaman pembuka,
  * jadi isinya TIDAK BOLEH memakai apa pun dari luar fungsi.
  */
-export function bukaBeranda(search: string, hash: string, simpanan: string | null, aplikasi: boolean, kunciAlat: string[]): boolean {
+export function bukaBeranda(jalur: string, search: string, kunciAlat: string[]): boolean {
   const q = new URLSearchParams(search)
-  if (kunciAlat.some((k) => q.has(k))) return false
-  if (q.get('beranda')) return true
-  return !simpanan && !aplikasi && !hash.startsWith('#pindah=')
+  return jalur === '/' && !kunciAlat.some((k) => q.has(k))
+}
+/** tombol yang ditekan di halaman pembuka */
+export type Tujuan = 'menu' | 'belajar' | 'jelajah'
+export const tautanMain = (t: Tujuan) => (t === 'menu' ? '/app' : `/app?mulai=${t}`)
+export function bacaTujuan(search: string): Tujuan {
+  const t = new URLSearchParams(search).get('mulai')
+  return t === 'belajar' || t === 'jelajah' ? t : 'menu'
 }
 
 const jepit = (v: number) => Math.max(0, Math.min(1, v))

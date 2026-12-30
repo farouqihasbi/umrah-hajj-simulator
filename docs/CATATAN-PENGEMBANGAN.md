@@ -2043,3 +2043,16 @@ Cabang `claude/halaman-pembuka-2`. Pemilik proyek menilai versi 1 "masih kurang 
 - **Uji**: 1.161 test, pemeriksaan tipe, dan build lulus. Diperiksa di Chrome pada 360x640, 412x870, 870x412, dan 1440x900: tanpa geser samping dan tanpa galat. Alur pengunjung baru, pemain lama, jelajah, tautan alat, dan pindah alamat berjalan; misi `umrah` otomatis selesai.
 - **Belum diuji**: HP sungguhan, Safari, dan kelancaran (FPS) film serta guliran di perangkat asli.
 - **Status**: disetujui pemilik 2026-12-30 WIB dan ditayangkan (PR 38).
+
+## Halaman pembuka menjadi halaman utama (2026-12-30)
+
+Cabang `claude/pembuka-halaman-utama`. Permintaan pemilik proyek: simulator.kloterin.id menampilkan halaman pembuka, dan permainan mulai di simulator.kloterin.id/app.
+
+- **Halaman pembuka** (`app/page.tsx`): untuk semua orang, juga pemain lama dan pindahan dari alamat lama. Pemain lama menekan "Buka simulator", lalu "Lanjutkan". `?beranda=1` tetap berlaku untuk tautan yang sudah beredar.
+- **Permainan** (`app/app/page.tsx`): di `/app`. Pilihan di halaman pembuka dibawa lewat `?mulai=`. Simpanan pemain tidak berubah karena alamat situsnya sama.
+- **Ikon aplikasi** (`start_url`) dan tombol "Buka lagi" sesudah galat menuju `/app`. Ikon yang sudah terpasang baru ikut sesudah peramban memperbarui manifestnya.
+- **Tautan alat uji** di alamat utama diteruskan ke `/app`.
+- **Tanpa sinyal**: kedua halaman disimpan (`tools/pwa/sw.js`).
+- **Uji**: 1.162 test, pemeriksaan tipe, dan build lulus. Di Chrome terhadap hasil build: pemain baru, pemain lama (tawaf putaran ke-3 tetap), jelajah, muat ulang, tombol kembali, `#pindah=`, tautan alat uji, dan tanpa sinyal.
+- **Belum diuji**: HP sungguhan dan Safari.
+- **Status**: menunggu persetujuan pemilik proyek.

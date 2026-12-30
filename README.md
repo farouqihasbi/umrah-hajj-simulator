@@ -6,7 +6,7 @@ Simulator manasik umrah dan haji di browser, untuk HP dan komputer, dalam bahasa
 
 ## Isi
 
-- **Halaman pembuka** untuk pengunjung baru: film pembuka (Remotion), satu putaran mengelilingi Ka'bah saat digulir, suasana tujuh waktu, lima langkah umrah beserta doanya, dan tanya jawab. Pemain lama langsung ke permainan; buka lagi lewat menu "Tentang simulator ini" atau `?beranda=1`.
+- **Halaman pembuka** sebagai halaman utama: film pembuka (Remotion), satu putaran mengelilingi Ka'bah saat digulir, suasana tujuh waktu, lima langkah umrah beserta doanya, dan tanya jawab. Pemain lama melanjutkan lewat tombol "Buka simulator"; permainannya ada di `/app`, yang juga dibuka ikon aplikasi terpasang.
 - **Umrah utuh**: miqat Bir Ali, bus, tawaf tujuh putaran, Maqam Ibrahim, Zamzam, sa'i tujuh lintasan, tahallul. Ada Mode Belajar (dipandu), Latihan (tanpa penanda), dan Jelajah.
 - **Penjelasan kesalahan**: putaran kurang, lewat dalam Hijir Ismail, sa'i mulai dari Marwah, melewati miqat tanpa ihram, dan lainnya, lengkap dengan kedudukan, cara memperbaiki, dalil, dan perbedaan pendapat.
 - **Panduan pria dan wanita**, termasuk haid dan nifas.

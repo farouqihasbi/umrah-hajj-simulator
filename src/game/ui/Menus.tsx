@@ -164,7 +164,7 @@ export function MainMenu() {
           <CharacterRow />
         </div>
         <OfflineNote />
-        <p className="note"><a data-beranda href="/?beranda=1">Tentang simulator ini</a></p>
+        <p className="note"><a data-beranda href="/">Tentang simulator ini</a></p>
         <details className="fold">
           <summary><span>Pengaturan dan cara bermain<small>Grafis, kamera, ukuran teks, suara</small></span></summary>
         <QualityPicker />
