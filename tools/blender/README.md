@@ -148,7 +148,7 @@ Letak modul, dinding, tabrakan, tes dan bake memakai satu daftar yang sama, jadi
 ## Bagian dalam Masjid Nabawi: `build_nabawi_dalam.py`
 
 Langkahnya sama dengan Masjid Quba: `bun tools/blender/nabawi_tata.ts`, lalu `build_nabawi_dalam.py -- <OUT>` (`--cepat` untuk mencoba), salin `nabawi_dalam.glb`, jalankan
-`bun tools/assets/compress_minifig.mjs buildings/nabawi_dalam.glb` dan `bun test src/game/render/madinah/nabawiDalam.test.ts`. Cahaya dihitung di seluruh bagian Utsmani dan satu contoh petak kubah geser.
+`bun tools/assets/compress_minifig.mjs buildings/nabawi_dalam.glb --ringkas` dan `bun test src/game/render/madinah/nabawiDalam.test.ts`. Cahaya dihitung di seluruh bagian Utsmani dan satu contoh petak kubah geser.
 
 ## Lift, tangga dan eskalator Masjidil Haram: `build_vertikal_haram.py`
 

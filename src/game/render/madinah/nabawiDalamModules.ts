@@ -1,5 +1,5 @@
 import { CHAMBER, DAKKA, MIMBAR, MOSQUE_WALLS, MQ, MUKABBARIYAH, OT_BAY, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, RAWDAH, type Pt } from '../../config/madinah'
-import { MIHRABS } from '../../data/nabawiOld'
+import { MIHRABS, PILLARS } from '../../data/nabawiOld'
 import type { Mod, ModSpec } from '../haram/modules'
 import * as N from './nabawiModules'
 
@@ -11,8 +11,8 @@ export type NabawiDalamModName = 'nd_tiang' | 'nd_lengkung' | 'nd_plafon' | 'nd_
   | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_pintu_lama' | 'nd_dakka' | 'nd_dinding' | 'nd_ruang_kubah' | 'nd_gapura' | 'nd_rak' | 'nd_rak_kayu' | 'nd_kipas'
 export const NABAWI_DALAM_MODULES: Record<NabawiDalamModName, ModSpec> = {
   nd_tiang: { lod: [8.5, 22], r: 6, cy: 5.8, far: 150 }, nd_lengkung: { lod: [9, 24], r: 4.9, cy: 9.05, far: 120 }, nd_plafon: { lod: [11, 24], r: 4.4, cy: 12.2, far: 120 }, nd_lampu: { lod: [8, 22], r: 3.8, cy: -2.8, far: 90 }, nd_kubah_geser: { lod: [32, 80], r: 13.1, cy: 1.8, far: 140 },
-  nd_tiang_lama: { lod: [9, 22], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [8.5, 24], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [11, 24], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [9.5, 24], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
-  nd_balok: { lod: [10, 20], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [8, 24], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
+  nd_tiang_lama: { lod: [7.5, 20], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [8.5, 24], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [10.5, 21.5], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [9.5, 20.5], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
+  nd_balok: { lod: [8, 18], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [7.5, 20], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
   nd_mihrab_nabawi: { lod: [12, 34], r: 4.6, cy: 3.7, far: 120 }, nd_gapura: { lod: [10, 30], r: 3.8, cy: 3, far: 110 }, nd_rak: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_rak_kayu: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_kipas: { lod: [12, 30], r: 1.6, cy: 8.1, far: 60 }, nd_mihrab_sulaimani: { lod: [12, 34], r: 3.1, cy: 2.4, far: 120 }, nd_mihrab_utsmani: { lod: [12, 34], r: 5, cy: 4.4, far: 120 },
   nd_mimbar: { lod: [10, 30], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [10, 30], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_pintu_lama: { lod: [12, 30], r: 2.3, cy: 1.8, far: 90 }, nd_dakka: { lod: [11, 30], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
 }
@@ -32,6 +32,13 @@ export function chamberGrilles(): Record<'nd_kisi_selatan' | 'nd_kisi', Mod[]> {
     nd_kisi_selatan: k.map((i) => ({ p: [CHAMBER.x0 + i * OT_BAY.x, 0, CHAMBER.z1], s })),
     nd_kisi: [...k.map((i): Mod => ({ p: [CHAMBER.x0 + i * OT_BAY.x, 0, CHAMBER.z0], ry: U, s })), ...k.map((i): Mod => ({ p: [CHAMBER.x1, 0, CHAMBER.z0 + i * OT_BAY.z], ry: Q })), ...k.map((i): Mod => ({ p: [CHAMBER.x0, 0, CHAMBER.z0 + i * OT_BAY.z], ry: -Q }))],
   }
+}
+/** papan nama mihrab dan tiang: papan Mihrab Nabawi dan Utsmani di tiang sebelahnya, supaya mahkota, atap dan mawar di atas mihrabnya tidak tertutup */
+export function namePlaques(): { id: string; lines: string[]; p: [number, number, number]; w: number }[] {
+  return [
+    ...MIHRABS.map((h) => ({ id: h.id, lines: [h.name, h.arab], w: h.id === 'sulaimani' ? 3 : 1.7, p: (h.id === 'nabawi' ? [h.p[0] - OT_BAY.x / 2 - 0.6, 3.4, h.p[1] - 0.42] : h.id === 'utsmani' ? [h.p[0] + OT_BAY.x / 2, 3.4, MQ.zQibla - 3.4 - 0.42] : [h.p[0], 5.6, h.p[1] - 0.95]) as [number, number, number] })),
+    ...PILLARS.map((h) => ({ id: h.id, lines: [h.name, h.arab], w: 1.7, p: [h.p[0] + (h.id === 'mukhallaqah' ? 0.6 : 0), 3.4, h.p[1] - 0.42] as [number, number, number] })),
+  ]
 }
 /** jarak muka lapisan dinding barat dan timur dari garis dindingnya: 2 cm di depan modul gerbang (setengah tebal 1,25 m) */
 export const SIDE_FACE = 1.27
