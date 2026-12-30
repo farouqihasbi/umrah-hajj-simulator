@@ -108,7 +108,7 @@ export function EscSign({ t, position, ry, width }: { t: Parameters<typeof triTe
 function InRange({ at, children }: { at: [number, number]; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   useFrame(() => { if (ref.current) ref.current.visible = Math.hypot(playerPos.x - at[0], playerPos.z - at[1]) < FAR })
-  return <group ref={ref}>{children}</group>
+  return <group ref={ref} matrixAutoUpdate={false}>{children}</group>
 }
 
 function Block({ k }: { k: EscBlock }) {

@@ -1,5 +1,6 @@
 'use client'
 import { useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { diBasemen } from '../config/basemenFahd'
 import { BASEMENT } from '../config/lantaiMataf'
@@ -7,7 +8,7 @@ import { MATAF_Y } from '../config/turunMataf'
 import { MAQAM } from '../config/world'
 import { tembokDunia } from '../config/pelataranUtara'
 import { Abraj } from './Abraj'
-import { Maqam, TawafLamp } from './Kaaba'
+import { KAABA_URL, Maqam, TawafLamp } from './Kaaba'
 import { HaramArches, HaramColumns, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
@@ -16,6 +17,7 @@ import { capGeo } from './haram/geo'
 import { FLOOR } from './stoneStyle'
 import { HaramInterior, HaramInteriorSolids } from './haram/Interior'
 import { HaramGates } from './haram/Gates'
+import { MASAA_URL, MASJID_URL } from './haram/InstLod'
 import { HaramFasad } from './haram/Fasad'
 import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
@@ -51,8 +53,11 @@ export function Mataf() {
 }
 
 const diAtas = (x: number, y: number, z: number) => !diBasemen(x, y, z)
+/** unduh serentak berkas awal kawasan Haram; dimulai saat kawasannya digambar, supaya Madinah dan bandara tidak ikut mengunduhnya */
+const muatHaram = () => { for (const u of [MASJID_URL, MASAA_URL, KAABA_URL]) useGLTF.preload(u) }
 /** Masjidil Haram pada skala asli: lantai dunia, Mataf, bangunan utama, tiang, lengkung, gerbang, menara, perluasan utara, Abraj Al-Bait */
 export function Haram({ night = false }: { night?: boolean }) {
+  muatHaram()
   return (
     <>
       <RigidBody type="fixed" colliders={false}>

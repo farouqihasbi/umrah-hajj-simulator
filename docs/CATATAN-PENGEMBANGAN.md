@@ -2085,3 +2085,30 @@ Cabang `claude/film-bab`. Permintaan pemilik proyek: "Buat film pembuka bab".
 - **Uji**: test, pemeriksaan tipe, dan build lulus; `tools/browser-test/haram/film.js` 13 dari 13 lulus di 360 × 640, 412 × 870, 800 × 360, dan 1280 × 720. Alat uji baru: `?film=2`.
 - **Kekurangan**: jamaah yang lewat dekat kamera sedikit berbayang; bus dan bandara tampak sepi. **Belum diuji**: HP sungguhan, Safari, dan kelancaran film di perangkat asli.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 41).
+
+## Meringankan permainan di HP (2026-12-30)
+
+Cabang `claude/ringankan`. Yang dikurangi hanya kerja sia-sia; bentuk, jumlah benda, dan kualitas gambar tidak diubah.
+
+- **Dunia tidak lagi disusun ulang saat berjalan**: posisi pemain dicatat 4 kali per detik, dan setiap kali itu seluruh dunia 3D disusun ulang oleh React. Sekarang `GameCanvas` memakai `memo`, dan `Game.tsx` hanya mengikuti posisi saat uji otomatis.
+- **Tabrakan** (`render/HematTabrakan.tsx`, aturannya `logic/tabrakan.ts`): peta sinar untuk kamera disusun ulang hanya bila jumlah bendanya berubah atau sudah 0,25 detik, bukan pada setiap gambar. Sekitar 8.000 penanda tabrakan yang tak terlihat tidak lagi dihitung posisinya.
+- **Benda diam** (`InstLod` dan pembungkus sembunyi-tampil) tidak lagi dihitung ulang letaknya pada setiap gambar.
+- **Unduhan**: Ka'bah, Mas'a, dan Masjidil Haram diunduh saat kawasannya digambar, bukan di semua tempat. Quba tidak lagi mengunduh ruang dalam Masjid Nabawi.
+
+Diukur dengan `tools/browser-test/haram/ukur.js` (kualitas Ringan, 412 × 870, Chrome tanpa kartu grafis). Unduhan dihitung dari halaman dibuka sampai tempatnya tampil, dan sebagian gambar terhitung dua kali.
+
+| Tempat | Unduhan MB: dulu | kini | Kerja skrip ms per gambar: dulu | kini |
+|---|---|---|---|---|
+| Mataf | 13,2 | 13,0 | 44,0 | 11,6 |
+| Mas'a | 13,0 | 13,0 | 38,3 | 9,9 |
+| Pelataran Haram | 12,0 | 12,0 | 47,3 | 15,9 |
+| Pelataran Nabawi | 9,6 | 6,9 | 18,5 | 6,9 |
+| Raudhah | 9,8 | 6,6 | 23,5 | 11,2 |
+| Quba | 10,6 | 7,8 | 20,7 | 11,6 |
+| Hotel Makkah | 12,5 | 12,6 | 43,0 | 18,1 |
+| Bandara | 5,9 | 3,0 | 3,1 | 3,6 |
+
+- **FPS di mesin uji yang sama** (640 × 420, Sangat ringan): pelataran Haram 13 menjadi 21, serambi 13 menjadi 19. Angka ini hanya untuk membandingkan, bukan FPS HP.
+- **Uji**: 1.174 test, pemeriksaan tipe, dan build lulus. Misi `nabawi`, `madinah`, dan `umrah` otomatis selesai. Foto sebelum dan sesudah di sembilan tempat sama.
+- **Kekurangan**: muatan kawasan Haram tetap sekitar 12 sampai 13 MB. Layar kosong sekejap saat kualitas turun sendiri, sama seperti sebelumnya. **Belum diuji**: FPS di HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

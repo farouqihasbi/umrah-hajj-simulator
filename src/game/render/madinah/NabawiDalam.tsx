@@ -13,7 +13,7 @@ function Isi({ night, geser }: { night: boolean; geser: Geser }) {
 }
 /** isi ruang shalat Masjid Nabawi: diunduh saat pemain mendekati masjid, lalu tetap dimuat selama ia di Madinah */
 export function NabawiDalam({ night, geser }: { night: boolean; /** pergeseran kubah geser (m), dari useSlidingDomes */ geser: Geser }) {
-  const [near, setNear] = useState(() => nearNabawi(playerPos.x, playerPos.z))
+  const [near, setNear] = useState(false)
   useFrame(() => { if (!near && nearNabawi(playerPos.x, playerPos.z)) setNear(true) })
   return near ? <Suspense fallback={null}><Isi night={night} geser={geser} /></Suspense> : null
 }
