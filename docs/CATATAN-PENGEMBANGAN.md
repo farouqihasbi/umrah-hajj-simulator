@@ -2017,7 +2017,7 @@ Cabang `claude/alamat-simulator`. Permintaan pemilik proyek.
 
 ## Raudhah menurut gambar pemilik proyek (2026-12-29)
 
-Cabang `claude/raudhah`. Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-NABAWI.md` langkah 11.
+**Disetujui dan ditayangkan 2026-12-30** (PR 36). Rincian dan daftar yang belum dibuat: `docs/ARSITEKTUR-NABAWI.md` langkah 11.
 
 - Atlas `nabawi_dalam` tidak membesar (empat petak baru di ruang kosongnya); berkasnya 1,81 MB.
 - **Segitiga per layar** di empat titik sekitar Raudhah, 8 arah: paling banyak 280.000 di kualitas tinggi dan 171.000 di kualitas rendah, di lima titik (sebelum diringankan 332.000).
