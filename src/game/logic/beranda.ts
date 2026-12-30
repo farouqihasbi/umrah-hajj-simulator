@@ -33,3 +33,15 @@ export function urutanMuat(jumlah: number, jarak = 8): number[] {
   for (let j = jarak; j >= 1; j = Math.floor(j / 2)) for (let i = 0; i < jumlah; i += j) hasil.add(i)
   return [...hasil]
 }
+/** seberapa terang kata ke-i dari n kata pada posisi gulir p (0 redup, 1 terang); kata menyala berurutan dan sedikit bertumpuk */
+export function nyalaKata(p: number, i: number, n: number, tumpuk = 4): number {
+  return jepit((jepit(p) * (n + tumpuk) - i) / tumpuk)
+}
+/** kemajuan 0..1 bagian yang menempel di layar: atas = jarak sisi atasnya dari puncak layar */
+export const majuGulir = (atas: number, tinggi: number, layar: number) => jepit(-atas / Math.max(1, tinggi - layar))
+/** jari-jari bukaan lingkaran (0..1): penuh, menyempit menjadi cincin, tertahan sebentar, lalu menutup */
+export function bukaan(p: number, cincin = 0.24): number {
+  const t = jepit(p), halus = (x: number) => x * x * (3 - 2 * x)
+  if (t < 0.55) return 1 - (1 - cincin) * halus(t / 0.55)
+  return t < 0.8 ? cincin : cincin * (1 - halus((t - 0.8) / 0.2))
+}

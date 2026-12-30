@@ -9,3 +9,5 @@ Video 19 detik (1280×720, 24 fps, tanpa suara) yang dirangkai Remotion dari emp
 4. `cd video && npm i && npx remotion render Pembuka out/pembuka.mp4`; `npx remotion studio` untuk menyunting.
 
 Semua tokoh tanpa wajah. Bangunan, gerak dan jumlah orang adalah ilustrasi, bukan replika resmi. Lisensi Remotion: gratis untuk tim sampai 3 orang, selebihnya perlu lisensi perusahaan.
+
+Proyek ini juga berisi `HalamanLebar` dan `HalamanTegak`: film tanpa teks untuk halaman pembuka simulator. Bahannya dibuat lewat `tools/beranda/README.md`.

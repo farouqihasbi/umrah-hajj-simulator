@@ -2028,3 +2028,18 @@ Cabang `claude/halaman-pembuka`. Permintaan pemilik proyek: pengalaman seperti s
 - **Belum ada**: kerumunan sangat padat di Mataf, bahasa Inggris.
 - **Belum diuji**: HP sungguhan, Safari, FPS gulir di perangkat asli.
 - **Status**: disetujui pemilik proyek 2026-12-30 WIB, ditayangkan lewat PR #37.
+
+## Halaman pembuka versi 2 (2026-12-30 WIB)
+
+Cabang `claude/halaman-pembuka-2`. Pemilik proyek menilai versi 1 "masih kurang profesional", memilih halaman pembuka untuk dinaikkan mutunya, dan meminta animasinya dibuat dengan Remotion.
+
+- **Gambar**: dunia 3D simulator dipindahkan ke Blender dan dirender dengan cahaya yang dihitung penuh, 4.200 tokoh tanpa wajah di Mataf. Layar HP mendapat potongan tegaknya sendiri. Cara membuat ulang: `tools/beranda/README.md`.
+- **Film pembuka** (`video/src/Halaman.tsx`): dirangkai Remotion lalu disimpan sebagai video, bukan Remotion Player, supaya HP tidak menggambar tiap bingkai sendiri. Berulang tanpa sambungan terlihat; ada tombol berhenti; berhenti sendiri saat tidak terlihat.
+- **Gerak** (`ui/beranda/`): film mengecil menjadi satu lingkaran berisi mataf dari atas, kalimat menyala kata demi kata, satu putaran tawaf 48 gambar, tujuh waktu yang bisa dipilih, lima langkah umrah yang menumpuk, dan tempat lain yang bergeser ke samping. Hitungannya di `logic/beranda.ts`. Semuanya buatan sendiri; dari situs contoh hanya diamati geraknya lewat peramban biasa.
+- **Kejujuran gambar**: halaman menyebut bahwa foto dirender dari model yang sama dengan cahaya dan jamaah lebih banyak, dan menampilkan layar permainan yang sebenarnya untuk HP dan laptop.
+- **Kaligrafi**: tetap pola geometris bertanda "perlu aset kaligrafi".
+- **Gerak dikurangi atau hemat data**: film tidak dimuat, putaran memakai lima gambar, dan bagian yang menempel dibuat diam.
+- **Muatan terukur**: saat dibuka 3,4 MB di layar HP dan 4,4 MB di layar lebar (film 2,6 dan 3,6 MB); digulir sampai bawah 6,7 dan 10,1 MB, bertahap.
+- **Uji**: 1.161 test, pemeriksaan tipe, dan build lulus. Diperiksa di Chrome pada 360x640, 412x870, 870x412, dan 1440x900: tanpa geser samping dan tanpa galat. Alur pengunjung baru, pemain lama, jelajah, tautan alat, dan pindah alamat berjalan; misi `umrah` otomatis selesai.
+- **Belum diuji**: HP sungguhan, Safari, dan kelancaran (FPS) film serta guliran di perangkat asli.
+- **Status**: menunggu persetujuan pemilik; belum tayang.
