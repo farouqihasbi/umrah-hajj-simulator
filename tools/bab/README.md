@@ -20,7 +20,7 @@ Di bawah ini `$K` adalah folder kerja di luar repo.
    | masaa | `mode=free&spawn=122,20&tod=siang` |
 
 2. **Tokoh**: `$K/orang/manusia.blend` dari `tools/blender/build_human.py` (butuh `bpy` dan `scikit-image`).
-3. **Render** 23 bingkai persegi per adegan: `python film.py $K $K/bab c1a c1b ... c8b`. `--coba` hanya bingkai awal dan akhir, kecil. Bingkai yang sudah ada dilewati. Tanpa kartu grafis semuanya sekitar tiga jam.
+3. **Render** 23 atau 45 bingkai persegi per adegan: `python film.py $K $K/bab c1a c1b ... c8b`. `--coba` hanya bingkai awal dan akhir, kecil. Bingkai yang sudah ada dilewati. Tanpa kartu grafis semuanya sekitar tiga jam.
 4. **Rangkai**: `cd video && npm ci`, lalu `bash tools/bab/film.sh $K` (atau beberapa bab saja: `film.sh $K c2 c8`).
 5. Bila isinya diganti, naikkan nama folder `v1` di `src/game/data/filmBab.ts`, `film.sh` dan `vercel.json`, karena peramban menyimpannya setahun.
 

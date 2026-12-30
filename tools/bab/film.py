@@ -8,7 +8,8 @@ from orang import *
 import adegan as A
 
 KERJA, KELUAR = sys.argv[1:3]; COBA = '--coba' in sys.argv; PILIH = [a for a in sys.argv[3:] if a[:2] != '--']
-FPS, BINGKAI = 6.5, 23      # 3,4 detik; dirapatkan menjadi 24 gambar per detik oleh film.sh
+LAMA = 22 / 6.5      # detik; dirapatkan menjadi 24 gambar per detik oleh film.sh
+RAPAT = ('c1a', 'c2a', 'c2b', 'c3b', 'c5a', 'c6b')      # adegan dengan benda dekat kamera: 45 bingkai, selebihnya 23, supaya sisipannya tidak berbayang
 PI = math.pi
 # dunia, sorot, lampu, langit(tinggi matahari, arah, kuat, debu), kamera (x, y, z permainan) awal → akhir, titik pandang awal → akhir, lensa, terang, suhu, rombongan
 # rombongan: (x0, x1, z0, z1, jumlah, arah hadap, ragam arah, busana: 'i' ihram, 'b' biasa)
@@ -68,6 +69,7 @@ def langkah(O, isi, t):
         if o.data != me: o.data = me
 
 for n in PILIH:
+    BINGKAI = 45 if n in RAPAT else 23
     d, so, la, L, p0, p1, t0, t1, lensa, ev, suhu, R = S[n]; T0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     O = Orang(f'{KERJA}/orang/manusia.blend'); tawaf = isi = None
     if R == 'tawaf':
@@ -90,6 +92,6 @@ for n in PILIH:
         keluar = f'{KELUAR}/{n}/{i:02d}.jpg'
         if os.path.exists(keluar) and not COBA: continue
         t = halus(i / (BINGKAI - 1)); T1 = time.time(); p = tuple(a + (b - a) * t for a, b in zip(p0, p1)); ke = tuple(a + (b - a) * t for a, b in zip(t0, t1))
-        if tawaf: tawaf.ke(i / FPS, f(p))
-        elif i: langkah(O, isi, i / FPS)
+        if tawaf: tawaf.ke(i / (BINGKAI - 1) * LAMA, f(p))
+        elif i: langkah(O, isi, i / (BINGKAI - 1) * LAMA)
         k(f(p), f(ke), lensa); A.potret(keluar); print('R', n, i, round(time.time() - T1, 1), flush=True)
