@@ -2056,3 +2056,7 @@ Cabang `claude/pembuka-halaman-utama`. Permintaan pemilik proyek: simulator.klot
 - **Uji**: 1.162 test, pemeriksaan tipe, dan build lulus. Di Chrome terhadap hasil build: pemain baru, pemain lama (tawaf putaran ke-3 tetap), jelajah, muat ulang, tombol kembali, `#pindah=`, tautan alat uji, dan tanpa sinyal.
 - **Belum diuji**: HP sungguhan dan Safari.
 - **Status**: menunggu persetujuan pemilik proyek.
+
+### Catatan di kaki halaman dihapus (2026-12-30)
+
+Permintaan pemilik proyek. Kredit peta OpenStreetMap wajib menurut lisensinya (ODbL), jadi dipindahkan ke tanya jawab "Dari mana denah dan gambarnya?". Keterangan bukan pengganti manasik dan belum ditinjau tetap ada di tanya jawab yang sama dan di menu permainan; dijaga oleh test.
