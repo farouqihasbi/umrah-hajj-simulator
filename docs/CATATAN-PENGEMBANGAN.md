@@ -2122,6 +2122,6 @@ Cabang `claude/raudhah-95`. Permintaan pemilik proyek: "lanjutkan Raudhah sampai
 - **Papan nama** Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya.
 - **Berkas**: `nabawi_dalam.glb` 1,78 MB (sebelumnya 1,93 MB).
 - **Segitiga per layar** (6 titik, 8 arah): paling banyak 283.000 di kualitas tinggi dan 174.000 di kualitas rendah (3 titik). Jarak model rinci tiang, balok, kubah, lengkung dan lampu Utsmani dipendekkan, karena sebelumnya 298.000.
-- **Uji**: 1.171 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Uji**: 1.175 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; misi `nabawi` dan `madinah` selesai di Chrome.
 - **Belum diuji**: HP sungguhan, Safari, dan FPS di perangkat asli.
 - **Status**: menunggu persetujuan pemilik proyek.
