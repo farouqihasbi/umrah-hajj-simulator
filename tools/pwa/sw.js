@@ -5,6 +5,8 @@ const INTI = /*INTI*/[]
 /** model 3D dan huruf: disimpan sesudah permainan terbuka, lewat pesan "simpan" */
 const MODEL = /*MODEL*/[]
 const CACHE = 'manasik-v1'
+/** halaman pembuka dan permainan */
+const HALAMAN = ['/', '/app']
 /** sinyal lemah: halaman dari jaringan ditunggu paling lama sekian milidetik, lalu memakai simpanan */
 const TUNGGU = 3000
 
@@ -16,9 +18,9 @@ async function simpan(c, url, cache) {
 }
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE)
-  await Promise.all(INTI.filter((u) => u !== '/').map(async (u) => { if (!u.startsWith('/_next/static/') || !(await ada(c, u))) await simpan(c, u) }))
-  // halaman utama disimpan paling akhir: ia hanya boleh menunjuk ke berkas yang sudah tersimpan
-  await simpan(c, '/', 'reload')
+  await Promise.all(INTI.filter((u) => !HALAMAN.includes(u)).map(async (u) => { if (!u.startsWith('/_next/static/') || !(await ada(c, u))) await simpan(c, u) }))
+  // halaman disimpan paling akhir: ia hanya boleh menunjuk ke berkas yang sudah tersimpan
+  for (const u of HALAMAN) await simpan(c, u, 'reload')
 })()))
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE), pakai = new Set([...INTI, ...MODEL].map((u) => new URL(u, self.location.origin).href))
@@ -47,12 +49,12 @@ self.addEventListener('fetch', (e) => {
   const { request: r } = e, u = new URL(r.url)
   if (r.method !== 'GET' || u.origin !== self.location.origin || r.headers.has('range')) return
   if (r.mode === 'navigate') {
-    if (u.pathname !== '/') return
+    if (!HALAMAN.includes(u.pathname)) return
     // jaringan dulu supaya versi baru langsung terpakai; simpanan bila jaringan gagal atau terlalu lama
     e.respondWith((async () => {
       const c = await caches.open(CACHE), jaringan = fetch(r)
       jaringan.catch(() => {})
-      const lama = await c.match('/')
+      const lama = await c.match(u.pathname)
       if (!lama) return jaringan
       const waktu = new Promise((ok) => setTimeout(() => ok(null), TUNGGU))
       const h = await Promise.race([jaringan.catch(() => null), waktu])
