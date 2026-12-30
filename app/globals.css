@@ -498,7 +498,10 @@ a.btn { text-decoration: none; }
 .film-bab-tombol { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
 .film-bab-tombol .btn { min-height: 52px; font-size: 1.05rem; }
 .film-bab .film-bab-ket { font-size: .85rem; color: #cfe0da; }
-@media (max-width: 480px) { .film-bab-tombol .btn { flex: 1 1 100%; } }
+/* layar tegak: filmnya di bagian atas, supaya mihrab dan Ka'bah di tengah film tidak tertutup teks */
+@media (max-aspect-ratio: 1/1) { .film-bab > :is(img, video) { height: 76%; } .film-bab-isi { background: linear-gradient(to top, #051c18 0%, #051c18 60%, rgba(5,28,24,.8) 80%, rgba(5,28,24,0) 100%); } }
+@media (max-width: 480px) { .film-bab-tombol .btn { flex: 1 1 40%; text-align: center; } .film-bab-tombol .btn.primary { flex-basis: 100%; } }
+@media (max-height: 480px) { .film-bab-isi { padding-top: 48px; } .film-bab h2 { font-size: 1.5rem; } .film-bab-isi > p { font-size: .95rem; } .film-bab-tombol { margin: 10px 0 8px; } }
 @media (prefers-reduced-motion: reduce) { .film-bab > video { transition: none; } }
 .film-bab-tombol .btn { color: #fff; border-color: rgba(255,255,255,.75); background: rgba(5,28,24,.5); }
 .film-bab-tombol .btn.primary { background: var(--gold-2); border-color: var(--gold-2); color: var(--deep); }

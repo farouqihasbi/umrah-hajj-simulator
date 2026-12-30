@@ -2072,3 +2072,16 @@ Cabang `claude/pembuka-halaman-utama`. Permintaan pemilik proyek: simulator.klot
 ### Catatan di kaki halaman dihapus (2026-12-30)
 
 Permintaan pemilik proyek. Kredit peta OpenStreetMap wajib menurut lisensinya (ODbL), jadi dipindahkan ke tanya jawab "Dari mana denah dan gambarnya?". Keterangan bukan pengganti manasik dan belum ditinjau tetap ada di tanya jawab yang sama dan di menu permainan; dijaga oleh test.
+
+## Film pembuka bab (2026-12-30)
+
+Cabang `claude/film-bab`. Permintaan pemilik proyek: "Buat film pembuka bab".
+
+- **Isi**: delapan bab perjalanan masing-masing mendapat film sekitar 7 detik, dua adegan yang bergerak, tanpa suara dan tanpa teks. Dirender Blender dari model simulator sendiri, dirangkai Remotion (`video/src/Bab.tsx`), dan disimpan sebagai video. Cara membuat ulang: `tools/bab/README.md`.
+- **Layar bab** (`ui/FilmBab.tsx`, layar `film` di store): film berputar di belakang nomor, judul, dan ringkasan bab, sementara dunianya dimuat di baliknya. "Mulai bab ini" langsung bisa ditekan, jadi tidak ada yang wajib ditonton. Dibuka dari daftar bab dan dari tombol lanjut sesudah satu bab selesai (`bukaBab`); uji main otomatis tetap memakai `startChapter`.
+- **Hemat data atau gerak dikurangi**: hanya gambar diam. Film gagal dimuat atau tanpa sinyal: judul dan tombolnya tetap ada.
+- **Muatan**: 0,3 sampai 1,0 MB per film, hanya film bab yang dibuka; tidak ikut disimpan untuk mode tanpa sinyal.
+- **Kaligrafi**: pola tanpa huruf atau bertanda "perlu aset kaligrafi", seperti di permainan. Tokohnya tanpa wajah.
+- **Uji**: test, pemeriksaan tipe, dan build lulus; `tools/browser-test/haram/film.js` 13 dari 13 lulus di 360 × 640, 412 × 870, 800 × 360, dan 1280 × 720. Alat uji baru: `?film=2`.
+- **Kekurangan**: jamaah yang lewat dekat kamera sedikit berbayang; bus dan bandara tampak sepi. **Belum diuji**: HP sungguhan, Safari, dan kelancaran film di perangkat asli.
+- **Status**: menunggu persetujuan pemilik proyek.
