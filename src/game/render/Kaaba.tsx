@@ -84,4 +84,3 @@ export function Maqam() {
 export function TawafLamp() {
   return <group rotation={[0, START_ANGLE, 0]}><Part name="lampu_tawaf" shadow={false} /></group>
 }
-useGLTF.preload(KAABA_URL)

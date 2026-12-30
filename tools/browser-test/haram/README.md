@@ -12,3 +12,12 @@ Butuh `playwright`. Jalankan dari folder ini, sesudah `bun run build` dan `bash 
 | `node jalan.js rute-pintu.json` | jalan otomatis lewat pintu; juga `rute-eskalator.json`, `rute-dinding.json`, `rute-lantai-atas.json`, `rute-tangga.json`, `rute-basemen.json`, `rute-gerbang-1.json` , `rute-gerbang.json` (semua gerbang bangunan utama), `rute-menara.json`, `rute-ajyad.json`, `rute-masaa.json` dan `rute-jalur-ajyad.json`, `rute-syubaikah.json`, `rute-gerbang-abdullah.json`, `rute-ujung-safa.json`, `rute-tempat-minum.json`, `rute-jembatan-pendek.json`, `rute-kubah-atap.json`, `rute-dinding-mataf.json`, `rute-atap-lama.json`, `rute-kompleks-utara.json`, `rute-pelataran-utara.json` |
 
 `node adzan.js [port] [folder gambar]`: menguji suara adzan (waktu masuk, layar lafaz, jeda, henti, tidak berulang, gagal dimuat). Suaranya sendiri tetap harus didengarkan orang.
+
+## Mengukur beban
+
+```bash
+node ukur.js low            # atau lite; port bawaan 4173
+HANYA=mataf,quba node ukur.js low
+```
+
+Mencetak unduhan, panggilan gambar, segitiga, memori gambar, dan kerja skrip per gambar di delapan tempat. Pakai untuk membandingkan dua versi di mesin yang sama, bukan sebagai FPS HP.
