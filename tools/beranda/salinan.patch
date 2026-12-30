@@ -1,0 +1,64 @@
+--- a/src/game/render/GameCanvas.tsx
++++ b/src/game/render/GameCanvas.tsx
+@@ -1,4 +1,5 @@
+ 'use client'
++import { suasanaSaudi } from '../logic/suasana'
+ import { langitHaram } from '../config/langit'
+ import { crowdFor, SEPI, haramAtmos, timeInfo } from '../config/timeOfDay'
+ import { Suspense, useEffect, useMemo, useRef } from 'react'
+@@ -116,6 +117,11 @@
+   return null
+ }
+ 
++function Rekam() {
++  const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene)
++  useEffect(() => { Object.assign(window, { __scene: scene, __THREE: THREE, __adv: advance, __gl: gl, __game: useGame, __tod: (j: number) => suasanaSaudi(new Date(j)) }) }, [advance, gl, scene])
++  return null
++}
+ export function GameCanvas() {
+   const quality = useGame((s) => s.quality)
+   const runId = useGame((s) => s.runId)
+@@ -128,13 +134,13 @@
+   setSorot(sorotFor(timeInfo(tod).lamps, tod === 'magrib' || tod === 'subuh'))
+   const atmos = useMemo(() => (jam === null ? haramAtmos(tod) : langitHaram(new Date(jam))), [tod, jam]), lamps = timeInfo(tod).lamps
+   return (
+-    <Canvas frameloop={AUTOPILOT || cap ? 'never' : 'always'} shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: !isThrifty(quality), powerPreference: 'high-performance' }}
++    <Canvas frameloop="never" shadows={q.shadows} dpr={q.dpr < 1 ? q.dpr : [1, q.dpr]} camera={{ fov: 50, near: 0.2, far: 1800, position: [30, 14, 60] }} gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
+       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.88 }}>
+-      {AUTOPILOT && <AutoAdvance />}
++      <Rekam />
+       {STATS && <StatsProbe />}
+-      {!AUTOPILOT && <AutoQuality />}
++      
+       {!AUTOPILOT && <HematGambar />}
+-      {cap && <Irama />}
++      
+       {madinah ? (
+         <Suspense fallback={null}>
+           <MadinahWorld shadows={q.shadows} crowd={sepi ? SEPI : q.crowd} />
+--- a/src/game/render/haram/InstLod.tsx
++++ b/src/game/render/haram/InstLod.tsx
+@@ -189,9 +189,12 @@
+     for (let i = 0; i < items.length; i++) {
+       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2] + dz
+       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
++      const DUMP = typeof window !== 'undefined' && window.location.search.includes('dump')
++      if (!DUMP) {
+       if (d > far || (seen && !seen(x, z, g.balls[o + 3]))) continue
+       if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
+-      const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
++      }
++      const l = DUMP ? 0 : d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
+       dekat[l] = Math.min(dekat[l], d - 2 * g.balls[o + 3])
+       for (const im of g.levels[l]) for (let e = 0; e < 16; e++) im.instanceMatrix.array[at + e] = g.mats[i * 16 + e]
+     }
+--- a/src/game/render/people/Figures.tsx
++++ b/src/game/render/people/Figures.tsx
+@@ -259,6 +259,7 @@
+       group.add(mesh)
+       return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, hem: robe ? attr('aHem', 1) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
+     }))
++    group.userData.orang = { people, mats, swing, pose }
+     return { people, mats, swing, pose, lod, group, draw }
+   }, [buckets, count, ctx, seed, looks, shadows, gltf.scene])
+   useEffect(() => () => { for (const d of crowd.draw.flat()) if (d) { d.mesh.dispose(); (d.mesh.material as THREE.Material).dispose() } }, [crowd])

@@ -1,45 +1,53 @@
 import type { TimeOfDay } from '../config/timeOfDay'
 
-/** gambar halaman pembuka: direkam dari dunia 3D simulator ini sendiri (tools/beranda/README.md). Ganti nama foldernya bila gambarnya diganti, karena disimpan lama oleh peramban */
-export const FOLDER = '/assets/beranda/v1'
+/**
+ * Gambar dan film halaman pembuka: dirender di Blender dari model 3D simulator ini sendiri, lalu filmnya dirangkai dengan Remotion
+ * (tools/beranda/README.md). Ganti nama foldernya bila isinya diganti, karena disimpan lama oleh peramban.
+ */
+export const FOLDER = '/assets/beranda/v2'
 /** jumlah gambar satu putaran mengelilingi Ka'bah, berlawanan arah jarum jam, mulai dari Hajar Aswad */
-export const BINGKAI = 72
+export const BINGKAI = 48
 /** lebar = layar mendatar, tegak = HP */
 export type Ukuran = 'lebar' | 'tegak'
 export const bingkaiUrl = (u: Ukuran, i: number) => `${FOLDER}/${u}/${String(i).padStart(2, '0')}.webp`
 export const waktuUrl = (t: TimeOfDay) => `${FOLDER}/waktu-${t}.webp`
+export const fotoUrl = (nama: string) => `${FOLDER}/${nama}.webp`
+/** potongan tegak untuk HP; hanya ada untuk gambar yang memenuhi layar (waktu, langkah, atas) */
+export const hpUrl = (nama: string) => `${FOLDER}/hp/${nama}.webp`
+export const filmUrl = (u: Ukuran) => `${FOLDER}/pembuka-${u}.mp4`
+export const sampulUrl = (u: Ukuran) => `${FOLDER}/sampul-${u}.webp`
 
-/** satu babak di pembuka: teks yang tampil saat kamera sampai di sana */
+export const JUDUL = { judul: 'Kenali jalannya sebelum Anda sampai di sana', isi: 'Berlatih umrah dan haji di Masjidil Haram 3D, langsung dari HP. Setiap langkah dipandu dan boleh diulang kapan saja.' }
+/** satu kalimat yang menyala kata demi kata saat digulir */
+export const KALIMAT = 'Dari garis Hajar Aswad, ke belakang Maqam Ibrahim, sampai ke bukit Marwah. Lewati dulu jalannya di sini, sepelan yang Anda mau, sebanyak yang Anda perlu.'
+
+/** satu babak putaran tawaf: teks yang tampil saat kamera sampai di sana */
 export interface Babak { mulai: number; tempat: string; judul: string; isi: string; doa?: string }
 export const BABAK: Babak[] = [
-  { mulai: 0, tempat: '', judul: 'Kenali jalannya sebelum Anda sampai di sana', isi: 'Berlatih umrah dan haji di Masjidil Haram 3D, langsung dari HP. Setiap langkah dipandu dan boleh diulang kapan saja.' },
-  { mulai: 0.1, tempat: 'Maqam Ibrahim', judul: "Pintu Ka'bah dan Maqam Ibrahim", isi: 'Selesai tujuh putaran, Anda diarahkan ke belakang Maqam Ibrahim untuk shalat dua rakaat.' },
+  { mulai: 0, tempat: 'Hajar Aswad', judul: 'Satu putaran dimulai dari sini', isi: "Garis Hajar Aswad menjadi awal dan akhir hitungan. Ka'bah selalu di sebelah kiri Anda." },
+  { mulai: 0.12, tempat: 'Maqam Ibrahim', judul: "Pintu Ka'bah dan Maqam Ibrahim", isi: 'Selesai tujuh putaran, Anda diarahkan ke belakang Maqam Ibrahim untuk shalat dua rakaat.' },
   { mulai: 0.3, tempat: 'Hijir Ismail', judul: 'Berjalan di luar Hijir Ismail', isi: 'Bila Anda memotong lewat dalamnya, simulator berhenti sebentar, menjelaskan yang keliru, lalu menunjukkan cara memperbaikinya.' },
   { mulai: 0.62, tempat: 'Rukun Yamani', judul: 'Dari Rukun Yamani ke Hajar Aswad', isi: 'Doa muncul saat Anda sampai di tempatnya, lengkap dengan tulisan Arab, latin, arti, dan sumbernya.', doa: 'yamani' },
   { mulai: 0.88, tempat: 'Hajar Aswad', judul: 'Itu satu putaran. Tawaf ada tujuh.', isi: 'Hitungannya dibantu simulator, jadi Anda bisa tenang menghafal urutannya.' },
 ]
 
-export const ADEGAN = {
-  miqat: { gambar: 'birali', alt: 'Masjid Dzul Hulaifah di Bir Ali dengan menara dan area parkir bus' },
-  tawaf: { gambar: 'tawaf', alt: "Ka'bah dan Hijir Ismail di malam hari, jamaah berjalan mengelilinginya" },
-  maqam: { gambar: 'maqam', alt: "Maqam Ibrahim di depan pintu Ka'bah pada malam hari" },
-  sai: { gambar: 'masaa', alt: "Lorong sa'i dengan langit-langit berukir dan deretan tiang" },
-} as const
-
 /** urutan umrah di simulator. Teksnya menjelaskan isi permainan; hukum dan doanya tetap dari data/duas.ts */
-export interface Langkah { judul: string; isi: string; adegan?: keyof typeof ADEGAN; doa: string[] }
+export interface Langkah { judul: string; isi: string; gambar: string; alt: string; doa: string[] }
 export const LANGKAH: Langkah[] = [
-  { judul: 'Miqat dan ihram', isi: 'Di Bir Ali Anda menyiapkan diri, mengenakan ihram, lalu berniat dan mulai bertalbiyah.', adegan: 'miqat', doa: ['niat', 'talbiyah'] },
-  { judul: 'Tawaf', isi: "Tujuh putaran mengelilingi Ka'bah, dimulai dan diakhiri di garis Hajar Aswad.", adegan: 'tawaf', doa: ['istilam', 'yamani'] },
-  { judul: 'Maqam Ibrahim dan Zamzam', isi: 'Shalat dua rakaat sesudah tawaf, lalu minum air Zamzam.', adegan: 'maqam', doa: ['maqam', 'zamzam'] },
-  { judul: "Sa'i", isi: 'Tujuh lintasan bolak-balik, mulai dari Safa dan selesai di Marwah, dengan area lampu hijau di tengahnya.', adegan: 'sai', doa: ['safa', 'bukit', 'hijau'] },
-  { judul: 'Tahallul', isi: 'Memotong rambut sebagai penutup rangkaian umrah.', doa: [] },
+  { judul: 'Miqat dan ihram', isi: 'Di Bir Ali Anda menyiapkan diri, mengenakan ihram, lalu berniat dan mulai bertalbiyah.', gambar: 'birali', alt: 'Halaman Masjid Bir Ali dengan jamaah berihram pada pagi hari', doa: ['niat', 'talbiyah'] },
+  { judul: 'Tawaf', isi: "Tujuh putaran mengelilingi Ka'bah, dimulai dan diakhiri di garis Hajar Aswad.", gambar: 'hajar', alt: "Jamaah tawaf di dekat sudut Hajar Aswad dan pintu Ka'bah", doa: ['istilam', 'yamani'] },
+  { judul: 'Maqam Ibrahim dan Zamzam', isi: 'Shalat dua rakaat sesudah tawaf, lalu minum air Zamzam.', gambar: 'maqam', alt: "Maqam Ibrahim di depan pintu Ka'bah di tengah jamaah", doa: ['maqam', 'zamzam'] },
+  { judul: "Sa'i", isi: 'Tujuh lintasan bolak-balik, mulai dari Safa dan selesai di Marwah, dengan area lampu hijau di tengahnya.', gambar: 'masaa', alt: "Lorong sa'i yang dilalui jamaah, dengan lampu hijau di kejauhan", doa: ['safa', 'bukit', 'hijau'] },
+  { judul: 'Tahallul', isi: 'Selesai di Marwah, Anda memotong rambut sebagai penutup rangkaian umrah.', gambar: 'marwah', alt: "Ujung lorong sa'i di sisi Marwah", doa: [] },
 ]
 
+/** tempat lain untuk dijelajahi, digeser ke samping */
 export const TEMPAT = [
-  { gambar: 'nabawi', nama: 'Masjid Nabawi', isi: 'Pelataran, payung, dan bagian dalam masjid', alt: 'Payung-payung pelataran Masjid Nabawi dengan Kubah Hijau dan menara di belakangnya' },
-  { gambar: 'arafah', nama: 'Arafah', isi: 'Jabal Rahmah dan Masjid Namirah', alt: 'Jabal Rahmah, tenda, dan Masjid Namirah di Arafah' },
-  { gambar: 'mina', nama: 'Mina', isi: 'Kota tenda di antara bukit', alt: 'Deretan tenda putih Mina di bawah bukit pada sore hari' },
+  { gambar: 'nabawi', nama: 'Masjid Nabawi', isi: 'Pelataran, payung, dan bagian dalam masjid', alt: 'Payung pelataran Masjid Nabawi dengan Kubah Hijau dan menara di belakangnya' },
+  { gambar: 'arafah', nama: 'Arafah', isi: 'Jabal Rahmah dan Masjid Namirah', alt: 'Jamaah berihram di antara tenda di bawah Jabal Rahmah' },
+  { gambar: 'mina', nama: 'Mina', isi: 'Kota tenda di antara bukit', alt: 'Jamaah berjalan di antara tenda putih Mina di bawah bukit' },
+  { gambar: 'atas', nama: 'Mataf dari atas', isi: 'Arus tawaf dan lengkung Hijir Ismail', alt: "Ka'bah dan arus jamaah tawaf dilihat dari atas" },
+  { gambar: 'kiswah', nama: "Dekat dinding Ka'bah", isi: 'Bidang kaligrafinya masih berupa pola, menunggu aset yang diperiksa', alt: "Kain hitam Ka'bah dengan sabuk emas berpola geometris" },
 ]
 export const TEMPAT_LAIN = ['Masjid Quba', 'Masjid Qiblatain', 'Kawasan Khandaq', 'Gunung Uhud', 'Muzdalifah', 'Jamarat', 'Abraj Al-Bait']
 

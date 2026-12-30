@@ -1,8 +1,0 @@
-[
-  {"n": "nabawi2", "q": "mode=madinahFree&spawn=0,150&zone=city&tod=pagi", "cam": [-70, 40, 170, 20, 10, 20], "w": 1200, "h": 750, "min": 12},
-  {"n": "masaa", "q": "spawn=131.1,39.7&tod=siang", "cam": [130.7609221842494, 3.2, 62.92729568430357, 120.5971437360284, 2.5, -59.71730308651665], "w": 1200, "h": 750, "min": 12},
-  {"n": "maqam", "q": "spawn=60,8&tod=isya", "cam": [21, -1, -17, 2, 1.2, -1], "w": 1200, "h": 750, "min": 12},
-  {"n": "birali", "q": "mode=madinahFree&spawn=0,112&zone=birali&tod=pagi", "cam": [0, 14, 125, 0, 6, 0], "w": 1200, "h": 750, "min": 10},
-  {"n": "arafah", "q": "mode=madinahFree&spawn=0,112&zone=arafah&tod=siang", "cam": [0, 16, 125, 0, 8, 0], "w": 1200, "h": 750, "min": 10},
-  {"n": "mina", "q": "mode=madinahFree&spawn=0,112&zone=mina&tod=sore", "cam": [0, 16, 125, 0, 4, 0], "w": 1200, "h": 750, "min": 10}
-]

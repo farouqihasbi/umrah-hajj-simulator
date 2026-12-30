@@ -1,22 +1,21 @@
-"""Mengubah tangkapan layar (jpg) dari dunia 3D menjadi gambar halaman pembuka. Lihat README.md di folder ini.
-python3 gambar.py <folder putaran> <folder waktu> <folder tempat>"""
+"""Mengubah hasil render menjadi gambar halaman pembuka: python3 gambar.py <folder kerja>. Lihat README.md di folder ini."""
 import sys
 from pathlib import Path
 from PIL import Image
 
-putaran, waktu, tempat = map(Path, sys.argv[1:4])
-out = Path(__file__).resolve().parents[2] / 'public/assets/beranda/v1'
-for d in ('lebar', 'tegak'): (out / d).mkdir(parents=True, exist_ok=True)
+S = Path(sys.argv[1]); out = Path(__file__).resolve().parents[2] / 'public/assets/beranda/v2'
+for d in ('lebar', 'tegak', 'hp'): (out / d).mkdir(parents=True, exist_ok=True)
+def simpan(dari, ke, mutu, ukuran=None):
+    g = Image.open(dari).convert('RGB')
+    if ukuran and g.size != ukuran: g = g.resize(ukuran, Image.LANCZOS)
+    g.save(out / ke, quality=mutu, method=6)
 
-for i, f in enumerate(sorted(putaran.glob('h*.jpg'))):
-    g = Image.open(f).convert('RGB'); w, h = g.size
-    g.resize((1360, 765), Image.LANCZOS).save(out / 'lebar' / f'{i:02d}.webp', quality=66, method=6)
-    lebar = int(h * .95)
-    g.crop(((w - lebar) // 2, 0, (w + lebar) // 2, h)).resize((760, 800), Image.LANCZOS).save(out / 'tegak' / f'{i:02d}.webp', quality=60, method=6)
-    if i == 18: g.crop((80, 0, 1520, 900)).resize((1200, 750), Image.LANCZOS).save(out / 'tawaf.webp', quality=74, method=6)
-    if i == 4: g.crop((0, 30, 1600, 870)).resize((1200, 630), Image.LANCZOS).save(out / 'bagikan.jpg', quality=82)
-for f in waktu.glob('w-*.jpg'): Image.open(f).convert('RGB').save(out / f'waktu-{f.stem[2:]}.webp', quality=72, method=6)
-for asal, nama in {'birali': 'birali', 'maqam': 'maqam', 'masaa': 'masaa', 'nabawi2': 'nabawi', 'arafah': 'arafah', 'mina': 'mina'}.items():
-    g = Image.open(tempat / f'{asal}.jpg').convert('RGB')
-    if nama == 'birali': g = g.crop((150, 40, 1110, 640)).resize((1200, 750), Image.LANCZOS)  # halaman kosong di depan masjid dipotong
-    g.save(out / f'{nama}.webp', quality=74, method=6)
+for u, uk in (('lebar', (1280, 720)), ('tegak', None)):
+    for f in sorted((S / f'film/putaran-{u}').glob('*.jpg')): simpan(f, f'{u}/{f.stem}.webp', 68, uk)
+    simpan(S / f'film/terbang-{u}/00.jpg', f'sampul-{u}.webp', 76)
+for f in (S / 'foto').glob('*.jpg'): simpan(f, f"{f.stem.replace('nabawi2', 'nabawi')}.webp", 74)
+for f in (S / 'foto/tegak').glob('*.jpg'): simpan(f, f"hp/{f.stem.replace('nabawi2', 'nabawi')}.webp", 72)
+for n in ('nabawi', 'arafah'): (out / f'hp/{n}.webp').unlink(missing_ok=True)   # hanya dipakai film
+simpan(S / 'layar/layar-laptop.png', 'layar-laptop.webp', 80); simpan(S / 'layar/layar-hp.png', 'layar-hp.webp', 80, (618, 1305))
+g = Image.open(S / 'film/terbang-lebar/00.jpg').convert('RGB'); h = round(1280 * 630 / 1200)
+g.crop((0, 720 - h, 1280, 720)).resize((1200, 630), Image.LANCZOS).save(out / 'bagikan.jpg', quality=84)
