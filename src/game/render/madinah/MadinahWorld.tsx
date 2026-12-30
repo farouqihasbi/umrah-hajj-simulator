@@ -14,6 +14,7 @@ import { playerPos } from '../../input/input'
 import { useGame, type TimeOfDay } from '../../state/store'
 import { Crowd } from '../Crowd'
 import { Haram } from '../Haram'
+import { HematTabrakan } from '../HematTabrakan'
 import { MATAF_Y } from '../../config/turunMataf'
 import { Kaaba } from '../Kaaba'
 import { AUTOPILOT } from '../Player'
@@ -115,6 +116,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
     <>
       <Atmosphere tod={tod} shadows={shadows} />
       <Physics key={zone} gravity={[0, -20, 0]} paused={paused} timeStep="vary">
+        <HematTabrakan />
         {zone === 'city'
           ? <><City night={night} crowd={crowd} /><Nabawi night={night} open={tod === 'pagi' || tod === 'siang'} crowd={crowd} /></>
           : zone === 'kamar' ? <Kamar night={night} />

@@ -27,7 +27,7 @@ export function useCeilingMaterial(night: boolean) {
 export function ShowWhen({ when, children }: { when: (y: number) => boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   useFrame(() => { if (ref.current) ref.current.visible = when(playerPos.y) })
-  return <group ref={ref}>{children}</group>
+  return <group ref={ref} matrixAutoUpdate={false}>{children}</group>
 }
 
 /**

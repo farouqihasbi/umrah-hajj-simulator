@@ -45,6 +45,8 @@ import { startOffline } from './ui/Offline'
 import { HaidScreen, LearnMenu, MistakeScreen, PanduanScreen } from './ui/Learn'
 
 /** zona dari alamat alat uji; yang tidak dikenal diabaikan */
+/** posisi tetap, dipakai di luar uji main */
+const DIAM: [number, number, number] = [0, 0, 0]
 const zoneOf = (z: string | null): ZoneId => (z && Object.keys(ZONES).includes(z) ? (z as ZoneId) : useGame.getState().zone)
 
 /** `tujuan`: tombol yang ditekan di halaman pembuka (ui/beranda) */
@@ -60,7 +62,8 @@ export default function Game({ tujuan = 'menu' }: { tujuan?: 'menu' | 'belajar' 
   const travel = useGame((s) => s.travel)
   const mStep = useGame((s) => s.mission.index)
   const zone = useGame((s) => s.zone)
-  const pos = useGame((s) => s.mm)
+  // hanya untuk tulisan uji main: posisi berubah beberapa kali per detik, jadi di luar uji komponen ini tidak ikut digambar ulang karenanya
+  const pos = useGame((s) => (AUTOPILOT ? s.mm : DIAM))
   const savedY = useGame((s) => s.savedY)
   const saldo = useGame((s) => s.wallet.balance)
   const mapOpen = useGame((s) => s.mapOpen)

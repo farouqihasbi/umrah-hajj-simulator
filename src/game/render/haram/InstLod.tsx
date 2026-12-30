@@ -167,10 +167,10 @@ export function InstLod({ name, items, shadow = false, far: farProp, tutup, gese
     })
     const levels = [0, 1, 2].map((l) => partsOf(nodes, `${name}_lod${l}`).map((m) => {
       const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
-      im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false
+      im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false; im.matrixAutoUpdate = false
       return im
     }))
-    const group = new THREE.Group(); levels.flat().forEach((im) => group.add(im))
+    const group = new THREE.Group(); group.matrixAutoUpdate = false; levels.flat().forEach((im) => group.add(im))
     return { mats, balls, levels, group, dz: 0, last: new THREE.Matrix4().makeScale(0, 0, 0) }
   }, [nodes, name, items, shadow])
   useEffect(() => () => { g.levels.flat().forEach((im) => im.dispose()) }, [g])
@@ -180,7 +180,7 @@ export function InstLod({ name, items, shadow = false, far: farProp, tutup, gese
     tmp.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const dz = geserZ?.current ?? 0
     if (tmp.q === quality && dz === g.dz && tmp.m.elements.every((v, i) => Math.abs(v - g.last.elements[i]) < 1e-4)) return
-    g.dz = dz; g.group.position.z = dz
+    if (dz !== g.dz) { g.dz = dz; g.group.position.z = dz; g.group.updateMatrix() }
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
@@ -202,5 +202,3 @@ export function InstLod({ name, items, shadow = false, far: farProp, tutup, gese
   })
   return <primitive object={g.group} />
 }
-useGLTF.preload(MASJID_URL)
-useGLTF.preload(MASAA_URL)

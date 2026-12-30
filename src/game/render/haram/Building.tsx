@@ -32,7 +32,7 @@ export function HideWhenInside({ inside, insideUpper, onRoof = false, children }
   // di atap tidak ada yang menutupi pemain; `onRoof` menyembunyikan benda yang di sana tertutup pelat atap
   // pemain di lantai atas (teras) berdiri di atas atap ini, jadi atap tetap ditampilkan
   useFrame(() => { if (ref.current) ref.current.visible = !(levelAt(playerPos.y) === 2 ? onRoof : levelAt(playerPos.y) < 1 ? inside(playerPos.x, playerPos.z) : !!insideUpper && insideUpper(playerPos.x, playerPos.z)) })
-  return <group ref={ref}>{children}</group>
+  return <group ref={ref} matrixAutoUpdate={false}>{children}</group>
 }
 
 /** tiga kubah tembaga cokelat di atap sayap Raja Fahd (model: fasad_haram.glb). Dinding lehernya sejajar gerbang */

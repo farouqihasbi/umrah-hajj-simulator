@@ -1,13 +1,14 @@
 'use client'
 import { langitHaram } from '../config/langit'
 import { crowdFor, SEPI, haramAtmos, timeInfo } from '../config/timeOfDay'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { memo, Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sky } from '@react-three/drei'
 import { perf } from '../logic/perf'
 import { isThrifty } from '../logic/device'
 import { AutoQuality } from './AutoQuality'
 import { HematGambar } from './HematGambar'
+import { HematTabrakan } from './HematTabrakan'
 import { Irama } from './Irama'
 import { setLite } from './hemat'
 import { Physics } from '@react-three/rapier'
@@ -116,7 +117,8 @@ function AutoAdvance() {
   return null
 }
 
-export function GameCanvas() {
+/** dibungkus `memo`: perubahan layar atau HUD di Game tidak menyusun ulang seluruh dunia 3D */
+export const GameCanvas = memo(function GameCanvas() {
   const quality = useGame((s) => s.quality)
   const runId = useGame((s) => s.runId)
   const paused = useGame((s) => s.screen !== 'playing' || s.bookOpen || s.navOpen)
@@ -154,6 +156,7 @@ export function GameCanvas() {
           <Sun shadows={q.shadows && atmos.sun.shadow} color={atmos.sun.color} power={atmos.sun.power} offset={atmos.sun.offset} />
           <Suspense fallback={null}>
             <Physics gravity={[0, -20, 0]} paused={paused} timeStep="vary">
+              <HematTabrakan />
               <Haram night={lamps} />
               <group position={[0, MATAF_Y, 0]}><Kaaba /></group>
               <HideIfBoth when={dalamPerluasan}><Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} /></HideIfBoth>
@@ -168,4 +171,4 @@ export function GameCanvas() {
       )}
     </Canvas>
   )
-}
+})

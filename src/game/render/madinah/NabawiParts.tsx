@@ -29,7 +29,7 @@ export function NabawiGroup({ kind, children }: { kind: 'roof' | 'rooftop' | 'ro
     const { x, z } = playerPos
     ref.current.visible = kind === 'rooftop' ? !inNabawi(c.position.x, c.position.z) || c.position.y > MQ.wallH : kind === 'roof' ? !(inNabawi(x, z) && c.position.y > MQ.wallH - 0.3) : c.position.y > MQ.wallH || (c.position.x > MQ.x0 - 26 && c.position.x < MQ.x1 + 26 && c.position.z > MQ.zNorth - 26 && c.position.z < MQ.zQibla + 14)
   })
-  return <group ref={ref}>{children}</group>
+  return <group ref={ref} matrixAutoUpdate={false}>{children}</group>
 }
 
 /** bidang atap datar; langit-langitnya modul nb_plafon, dan dari jauh (modul itu tidak digambar lagi) sisi bawah bidang inilah yang terlihat */
