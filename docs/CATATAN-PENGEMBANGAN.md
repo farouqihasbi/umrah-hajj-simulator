@@ -2121,6 +2121,6 @@ Cabang `claude/haram-mataf`, dari `main` (`c8dcb33`). Permintaan pemilik proyek:
 - **Atap menjorok** 3,6 m dengan kotak kerawang, pagar tipis, dan tiang lampu. Teras lantai atas ikut melebar sampai pagar barunya (`tepiTeras`, `Upper.tsx`). Pagar berbola lampu yang lama di tepi teras dihapus.
 - **Kerawang** (`matafScreenTexture`): satu gambar yang dibuat sendiri dari lingkaran dan garis, tanpa tulisan dan tanpa berkas baru untuk diunduh.
 - **Segitiga per layar** (6 titik, 8 arah): paling banyak 275.000 di kualitas tinggi dan 167.000 di kualitas rendah (3 titik). Satu arah di Mataf selatan tidak terbaca.
-- **Uji**: 1.172 test, pemeriksaan tipe dan build lulus; 18 uji jalan di tepi Mataf dan 4 di teras yang menjorok lulus di Chrome (`rute-dinding-mataf.json`); misi `umrah` selesai. Uji jalan tepi Mataf dan misi dijalankan sebelum perbaikan pagar teras dan warna kerawang.
+- **Uji**: 1.176 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; 18 uji jalan di tepi Mataf dan 4 di teras yang menjorok lulus di Chrome (`rute-dinding-mataf.json`); misi `umrah` selesai. Uji jalan di tepi Mataf dijalankan sebelum perbaikan pagar teras.
 - **Belum diuji**: HP dan laptop sungguhan, Safari.
 - **Status**: menunggu persetujuan pemilik proyek.
