@@ -41,12 +41,12 @@ class Rakit {
     const [a, b, d, e]: [number, number][] = uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]] : [[0, 0], [0, 0], [0, 0], [0, 0]]
     this.segitiga(p, q, r, c, uv && [a, b, d]); this.segitiga(p, r, t, c, uv && [a, d, e])
   }
-  /** dinding setebal d0..d1 menurut garis luar dan lubangnya; muka depannya berkerawang, tepi lubangnya tertutup */
+  /** dinding setebal d0..d1 menurut garis luar dan lubangnya; kedua mukanya berkerawang, tepi lubangnya tertutup */
   pelat(luar: [number, number][], lubang: [number, number][][], d0: number, d1: number, uv: (s: number, y: number) => [number, number]) {
     const v = (l: [number, number][]) => l.map(([x, y]) => new THREE.Vector2(x, y)), semua = [...luar, ...lubang.flat()]
     for (const [i, j, l] of THREE.ShapeUtils.triangulateShape(v(luar), lubang.map(v))) {
       const [a, b, c] = [semua[i], semua[j], semua[l]], [p, q, r] = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0 ? [a, b, c] : [a, c, b]
-      this.segitiga([...p, d1], [...q, d1], [...r, d1], 'kerawang', [uv(...p), uv(...q), uv(...r)]); this.segitiga([...p, d0], [...r, d0], [...q, d0], 'batu')
+      this.segitiga([...p, d1], [...q, d1], [...r, d1], 'kerawang', [uv(...p), uv(...q), uv(...r)]); this.segitiga([...p, d0], [...r, d0], [...q, d0], 'kerawang', [uv(...p), uv(...r), uv(...q)])
     }
     // lubang ditulis dari kaki kiri lewat puncak ke kaki kanan; ambang bawahnya tertutup pagar
     for (const l of lubang) for (let i = 1; i < l.length; i++) this.muka([...l[i], d1], [...l[i - 1], d1], [...l[i - 1], d0], [...l[i], d0], 'terang')
@@ -123,11 +123,11 @@ function isi(q: Rakit, c: number, r: number, L: [number, number][]) {
   const bukaan = [...[-P.x, P.x].map((x) => lubang(c + x * r, P.hw * r, B.y1 + 0.01, P.awal, P.puncak)), ...J.at.map(([x, awal, puncak]) => lubang(c + x * r, J.hw * r, J.y0, awal, puncak))]
   const [u0, v0, u1, v1] = PETAK.kerawang
   q.pelat([[c - r, B.y1], ...L, [c + r, B.y1]], bukaan, d0, d1, (s, y) => [u0 + ((u1 - u0) * (s - c + 8.2)) / 16.4, v0 + ((v1 - v0) * (y - B.y1)) / 9.2])
-  // bingkai batu polos di sekeliling tiap bukaan
+  // bingkai batu polos di sekeliling tiap bukaan, di sisi Mataf dan di sisi lorong
   for (const l of bukaan) {
     const m = (l[0][0] + l.at(-1)![0]) / 2, hw = l.at(-1)![0] - m, e = 0.17, y1 = l[1][1], h = Math.max(...l.map((p) => p[1])) - y1
     const tepi = l.map(([x, y]): [number, number] => [m + ((x - m) * (hw + e)) / hw, y <= y1 ? y : y1 + ((y - y1) * (h + e)) / h])
-    for (let i = 1; i < l.length; i++) q.muka([...l[i], d1 + 0.05], [...l[i - 1], d1 + 0.05], [...tepi[i - 1], d1 + 0.05], [...tepi[i], d1 + 0.05], 'terang')
+    for (let i = 1; i < l.length; i++) { q.muka([...l[i], d1 + 0.05], [...l[i - 1], d1 + 0.05], [...tepi[i - 1], d1 + 0.05], [...tepi[i], d1 + 0.05], 'terang'); q.muka([...l[i - 1], d0 - 0.05], [...l[i], d0 - 0.05], [...tepi[i], d0 - 0.05], [...tepi[i - 1], d0 - 0.05], 'terang') }
   }
   // lis di antara kedua tingkat; lalu pagar di tiap bukaan
   q.balok(c - r, c + r, J.y0 - 0.55, J.y0 - 0.4, d1, d1 + 0.14, 'terang', 'ub'); q.balok(c - r, c + r, J.y0 - 0.12, J.y0, d1, d1 + 0.14, 'terang', 'ub')

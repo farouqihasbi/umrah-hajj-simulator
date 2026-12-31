@@ -9,6 +9,7 @@ import { MAQAM } from '../config/world'
 import { tembokDunia } from '../config/pelataranUtara'
 import { Abraj } from './Abraj'
 import { KAABA_URL, Maqam, TawafLamp } from './Kaaba'
+import { LorongMataf } from './haram/LorongMataf'
 import { HaramArches, HaramColumns, HaramLighting, HaramMinarets, HaramPortico, MasjidilHaramMainBuilding } from './haram/Building'
 import { HaramHallLamps } from './haram/Decor'
 import { HaramFacilities } from './haram/Facilities'
@@ -83,6 +84,7 @@ export function Haram({ night = false }: { night?: boolean }) {
         <HaramInnerEscalators />
         <HaramAtap />
         <HaramColumns />
+        <LorongMataf night={night} />
         <HaramGates />
         <HaramFasad />
         <HaramFacilities />

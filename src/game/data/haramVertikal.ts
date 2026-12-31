@@ -1,7 +1,7 @@
 import { ESC, ESC_BLOCKS, MAKKAH_RIDES, MID_ESC, ROOF2_ESC, escA, escTop, innerRails } from '../config/haramEscalators'
 import { FAHD_ESC, MEZ_Y, bordesBelok, bordesLuar, mezanin } from '../config/fahd'
-import { fromFahd, type Pt } from '../config/haram'
-import { FAHD_RISES, INCLINES, TURUN_BASEMEN, bertembok, jembatan, UPPER_H, holeRails, slabY } from '../config/haramStairs'
+import { RING_ROOF, fromFahd, inPoly, type Pt } from '../config/haram'
+import { FAHD_RISES, INCLINES, TURUN_BASEMEN, bertembok, jembatan, UPPER_H, holeOf, holeRails, slabY, type Incline } from '../config/haramStairs'
 import { ANNEX, ANNEXES, ANNEX_DECK, MASAA_UP, annexRails, annexTop } from '../config/masaaUpper'
 import { PAGAR_15, TANGGA_15 } from '../config/pintuMasaa'
 import { fromMasaa } from '../config/world'
@@ -68,12 +68,15 @@ export function relingBasemen(s: 1 | -1): Rail[] {
   // arah a → b dibalik di satu sisi, supaya dindingnya selalu di sebelah yang sama (render/haram/pagarBatu.ts `reling`)
   return [-1, 1].map((k): Rail => { const kaki: Pt = [i.bottom[0] + nx * k * e, i.bottom[1] + nz * k * e], puncak: Pt = [i.top[0] + nx * k * e, i.top[1] + nz * k * e]; return k > 0 ? { a: puncak, b: kaki, ya: i.h1, yb: i.h0 } : { a: kaki, b: puncak, ya: i.h0, yb: i.h1 } })
 }
+/** jalan turun ke Mataf yang lubangnya di lorong di bawah teras: pagarnya batu putih berpanel gelap (render/haram/lorongMatafGeo.ts), bukan kuningan */
+export const diLorong = (i: Pick<Incline, 'id' | 'slab'>) => i.slab === 'dasar' && holeOf(INCLINES.find((k) => k.id === i.id)!).some(([x, z]) => inPoly(x, z, RING_ROOF))
+export const pagarLorong = (): [Pt, Pt][] => INCLINES.filter(diLorong).flatMap(holeRails)
 /** semua pagar kuningan: sisi tiap bidang miring, bordes, sekeliling lubang pelat, bukaan eskalator, galeri, dan bordes bangunan naik Mas'a */
 export function rails(): Rail[] {
   const out: Rail[] = [], flat = (y: number) => ([a, b]: [Pt, Pt]) => { out.push({ a, b, ya: y, yb: y }) }
   for (const f of flights()) if (!f.batu && !f.polos && !f.reling) out.push(...sisiRuas(f))
   for (const s of [1, -1] as const) for (const { mid } of FAHD_RISES) mezanin(s).rails.forEach(flat(mid))
-  for (const i of INCLINES) if (i.slab && i.slab !== 'basemen') holeRails(i).forEach(flat(slabY(i)))
+  for (const i of INCLINES) if (i.slab && i.slab !== 'basemen' && !diLorong(i)) holeRails(i).forEach(flat(slabY(i)))
   for (const g of [...MID_ESC, ...ROOF2_ESC]) innerRails(g).forEach(flat(g.y1))
   for (const k of ESC_BLOCKS) flat(UPPER_H)([fromFahd(escA(k, ESC.gallery + 0.1), ESC.axis - ESC.door - 0.4), fromFahd(escA(k, ESC.gallery + 0.1), escTop(k))])
   kaRails().forEach(flat(UPPER_H))

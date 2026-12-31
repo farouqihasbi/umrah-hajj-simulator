@@ -179,6 +179,20 @@ F12 = 45 gambar model 3D kiriman pemilik proyek (2026-12-30), hanya dilihat bent
 **Berbeda dari F12**: di gambar tidak ada tingkat lengkung lagi di atas atap yang menjorok. Di permainan ada, karena tinggi atap 21 m diambil dari peta. Menunggu keputusan pemilik.
 **Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11 dan F12. Foto sisi timur yang lebih baru belum ditemukan.
 
+## Lorong di balik dinding Mataf (2026-12-31)
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Letaknya: tepat di balik dinding Mataf, setinggi puncak serambi Utsmani | F12 | lantai dasar di bawah teras, lebar 15 sampai 20 m |
+| Lorong bebas tiang kecil, dibatasi pilar lebar bersudut terpotong | F12 | satu pilar di tiap modul fasad, 2,2 × 1,8 m |
+| Pilar bernat mendatar, berbingkai, beralas hitam, berkepala sarang tawon | F12 | kepala tiga susun, mulai 6,5 m |
+| Langit-langit berpetak: bingkai bertingkat dengan pita kerawang, celah hitam dan pita sulur | F12 | bingkai mulai 8,6 m, bidang bintang 9,42 m |
+| Bidang bintang krem bergaris biru, kubah segi delapan biru | F12 | ubin ±4 m, digambar sendiri |
+| Lantai pucat berbintik mengilap dengan dua garis hitam melengkung | F12 | garis selebar 0,32 m |
+| Pagar bertiang putih dan panel gelap di tepi lubang | F12 | di sekeliling lubang tangga ke Mataf |
+
+**Perkiraan**: semua ukurannya, dari perbandingan di gambar dan tinggi pelat yang sudah ada.
+
 ## Atap masjid lama (2026-12-28)
 
 Letak di sayap Raja Fahd diukur dari satelit F4 (2019), dicocokkan dengan delapan titik di peta (tiga kubah dan sudut dinding), galat sampai ±2 m.

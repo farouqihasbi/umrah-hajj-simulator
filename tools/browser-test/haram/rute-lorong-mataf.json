@@ -1,0 +1,72 @@
+[
+ {
+  "n": "Lorong di bawah teras: Gerbang Umrah ke arah Al-Quds, bagian pertama",
+  "q": "autopilot=uji&mode=free&spawn=-100.00,-22.60&y=0&to=-95.60,-27.30;-91.50,-27.80;-88.00,-36.00;-82.00,-44.50",
+  "end": [
+   -82,
+   -44.5
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: Gerbang Umrah ke arah Al-Quds, bagian kedua",
+  "q": "autopilot=uji&mode=free&spawn=-82.00,-44.50&y=0&to=-72.50,-53.50;-62.50,-62.50;-57.50,-69.50;-55.30,-74.00;-57.00,-78.50",
+  "end": [
+   -57,
+   -78.5
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: Al-Quds ke arah Al-Fath",
+  "q": "autopilot=uji&mode=free&spawn=-53.70,-81.00&y=0&to=-47.10,-83.90;-39.50,-85.50;-32.00,-87.20;-19.50,-94.60",
+  "end": [
+   -19.5,
+   -94.6
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: Raja Abdulaziz ke arah Raja Fahd, bagian pertama",
+  "q": "autopilot=uji&mode=free&spawn=-36.50,94.00&y=0&to=-37.50,87.50;-43.00,81.50;-54.00,74.00",
+  "end": [
+   -54,
+   74
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: Raja Abdulaziz ke arah Raja Fahd, bagian kedua",
+  "q": "autopilot=uji&mode=free&spawn=-54.00,74.00&y=0&to=-61.50,63.50;-67.00,58.80;-80.00,48.10;-83.30,41.60;-84.90,36.00",
+  "end": [
+   -84.9,
+   36
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: naik tangga teras lewat lubang langit-langit",
+  "q": "autopilot=uji&mode=free&spawn=-76.50,19.00&y=0&to=-76.50,39.50",
+  "end": [
+   -76.5,
+   39.5
+  ],
+  "hy": 10.5,
+  "ok": true
+ },
+ {
+  "n": "Lorong di bawah teras: TAHAN pilar lebar",
+  "q": "autopilot=uji&mode=free&spawn=-81.19,-54.87&y=0&to=-85.41,-59.13",
+  "end": [
+   -85.4112003811839,
+   -59.13139225636411
+  ],
+  "hy": 0,
+  "ok": false
+ }
+]

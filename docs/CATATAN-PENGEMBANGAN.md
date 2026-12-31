@@ -2151,3 +2151,17 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 43).
+
+## Lorong di balik dinding Mataf (2026-12-31)
+
+Cabang `claude/haram-lorong`, dari `main` (`62f52c7`). Tahap kedua Masjidil Haram menurut gambar pemilik (F12): 57 menjadi 65 persen di `docs/KEMIRIPAN-HARAM.md`. Lorong di gambar terletak tepat di balik dinding Mataf, jadi di permainan ia adalah lantai dasar di bawah teras, bukan terasnya.
+
+- **Tata letak** (`config/lorongMataf.ts`): 25 pilar lebar di bawah kaki lengkung lantai atas, 22 pilar dinding, 27 petak langit-langit. 216 tiang kecil di jalur itu dihapus dari lantai dasar (`hallCells`); tiang lantai Mataf di bawahnya tidak berubah (`ringCells`).
+- **Bentuk** (`render/haram/lorongMatafGeo.ts`, `LorongMataf.tsx`): langit-langit petak bintang berkubah, pilar berkepala sarang tawon, lantai berbintik bergaris hitam, pagar batu berpanel gelap di lima lubang tangga. Gambarnya dibuat sendiri (`lorongTexture`, `terrazzoTexture`), tanpa tulisan dan tanpa berkas baru untuk diunduh. Tidak digambar bagi pemain di atap.
+- **Dinding Mataf** sekarang berkerawang dan berbingkai juga di sisi dalamnya.
+- **Jalan otomatis** digeser ke tengah celah antarpilar; dua lengkung gerbang yang jatuh di tepi lorong (Al-Quds dan satu di selatan) dihapus.
+- **Segitiga per layar** (9 titik, 8 arah): paling banyak 295.000 di kualitas tinggi (Mataf barat; batasnya 300.000) dan 188.000 di kualitas rendah. Diukur sebelum garis hitam lantai disembunyikan dari lantai Mataf. Satu arah di lorong barat kualitas rendah tidak terbaca.
+- **Uji**: 1.189 test, pemeriksaan tipe dan build lulus; 7 uji jalan baru (`rute-lorong-mataf.json`) dan 18 di tepi Mataf lulus di Chrome; misi `umrah` selesai.
+- **Kekurangan**: kubah kecil di sekeliling kubah utama digambar datar; panel pagar tidak tembus pandang; semua ukuran perkiraan dari gambar.
+- **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Status**: menunggu persetujuan pemilik.
