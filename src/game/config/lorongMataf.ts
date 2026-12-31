@@ -1,6 +1,6 @@
 import { AISLES, MATAF_POLY, RING_ROOF, RING_SIDES, distPoly, distSeg, inPoly, ringDepth, type Pt } from './haram'
 import { DINDING, SISI_MATAF, titikSisi } from './dindingMataf'
-import { DOWN, holeOf, incline, rect } from './haramStairs'
+import { DOWN, holeOf, rect } from './haramStairs'
 
 /**
  * Lorong lantai dasar di belakang dinding Mataf, di bawah teras: lebar 15 sampai 20 m dan bebas tiang, diapit pilar lebar di sisi dalam dan pilar dinding di sisi Mataf,
@@ -43,22 +43,19 @@ export const pilarDalam = (): PilarLorong[] => TEPI.flatMap((i) => {
   })
 })
 
-/** lubang langit-langit di atas tangga teras: dimulai lebih awal daripada lubang teras karena langit-langitnya lebih rendah */
-export const lubangTangga = (): Pt[] => { const i = incline('tangga'); return rect(i, (L.bawah - 2.6) / (i.h1 - i.h0), 1.02, 0.3) }
-
 /** satu petak langit-langit: pusat, putaran, dan setengah ukurannya (sejajar deret pilar, dan ke arah Mataf) */
 export interface PetakLangit { x: number; z: number; ry: number; hw: number; hd: number; /** sisi cincinnya */ k: number }
 let PETAK: PetakLangit[] | null = null
-/** petak persegi terbesar di tiap modul pilar yang tidak keluar dari lorong, tidak menyentuh petak sisi sebelahnya, dan tidak memotong tangga teras */
+/** petak persegi terbesar di tiap modul pilar yang tidak keluar dari lorong, dan tidak menyentuh petak sisi sebelahnya */
 export function petakLangit(): PetakLangit[] {
   if (PETAK) return PETAK
-  const out: PetakLangit[] = [], tangga = lubangTangga()
+  const out: PetakLangit[] = []
   for (const s of RING_SIDES) {
     if (s.k >= 5 && s.k <= 7) continue
     const at = (u: number, d: number): Pt => [s.a[0] + s.u[0] * u - s.n[0] * d, s.a[1] + s.u[1] * u - s.n[1] * d]
     const boleh = (u: number, d: number) => {
       const [x, z] = at(u, d)
-      return inPoly(x, z, RING_ROOF) && distPoly(x, z, MATAF_POLY) > L.tepi && !(inPoly(x, z, tangga) || distPoly(x, z, tangga) < 0.7) && RING_SIDES.every((q) => q.k === s.k || ringDepth(s.k, x, z) - ringDepth(q.k, x, z) > 0.8)
+      return inPoly(x, z, RING_ROOF) && distPoly(x, z, MATAF_POLY) > L.tepi && RING_SIDES.every((q) => q.k === s.k || ringDepth(s.k, x, z) - ringDepth(q.k, x, z) > 0.8)
     }
     for (let m = 0; m < s.bays; m++) {
       const w = s.len / s.bays, a = m * w + L.balok, b = (m + 1) * w - L.balok, d0 = L.balok, n = Math.round((b - a) / 0.5)
@@ -108,7 +105,7 @@ export function lantaiLorong(): Pt[] {
   }
   return out
 }
-/** garis hitam melengkung di lantai: sejajar dinding Mataf pada jarak `d`, sudutnya dihaluskan; terputus di jalan turun dan tangga teras */
+/** garis hitam melengkung di lantai: sejajar dinding Mataf pada jarak `d`, sudutnya dihaluskan; terputus di jalan turun */
 export function garisHitam(d: number): Pt[][] {
   const g = TEPI.map((i) => ({ a: titikSisi(SISI_MATAF[i], 0, -d), u: SISI_MATAF[i].u })), akhir = SISI_MATAF[7]
   let p: Pt[] = [titikSisi(SISI_MATAF[2], 1.2, -d), ...g.slice(1).map((q, i) => potong(g[i].a, g[i].u, q.a, q.u)), titikSisi(akhir, akhir.L - 1.2, -d)]
@@ -116,7 +113,7 @@ export function garisHitam(d: number): Pt[][] {
   p = p.flatMap((b, i): Pt[] => { if (!i || i === p.length - 1) return [b]; const v = arah(b, p[i - 1]), w = arah(b, p[i + 1]); return [[b[0] + v[0] * 9, b[1] + v[1] * 9], b, [b[0] + w[0] * 9, b[1] + w[1] * 9]] })
   // Chaikin: tiap sudut dipotong seperempat, tiga kali
   for (let k = 0; k < 3; k++) p = [p[0], ...p.slice(1).flatMap((b, i): Pt[] => { const a = p[i]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]] }), p.at(-1)!]
-  const halang = [...DOWN.map(holeOf), rect(incline('tangga'), 0, 1, 0.1)], out: Pt[][] = [[]]
+  const halang = DOWN.map(holeOf), out: Pt[][] = [[]]
   for (let i = 1; i < p.length; i++) {
     const n = Math.max(1, Math.ceil(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) / 1.5))
     for (let j = i === 1 ? 0 : 1; j <= n; j++) {

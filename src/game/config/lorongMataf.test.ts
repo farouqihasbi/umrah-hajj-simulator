@@ -5,7 +5,7 @@ import { pagarLorong, rails } from '../data/haramVertikal'
 import { KELOMPOK_LORONG, lorongDatar, lorongKelompok } from '../render/haram/lorongMatafGeo'
 import { DINDING } from './dindingMataf'
 import { HH, MATAF_POLY, RING_ROOF, distPoly, distSeg, hallCells, inPoly, ringPiers } from './haram'
-import { DOWN, holeOf, incline, rect } from './haramStairs'
+import { DOWN, holeOf } from './haramStairs'
 import { LORONG_MATAF as L, diPetak, garisHitam, lantaiLorong, petakLangit, pilarDalam, pilarLorong } from './lorongMataf'
 
 const PILAR = [...pilarLorong(), ...pilarDalam()], sudut = (p: { x: number; z: number; ry: number; hw: number; hd: number }) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]) => diPetak(p, a * p.hw, b * p.hd))
@@ -15,7 +15,7 @@ test('lorong di bawah teras bebas dari tiang kecil, dan pilar lebarnya berdiri d
   expect(hallCells().filter((c) => inPoly(...c.p, RING_ROOF))).toHaveLength(0)
   expect(pilarLorong().length).toBeGreaterThan(20)
   for (const p of pilarLorong()) expect(Math.min(...ringPiers().map(([x, z]) => Math.hypot(x - p.x, z - p.z)))).toBeLessThan(1e-6)
-  for (const p of PILAR) { expect(blockedAt(p.x, 0, p.z)).not.toBeNull(); for (const i of DOWN) for (const q of sudut(p)) expect(inPoly(...q, holeOf(i))).toBe(false); for (const [x, z] of sudut(p)) expect(inPoly(x, z, rect(incline('tangga'), 0, 1))).toBe(false) }
+  for (const p of PILAR) { expect(blockedAt(p.x, 0, p.z)).not.toBeNull(); for (const i of DOWN) for (const q of sudut(p)) expect(inPoly(...q, holeOf(i))).toBe(false) }
   // pilar dinding menempel di belakang dinding, tidak menembus ke Mataf
   for (const p of pilarDalam()) for (const [x, z] of sudut(p)) expect(inPoly(x, z, MATAF_POLY) && distPoly(x, z, MATAF_POLY) > DINDING.tebal).toBe(false)
 })
@@ -23,13 +23,12 @@ test('rute jalan kaki lantai dasar lewat di celah antarpilar', () => {
   const N = new Map(HARAM_NAV.nodes.map((n) => [n.id, n]))
   for (const e of HARAM_NAV.edges) { const a = N.get(e.a)!, b = N.get(e.b)!; if (a.floor || b.floor) continue; for (const p of PILAR) expect(distSeg(p.x, p.z, a.pos, b.pos), `${e.a} → ${e.b}`).toBeGreaterThan(p.hw + 0.7) }
 })
-test('petak langit-langit: di dalam lorong, tidak saling menutup, tidak memotong tangga teras, dan tetap di bawah pelat', () => {
-  const P = petakLangit(), tangga = rect(incline('tangga'), 0.6, 1)
+test('petak langit-langit: di dalam lorong, tidak saling menutup, dan tetap di bawah pelat', () => {
+  const P = petakLangit()
   expect(P.length).toBeGreaterThan(22)
   for (const p of P) {
-    for (const [x, z] of sudut(p)) { expect(inPoly(x, z, RING_ROOF)).toBe(true); expect(distPoly(x, z, MATAF_POLY)).toBeGreaterThan(1.2); expect(inPoly(x, z, tangga)).toBe(false) }
+    for (const [x, z] of sudut(p)) { expect(inPoly(x, z, RING_ROOF)).toBe(true); expect(distPoly(x, z, MATAF_POLY)).toBeGreaterThan(1.2) }
     for (const q of P) if (q !== p) for (const [x, z] of sudut(q)) { const dx = x - p.x, dz = z - p.z, u = dx * Math.cos(p.ry) - dz * Math.sin(p.ry), v = dx * Math.sin(p.ry) + dz * Math.cos(p.ry); expect(Math.abs(u) < p.hw && Math.abs(v) < p.hd).toBe(false) }
-    for (const [x, z] of tangga) { const dx = x - p.x, dz = z - p.z; expect(Math.abs(dx * Math.cos(p.ry) - dz * Math.sin(p.ry)) < p.hw && Math.abs(dx * Math.sin(p.ry) + dz * Math.cos(p.ry)) < p.hd).toBe(false) }
   }
   // jendela dinding Mataf tidak tertutup langit-langit
   expect(L.bawah).toBeGreaterThan(Math.max(...DINDING.jendela.at.map((j) => j[2])))
@@ -44,7 +43,8 @@ test('lantai marmer dan garis hitamnya tidak menutup lubang tangga', () => {
 test('bentuknya ringan, tidak menembus pelat, dan pagarnya menggantikan pagar kuningan', () => {
   let n = 0
   const cek = (g: { getAttribute: (k: string) => { count: number; getY: (i: number) => number }; index: { count: number } | null }) => { const p = g.getAttribute('position'); n += (g.index?.count ?? p.count) / 3; for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getY(i))).toBe(true); expect(p.getY(i)).toBeLessThanOrEqual(HH.ceil + 1e-6) } }
-  for (const k of KELOMPOK_LORONG) for (const g of Object.values(lorongKelompok(k))) cek(g as never)
+  // `jauh` menggantikan `langit` bagi pemain di lantai Mataf, jadi keduanya tidak pernah digambar bersama
+  for (const k of KELOMPOK_LORONG) { const b = lorongKelompok(k); cek(b.badan as never); cek(b.langit as never); const m = n; cek(b.jauh as never); n = m; expect(b.jauh.getAttribute('position').count).toBeLessThan(0.6 * b.langit.getAttribute('position').count) }
   for (const g of Object.values(lorongDatar())) cek(g as never)
   expect(n).toBeLessThan(25000)
   expect(pagarLorong()).toHaveLength(15)

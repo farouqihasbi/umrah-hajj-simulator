@@ -1,8 +1,7 @@
-import { arcadeColumns } from '../config/dindingMataf'
 import { MATAF_Y } from '../config/turunMataf'
 import { describe, expect, test } from 'bun:test'
-import { GATES, MATAF_POLY, RING_ROOF, hallColumns, distPoly, inPoly, toFahd } from '../config/haram'
-import { INNER_RIDES } from '../config/haramEscalators'
+import { GATES, MATAF_POLY, RING_ROOF, distPoly, inPoly, toFahd } from '../config/haram'
+import { INNER_RIDES, ROOF_RIDES } from '../config/haramEscalators'
 import { incline } from '../config/haramStairs'
 import { MATAF } from '../config/world'
 import { newMission, stepMission } from '../logic/mission'
@@ -56,18 +55,21 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
     expect(Math.hypot(x - INTERIOR.mutawwif[0], z - INTERIOR.mutawwif[1])).toBeLessThan(4)
   })
 
-  test('dari kaki tangga teras ke tangga Mataf: mengikuti aturan titik jalan pun pemain tidak menabrak tiang atau naik lagi ke tangga', () => {
-    const at = ids.indexOf('mataf'), cols = [...hallColumns(), ...arcadeColumns()]
-    for (const x0 of [-77.2, -76.5, -75.8]) {
-      let m = { ...newMission(), index: at, zone: 'makkah' }, x = x0, z = 19.5
-      for (let i = 0; i < 2000 && m.wp < 6; i++) {
-        const [gx, gz] = INTERIOR_STEPS[at].route[m.wp], l = Math.hypot(gx - x, gz - z)
+  test('dari teras ke tangga Mataf lewat eskalator turun: mengikuti aturan titik jalan pun pemain tidak menabrak, tidak terbawa eskalator naik, dan tidak naik lagi', () => {
+    const at = ids.indexOf('turun'), turun = incline('turun_fahd'), [vx, vz] = INTERIOR.view, RIDES = [...INNER_RIDES, ...ROOF_RIDES]
+    for (const [dx, dz] of [[0, 0], [0.8, -0.8], [-0.8, 0.8]]) {
+      let m = { ...newMission(), index: at, zone: 'makkah' }, x = vx + dx, z = vz + dz, y = UPPER_Y
+      const naik: string[] = []
+      for (let i = 0; i < 12000 && !(m.index === at + 1 && INTERIOR_STEPS[at + 1].route[m.wp] === turun.bottom); i++) {
+        const [gx, gz] = INTERIOR_STEPS[m.index].route[m.wp], l = Math.hypot(gx - x, gz - z)
         x += ((gx - x) / l) * 0.1; z += ((gz - z) / l) * 0.1
-        m = stepMission(m, INTERIOR_STEPS, 'makkah', x, z, 0.05, false, {}, { level: 0 }).state
-        expect(blockedAt(x, 0, z), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBeNull()
-        for (const [a, b] of cols) if (Math.abs(a - x) < 2) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(1.4)
+        const lantai = y > UPPER_Y - 1 ? 1 : y > 1 ? 0.5 : 0
+        const r = RIDES.find((q) => Math.abs(q.from[1] - y) < 0.5 && x > q.on[0] && x < q.on[1] && z > q.on[2] && z < q.on[3])
+        if (r) { naik.push(`${r.group} ${r.up ? 'naik' : 'turun'}`); [x, , z] = r.to; y = Math.round((r.to[1] - 0.05) * 1000) / 1000 } else expect(blockedAt(x, y, z), `${m.index}/${m.wp} ${x.toFixed(1)}, ${y}, ${z.toFixed(1)}`).toBeNull()
+        m = stepMission(m, INTERIOR_STEPS, 'makkah', x, z, 0.05, false, {}, { level: lantai }).state
       }
-      expect(m.wp).toBeGreaterThanOrEqual(6)
+      expect(naik).toEqual(['selatan2 turun', 'selatan turun']); expect(y).toBe(0); expect(m.index).toBe(at + 1)
+      expect(Math.hypot(x - turun.top[0], z - turun.top[1])).toBeLessThan(3.1)
     }
   })
   test('tanpa menekan tombol, langkah "temui mutawwif" tidak selesai sendiri', () => {
@@ -99,22 +101,21 @@ describe('misi Eksplorasi Interior Masjidil Haram (master prompt V3 bagian 11)',
     expect(blockedAt(x, UPPER_Y, z)).toBeNull()
   })
 
-  test('rute misi bebas benda padat: tiap ruas jalan kaki (di luar eskalator dan tangga) tidak menembus dinding, tiang, pagar atau lubang lantai', () => {
-    const tangga = incline('tangga'), turun = incline('turun_fahd'), bad: string[] = []
+  test('rute misi bebas benda padat: tiap ruas jalan kaki (di luar eskalator dan tangga Mataf) tidak menembus dinding, tiang, pagar atau lubang lantai', () => {
+    const turun = incline('turun_fahd'), bad: string[] = []
     let prev = INTERIOR.start, floor = 0
     for (const st of INTERIOR_STEPS) st.route.forEach((p, i) => {
-      // langkah "naik": eskalator ke mezanin, jalan berbalik di mezanin, lalu ruas terakhirnya eskalator ke lantai atas; ruas puncak ke kaki tangga di langkah "turun" adalah tangga
-      const ride = st.id === 'naik' && (i === st.route.length - 4 || i === st.route.length - 1), stairs = st.id === 'turun' && p === tangga.bottom || p === turun.bottom
+      // langkah "naik" dan "turun": dua ruas eskalator dengan jalan berbalik di mezanin di antaranya
+      const ride = (st.id === 'naik' || st.id === 'turun') && (i === st.route.length - 4 || i === st.route.length - 1), stairs = p === turun.bottom
       if (!ride && !stairs) {
         const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]), n = Math.max(1, Math.ceil(d / 0.5))
-        // titik puncak tangga sendiri adalah tepi lubang tangga, jadi ruas menuju ke sana diperiksa sampai setengah meter sebelumnya
-        for (let k = 0; k <= (p === tangga.top ? n - 1 : n); k++) {
+        for (let k = 0; k <= n; k++) {
           const x = prev[0] + ((p[0] - prev[0]) * k) / n, z = prev[1] + ((p[1] - prev[1]) * k) / n, why = blockedAt(x, floor < 0 ? MATAF_Y : floor * UPPER_Y, z)
           if (why) { bad.push(`${st.id}[${i}] ${why} di ${x.toFixed(1)}, ${z.toFixed(1)} (lantai ${floor})`); break }
         }
       }
-      if (ride) floor += 0.5
-      if (stairs) floor = p === turun.bottom ? -1 : 0
+      if (ride) floor += st.id === 'naik' ? 0.5 : -0.5
+      if (stairs) floor = -1
       prev = p
     })
     expect(bad).toEqual([])

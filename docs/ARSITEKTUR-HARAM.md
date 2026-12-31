@@ -201,7 +201,7 @@ Eskalator dalam di bagian ini sudah diganti dua ruas lewat mezanin (2026-12-26):
 | Bukaan di lantai atas | lubang sungguhan 3,9 × 6,04 di pelat lantai 2 per kelompok, berpagar di tiga sisi, terbuka di sisi puncak | akibat bentuk; tinggi bebas 2,6 di bawah pelat |
 | Tiang | 16 tiang lantai dasar dan 16 tiang lantai atas (dalam 3 m dari lajur) ditiadakan; deret tiang di depan kaki eskalator tetap | akibat rancangan |
 | Eskalator lama di sisi barat cincin lama | dihapus; tiang-tiang di tempat itu kembali teratur | penempatan simulasi yang ternyata tidak sesuai sumber |
-| Misi pengenalan interior | masuk lewat Gerbang Raja Fahd (79), baca papan arah, naik eskalator dalam sisi utara, jalan lurus di lorong tengah lantai atas sampai pagar teras, turun lewat tangga teras, ke Mataf | mengikuti letak eskalator yang baru; jumlah dan urutan langkah misi tidak berubah |
+| Misi pengenalan interior | masuk lewat Gerbang Raja Fahd (79), baca papan arah, naik eskalator dalam sisi utara, jalan lurus di lorong tengah lantai atas sampai pagar teras, kembali ke gerbang dan turun lewat eskalator dalam sisi selatan (sejak 2026-12-31; dulu lewat tangga teras yang karangan), lalu lorong tengah ke Mataf | mengikuti letak eskalator yang baru; jumlah dan urutan langkah misi tidak berubah |
 | Papan | papan gantung tiga bahasa di depan tiap kelompok, penunjuk "naik" dan "turun" di tiap lajur, baris "Eskalator" di semua papan arah | SPESIFIKASI: Arab, Inggris, Indonesia |
 
 ### Temuan yang belum dibangun
@@ -212,7 +212,7 @@ Eskalator dalam di bagian ini sudah diganti dua ruas lewat mezanin (2026-12-26):
 | Gerbang 16 Al-Arqam | bangunan eskalator ke lantai satu Mas'a di titik gerbang | "Al-Arqam Escalator Gate", lantai dasar, ramah kursi roda, di (158,6; 2,4) [G1]; lift di tangga Al-Arqam [M2] | **dibangun 2026-12-24**: eskalator dan satu lift (bentuk dan letak persis lift perkiraan) |
 | Marwah, Gerbang 25 | tangga ke lantai satu Mas'a, 6 m dari titik gerbang | pintu lantai dasar dan lantai satu di (122,0; −309,4) [G1]; lift di tangga Marwah [M2]; jembatan Marwah [M3] | **sebagian dibangun 2026-12-24**: tangga, satu lift dan pintu lantai satu; pintu lantai dasar dan jembatan belum |
 | Dua bangunan eskalator Raja Fahd | berhenti di lantai atas (10,5) | melayani lantai satu **dan atap**; tiga lantai [P1][W1] | atap masjid sudah ada (2026-12-26), tetapi sambungan dari kedua bangunan ini belum dibuat |
-| Lift sisi barat, tangga teras barat, ramp ruang salat barat | (−90; 22,5), (−76,5; 20,5→37,5), (−160→−93; 31,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan |
+| Lift sisi barat | (−90; 22,5) | **tidak ada sumber letaknya** | tetap penempatan simulasi sampai ada denah atau foto lapangan; tangga teras barat dan ramp ruang salat barat yang juga tanpa sumber dihapus 2026-12-31 |
 | Lain-lain | belum ada | Jembatan Shubaika dan Raqubah, eskalator Safa, enam lift Mataf–Mas'a, pintu lower level di kiri-kanan Gerbang 79 (pintu mezaninnya, 78 dan 80, sudah dibangun 2026-12-26) [M3][M4][S5][G1] | letak tepatnya belum terbaca, atau perlu tingkat yang belum ada |
 
 ## Ka'bah: bentuk mengikuti gambar acuan (2026-12-24)
@@ -337,7 +337,6 @@ Diminta pemilik proyek: "Saya merasa tinggi lantai 1 nya kok rendah ya". Keputus
 | Mezanin atas | 15,75, di tempat yang sama | OpenStreetMap `level=1.5`; tinggi perkiraan |
 | Pintu 78 (utara) dan 80 (selatan) | di mezanin, dicapai lewat tangga luar | node 8783651802 dan 6286957781, keduanya `level=0.5`; penunjuk di peta: "سلم الملك فهد رقم 80" |
 | Tangga dan eskalator | dari lantai dasar ke mezanin, berbalik, lalu ke lantai atas; sama dari lantai atas ke atap | arah dan sumbunya dari peta. Kaki eskalator 44 m dari sumbu gerbang, di peta 50 m |
-| Tangga teras barat, ramp barat | tangga tetap; ramp 73,5 m supaya tetap 1:7 | penempatan simulasi |
 
 Basemen sayap Raja Fahd (4,30 m [N3]) sudah dibuat (`docs/RISET-INTERIOR-HARAM.md`, temuan 3); basemen bangunan lama (3,5 m [N1]) **belum**. Mezanin Mas'a baru ada di Pintu 15; mezanin Perluasan Raja Abdullah belum.
 Kursi roda tidak bisa ke mezanin: di peta hanya ada tangga dan eskalator di sana.

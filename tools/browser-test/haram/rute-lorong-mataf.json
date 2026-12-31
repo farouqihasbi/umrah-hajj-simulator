@@ -50,11 +50,31 @@
   "ok": true
  },
  {
-  "n": "Lorong di bawah teras: naik tangga teras lewat lubang langit-langit",
+  "n": "Bekas tangga teras: di lantai dasar pemain lewat terus dan tidak naik",
   "q": "autopilot=uji&mode=free&spawn=-76.50,19.00&y=0&to=-76.50,39.50",
   "end": [
    -76.5,
    39.5
+  ],
+  "hy": 0,
+  "ok": true
+ },
+ {
+  "n": "Bekas lubang tangga teras: di teras lantainya utuh",
+  "q": "autopilot=uji&mode=free&spawn=-76.50,19.00&y=10.5&to=-76.50,40.50",
+  "end": [
+   -76.5,
+   40.5
+  ],
+  "hy": 10.5,
+  "ok": true
+ },
+ {
+  "n": "Bekas lubang ramp: lantai atas ruang salat barat utuh",
+  "q": "autopilot=uji&mode=free&spawn=-118.00,31.50&y=10.5&to=-93.00,31.50",
+  "end": [
+   -93,
+   31.5
   ],
   "hy": 10.5,
   "ok": true

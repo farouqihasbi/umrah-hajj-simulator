@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { DINDING } from '../../config/dindingMataf'
 import { HH, RING_SIDES, type Pt } from '../../config/haram'
-import { LORONG_MATAF as L, diPetak, garisHitam, garisLorong, lantaiLorong, lubangTangga, petakLangit, pilarDalam, pilarLorong, type PetakLangit, type PilarLorong } from '../../config/lorongMataf'
+import { LORONG_MATAF as L, diPetak, garisHitam, garisLorong, lantaiLorong, petakLangit, pilarDalam, pilarLorong, type PetakLangit, type PilarLorong } from '../../config/lorongMataf'
 import { pagarLorong } from '../../data/haramVertikal'
 import { capGeo } from './geo'
 
@@ -55,8 +55,8 @@ function pilar(q: Rakit, p: PilarLorong) {
 
 /** bingkai bertingkat petak langit-langit: [masuk dari tepi, tinggi, gambar ruas menuju titik ini] */
 const TANGGA: [number, number, keyof typeof GAMBAR][] = [[0, L.bawah, 'krem'], [0, L.bawah + 0.26, 'krem'], [0.34, L.bawah + 0.26, 'kerawang'], [0.34, L.bawah + 0.4, 'celah'], [0.72, L.bawah + 0.4, 'krem'], [0.72, L.panel - 0.1, 'krem'], [0.98, L.panel, 'sulur']]
-/** satu petak: bingkai bertingkat, lalu bidang bintang dari ubin ±4 m yang masing-masing berkubah kecil sungguhan di tengahnya */
-function petak(q: Rakit, p: PetakLangit) {
+/** satu petak: bingkai bertingkat, lalu bidang bintang dari ubin ±4 m yang masing-masing berkubah kecil sungguhan di tengahnya; `ringan` = kubahnya hanya gambar datar */
+function petak(q: Rakit, p: PetakLangit, ringan = false) {
   const at = (u: number, v: number, y: number): V3 => { const [x, z] = diPetak(p, u, v); return [x, y, z] }, bawah: V3 = [0, -1, 0]
   const sisi = (e0: number, y0: number, e1: number, y1: number, uv: Uv) => {
     for (const [a, b, l, w] of [[1, 0, p.hw, p.hd], [0, 1, p.hd, p.hw]] as const) for (const s of [-1, 1]) {
@@ -77,6 +77,7 @@ function petak(q: Rakit, p: PetakLangit) {
     for (let k = 0; k < 4; k++) { const c = pojok[k], A = segi[2 * k], B = segi[2 * k + 1], C = segi[(2 * k + 2) % 8]; t3(c, A, B); t3(c, B, C); t3(c, C, pojok[(k + 1) % 4]) }
     // kubah kecil: dua susun, lalu tutup datar
     const susun = [[1, 0], [0.82, 0.24], [0.4, 0.4]] as const, d = (i: number, r: number): [number, number] => [k0 + ((k1 - k0) * (1 + (segi[i][0] / R) * r * 0.92)) / 2, l0 + ((l1 - l0) * (1 + (segi[i][1] / R) * r * 0.92)) / 2]
+    if (ringan) { for (let m = 1; m < 7; m++) q.segitiga([0, m, m + 1].map((i) => T(segi[i][0], segi[i][1])), [0, m, m + 1].map((i) => d(i, 1)), bawah); continue }
     for (let m = 0; m < 8; m++) {
       const o = (m + 1) % 8, P = (i: number, k: number): V3 => T(segi[i][0] * susun[k][0], segi[i][1] * susun[k][0], y + susun[k][1])
       for (let k = 0; k < 2; k++) { const r0 = susun[k][0], r1 = susun[k + 1][0]; q.segitiga([P(m, k), P(o, k), P(o, k + 1)], [d(m, r0), d(o, r0), d(o, r1)], bawah); q.segitiga([P(m, k), P(o, k + 1), P(m, k + 1)], [d(m, r0), d(o, r1), d(m, r1)], bawah) }
@@ -117,20 +118,21 @@ export const KELOMPOK_LORONG = [[13, 0, 1], [2, 3, 4], [8, 9, 10, 11], [12]] as 
 const sisiTerdekat = (x: number, z: number) => { let k = 0, d = Infinity; for (const s of RING_SIDES) { const v = Math.hypot((s.a[0] + s.b[0]) / 2 - x, (s.a[1] + s.b[1]) / 2 - z); if (v < d) { d = v; k = s.k } } return k }
 /** pilar dan petak langit-langit satu kelompok */
 export function lorongKelompok(sisi: readonly number[]) {
-  const badan = new Rakit(), langit = new Rakit()
+  const badan = new Rakit(), langit = new Rakit(), jauh = new Rakit()
   for (const p of [...pilarLorong(), ...pilarDalam()]) if (sisi.includes(sisiTerdekat(p.x, p.z))) pilar(badan, p)
   for (const r of pagarLorong()) if (sisi.includes(sisiTerdekat((r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2))) pagar(badan, r)
-  for (const p of petakLangit()) if (sisi.includes(p.k)) petak(langit, p)
-  return { badan: badan.geometri(), langit: langit.geometri() }
+  for (const p of petakLangit()) if (sisi.includes(p.k)) { petak(langit, p); petak(jauh, p, true) }
+  // `jauh` dipakai bagi pemain di lantai Mataf, yang hanya melihatnya lewat bukaan dinding
+  return { badan: badan.geometri(), langit: langit.geometri(), jauh: jauh.geometri() }
 }
 /** bidang yang menyambung di seluruh lorong: langit-langit polos di antara petak beserta bibirnya, lantai, dan garis hitam di lantai */
 export function lorongDatar() {
-  const luar = garisLorong(DINDING.tebal, 1.35), tangga = lubangTangga(), petak4 = petakLangit().map((p) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]) => diPetak(p, a * p.hw, b * p.hd)))
-  const bibir = new Rakit(); tegak(bibir, luar, L.bawah, HH.ceil, true); tegak(bibir, tangga, L.bawah, HH.ceil, false)
+  const luar = garisLorong(DINDING.tebal, 1.35), petak4 = petakLangit().map((p) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]) => diPetak(p, a * p.hw, b * p.hd)))
+  const bibir = new Rakit(); tegak(bibir, luar, L.bawah, HH.ceil, true)
   const garis = new Rakit(), y = L.lantai + 0.006
   for (const d of L.garis.d) for (const r of garisHitam(d)) {
     const tepi = r.map((p, i): [V3, V3] => { const a = r[Math.max(0, i - 1)], b = r[Math.min(r.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: Pt = [(-(b[1] - a[1]) / l) * L.garis.hw, ((b[0] - a[0]) / l) * L.garis.hw]; return [[p[0] + n[0], y, p[1] + n[1]], [p[0] - n[0], y, p[1] - n[1]]] })
     for (let i = 1; i < tepi.length; i++) garis.muka(tepi[i - 1][0], tepi[i][0], tepi[i][1], tepi[i - 1][1], [0, 0, 1, 1], [0, 1, 0])
   }
-  return { polos: bidang(luar, [...petak4, tangga], L.bawah, false, 6), bibir: bibir.geometri(), lantai: bidang(lantaiLorong(), [], L.lantai, true, 3), garis: garis.geometri() }
+  return { polos: bidang(luar, petak4, L.bawah, false, 6), bibir: bibir.geometri(), lantai: bidang(lantaiLorong(), [], L.lantai, true, 3), garis: garis.geometri() }
 }

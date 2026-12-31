@@ -31,7 +31,8 @@ export function LorongMataf({ night = false }: { night?: boolean }) {
         {g.kelompok.map((b, i) => (
           <group key={i}>
             <mesh geometry={b.badan} receiveShadow><meshStandardMaterial map={g.gambar} emissiveMap={g.gambar} emissive="#fff4e2" emissiveIntensity={night ? 0.2 : 0.1} roughness={0.6} userData={{ noBrick: true }} /></mesh>
-            <mesh geometry={b.langit} material={langit} />
+            <ShowWhen when={(y) => y > -2}><mesh geometry={b.langit} material={langit} /></ShowWhen>
+            <ShowWhen when={(y) => y <= -2}><mesh geometry={b.jauh} material={langit} /></ShowWhen>
           </group>
         ))}
         <mesh geometry={g.datar.polos} material={polos} />
