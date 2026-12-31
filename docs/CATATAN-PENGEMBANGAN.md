@@ -2221,3 +2221,17 @@ Cabang `claude/quba-dalam`, disetujui pemilik dan ditayangkan 2026-12-31. Acuann
 - **Kekurangan**: ukuran perkiraan; bidang kaligrafi kosong menunggu berkas yang diperiksa pemilik; balkon hanya dilihat; papan "Area Shalat Pria" pindah ke lengkung samping supaya mihrab terlihat; belum diuji di HP sungguhan dan Safari. Foto [Q8] memperlihatkan karpet krem, lampu tiga cincin, marmer merah dan tenda; di sini mengikuti gambar pemilik.
 
 **Belum dikerjakan dari 17 gambar itu**: pintu merah-emas di dalam ceruk stalaktit dan tugu marmer bergulung di dinding samping; pagar, tangga dan pohon kurma di luar; lingkungan sekitarnya menurut denah dari atas.
+
+## Muqarnas lain: gerbang, menara dan kubah (2026-12-31)
+
+Cabang `claude/muqarnas`, dari `main` (`89b1617`). Permintaan pemilik: lanjut ke muqarnas yang lain. Semuanya permukaan NURBS dari `tools/rhino/ukiran_lain.py`, dirakit di Blender.
+
+- **Enam gerbang lengkung tiga Masjid Quba**: papan bercorak bintang di atas pintu diganti relung empat tingkat dengan tudung beralur (`qb_gerbang`). Bingkainya maju dari dinding di atas pilaster batu, dan daun pintunya merah-emas tanpa tulisan.
+- **Balkon empat menara Masjid Quba**: konsol tiga tingkat yang sungguh berbentuk (`qb_balkon`), sebelumnya gambar datar.
+- **Kubah sayap Raja Fahd**: peralihan persegi ke lingkaran kini pendentif delapan tingkat, dengan dinding bata merah muda di antaranya (`ih_kubah`). Supaya muat, tambur dan cangkang dalamnya naik 1,9 m; puncak dalam menjadi 11,9 m di atas plafon.
+- **Balkon menara Masjidil Haram**: konsol yang sama, satu modul dipakai bersama (`menara_konsol`), berbentuk penuh sampai 65 m.
+- **Diperbaiki sekalian**: kepala tiang dalam Quba di samping gerbang menembus relung pintu, jadi dirampingkan.
+- **Berkas**: `fasad_haram.glb` 3,02 MiB, sehingga batas ujinya naik dari 3 menjadi 3,1 MiB; `interior_haram.glb` 1.016 KB (sebelumnya 870 KB); `quba.glb` 1.256 KB. Ketiganya dimuat per kawasan, bukan di awal.
+- **Beban** (kualitas tinggi, 960 × 600): gerbang Quba 201 ribu segitiga, kubah 197 ribu, menara Masjidil Haram 66 ribu. Angkanya berubah menurut jumlah jamaah yang sedang tampak. Batasnya 300 ribu.
+- **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `quba`, `interior` (pria) dan `hari1` (pria dan wanita) selesai di Chrome.
+- **Kekurangan**: ukuran dan jumlah sel perkiraan; warna bata dari satu foto. Muqarnas kepala tiang, pita gerbang dan ceruk dinding di Masjidil Haram, serta pelipit dinding Masjid Nabawi, masih gambar datar. Belum diuji di HP sungguhan dan Safari.

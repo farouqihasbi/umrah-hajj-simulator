@@ -31,6 +31,7 @@ ORN = json.load(open(os.path.join(HERE, '../rhino/ornamen.json'), encoding='utf8
 # ukuran modul dari Rhino (tools/rhino/interior.json), dipakai untuk susunan bake
 PARAM = json.load(open(os.path.join(HERE, '../rhino/interior.json'), encoding='utf8'))['modul']
 BAY, H = PARAM['riwaq']['bentang'], 9.9
+PENDENTIF = json.load(open(os.path.join(HERE, '../rhino/out/ukir_pendentif.json'), encoding='utf8'))['ukuran']
 
 # ---------------------------------------------------------------- atlas
 GD, GM, GL = (142, 102, 34), (222, 174, 74), (250, 222, 140); LG = 150
@@ -39,7 +40,7 @@ KREM_C = (238, 229, 206)
 HIJAU_K, HIJAU_T, HIJAU_M = (30, 106, 76), (22, 84, 60), (66, 150, 112)       # karpet: dasar, gelap, motif
 A = Atlas(1024)
 A.region('muka', 0, 0, 512, 176); A.region('batu', 0, 184, 512, 48); A.region('pita', 0, 240, 512, 48)
-A.region('panel', 0, 296, 256, 256); A.region('kisi', 560, 640, 248, 248); A.region('kayu', 784, 128, 120, 120); A.region('zigzag', 520, 0, 256, 24); A.region('relung', 520, 32, 256, 48); A.region('langit_kubah', 0, 600, 416, 416)
+A.region('panel', 0, 296, 256, 256); A.region('kisi', 560, 640, 248, 248); A.region('kayu', 784, 128, 120, 120); A.region('zigzag', 520, 0, 256, 24); A.region('relung', 520, 32, 256, 48); A.region('langit_kubah', 0, 600, 416, 416); A.region('batu_merah', 424, 600, 128, 416)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap', 'bingkai', 'merah', 'logam', 'krem', 'sage', 'cokelat', 'emas_tua')): A.region(n, 950, i * 60, 52, 52)
 # dua gaya lantai dasar: akhiran _c = perluasan Saudi pertama (krem, garis emas), _f = sayap Raja Fahd (putih)
 A.region('muka_c', 264, 296, 440, 150); A.region('muka_f', 264, 452, 440, 142); A.region('panel_f', 712, 296, 228, 228); A.region('ceruk_c', 520, 92, 88, 196); A.region('ceruk_f', 616, 92, 88, 196)
@@ -188,7 +189,14 @@ for k in range(2):
     K.line(pk(p8), 2, (196, 170, 96), 150, 225, 0)
     K.line(pk([(k * 128, 30), (k * 128, 300)]), 2, HIJAU_T, 110, 235, 0)
 karpet_tex = K.bake(OUT, 'karpet_interior', 1.2)
+# batu merah muda di antara pendentif kubah: digambar rebah (tinggi dinding ke kanan, panjangnya ke bawah), delapan lapis batu berselang. Dilukis paling akhir: corak kisi di sebelahnya meluber ke petak ini
+fill('batu_merah', (176, 128, 116), 110, 150, 0)
+for i in range(8):
+    for j in range(-1, 12):
+        v = (i * 7 + j * 5) % 9 - 4; y0 = (j + (i % 2) / 2) * 34.67; A.poly(px('batu_merah', [(i * 16 + 1, max(-1, y0 + 1)), (i * 16 + 15, max(-1, y0 + 1)), (i * 16 + 15, min(417, y0 + 33.67)), (i * 16 + 1, min(417, y0 + 33.67))]), (212 + v, 164 + v, 150 + v), 128, 120, 0)
 atlas = A.bake(OUT, 'atlas_interior', 2.0)
+# petak bata harus terlukis utuh: pernah hitam karena dilukis setelah lembarnya tersimpan, dan pernah bercorak bintang karena kisi di sebelahnya meluber
+_x, _y, _w, _h = (int(v * A.S) for v in A.at['batu_merah']); _b = np.asarray(A.c)[_y + 4:_y + _h - 4, _x + 4:_x + _w - 4, :3].astype(int); assert _b[..., 0].min() > 150 and (_b[..., 0] - _b[..., 2]).max() < 80, 'petak batu_merah cacat'
 
 # lantai bangunan pertama, dua kali dua petak tiang (±10 x 10 m) seperti pada foto (referensi/interior/SUMBER.md, haram-00): papan catur ±1,7 m, yaitu bidang batu kuning gading berisi 3 x 3 ubin
 # selang-seling dengan bidang marmer putih berurat berbingkai kelabu kehijauan dan bujur sangkar kecil di tengahnya. Ukuran petaknya perkiraan.
@@ -218,7 +226,13 @@ O = V(0, 0, 0); NZ = V(0, 0, 1); ONE = (0, 0, 1, 1)
 def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 
-def dari_rhino(modul, lod): return baca_rhino(os.path.join(RH, f'interior_{modul}.json'), lod, uv, lambda q: 'panel' if q['uv'] == 'panel' else q['b'])
+def dari_rhino(modul, lod):
+    m = baca_rhino(os.path.join(RH, f'interior_{modul}.json'), lod, uv, lambda q: 'panel' if q['uv'] == 'panel' else q['b'], pakai=lambda q: q['n'] != 'muqarnas')
+    if modul != 'kubah': return m
+    # peralihan dari persegi ke lingkaran: pendentif muqarnas NURBS dari ukiran_lain.py; tambur dan cangkangnya naik setinggi selisihnya
+    for v in m.v: v.y += PENDENTIF['naik']
+    k = baca_rhino(os.path.join(RH, 'ukir_pendentif.json'), lod, uv, lambda q: 'ornamen'); b = len(m.v); m.v += k.v; m.f += [(a, [i + b for i in f], t) for a, f, t in k.f]
+    return m
 
 
 # ---------------------------------------------------------------- benda sederhana (dibuat di Blender)
@@ -415,13 +429,13 @@ for q in temp: bpy.data.objects.remove(q)
 temp.clear(); o.location = (0, 0, 0)
 
 # sisi dalam kubah: berdiri di tepi bukaan plafon lantai atas (y = 0 di sini). Cahaya masuk dari jendela tambur (langit) dan dari ruang di bawahnya
-KB = PARAM['kubah']; wk = KB['bentang'] / 2; rk = wk - KB['sayap']
+KB = PARAM['kubah']; wk = KB['bentang'] / 2; rk = wk - KB['sayap']; dk = KB['dalam'] + PENDENTIF['naik']
 kotak_sementara(-30, 30, -HA - .5, -HA, -30, 30, 'lantai')
 m = Mesh(); F = world_frame()
 for x0, x1, z0, z1 in ((-30, -wk, -30, 30), (wk, 30, -30, 30), (-wk, wk, -30, -wk), (-wk, wk, wk, 30)): m.box('marmer', F, x0, x1, -z1, -z0, 0, .3, ONE, back=True)
 temp.append(to_object('t_plafon', m, M))
 for k in range(8):
-    a = math.pi * 2 * (k + .5) / 8; lampu_titik(math.cos(a) * (rk - .9), KB['dalam'] + KB['awal'] * .55, math.sin(a) * (rk - .9), 2600, .9)
+    a = math.pi * 2 * (k + .5) / 8; lampu_titik(math.cos(a) * (rk - .9), dk + KB['awal'] * .55, math.sin(a) * (rk - .9), 2600, .9)
 lampu_titik(0, -HA + 3.2, 0, 9000, 1.6)
 o = objs['kubah_lod0']; o.hide_render = False
 warna['kubah_lod0'] = simpan_warna(o, bake_titik(o), lo=.56)

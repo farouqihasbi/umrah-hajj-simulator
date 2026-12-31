@@ -1,5 +1,5 @@
 import { BALKON, LEMARI_TINGGI, QB, QUBA_BAY, QUBA_BIG, QUBA_GATE, QUBA_LINES, QUBA_WALL, QUBA_WALLS, qrow, qubaPiers, qx, qz, solidRuns } from '../../config/madinah'
-import { KUBAH_KECIL as KUBAH, LUAR } from '../../config/qubaLuar'
+import { GERBANG_SISI, GERBANG_UTARA, KUBAH_KECIL as KUBAH, LUAR, MENARA } from '../../config/qubaLuar'
 import type { Mod, ModSpec } from '../haram/modules'
 import type { QdName } from './qubaDalamGeo'
 
@@ -9,13 +9,15 @@ import type { QdName } from './qubaDalamGeo'
  * Data murni: dipakai tampilan, tabrakan, tes, dan susunan bake cahaya (tools/blender/quba_tata.ts).
  */
 export type QubaModName = 'qb_tiang' | 'qb_lengkung' | 'qb_lengkung_besar' | 'qb_pita_besar' | 'qb_muka_besar' | 'qb_kubah_kecil' | 'qb_layar' | 'qb_kubah_besar' | 'qb_kubah_utama'
-  | 'qb_gugus' | 'qb_jendela' | 'qb_lemari' | 'qb_relung' | 'qb_ukir_mimbar'
+  | 'qb_gugus' | 'qb_jendela' | 'qb_lemari' | 'qb_relung' | 'qb_ukir_mimbar' | 'qb_gerbang' | 'qb_balkon'
 export const QUBA_MODULES: Record<QubaModName, ModSpec> = {
   qb_tiang: { lod: [9, 30], r: 2.8, cy: 2.5, far: 130 }, qb_lengkung: { lod: [14, 38], r: 3.8, cy: 7.1, far: 160 }, qb_lengkung_besar: { lod: [24, 55], r: 6.9, cy: 8.2, far: 130 }, qb_pita_besar: { lod: [24, 55], r: 6.9, cy: 8.2, far: 130 }, qb_muka_besar: { lod: [24, 55], r: 8.3, cy: 8.6, far: 200 },
   qb_kubah_kecil: { lod: [14, 34], r: 4.4, cy: 8.1, far: 90 }, qb_layar: { lod: [14, 34], r: 4, cy: 7, far: 90 }, qb_kubah_besar: { lod: [26, 55], r: 9.6, cy: 11.5, far: 130 }, qb_kubah_utama: { lod: [30, 60], r: 12, cy: 14.5, far: 130 },
   qb_gugus: { lod: [30, 60], r: 3, cy: 4.9, far: 130 }, qb_jendela: { lod: [14, 40], r: 1.6, cy: 1.2, far: 160 }, qb_lemari: { lod: [10, 30], r: 2, cy: 1.35, far: 80 },
   // ukiran NURBS (tools/rhino/ukiran_quba.py): relung mihrab bermuqarnas, tritisan dan mahkota mimbar
   qb_relung: { lod: [14, 40], r: 3, cy: 2.5, far: 130 }, qb_ukir_mimbar: { lod: [12, 34], r: 3.6, cy: 3.9, far: 110 },
+  // ukiran di muka luar (tools/rhino/ukiran_lain.py): relung bermuqarnas dan bertudung kerang di atas gerbang, dan konsol balkon menara (satuan: apotema pagar 1, tinggi 1)
+  qb_gerbang: { lod: [28, 70], r: 2.9, cy: 7.8 }, qb_balkon: { lod: [48, 130], r: 1.25, cy: 0.5 },
 }
 /** isi ruang dalam yang digambar lewat kode (qubaDalamGeo.ts) */
 export const QUBA_DALAM_MODULES: Record<QdName, ModSpec> = {
@@ -46,14 +48,15 @@ const WINDOWS: [number, number, number][] = [
 export const LAMP_Y = 16.2, LAMP_TOP = { besar: 17.9, utama: 23.9 }
 export const QUBA_LAMPS = B.d.flatMap((d) => B.x.map((x) => ({ x, d, top: x === 0 && d === B.d[0] ? LAMP_TOP.utama : LAMP_TOP.besar })))
 
+const RAMPING = 0.74
 export function qubaMods(): Record<QubaModName, Mod[]> {
   const big = B.d.flatMap((d) => B.x.map((x) => ({ x, d, main: x === 0 && d === B.d[0] })))
   const face = W.qibla, ext = W.t / 2 + 0.01
   // lengkung yang menempel di dinding luar hanya digambar separuhnya ke dalam; muka luarnya rata
   const tepi = (x: number, d: number, ry: number, len = 1): Mod => { const u = Math.abs(d - qrow(10)) < 0.01, o = 0.255; return at(u ? x : x - Math.sign(x) * o, u ? d - o : d, 0, ry, [len, 1, 0.5]) }
   return {
-    // tiang di dinding luar dipipihkan supaya kepalanya tidak menembus muka luar
-    qb_tiang: qubaPiers().map(([x, z]) => { const s = Math.abs(x - qx(0)) > 26, u = z < qz(92); return { p: [x, 0, z], ...((s || u) && { s: [s ? 0.8 : 1, 1, u ? 0.8 : 1] }) } }),
+    // tiang di dinding luar dipipihkan supaya kepalanya tidak menembus muka luar, dan yang di samping gerbang juga dirampingkan supaya tidak masuk ke relung pintunya
+    qb_tiang: qubaPiers().map(([x, z]) => { const s = Math.abs(x - qx(0)) > 26, u = z < qz(92), gs = s && GERBANG_SISI.some((g) => Math.abs(qz(g.d) - z) < 3), gu = u && GERBANG_UTARA.some((c) => Math.abs(qx(c) - x) < 3); return { p: [x, 0, z], ...((s || u) && { s: [gu ? RAMPING : s ? 0.8 : 1, 1, gs ? RAMPING : u ? 0.8 : 1] }) } }),
     qb_lengkung: [
       ...[...B.side, ...range(2, 6).map(qrow)].flatMap((d) => two([4 * QUBA_BAY]).map((x) => at(x, d))), ...range(2, 6).flatMap((k) => two([3 * QUBA_BAY]).map((x) => at(x, qrow(k)))),
       ...[6, 7, 8, 9].flatMap((k) => NINE.map((x) => at(x, qrow(k)))),
@@ -72,6 +75,8 @@ export function qubaMods(): Record<QubaModName, Mod[]> {
     qb_jendela: WINDOWS.map(([x, d, ry]) => at(x - Math.sin(ry) * ext, d + Math.cos(ry) * ext, 5, ry + Math.PI)),
     qb_lemari: [...two([10.6, 13.1, 15.6, 18.1]).map((x) => at(x, face + 0.28, 0, Math.PI)), ...[8.05, 13.98, 22.42, 28.36].flatMap((d) => [-1, 1].map((s) => at(s * 25.6, d, 0, -s * Q)))],
     qb_relung: [{ p: DINDING_KIBLAT.p, ry: Math.PI }], qb_ukir_mimbar: [MIMBAR],
+    qb_gerbang: [...GERBANG_SISI.flatMap((g) => [-1, 1].map((s) => at(s * LUAR.x, g.d, 0, s * Q))), ...GERBANG_UTARA.map((x) => at(x, LUAR.utara, 0, Math.PI))],
+    qb_balkon: MENARA.flatMap(([x, z]) => LUAR.menara.balkon.map((b): Mod => ({ p: [x, b.y, z], s: [b.a, b.h, b.a] }))),
   }
 }
 /** letak dinding kiblat berhias dan jarak bidang kaligrafi di kedua lengkung sampingnya */

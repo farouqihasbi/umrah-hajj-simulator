@@ -148,7 +148,7 @@ def daun(m, S, tingkat):
 
 
 def ukir(n, lod):
-    p = os.path.join(RH, f'ukir_{n}.json'); m = baca_rhino(p, lod, uv, cermin_z=n == 'kapital')
+    p = os.path.join(RH, f'ukir_{n}.json'); m = baca_rhino(p, lod, uv, cermin_z=n in ('kapital', 'balkon'))
     for S in json.load(open(p, encoding='utf8'))['subd']: lod < 2 and daun(m, S, (1, 0, 0, 3)[lod])
     return m
 
@@ -162,7 +162,7 @@ def tiang(lod):
     return m
 
 
-SENDIRI = {'qb_gugus': gugus, 'qb_jendela': jendela, 'qb_lemari': lemari, 'qb_tiang': tiang, 'qb_relung': lambda l: ukir('relung', l), 'qb_ukir_mimbar': lambda l: ukir('mimbar', l)}; SEARAH = ('qb_relung', 'qb_ukir_mimbar')
+SENDIRI = {'qb_gugus': gugus, 'qb_jendela': jendela, 'qb_lemari': lemari, 'qb_tiang': tiang, 'qb_relung': lambda l: ukir('relung', l), 'qb_ukir_mimbar': lambda l: ukir('mimbar', l), 'qb_gerbang': lambda l: ukir('gerbang', l), 'qb_balkon': lambda l: ukir('balkon', l)}; SEARAH = ('qb_relung', 'qb_ukir_mimbar', 'qb_gerbang')
 def buat(n, l): return SENDIRI[n](l) if n in SENDIRI else baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, uv, cermin_z=n not in SEARAH)
 objs = {}
 for n in TATA['mods']:
@@ -187,7 +187,7 @@ w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.node
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16 if CEPAT else 96; sc.cycles.use_denoising = False
 if '--foto' in ARG: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'quba_susunan.blend'))
 # contoh yang di-bake dari tiap modul: satu letak yang mewakili (nomor urut di qubaMods)
-CONTOH = {'qb_tiang': 30, 'qb_lengkung': 45, 'qb_lengkung_besar': 0, 'qb_pita_besar': 1, 'qb_muka_besar': 1, 'qb_kubah_kecil': 24, 'qb_layar': 8, 'qb_kubah_besar': 1, 'qb_kubah_utama': 0, 'qb_relung': 0, 'qb_ukir_mimbar': 0, 'qb_gugus': 0}
+CONTOH = {'qb_tiang': 30, 'qb_lengkung': 45, 'qb_lengkung_besar': 0, 'qb_pita_besar': 1, 'qb_muka_besar': 1, 'qb_kubah_kecil': 24, 'qb_layar': 8, 'qb_kubah_besar': 1, 'qb_kubah_utama': 0, 'qb_relung': 0, 'qb_ukir_mimbar': 0, 'qb_gerbang': 0, 'qb_balkon': 2, 'qb_gugus': 0}
 hasil = {}
 for n, i in CONTOH.items():
     c = letak[n][i]; me = c.data.copy(); c.data = me

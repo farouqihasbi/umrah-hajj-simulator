@@ -45,14 +45,16 @@ const LUKIS: Record<keyof typeof PETAK, (g: G, w: number, h: number) => void> = 
     g.strokeStyle = '#7d4117'; for (const x of [6, w / 2 + 4]) for (const [y, t] of [[8, 70], [88, 90], [188, 60]]) { g.lineWidth = 3; g.strokeRect(x, y, w / 2 - 12, t); g.lineWidth = 1.5; g.strokeRect(x + 7, y + 7, w / 2 - 26, t - 14) }
     g.fillStyle = '#5b2e10'; g.fillRect(w / 2 - 1.5, 0, 3, h); g.fillStyle = '#d9b45a'; for (const k of [-1, 1]) g.fillRect(w / 2 + k * 8 - 2, h * 0.52, 4, 20)
   },
-  // pintu besar berdaun dua: kayu berukir dengan satu medali emas besar tanpa tulisan, dan panil emas di atasnya
+  // pintu besar berdaun dua: kisi emas di dalam bingkai merah tua, medali emas bertepi ombak merah di tengahnya, dan panil merah di bawah; bidang tulisannya dibiarkan berhias bintang saja
   ukir: (g, w, h) => {
-    g.fillStyle = '#7a4218'; g.fillRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(14, 60, w - 28, h - 74); g.clip(); kisi(g, w, h, 32, '#a9702c', 3); g.restore()
-    g.fillStyle = '#a8792f'; g.fillRect(8, 8, w - 16, 40); g.strokeStyle = '#6a4212'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { bintang(g, 26 + i * 34, 28, 13); g.stroke() }
-    g.strokeStyle = '#c4933f'; g.lineWidth = 5; for (const x of [10, w / 2 + 5]) g.strokeRect(x, 58, w / 2 - 15, h - 68)
-    const cx = w / 2, cy = h * 0.53; for (const [r, c] of [[90, '#d9a93f'], [80, '#8a5a20'], [75, '#dfb250']] as const) { g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill() }
-    g.strokeStyle = '#a5762a'; g.lineWidth = 4; for (const r of [66, 46, 26]) { bintang(g, cx, cy, r); g.stroke() }
-    g.fillStyle = '#4a240b'; g.fillRect(w / 2 - 1.5, 52, 3, h - 52)
+    const cx = w / 2, cy = h * 0.5, bidang = (x: number, y: number, l: number, t: number, c: string) => { g.fillStyle = c; g.fillRect(x, y, l, t) }
+    bidang(0, 0, w, h, '#7d1f12'); bidang(10, 10, w - 20, h - 20, '#c08a2c'); g.save(); g.beginPath(); g.rect(10, 10, w - 20, h - 20); g.clip(); kisi(g, w, h, 21.4, '#e0b04c', 2.5); g.restore()
+    bidang(22, 22, w - 44, 44, '#8a5f1c'); g.strokeStyle = '#e3b752'; g.lineWidth = 3; g.strokeRect(27, 27, w - 54, 34); for (let i = 0; i < 6; i++) { bintang(g, 44 + i * 33.6, 44, 11); g.stroke() }
+    /** medali lonjong berpuncak runcing dengan tepi berombak */
+    const medali = (rx: number, ry: number, ombak: number, c: string) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 160; i++) { const a = (i / 160) * 2 * Math.PI, s = Math.abs(Math.sin(a)), k = 1 + ombak * Math.abs(Math.cos(a * 6)) + 0.16 * s ** 14; g.lineTo(cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)) } g.closePath(); g.fill() }
+    medali(92, 116, 0.07, '#6d4a14'); medali(87, 111, 0.07, '#a32a18'); medali(60, 84, 0, '#6d4a14'); medali(56, 80, 0, '#d9a63c')
+    g.save(); g.beginPath(); g.ellipse(cx, cy, 56, 82, 0, 0, 7); g.clip(); g.strokeStyle = '#a87522'; g.lineWidth = 2.5; for (let y = -4; y <= 4; y++) for (let x = -3; x <= 3; x++) { bintang(g, cx + x * 20 + (y % 2) * 10, cy + y * 19, 9); g.stroke() } g.restore()
+    bidang(24, h - 62, w - 48, 40, '#6d4a14'); bidang(29, h - 57, w - 58, 30, '#a32a18'); g.strokeStyle = '#6d1a10'; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24); bidang(cx - 1.5, 8, 3, h - 8, '#4a1a0b')
   },
   ambang: (g, w, h) => { g.fillStyle = '#5b5853'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8b877f'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16); g.strokeStyle = '#77736c'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { bintang(g, 32 + i * 27.4, h / 2, 11); g.stroke() } },
   // layar kisi krem gapura utara, dengan sudut atas berukir cokelat
@@ -62,8 +64,6 @@ const LUKIS: Record<keyof typeof PETAK, (g: G, w: number, h: number) => void> = 
     g.fillStyle = '#9c8a76'; for (const k of [0, 1]) { g.beginPath(); g.moveTo(k * w, 0); g.lineTo(k ? w * 0.62 : w * 0.38, 0); g.quadraticCurveTo(k ? w * 0.72 : w * 0.28, 60, k ? w * 0.84 : w * 0.16, 66); g.lineTo(k ? w * 0.9 : w * 0.1, 110); g.lineTo(k * w, 110); g.fill() }
     g.strokeStyle = '#e9e5d3'; g.lineWidth = 16; g.strokeRect(0, 0, w, h)
   },
-  // bidang krem berukir cokelat di bawah lengkung tiga; pita tulisannya dibiarkan berupa bidang kosong
-  timpanum: (g, w, h) => { g.fillStyle = '#d8d0bd'; g.fillRect(0, 0, w, h); kisi(g, w, h, 32, '#c4b89f', 3); g.fillStyle = '#d8d0bd'; g.fillRect(0, h * 0.62, w, 40); g.strokeStyle = '#a5794f'; g.lineWidth = 3; g.strokeRect(-4, h * 0.62, w + 8, 40); g.lineWidth = 4; bintang(g, w / 2, h * 0.34, 34); g.stroke() },
   // ceruk runcing tinggi di badan menara, dengan jendela celah
   ceruk: (g, w, h) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c8c4'; g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h)
@@ -79,8 +79,6 @@ const LUKIS: Record<keyof typeof PETAK, (g: G, w: number, h: number) => void> = 
   },
   // jendela tinggi berwarna bata di bawah tutup menara
   lentera: (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); lengkung(g, 24, w - 24, 8, h - 8, 26); g.fillStyle = '#a4532f'; g.fill(); g.strokeStyle = '#7b3a1e'; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(w / 2, 10); g.lineTo(w / 2, h - 8); g.stroke() },
-  // sarang tawon: tiga susun ceruk kecil yang berselang
-  sarang: (g, w, h) => { g.fillStyle = '#f2f1ee'; g.fillRect(0, 0, w, h); for (let r = 0; r < 3; r++) for (let i = -1; i < 16; i++) { const x = (i + (r % 2) / 2) * 32, y = (r * h) / 3; lengkung(g, x + 3, x + 29, y + 3, y + h / 3, 15); g.fillStyle = r === 1 ? '#a9a8a5' : '#bdbcb9'; g.fill(); lengkung(g, x + 9, x + 23, y + 10, y + h / 3, 11); g.fillStyle = '#8b8a87'; g.fill() } },
   pagar: (g, w, h) => { g.fillStyle = '#a5a4a1'; g.fillRect(0, 0, w, h); kisi(g, w, h, 32, '#ffffff', 6); g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8) },
   gigi: (g, w, h) => { g.fillStyle = '#f4f3ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#b98a72'; for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, h - 4); g.lineTo(x + 8, 6); g.lineTo(x + 16, h - 4); g.fill() } },
 }

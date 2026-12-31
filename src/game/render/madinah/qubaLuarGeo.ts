@@ -9,7 +9,7 @@ type Uv = readonly [number, number, number, number]
 /** petak gambar di `qubaLuarTexture` (render/textures.ts), dalam piksel dari 1024: [x, y, lebar, tinggi] */
 export const PETAK = {
   putih: [0, 0, 64, 56], kubah: [0, 64, 128, 448], jendela: [128, 64, 128, 256], cokelat: [256, 64, 128, 256], kayu: [384, 64, 128, 256], ukir: [512, 64, 256, 384], ambang: [768, 64, 256, 64], kisi: [768, 128, 256, 512],
-  timpanum: [128, 320, 256, 192], ceruk: [0, 512, 128, 512], panel: [128, 512, 128, 128], medali: [256, 512, 128, 256], lentera: [384, 512, 128, 128], sarang: [128, 768, 512, 96], pagar: [128, 864, 512, 64], gigi: [128, 928, 512, 32],
+  ceruk: [0, 512, 128, 512], panel: [128, 512, 128, 128], medali: [256, 512, 128, 256], lentera: [384, 512, 128, 128], pagar: [128, 864, 512, 64], gigi: [128, 928, 512, 32],
 } as const
 const px = (k: keyof typeof PETAK): Uv => { const [x, y, w, h] = PETAK[k]; return [(x + 1) / 1024, 1 - (y + h - 1) / 1024, (x + w - 1) / 1024, 1 - (y + 1) / 1024] }
 const G = Object.fromEntries(Object.keys(PETAK).map((k) => [k, px(k as keyof typeof PETAK)])) as Record<keyof typeof PETAK, Uv>
@@ -75,22 +75,26 @@ export function lengkungTiga(t = 0): V2[] {
   for (let i = 1; i <= 7; i++) { const e = s2 + ((Math.PI / 2 - s2) * i) / 7; kanan.push([c2[0] + r2 * Math.cos(e), c2[1] + r2 * Math.sin(e)]) }
   return [...kanan, ...kanan.slice(0, -1).reverse().map(([x, y]): V2 => [-x, y])]
 }
-/** gerbang lengkung tiga: relung sedalam `dalam`, bingkai kelabu, tiang tipis, dan pintu berukir di dinding belakangnya */
+/** gerbang lengkung tiga: relung pintu sedalam `dalam`, bingkai batu yang menonjol sejauh `tampil`, tiang tipis, dan pintu berukir di dinding belakangnya. Muqarnas di dalam lengkungnya modul qb_gerbang (quba.glb) */
 function gerbang({ a, b }: Dua, s: Sisi, c: number, buka: boolean) {
-  const P = LUAR.gerbang, h = P.half, o = -P.dalam, y0 = LUAR.batu, dalam = lengkungTiga().map(([u, y]): V2 => [u + c, y]), luar = lengkungTiga(P.bingkai).map(([u, y]): V2 => [u + c, y]), D = P.pintu
+  const P = LUAR.gerbang, h = P.half, o = -P.dalam, t = P.tampil, y0 = LUAR.batu, dalam = lengkungTiga().map(([u, y]): V2 => [u + c, y]), luar = lengkungTiga(P.bingkai).map(([u, y]): V2 => [u + c, y]), D = P.pintu, h2 = h + P.bingkai
   // dinding putih di sekeliling lengkung, sepetak penuh
   const w = 2.92; bentuk(a, s, [...dalam, [c - w, y0], [c - w, LUAR.h], [c + w, LUAR.h], [c + w, y0]], [], 0, rata, 'putih')
-  pita(a, dalam.map(([u, y]) => s.at(u, y, 0.16)), luar.map(([u, y]) => s.at(u, y, 0.16)), G.putih, () => s.n, 'bingkai')
-  pita(a, luar.map(([u, y]) => s.at(u, y, 0.16)), luar.map(([u, y]) => s.at(u, y, 0)), G.putih, (i) => { const [u, y] = luar[i]; return [s.u[0] * (u - c), y - y0 - 0.5, s.u[2] * (u - c)] }, 'bingkai')
-  pita(a, dalam.map(([u, y]) => s.at(u, y, 0.16)), dalam.map(([u, y]) => s.at(u, y, o)), G.putih, (i) => { const [u, y] = dalam[i]; return [-s.u[0] * (u - c), y0 + 0.5 - y, -s.u[2] * (u - c)] }, 'bingkai')
+  pita(a, dalam.map(([u, y]) => s.at(u, y, t)), luar.map(([u, y]) => s.at(u, y, t)), G.putih, () => s.n, 'bingkai')
+  pita(a, luar.map(([u, y]) => s.at(u, y, t)), luar.map(([u, y]) => s.at(u, y, 0)), G.putih, (i) => { const [u, y] = luar[i]; return [s.u[0] * (u - c), y - y0 - 0.5, s.u[2] * (u - c)] }, 'bingkai')
+  pita(a, dalam.map(([u, y]) => s.at(u, y, t)), dalam.map(([u, y]) => s.at(u, y, 0.1)), G.putih, (i) => { const [u, y] = dalam[i]; return [-s.u[0] * (u - c), y0 + 0.5 - y, -s.u[2] * (u - c)] }, 'bingkai')
   for (const k of [-1, 1]) {
-    a.muka(s.at(c + k * h, y0, 0), s.at(c + k * (h + P.bingkai), y0, 0), s.at(c + k * (h + P.bingkai), y0, 0.16), s.at(c + k * h, y0, 0.16), G.putih, BAWAH, 'bingkai')
-    b.muka(s.at(c + k * h, 0, 0), s.at(c + k * h, 0, o), s.at(c + k * h, y0, o), s.at(c + k * h, y0, 0), uvBatu(0, P.dalam, 0, y0), k > 0 ? minus(s.u) : s.u)
+    const e = k > 0 ? s.u : minus(s.u), u0 = Math.min(c + k * h, c + k * h2), u1 = Math.max(c + k * h, c + k * h2)
+    // pilar batu di kiri kanan: muka, sisi luar, dan sisi relung pintunya
+    petak(b, s, u0, u1, 0, y0, t - 0.04, uvBatu(u0, u1, 0, y0)); b.muka(s.at(c + k * h2, 0, 0), s.at(c + k * h2, 0, t - 0.04), s.at(c + k * h2, y0, t - 0.04), s.at(c + k * h2, y0, 0), uvBatu(0, t, 0, y0), e)
+    a.muka(s.at(u0, y0, 0), s.at(u1, y0, 0), s.at(u1, y0, t), s.at(u0, y0, t), G.putih, BAWAH, 'bingkai')
+    b.muka(s.at(c + k * h, 0, t - 0.04), s.at(c + k * h, 0, o), s.at(c + k * h, y0, o), s.at(c + k * h, y0, t - 0.04), uvBatu(0, P.dalam + t, 0, y0), minus(e))
     petak(b, s, k > 0 ? c + D : c - h, k > 0 ? c + h : c - D, 0, y0, o, uvBatu(k > 0 ? c + D : c - h, k > 0 ? c + h : c - D, 0, y0))
-    tiangTipis(a, s, c + k * (h + 0.22), 4.35)
+    tiangTipis(a, { ...s, at: (u, y, z = 0) => s.at(u, y, z + t - 0.12) }, c + k * (h + 0.25), 4.35)
   }
   petak(b, s, c - D, c + D, P.ambang, y0, o, uvBatu(c - D, c + D, P.ambang, y0))
-  bentuk(a, s, dalam, [], o, isi(G.timpanum, c - h, c + h, y0, y0 + 3.2))
+  // sisi bawah ambang relung
+  a.muka(s.at(c - h, y0, o), s.at(c + h, y0, o), s.at(c + h, y0, t - 0.06), s.at(c - h, y0, t - 0.06), G.putih, BAWAH, 'bingkai'); petak(a, s, c - h, c + h, y0, y0 + 0.012, t - 0.06, G.putih, 'teduh')
   petak(a, s, c - D, c + D, P.pintuH, P.ambang, o + 0.02, G.ambang)
   if (!buka) { petak(a, s, c - D, c + D, 0, P.pintuH, o + 0.02, G.ukir); return }
   kusen(a, s, c, o, P.pintuH)
@@ -303,16 +307,15 @@ export function atapQuba(rinci: boolean) {
 
 /** satu menara, titik tengahnya di (0, 0): alas persegi, badan segi delapan, dua balkon berpagar kisi, lentera, dan tutup perunggu */
 export function menaraQuba(rinci: boolean) {
-  const q = new Kumpul(), nyala = new Kumpul(), c: V2 = [0, 0], a = LUAR.menara.alas / 2, y0 = LUAR.h - 0.1, S = (r0: number, y: number, r1: number, z: number, w: Warna, uv?: Uv, n = 8) => segi(q, c, n, r0, y, r1, z, w, uv)
+  const q = new Kumpul(), nyala = new Kumpul(), [B1, B2] = LUAR.menara.balkon, c: V2 = [0, 0], a = LUAR.menara.alas / 2, y0 = LUAR.h - 0.1, S = (r0: number, y: number, r1: number, z: number, w: Warna, uv?: Uv, n = 8) => segi(q, c, n, r0, y, r1, z, w, uv)
   for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const [b, t, k] of [[y0, 13.5, 0], [13.5, 13.62, -0.07], [13.62, 14.4, 0]]) { const r = a + k, P = (e: number, y: number): V3 => [u * r - v * e * r, y, v * r + u * e * r]; q.muka(P(-1, b), P(1, b), P(1, t), P(-1, t), G.putih, [u, 0, v], k ? 'gelap' : 'putih') }
   // persegi menyempit menjadi segi delapan
   const R = 2.02, o = Array.from({ length: 8 }, (_, i): V3 => { const e = ((i + 0.5) / 8) * 2 * Math.PI, s = R / Math.cos(Math.PI / 8); return [s * Math.cos(e), 15.9, s * Math.sin(e)] }), p: V3[] = [[a, 14.4, a], [-a, 14.4, a], [-a, 14.4, -a], [a, 14.4, -a]]
   const seg = (l: V3[]) => q.segitiga(l, [rata(), rata(), rata()], [l[0][0] + l[1][0] + l[2][0], 1, l[0][2] + l[1][2] + l[2][2]], 'putih')
   for (let i = 0; i < 4; i++) { seg([p[i], o[2 * i], o[2 * i + 1]]); seg([p[i], o[2 * i + 1], p[(i + 1) % 4]]); seg([p[(i + 1) % 4], o[2 * i + 1], o[(2 * i + 2) % 8]]) }
   S(R, 15.9, R, 17.9, 'putih'); S(R + 0.03, 17.9, R + 0.03, 18.02, 'gelap'); S(R, 18.02, R, 24.6, 'putih', G.ceruk); S(R + 0.07, 24.6, R + 0.07, 24.8, 'putih'); S(R + 0.07, 24.8, R, 24.81, 'teduh'); S(R, 24.8, R, 26.7, 'putih', G.panel)
-  /** balkon: dua susun sarang tawon yang melebar, lantai, lalu pagar kisi bertiang */
-  const balkon = (r0: number, r1: number, y: number, h: number, pagar: number, dalam: number, tiang: number) => {
-    const m = (r0 + r1) / 2; for (const [p0, p1, k] of [[r0, m - 0.04, 0], [m + 0.04, r1, 1]] as const) for (let i = 0; i < 8; i++) { const e = [i - 0.5, i + 0.5].map((t) => (t / 8) * 2 * Math.PI), s = 1 / Math.cos(Math.PI / 8), P = (r: number, z: number, t: number): V3 => [r * s * Math.cos(t), z, r * s * Math.sin(t)], v = [y + (h * k) / 2, y + (h * (k + 1)) / 2]; q.muka(P(p0, v[0], e[0]), P(p0, v[0], e[1]), P(p1, v[1], e[1]), P(p1, v[1], e[0]), potong(G.sarang, 0, 0.5), [Math.cos((i / 8) * 2 * Math.PI), -0.4, Math.sin((i / 8) * 2 * Math.PI)], 'sarang') }
+  /** balkon: lantai dan pagar kisi bertiang; konsol muqarnas di bawahnya modul qb_balkon (quba.glb) */
+  const balkon = (r1: number, y: number, h: number, pagar: number, dalam: number, tiang: number) => {
     S(r1 + 0.05, y + h, r1 + 0.05, y + h + 0.14, 'putih'); S(r1 + 0.05, y + h + 0.14, dalam, y + h + 0.15, 'teduh'); S(r1, y + h + 0.14, r1, y + h + pagar, 'polos', potong(G.pagar, 0, 0.5))
     for (let i = 0; i < 8; i++) { const e = [i + 0.5, i - 0.5].map((t) => (t / 8) * 2 * Math.PI), s = (r1 - 0.06) / Math.cos(Math.PI / 8); q.muka(...(e.map((t): V3 => [s * Math.cos(t), y + h + 0.14, s * Math.sin(t)]) as [V3, V3]), ...([e[1], e[0]].map((t): V3 => [s * Math.cos(t), y + h + pagar, s * Math.sin(t)]) as [V3, V3]), potong(G.pagar, 0, 0.5), [-Math.cos((i / 8) * 2 * Math.PI), 0, -Math.sin((i / 8) * 2 * Math.PI)]) }
     if (rinci) for (let i = 0; i < tiang; i++) { const e = ((i + 0.5) / tiang) * 2 * Math.PI, f = Math.abs(((e / (Math.PI / 4) + 0.5) % 1) - 0.5) * (Math.PI / 4), s = r1 / Math.cos(f); putar(q, [s * Math.cos(e), s * Math.sin(e)], [[0.07, y + h + 0.1], [0.07, y + h + pagar + 0.06], [0.12, y + h + pagar + 0.16], [0.001, y + h + pagar + 0.32]], 4, 'putih') }
@@ -320,8 +323,8 @@ export function menaraQuba(rinci: boolean) {
   /** pengeras suara corong, dua susun */
   const corong = (r: number, y: number, n: number) => { if (rinci) for (let i = 0; i < n; i++) for (const k of [0, 0.75]) { const e = ((i + 0.5) / n) * 2 * Math.PI, u: V3 = [Math.cos(e), 0, Math.sin(e)], w: V3 = [-u[2], 0, u[0]], P = (l: number, s: number, t: number): V3 => [u[0] * (r + l) + w[0] * s * Math.cos(t), y + k + s * Math.sin(t), u[2] * (r + l) + w[2] * s * Math.cos(t)]
     for (let j = 0; j < 6; j++) { const t = [j, j + 1].map((m) => (m / 6) * 2 * Math.PI), m = (t[0] + t[1]) / 2; q.muka(P(0, 0.07, t[0]), P(0, 0.07, t[1]), P(0.5, 0.26, t[1]), P(0.5, 0.26, t[0]), G.putih, [w[0] * Math.cos(m), Math.sin(m), w[2] * Math.cos(m)], 'pengeras'); q.segitiga([P(0.2, 0.02, 0), P(0.5, 0.26, t[0]), P(0.5, 0.26, t[1])], [rata(), rata(), rata()], u, 'gelap') } } }
-  balkon(R, 2.62, 26.7, 1.5, 1.55, 1.65, 16); S(1.65, 28.2, 1.65, 33.6, 'polos', G.medali); S(1.72, 33.6, 1.72, 33.8, 'putih'); corong(1.65, 30.3, 8)
-  balkon(1.65, 2.1, 33.8, 1.2, 1.3, 1.36, 12); putar(q, c, [[1.36, 35], [1.36, 37.8], [1.5, 37.95], [1.36, 38.1]], 16, 'putih'); corong(1.36, 36.4, 4)
+  balkon(B1.a, B1.y, B1.h, 1.55, 1.65, 16); S(1.65, 28.2, 1.65, 33.6, 'polos', G.medali); S(1.72, 33.6, 1.72, 33.8, 'putih'); corong(1.65, 30.3, 8)
+  balkon(B2.a, B2.y, B2.h, 1.3, 1.36, 12); putar(q, c, [[1.36, 35], [1.36, 37.8], [1.5, 37.95], [1.36, 38.1]], 16, 'putih'); corong(1.36, 36.4, 4)
   putar(nyala, c, [[1.38, 38.1], [1.38, 40.1]], 16, 'polos', G.lentera, 16)
   putar(q, c, [[1.38, 40.1], [1.55, 40.25], [1.55, 40.42], [1.34, 40.5]], 16, 'putih'); putar(q, c, [[1.32, 40.45], [1.46, 40.95], [1.48, 41.5], [1.36, 42.1], [1.02, 43], [0.6, 44], [0.12, 45]], rinci ? 16 : 8, 'perunggu')
   puncak(q, c, 44.9, LUAR.menara.puncak - 44.9, rinci)

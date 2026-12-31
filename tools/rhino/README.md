@@ -9,6 +9,7 @@
 | `out/*.json`, `out/*.3dm` | Kisi titik untuk Blender, dan permukaan NURBS untuk dilihat di Rhino |
 | `ornamen.*` | Kurva ornamen terdahulu, dibuat dengan rhino3dm tanpa Rhino |
 | `ukiran_quba.py`, `out/ukir_*` | Muqarnas mihrab dan kepala tiang, tritisan dan mahkota daun mimbar Masjid Quba: permukaan NURBS dan jaring kendali SubD. Dibuat dengan rhino3dm tanpa Rhino (`pip install rhino3dm && python tools/rhino/ukiran_quba.py`); ukurannya di `UKUR` dalam berkas itu, lalu `build_quba.py` |
+| `ukiran_lain.py`, `out/ukir_{gerbang,balkon,pendentif}.*` | Muqarnas relung gerbang dan konsol balkon menara Masjid Quba (konsolnya dipakai juga di menara Masjidil Haram), serta pendentif kubah sayap Raja Fahd. Alat dan syaratnya sama dengan `ukiran_quba.py`; jalankan ulang, lalu bangun ulang `build_quba.py`, `build_interior_haram.py` dan `build_fasad_haram.py` di Blender. Dijaga `src/game/render/ukiranLain.test.ts` |
 | `interior.json`, `interior.py`, `jalankan_interior.py`, `interior.gh` | Modul interior Masjidil Haram (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung): ukuran, bentuk, penyusun definisi, dan hasilnya (tujuh belas slider, satu komponen Python 3) |
 | `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 

@@ -88,10 +88,10 @@ export const hallCoffers = (): Coffer[] => coffersOf(CELLS, hallArches(), 0)
 // ---------- lantai atas sayap Raja Fahd: lengkungan kisi 5 m setinggi ruangnya, dan sisi dalam tiga kubah ----------
 /**
  * Ukuran lantai atas sayap (tools/rhino/interior.json): tinggi ruang dari lantai atas ke plafon, tinggi awal lengkung `riwaq5a`,
- * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
+ * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`, dinaikkan setinggi pendentif muqarnasnya: tools/rhino/ukiran_lain.py). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
  * (koran Al-Jazirah, docs/UKURAN.md) ditambah kapital 0,6; sisanya PERKIRAAN.
  */
-export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 5.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
+export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 5.9, domeDrum: 3, domeTop: 11.9, domeWindows: 32 } as const
 let UP_ARCHES: HallArch[] | null = null
 /** lengkungan lantai atas sayap: di antara tiang kisi 5 m yang bersebelahan; di petak kubah hanya tepi petaknya yang berlengkung */
 export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))
