@@ -43,7 +43,9 @@ A.region('muka', 0, 0, 512, 176); A.region('batu', 0, 184, 512, 48); A.region('p
 A.region('panel', 0, 296, 256, 256); A.region('kisi', 560, 640, 248, 248); A.region('kayu', 784, 128, 120, 120); A.region('zigzag', 520, 0, 256, 24); A.region('relung', 520, 32, 256, 48); A.region('langit_kubah', 0, 600, 416, 416); A.region('batu_merah', 424, 600, 128, 416)
 for i, n in enumerate(('emas', 'putih', 'hijau', 'abu', 'gelap', 'bingkai', 'merah', 'logam', 'krem', 'sage', 'cokelat', 'emas_tua')): A.region(n, 950, i * 60, 52, 52)
 # dua gaya lantai dasar: akhiran _c = perluasan Saudi pertama (krem, garis emas), _f = sayap Raja Fahd (putih)
-A.region('muka_c', 264, 296, 440, 150); A.region('muka_f', 264, 452, 440, 142); A.region('panel_f', 712, 296, 228, 228); A.region('ceruk_c', 520, 92, 88, 196); A.region('ceruk_f', 616, 92, 88, 196)
+A.region('muka_c', 264, 296, 440, 150); A.region('muka_f', 264, 452, 440, 142); A.region('panel_f', 712, 296, 228, 228); A.region('ceruk_c', 520, 92, 88, 196); 
+# foto muka halus kepala tiang (foto_tiang), untuk jarak sedang: kepala dan ceruknya, setengah muka
+for n, k in {'foto_kepala_c': (784, 0, 96, 60), 'foto_kepala_f': (784, 64, 96, 60), 'foto_kepala_a': (712, 532, 96, 52), 'foto_ceruk_c': (848, 720, 96, 84), 'foto_ceruk_f': (848, 530, 90, 186), 'foto_ceruk_a': (616, 92, 88, 138), 'ceruk_p': (616, 236, 40, 40), 'ceruk_k': (664, 236, 40, 40)}.items(): A.region(n, *k)
 A.region('relung_c', 560, 900, 256, 48); A.region('lis_c', 560, 956, 256, 22); A.region('pita_f', 560, 984, 256, 32)
 
 
@@ -143,19 +145,12 @@ for y, w, c in ((4, 2, (150, 122, 56)), (11, 5, (246, 239, 220)), (18, 2, (150, 
 fill('pita_f', (236, 233, 224), 90, 100, 0)
 for i in range(16): x = i * 16; A.poly(px('pita_f', [(x + 2, 26), (x + 2, 14), (x + 8, 6), (x + 14, 14), (x + 14, 26)]), (250, 248, 243), 200, 90, 0); A.line(px('pita_f', [(x + 8, 10), (x + 8, 25)]), 1.4, (208, 204, 192), 90, 110, 0)
 for y in (2, 30): A.line(px('pita_f', [(-2, y), (258, y)]), 3, (252, 250, 245), 215, 85, 0)
-# badan di atas kapital, setengah muka: sumbu muka di tepi kiri gambar. _c: relung tinggi kelabu di antara tiang kecil, puncaknya bergerigi; _f: relung pendek bermuqarnas
+# badan di atas kapital, setengah muka: sumbu muka di tepi kiri gambar. _c: relung tinggi kelabu di antara tiang kecil, puncaknya bergerigi
 fill('ceruk_c', KREM_C, 170, 90, 0)
 A.poly(px('ceruk_c', [(0, 184), (50, 184), (50, 62), (44, 50), (36, 48), (32, 38), (22, 36), (16, 26), (0, 20)]), (158, 154, 132), 60, 130, 0); A.poly(px('ceruk_c', [(0, 184), (40, 184), (40, 78), (0, 78)]), (172, 168, 146), 80, 120, 0)
 A.line(px('ceruk_c', [(0, 14), (18, 20), (26, 30), (38, 40), (54, 56), (54, 188), (0, 188)]), 2, (150, 122, 56), 200, 85, 0)
 for x, y in ((66, 20), (76, 34)): ikal('ceruk_c', x, y, 9, 1.2, 1, 2.6, (248, 241, 222))
 for y in (3, 193): A.line(px('ceruk_c', [(0, y), (88, y)]), 4, (247, 240, 221), 215, 85, 0)
-fill('ceruk_f', (246, 244, 239), 170, 85, 0)
-A.poly(px('ceruk_f', [(0, 176), (38, 176), (38, 92), (30, 78), (30, 62), (18, 50), (18, 38), (0, 26)]), (188, 182, 168), 50, 130, 0)
-for k in range(4):                                            # tingkat-tingkat muqarnas
-    y = 40 + k * 17; m_ = 1 + k
-    for i in range(m_ + 1): x = i * 11; A.poly(px('ceruk_f', [(x - 5, y + 13), (x - 5, y + 4), (x, y - 2), (x + 5, y + 4), (x + 5, y + 13)]), (234 - 9 * k, 229 - 9 * k, 217 - 10 * k), 150 - 20 * k, 100, 0)
-A.line(px('ceruk_f', [(0, 18), (24, 34), (46, 66), (46, 184), (0, 184)]), 2.4, (252, 251, 247), 215, 80, 0)
-for y in (4, 192): A.line(px('ceruk_f', [(0, y), (88, y)]), 4, (253, 252, 248), 215, 80, 0)
 # panel plafon sayap: batu buatan putih berukir, bintang di tengah
 fill('panel_f', (240, 236, 226), 110, 130, 0)
 for d, c in ((6, (252, 250, 244)), (18, (222, 214, 194)), (24, (251, 248, 241))): A.line(px('panel_f', [(d, d), (228 - d, d), (228 - d, 228 - d), (d, 228 - d), (d, d), (d + 4, d)]), 4, c, 200, 110, 0)
@@ -194,6 +189,27 @@ fill('batu_merah', (176, 128, 116), 110, 150, 0)
 for i in range(8):
     for j in range(-1, 12):
         v = (i * 7 + j * 5) % 9 - 4; y0 = (j + (i % 2) / 2) * 34.67; A.poly(px('batu_merah', [(i * 16 + 1, max(-1, y0 + 1)), (i * 16 + 15, max(-1, y0 + 1)), (i * 16 + 15, min(417, y0 + 33.67)), (i * 16 + 1, min(417, y0 + 33.67))]), (212 + v, 164 + v, 150 + v), 128, 120, 0)
+
+
+def foto_tiang():
+    """muka halus kepala tiang (tingkat 3 ukiran NURBS) difoto tegak lurus oleh Cycles ke petak atlas, supaya dari jarak sedang ukirannya tetap terlihat pada bidang datar"""
+    sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 96; r.film_transparent = True; sc.view_settings.view_transform = 'Standard'; lin = lambda c: tuple((v / 255) ** 2.2 for v in c)
+    w = sc.world = bpy.data.worlds.new('f'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .8
+    L = bpy.data.lights.new('f', 'SUN'); L.energy = .9; L.angle = .6; lo = bpy.data.objects.new('f', L); sc.collection.objects.link(lo); lo.rotation_euler = (math.radians(62), 0, math.radians(-24))
+    c = bpy.data.cameras.new('f'); c.type = 'ORTHO'; co = bpy.data.objects.new('f', c); sc.collection.objects.link(co); co.rotation_euler = (math.pi / 2, 0, 0); sc.camera = co
+    PF = {k: pbr('f_' + k, color=lin(v), rough=.9) for k, v in (('putih', PUTIH), ('krem', KREM), ('ceruk_p', CERUK_P), ('ceruk_k', CERUK_K), ('ceruk_c', KREM))}
+    for a in 'cfa':
+        p = json.load(open(os.path.join(RH, f'ukir_tiang_{a}.json'), encoding='utf8'))['ukuran']; o = to_object('f_tiang', baca_rhino(os.path.join(RH, f'ukir_tiang_{a}.json'), 3, lambda k: (0, 0, 1, 1), bahan=lambda q: q['uv']), PF); dasar = np.array(PUTIH if p['dasar'] == 'putih' else KREM, float)
+        for n, X, ya, yb in (('kepala', p['muka'][1], p['mulai'], p['relung']), ('ceruk', p['badan'], p['ceruk'][0], p['ceruk'][5] + .02 if a == 'c' else p['atas'])):
+            q = f'foto_{n}_{a}'; x, y, lw, lt = A.at[q]; co.location = (X / 2, -5, (ya + yb) / 2); c.ortho_scale = max(X, yb - ya); k = 512 / c.ortho_scale; r.resolution_x, r.resolution_y = round(X * k), round((yb - ya) * k)
+            r.filepath = os.path.join(OUT, q + '.png'); bpy.ops.render.render(write_still=True); fo = Image.open(r.filepath).convert('RGBA'); im = np.asarray(Image.alpha_composite(Image.new('RGBA', fo.size, (150, 146, 134, 255)), fo).convert('RGB'), float); im = np.clip(im * dasar / np.percentile(im.reshape(-1, 3), 85, axis=0), 0, 255).astype(np.uint8)
+            A.c.paste(Image.fromarray(im).resize((lw * A.S, lt * A.S), Image.LANCZOS), (x * A.S, y * A.S)); [d.rectangle([x * A.S, y * A.S, (x + lw) * A.S - 1, (y + lt) * A.S - 1], fill=v) for d, v in zip(A.d[1:4], (128, 95, 0))]
+        bpy.data.objects.remove(o)
+    for q in (co, lo): bpy.data.objects.remove(q)
+
+
+CERUK_P, CERUK_K = (182, 176, 161), (172, 161, 130); fill('ceruk_p', CERUK_P, 128, 110, 0); fill('ceruk_k', CERUK_K, 128, 110, 0)
+foto_tiang()
 atlas = A.bake(OUT, 'atlas_interior', 2.0)
 # petak bata harus terlukis utuh: pernah hitam karena dilukis setelah lembarnya tersimpan, dan pernah bercorak bintang karena kisi di sebelahnya meluber
 _x, _y, _w, _h = (int(v * A.S) for v in A.at['batu_merah']); _b = np.asarray(A.c)[_y + 4:_y + _h - 4, _x + 4:_x + _w - 4, :3].astype(int); assert _b[..., 0].min() > 150 and (_b[..., 0] - _b[..., 2]).max() < 80, 'petak batu_merah cacat'
@@ -226,13 +242,21 @@ O = V(0, 0, 0); NZ = V(0, 0, 1); ONE = (0, 0, 1, 1)
 def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 
+# kepala tiang: bagian yang dulu lukisan datar diganti ukiran NURBS (ukiran_tiang.py) di tingkat 0 dan 1; hanya permukaan di bawah batas tinggi ini
+UKIR_TIANG = {'kepala': ('tiang_c', 7.9), 'kepala5': ('tiang_f', 5.4), 'kapital': ('tiang_a', 5.95)}; DIGANTI = {'mekar', 'relung', 'ceruk', 'zigzag', 'tetes', 'ruas'}
+
+
+def gabung(m, k): b = len(m.v); m.v += k.v; m.f += [(a, [i + b for i in f], t) for a, f, t in k.f]; return m
+
+
 def dari_rhino(modul, lod):
-    m = baca_rhino(os.path.join(RH, f'interior_{modul}.json'), lod, uv, lambda q: 'panel' if q['uv'] == 'panel' else q['b'], pakai=lambda q: q['n'] != 'muqarnas')
+    ukir, batas = UKIR_TIANG.get(modul, (None, 0)) if lod < 2 else (None, 0); puncak = lambda q: max(q['p'][1::3]) / 1e4
+    m = baca_rhino(os.path.join(RH, f'interior_{modul}.json'), lod, uv, lambda q: 'panel' if q['uv'] == 'panel' else q['b'], pakai=lambda q: q['n'] != 'muqarnas' and not (ukir and (q['n'] in DIGANTI and puncak(q) < batas or q['n'] == 'papan' and puncak(q) < 4.7 and modul == 'kapital')))
+    if ukir: return gabung(m, baca_rhino(os.path.join(RH, f'ukir_{ukir}.json'), lod, uv, lambda q: 'ornamen'))
     if modul != 'kubah': return m
     # peralihan dari persegi ke lingkaran: pendentif muqarnas NURBS dari ukiran_lain.py; tambur dan cangkangnya naik setinggi selisihnya
     for v in m.v: v.y += PENDENTIF['naik']
-    k = baca_rhino(os.path.join(RH, 'ukir_pendentif.json'), lod, uv, lambda q: 'ornamen'); b = len(m.v); m.v += k.v; m.f += [(a, [i + b for i in f], t) for a, f, t in k.f]
-    return m
+    return gabung(m, baca_rhino(os.path.join(RH, 'ukir_pendentif.json'), lod, uv, lambda q: 'ornamen'))
 
 
 # ---------------------------------------------------------------- benda sederhana (dibuat di Blender)
@@ -458,7 +482,8 @@ for n in RHINO:
     kd.balance()
     for l in (1, 2):
         dst = objs[f'{n}_lod{l}']; dc = dst.data.color_attributes['Col'].data
-        for i, vtx in enumerate(dst.data.vertices): dc[i].color = col[kd.find(vtx.co)[1]].color
+        # kepala tiang jarak sedang memakai foto yang sudah berbayang: ambil titik paling terang di sekitarnya, supaya bayangan ceruk tidak terhitung dua kali
+        for i, vtx in enumerate(dst.data.vertices): dc[i].color = max((col[j].color[:] for _, j, _ in kd.find_range(vtx.co, .2)), key=lambda c: c[1], default=col[kd.find(vtx.co)[1]].color[:]) if l == 1 and n in UKIR_TIANG else col[kd.find(vtx.co)[1]].color
 for o in objs.values(): o.hide_render = False
 
 for n, o in objs.items(): o.name = 'ih_' + n; print('SEGITIGA', o.name, tris(o), [round(v, 2) for v in o.dimensions])

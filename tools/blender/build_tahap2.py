@@ -223,7 +223,13 @@ def mid(r): return ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 
 def tiang(modul, lod):
     """tiang ruang salat (NURBS dari Grasshopper, tools/rhino/interior.py jenis 29): dua gaya lantai dasar dan tiang lantai atas"""
-    return baca_rhino(os.path.join(HERE, f'../rhino/out/interior_{modul}.json'), lod, lambda n: uv('gading' if n == 'krem' else n))      # 'krem' di atlas ini milik dinding luar
+    baca = lambda pakai: baca_rhino(os.path.join(HERE, f'../rhino/out/interior_{modul}.json'), lod, lambda n: uv('gading' if n == 'krem' else n), pakai=pakai)      # 'krem' di atlas ini milik dinding luar
+    if lod: return baca(lambda q: True)
+    # dari dekat kepala tiangnya bermuqarnas dan berceruk dalam (tools/rhino/ukiran_tiang.py): badan pengganti di dalamnya dirampingkan supaya tidak menembus ceruk itu
+    isi = lambda q: q['n'] == ('kapital' if modul == 'tiang_atas' else 'batang'); m, k, r = baca(lambda q: not isi(q)), baca(isi), .25
+    for v in k.v: v.x, v.z = max(-r, min(r, v.x)), max(-r, min(r, v.z))
+    b = len(m.v); m.v += k.v; m.f += [(a, [i + b for i in f], u) for a, f, u in k.f]
+    return m
 
 
 def lengkung(w, h, pier, depth, y0, y1, lod):
