@@ -1030,7 +1030,7 @@ disesuaikan dengan keadaan di lapangan. Sumber, kutipan dan daftar temuan ada di
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `383fba2`: dari dalam gerbang (depan) 62; dari atas 71; kaki eskalator utara setinggi mata 67; lantai atas dengan dua bukaan 75; lorong tengah lantai atas setinggi mata 49 (terendah 42); titik pandang teras 71; tempat eskalator lama di teras barat 68; kamera permainan di dalam gerbang 47 (terendah 45). Semuanya di atas sasaran 30.
 - **Belum dibangun** (alasannya di `docs/ARSITEKTUR-HARAM.md`): Gerbang 3 Bab Ajyad sebagai pintu lantai satu lewat jembatan; Gerbang 16 Al-Arqam
   dan Gerbang 25 Marwah dengan eskalator dan liftnya (perlu lantai atas Mas'a); bangunan eskalator sampai atap (perlu tingkat atap).
-- **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya).
+- **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya). Tangga dan ramp itu dihapus 2026-12-31.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; naik-turun eskalator baru dengan tangan (baru lewat uji main otomatis).
 
 
@@ -2151,3 +2151,22 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 43).
+
+## Lorong di balik dinding Mataf (2026-12-31)
+
+Cabang `claude/haram-lorong`, dari `main` (`62f52c7`). Tahap kedua Masjidil Haram menurut gambar pemilik (F12): 57 menjadi 65 persen di `docs/KEMIRIPAN-HARAM.md`. Lorong di gambar terletak tepat di balik dinding Mataf, jadi di permainan ia adalah lantai dasar di bawah teras, bukan terasnya.
+
+- **Tata letak** (`config/lorongMataf.ts`): 25 pilar lebar di bawah kaki lengkung lantai atas, 22 pilar dinding, 27 petak langit-langit. 216 tiang kecil di jalur itu dihapus dari lantai dasar (`hallCells`); tiang lantai Mataf di bawahnya tidak berubah (`ringCells`).
+- **Bentuk** (`render/haram/lorongMatafGeo.ts`, `LorongMataf.tsx`): langit-langit petak bintang berkubah, pilar berkepala sarang tawon, lantai berbintik bergaris hitam, pagar batu berpanel gelap di lima lubang tangga. Gambarnya dibuat sendiri (`lorongTexture`, `terrazzoTexture`), tanpa tulisan dan tanpa berkas baru untuk diunduh. Tidak digambar bagi pemain di atap.
+- **Dinding Mataf** sekarang berkerawang dan berbingkai juga di sisi dalamnya.
+- **Jalan otomatis** digeser ke tengah celah antarpilar; dua lengkung gerbang yang jatuh di tepi lorong (Al-Quds dan satu di selatan) dihapus.
+- **Segitiga per layar** (9 titik, 8 arah): paling banyak 295.000 di kualitas tinggi (Mataf barat; batasnya 300.000) dan 188.000 di kualitas rendah. Diukur sebelum garis hitam lantai disembunyikan dari lantai Mataf. Satu arah di lorong barat kualitas rendah tidak terbaca.
+- **Uji**: 1.189 test, pemeriksaan tipe dan build lulus; 7 uji jalan baru (`rute-lorong-mataf.json`) dan 18 di tepi Mataf lulus di Chrome; misi `umrah` selesai.
+- **Ikut hilang dari jalur itu**: 48 kipas (668 menjadi 620) dan 39 rak mushaf yang menempel di tiang kecil (559 menjadi 520).
+- **Kekurangan**: kubah kecil di sekeliling kubah utama digambar datar; panel pagar tidak tembus pandang; semua ukuran perkiraan dari gambar.
+- **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Tangga teras barat dan ramp ruang salat barat dihapus** atas persetujuan pemilik: keduanya karangan, tidak ada di peta (`docs/PETA-LIFT-TANGGA.md`). Langit-langit lorong dan lantai teras di atasnya sekarang utuh. Naik dan turun lantai atas di gedung lama lewat eskalator Gerbang Raja Fahd; pengguna kursi roda lewat lift. Rute misi jelajah gedung dialihkan ke sana, sekitar 300 m lebih panjang.
+- **Langit-langit ringan** (`jauh` di `lorongMatafGeo.ts`) menggantikan kubah kecilnya bagi pemain di lantai Mataf, karena satu arah di Mataf barat laut sempat 306.000 segitiga. Sesudahnya paling banyak 291.000 di titik itu (versi tayang 286.000).
+- **Uji sesudah penghapusan**: 1.190 test, pemeriksaan tipe dan build lulus; 9 uji jalan (`rute-lorong-mataf.json`) dan misi `interior` serta `umrah` selesai di Chrome.
+- **Masih karangan dan dibiarkan**: lift barat, dan tangga, dua eskalator serta lift di lorong timur.
+- **Status**: menunggu persetujuan pemilik.

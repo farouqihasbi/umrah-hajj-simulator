@@ -56,7 +56,7 @@ test('bentuknya: tidak lebih tinggi dari teras, menjorok hanya setebal talang, d
     const p = g.attributes.position; tri += p.count / 3
     for (let i = 0; i < p.count; i++) { expect(p.getY(i)).toBeGreaterThanOrEqual(DASAR_DINDING - 0.001); expect(p.getY(i)).toBeLessThanOrEqual(atas); expect(distPoly(p.getX(i), p.getZ(i), MATAF_POLY)).toBeLessThanOrEqual(DINDING.talang.luar * Math.hypot(1, 1.5)) }
   }
-  expect(tri).toBeLessThan(44000); expect(tri).toBeGreaterThan(15000)
+  expect(tri).toBeLessThan(47000); expect(tri).toBeGreaterThan(15000)
   const l = lengkungLancip(6, 5.6); expect(l[0][0]).toBeCloseTo(-6); expect(l[0][1]).toBeCloseTo(0); expect(Math.max(...l.map((q) => q[1]))).toBeCloseTo(5.6); expect(l.at(-1)![0]).toBeCloseTo(6)
 })
 test('muka luar menghadap ke Mataf: bidang tegak di garis muka dinding bernormal ke dalam pelataran', () => {

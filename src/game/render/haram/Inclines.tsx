@@ -155,7 +155,7 @@ function PintuMezanin({ s }: { s: 1 | -1 }) {
 
 /**
  * Tangga dan ramp yang bisa dipijak (lantai dasar ⇄ lantai atas ⇄ atap). Tabrakannya bidang miring rata, jadi pemain naik dan
- * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Tangga Raja Fahd menurut peta, tangga teras dan ramp penempatan simulasi (config/haramStairs.ts).
+ * turun dengan berjalan biasa; anak tangga dan pagarnya digambar Vertikal.tsx. Sumber letak tiap ruas: config/haramStairs.ts.
  */
 export function HaramInclines() {
   return <RigidBody type="fixed" colliders={false}>{INCLINES.map((i) => <InclinePart key={i.id} i={i} />)}{([1, -1] as const).map((s) => <group key={s}>{FAHD_RISES.map((r) => <Pelat key={r.h0} {...mezanin(s)} y={r.mid} h0={r.h0} />)}<PintuMezanin s={s} /><RelingBasemen s={s} /></group>)}<TanggaLuar /><TanggaGerbang1 /><JembatanAjyad /><JalurAjyad /><JembatanPendek /><RampSyubaikah /></RigidBody>

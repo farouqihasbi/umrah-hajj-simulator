@@ -5,7 +5,7 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 57 persen** (27 dari 47 ciri). Sebelum tahap dinding Mataf: 46 persen.
+**Nilai sekarang: 65 persen** (30,5 dari 47 ciri). Sesudah tahap dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
@@ -19,13 +19,13 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Ujung Marwah | 75 persen |
 | Sisi melengkung luar | 0 persen |
 | Atap | 75 persen |
-| Lorong lantai atas | 33 persen |
+| Lorong lantai atas | 92 persen |
 | Lorong lantai Mataf | 50 persen |
 
 ## Urutan pengerjaan yang diusulkan
 
 1. **Dinding sekeliling Mataf**: selesai dan tayang.
-2. **Lorong lantai atas**: langit-langit bintang biru, pilar bersudut berkepala sarang tawon.
+2. **Lorong lantai atas**: selesai, menunggu persetujuan. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
 3. **Sisi Mas'a, ujung Safa dan Marwah**: tiang bulat berkaki gembung, kisi gelap, bidang putih berukir.
 4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda.
 5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
@@ -75,11 +75,11 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 0 |  |
 | Atap | Tiga kubah cokelat berleher belang | 1 |  |
 | Atap | Blok mesin polos di sekeliling cincin | 0,5 | baru sebagian |
-| Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 0 | panel krem polos |
-| Lorong lantai atas | Balok berlapis pita kerawang | 0,5 | tanpa kerawang |
-| Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 0 |  |
-| Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 0,5 | sisi dalamnya belum berukir |
-| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuknya lain |
-| Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 0,5 | garisnya merah bata |
+| Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 1 | satu kubah cekung per ubin; kubah-kubah kecil di sekelilingnya digambar datar |
+| Lorong lantai atas | Balok berlapis pita kerawang | 1 |  |
+| Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 1 |  |
+| Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 1 |  |
+| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuk dan hiasannya sesuai, tetapi panelnya tidak tembus pandang |
+| Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 1 |  |
 | Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 0,5 | kotaknya polos |
 | Lorong lantai Mataf | Pilar segi delapan beralas hitam | 0,5 | persegi |

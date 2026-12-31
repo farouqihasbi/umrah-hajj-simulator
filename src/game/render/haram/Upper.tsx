@@ -1,6 +1,5 @@
 'use client'
 import { useMemo } from 'react'
-import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { RING_OUTER, RING_ROOF } from '../../config/haram'
@@ -20,7 +19,6 @@ export function HaramUpper() {
   const { slab, edges, rail } = useMemo(() => {
     const shape = new THREE.Shape(RING_ROOF.map(([x, z]) => new THREE.Vector2(x, -z)))
     // lubang tempat tangga muncul di teras
-    for (const h of holesIn('teras')) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))))
     const g = new THREE.ExtrudeGeometry(shape, { depth: 0.6, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, UPPER_Y - 0.6, 0).toNonIndexed()
     // teras menjorok di atas Mataf sampai pagar tipisnya (gambarnya di dindingMatafGeo.ts)
     const jorok = tepiTeras(), datar = jorok.flatMap(({ a, b, A, B }) => [a, b, B, a, B, A].flatMap(([x, z]) => [x, UPPER_Y, z]))

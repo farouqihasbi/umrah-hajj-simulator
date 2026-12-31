@@ -54,12 +54,12 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
   const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))).concat({ runs: doorRuns(PINTU_DINDING.map((p) => p.at), PINTU.half), y0: PINTU.h, y1: HH.main }, { runs: dindingBawah(), y0: 0, y1: HH.ring }); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
-  const ceil = useMemo(() => capGeo(MAIN_TAKIK, [MATAF_POLY, ...holesIn('teras'), ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
+  const ceil = useMemo(() => capGeo(MAIN_TAKIK, [MATAF_POLY, ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap
   // di antara pelat (HH.ceil) dan panel `ih_plafon5` (HH.ceil - 0,03): setinggi panelnya, keduanya berebut tampil
   const ceilWing = useMemo(() => fahdCapGeo(HH.ceil - 0.012, false, takikSerambi(FAHD_HALL)), [])
   const roof = useMemo(() => capGeo(MAIN_OUTER, [RING_OUTER, ...roofWells()], HH.main), [])
-  const ringRoof = useMemo(() => capGeo(RING_ROOF, holesIn('teras'), HH.ring), [])
+  const ringRoof = useMemo(() => capGeo(RING_ROOF, [], HH.ring), [])
   const top = useMemo(() => ({ crest: escCrest(), lamps: roofLamps() }), [])
   const ceilMat = useCeilingMaterial(night)
   return (

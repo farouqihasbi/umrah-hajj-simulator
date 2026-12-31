@@ -532,3 +532,91 @@ export function matafScreenTexture() {
     })
   })
 }
+
+/**
+ * Gambar lorong di bawah teras (render/haram/lorongMatafGeo.ts `GAMBAR`), digambar sendiri tanpa tulisan: ubin langit-langit bintang biru dan krem, badan dan
+ * kepala pilar, isi kubah kecil, dan pita-pita bingkai langit-langitnya.
+ */
+export function lorongTexture() {
+  return canvasTexture(1024, 1024, (g) => {
+    const P2 = 2 * Math.PI, petak = (x: number, y: number, w: number, h: number, gambar: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); gambar(); g.restore() }
+    const segi = (x: number, y: number, r: number, n = 8, putar = Math.PI / 8) => { g.beginPath(); for (let i = 0; i <= n; i++) { const t = putar + (i / n) * P2; g.lineTo(x + r * Math.cos(t), y + r * Math.sin(t)) } g.closePath() }
+    const biru = '#7089d2', krem = '#f0dfc3', pasir = '#d9c4a2', teduh = '#a48d6c'
+    g.fillStyle = krem; g.fillRect(0, 0, 1024, 1024)
+    /** bunga garis berkelopak n di dalam segi delapan */
+    const bunga = (x: number, y: number, r: number) => {
+      segi(x, y, r); g.fillStyle = '#cbb491'; g.fill(); g.strokeStyle = '#f3dfba'; g.lineWidth = 5; g.stroke()
+      for (const [geser, warna, tebal] of [[1.5, teduh, 2.5], [0, '#f3dfba', 2.2]] as const) { g.strokeStyle = warna; g.lineWidth = tebal; for (const k of [0.36, 0.62]) for (let i = 0; i < 10; i++) { const t = (i / 10) * P2; g.beginPath(); g.ellipse(x + geser + Math.cos(t) * r * k * 0.62, y + geser + Math.sin(t) * r * k * 0.62, r * k * 0.62, r * k * 0.3, t, 0, P2); g.stroke() } }
+      g.fillStyle = '#f3dfba'; g.beginPath(); g.arc(x, y, r * 0.1, 0, P2); g.fill()
+    }
+    /** kubah kecil yang digambar: cekungan biru berbintang */
+    const cekung = (x: number, y: number, r: number) => {
+      segi(x, y, r); const a = g.createRadialGradient(x, y - r * 0.2, r * 0.15, x, y, r); a.addColorStop(0, '#b4c1e6'); a.addColorStop(0.5, '#8a9dd4'); a.addColorStop(1, '#566aa6'); g.fillStyle = a; g.fill()
+      g.strokeStyle = '#ecd8b2'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const t = (i / 8) * P2; g.beginPath(); g.ellipse(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.3, r * 0.13, t, 0, P2); g.stroke() }
+      segi(x, y, r * 0.34, 8, 0); g.fillStyle = biru; g.fill(); g.stroke(); segi(x, y, r); g.strokeStyle = '#f3dfba'; g.lineWidth = 6; g.stroke()
+    }
+    petak(0, 0, 512, 512, () => {
+      g.fillStyle = pasir; g.fillRect(0, 0, 512, 512)
+      // ukiran sulur di bidang antara, dengan bayangan di bawah garisnya
+      for (const [geser, warna, tebal] of [[1.6, teduh, 4], [0, '#efd9b2', 3]] as const) {
+        g.strokeStyle = warna; g.lineWidth = tebal
+        for (let y = 0; y <= 512; y += 32) for (let x = 0; x <= 512; x += 32) { const k = ((x + y) / 32) % 2 ? 1 : -1; g.beginPath(); g.arc(x + geser, y + geser, 11, 0, 4.4 * k, k < 0); g.stroke(); g.beginPath(); g.arc(x + 16 + geser, y + 16 + geser, 5, 0, P2); g.stroke() }
+      }
+      const pusat = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [256 + 162 * Math.cos((i * P2) / 8), 256 + 162 * Math.sin((i * P2) / 8)] as const)
+      // jalinan garis biru berbingkai krem yang menyambung ke ubin sebelahnya
+      for (const [warna, tebal] of [['#f3dfba', 13], [biru, 6]] as const) {
+        g.strokeStyle = warna; g.lineWidth = tebal; segi(256, 256, 118, 8, 0); g.stroke(); segi(256, 256, 214, 8, 0); g.stroke()
+        g.beginPath(); for (const [a, b] of [[0, 170], [170, 0], [342, 0], [512, 170], [512, 342], [342, 512], [170, 512], [0, 342]].map((p, i, l) => [p, l[(i + 3) % 8]])) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]) } g.stroke()
+      }
+      for (const [x, y] of [[0, 0], [512, 0], [0, 512], [512, 512]]) bunga(x, y, 74)
+      for (const [x, y] of [[256, 0], [0, 256], [512, 256], [256, 512]]) bunga(x, y, 46)
+      for (const [i, [x, y]] of pusat.entries()) if (i % 2) cekung(x, y, 44); else bunga(x, y, 38)
+      segi(256, 256, 98); g.fillStyle = '#f3dfba'; g.fill(); g.strokeStyle = biru; g.lineWidth = 7; g.stroke()
+    })
+    // badan pilar: susunan batu berselang nat, dan bingkai timbul di tengahnya
+    petak(512, 0, 256, 512, () => {
+      g.fillStyle = '#dedbd3'; g.fillRect(0, 0, 256, 512)
+      for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#e3e0d9' : '#d9d6ce'; g.fillRect(0, i * 57, 256, 57); g.fillStyle = '#8e8b84'; g.fillRect(0, i * 57, 256, 3); g.fillStyle = '#f2f0ea'; g.fillRect(0, i * 57 + 3, 256, 2) }
+      g.strokeStyle = '#9c9991'; g.lineWidth = 5; g.strokeRect(74, 78, 108, 372); g.strokeStyle = '#f4f2ec'; g.lineWidth = 3; g.strokeRect(79, 83, 98, 362)
+    })
+    // kepala sarang tawon: tiga baris relung lancip, baris atas lebih banyak
+    petak(768, 0, 256, 256, () => {
+      g.fillStyle = '#d3d0c8'; g.fillRect(0, 0, 256, 256)
+      for (const [b, n] of [[2, 5], [1, 6], [0, 7]] as const) for (let i = 0; i < n; i++) {
+        const w = 256 / n, x = i * w, y = b * 85.3, a = g.createLinearGradient(0, y, 0, y + 85); a.addColorStop(0, '#8b8881'); a.addColorStop(0.7, '#c4c1b9'); a.addColorStop(1, '#e2dfd8')
+        g.beginPath(); g.moveTo(x + 4, y + 85); g.lineTo(x + 4, y + 42); g.quadraticCurveTo(x + 6, y + 16, x + w / 2, y + 7); g.quadraticCurveTo(x + w - 6, y + 16, x + w - 4, y + 42); g.lineTo(x + w - 4, y + 85); g.closePath()
+        g.fillStyle = a; g.fill(); g.strokeStyle = '#f5f3ee'; g.lineWidth = 4; g.stroke()
+      }
+    })
+    // isi kubah kecil: kelopak biru dan krem berselang, bintang di puncaknya
+    petak(768, 256, 256, 256, () => {
+      g.fillStyle = '#cdb48c'; g.fillRect(0, 0, 256, 256); g.translate(128, 128)
+      for (let i = 0; i < 16; i++) { g.save(); g.rotate((i / 16) * P2); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(70, -26, 122, 0); g.quadraticCurveTo(70, 26, 0, 0); g.fillStyle = i % 2 ? '#ecd6ae' : biru; g.fill(); g.strokeStyle = i % 2 ? '#a98a5c' : '#f1dfbb'; g.lineWidth = 2.5; g.stroke(); g.restore() }
+      for (const [r, w] of [[108, biru], [60, '#f1dfbb']] as const) { g.strokeStyle = w; g.lineWidth = 6; segi(0, 0, r); g.stroke() }
+      for (const k of [0, Math.PI / 4]) { segi(0, 0, 40, 4, k); g.fillStyle = '#6f88cd'; g.fill(); g.strokeStyle = '#f1dfbb'; g.lineWidth = 3; g.stroke() }
+    })
+    // pita kerawang, pita sulur, celah udara bergaris hitam, dan bidang polos
+    petak(0, 512, 1024, 64, () => { g.fillStyle = '#cbb390'; g.fillRect(0, 0, 1024, 64); for (const [d, w] of [[1.5, teduh], [0, '#f0dcb7']] as const) { g.strokeStyle = w; g.lineWidth = 4; g.beginPath(); for (let i = -2; i < 34; i++) { g.moveTo(i * 32 + d, d); g.lineTo(i * 32 + 64 + d, 64 + d); g.moveTo(i * 32 + d, 64 + d); g.lineTo(i * 32 + 64 + d, d); g.moveTo(i * 32 + 26 + d, 32 + d); g.arc(i * 32 + 16 + d, 32 + d, 10, 0, P2) } g.stroke() } g.strokeStyle = krem; g.lineWidth = 8; g.strokeRect(-10, 0, 1044, 64) })
+    petak(0, 576, 1024, 64, () => { g.fillStyle = '#bda37c'; g.fillRect(0, 0, 1024, 64); for (const [d, w] of [[1.5, '#8a714c'], [0, '#f0dcb7']] as const) { g.strokeStyle = w; g.lineWidth = 6; for (let i = 0; i < 22; i++) { g.beginPath(); g.arc(i * 48 + 24 + d, 32 + d, 15, 0.5, 5.4); g.stroke(); g.beginPath(); g.arc(i * 48 + 48 + d, 32 + d, 7, 0, P2); g.stroke() } } })
+    petak(0, 640, 1024, 32, () => { g.fillStyle = '#e9dcc4'; g.fillRect(0, 0, 1024, 32); g.fillStyle = '#26231f'; for (const y of [3, 12, 21]) g.fillRect(0, y, 1024, 7) })
+    petak(0, 672, 1024, 112, () => { g.fillStyle = '#ecdcc0'; g.fillRect(0, 0, 1024, 112) })
+    petak(0, 784, 1024, 112, () => { g.fillStyle = '#dedbd3'; g.fillRect(0, 0, 1024, 112) })
+    petak(0, 896, 1024, 64, () => { g.fillStyle = '#1f1f21'; g.fillRect(0, 0, 1024, 64) })
+    // panel pagar: kaca gelap dengan bingkai garis dan hiasan di kedua ujungnya
+    petak(0, 960, 512, 64, () => { g.fillStyle = '#4a4a4b'; g.fillRect(0, 0, 512, 64); g.strokeStyle = '#a9a69d'; g.lineWidth = 2; g.strokeRect(12, 6, 488, 52); g.strokeRect(56, 12, 400, 40); for (const x of [34, 478]) for (const r of [16, 9]) { segi(x, 32, r); g.stroke() } })
+  })
+}
+
+/** marmer pucat berbintik untuk lantai lorong di bawah teras; berulang tiap 3 m */
+export function terrazzoTexture() {
+  return canvasTexture(512, 512, (g) => {
+    g.fillStyle = '#efece6'; g.fillRect(0, 0, 512, 512)
+    let s = 7
+    const acak = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+    // bintik di tepi digambar lagi di seberangnya supaya ulangannya tidak terlihat
+    for (let i = 0; i < 2600; i++) {
+      const x = acak() * 512, y = acak() * 512, r = 0.8 + acak() * 2.2, t = acak() * 3, k = 150 + acak() * 80; g.fillStyle = `rgba(${k},${k - 5},${k - 12},.55)`
+      for (const a of x < 4 ? [0, 512] : [0]) for (const b of y < 4 ? [0, 512] : [0]) { g.beginPath(); g.ellipse(x + a, y + b, r, r * 0.6, t, 0, 7); g.fill() }
+    }
+  }, true)
+}

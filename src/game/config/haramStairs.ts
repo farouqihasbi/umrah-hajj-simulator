@@ -8,15 +8,12 @@ import { G1, RUAS_G1, type RuasG1 } from './tanggaGerbang1'
 import { MATAF_Y, TURUN, type Turun } from './turunMataf'
 
 /**
- * Tangga dan ramp Masjidil Haram (lantai dasar ⇄ lantai atas 10,5 m). Keduanya bidang miring yang benar-benar dipijak:
+ * Tangga dan ramp Masjidil Haram (lantai dasar ⇄ lantai atas 10,5 m). Semuanya bidang miring yang benar-benar dipijak:
  * pemain berjalan sendiri naik dan turun, tidak dipindahkan seperti di eskalator.
  *  - tangga Raja Fahd: dua ruang tangga berbentuk U di kiri-kanan Gerbang Raja Fahd (nomor 80 di peta untuk yang selatan). LETAK DAN BENTUKNYA DARI PETA
  *    (OpenStreetMap, way 948830361–948830370): ruas pertama naik menjauhi gerbang sampai mezanin di setengah tinggi, ruas kedua berbalik ke lantai atas.
  *    Peta menggambar dua ruas lagi tepat di atasnya, dari lantai atas ke atap (tingkat 1 → 1,5 → 2: way 948830318, 948830320, 948830361, 948830363).
- * Tangga teras dan ramp di bawah ini PENEMPATAN SIMULASI di lajur bebas tiang, bukan lokasi yang sebenarnya.
- *  - tangga: di teras barat, di sebelah timur lift; muncul lewat lubang di pelat teras.
- *  - ramp: di ruang shalat barat, dari arah Gerbang Umrah ke dekat teras; muncul lewat lubang di pelat lantai 2.
- *    Kemiringannya 1:7 (8,1°): lebih landai daripada tangga, tetapi lebih curam daripada ramp kursi roda yang lazim (1:12).
+ * Dulu ada juga "tangga teras barat" dan "ramp ruang shalat barat" yang letaknya karangan; keduanya dihapus karena tidak ada di peta (docs/PETA-LIFT-TANGGA.md).
  */
 export { FAHD_STAIR, UPPER_H }
 /** tebal pelat lantai atas */
@@ -25,14 +22,14 @@ export const SLAB_T = 0.6
 export const HEADROOM = 2.6
 
 export interface Incline {
-  id: 'tangga' | 'ramp' | `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | `luar_${'s' | 'u'}${1 | 2}` | `basemen_${'s' | 'u'}` | 'ajyad' | 'jalur_ajyad' | `syubaikah_${1 | 2}` | RuasG1['id'] | Turun['id'] | `ka_${string}`; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
+  id: `fahd_${'s' | 'u'}${1 | 2 | 3 | 4}` | `luar_${'s' | 'u'}${1 | 2}` | `basemen_${'s' | 'u'}` | 'ajyad' | 'jalur_ajyad' | `syubaikah_${1 | 2}` | RuasG1['id'] | Turun['id'] | `ka_${string}`; name: string; kind: 'tangga' | 'ramp' | 'eskalator'
   /** eskalator: arah jalannya */ arah?: Turun['arah']
   /** titik tengah tepi bawah dan tepi atas, dan tinggi keduanya (0 = lantai dasar) */
   bottom: Pt; top: Pt
   h0: number; h1: number
   width: number
   /** pelat yang dilubangi tempat ruas ini muncul; null bila ruas ini berhenti di mezanin */
-  slab: 'teras' | 'lantai2' | 'atap' | 'dasar' | 'basemen' | 'perluasan' | null
+  slab: 'lantai2' | 'atap' | 'dasar' | 'basemen' | 'perluasan' | null
 }
 /** kedua tingkat ruang tangga itu: dari lantai dasar ke lantai atas, lalu dari lantai atas ke atap; `mid`: tinggi mezaninnya */
 export const FAHD_RISES = [{ h0: 0, mid: MEZ_Y, h1: UPPER_H }, { h0: UPPER_H, mid: MEZ2_Y, h1: ROOF_H }] as const
@@ -44,8 +41,6 @@ const fahdFlights = (['s', 'u'] as const).flatMap((k) => FAHD_RISES.flatMap(({ h
   ]
 }))
 export const INCLINES: Incline[] = [
-  { id: 'tangga', name: 'Tangga teras barat', kind: 'tangga', h0: 0, h1: UPPER_H, bottom: [-76.5, 20.5], top: [-76.5, 37.5], width: 3.2, slab: 'teras' },
-  { id: 'ramp', name: 'Ramp ruang shalat barat', kind: 'ramp', h0: 0, h1: UPPER_H, bottom: [-166.5, 31.5], top: [-93, 31.5], width: 3.4, slab: 'lantai2' },
   ...fahdFlights,
   // tangga luar dari pelataran ke mezanin (config/fahd.ts `LUAR`): ruas 1 sampai bordes belok, ruas 2 sejajar dinding
   ...([1, -1] as const).flatMap((q): Incline[] => {

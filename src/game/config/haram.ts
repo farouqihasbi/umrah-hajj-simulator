@@ -293,7 +293,7 @@ function ringLattice(ok: (x: number, z: number) => boolean): HallCol[] {
   }
   return [...reg.values(), ...mit.values()]
 }
-let CELLS: HallCol[] | null = null, OLD_ALL: HallCol[] | null = null
+let CELLS: HallCol[] | null = null, RING_ALL: HallCol[] | null = null, OLD_ALL: HallCol[] | null = null
 /** tiang bangunan lama sebelum dikurangi jalan turun ke Mataf: dasar tiang lantai atas */
 const oldOk = (x: number, z: number) => underRoof(x, z) && !nearAisle(x, z, 5) && distPoly(x, z, MATAF_POLY) >= 4.5 && distPoly(x, z, MAIN_OUTER) >= 3.5
   && !inFahd(x, z) && distPoly(x, z, FAHD_HALL) >= 3 && !nearClimb(x, z) && !nearFoot(x, z) && !nearLane(x, z, 0) && !KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)
@@ -301,11 +301,12 @@ const oldOk = (x: number, z: number) => underRoof(x, z) && !nearAisle(x, z, 5) &
  * Tiang ruang salat lantai dasar.
  *  - Sayap Raja Fahd: kisi 5 m searah sayap (lihat FAHD), tanpa tiang di lorong tengah, di tangga dan eskalator, dan 2,2 m dari dindingnya.
  *  - Bangunan lama: deret sejajar tiap sisi cincin (lihat RING), berhenti 3 m sebelum batas sayap.
- * Di keduanya tidak ada tiang di lorong gerbang (AISLES), di tepi Mataf, di tangga, ramp dan eskalator, termasuk jalan turun ke Mataf.
+ * Di keduanya tidak ada tiang di lorong gerbang (AISLES), di lorong di bawah teras, di tangga, ramp dan eskalator, termasuk jalan turun ke Mataf.
  */
 export function hallCells(): HallCol[] {
   if (CELLS) return CELLS
-  const out = ringLattice((x, z) => oldOk(x, z) && !nearDown(x, z))
+  // deret ke-0 dan di sebelah dalamnya (di bawah teras) sekarang lorong bebas tiang berpilar lebar (config/lorongMataf.ts)
+  const out = ringCells().filter((c) => c.j > 0)
   const S = FAHD.step
   for (let i = -26; i <= 26; i++) for (let j = -18; j <= 9; j++) {
     const p = fromFahd((i + 0.5) * S, FAHD.row0 + j * S), [x, z] = p
@@ -314,6 +315,8 @@ export function hallCells(): HallCol[] {
   }
   return (CELLS = out)
 }
+/** kisi tiang bangunan lama sampai tepi Mataf, termasuk deret di bawah teras: dasar tiang lorong lantai Mataf */
+export const ringCells = (): HallCol[] => (RING_ALL ??= ringLattice((x, z) => oldOk(x, z) && !nearDown(x, z)))
 /** letak semua tiang ruang salat lantai dasar */
 export const hallColumns = (): Pt[] => hallCells().map((c) => c.p)
 
