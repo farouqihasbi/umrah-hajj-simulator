@@ -2163,4 +2163,4 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Beban**: segitiga terbanyak yang terukur 218 ribu per layar (kualitas Tinggi; batasnya 300 ribu), di HP sekitar 78 ribu.
 - **Uji**: 1.190 test, pemeriksaan tipe, dan build lulus; misi `kereta` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
