@@ -6,7 +6,7 @@ const srv=http.createServer((r,s)=>{s.setHeader('Access-Control-Allow-Origin','*
 const port=4300+Math.floor(Math.random()*500);srv.listen(port);
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--max-old-space-size=8000']});
 const p=await b.newPage({viewport:{width:480,height:300}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));p.on('console',m=>m.type()=='log'&&console.log(m.text()));
-await p.goto('http://localhost:4200/?kualitas=high&dump=1&'+(/mode=/.test(q)?'':'mode=free&')+q);
+await p.goto('http://localhost:4200/app?kualitas=high&dump=1&'+(/mode=/.test(q)?'':'mode=free&')+q);
 await p.waitForFunction(()=>window.__adv,null,{timeout:60000});
 await p.evaluate(()=>{__gl.render=()=>{}});
 let last=Date.now(),t=0;p.on('requestfinished',()=>{last=Date.now()});

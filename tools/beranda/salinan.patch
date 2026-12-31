@@ -5,20 +5,20 @@
 +import { suasanaSaudi } from '../logic/suasana'
  import { langitHaram } from '../config/langit'
  import { crowdFor, SEPI, haramAtmos, timeInfo } from '../config/timeOfDay'
- import { Suspense, useEffect, useMemo, useRef } from 'react'
+ import { memo, Suspense, useEffect, useMemo, useRef } from 'react'
 @@ -116,6 +117,11 @@
+   }, [advance, gl])
    return null
  }
- 
 +function Rekam() {
 +  const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene)
 +  useEffect(() => { Object.assign(window, { __scene: scene, __THREE: THREE, __adv: advance, __gl: gl, __game: useGame, __tod: (j: number) => suasanaSaudi(new Date(j)) }) }, [advance, gl, scene])
 +  return null
 +}
- export function GameCanvas() {
-   const quality = useGame((s) => s.quality)
-   const runId = useGame((s) => s.runId)
-@@ -128,13 +134,13 @@
+ 
+ /** dibungkus `memo`: perubahan layar atau HUD di Game tidak menyusun ulang seluruh dunia 3D */
+ export const GameCanvas = memo(function GameCanvas() {
+@@ -130,13 +136,13 @@
    setSorot(sorotFor(timeInfo(tod).lamps, tod === 'magrib' || tod === 'subuh'))
    const atmos = useMemo(() => (jam === null ? haramAtmos(tod) : langitHaram(new Date(jam))), [tod, jam]), lamps = timeInfo(tod).lamps
    return (
@@ -38,7 +38,7 @@
            <MadinahWorld shadows={q.shadows} crowd={sepi ? SEPI : q.crowd} />
 --- a/src/game/render/haram/InstLod.tsx
 +++ b/src/game/render/haram/InstLod.tsx
-@@ -189,9 +189,12 @@
+@@ -188,9 +188,12 @@
      for (let i = 0; i < items.length; i++) {
        const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2] + dz
        const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)

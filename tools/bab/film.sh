@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # film.sh <folder kerja> [bab...]: rapatkan bingkai (tools/bab/film.py) menjadi klip 24 fps, potong mendatar dan tegak, rangkai dengan Remotion, dan simpan sampulnya.
 # PERAMBAN=<alamat chrome> bila Remotion tidak bisa mengunduh perambannya sendiri
-set -e; S=$1; shift; AKAR="$(cd "$(dirname "$0")/../.." && pwd)"; B="$AKAR/video/public/bab"; K="$AKAR/public/assets/bab/v1"; mkdir -p "$B" "$K"
+set -e; S=$1; shift; AKAR="$(cd "$(dirname "$0")/../.." && pwd)"; B="$AKAR/video/public/bab"; K="$AKAR/public/assets/bab/v2"; mkdir -p "$B" "$K"
 for c in "${@:-c1 c2 c3 c4 c5 c6 c7 c8}"; do for c in $c; do
   for x in a b; do
     # 23 atau 45 gambar selama 4,5 detik; gambar terakhir ditahan karena sela antargambar kurang satu

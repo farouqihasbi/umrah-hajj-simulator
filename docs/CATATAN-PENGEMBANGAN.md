@@ -2112,3 +2112,17 @@ Diukur dengan `tools/browser-test/haram/ukur.js` (kualitas Ringan, 412 × 870, C
 - **Uji**: 1.174 test, pemeriksaan tipe, dan build lulus. Misi `nabawi`, `madinah`, dan `umrah` otomatis selesai. Foto sebelum dan sesudah di sembilan tempat sama.
 - **Kekurangan**: muatan kawasan Haram tetap sekitar 12 sampai 13 MB. Layar kosong sekejap saat kualitas turun sendiri, sama seperti sebelumnya. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 42).
+
+## Bandara dan bus lebih ramai (2026-12-31 WIB)
+
+Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus tidak lagi tampak sepi, di permainan dan di film pembuka bab 1 dan 5.
+
+- **Bandara** (`data/bandaraJamaah.ts`, `render/transit/Penumpang.tsx`): antrean imigrasi dengan tali pembatas, orang menunggu koper di sekeliling sabuk, penjemput, rombongan mengelilingi bendera pembimbing, yang duduk di bangku, pembeli kartu SIM, dan antrean naik dua bus. Sampai 120 orang diam dan 27 orang berjalan menyeret koper; di HP 72 dan 17. Sabuk membawa 18 koper.
+- **Orang berjalan** berhenti di ujung jalurnya dan kembali ke awal hanya saat tidak terlihat (`logic/bandara.ts`).
+- **Bus**: 25 penumpang di 15 bangku selain bangku pemain; sebangku selalu sesama jenis kelamin. Di luar jendela ada kendaraan lain, pagar jalan, dan pohon kurma. Di bus dari Jeddah sebagian besar pria berihram, di Madinah berbusana perjalanan.
+- **Dijaga test**: tidak ada orang atau koper di jalan pemain menurut langkah misinya, di dalam benda, atau bertumpuk.
+- **Beban**: semua orang tanpa nama digambar sebagai satu kerumunan, jadi panggilan gambar di aula imigrasi turun dari 360 menjadi 177. Segitiga terbanyak 188 ribu per layar (kualitas Tinggi; batasnya 300 ribu), di HP sekitar 80 ribu.
+- **Film bab 1 dan 5** dirender ulang dengan penumpang yang letaknya sama; bus melaju pelan. Folder film menjadi `v2`.
+- **Uji**: 1.181 test, pemeriksaan tipe, dan build lulus; misi tiba di Madinah dan tiba di Jeddah otomatis selesai.
+- **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.

@@ -5,7 +5,7 @@ import type { Ukuran } from './beranda'
  * Film pendek pembuka tiap bab perjalanan: dua adegan tanpa suara dan tanpa teks, dirender dari model simulator ini sendiri lalu dirangkai
  * Remotion (tools/bab/README.md). Ganti nama foldernya bila isinya diganti, karena disimpan lama oleh peramban.
  */
-export const FOLDER_BAB = '/assets/bab/v1'
+export const FOLDER_BAB = '/assets/bab/v2'
 export const filmBabUrl = (id: string, u: Ukuran) => `${FOLDER_BAB}/${id}-${u}.mp4`
 export const sampulBabUrl = (id: string, u: Ukuran) => `${FOLDER_BAB}/${id}-${u}.webp`
 /** isi kedua adegan, dibacakan pembaca layar */
