@@ -2162,6 +2162,7 @@ Cabang `claude/haram-lorong`, dari `main` (`62f52c7`). Tahap kedua Masjidil Hara
 - **Jalan otomatis** digeser ke tengah celah antarpilar; dua lengkung gerbang yang jatuh di tepi lorong (Al-Quds dan satu di selatan) dihapus.
 - **Segitiga per layar** (9 titik, 8 arah): paling banyak 295.000 di kualitas tinggi (Mataf barat; batasnya 300.000) dan 188.000 di kualitas rendah. Diukur sebelum garis hitam lantai disembunyikan dari lantai Mataf. Satu arah di lorong barat kualitas rendah tidak terbaca.
 - **Uji**: 1.189 test, pemeriksaan tipe dan build lulus; 7 uji jalan baru (`rute-lorong-mataf.json`) dan 18 di tepi Mataf lulus di Chrome; misi `umrah` selesai.
+- **Ikut hilang dari jalur itu**: 48 kipas (668 menjadi 620) dan 39 rak mushaf yang menempel di tiang kecil (559 menjadi 520).
 - **Kekurangan**: kubah kecil di sekeliling kubah utama digambar datar; panel pagar tidak tembus pandang; semua ukuran perkiraan dari gambar.
 - **Belum diuji**: HP dan laptop sungguhan, Safari.
 - **Status**: menunggu persetujuan pemilik.
