@@ -27,7 +27,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 1. **Dinding sekeliling Mataf**: selesai dan tayang.
 2. **Lorong lantai atas**: selesai dan tayang. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
 3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai dan tayang.
-4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda. Selesai di cabang `claude/haram-sisi-lengkung`, menunggu persetujuan pemilik.
+4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda. Selesai dan tayang.
 5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
 
 **Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya; dan apakah tingkat lengkung putih-emas di atas dinding Mataf dipertahankan (sesuai tinggi 21 m di peta) atau diganti.

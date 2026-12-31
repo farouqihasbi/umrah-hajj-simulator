@@ -2207,6 +2207,7 @@ Cabang `claude/haram-sisi-lengkung`, dari `main` (`25a7758`). Permintaan pemilik
 - **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720, angka tertinggi di kualitas tinggi): dekat Al-Quds 189 dan 220 ribu segitiga, dekat Al-Hudaybiyah 195 ribu, dari bawah jembatan 332 ribu; versi lama di titik yang sama 205, 223, 214 dan 340 ribu. Titik terakhir melewati batas 300 ribu sejak sebelum tahap ini.
 - **Uji jalan**: `rute-gerbang.json` diperbarui; pintu tengah dan samping bisa dilewati, pilar dan dinding di antaranya menahan. 74 rute lama di sekitarnya dan misi `1`, `sai`, `interior`, `hari1` selesai.
 - **Belum**: gerbang Umrah, Al-Fath dan Raja Abdulaziz masih bentuk lama. Belum diuji di HP sungguhan dan Safari.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
 
 ## Bahan untuk tahap Masjid Quba berikutnya (diterima 2026-12-31, belum dikerjakan)
 
