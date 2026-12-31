@@ -2211,7 +2211,7 @@ Cabang `claude/haram-sisi-lengkung`, dari `main` (`25a7758`). Permintaan pemilik
 
 ## Ruang dalam Masjid Quba menurut gambar pemilik (2026-12-31)
 
-Cabang `claude/quba-dalam`, menunggu persetujuan. Acuannya 17 gambar model 3D dari pemilik ([Q10] di `docs/UKURAN.md`), dilihat saja dan tidak disimpan di repo.
+Cabang `claude/quba-dalam`, disetujui pemilik dan ditayangkan 2026-12-31. Acuannya 17 gambar model 3D dari pemilik ([Q10] di `docs/UKURAN.md`), dilihat saja dan tidak disimpan di repo.
 
 - **Bentuk dari kode**: `render/madinah/qubaDalamGeo.ts` (bentuk), `qubaDalamTex.ts` (satu lembar gambar, karpet, lantai halaman), `QubaDalam.tsx`; letaknya di `qubaModules.ts`, ukurannya di `config/quba.ts`. Isinya dinding kiblat, mimbar, lampu dua lingkaran berkipas, 20 lemari tinggi, balkon, langit-langit kubah, karpet merah, lantai halaman hitam putih, dan satu lengkung besar di tepi selatan halaman.
 - **Ukiran NURBS dan SubD** (permintaan pemilik): `tools/rhino/ukiran_quba.py` membuat muqarnas relung mihrab (empat tingkat, tujuh sel, tangkai gantung), muqarnas kepala tiang (tiga tingkat, lima sel tiap muka), kepala tiang kecil mihrab, serta tritisan dan mahkota daun mimbar. Semuanya permukaan NURBS yang ditulis ke `tools/rhino/out/ukir_*.3dm`. Daun mahkotanya jaring kendali yang dihaluskan Catmull-Clark (SubD) di Blender. Rhino sendiri tidak dijalankan (hanya ada di Windows); berkasnya dibuat dengan `rhino3dm` dan belum dibuka di Rhino.
