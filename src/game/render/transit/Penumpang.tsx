@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { AP } from '../../config/airport'
-import { acak, JALUR, jumlahDiam, jumlahJalan, pejalan, penumpangBus, penumpangDiam, type Koper } from '../../data/bandaraJamaah'
+import { acak, JALUR, jumlahDiam, jumlahJalan, pejalan, penumpangBus, penumpangDiam, type Jalur, type Koper, type Orang } from '../../data/bandaraJamaah'
 import { BAG_COLORS } from '../../logic/arrival'
 import { diJejak, jejak, putar, takTerlihat } from '../../logic/bandara'
 import { DUDUK_KURSI, KAKI_DEPAN } from '../../logic/dudukKursi'
@@ -28,13 +28,13 @@ function useKoper(jumlah: number, bayang: boolean) {
   return { im, taruh }
 }
 
-const PETUGAS_LOKET = AP.counters.map((c, i) => ({ x: c, z: AP.zCounter, look: makeLook(900 + i * 13, 'staff', { female: false }) }))
+export interface Petugas { x: number; z: number; ry: number; look: Look }
+const PETUGAS_LOKET = AP.counters.map((c, i): Petugas => ({ x: c, z: AP.zCounter, ry: Math.PI, look: makeLook(900 + i * 13, 'staff', { female: false }) }))
 
-/** semua orang yang diam di aula kedatangan: antre, di sekitar sabuk, penjemput, rombongan, duduk di bangku, antre bus, dan petugas loket */
-function Diam({ jumlah, ihram }: { jumlah: number; ihram: boolean }) {
+/** semua orang yang diam di satu tempat (antre, menunggu, duduk, rombongan) beserta petugasnya, sebagai satu kerumunan */
+export function OrangDiam({ orang, petugas, ihram = false }: { orang: Orang[]; petugas: Petugas[]; ihram?: boolean }) {
   const bayang = useGame((s) => s.quality === 'high')
-  const orang = useMemo(() => penumpangDiam(jumlah), [jumlah])
-  const looks = useMemo(() => [...orang.map((p, i): Look => makeLook(5000 + i * 13, ihram && p.kelompok === 'rombongan' ? 'haram' : 'city')), ...PETUGAS_LOKET.map((p) => p.look)], [orang, ihram])
+  const looks = useMemo(() => [...orang.map((p, i): Look => makeLook(5000 + i * 13, ihram && p.kelompok === 'rombongan' ? 'haram' : 'city')), ...petugas.map((p) => p.look)], [orang, petugas, ihram])
   const koper = useMemo(() => orang.flatMap((p) => (p.koper ? [p.koper] : [])), [orang])
   const { im, taruh } = useKoper(koper.length, bayang)
   useLayoutEffect(() => { koper.forEach((k, i) => taruh(i, k)); im.instanceMatrix.needsUpdate = true }, [im, koper]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -43,17 +43,17 @@ function Diam({ jumlah, ihram }: { jumlah: number; ihram: boolean }) {
     const f = fig.current
     if (!f || f === last.current) return
     orang.forEach((p, i) => { f.set(i, p.x, 0, p.z + (p.duduk ? KAKI_DEPAN : 0), p.ry, 0); if (p.duduk) f.pose(i, DUDUK_KURSI) })
-    PETUGAS_LOKET.forEach((p, i) => f.set(orang.length + i, p.x, 0, p.z, Math.PI, 0))
+    petugas.forEach((p, i) => f.set(orang.length + i, p.x, 0, p.z, p.ry, 0))
     f.commit(); last.current = f
   })
   return <><Figures ref={fig} count={looks.length} looks={looks} shadows={bayang} /><primitive object={im} /></>
 }
 
 /** orang yang berjalan menyusuri jalurnya sambil menyeret koper */
-function Berjalan({ jumlah }: { jumlah: number }) {
+export function OrangBerjalan({ jumlah, daftar }: { jumlah: number; daftar: Jalur[] }) {
   const bayang = useGame((s) => s.quality === 'high')
-  const jalur = useMemo(() => JALUR.map((j) => jejak(j.titik)), [])
-  const orang = useMemo(() => pejalan(jumlah).map((p) => { const j = jalur[p.jalur], henti = j.panjang - p.sisa; return { ...p, j, henti, s: p.mulai * henti, ry: NaN, tunggu: 0 } }), [jumlah, jalur])
+  const jalur = useMemo(() => daftar.map((j) => jejak(j.titik)), [daftar])
+  const orang = useMemo(() => pejalan(jumlah, daftar).map((p) => { const j = jalur[p.jalur], henti = j.panjang - p.sisa; return { ...p, j, henti, s: p.mulai * henti, ry: NaN, tunggu: 0 } }), [jumlah, jalur, daftar])
   const { im, taruh } = useKoper(jumlah, bayang)
   const fig = useRef<FiguresHandle>(null), arah = useMemo(() => new THREE.Vector3(), []), at = useMemo(() => ({ x: 0, z: 0, ry: 0 }), [])
   useFrame(({ camera, clock }, rawDt) => {
@@ -73,7 +73,7 @@ function Berjalan({ jumlah }: { jumlah: number }) {
       p.ry = Number.isNaN(p.ry) ? at.ry : putar(p.ry, at.ry, dt * 5)
       const ph = sampai ? 0 : t * 5 * p.laju + i * 1.7
       f.set(i, at.x, Math.abs(Math.sin(ph)) * (sampai ? 0 : 0.03), at.z, p.ry, ph)
-      const s = JALUR[p.jalur].koper, sin = Math.sin(p.ry), cos = Math.cos(p.ry)
+      const s = daftar[p.jalur].koper, sin = Math.sin(p.ry), cos = Math.cos(p.ry)
       // koper diseret di belakang kanan dan miring selama berjalan; jalur tanpa koper disembunyikan
       taruh(i, { x: at.x - sin * 0.55 - cos * 0.3, z: at.z - cos * 0.55 + sin * 0.3, ry: p.ry + Math.PI, s: s || 0.0001 }, sampai ? 0 : -0.45)
     })
@@ -84,12 +84,12 @@ function Berjalan({ jumlah }: { jumlah: number }) {
 
 /** isi aula kedatangan; `crowd` = jumlah kerumunan menurut kualitas gambar dan waktu */
 export function PenumpangBandara({ crowd, ihram }: { crowd: number; ihram: boolean }) {
-  return <><Diam jumlah={jumlahDiam(crowd)} ihram={ihram} /><Berjalan jumlah={jumlahJalan(crowd)} /></>
+  const n = jumlahDiam(crowd), orang = useMemo(() => penumpangDiam(n), [n])
+  return <><OrangDiam orang={orang} petugas={PETUGAS_LOKET} ihram={ihram} /><OrangBerjalan jumlah={jumlahJalan(crowd)} daftar={JALUR} /></>
 }
 
-/** penumpang tanpa nama yang memenuhi bangku bus */
-export function PenumpangBus({ ihram }: { ihram: boolean }) {
-  const orang = useMemo(penumpangBus, [])
+/** penumpang tanpa nama yang memenuhi bangku kendaraan */
+export function PenumpangDuduk({ orang, ihram = false }: { orang: { x: number; z: number; wanita: boolean }[]; ihram?: boolean }) {
   // badan sedikit dirampingkan supaya dua orang muat di satu bangku; tanpa tongkat dan tanpa membungkuk
   const looks = useMemo(() => orang.map((p, i): Look => ({ ...makeLook(7100 + i * 13, ihram ? 'haram' : 'city', { female: p.wanita, elder: false, cane: false }), w: 0.8 })), [orang, ihram])
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
@@ -101,3 +101,5 @@ export function PenumpangBus({ ihram }: { ihram: boolean }) {
   })
   return <Figures ref={fig} count={orang.length} looks={looks} />
 }
+const DI_BUS = penumpangBus()
+export const PenumpangBus = ({ ihram }: { ihram: boolean }) => <PenumpangDuduk orang={DI_BUS} ihram={ihram} />

@@ -2,7 +2,7 @@
 // Aturannya dijaga bandaraJamaah.test.ts: tidak ada yang berdiri di jalan pemain, di dalam benda, atau bertumpuk.
 import { AP, AP_BUS_DOOR, AP_CLAIM, AP_GUIDE, AP_LANE, AP_LANE_X, AP_QUEUE, AP_SPAWN, BUS, type Pt } from '../config/airport'
 
-export type Kelompok = 'antre' | 'sabuk' | 'jemput' | 'bangku' | 'rombongan' | 'gerai' | 'halte'
+export type Kelompok = 'antre' | 'sabuk' | 'jemput' | 'bangku' | 'rombongan' | 'gerai' | 'halte' | 'mengobrol' | 'peron' | 'pelataran'
 /** koper di samping orangnya: letak, arah, ukuran (koper kabin lebih kecil) */
 export interface Koper { x: number; z: number; ry: number; s: number }
 export interface Orang { x: number; z: number; /** arah hadap; 0 = +z */ ry: number; kelompok: Kelompok; duduk?: boolean; koper?: Koper }
@@ -15,7 +15,7 @@ export const jarakRuas = (x: number, z: number, [ax, az]: Pt, [bx, bz]: Pt) => {
   const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
   return Math.hypot(x - ax - dx * t, z - az - dz * t)
 }
-export const jarakJalan = (x: number, z: number) => Math.min(...JALAN_PEMAIN.flatMap((j) => j.slice(1).map((b, i) => jarakRuas(x, z, j[i], b))))
+export const jarakJalan = (x: number, z: number, jalan = JALAN_PEMAIN) => Math.min(...jalan.flatMap((j) => j.slice(1).map((b, i) => jarakRuas(x, z, j[i], b))))
 /** jarak bebas orang diam ke garis jalan pemain (m) */
 export const LEGA = 1.15
 
@@ -29,7 +29,7 @@ export const PEMBIMBING: Pt = [AP_GUIDE[0] - 1.5, AP_GUIDE[1] + 1.2]
 
 /** angka acak yang selalu sama untuk urutan yang sama */
 export function acak(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646 }
-const hadap = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z)
+export const hadap = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z)
 
 /** seluruh orang diam, berselang-seling antarkelompok supaya jumlah sedikit pun terbagi ke semua tempat */
 export function penumpangDiam(jumlah = Infinity): Orang[] {
@@ -93,26 +93,27 @@ export const JALUR: Jalur[] = [
   { titik: [[-2.6, -58.6], [-3, -46], [-9.4, -40.4], [-10.5, -36]], koper: 0.72 },
 ]
 export interface Pejalan { jalur: number; /** berhenti sejauh ini dari ujung, supaya tidak bertumpuk */ sisa: number; /** letak awal, 0..1 */ mulai: number; laju: number }
-export function pejalan(jumlah: number): Pejalan[] {
+export function pejalan(jumlah: number, jalur: Jalur[] = JALUR): Pejalan[] {
   const r = acak(29)
-  return Array.from({ length: jumlah }, (_, i) => { const k = Math.floor(i / JALUR.length); return { jalur: i % JALUR.length, sisa: k * 1.3, mulai: ((k + r() * 0.8) * 0.37) % 1, laju: 1 + r() * 0.35 } })
+  return Array.from({ length: jumlah }, (_, i) => { const k = Math.floor(i / jalur.length); return { jalur: i % jalur.length, sisa: k * 1.3, mulai: ((k + r() * 0.8) * 0.37) % 1, laju: 1 + r() * 0.35 } })
 }
 
 // ---------- di dalam bus
 /** jarak dudukan bangku ganda dari tengah bangkunya (model kursi_bus) */
 export const SISI_KURSI = 0.212
 export const BANGKU_BUS = 0.875
-/** penumpang bus tanpa nama: semua bangku selain bangku pemain, sebagian bangku hanya terisi satu. Sebangku selalu sesama pria atau sesama wanita */
-export function penumpangBus(): { x: number; z: number; wanita: boolean }[] {
-  const r = acak(43), out: { x: number; z: number; wanita: boolean }[] = []
-  for (const z of [...BUS.rows].reverse()) for (const s of [-1, 1]) {
-    if (s > 0 && z === BUS.seat[1]) continue
-    const wanita = r() < 0.45, satu = r() < 0.2
-    for (const k of [-1, 1]) if (!(satu && k * s < 0)) out.push({ x: s * BANGKU_BUS + k * SISI_KURSI, z, wanita })
+/** penumpang di bangku ganda sebuah kendaraan. Sebangku selalu sesama pria atau sesama wanita; bangku pemain dikosongkan */
+export function penumpangBangku(baris: readonly number[], pemain: Pt, tengah: number, sisi: number, kosong: number, seed: number): { x: number; z: number; wanita: boolean }[] {
+  const r = acak(seed), out: { x: number; z: number; wanita: boolean }[] = []
+  for (const z of [...baris].reverse()) for (const s of [-1, 1]) {
+    if (s > 0 && z === pemain[1]) continue
+    const wanita = r() < 0.45, satu = r() < kosong
+    for (const k of [-1, 1]) if (!(satu && k * s < 0)) out.push({ x: s * tengah + k * sisi, z, wanita })
   }
   return out
 }
-
+/** penumpang bus tanpa nama: semua bangku selain bangku pemain, sebagian hanya terisi satu */
+export const penumpangBus = () => penumpangBangku(BUS.rows, BUS.seat, BANGKU_BUS, SISI_KURSI, 0.2, 43)
 /** banyaknya orang menurut kerumunan pilihan kualitas dan waktu: aula seluas ini baru terasa ramai mulai sekitar 70 orang */
 export const jumlahDiam = (crowd: number) => (crowd <= 0 ? 0 : Math.max(30, Math.round(crowd * 1.5)))
 export const jumlahJalan = (crowd: number) => (crowd <= 0 ? 0 : Math.max(9, Math.min(27, Math.round(crowd * 0.35))))

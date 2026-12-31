@@ -28,12 +28,17 @@ export const ST_WALLS: Box[] = [
 /** perabot dan benda rendah yang punya tabrakan: loket tiket, gerai informasi, bangku ruang tunggu, pagar pemisah peron, rangkaian kereta */
 export const ST_COUNTER: Box = [-21, -24, 4, 10]
 export const ST_KIOSK: Box = [20, -24, 4, 4]
-export const ST_BENCHES: Box[] = [[-16, 2, 5, 0.8], [-16, 8, 5, 0.8], [-7, 2, 5, 0.8], [18, 2, 5, 0.8], [18, 8, 5, 0.8]]
+export const ST_BENCHES: Box[] = [[-16, 2, 5, 0.8], [-16, 8, 5, 0.8], [-7, 2, 5, 0.8], [-7, 8, 5, 0.8], [18, 2, 5, 0.8], [18, 8, 5, 0.8]]
+/** gerai kafe di ruang tunggu dan gerai oleh-oleh di aula depan */
+export const ST_SHOPS: Box[] = [[-23.4, -3.4, 4, 4], [23.4, -14, 4, 4]]
+/** tiang bulat (jari-jari 0,35) dan pot tanaman (jari-jari 0,3): tanpa tabrakan, tetapi tidak boleh ditempati orang */
+export const ST_COLUMNS: Pt[] = [-18, -6, 6, 18].flatMap((x) => [-30, -18, 4].map((z): Pt => [x, z]))
+export const ST_POTS: Pt[] = [[-6.2, -38.8], [6.2, -38.8], [-4, -9.2], [4, -9.2], [-8.6, 12.8], [8.4, 12.8], [25, -39], [-25, -39]]
 export const ST_FENCE: Box = [0, 19, 0.3, 10]
 export const ST_TRAIN: Box = [13, ST.zEdge + 1.6, 24.8, 3]
 /** tepi peron 1 (rel kosong): penghalang supaya tidak turun ke rel */
 export const ST_EDGE: Box = [-13, ST.zEdge + 0.4, 26, 0.6]
-export const ST_SOLIDS: Box[] = [...ST_WALLS, ST_COUNTER, ST_KIOSK, ...ST_BENCHES, ST_FENCE, ST_TRAIN, ST_EDGE]
+export const ST_SOLIDS: Box[] = [...ST_WALLS, ST_COUNTER, ST_KIOSK, ...ST_SHOPS, ...ST_BENCHES, ST_FENCE, ST_TRAIN, ST_EDGE]
 
 export const RAIL_PT = {
   /** titik mulai keberangkatan (pelataran depan stasiun) dan titik akhir kedatangan */

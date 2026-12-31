@@ -128,7 +128,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           : zone === 'zroom' ? <ZRoom night={night} />
           : zone === 'jed' || zone === 'med' ? <Airport city={zone} crowd={crowd} />
           : zone === 'bus' ? <BusRide city={busCity} />
-          : zone === 'stmk' || zone === 'stmd' ? <Station city={zone} />
+          : zone === 'stmk' || zone === 'stmd' ? <Station city={zone} crowd={crowd} />
           : zone === 'kereta' ? <TrainRide />
           : <Site zone={zone} />}
         <MadinahPlayer key={runId} />

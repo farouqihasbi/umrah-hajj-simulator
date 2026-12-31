@@ -2151,3 +2151,16 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 43).
+
+## Stasiun dan kereta cepat lebih ramai (2026-12-31 WIB)
+
+Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, stasiun Madinah, dan gerbongnya tadinya hampir kosong dan berdinding polos.
+
+- **Orang** (`data/stasiunJamaah.ts`): antrean loket dan gerbang tiket, yang duduk di ruang tunggu, rombongan di sekitar pemimpinnya, yang mengobrol, pembeli di gerai, penunggu di dua peron, dan yang baru tiba. Sampai 128 orang diam dan 27 berjalan; di HP 72 dan 17. Petugas ada di loket, gerbang, peron, dan gerai. Penggambarnya dipakai bersama bandara (`render/transit/Penumpang.tsx`).
+- **Gerbong**: 42 penumpang; bangku pemain kosong dan sebangku selalu sesama jenis kelamin. Bangkunya memakai model bangku bus, ada rak berisi tas, dan pohon kurma di luar jendela.
+- **Bangunan** (`render/transit/Station.tsx`): dinding kaca, bangku, loket, gerai kafe dan oleh-oleh, dan pot tanaman dari model yang sudah ada, jadi tidak ada berkas baru yang diunduh. Badan kereta berhidung lancip dibuat sendiri (`keretaGeo.ts`), bukan tiruan kereta asli. Aula tetap terang pada malam hari.
+- **Dijaga test**: jalan berangkat dan jalan tiba bebas dari orang, koper, dan benda; tidak ada yang bertumpuk atau berjalan menembus benda.
+- **Beban**: segitiga terbanyak yang terukur 218 ribu per layar (kualitas Tinggi; batasnya 300 ribu), di HP sekitar 78 ribu.
+- **Uji**: 1.190 test, pemeriksaan tipe, dan build lulus; misi `kereta` otomatis selesai.
+- **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
+- **Status**: menunggu persetujuan pemilik proyek.
