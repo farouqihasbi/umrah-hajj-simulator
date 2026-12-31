@@ -2185,7 +2185,7 @@ Cabang `claude/quba-luar`, dari `main` (`62f52c7`). Permintaan pemilik proyek: l
 - **Kekurangan**: ukuran diskala dari gambar (PERKIRAAN); pengeras suara di mahkota tembok belum digambar; lengkung halaman masih bentuk lama, sedangkan pada gambar tiangnya lebih ramping dan lengkungnya bulat. **Belum diuji**: HP dan laptop sungguhan, Safari.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
 
-## Muka luar Mas'a, ujung Safa dan ujung Marwah (2026-12-31, menunggu persetujuan)
+## Muka luar Mas'a, ujung Safa dan ujung Marwah (2026-12-31, tayang)
 
 - **Bentuk baru dari kode**: `render/haram/masaaLuarGeo.ts` (bentuk, tiga tingkat rincian), `masaaLuarTex.ts` (satu lembar gambar 2048 × 1024), `MasaaLuar.tsx` (gambar), `fasadMasaa.ts` (penataan). Menggantikan modul `ms_*` di `fasad_haram.glb`, kecuali kubah Marwah. Modul lama masih tersimpan di berkas itu tetapi tidak dipakai; membuangnya perlu Blender.
 - **Satu bahan** untuk semua petak: tiga jalur gambar berulang mendatar (marmer biru, ukiran putih, kisi), dan bidangnya dipotong di tiap batas jalur. `InstLod` menerima bentuk dari kode lewat `bentuk`.

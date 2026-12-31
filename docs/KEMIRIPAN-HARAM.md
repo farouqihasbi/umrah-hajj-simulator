@@ -26,7 +26,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 
 1. **Dinding sekeliling Mataf**: selesai dan tayang.
 2. **Lorong lantai atas**: selesai dan tayang. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
-3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai, menunggu persetujuan.
+3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai dan tayang.
 4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda.
 5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
 
