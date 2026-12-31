@@ -405,8 +405,15 @@ Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua 
 | Kubah kecil | 56, garis tengah 5,0 m | jumlah bersumber; garis tengah diskala dari gambar | 56 berdiameter 6 m [Q5], dan 56 pada gambar kiriman pemilik proyek [Q9]; 54 kubah seluruhnya [Q2]. Letak: 8 di sisi ruang kubah besar, 16 di sisi halaman, 32 di utara [Q9] |
 | Tinggi | tembok 12,0; kubah kecil 14,6; kubah besar 20,1; kubah utama 26,1; menara 48 m | dibaca dari gambar tampak | [Q6]; menara 47 m [Q5]; kubah utama sekitar 25 m, lima lainnya sekitar 20 m [Q7] |
 | Muka luar | batu kelabu sampai 6,3 m, putih sampai 10,95 m, mahkota tembok berlubang wajik 1,4 m; gerbang lengkung tiga, gapura utara maju 1,05 m, penopang mihrab maju 1,8 m; menara beralas 5,5 m di atas sudut bangunan | bentuk dan susunan dari gambar, ukuran perkiraan | [Q9], diskala dengan kisi tiang; dipakai di `src/game/config/qubaLuar.ts` |
-| Halaman | marmer putih, hitam dan merah; tenda kain peneduh, digambar terlipat karena halaman pada gambar acuan terbuka | bahan bersumber, susunan pola perkiraan | [Q1][Q5], foto [Q8] |
-| Ruang shalat | tiang dan alas dinding granit kelabu, lengkung plester putih, pendentif dan kubah hijau muda, pita hijau emas, lampu tiga cincin, mihrab marmer putih, mimbar di kanan mihrab, lemari mushaf kayu, karpet krem berelung | bentuk dan warna dari foto; ukuran perkiraan | [Q8] |
+| Halaman | marmer putih dan hitam dalam satu susunan 29,2 × 29,2 m: sudut bermedali persegi miring, panel gelap di tepi, persegi bersusun di tengah; kawat peneduh di atasnya, tendanya tidak digambar | susunan dari gambar, ukuran perkiraan | [Q10]. Perbedaan: [Q1][Q5] dan foto [Q8] menyebut marmer merah juga dan tenda kain peneduh; gambar pemilik tidak memperlihatkannya |
+| Ruang shalat | tiang dan alas dinding granit kelabu, lengkung plester putih, pendentif dan kubah hijau dengan jalinan krem, pita hijau emas | bentuk dan warna dari foto dan gambar; ukuran perkiraan | [Q8][Q10] |
+| Tepi selatan halaman | satu lengkung besar 10,9 m di tengah, puncak 11,1 m, diapit pasangan tiang di x ±5,93 dan ±8,45 m; tembok polos di atasnya sampai 13,6 m | susunan dari gambar, ukuran mengikuti kelompok tiang ruang shalat | [Q10] |
+| Dinding kiblat | mihrab berbingkai marmer bertingkat 4,7 × 6,8 m, relung selebar 1,9 m dan setinggi 4,95 m; dua relung buta di kiri kanannya; sembilan bidang kaligrafi hijau emas di lengkung tengah, masih kosong | susunan dari gambar, ukuran perkiraan | [Q10] |
+| Mimbar | marmer putih, 1,5 × 3,5 m, lantai atas 3,1 m, atap di empat tiang 5,2 m, kubah bawang; di kanan (barat) mihrab | susunan dari gambar, ukuran perkiraan | [Q10] |
+| Lampu gantung | dua lingkaran berpita kerawang hitam, garis tengah 2,4 dan 3,7 m, tabung kaca 0,72 m, kipas tiga bilah di tengah | bentuk dari gambar, ukuran perkiraan | [Q10]; foto [Q8] memperlihatkan lampu tiga cincin, dipakai sebelum 2026-12-31 |
+| Lemari kayu tinggi | 1,52 × 3,3 × 0,46 m di sela pasangan tiang, 20 buah | letak di muka halaman dari gambar, sisanya perkiraan | [Q10] |
+| Balkon kayu di utara | lantai 5,3 m, pagar 1,25 m, satu petak di belakang tepi halaman; hanya dilihat, tangganya belum ada | keberadaannya dari gambar, ukuran dan kedalamannya perkiraan | [Q10] |
+| Karpet | merah bersulur dengan garis saf biru gelap, jalur tengah 3,5 m di sumbu mihrab | warna dan jalur dari gambar, motif buatan sendiri | [Q10]. Perbedaan: foto [Q8] memperlihatkan karpet krem berelung |
 | Lebar tiang 0,96 m; pangkal lengkung 4,9 m; puncak lengkung 7,9 dan 11,1 m; ukuran lampu, jendela dan perabot | | perkiraan | diskala dari foto [Q8] |
 
 - [Q1] Wikipedia, "Quba Mosque": https://en.wikipedia.org/wiki/Quba_Mosque
@@ -417,6 +424,7 @@ Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua 
 - [Q6] Denah, potongan dan tampak oleh Faisal Al-Abdullah, CC BY-SA 3.0 (hanya rujukan ukuran, gambarnya tidak dimuat permainan): https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D9%82%D8%A8%D8%A7%D8%A1_%D9%85%D9%82%D8%B7%D8%B901.jpg
 - [Q7] Marefa, "مسجد قباء": https://www.marefa.org/مسجد_قباء
 - [Q9] Gambar model 3D Masjid Quba kiriman pemilik proyek, 31 gambar (2026-12-31); dilihat saja, tidak disimpan
+- [Q10] Gambar model 3D ruang dalam, halaman dan denah Masjid Quba kiriman pemilik proyek, 17 gambar (2026-12-31); dilihat saja, tidak disimpan. Ini gambar model, bukan foto, jadi yang berbeda dari foto [Q8] ditulis di atas
 - [Q8] Foto di Wikimedia Commons, kategori Quba Mosque (dilihat saja, tidak disalin): https://commons.wikimedia.org/wiki/Category:Quba_Mosque
 
 ## Interior Masjid Nabawi (dibaca 2026-12-26)

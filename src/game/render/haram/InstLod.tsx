@@ -11,7 +11,8 @@ import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
 import { NABAWI_LUAR_MODULES, NABAWI_MODULES, type NabawiLuarModName, type NabawiModName } from '../madinah/nabawiModules'
 import { NABAWI_DALAM_MODULES, type NabawiDalamModName } from '../madinah/nabawiDalamModules'
-import { QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
+import { QUBA_DALAM_MODULES, QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
+import type { QdName } from '../madinah/qubaDalamGeo'
 import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
 import { ATAP_MODULES, type AtapModName } from './atapModules'
@@ -48,9 +49,9 @@ export const NABAWI_LUAR_URL = assetUrl('/assets/buildings/nabawi_luar.glb')
 export const NABAWI_DALAM_URL = assetUrl('/assets/buildings/nabawi_dalam.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AtapAbdullahModName | FasadModName | AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | NabawiLuarModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | NabawiDalamModName
-const ALL: Record<AnyMod, ModSpec> = { ...ATAP_ABDULLAH_MODULES, ...ABRAJ_MODULES, ...FASAD_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...NABAWI_LUAR_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
-const urlOf = (name: AnyMod) => (name in NABAWI_LUAR_MODULES ? NABAWI_LUAR_URL : name in ATAP_ABDULLAH_MODULES ? ATAP_ABDULLAH_URL : name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = AtapAbdullahModName | FasadModName | AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | NabawiLuarModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | QdName | NabawiDalamModName
+const ALL: Record<AnyMod, ModSpec> = { ...ATAP_ABDULLAH_MODULES, ...ABRAJ_MODULES, ...FASAD_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...NABAWI_LUAR_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...QUBA_DALAM_MODULES, ...NABAWI_DALAM_MODULES }
+const urlOf = (name: AnyMod) => (name in NABAWI_LUAR_MODULES ? NABAWI_LUAR_URL : name in ATAP_ABDULLAH_MODULES ? ATAP_ABDULLAH_URL : name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES || name in QUBA_DALAM_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const

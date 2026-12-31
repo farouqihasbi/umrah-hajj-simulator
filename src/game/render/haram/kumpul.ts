@@ -78,3 +78,19 @@ export const lancip = (r: number, h: number, ys: number, bagi: number[]): V2[] =
   const c = Math.max(0, (h * h - r * r) / (2 * r)), R = r + c, A = Math.acos(c / R), kanan = bagi.map((t): V2 => [R * Math.cos(A * t) - c, ys + R * Math.sin(A * t)])
   return [...kanan, ...kanan.slice(0, -1).reverse().map(([x, y]): V2 => [-x, y])]
 }
+
+const kurang = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+/**
+ * Balok sarang tawon: deret balok berujung lancip membulat, tiap deret ke atas lebih menonjol (dan bergeser setengah balok bila `geser`). `ke` mengubah (sepanjang, tinggi, tonjolan) menjadi titik;
+ * tonjolan deret ke-i `d0 + (i + 1) × dd`. `warna`: muka, ceruk dan samping, sisi bawah
+ */
+export function sarangTawon<U extends string, S extends string, W extends string>(q: KumpulUmum<U, S, W>, [putih, krem, teduh]: [W, W, W], u0: number, u1: number, v0: number, v1: number, n: number, deret: number, d0: number, dd: number, geser: boolean, ke: (u: number, v: number, d: number) => V3) {
+  const du = (u1 - u0) / n, dv = (v1 - v0) / deret, P: V2[] = [q.polos, q.polos, q.polos]
+  for (let r = 0; r < deret; r++) for (let i = 0; i < n - (geser && r % 2 ? 1 : 0); i++) {
+    const u = u0 + (i + (geser && r % 2 ? 1 : 0.5)) * du, muka = kurang(ke(u, v0, 1), ke(u, v0, 0)), a = du * 0.485, b = v0 + r * dv, t = b + dv * (r === deret - 1 ? 1 : 1.12), d = d0 + (r + 1) * dd, L: V2[] = [[u - a, t], [u + a, t], [u + a, b + dv * 0.38], [u + a * 0.66, b + dv * 0.13], [u, b], [u - a * 0.66, b + dv * 0.13], [u - a, b + dv * 0.38]], c: V2 = [u, b + dv * 0.6]
+    for (let k = 2; k < L.length; k++) q.segitiga([L[0], L[k - 1], L[k]].map(([x, y]) => ke(x, y, d)), P, muka, putih)
+    // ceruk teduh di mukanya
+    const C = L.map(([x, y]): V2 => [c[0] + (x - c[0]) * 0.62, c[1] + (y - c[1]) * 0.62]); for (let k = 2; k < C.length; k++) q.segitiga([C[0], C[k - 1], C[k]].map(([x, y]) => ke(x, y, d + 0.012)), P, muka, krem)
+    for (let k = 1; k < L.length; k++) { const [p, s] = [L[k], L[(k + 1) % L.length]], m: V2 = [(p[0] + s[0]) / 2, (p[1] + s[1]) / 2]; q.empat([ke(...p, d0), ke(...s, d0), ke(...s, d), ke(...p, d)], kurang(ke(...m, d), ke(...c, d)), k < 6 ? teduh : krem) }
+  }
+}

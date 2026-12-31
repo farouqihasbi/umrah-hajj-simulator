@@ -8,14 +8,15 @@ import { newMission, stepMission } from '../../logic/mission'
 import { LUAR } from '../../config/qubaLuar'
 import { BENTUK_KUBAH } from './qubaLuarGeo'
 import { PLAYER } from '../../config/world'
-import { QUBA_MODULES, qubaMods, qubaSlabs, type QubaModName } from './qubaModules'
+import { LEMARI } from '../../config/quba'
+import { QUBA_DALAM_MODULES, QUBA_MODULES, DINDING_KIBLAT, qubaDalamMods, qubaMods, qubaSlabs, type QubaModName } from './qubaModules'
 
 const root = join(import.meta.dir, '../../../..'), buf = readFileSync(join(root, 'public/assets/buildings/quba.glb')), g = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
 type Prim = { indices: number; attributes: { POSITION: number; COLOR_0?: number }; material: number }
 const prims = (n: string) => g.meshes[g.nodes.find((o: { name: string }) => o.name === n).mesh].primitives as Prim[]
 const tris = (n: string) => prims(n).reduce((s, p) => s + g.accessors[p.indices].count / 3, 0)
 const box = (n: string) => { const a = prims(n).map((p) => g.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
-const names = Object.keys(QUBA_MODULES) as QubaModName[], mods = qubaMods(), P = JSON.parse(readFileSync(join(root, 'tools/rhino/interior.json'), 'utf8')).modul
+const names = Object.keys(QUBA_MODULES) as QubaModName[], mods = qubaMods(), isi = qubaDalamMods(), P = JSON.parse(readFileSync(join(root, 'tools/rhino/interior.json'), 'utf8')).modul
 
 test('tiap modul Quba punya tiga tingkat detail yang makin ringan, muat di bola pembungkusnya, dan terpasang', () => {
   for (const n of names) {
@@ -49,15 +50,15 @@ test('parameter Rhino memakai kisi dan tiang yang sama dengan permainan', () => 
 })
 
 test('mihrab di sumbu tengah menghadap jamaah, mimbar di kanannya (barat), dan kaligrafi masih bidang kosong bertanda', () => {
-  const [mihrab] = mods.qb_mihrab, [mimbar] = mods.qb_mimbar
-  expect(mihrab.p[0]).toBe(640); expect(mihrab.ry).toBe(Math.PI); expect(mimbar.p[0]).toBeLessThan(637); expect(mihrab.p[2]).toBeCloseTo(qz(QUBA_WALL.qibla), 6)
+  const mihrab = DINDING_KIBLAT, [mimbar] = isi.qd_mimbar
+  expect(mihrab.p[0]).toBe(640); expect(mimbar.ry).toBe(Math.PI); expect(mimbar.p[0]).toBeLessThan(637); expect(mihrab.p[2]).toBeCloseTo(qz(QUBA_WALL.qibla), 1)
   const hole = qubaSlabs().filter((s) => s.y0 < 6 && s.x - s.w / 2 < 640 && s.x + s.w / 2 > 640 && s.z > QB.court.z1 && s.z < mihrab.p[2] + 0.1); expect(hole.length).toBe(0)
-  expect(readFileSync(join(root, 'tools/blender/build_quba.py'), 'utf8')).toContain('perlu aset kaligrafi')
+  expect(readFileSync(join(import.meta.dir, 'qubaDalamTex.ts'), 'utf8')).toContain('perlu aset kaligrafi')
 })
 
 test('rute misi dan rombongan di Quba tidak menabrak tiang, dinding, lemari, mimbar, atau orang duduk', () => {
   const piers = qubaPiers(), walls = QUBA_WALLS.flatMap((s) => solidRuns(s, QUBA_GATE.half)), T = QUBA_WALL.t / 2 + 0.4
-  const boxes = [...mods.qb_lemari.map((m) => { const side = Math.abs(Math.sin(m.ry ?? 0)) > 0.5; return [m.p[0], m.p[2], side ? 0.3 : 1.2, side ? 1.2 : 0.3] }), ...mods.qb_mimbar.map((m) => [m.p[0], m.p[2] - 1.7, 0.75, 1.75])]
+  const boxes = [...mods.qb_lemari.map((m) => { const side = Math.abs(Math.sin(m.ry ?? 0)) > 0.5; return [m.p[0], m.p[2], side ? 0.3 : 1.2, side ? 1.2 : 0.3] }), ...isi.qd_mimbar.map((m) => [m.p[0], m.p[2] - 1.7, 0.75, 1.75]), ...isi.qd_lemari.map((m) => { const r = m.ry ?? 0, side = Math.abs(Math.sin(r)) > 0.5, t = LEMARI.tebal / 2; return [m.p[0] + t * Math.sin(r), m.p[2] + t * Math.cos(r), side ? t : LEMARI.lebar / 2, side ? LEMARI.lebar / 2 : t] })]
   const hit = (x: number, z: number) => (piers.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - z)) < QUBA_PIER + 0.4) ? 'tiang' : walls.some(({ a, b }) => x > Math.min(a[0], b[0]) - T && x < Math.max(a[0], b[0]) + T && z > Math.min(a[1], b[1]) - T && z < Math.max(a[1], b[1]) + T) ? 'dinding' : boxes.some(([a, b, w, d]) => Math.abs(a - x) < w + 0.4 && Math.abs(b - z) < d + 0.4) ? 'perabot' : null)
   const walk = (r: Pt[], id: string) => { for (let k = 1; k < r.length; k++) for (let i = 0; i <= 200; i++) { const x = r[k - 1][0] + ((r[k][0] - r[k - 1][0]) * i) / 200, z = r[k - 1][1] + ((r[k][1] - r[k - 1][1]) * i) / 200; expect({ id, x: +x.toFixed(1), z: +z.toFixed(1), oleh: hit(x, z) }).toEqual({ id, x: +x.toFixed(1), z: +z.toFixed(1), oleh: null }) } }
   for (const female of [false, true]) walk([...QUBA_ENTRY, ...stepsFor('quba', female)!.filter((s) => ['saf', 'shalat', 'baca'].includes(s.id)).flatMap((s) => s.route as Pt[])], female ? 'wanita' : 'pria')

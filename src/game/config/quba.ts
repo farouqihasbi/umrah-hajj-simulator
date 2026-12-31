@@ -34,6 +34,21 @@ export function qubaPiers(): Pt[] {
   const out: Pt[] = [], add = (xs: readonly number[], d: number) => { for (const x of both(xs)) out.push([qx(x), qz(d)]) }
   for (const d of QUBA_BIG.side) add(QUBA_LINES.slice(3), d)
   for (const d of [QUBA_BIG.side[0], ...QUBA_BIG.rows]) add(QUBA_BIG.cluster, d)
-  for (let k = 1; k <= 10; k++) add(k > 1 && k < 6 ? QUBA_LINES.slice(2) : QUBA_LINES, qrow(k))
+  // tepi selatan halaman: pasangan tiang di kiri kanan lengkung besar, seperti di ruang kubah
+  add([...QUBA_BIG.cluster, ...QUBA_LINES.slice(2)], qrow(1))
+  for (let k = 2; k <= 10; k++) add(k < 6 ? QUBA_LINES.slice(2) : QUBA_LINES, qrow(k))
   return out
 }
+
+/** sumbu pasangan tiang di kiri kanan lajur tengah */
+export const QUBA_PASANG = (QUBA_BIG.cluster[0] + QUBA_BIG.cluster[1]) / 2
+/** lemari kayu tinggi di sela pasangan tiang [x, d, arah hadap]: dua di muka halaman, enam belas di keempat sisi kelompok tiang; ukurannya PERKIRAAN dari gambar kiriman pemilik */
+export const LEMARI = { lebar: 1.52, h: 3.3, tebal: 0.46 } as const
+export const LEMARI_TINGGI: [number, number, number][] = [-1, 1].flatMap((s) => [
+  [s * QUBA_PASANG, qrow(1) + 0.02, Math.PI] as [number, number, number], [s * QUBA_PASANG, qrow(1) - 0.02, 0] as [number, number, number],
+  ...[[QUBA_BIG.rows[0], QUBA_BIG.rows[1]], [QUBA_BIG.rows[2], QUBA_BIG.rows[3]]].flatMap(([a, b]): [number, number, number][] => [
+    [s * QUBA_PASANG, a, 0], [s * QUBA_PASANG, b, Math.PI], [s * QUBA_BIG.cluster[0], (a + b) / 2, -s * Math.PI / 2], [s * QUBA_BIG.cluster[1], (a + b) / 2, s * Math.PI / 2],
+  ]),
+])
+/** balkon kayu di sisi utara, satu petak di belakang tepi halaman; hanya dilihat, tangganya belum ada. Tinggi lantainya tepat di atas kepala tiang (PERKIRAAN) */
+export const BALKON = { d0: qrow(7) - 0.3, d1: qrow(10) - 0.4, x: 25.9, y0: 4.93, y1: 5.3, pagar: 1.25 } as const

@@ -292,7 +292,12 @@ export function atapQuba(rinci: boolean) {
   const K = L.kubahKecil, n = rinci ? 16 : 9
   for (const [x, d] of KUBAH_KECIL) putar(q, [qx(x), qz(d)], [[K.r, L.h - 0.05], ...lengkungKubah(K.r, L.h + 0.6, K.puncak, rinci ? 6 : 4, 0.22)], n, 'putih')
   const m = X - 0.1
-  mahkota(q, [-m, k0], [m, k0], L.h, rinci); for (const x of [-m, m]) mahkota(q, [x, k0], [x, k1], L.h, rinci); mahkota(q, [-m, k1], [m, k1], 11.83, rinci)
+  mahkota(q, [-m, k0], [m, k0], L.h, rinci); for (const x of [-m, m]) mahkota(q, [x, k0], [x, k1], L.h, rinci); for (const k of [-1, 1]) mahkota(q, [k * 7.19, k1], [k * m, k1], 11.83, rinci)
+  // tembok polos yang lebih tinggi di atas lengkung besar halaman
+  const P = (x: number, y: number, o: number): V3 => [qx(x), y, qz(k1 + o)], M = 7.19, yp = 13.6
+  for (const o of [-1, 1]) q.muka(P(-M, 11.8, o * s), P(M, 11.8, o * s), P(M, yp, o * s), P(-M, yp, o * s), G.putih, [0, 0, -o], 'putih')
+  for (const k of [-1, 1]) q.muka(P(k * M, 11.8, -s), P(k * M, 11.8, s), P(k * M, yp, s), P(k * M, yp, -s), G.putih, [k, 0, 0], 'putih')
+  q.muka(P(-M, yp, -s), P(M, yp, -s), P(M, yp, s), P(-M, yp, s), G.putih, ATAS, 'putih')
   return q.geometri()
 }
 
