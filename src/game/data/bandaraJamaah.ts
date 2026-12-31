@@ -2,10 +2,10 @@
 // Aturannya dijaga bandaraJamaah.test.ts: tidak ada yang berdiri di jalan pemain, di dalam benda, atau bertumpuk.
 import { AP, AP_BUS_DOOR, AP_CLAIM, AP_GUIDE, AP_LANE, AP_LANE_X, AP_QUEUE, AP_SPAWN, BUS, type Pt } from '../config/airport'
 
-export type Kelompok = 'antre' | 'sabuk' | 'jemput' | 'bangku' | 'rombongan' | 'gerai' | 'halte' | 'mengobrol' | 'peron' | 'pelataran'
+export type Kelompok = 'antre' | 'sabuk' | 'jemput' | 'bangku' | 'rombongan' | 'gerai' | 'halte' | 'mengobrol' | 'peron' | 'pelataran' | 'lift' | 'sofa' | 'makan'
 /** koper di samping orangnya: letak, arah, ukuran (koper kabin lebih kecil) */
 export interface Koper { x: number; z: number; ry: number; s: number }
-export interface Orang { x: number; z: number; /** arah hadap; 0 = +z */ ry: number; kelompok: Kelompok; duduk?: boolean; koper?: Koper }
+export interface Orang { x: number; z: number; /** arah hadap; 0 = +z */ ry: number; kelompok: Kelompok; duduk?: boolean; /** yang duduk sebangku dibuat sesama pria atau sesama wanita */ wanita?: boolean; koper?: Koper }
 
 /** jalan pemain menurut langkah misi (data/arrival.ts); tidak boleh ada orang diam di sini */
 export const JALAN_PEMAIN: Pt[][] = [

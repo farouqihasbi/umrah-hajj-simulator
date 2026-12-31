@@ -6,13 +6,15 @@ import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { BAQI, BUS_STOP, CROSSWALKS, HOME, HOME_DOOR, M_WORLD, NAMED, NAMED_SIZE, PLAZA, ROADS, cityBlocks, type Bx, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
-import { Character } from '../Character'
 import { facadeLights, facadeTexture, roadTexture, zebraTexture } from '../textures'
 import { mergeBoxes } from './geometry'
 import { Block, Dome, Inst, Palms, Plaque, Sign, type InstItem } from './parts'
 import { QubaArea } from './Quba'
 import { InstLod, useLayananLight } from '../haram/InstLod'
-import { BusAt, Fleet, Prop, Solid } from '../transit/Props'
+import { BusAt, Fleet, Prop, PropInst, Solid } from '../transit/Props'
+import { dekatLobi, LIFT_MD, LOBI_MD, MEJA_MD, TANAMAN_MD, TIANG_MD, TROLI_MD } from '../../data/lobiJamaah'
+import type { Mod } from '../haram/modules'
+import { TamuMadinah } from '../hotel/TamuLobi'
 import { HOME_H, homeDoor, hotelFacades } from '../transit/layananModules'
 
 const CHUNK = 240
@@ -143,12 +145,30 @@ function Walkers({ count }: { count: number }) {
 }
 
 // ---------- hotel pemain: menara + lobi yang bisa dimasuki ----------
-function HomeHotel() {
-  const door = useMemo(homeDoor, [])
-  const speed = useRef(0)
-  const w = HOME.x1 - HOME.x0, d = HOME.z1 - HOME.z0, cx = (HOME.x0 + HOME.x1) / 2, cz = (HOME.z0 + HOME.z1) / 2, H = 4.2
+/** tanpa tekstur batu (render/stoneStyle.ts) */
+const POLOS = { noBrick: true }
+const LOBI_H = 4.2
+const SOFA_LOBI: Mod[] = LOBI_MD.sofa.map(([x, z, ry]) => ({ p: [x, 0, z], ry, s: [0.98, 1, 1] }))
+const MEJA_LOBI: Mod[] = MEJA_MD.map(([x, z, w, d]) => ({ p: [x, 0, z], s: [w, 0.45, d] }))
+const TANAMAN_LOBI: Mod[] = TANAMAN_MD.map(([x, z], i) => ({ p: [x, 0, z], ry: i * 1.7 }))
+const TROLI_LOBI: Mod[] = TROLI_MD.map(([x, z]) => ({ p: [x, 0, z], ry: Math.PI / 2 }))
+/** tiang lobi: alas, badan, dan kepala */
+const TIANG_LOBI: InstItem[] = TIANG_MD.flatMap(([x, z]) => [{ p: [x, 0.35, z], s: [0.86, 0.7, 0.86], c: '#6b4a2a' }, { p: [x, LOBI_H / 2, z], s: [0.68, LOBI_H, 0.68], c: '#efe4cb' }, { p: [x, LOBI_H - 0.2, z], s: [0.9, 0.24, 0.9], c: '#d4a646' }, { p: [x, 0.74, z], s: [0.8, 0.07, 0.8], c: '#d4a646' }] as InstItem[])
+/** permadani di ruang tamu, di depan resepsionis, dan jalur dari pintu */
+const PERMADANI: InstItem[] = [[-6, 220, 7, 6.4, '#7a2630'], [-37.6, 220, 7, 6.6, '#7a2630'], [-43.2, 232.5, 4, 6.6, '#0E4F45'], [-17.3, 247.4, 14.4, 4.4, '#7a2630'], [-34, 238, 10, 3.6, '#0E4F45'], [-21, 218.4, 4.6, 12, '#0E4F45'], [1.6, 245.6, 4, 6.4, '#0E4F45']]
+  .flatMap(([x, z, w, d, c]) => [{ p: [x, 0.07, z], s: [w, 0.02, d], c: '#c9a45a' }, { p: [x, 0.075, z], s: [(w as number) - 0.4, 0.02, (d as number) - 0.4], c }] as InstItem[])
+/** lampu plafon bundar */
+const LAMPU_LOBI: InstItem[] = [217, 224, 231, 238, 245].flatMap((z) => [-41, -33.7, -21, -8.2, 0].map((x) => ({ p: [x, LOBI_H - 0.08, z] as [number, number, number] })))
+/** meja terima tamu: daun meja dan panel depan */
+const RIAS_MEJA: InstItem[] = [{ p: [-34, 1.14, 241], s: [8.3, 0.08, 1.6], c: '#d4a646' }, { p: [-34, 0.55, 240.27], s: [7.6, 0.5, 0.06], c: '#0E4F45' }, { p: [-34, 2.1, 249.7], s: [11, 3.4, 0.1], c: '#4a3320' }, ...[-36.9, -34, -31.1].map((x) => ({ p: [x + 0.55, 1.36, 241.2], s: [0.5, 0.34, 0.04], c: '#14181c' } as InstItem))]
+function HomeHotel({ crowd, night }: { crowd: number; night: boolean }) {
+  const door = useMemo(homeDoor, []), isi = useRef<THREE.Group>(null)
+  // dari luar isi lobi tidak terlihat, jadi hanya digambar bila pemain di dalam atau di depan pintunya
+  useFrame(() => { if (isi.current) isi.current.visible = dekatLobi(playerPos.x, playerPos.z) })
+  const w = HOME.x1 - HOME.x0, d = HOME.z1 - HOME.z0, cx = (HOME.x0 + HOME.x1) / 2, cz = (HOME.z0 + HOME.z1) / 2, H = LOBI_H
   const dl = HOME_DOOR.x - HOME_DOOR.half - HOME.x0, dr = HOME.x1 - (HOME_DOOR.x + HOME_DOOR.half)
-  const wall = <meshStandardMaterial color="#efe6d2" roughness={0.8} />
+  // lampu plafon tidak menerangi benda (menambah lampu memperlambat seluruh kota), jadi langit-langit dan dinding dibuat sedikit bercahaya
+  const wall = <meshStandardMaterial color="#efe6d2" roughness={0.8} emissive="#ffe2b0" emissiveIntensity={night ? 0.2 : 0.04} userData={POLOS} />
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -160,8 +180,7 @@ function HomeHotel() {
         <CuboidCollider args={[0.4, 3, d / 2]} position={[HOME.x1, 3, cz]} />
         {/* meja resepsionis dan sofa */}
         <Block x={-34} z={241} w={8} d={1.4} h={1.1} color="#6b4a2a" />
-        <Solid x={-6} z={222} w={4.6} d={1.1} />
-        <Solid x={-40} z={220} w={1.1} d={4.6} />
+        {LOBI_MD.benda.slice(1).map(([x, z, w, d]) => <Solid key={`${x},${z}`} x={x} z={z} w={w} d={d} />)}
         {[-5.4, -3.6, 3.6, 5.4].map((dx) => <CuboidCollider key={dx} args={[0.42, 2.4, 0.42]} position={[HOME_DOOR.x + dx, 2.4, HOME.z0 - 4.6]} />)}
       </RigidBody>
       {/* menara hotel: dari dalam tidak tergambar, sehingga lobi terlihat */}
@@ -169,23 +188,36 @@ function HomeHotel() {
       <mesh position={[HOME_DOOR.x, 1.7, HOME.z0 - 0.06]} rotation={[0, Math.PI, 0]}><planeGeometry args={[HOME_DOOR.half * 2, 3.4]} /><meshStandardMaterial color="#2a2118" roughness={0.6} /></mesh>
       <Plaque lines={['HOTEL JAMAAH', 'فندق']} position={[HOME_DOOR.x, 7.6, HOME.z0 - 1.1]} ry={Math.PI} width={10} />
       <InstLod name="hotel_pintu" items={door} shadow />
-      {[-7.4, -4.6].map((x) => <Prop key={x} name="prb_sofa" p={[x, 0, 222]} s={[0.98, 1, 1]} ry={Math.PI} c="#5b87a8" />)}
-      {[218.7, 221.3].map((z) => <Prop key={z} name="prb_sofa" p={[-40, 0, z]} s={[0.98, 1, 1]} ry={Math.PI / 2} c="#5b87a8" />)}
-      <Prop name="prb_meja" p={[-37.6, 0, 220]} s={[0.8, 0.45, 1.4]} />
-      {[[-44, 214], [-44, 248], [2, 214], [-28.5, 248]].map(([x, z]) => <Prop key={`${x}${z}`} name="prb_tanaman" p={[x, 0, z]} s={[1.2, 1.2, 1.2]} />)}
-      <Prop name="prb_troli_hotel" p={[-1.5, 0, 239.5]} ry={Math.PI / 2} c="#ffffff" /><Prop name="prb_koper" p={[-1.5, 0.25, 239.5]} c="#b05a4a" />
+      <group ref={isi}>
+        <PropInst name="prb_sofa" items={SOFA_LOBI} c="#5b87a8" />
+        <PropInst name="prb_meja" items={MEJA_LOBI} />
+        <PropInst name="prb_tanaman" items={TANAMAN_LOBI} />
+        <PropInst name="prb_troli_hotel" items={TROLI_LOBI} />
+        {['#b05a4a', '#3f5a72', '#2f6b46'].map((c, i) => <Prop key={c} name="prb_koper" p={[TROLI_MD[i][0], 0.25, TROLI_MD[i][1]]} c={c} />)}
+        <Inst items={TIANG_LOBI}><boxGeometry /><meshStandardMaterial roughness={0.6} userData={POLOS} /></Inst>
+        <Inst items={PERMADANI} shadow={false}><boxGeometry /><meshStandardMaterial roughness={0.95} userData={POLOS} /></Inst>
+        <Inst items={LAMPU_LOBI} shadow={false}><cylinderGeometry args={[0.5, 0.4, 0.14, 18]} /><meshBasicMaterial color="#fff4d2" /></Inst>
+        <Inst items={RIAS_MEJA} shadow={false}><boxGeometry /><meshStandardMaterial roughness={0.5} userData={POLOS} /></Inst>
+        {LIFT_MD.map((z) => <Prop key={z} name="prb_lift" p={[HOME.x1 - 0.2, 0, z]} ry={-Math.PI / 2} />)}
+      </group>
+      <TamuMadinah crowd={crowd} />
       {/* interior lobi: bidang menghadap ke dalam */}
       <mesh position={[cx, 0.06, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[w, d]} /><meshStandardMaterial color="#e9dcc0" roughness={0.35} /></mesh>
-      <mesh position={[cx, H, cz]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, d]} /><meshStandardMaterial color="#f6f1e4" /></mesh>
+      <mesh position={[cx, H, cz]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, d]} /><meshStandardMaterial color="#f6f1e4" roughness={1} emissive="#ffe9c4" emissiveIntensity={night ? 0.32 : 0.12} userData={POLOS} /></mesh>
       <mesh position={[HOME.x0 + dl / 2, H / 2, HOME.z0 + 0.1]}><planeGeometry args={[dl, H]} />{wall}</mesh>
       <mesh position={[HOME.x1 - dr / 2, H / 2, HOME.z0 + 0.1]}><planeGeometry args={[dr, H]} />{wall}</mesh>
       <mesh position={[cx, H / 2, HOME.z1 - 0.1]} rotation={[0, Math.PI, 0]}><planeGeometry args={[w, H]} />{wall}</mesh>
       <mesh position={[HOME.x0 + 0.1, H / 2, cz]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[d, H]} />{wall}</mesh>
       <mesh position={[HOME.x1 - 0.1, H / 2, cz]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[d, H]} />{wall}</mesh>
-      <Plaque lines={['RESEPSIONIS']} position={[-34, 3, HOME.z1 - 0.2]} ry={Math.PI} width={6} />
-      <Prop name="prb_lift" p={[HOME.x1 - 0.2, 0, 244]} ry={-Math.PI / 2} />
-      <Plaque lines={['LIFT']} position={[HOME.x1 - 0.25, 3.2, 244]} ry={-Math.PI / 2} width={2.4} />
-      <group position={[-34, 0, 243]} rotation={[0, Math.PI, 0]}><Character speed={speed} outfit="staff" /></group>
+      {/* panel kayu setinggi pinggang dengan lis emas */}
+      {([[HOME.x0 + dl / 2, HOME.z0 + 0.12, 0, dl], [HOME.x1 - dr / 2, HOME.z0 + 0.12, 0, dr], [cx, HOME.z1 - 0.12, Math.PI, w], [HOME.x0 + 0.12, cz, Math.PI / 2, d], [HOME.x1 - 0.12, cz, -Math.PI / 2, d]] as const).map(([x, z, ry, l]) => (
+        <group key={`${x},${z}`} position={[x, 0, z]} rotation={[0, ry, 0]}>
+          <mesh position={[0, 0.6, 0]}><planeGeometry args={[l, 1.1]} /><meshStandardMaterial color="#7a5634" roughness={0.6} userData={POLOS} /></mesh>
+          <mesh position={[0, 1.18, 0.005]}><planeGeometry args={[l, 0.06]} /><meshStandardMaterial color="#d4a646" roughness={0.4} userData={POLOS} /></mesh>
+        </group>
+      ))}
+      <Plaque lines={['RESEPSIONIS']} position={[-34, 2.9, HOME.z1 - 0.4]} ry={Math.PI} width={6} />
+      <Plaque lines={['LIFT']} position={[HOME.x1 - 0.25, 3.3, 245.6]} ry={-Math.PI / 2} width={2.4} />
     </>
   )
 }
@@ -247,7 +279,7 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
       <InstLod name="hotel_petak" items={hotels.petak} />
       <InstLod name="hotel_toko" items={hotels.toko} />
       <InstLod name="hotel_mahkota" items={hotels.mahkota} />
-      <HomeHotel />
+      <HomeHotel crowd={crowd} night={night} />
       <Traffic count={40} />
       <QubaArea night={night} crowd={crowd} />
       <Walkers count={Math.round(crowd * 0.9)} />

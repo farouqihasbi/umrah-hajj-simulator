@@ -32,17 +32,17 @@ export interface Petugas { x: number; z: number; ry: number; look: Look }
 const PETUGAS_LOKET = AP.counters.map((c, i): Petugas => ({ x: c, z: AP.zCounter, ry: Math.PI, look: makeLook(900 + i * 13, 'staff', { female: false }) }))
 
 /** semua orang yang diam di satu tempat (antre, menunggu, duduk, rombongan) beserta petugasnya, sebagai satu kerumunan */
-export function OrangDiam({ orang, petugas, ihram = false }: { orang: Orang[]; petugas: Petugas[]; ihram?: boolean }) {
+export function OrangDiam({ orang, petugas, ihram = false, bayangKoper = true }: { orang: Orang[]; petugas: Petugas[]; ihram?: boolean; bayangKoper?: boolean }) {
   const bayang = useGame((s) => s.quality === 'high')
-  const looks = useMemo(() => [...orang.map((p, i): Look => makeLook(5000 + i * 13, ihram && p.kelompok === 'rombongan' ? 'haram' : 'city')), ...petugas.map((p) => p.look)], [orang, petugas, ihram])
+  const looks = useMemo(() => [...orang.map((p, i): Look => makeLook(5000 + i * 13, ihram && p.kelompok === 'rombongan' ? 'haram' : 'city', p.wanita === undefined ? undefined : { female: p.wanita })), ...petugas.map((p) => p.look)], [orang, petugas, ihram])
   const koper = useMemo(() => orang.flatMap((p) => (p.koper ? [p.koper] : [])), [orang])
-  const { im, taruh } = useKoper(koper.length, bayang)
+  const { im, taruh } = useKoper(koper.length, bayang && bayangKoper)
   useLayoutEffect(() => { koper.forEach((k, i) => taruh(i, k)); im.instanceMatrix.needsUpdate = true }, [im, koper]) // eslint-disable-line react-hooks/exhaustive-deps
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
   useFrame(() => {
     const f = fig.current
     if (!f || f === last.current) return
-    orang.forEach((p, i) => { f.set(i, p.x, 0, p.z + (p.duduk ? KAKI_DEPAN : 0), p.ry, 0); if (p.duduk) f.pose(i, DUDUK_KURSI) })
+    orang.forEach((p, i) => { const k = p.duduk ? KAKI_DEPAN : 0; f.set(i, p.x + Math.sin(p.ry) * k, 0, p.z + Math.cos(p.ry) * k, p.ry, 0); if (p.duduk) f.pose(i, DUDUK_KURSI) })
     petugas.forEach((p, i) => f.set(orang.length + i, p.x, 0, p.z, p.ry, 0))
     f.commit(); last.current = f
   })
@@ -50,8 +50,8 @@ export function OrangDiam({ orang, petugas, ihram = false }: { orang: Orang[]; p
 }
 
 /** orang yang berjalan menyusuri jalurnya sambil menyeret koper */
-export function OrangBerjalan({ jumlah, daftar }: { jumlah: number; daftar: Jalur[] }) {
-  const bayang = useGame((s) => s.quality === 'high')
+export function OrangBerjalan({ jumlah, daftar, berbayang = true }: { jumlah: number; daftar: Jalur[]; berbayang?: boolean }) {
+  const bayang = useGame((s) => s.quality === 'high') && berbayang
   const jalur = useMemo(() => daftar.map((j) => jejak(j.titik)), [daftar])
   const orang = useMemo(() => pejalan(jumlah, daftar).map((p) => { const j = jalur[p.jalur], henti = j.panjang - p.sisa; return { ...p, j, henti, s: p.mulai * henti, ry: NaN, tunggu: 0 } }), [jumlah, jalur, daftar])
   const { im, taruh } = useKoper(jumlah, bayang)

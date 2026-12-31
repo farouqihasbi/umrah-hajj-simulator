@@ -21,17 +21,17 @@ export function Prop({ name, p = [0, 0, 0], ry = 0, s = [1, 1, 1], c, shadow = t
   const { nodes } = useGLTF(LAYANAN_URL), parts = useMemo(() => partsOf(nodes, name), [nodes, name])
   return <group position={p} rotation={[0, ry, 0]} scale={s}>{parts.map((m) => <mesh key={m.uuid} geometry={m.geometry} material={tinted(m.material as THREE.Material, c)} castShadow={shadow} receiveShadow />)}</group>
 }
-export function PropInst({ name, items, shadow = false }: { name: PropName; items: Mod[]; shadow?: boolean }) {
+export function PropInst({ name, items, shadow = false, c }: { name: PropName; items: Mod[]; shadow?: boolean; c?: string }) {
   const { nodes } = useGLTF(LAYANAN_URL)
   const group = useMemo(() => {
     const g = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3()
     for (const m of partsOf(nodes, name)) {
-      const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
+      const im = new THREE.InstancedMesh(m.geometry, tinted(m.material as THREE.Material, c), items.length)
       items.forEach((it, i) => im.setMatrixAt(i, M.compose(P.set(...it.p), q.setFromAxisAngle(Y, it.ry ?? 0), S.set(...(it.s ?? [1, 1, 1])))))
       im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); g.add(im)
     }
     return g
-  }, [nodes, name, items, shadow])
+  }, [nodes, name, items, shadow, c])
   useEffect(() => () => group.children.forEach((c) => (c as THREE.InstancedMesh).dispose()), [group])
   return <primitive object={group} />
 }

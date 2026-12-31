@@ -2165,6 +2165,17 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Lobi hotel lebih ramai (2026-12-31 WIB)
+
+Cabang `claude/ramai-lobi-hotel`. **Menunggu persetujuan pemilik.** Lanjutan dari bandara dan stasiun: lobi hotel Makkah hanya berisi beberapa orang, dan lobi hotel Madinah hampir kosong.
+
+- **Orang** (`data/lobiJamaah.ts`): antre check-in, duduk di sofa, makan di restoran, menunggu lift, rombongan lain bersama pemimpinnya, mengobrol, menitipkan koper, dan yang berjalan dari pintu ke lift. Makkah sampai 54 orang diam dan 12 berjalan; Madinah sampai 70 dan 15.
+- **Perabot**: Madinah kini punya delapan tiang, 14 sofa, permadani, lampu plafon, tiga resepsionis, dan lift kedua. Makkah mendapat enam meja makan dan sofa tambahan. Dinding kedua lobi memakai panel kayu, tidak lagi bertekstur batu.
+- **Aturan** (`lobiJamaah.test.ts`): jalan pemain bebas minimal 1,15 m, tidak ada yang bertumpuk atau di dalam perabot, tempat rombongan beridentitas dan jalan mereka ke pintu tetap kosong, meja makan pemain kosong, dan yang sesofa selalu sesama pria atau sesama wanita.
+- **Ringan**: perabot digambar sekaligus per jenis. Isi lobi Madinah hanya digambar bila pemain di dalam atau di depan pintunya. Segitiga terbanyak 298 ribu (Madinah, kualitas tinggi, bersama rombongan) dan 97 ribu pada kualitas rendah; batasnya 300 ribu.
+- **Diuji**: semua tes dan build lulus; misi `zamzam`, `medinah`, `hari1`, `madinah`, `belanja`, `miqat`, dan `journey` selesai otomatis.
+- **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Lampu plafon lobi Madinah hanya tampilan, jadi malam hari lantainya masih agak gelap. Tata letak hotel rekaan. **Belum diuji**: FPS di HP sungguhan.
+
 ## Lorong di balik dinding Mataf (2026-12-31)
 
 Cabang `claude/haram-lorong`, dari `main` (`62f52c7`). Tahap kedua Masjidil Haram menurut gambar pemilik (F12): 57 menjadi 65 persen di `docs/KEMIRIPAN-HARAM.md`. Lorong di gambar terletak tepat di balik dinding Mataf, jadi di permainan ia adalah lantai dasar di bawah teras, bukan terasnya.
