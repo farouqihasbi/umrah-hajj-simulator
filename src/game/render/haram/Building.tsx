@@ -5,11 +5,11 @@ import { holesIn } from '../../config/haramStairs'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { FAHD_HALL, GATES, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, isMasaaSide, underRoof, wallRuns } from '../../config/haram'
+import { FAHD_HALL, HH, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, PORTICO, PORTICO_POLY, inMainHall, inPoly, porticoColumns, underRoof } from '../../config/haram'
 import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
-import { MAIN_TAKIK, dindingBawah, takikSerambi } from '../../config/haramGates'
+import { BATU, MAIN_TAKIK, ambangBatu, dindingBawah, dindingLuar, takikSerambi } from '../../config/haramGates'
 import { FAHD, levelAt } from '../../config/fahd'
 import { MENARA } from '../../config/menaraHaram'
 import { playerPos } from '../../input/input'
@@ -47,12 +47,12 @@ const never = () => false
 export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }) {
   // sisi timur berbatasan dengan Mas'a dan tidak berdinding
   // di kedua dinding ujung sayap Raja Fahd ada pintu lantai atas ke jembatan bangunan eskalator, dan di kiri-kanan Gerbang Raja Fahd ada pintu mezanin (config/haramEscalators.ts)
-  const runs = useMemo(() => cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), [...ESC_DOORS, ...MEZ_DOORS], ESC.door), [])
+  const runs = useMemo(() => cutRuns(dindingLuar(), [...ESC_DOORS, ...MEZ_DOORS], ESC.door), [])
   // pintu bernomor sayap Raja Fahd: lubang selebar bukaannya, tertutup lagi di atas ambang
   const dasar = useMemo(() => cutRuns(runs, PINTU_DINDING.map((p) => p.at), PINTU.half), [runs])
   const wall = useMemo(() => runsGeo(dasar, 0, HH.main, ARCH, 2), [dasar])
   // bagian dinding di garis pintu yang tetap tertutup: di bawah lantai atas dan ambang di atas pintu
-  const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))).concat({ runs: doorRuns(PINTU_DINDING.map((p) => p.at), PINTU.half), y0: PINTU.h, y1: HH.main }, { runs: dindingBawah(), y0: 0, y1: HH.ring }); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
+  const fill = useMemo(() => { const list = ([[ESC_DOORS, ESC_DOOR_FILL], [MEZ_DOORS, MEZ_DOOR_FILL]] as const).flatMap(([doors, ys]) => ys.map(([y0, y1]) => ({ runs: doorRuns(doors), y0, y1 }))).concat({ runs: doorRuns(PINTU_DINDING.map((p) => p.at), PINTU.half), y0: PINTU.h, y1: HH.main }, { runs: dindingBawah(), y0: 0, y1: HH.ring }, { runs: ambangBatu(), y0: BATU.pintuH, y1: HH.main }); return { list, geo: mergeGeometries(list.map(({ runs, y0, y1 }) => runsGeo(runs, y0, y1, ARCH, 1)))! } }, [])
   // fasad yang menghadap Mataf sekarang deret lengkung sungguhan milik lantai 2 (render/haram/Floor2.tsx)
   const ceil = useMemo(() => capGeo(MAIN_TAKIK, [MATAF_POLY, ...holesIn('lantai2'), ...innerWells()], HH.ceil, false), [])
   // plafon sayap Raja Fahd: sedikit di bawah plafon bangunan lama, polanya searah kisi 5 m sayap

@@ -43,7 +43,7 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 - Dua menara marmer mengapit, masing-masing dengan jendela ramping berpuncak runcing dan lampu dinding.
 - Di permainan: lebar 24 m dan tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `docs/RISET-MENARA.md`). Gerbang yang lebih kecil 25 m.
 
-**Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah, Al-Fath, Ajyad (5), Al-Hudaybiyah dan Al-Quds memakai bentuk yang sama karena foto dekatnya belum ada.
+**Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah dan Al-Fath memakai bentuk yang sama karena foto dekatnya belum ada. Ajyad (5), Al-Hudaybiyah dan Al-Quds sejak 2026-12-31 mengikuti gambar F12, lihat "Sisi melengkung" di bawah.
 Bentuk gerbang-gerbang itu yang sebenarnya **belum dipastikan**, kecuali Gerbang Raja Fahd (lihat bagiannya di bawah).
 
 ## Bab Ajyad (Pintu 3, lantai atas)
@@ -80,6 +80,21 @@ Gambar acuan F12 (45 gambar kiriman pemilik; daftar di `KEMIRIPAN-HARAM.md`) mem
 | Ujung Marwah | tiga lengkung bertiang di antara dua pilar biru, balkon putih, deret jendela bertiga, pintu berkanopi hijau di kedua tepi | sama; kedua pintu tepinya **hiasan** karena tidak ada di peta |
 
 **Perkiraan**: semua tinggi bagian, dihitung dari gambar dengan pembanding tinggi dinding 30 m; warna; bentuk petak pintu bernomor, gerbang An-Nabi dan As-Salam, serta muka masuk Al-Arqam dan tangga Marwah, yang tidak terlihat jelas di gambar.
+
+## Sisi melengkung (2026-12-31)
+
+Gambar F12 memperlihatkan sisi luar yang melengkung dari batu kelabu muda, tanpa marmer biru. **Hanya dilihat**; bentuk dan gambarnya dibuat sendiri.
+
+| Bagian | Di gambar F12 | Di permainan |
+|---|---|---|
+| Batu dinding | ubin kelabu muda, sebagian lebih gelap; alas hitam | sama |
+| Gerbang | muka datar yang menonjol, tiga lengkung runcing sama besar, tiap lengkung dalam bingkai bertingkat | sama di Al-Quds dan Al-Hudaybiyah; Ajyad dua lengkung |
+| Lengkung | empat lapis batu, berdiri di atas konsol sarang tawon | sama |
+| Di atas lengkung | bidang ukiran halus dan lis sarang tawon | sama |
+| Di balik lengkung | dinding dengan pintu dan jendela lebar di tengah | sama; pintu kiri dan kanan dibuka |
+| Di samping gerbang | deret jendela kecil berpuncak bertingkat, ambang berukir, bukaan rendah lebar di bawahnya | sama; bukaan rendahnya digambar sebagai pintu kaca gelap yang tertutup |
+
+**Perkiraan**: semua ukuran, dihitung dari gambar dengan pembanding tinggi dinding 21 m; gerbang mana yang berbentuk begini (gambar tidak menyebut namanya); batu kelabu muda juga dipakai di ruas Gerbang Umrah, Al-Fath dan Raja Abdulaziz, sedangkan ketiga gerbang itu sendiri belum diubah. Sayap Raja Fahd tetap marmer biru.
 
 ## Ujung Safa (2026-12-28)
 

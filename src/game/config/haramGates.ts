@@ -1,5 +1,6 @@
-import { GATES, GATE_HALF, HH, KA_EXT, MAIN_OUTER, distSeg, inPoly, type Gate, type Pt } from './haram'
+import { GATES, GATE_HALF, HH, KA_EXT, MAIN_OUTER, distSeg, inPoly, isMasaaSide, wallRuns, type Gate, type Pt } from './haram'
 import { UPPER_H } from './fahd'
+import { cutRuns, doorRuns } from './haramEscalators'
 import { KA_GATE } from './perluasan'
 import { MASAA, MASAA_ANGLE, fromMasaa, toMasaa } from './world'
 
@@ -15,6 +16,7 @@ export interface GateSpec {
   /** tinggi bebas bukaan (puncak lengkung) dan tinggi awal lengkung */ clear: number; spring: number
   /** tinggi lantai tempat gerbang berdiri (kosong = lantai dasar); `h`, `clear` dan `spring` dihitung dari sini */ y?: number
   /** portal tiga lengkung dari modul `fs_gerbang` (ukurannya `GERBANG_TIGA`) */ tiga?: boolean
+  /** muka tiga lengkung batu kelabu muda di garis dinding (`BATU`, digambar oleh render/haram/SisiLengkung.tsx) */ batu?: boolean
   /** bisa dilewati? false = pintu tertutup karena zona di belakangnya belum dibuka (data/haramAccess.ts) */ open: boolean
 }
 /**
@@ -28,8 +30,15 @@ export const GERBANG_TIGA = { h: 30, tiang: 2.35, tiangZ: 2.4, alas: 0.5, pintu:
  */
 export const GERBANG_ABDULLAH = { h: 44, petak: 8, tiang: [4, 12], tiangZ: 4.2, alas: 0.8, dindingZ: 0.6, kaki: 15, puncak: 20.2 } as const
 const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
-const pendek = (h: number): GateSpec => ({ ...MAIN, h, clear: (MAIN.clear * h) / MAIN.h, spring: (MAIN.spring * h) / MAIN.h })
-const MINOR: GateSpec = pendek(25)
+/**
+ * Muka tiga lengkung batu kelabu muda di sisi melengkung (docs/RISET-FASAD.md, F12): lengkung berjarak `jarak`, menonjol `maju` dari garis dinding; tiap lengkung setengah lebar `jari` di antara `kaki` dan `puncak`,
+ * celah di antara pilarnya setengah lebar `jamba`; `tepi` pilar tambahan di kedua ujungnya. Pintu tengah setengah lebar `pintu`; pintu lengkung samping setengah lebar `samping`, bergeser `geser` ke arah tengah.
+ * Diukur dari gambar dengan pembanding tinggi dinding 21,5 m: PERKIRAAN.
+ */
+export const BATU = { jarak: 15.07, tepi: 1.4, maju: 3.2, h: 21.5, jari: 4.75, jamba: 5.25, kaki: 8.6, puncak: 14.9, pintu: 4.5, pintuH: 5.3, samping: 2.1, geser: 2.6 } as const
+const MINOR: GateSpec = { half: BATU.pintu, pier: BATU.jarak / 2 - BATU.pintu, h: BATU.h, front: BATU.maju, back: 0, clear: BATU.puncak, spring: BATU.kaki, batu: true, open: true }
+/** lengkung yang dibangun di tiap gerbang batu (−1 kiri, 0 tengah, 1 kanan, dilihat dari luar). Lengkung kanan Gerbang Ajyad tidak ada: di tempatnya jembatan pendek masuk ke lantai atas (config/jembatanPendek.ts) */
+export const petakBatu = (g: Gate): (-1 | 0 | 1)[] => (g.id === 'ajyad5' ? [-1, 0] : [-1, 0, 1])
 /**
  * Pintu di lantai atas (Bab Ajyad): tiga pintu di dinding yang menerus, tanpa portal menonjol (modul `fs_ajyad`; docs/RISET-FASAD.md). `half` setengah lebar bukaannya, `pier` sisa dinding modulnya di kiri dan
  * kanan, `tiang` letak dan setengah lebar kedua tiang di antara pintu.
@@ -58,8 +67,11 @@ export function gateFrame(g: Gate): GateFrame {
   let best = 0, bd = Infinity
   poly.forEach((a, i) => { const d = distSeg(g.pos[0], g.pos[1], a, poly[(i + 1) % poly.length]); if (d < bd) { bd = d; best = i } })
   const a = poly[best], b = poly[(best + 1) % poly.length], ry = -Math.atan2(b[1] - a[1], b[0] - a[0])
-  const out = outward(ry)
-  return { x: g.pos[0], z: g.pos[1], ry: inPoly(g.pos[0] + out[0] * 4, g.pos[1] + out[1] * 4, poly) ? ry + Math.PI : ry }
+  const out = outward(ry), r = inPoly(g.pos[0] + out[0] * 4, g.pos[1] + out[1] * 4, poly) ? ry + Math.PI : ry
+  if (!gateSpec(g).batu) return { x: g.pos[0], z: g.pos[1], ry: r }
+  // muka batunya menempel di garis dinding, sedangkan titik petanya bisa sampai 2 m di luar garis itu
+  const L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, t = ((g.pos[0] - a[0]) * (b[0] - a[0]) + (g.pos[1] - a[1]) * (b[1] - a[1])) / L2
+  return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, ry: r }
 }
 /** arah +z lokal di dunia untuk putaran `ry` */
 export const outward = (ry: number): Pt => [Math.sin(ry), Math.cos(ry)]
@@ -72,6 +84,7 @@ export const gateById = (id: string) => GATES.find((g) => g.id === id)!
 export const tiangAbdullah = (): [number, number, number, number][] => GERBANG_ABDULLAH.tiang.flatMap((x) => [-1, 1].map((k): [number, number, number, number] => [k * x, GERBANG_ABDULLAH.tiangZ, GERBANG_ABDULLAH.alas, GERBANG_ABDULLAH.alas]))
 /** benda padat di dalam portal tiga lengkung, dalam sumbu lokal gerbang: dua tiang tengah, tiang dinding di antara pintu, dan kedua menara pengapit. [x, z, setengah lebar, setengah dalam] */
 export const padatGerbang = (s: GateSpec): [number, number, number, number][] => {
+  if (s.batu) return []
   if (!s.tiga) return s === GATE_SPECS.abdullah ? tiangAbdullah() : []
   const q = GERBANG_TIGA, sela = q.tiang - q.pintu
   return ([-1, 1] as const).flatMap((k): [number, number, number, number][] => [
@@ -104,3 +117,19 @@ export const dindingBawah = (): [Pt, Pt][] => GATES.filter((g) => g.atas).map((g
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Pt = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], t = (g.pos[0] - a[0]) * u[0] + (g.pos[1] - a[1]) * u[1], at = (d: number): Pt => [a[0] + u[0] * (t + d), a[1] + u[1] * (t + d)]
   return [at(-GATE_HALF), at(GATE_HALF)]
 })
+
+const gerbangBatu = () => GATES.filter((g) => gateSpec(g).batu)
+/** pilar muka batu, dari tanah sampai puncaknya, dalam sumbu lokal gerbang; ketiga lengkungnya terbuka sampai ke pintu di dinding. [x, z, setengah lebar, setengah dalam] */
+export const padatBatu = (g: Gate): [number, number, number, number][] => {
+  const { jarak, jamba, tepi, maju } = BATU, P = petakBatu(g), kotak = (a: number, b: number): [number, number, number, number] => [(a + b) / 2, maju / 2, (b - a) / 2, maju / 2], x0 = P[0] * jarak - jarak / 2, x1 = P[P.length - 1] * jarak + jarak / 2
+  return [kotak(x0 - tepi, P[0] * jarak - jamba), ...P.slice(1).map((i) => kotak((i - 1) * jarak + jamba, i * jarak - jamba)), kotak(P[P.length - 1] * jarak + jamba, x1 + tepi)]
+}
+/** rentang muka batu di sepanjang dinding: titik tengah dan setengah lebarnya */
+export const rentangBatu = (g: Gate): { at: Pt; half: number } => { const P = petakBatu(g), c = ((P[0] + P[P.length - 1]) / 2) * BATU.jarak; return { at: gatePoint(gateFrame(g), c, 0), half: (P.length * BATU.jarak) / 2 + BATU.tepi } }
+/** pintu di balik lengkung samping: letak lokalnya di sepanjang dinding */
+export const pintuSamping = (g: Gate): number[] => petakBatu(g).filter((i) => i).map((i) => i * (BATU.jarak - BATU.geser))
+const PINTU_BATU: { at: Pt; half: number }[] = gerbangBatu().flatMap((g) => { const f = gateFrame(g); return [{ at: gatePoint(f, 0, 0), half: BATU.pintu as number }, ...pintuSamping(g).map((x) => ({ at: gatePoint(f, x, 0), half: BATU.samping as number }))] })
+/** dinding di atas ambang pintu gerbang batu */
+export const ambangBatu = (): [Pt, Pt][] => PINTU_BATU.flatMap(({ at, half }) => doorRuns([at], half))
+/** ruas dinding luar bangunan utama di lantai dasar, terbuka di tiap gerbang; pintu bernomor sayap Raja Fahd dan pintu lantai atas dipotong oleh pemakainya */
+export const dindingLuar = (): [Pt, Pt][] => PINTU_BATU.reduce((r, { at, half }) => cutRuns(r, [at], half), wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main' && !gateSpec(g).batu).map((g) => g.pos)).filter((r) => !isMasaaSide(r)))

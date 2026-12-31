@@ -1,12 +1,12 @@
-import * as THREE from 'three'
+import { KumpulUmum, lancip, uvSatuan, type Lembar, type Tingkat, type V2, type V3 } from './kumpul'
+
+export type { Tingkat, V2, V3 }
 
 /**
  * Bentuk muka luar Mas'a, ujung Safa dan ujung Marwah, digambar sendiri dari susunan yang terlihat di gambar acuan F12 (docs/RISET-FASAD.md, "Muka luar Mas'a 2026-12-31").
  * Kerangka lokal tiap modul: x sepanjang dinding (0 = tengah), y dari tanah, z ke luar dari garis dinding. Tinggi tiap bagian diukur dari gambar dengan pembanding tinggi dinding 30 m: PERKIRAAN.
  * Satu bahan dan satu lembar gambar (`masaaLuarTexture`) untuk semua modul.
  */
-export type V2 = [number, number]
-export type V3 = [number, number, number]
 /** muka bidang putih berukir di depan, batu lengkung, bidang kisi paling dalam, pilar biru di belakang tiang; lalu tinggi tiap bagian */
 export const ML = {
   depan: 1.2, lapis: 0.85, kaca: 0.12, pilar: 0.4, alas: 1.1, kaki: 14.4, blok: 17.1, puncak: 24, pita: 24.8, lis: 26.4, pagar: 26.9, topi: 29.2, atas: 30.12, ro: 4.2, ri: 3.5, tiang: { z: 1, r: 0.52, bulat: 0.76 },
@@ -21,74 +21,12 @@ export const ULANG = { biru: 0, timbul: 1, kisi: 2 } as const
 export const SATUAN = { kotak: [0, 576, 512, 366], balkon: [512, 576, 480, 438], pagar: [992, 576, 640, 176], bintang: [992, 752, 384, 88], ceruk: [992, 840, 512, 96], belang: [992, 936, 512, 50], gigi: [1632, 576, 416, 40], mawar: [1632, 616, 96, 232], putih: [1632, 860, 64, 64] } as const
 type Ulang = keyof typeof ULANG
 type Satuan = keyof typeof SATUAN
-type Uv = [number, number, number, number]
-const G = Object.fromEntries(Object.entries(SATUAN).map(([k, [x, y, w, h]]) => [k, [(x + 1) / LEMBAR[0], 1 - (y + h - 1) / LEMBAR[1], (x + w - 1) / LEMBAR[0], 1 - (y + 1) / LEMBAR[1]]])) as Record<Satuan, Uv>
-const POLOS: V2 = [(G.putih[0] + G.putih[2]) / 2, (G.putih[1] + G.putih[3]) / 2]
-const TJ = (JALUR - 2 * PINGGIR) / PPM
 const W = { polos: '#ffffff', putih: '#e8e6df', krem: '#cdc8ba', teduh: '#b9b5a8', hitam: '#1b1c20', granit: '#17181c', biru: '#5d6577', hijau: '#2f8f68', bata: '#96513b', emas: '#d2a43c', /** warna rata-rata pola ukiran dan kisi */ ukiran: '#d3d0c7', kisi: '#1a1e1e' } as const
 type Warna = keyof typeof W
-const RGB = Object.fromEntries(Object.entries(W).map(([k, v]) => [k, new THREE.Color(v).toArray()])) as unknown as Record<Warna, V3>
-/** tingkat rincian: 0 dekat, 1 sedang, 2 jauh */
-export type Tingkat = 0 | 1 | 2
+const LEMBAR_MASAA: Lembar<Ulang, Satuan, Warna> = { ukuran: LEMBAR, jalur: JALUR, pinggir: PINGGIR, ppm: PPM, ulang: ULANG, satuan: SATUAN, warna: W, rata: { timbul: 'ukiran', kisi: 'kisi' }, putih: 'putih', polos: 'polos' }
+const G = uvSatuan(LEMBAR_MASAA), PUTIH = G.putih, POLOS: V2 = [(PUTIH[0] + PUTIH[2]) / 2, (PUTIH[1] + PUTIH[3]) / 2]
+export class Kumpul extends KumpulUmum<Ulang, Satuan, Warna> { constructor(r: Tingkat) { super(r, LEMBAR_MASAA) } }
 
-export class Kumpul {
-  pos: number[] = []; uv: number[] = []; nor: number[] = []; col: number[] = []; dx = 0
-  constructor(public r: Tingkat) {}
-  segitiga(p: V3[], t: V2[], n: V3, w: Warna = 'polos', halus?: V3[]) {
-    const [a, b, c] = p, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
-    let m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(m[0], m[1], m[2])
-    if (l < 1e-9) return
-    const balik = m[0] * n[0] + m[1] * n[1] + m[2] * n[2] < 0; m = m.map((k) => ((balik ? -1 : 1) * k) / l)
-    for (const i of balik ? [0, 2, 1] : [0, 1, 2]) { this.pos.push(p[i][0] + this.dx, p[i][1], p[i][2]); this.uv.push(...t[i]); this.nor.push(...(halus?.[i] ?? (m as V3))); this.col.push(...RGB[w]) }
-  }
-  empat(p: [V3, V3, V3, V3], n: V3, w: Warna, uv?: Uv, h?: V3[]) {
-    const t: V2[] = uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]] : [POLOS, POLOS, POLOS, POLOS]
-    for (const k of [[0, 1, 2], [0, 2, 3]]) this.segitiga(k.map((i) => p[i]), k.map((i) => t[i]), n, w, h && k.map((i) => h[i]))
-  }
-  /** bidang datar menghadap ke luar berpola berulang; dipotong tiap batas jalur gambarnya */
-  pola(g: Ulang, luar: V2[], z: number, w: Warna = 'polos') {
-    // dari jauh ukiran dan kisinya tinggal satu warna rata, jadi tidak perlu dipotong per jalur
-    if (this.r === 2 && g !== 'biru') { for (let i = 2; i < luar.length; i++) this.segitiga([luar[0], luar[i - 1], luar[i]].map(([x, y]): V3 => [x, y, z]), [POLOS, POLOS, POLOS], [0, 0, 1], g === 'timbul' ? 'ukiran' : 'kisi'); return }
-    const ys = luar.map((p) => p[1]), k0 = Math.floor(Math.min(...ys) / TJ + 1e-6), k1 = Math.ceil(Math.max(...ys) / TJ - 1e-6)
-    const v0 = 1 - ((ULANG[g] + 1) * JALUR - PINGGIR) / LEMBAR[1], dv = (JALUR - 2 * PINGGIR) / LEMBAR[1]
-    for (let k = k0; k < k1; k++) {
-      const a = k * TJ, b = a + TJ, s = potong(potong(luar, a, 1), b, -1)
-      for (let i = 2; i < s.length; i++) { const t = [s[0], s[i - 1], s[i]]; this.segitiga(t.map(([x, y]): V3 => [x, y, z]), t.map(([x, y]): V2 => [((x + this.dx) * PPM) / LEMBAR[0], v0 + (dv * (y - a)) / TJ]), [0, 0, 1], w) }
-    }
-  }
-  kotakPola(g: Ulang, x0: number, x1: number, y0: number, y1: number, z: number, w: Warna = 'polos') { if (x1 > x0 && y1 > y0) this.pola(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z, w) }
-  /** bidang berpola dengan lubang */
-  berlubang(g: Ulang, luar: V2[], lubang: V2[][], z: number, w: Warna = 'polos') {
-    const v = (l: V2[]) => l.map(([x, y]) => new THREE.Vector2(x, y)), semua = [...luar, ...lubang.flat()]
-    for (const t of THREE.ShapeUtils.triangulateShape(v(luar), lubang.map(v))) this.pola(g, t.map((i) => semua[i]), z, w)
-  }
-  gambar(g: Satuan, x0: number, x1: number, y0: number, y1: number, z: number, n = 1, w: Warna = 'polos') { for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; this.empat([[a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z]], [0, 0, 1], w, G[g]) } }
-  /** balok menempel di dinding; `muka` = gambar atau pola muka depannya */
-  balok(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, w: Warna, muka?: Ulang | Satuan, n = 1) {
-    if (!muka) this.empat([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], w)
-    else if (muka in ULANG) this.kotakPola(muka as Ulang, x0, x1, y0, y1, z1); else this.gambar(muka as Satuan, x0, x1, y0, y1, z1, n)
-    if (this.r === 2 && z1 - z0 < 0.6) return
-    this.empat([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], w); if (y0 > 0.01) this.empat([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], w)
-    if (this.r === 0) for (const [x, s] of [[x0, -1], [x1, 1]] as const) this.empat([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], [s, 0, 0], w)
-  }
-  geometri() {
-    const g = new THREE.BufferGeometry()
-    for (const [k, a, n] of [['position', this.pos, 3], ['normal', this.nor, 3], ['uv', this.uv, 2], ['color', this.col, 3]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n))
-    g.computeBoundingSphere(); return g
-  }
-}
-/** bagian poligon cembung di atas (s = 1) atau di bawah (s = −1) garis mendatar `y` */
-function potong(l: V2[], y: number, s: 1 | -1): V2[] {
-  const out: V2[] = []
-  l.forEach((p, i) => { const q = l[(i + 1) % l.length], a = s * (p[1] - y), b = s * (q[1] - y); if (a >= -1e-9) out.push(p); if ((a > 1e-9 && b < -1e-9) || (a < -1e-9 && b > 1e-9)) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, y]) } })
-  return out
-}
-
-/** lengkung lancip berpusat dua dari kaki kanan ke kaki kiri; `bagi` = letak titiknya (0 = kaki, 1 = puncak) */
-const lancip = (r: number, h: number, ys: number, bagi: number[]): V2[] => {
-  const c = Math.max(0, (h * h - r * r) / (2 * r)), R = r + c, A = Math.acos(c / R), kanan = bagi.map((t): V2 => [R * Math.cos(A * t) - c, ys + R * Math.sin(A * t)])
-  return [...kanan, ...kanan.slice(0, -1).reverse().map(([x, y]): V2 => [-x, y])]
-}
 /** batas batu lengkung: 13 batu, batu puncaknya tepat di tengah */
 const BATU = [0, 1, 2, 3, 4, 5, 6, 6.5].map((i) => i / 6.5), JARANG = [0, 0.35, 0.7, 1]
 

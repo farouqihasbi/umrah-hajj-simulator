@@ -2194,3 +2194,26 @@ Cabang `claude/quba-luar`, dari `main` (`62f52c7`). Permintaan pemilik proyek: l
 - **Uji jalan** baru: `tools/browser-test/haram/rute-muka-masaa.json`.
 - **Belum**: tangga luar kembar seperti di gambar, pintu di lengkung ujung Safa, blok persegi di timurnya. Belum diuji di HP sungguhan.
 - **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720): sudut utara 223 ribu segitiga, Pintu 15 257 ribu, ujung Safa 308 ribu; versi lama di sudut yang sama 268, 300 dan 315 ribu. Kualitas otomatisnya tidak selalu sama saat diukur, jadi selisihnya hanya kira-kira.
+
+## Sisi melengkung luar Masjidil Haram (2026-12-31)
+
+Cabang `claude/haram-sisi-lengkung`, dari `main` (`25a7758`). Permintaan pemilik proyek: lanjut ke sisi melengkung.
+
+- **Bentuk baru dari kode**: `render/haram/sisiLengkungGeo.ts` (tiga tingkat rincian), `sisiLengkungTex.ts` (satu lembar gambar 2048 × 1024, tanpa tulisan), `SisiLengkung.tsx`. Alat gambar bersama dengan muka Mas'a dipindah ke `kumpul.ts`; keluaran muka Mas'a tidak berubah.
+- **Gerbang batu** (`BATU`, `petakBatu`, `padatBatu`, `pintuSamping` di `config/haramGates.ts`): Al-Quds, Al-Hudaybiyah dan Ajyad. Pintu lama di dalam portal diganti satu pintu tengah selebar 9 m dan pintu di balik tiap lengkung samping. Ajyad hanya dua lengkung, supaya jembatan pendek ke lantai atas tidak tertutup.
+- **Dinding bangunan** dipotong menurut `dindingLuar()`, dan batas tabrakan mengikuti potongan yang sama (`GROUND_WALLS`).
+- **Batu kelabu muda** dipakai di semua ruas luar kecuali sayap Raja Fahd (ruas 9 sampai 18) dan sisi Mas'a.
+- **Di balik tangga kiri Gerbang 1** dindingnya polos, karena bukaan petak jendela menumpuk dengan pintu tangganya.
+- **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720, angka tertinggi di kualitas tinggi): dekat Al-Quds 189 dan 220 ribu segitiga, dekat Al-Hudaybiyah 195 ribu, dari bawah jembatan 332 ribu; versi lama di titik yang sama 205, 223, 214 dan 340 ribu. Titik terakhir melewati batas 300 ribu sejak sebelum tahap ini.
+- **Uji jalan**: `rute-gerbang.json` diperbarui; pintu tengah dan samping bisa dilewati, pilar dan dinding di antaranya menahan. 74 rute lama di sekitarnya dan misi `1`, `sai`, `interior`, `hari1` selesai.
+- **Belum**: gerbang Umrah, Al-Fath dan Raja Abdulaziz masih bentuk lama. Belum diuji di HP sungguhan dan Safari.
+
+## Bahan untuk tahap Masjid Quba berikutnya (diterima 2026-12-31, belum dikerjakan)
+
+17 gambar model 3D dari pemilik, dilihat saja dan tidak disimpan di repo:
+
+- **Ruang salat**: lengkung besar ke arah halaman, lampu gantung dua lingkaran berkipas, pilar granit gelap berkepala stalaktit, karpet merah, lemari kayu.
+- **Dinding samping**: pintu merah-emas di dalam ceruk stalaktit, tugu marmer bergulung di atas alas bertingkat.
+- **Dinding kiblat**: mihrab, mimbar marmer putih, lemari kayu, bidang kaligrafi hijau (**menunggu berkas yang diperiksa pemilik**).
+- **Luar**: pagar, tangga, pohon kurma, muka ke halaman, pandangan dari udara, denah dari atas.
+- **Kubah**: susunan gambar hijau di langit-langitnya.

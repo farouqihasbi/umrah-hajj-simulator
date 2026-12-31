@@ -5,7 +5,7 @@ import { JALUR_PEJAL, tiangJalur } from '../config/jalurAjyad'
 import { SYUB_PEJAL, layangHeight, tiangSyub } from '../config/rampSyubaikah'
 import { AJYAD_PEJAL, tiangAjyad } from '../config/jembatanAjyad'
 import { BORDES_G1 } from '../config/tanggaGerbang1'
-import { dindingBawah, gateFrame, gateSpec, padatGerbang } from '../config/haramGates'
+import { dindingBawah, dindingLuar, gateFrame, gateSpec, padatBatu, padatGerbang } from '../config/haramGates'
 import { diMenara } from '../config/menaraHaram'
 import { diUjungSafa } from '../config/ujungSafa'
 import { diMukaMasaa } from '../render/haram/fasadMasaa'
@@ -14,7 +14,7 @@ import { diTempatMinum } from '../config/tempatMinum'
 import { padatPelataran } from '../config/pelataranUtara'
 import { padatUtara } from '../config/kompleksUtara'
 import { pilarMataf } from '../config/dindingMataf'
-import { GATES, MAIN_OUTER, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, isMasaaSide, porticoColumns, ringPiers, ringRuns, wallRuns, type Pt } from '../config/haram'
+import { GATES, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, porticoColumns, ringPiers, ringRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
 import { pilarDalam, pilarLorong } from '../config/lorongMataf'
 import { PINTU, PINTU_DINDING } from '../config/pintuFahd'
@@ -40,7 +40,7 @@ export const CLEAR = { wall: 0.6, col: 0.9, facility: 0.3, rail: 0.5, pier: 1.2,
 
 /** dinding luar bangunan utama, sama dengan render/haram/Building.tsx: bukaan di tiap gerbang dan pintu bernomor sayap Raja Fahd, sisi timur terbuka ke Mas'a */
 export const GROUND_WALLS: [Pt, Pt][] = [
-  ...cutRuns(wallRuns(MAIN_OUTER, GATES.filter((g) => g.on === 'main').map((g) => g.pos)).filter((r) => !isMasaaSide(r)), PINTU_DINDING.map((p) => p.at), PINTU.half),
+  ...cutRuns(dindingLuar(), PINTU_DINDING.map((p) => p.at), PINTU.half),
   ...dindingBawah(),
 ]
 const onOuter = (p: Pt) => RING_OUTER.some((q) => q[0] === p[0] && q[1] === p[1])
@@ -69,11 +69,11 @@ function inFacility(x: number, z: number, pad: number, lantai = 0) {
 }
 /** jarak bebas orang dari badan menara */
 const PAD_MENARA = 0.35
-/** tiang, tiang pintu dan menara portal gerbang (render/haram/Gates.tsx) */
-const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
+/** tiang, tiang pintu dan menara portal gerbang, dan pilar muka batu (render/haram/Gates.tsx) */
+const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: gateSpec(g).batu ? padatBatu(g) : padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
 const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, isi }) => {
   const dx = x - f.x, dz = z - f.z
-  if (Math.abs(dx) > 16 || Math.abs(dz) > 16) return false
+  if (Math.abs(dx) > 26 || Math.abs(dz) > 26) return false
   const lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
   return isi.some(([a, b, hw, hd]) => Math.abs(lx - a) < hw + pad && Math.abs(lz - b) < hd + pad)
 })
