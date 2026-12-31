@@ -400,9 +400,10 @@ Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua 
 | Tapak | 53,4 × 92,6 m; halaman 29,2 × 29,2 m | peta dan gambar denah | OpenStreetMap [Q4]: sekitar 53 × 94 m (4.987 m²), halaman sekitar 31 × 31 m. Luas tertulis: 5.035 m² [Q5], 5.860 m² [Q1] |
 | Kisi tiang | 5,84 m, sembilan petak; ruang shalat berkelompok empat tiang | dibaca dari gambar denah, ketelitian sekitar 0,2 m | [Q6] |
 | Kubah besar | 6 (satu di depan mihrab lebih tinggi) | sumber sepakat | [Q1][Q5]; garis tengah 12 m [Q5] |
-| Kubah kecil | 48 di model | **berbeda antar sumber** | 56 berdiameter 6 m [Q5]; 54 kubah seluruhnya [Q2]. Petak atap datar di utara dan serambi halaman adalah perkiraan |
+| Kubah kecil | 56, garis tengah 5,0 m | jumlah bersumber; garis tengah diskala dari gambar | 56 berdiameter 6 m [Q5], dan 56 pada gambar kiriman pemilik proyek [Q9]; 54 kubah seluruhnya [Q2]. Letak: 8 di sisi ruang kubah besar, 16 di sisi halaman, 32 di utara [Q9] |
 | Tinggi | tembok 12,0; kubah kecil 14,6; kubah besar 20,1; kubah utama 26,1; menara 48 m | dibaca dari gambar tampak | [Q6]; menara 47 m [Q5]; kubah utama sekitar 25 m, lima lainnya sekitar 20 m [Q7] |
-| Halaman | marmer putih, hitam dan merah; tenda kain peneduh | bahan bersumber, susunan pola perkiraan | [Q1][Q5], foto [Q8] |
+| Muka luar | batu kelabu sampai 6,3 m, putih sampai 10,95 m, mahkota tembok berlubang wajik 1,4 m; gerbang lengkung tiga, gapura utara maju 1,05 m, penopang mihrab maju 1,8 m; menara beralas 5,5 m di atas sudut bangunan | bentuk dan susunan dari gambar, ukuran perkiraan | [Q9], diskala dengan kisi tiang; dipakai di `src/game/config/qubaLuar.ts` |
+| Halaman | marmer putih, hitam dan merah; tenda kain peneduh, digambar terlipat karena halaman pada gambar acuan terbuka | bahan bersumber, susunan pola perkiraan | [Q1][Q5], foto [Q8] |
 | Ruang shalat | tiang dan alas dinding granit kelabu, lengkung plester putih, pendentif dan kubah hijau muda, pita hijau emas, lampu tiga cincin, mihrab marmer putih, mimbar di kanan mihrab, lemari mushaf kayu, karpet krem berelung | bentuk dan warna dari foto; ukuran perkiraan | [Q8] |
 | Lebar tiang 0,96 m; pangkal lengkung 4,9 m; puncak lengkung 7,9 dan 11,1 m; ukuran lampu, jendela dan perabot | | perkiraan | diskala dari foto [Q8] |
 
@@ -413,6 +414,7 @@ Bangunan 1986, arsitek Abdel-Wahed El-Wakil. Semua sumber di bawah sumber kedua 
 - [Q5] Saudipedia, "مسجد قباء": https://saudipedia.com/مسجد-قباء; angka yang sama di SPA: https://www.spa.gov.sa/N2064006
 - [Q6] Denah, potongan dan tampak oleh Faisal Al-Abdullah, CC BY-SA 3.0 (hanya rujukan ukuran, gambarnya tidak dimuat permainan): https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D9%82%D8%A8%D8%A7%D8%A1_%D9%85%D9%82%D8%B7%D8%B901.jpg
 - [Q7] Marefa, "مسجد قباء": https://www.marefa.org/مسجد_قباء
+- [Q9] Gambar model 3D Masjid Quba kiriman pemilik proyek, 31 gambar (2026-12-31); dilihat saja, tidak disimpan
 - [Q8] Foto di Wikimedia Commons, kategori Quba Mosque (dilihat saja, tidak disalin): https://commons.wikimedia.org/wiki/Category:Quba_Mosque
 
 ## Interior Masjid Nabawi (dibaca 2026-12-26)
