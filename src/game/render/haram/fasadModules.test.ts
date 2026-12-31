@@ -16,14 +16,15 @@ type Prim = { indices: number; material: number; attributes: Record<string, numb
 const prims = (n: string): Prim[] => gltf.meshes[gltf.nodes.find((q: { name: string }) => q.name === n).mesh].primitives
 const tris = (n: string) => prims(n).reduce((s, p) => s + gltf.accessors[p.indices].count / 3, 0)
 const box = (n: string) => { const a = prims(n).map((p) => gltf.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
-const NAMA = Object.keys(FASAD_MODULES) as FasadModName[]
+/** modul yang diambil dari berkas model; muka luar Mas'a selain kubah Marwah digambar lewat kode (masaaLuarGeo.ts, diuji di fasadMasaa.test.ts) */
+const NAMA = (Object.keys(FASAD_MODULES) as FasadModName[]).filter((n) => !n.startsWith('ms_') || n === 'ms_marwah')
 /** kedua ujung petak di dinding */
 const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * FS_W[m] * s![0]) / 2, p[2] - (k * Math.sin(ry) * FS_W[m] * s![0]) / 2] as [number, number])
 
 test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 3 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_safa' ? 9500 : n === 'ms_kubah' ? 3000 : n === 'ms_marwah' ? 4500 : n === 'fs_kubah' ? 9000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_kubah' ? 350 : n === 'ms_marwah' ? 650 : n === 'fs_kubah' ? 550 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_marwah' ? 4500 : n === 'fs_kubah' ? 9000 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_marwah' ? 650 : n === 'fs_kubah' ? 550 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
   expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(3 * 1024 * 1024)

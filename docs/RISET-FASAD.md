@@ -66,6 +66,21 @@ Foto dekat dinding timur Mas'a dari pelataran **belum ditemukan**. Yang terbaca 
 
 **Perkiraan**: ukuran dan hiasan di dalam lengkung, warna batunya (disamakan dengan dinding F1), bentuk pintu bernomor dan kedua gerbang, tinggi kubah Marwah.
 
+## Muka luar Mas'a (2026-12-31)
+
+Gambar acuan F12 (45 gambar kiriman pemilik; daftar di `KEMIRIPAN-HARAM.md`) memperlihatkan muka luar Mas'a dari dekat. **Hanya dilihat**; bentuk dan gambarnya dibuat sendiri. Tata letak, jumlah dan letak pintu tetap dari peta dan foto udara di atas.
+
+| Bagian | Di gambar F12 | Di permainan |
+|---|---|---|
+| Di antara lengkung | tiang bulat berkaki gembung, berkepala alur, di depan pilar marmer biru | sama, satu tiang di tiap batas petak |
+| Lengkung | batu belang hitam-putih, bidang putih berukir di sekelilingnya, blok berbunga di atas kepala tiang | sama |
+| Isi lengkung | kisi gelap berpaku emas; ambang ceruk; bidang gelap berbintang; tiga jendela bertingkat; pintu kisi tinggi | sama |
+| Puncak dinding | pita biru, lis, tembok putih berukir dengan empat bukaan, penutup biru | sama |
+| Ujung Safa | lengkung besar berselang relung berbingkai belang; jendela lebar di bawah; kubah landai di atas leher terbuka bertiang | sama; dua belas tiang di leher kubah |
+| Ujung Marwah | tiga lengkung bertiang di antara dua pilar biru, balkon putih, deret jendela bertiga, pintu berkanopi hijau di kedua tepi | sama; kedua pintu tepinya **hiasan** karena tidak ada di peta |
+
+**Perkiraan**: semua tinggi bagian, dihitung dari gambar dengan pembanding tinggi dinding 30 m; warna; bentuk petak pintu bernomor, gerbang An-Nabi dan As-Salam, serta muka masuk Al-Arqam dan tangga Marwah, yang tidak terlihat jelas di gambar.
+
 ## Ujung Safa (2026-12-28)
 
 | Bagian | Sumber | Di permainan |

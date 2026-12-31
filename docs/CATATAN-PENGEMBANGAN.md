@@ -2184,3 +2184,13 @@ Cabang `claude/quba-luar`, dari `main` (`62f52c7`). Permintaan pemilik proyek: l
 - **Uji**: test, pemeriksaan tipe dan build lulus; misi `quba` (pria dan wanita), `hari1`, `madinah` dan `tl` selesai di Chrome (sebelum bentuk ringan di bawah atap dipasang, yang hanya mengubah tampilan).
 - **Kekurangan**: ukuran diskala dari gambar (PERKIRAAN); pengeras suara di mahkota tembok belum digambar; lengkung halaman masih bentuk lama, sedangkan pada gambar tiangnya lebih ramping dan lengkungnya bulat. **Belum diuji**: HP dan laptop sungguhan, Safari.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Muka luar Mas'a, ujung Safa dan ujung Marwah (2026-12-31, menunggu persetujuan)
+
+- **Bentuk baru dari kode**: `render/haram/masaaLuarGeo.ts` (bentuk, tiga tingkat rincian), `masaaLuarTex.ts` (satu lembar gambar 2048 × 1024), `MasaaLuar.tsx` (gambar), `fasadMasaa.ts` (penataan). Menggantikan modul `ms_*` di `fasad_haram.glb`, kecuali kubah Marwah. Modul lama masih tersimpan di berkas itu tetapi tidak dipakai; membuangnya perlu Blender.
+- **Satu bahan** untuk semua petak: tiga jalur gambar berulang mendatar (marmer biru, ukiran putih, kisi), dan bidangnya dipotong di tiap batas jalur. `InstLod` menerima bentuk dari kode lewat `bentuk`.
+- **Tabrakan**: kaki tiang dan alas batunya padat sampai 1,8 m di luar garis dinding (`padatMasaa`), dan ikut diperiksa untuk jalur jamaah (`diMukaMasaa` di `data/haramObstacles.ts`). Pintu, gerbang, tangga Pintu 15 dan kedua bangunan naik tetap terbuka.
+- **Ujung Safa** tujuh bidang datar mengikuti busur lama, jadi garis tabrakan dan jarak ke Jembatan Ajyad tidak berubah.
+- **Uji jalan** baru: `tools/browser-test/haram/rute-muka-masaa.json`.
+- **Belum**: tangga luar kembar seperti di gambar, pintu di lengkung ujung Safa, blok persegi di timurnya. Belum diuji di HP sungguhan.
+- **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720): sudut utara 223 ribu segitiga, Pintu 15 257 ribu, ujung Safa 308 ribu; versi lama di sudut yang sama 268, 300 dan 315 ribu. Kualitas otomatisnya tidak selalu sama saat diukur, jadi selisihnya hanya kira-kira.

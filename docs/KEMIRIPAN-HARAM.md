@@ -5,7 +5,7 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 65 persen** (30,5 dari 47 ciri). Sesudah tahap dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 71 persen** (33,5 dari 47 ciri). Sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
@@ -14,9 +14,9 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Ka'bah | 83 persen |
 | Gerbang besar | 43 persen |
 | Menara | 50 persen |
-| Sisi Mas'a | 60 persen |
-| Ujung Safa | 50 persen |
-| Ujung Marwah | 75 persen |
+| Sisi Mas'a | 90 persen |
+| Ujung Safa | 100 persen |
+| Ujung Marwah | 100 persen |
 | Sisi melengkung luar | 0 persen |
 | Atap | 75 persen |
 | Lorong lantai atas | 92 persen |
@@ -25,8 +25,8 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 ## Urutan pengerjaan yang diusulkan
 
 1. **Dinding sekeliling Mataf**: selesai dan tayang.
-2. **Lorong lantai atas**: selesai, menunggu persetujuan. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
-3. **Sisi Mas'a, ujung Safa dan Marwah**: tiang bulat berkaki gembung, kisi gelap, bidang putih berukir.
+2. **Lorong lantai atas**: selesai dan tayang. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
+3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai, menunggu persetujuan.
 4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda.
 5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
 
@@ -63,14 +63,14 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |
 | Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; perlu keputusan |
 | Sisi Mas'a | Lengkung tinggi berselang batu belang | 1 |  |
-| Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 0 |  |
-| Sisi Mas'a | Kisi gelap dan bidang putih berukir | 0,5 | kisinya masih emas |
+| Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 1 |  |
+| Sisi Mas'a | Kisi gelap dan bidang putih berukir | 1 | ukirannya gambar, bukan pahatan |
 | Sisi Mas'a | Dinding puncak bercelah | 1 |  |
-| Sisi Mas'a | Pintu berkanopi dan tangga luar | 0,5 |  |
-| Ujung Safa | Dinding membulat, tiga lengkung besar, relung sempit di sela | 0,5 | tanpa tiang, relungnya sederhana |
-| Ujung Safa | Kubah landai di atas leher | 0,5 | di gambar lehernya terbuka bertiang |
+| Sisi Mas'a | Pintu berkanopi dan tangga luar | 0,5 | kanopi hijau sudah ada; tangga luar hanya di Pintu 15, bentuknya berbeda |
+| Ujung Safa | Dinding membulat, tiga lengkung besar, relung sempit di sela | 1 | dindingnya tujuh bidang datar yang mengikuti busur; di gambar juga bersegi |
+| Ujung Safa | Kubah landai di atas leher | 1 |  |
 | Ujung Marwah | Atap segi delapan berjendela bertiga | 1 |  |
-| Ujung Marwah | Tiga lengkung bertiang, balkon putih di dalamnya | 0,5 | tanpa tiang dan balkon |
+| Ujung Marwah | Tiga lengkung bertiang, balkon putih di dalamnya | 1 | jendela balkonnya gambar, tidak berlubang |
 | Sisi melengkung luar | Tiga lengkung batu kelabu muda berlapis dengan konsol sarang tawon | 0 | masih dinding marmer biru berjendela emas |
 | Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 0 |  |
 | Atap | Tiga kubah cokelat berleher belang | 1 |  |

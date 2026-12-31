@@ -4,8 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import type * as THREE from 'three'
 import { FASAD_URL, InstLod } from './InstLod'
 import { fasadAbdullah, type KaModName } from './fasadAbdullah'
-import { fasadMasaa, type MsModName } from './fasadMasaa'
-import { placed } from './masaaModules'
+import { MasaaLuar } from './MasaaLuar'
 import { fasadMods, gerbangAbdullah, gerbangMods, kanopiFasad, menaraMods, type FasadModName } from './fasadModules'
 
 function Loaded() {
@@ -13,8 +12,8 @@ function Loaded() {
   // menaranya jauh lebih terang daripada dindingnya, seperti di foto malam (docs/RISET-MENARA.md)
   // malam: batunya disorot lampu dari bawah, sama dengan dinding lain (render/stoneStyle.ts)
   useEffect(() => { for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) if (!m.userData.sorot) { m.userData.sorot = m.name === 'menara' ? 0.95 : 0.42; m.needsUpdate = true } }, [materials])
-  const g = useMemo(() => ({ dinding: Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], kanopi: kanopiFasad(), gerbang: gerbangMods(), utara: gerbangAbdullah(), masaa: (Object.entries(fasadMasaa()) as [MsModName, ReturnType<typeof kanopiFasad>][]).map(([n, l]) => [n, placed(l)] as const), abdullah: Object.entries(fasadAbdullah()) as [KaModName, ReturnType<typeof kanopiFasad>][], kecil: menaraMods(89), besar: menaraMods(137) }), [])
-  return <>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}{g.masaa.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /><InstLod name="fs_gerbang" items={g.gerbang} shadow /><InstLod name="ka_gerbang" items={g.utara} shadow />
+  const g = useMemo(() => ({ dinding: Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], kanopi: kanopiFasad(), gerbang: gerbangMods(), utara: gerbangAbdullah(), abdullah: Object.entries(fasadAbdullah()) as [KaModName, ReturnType<typeof kanopiFasad>][], kecil: menaraMods(89), besar: menaraMods(137) }), [])
+  return <>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<MasaaLuar />{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /><InstLod name="fs_gerbang" items={g.gerbang} shadow /><InstLod name="ka_gerbang" items={g.utara} shadow />
     <InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} />{g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow />}<InstLod name="menara_alas137" items={g.besar.alas} />
   </>
 }
