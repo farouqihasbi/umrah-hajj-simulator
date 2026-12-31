@@ -2150,4 +2150,4 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Film bab 1 dan 5** dirender ulang dengan penumpang yang letaknya sama; bus melaju pelan. Folder film menjadi `v2`.
 - **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 43).
