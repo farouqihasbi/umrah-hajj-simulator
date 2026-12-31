@@ -2224,7 +2224,7 @@ Cabang `claude/quba-dalam`, disetujui pemilik dan ditayangkan 2026-12-31. Acuann
 
 ## Muqarnas lain: gerbang, menara dan kubah (2026-12-31)
 
-Cabang `claude/muqarnas`, dari `main` (`89b1617`). Permintaan pemilik: lanjut ke muqarnas yang lain. Semuanya permukaan NURBS dari `tools/rhino/ukiran_lain.py`, dirakit di Blender.
+Cabang `claude/muqarnas`, dari `main` (`89b1617`), disetujui pemilik dan ditayangkan. Permintaan pemilik: lanjut ke muqarnas yang lain. Semuanya permukaan NURBS dari `tools/rhino/ukiran_lain.py`, dirakit di Blender.
 
 - **Enam gerbang lengkung tiga Masjid Quba**: papan bercorak bintang di atas pintu diganti relung empat tingkat dengan tudung beralur (`qb_gerbang`). Bingkainya maju dari dinding di atas pilaster batu, dan daun pintunya merah-emas tanpa tulisan.
 - **Balkon empat menara Masjid Quba**: konsol tiga tingkat yang sungguh berbentuk (`qb_balkon`), sebelumnya gambar datar.
