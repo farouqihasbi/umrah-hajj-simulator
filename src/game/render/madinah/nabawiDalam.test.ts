@@ -7,7 +7,7 @@ import { stepsFor } from '../../data/madinahMission'
 import { MIHRABS, PILLARS } from '../../data/nabawiOld'
 import { newMission, stepMission } from '../../logic/mission'
 import { DOME_SPAN } from './domes'
-import { NABAWI_DALAM_MODULES, mukabbariyahPosts, nabawiDalamMods, nearNabawi, type NabawiDalamModName } from './nabawiDalamModules'
+import { NABAWI_DALAM_MODULES, mukabbariyahPosts, nabawiDalamMods, namePlaques, nearNabawi, type NabawiDalamModName } from './nabawiDalamModules'
 import * as N from './nabawiModules'
 
 const root = join(import.meta.dir, '../../../..'), buf = readFileSync(join(root, 'public/assets/buildings/nabawi_dalam.glb')), g = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
@@ -133,4 +133,13 @@ test('lapisan dinding barat dan timur bagian Utsmani tidak menutup pintu, tidak 
   }
   const [d] = nabawiDalamMods().nd_pintu_lama
   expect(d.p[0]).toBeCloseTo(M.oldX0 + SIDE_FACE, 6); expect(barat.some((m) => Math.abs(m.p[2] - OLD_DOOR_Z) < 0.01)).toBe(true); expect(nabawiDalamMods().nd_kiblat.length).toBeGreaterThan(barat.length + timur.length)
+})
+test('ukiran Raudhah: timbul dan tembus hanya di jarak dekat, dan papan nama tidak menutup mihrab atau saling menimpa', () => {
+  // kepala tiang berikal, mahkota dan bilah kerawang, pagar mimbar: ada di detail penuh, hilang di kejauhan supaya bebannya tidak naik
+  for (const [n, dekat, sedang] of [['nd_mihrab_nabawi', 4000, 700], ['nd_mimbar', 3500, 1100], ['nd_tiang_lama', 1300, 500], ['nd_tiang_raudhah', 1400, 500], ['nd_balok', 200, 70]] as const) { expect(tris(`${n}_lod0`), n).toBeGreaterThan(dekat); expect(tris(`${n}_lod1`), n).toBeLessThan(sedang) }
+  // daun dan ikal kepala tiang menonjol dari batangnya
+  for (const n of ['nd_tiang_lama_lod0', 'nd_tiang_raudhah_lod0']) expect(box(n).max[0], n).toBeGreaterThan(0.41)
+  const L = namePlaques(), mih = MIHRABS.filter((m) => m.id !== 'sulaimani'); expect(L.length).toBe(MIHRABS.length + PILLARS.length)
+  for (const m of mih) for (const h of L) if (h.p[2] > m.p[1] - 8 && h.p[2] < m.p[1]) expect(Math.abs(h.p[0] - m.p[0]) - h.w / 2, `${h.id} di depan ${m.id}`).toBeGreaterThan(1.7)
+  for (const a of L) for (const b of L) if (a.id < b.id && Math.abs(a.p[2] - b.p[2]) < 0.5) expect(Math.abs(a.p[0] - b.p[0]), `${a.id} dan ${b.id}`).toBeGreaterThan((a.w + b.w) / 2)
 })

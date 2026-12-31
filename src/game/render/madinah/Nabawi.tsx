@@ -9,9 +9,9 @@ import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, 
 import { PlazaFloor } from './PlazaFloor'
 import { GateNumbers } from './GateNumbers'
 import { NabawiDalam } from './NabawiDalam'
-import { mukabbariyahPosts, sidePanels } from './nabawiDalamModules'
+import { mukabbariyahPosts, namePlaques, sidePanels } from './nabawiDalamModules'
 import * as N from './nabawiModules'
-import { MIHRABS, PILLARS } from '../../data/nabawiOld'
+import { MIHRABS } from '../../data/nabawiOld'
 import { Plaque, Sign, NearPlaques } from './parts'
 
 /** tabrakan satu ruas dinding atau pagar */
@@ -33,7 +33,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
   const quality = useGame((s) => s.quality)
   const red = useMemo(() => { const t = carpetTexture('#7a2630', 'rgba(255,220,150,.5)', MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth); return t }, [])
   const sisi = useMemo(sidePanels, [])
-  const redOld = useMemo(() => { return raudhahCarpetTexture(MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing, '#363f3a') }, [])
+  const redOld = useMemo(() => { return raudhahCarpetTexture(MQ.oldX1 - MQ.oldX0, MQ.zQibla - MQ.zWing, '#363f3a', 512) }, [])
   const green = useMemo(() => { return raudhahCarpetTexture(RAWDAH.x1 - RAWDAH.x0, RAWDAH.z1 - RAWDAH.z0, '#5f6b58') }, [])
   const m = useMemo(() => ({
     walls: N.nabawiWalls(), gates: N.nabawiGates(), fences: N.nabawiFences(), fenceRuns: fenceRuns(), piers: N.fencePiers(), services: N.serviceMods(), labels: N.plazaLabels(), domes: N.slidingDomes(), green: N.greenDome(), silver: [...N.silverDomes().filter((d) => !N.tallDome(d)), ...N.smallDomes()], silverTall: N.silverDomes().filter((d) => N.tallDome(d)), leaves: N.fenceLeaves(), rails: N.roofRails(), waves: N.roofWaves(),
@@ -129,8 +129,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
       <Sign lines={['Zamzam']} position={[N.ZAMZAM[0][0] + 2.7, 3.2, N.ZAMZAM[0][1]]} width={3} />
       {ESCALATORS.map((e, i) => <Plaque key={`es${i}`} lines={['Eskalator · Escalators', 'سلالم كهربائية']} position={[e.c[0], 7.6, e.c[1] - e.hz - 0.25]} ry={Math.PI} width={5} />)}
       {/* nama mihrab dan tiang bernama: hanya nama tempat, Arab dan latin; papan menghadap utara, ke arah jamaah */}
-      {MIHRABS.map((h) => <Plaque key={h.id} lines={[h.name, h.arab]} position={[h.p[0], h.id === 'utsmani' ? 6.1 : h.id === 'nabawi' ? 4.98 : 5.6, h.p[1] - (h.id === 'nabawi' ? 1.42 : 0.95)]} ry={Math.PI} width={h.id === 'utsmani' ? 2.4 : h.id === 'nabawi' ? 1.9 : 3} />)}
-      {PILLARS.map((h) => <Plaque key={h.id} lines={[h.name, h.arab]} position={[h.p[0], 3.4, h.p[1] - 0.42]} ry={Math.PI} width={1.7} />)}
+      {namePlaques().map((h) => <Plaque key={h.id} lines={h.lines} position={h.p} ry={Math.PI} width={h.w} />)}
     </>
   )
 }

@@ -2024,7 +2024,7 @@ Cabang `claude/alamat-simulator`. Permintaan pemilik proyek.
 - **Uji**: 1.155 test, pemeriksaan tipe dan build lulus; misi `nabawi` dan `madinah` selesai di Chrome.
 - Teks langkah misi Raudhah menjadi "karpet hijau muda"; jumlah dan urutan langkah tidak berubah.
 - FPS di perangkat asli: belum diuji.
-- **Status**: menunggu persetujuan pemilik proyek.
+- **Status**: disetujui dan ditayangkan 2026-12-30 (PR 36).
 - **Corak diperhalus (2026-12-30)**: atlas kedua, dinding barat dan timur, pintu kayu dan jam, jendela kaca warna. Kemiripan 76 persen menurut penilaian sendiri (`docs/KEMIRIPAN-RAUDHAH.md`).
 - **Pemeriksaan putaran ini**: 1.165 test lulus; misi Nabawi dan Madinah selesai; paling banyak 287.000 segitiga di kualitas tinggi dan 176.000 di kualitas rendah (lima titik, 8 arah). Peladen uji `layani.py` mengenal alamat `/app`. FPS di HP sungguhan **belum diuji**.
 
@@ -2113,6 +2113,31 @@ Diukur dengan `tools/browser-test/haram/ukur.js` (kualitas Ringan, 412 × 870, C
 - **Kekurangan**: muatan kawasan Haram tetap sekitar 12 sampai 13 MB. Layar kosong sekejap saat kualitas turun sendiri, sama seperti sebelumnya. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 42).
 
+## Raudhah putaran ketiga (2026-12-30)
+
+Cabang `claude/raudhah-95`. Permintaan pemilik proyek: "lanjutkan Raudhah sampai 95 persen".
+
+- **Isi**: kedua belas ciri yang masih setengah nilai dikerjakan; rinciannya di `docs/ARSITEKTUR-NABAWI.md` langkah 11, "Putaran ketiga".
+- **Nilai**: 91 persen, sementara (`docs/KEMIRIPAN-RAUDHAH.md`). Dinilai dari catatan, karena gambar acuannya tidak tersimpan di proyek. Tiga ciri menunggu dicocokkan pemilik; kaligrafi menunggu berkasnya.
+- **Papan nama** Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya.
+- **Berkas**: `nabawi_dalam.glb` 1,78 MB (sebelumnya 1,93 MB).
+- **Segitiga per layar** (6 titik, 8 arah): paling banyak 283.000 di kualitas tinggi dan 174.000 di kualitas rendah (3 titik). Jarak model rinci tiang, balok, kubah, lengkung dan lampu Utsmani dipendekkan, karena sebelumnya 298.000.
+- **Uji**: 1.175 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; misi `nabawi` dan `madinah` selesai di Chrome.
+- **Belum diuji**: HP sungguhan, Safari, dan FPS di perangkat asli.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Masjidil Haram menurut gambar pemilik: dinding Mataf (2026-12-30)
+
+Cabang `claude/haram-mataf`, dari `main` (`c8dcb33`). Permintaan pemilik proyek: lanjutkan Masjidil Haram menurut gambar kirimannya (F12, 45 gambar). Hasil membandingkan 16 sudut ada di `docs/KEMIRIPAN-HARAM.md`: 46 persen sebelum tahap ini, 57 persen sesudahnya. Bagian yang paling terlihat berbeda dikerjakan lebih dulu.
+
+- **Isi lengkung** (`config/dindingMataf.ts`, `render/haram/dindingMatafGeo.ts`): sepasang lengkung berpagar di lantai dasar, empat jendela di atasnya, dinding kerawang di antaranya. Awal lengkung besarnya dinaikkan supaya keempat jendela muat.
+- **Atap menjorok** 3,6 m dengan kotak kerawang, pagar tipis, dan tiang lampu. Teras lantai atas ikut melebar sampai pagar barunya (`tepiTeras`, `Upper.tsx`). Pagar berbola lampu yang lama di tepi teras dihapus.
+- **Kerawang** (`matafScreenTexture`): satu gambar yang dibuat sendiri dari lingkaran dan garis, tanpa tulisan dan tanpa berkas baru untuk diunduh.
+- **Segitiga per layar** (6 titik, 8 arah): paling banyak 275.000 di kualitas tinggi dan 167.000 di kualitas rendah (3 titik). Satu arah di Mataf selatan tidak terbaca.
+- **Uji**: 1.176 test, pemeriksaan tipe dan build lulus di atas `main` terbaru; 18 uji jalan di tepi Mataf dan 4 di teras yang menjorok lulus di Chrome (`rute-dinding-mataf.json`); misi `umrah` selesai. Uji jalan di tepi Mataf dijalankan sebelum perbaikan pagar teras.
+- **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
 ## Bandara dan bus lebih ramai (2026-12-31 WIB)
 
 Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus tidak lagi tampak sepi, di permainan dan di film pembuka bab 1 dan 5.
@@ -2123,6 +2148,6 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Dijaga test**: tidak ada orang atau koper di jalan pemain menurut langkah misinya, di dalam benda, atau bertumpuk.
 - **Beban**: semua orang tanpa nama digambar sebagai satu kerumunan, jadi panggilan gambar di aula imigrasi turun dari 360 menjadi 177. Segitiga terbanyak 188 ribu per layar (kualitas Tinggi; batasnya 300 ribu), di HP sekitar 80 ribu.
 - **Film bab 1 dan 5** dirender ulang dengan penumpang yang letaknya sama; bus melaju pelan. Folder film menjadi `v2`.
-- **Uji**: 1.181 test, pemeriksaan tipe, dan build lulus; misi tiba di Madinah dan tiba di Jeddah otomatis selesai.
+- **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: menunggu persetujuan pemilik proyek.
