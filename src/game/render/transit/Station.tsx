@@ -5,6 +5,8 @@ import { RAIL_PT, ST, ST_BENCHES, ST_COLUMNS, ST_COUNTER, ST_EDGE, ST_FENCE, ST_
 import { jumlahDiam, jumlahJalan } from '../../data/bandaraJamaah'
 import { RAIL } from '../../data/rail'
 import { BANGKU_STASIUN, JALUR_STASIUN, LOKET_Z, penumpangStasiun, PINTU_LAIN, ROMBONGAN, SKALA_BANGKU } from '../../data/stasiunJamaah'
+import { timeInfo } from '../../config/timeOfDay'
+import { useGame } from '../../state/store'
 import { Character } from '../Character'
 import { Block, Inst, Palms, Plaque, Sign, type InstItem } from '../madinah/parts'
 import { GUIDE_LOOK, makeLook } from '../people/look'
@@ -57,7 +59,7 @@ const JENDELA = Array.from({ length: 10 }, (_, i) => 6.1 + i * 2.05).filter((x) 
  * Rancangan interpretatif, bukan denah stasiun Haramain yang sebenarnya.
  */
 export function Station({ city, crowd }: { city: 'stmk' | 'stmd'; crowd: number }) {
-  const still = useRef(0)
+  const still = useRef(0), gelap = useGame((s) => timeInfo(s.tod).lamps)
   const A = city === 'stmk' ? RAIL.from : RAIL.to
   const posts = useMemo<InstItem[]>(() => [-2.9, 2.9].flatMap((x) => [-9.4, -6.6].map((z) => ({ p: [x, 0.55, z] as [number, number, number] }))), [])
   const m = useMemo(() => ({
@@ -135,8 +137,8 @@ export function Station({ city, crowd }: { city: 'stmk' | 'stmd'; crowd: number 
       <Plaque lines={['Oleh-oleh']} position={[21.1, 3.1, ST_SHOPS[1][1]]} ry={-Math.PI / 2} width={3.2} />
       <Sign lines={['ROMBONGAN UMRAH', 'titik kumpul']} position={[ROMBONGAN[0], 3.5, ROMBONGAN[1]]} width={3.6} />
 
-      {/* lampu ruangan: malam hari aulanya tetap terang */}
-      {[-27, -2].map((z) => <pointLight key={z} position={[0, 7.5, z]} intensity={90} distance={60} decay={1.35} color="#fff4dc" />)}
+      {/* lampu ruangan: terang pada malam hari, redup pada siang hari */}
+      {[-27, -2].map((z) => <pointLight key={z} position={[0, 7.5, z]} intensity={gelap ? 90 : 22} distance={60} decay={1.35} color="#fff4dc" />)}
       {/* pemimpin rombongan dengan benderanya; orang lain dan petugas satu kerumunan (letaknya data/stasiunJamaah.ts) */}
       <group position={[ROMBONGAN[0], 0, ROMBONGAN[1]]} rotation={[0, SOUTH, 0]}><Character speed={still} outfit="staff" look={GUIDE_LOOK} hero pose="RaiseFlag" /></group>
       <OrangDiam orang={orang} petugas={PETUGAS} />
