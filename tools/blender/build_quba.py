@@ -4,7 +4,8 @@
 #   python tools/blender/build_quba.py <folder keluaran> [--cepat]             (modul bpy, Pillow, numpy)
 # lalu salin quba.glb ke public/assets/buildings/ dan jalankan: bun tools/assets/compress_minifig.mjs buildings/quba.glb
 #
-# Bentuk NURBS berasal dari Grasshopper (tools/rhino/interior.py jenis 7 sampai 15); benda sederhana (balok gugus tiang, jendela, lemari mushaf,
+# Bentuk NURBS berasal dari Grasshopper (tools/rhino/interior.py jenis 7 sampai 10) dan, untuk muqarnas relung mihrab, kepala tiang dan mimbar, dari tools/rhino/ukiran_quba.py
+# (NURBS lewat rhino3dm; daun mahkotanya SubD Catmull-Clark dari jaring kendali di berkas yang sama); benda sederhana (balok gugus tiang, jendela, lemari mushaf,
 # papan kaligrafi kosong) dibuat di sini. Cahaya dihitung Cycles pada susunan yang sama dengan permainan, disimpan sebagai warna titik.
 # Ukuran, sumber, dan tingkat keyakinan: docs/UKURAN.md.
 import json
@@ -16,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy
 import numpy as np
 from mathutils import kdtree
+from PIL import Image
 from asetlib import Atlas, Mesh, V, baca_rhino, pbr, side_frame, to_object, tris, world_frame
 
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -26,8 +28,8 @@ TATA = json.load(open(os.path.join(RH, 'quba_tata.json'), encoding='utf8')); O, 
 # ---------------------------------------------------------------- atlas
 A = Atlas(1024); LG = 150; EM = ((214, 170, 80), 190, 75, LG); HJ = (20, 74, 56); MINT = (196, 232, 215); PL = (244, 241, 234); MM = (246, 244, 239); GR = (164, 162, 156)
 for n, *r in (('roset', 0, 0, 300, 300), ('ukir', 306, 0, 256, 256), ('marmer', 568, 0, 256, 256), ('pita', 0, 306, 512, 40), ('ukir_putih', 0, 352, 512, 72), ('granit', 830, 0, 110, 400), ('kisi', 518, 262, 130, 240), ('lemari', 654, 262, 170, 190),
-              ('papan', 0, 430, 384, 80), ('medali', 390, 430, 122, 122)): A.region(n, *r)
-SW = {'plester': (PL, 150, 0), 'marmer_muda': (MM, 70, 0), 'granit_tua': ((122, 121, 117), 90, 0), 'mint': (MINT, 150, 0), 'emas': (EM[0], 75, LG), 'putih_luar': ((247, 246, 241), 140, 0), 'gelap': ((44, 58, 60), 60, 30), 'kayu': ((118, 66, 34), 110, 0)}
+              ('kepala', 2, 562, 408, 246)): A.region(n, *r)
+SW = {'plester': (PL, 150, 0), 'marmer_muda': (MM, 70, 0), 'granit_tua': ((122, 121, 117), 90, 0), 'mint': (MINT, 150, 0), 'emas': (EM[0], 75, LG), 'putih_luar': ((247, 246, 241), 140, 0), 'batu': ((226, 218, 203), 120, 0), 'ceruk': ((203, 195, 181), 130, 0), 'putih_batu': ((239, 236, 229), 110, 0), 'ceruk_putih': ((214, 210, 200), 150, 0), 'mawar': ((185, 134, 130), 120, 0), 'mawar_tua': ((150, 104, 101), 130, 0), 'gelap': ((44, 58, 60), 60, 30), 'kayu': ((118, 66, 34), 110, 0)}
 for i, n in enumerate(SW): A.region(n, 950, i * 60, 52, 52)
 def px(n, pts): _, _, w, h = A.at[n]; return A.pen(n)([(a / w, b / h) for a, b in pts])
 def rect(n, x0, y0, x1, y1, col, h=128, r=110, m=0): A.poly(px(n, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), col, h, r, m)
@@ -81,12 +83,19 @@ for k in range(2):
     x0 = 4 + k * 83; rect('lemari', x0, 8, x0 + 79, 186, (112, 60, 30), 100, 110); rect('lemari', x0 + 8, 16, x0 + 71, 118, (46, 34, 28), 60, 90); rect('lemari', x0 + 8, 126, x0 + 71, 178, (142, 82, 44), 160, 100)
     for j in range(5): [line('lemari', [(x0 + 8 + i * 9, 34 + j * 20), (x0 + 8 + i * 9, 20 + j * 20)], 6, [(34, 84, 66), (120, 32, 38), (30, 60, 104), (186, 150, 82)][(i * 3 + j) % 4], 120, 130) for i in range(1, 7)]; line('lemari', [(x0 + 8, 36 + j * 20), (x0 + 71, 36 + j * 20)], 2, (150, 92, 50), 170, 110)
     bintang('lemari', x0 + 39, 152, 20, 2.4, (168, 104, 58), 190, 100)
-fill('papan', HJ, 118, 120); line('papan', [(4, 4), (380, 4), (380, 76), (4, 76), (4, 4)], 5, *EM); line('papan', [(12, 12), (372, 12), (372, 68), (12, 68), (12, 12)], 1.5, *EM); x, y, w, h = A.at['papan']; A.text((x + w / 2, y + h / 2), 'perlu aset kaligrafi', 24, (222, 190, 120))
-fill('medali', HJ, 118, 120); line('medali', bulat(61, 61, 57), 5, *EM); line('medali', bulat(61, 61, 48), 1.6, *EM); x, y, w, h = A.at['medali']
-for k, s in enumerate(('perlu aset', 'kaligrafi')): A.text((x + 61, y + 53 + k * 16), s, 13, (222, 190, 120))
+# muka kepala tiang dari jauh: permukaan NURBS halusnya difoto tegak lurus oleh Cycles, lalu gambarnya dipasang pada bidang miring sederhana (tingkat detail 1 dan 2)
+KEP = json.load(open(os.path.join(RH, 'ukir_kapital.json'), encoding='utf8'))['ukuran']; KY0, KY1, KX = 3.92, KEP['tingkat'][3], KEP['sayap']
+def foto_kepala():
+    sc = bpy.context.scene; PF = {k: pbr('f_' + k, color=c, rough=.9) for k, c in (('plester', (.80, .77, .71)), ('ceruk_putih', (.62, .59, .53)))}
+    o = to_object('f_kepala', baca_rhino(os.path.join(RH, 'ukir_kapital.json'), 3, lambda k: (0, 0, 1, 1), bahan=lambda q: q['uv']), PF); c = bpy.data.cameras.new('f'); c.type = 'ORTHO'; c.ortho_scale = 2 * KX; co = bpy.data.objects.new('f', c); sc.collection.objects.link(co)
+    co.location = (0, -5, (KY0 + KY1) / 2); co.rotation_euler = (math.pi / 2, 0, 0); sc.camera = co; w = bpy.data.worlds.new('f'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
+    L = bpy.data.lights.new('f', 'SUN'); L.energy = .9; L.angle = .6; lo = bpy.data.objects.new('f', L); sc.collection.objects.link(lo); lo.rotation_euler = (math.radians(62), 0, math.radians(-24)); _, _, a, b = A.at['kepala']
+    r = sc.render; sc.cycles.samples, r.engine, r.resolution_x, r.resolution_y, r.film_transparent, sc.view_settings.view_transform = 96, 'CYCLES', a * A.S, b * A.S, False, 'Standard'; r.filepath = os.path.join(OUT, 'kepala.png'); bpy.ops.render.render(write_still=True)
+    for q in (o, co, lo): bpy.data.objects.remove(q)
+    x, y, *_ = A.at['kepala']; im = Image.open(r.filepath).convert('RGB'); A.c.paste(im, (x * A.S, y * A.S)); fill_ = A.at['kepala']; A.d[1].rectangle([fill_[0] * 2, fill_[1] * 2, (fill_[0] + a) * 2, (fill_[1] + b) * 2], fill=128); A.d[2].rectangle([fill_[0] * 2, fill_[1] * 2, (fill_[0] + a) * 2, (fill_[1] + b) * 2], fill=150)
+foto_kepala()
 atlas = A.bake(OUT, 'atlas_quba', 2.0)
-M = {'quba': pbr('quba', atlas), 'cahaya': pbr('cahaya', color=(1, .95, .84), rough=.4, emit=(1, .86, .6)), 'tenda': pbr('tenda', color=(.93, .94, .95), rough=.9, emit=(.30, .31, .32))}
-M['tenda'].use_backface_culling = False
+M = {'quba': pbr('quba', atlas), 'cahaya': pbr('cahaya', color=(1, .95, .84), rough=.4, emit=(1, .86, .6))}
 uv = A.uv
 def mid(k): r = uv(k); return (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
 def q4(m, pts, k, uvs=((0, 0), (1, 0), (1, 1), (0, 1))): r = uv(k); m.quad('quba', pts, [(r[0] + a * (r[2] - r[0]), r[1] + b * (r[3] - r[1])) for a, b in uvs])
@@ -125,16 +134,35 @@ def lemari(lod):
     return m
 
 
-def papan(lod): m = Mesh(); F = side_frame(NZ, 0); q4(m, [F(-1.2, -.25, .03), F(1.2, -.25, .03), F(1.2, .25, .03), F(-1.2, .25, .03)], 'papan'); lod == 0 and m.box('quba', F, -1.26, 1.26, -.31, .31, 0, .02, uv('emas')); return m
+def daun(m, S, tingkat):
+    """daun mahkota: jaring kendali SubD dari ukiran_quba.py dihaluskan Catmull-Clark `tingkat` kali, lalu dipasang di tiap letaknya dan cerminannya"""
+    me = bpy.data.meshes.new('kendali'); me.from_pydata(S['v'], [], S['f']); o = bpy.data.objects.new('kendali', me); bpy.context.scene.collection.objects.link(o)
+    if tingkat: d = o.modifiers.new('subd', 'SUBSURF'); d.levels = d.render_levels = tingkat; bpy.context.view_layer.update()
+    h = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); u = mid(S['uv'])
+    for x, y, z, sisi in S['letak']:
+        for sx in (1, -1):
+            for f in h.polygons:
+                T = [h.vertices[k].co for k in f.vertices]; T = [V(x + q.z, y + q.y, z + q.x) if sisi else V(x + q.x, y + q.y, z + q.z) for q in T]; T = [V(q.x * sx, q.y, q.z) for q in T]
+                m.quad('quba', T[::-1] if (sisi == 1) != (sx < 0) else T, [u] * len(T))
+    bpy.data.objects.remove(o)
 
 
-def medali(lod):
-    m = Mesh(); F = side_frame(NZ, 0); n = (24, 14, 8)[lod]; P = bulat(0, 0, .7, n)
-    for a, b in zip(P, P[1:]): q4(m, [F(0, 0, .03), F(*a, .03), F(*b, .03)], 'medali', [(.5 + x / 1.4 * .97, .5 + y / 1.4 * .97) for x, y in ((0, 0), a, b)])
+def ukir(n, lod):
+    p = os.path.join(RH, f'ukir_{n}.json'); m = baca_rhino(p, lod, uv, cermin_z=n in ('kapital', 'balkon'))
+    for S in json.load(open(p, encoding='utf8'))['subd']: lod < 2 and daun(m, S, (1, 0, 0, 3)[lod])
     return m
 
 
-SENDIRI = {'qb_gugus': gugus, 'qb_jendela': jendela, 'qb_lemari': lemari, 'qb_papan': papan, 'qb_medali': medali}; SEARAH = ('qb_mihrab', 'qb_mimbar')
+def tiang(lod):
+    """tiang granit (Grasshopper) dengan kepala bermuqarnas dari ukiran_quba.py; dari jauh kepalanya bidang miring bergambar"""
+    m = baca_rhino(os.path.join(RH, 'interior_qb_tiang.json'), lod, uv, pakai=lambda q: q['n'] not in ('leher', 'ceruk', 'papan', 'kapital')); k = ukir('kapital', lod); b = len(m.v); m.v += k.v; m.f += [(a, [i + b for i in f], t) for a, f, t in k.f]
+    if lod:
+        a, c = KEP['kaki'] + .035, KEP['maju'][3]
+        for n in (V(0, 0, 1), V(1, 0, 0), V(0, 0, -1), V(-1, 0, 0)): F = side_frame(n, 0); q4(m, [F(-a, KY0, a), F(a, KY0, a), F(c, KY1, c), F(-c, KY1, c)], 'kepala', [(.5 + x / KX / 2, y) for x, y in ((-a, 0), (a, 0), (c, 1), (-c, 1))])
+    return m
+
+
+SENDIRI = {'qb_gugus': gugus, 'qb_jendela': jendela, 'qb_lemari': lemari, 'qb_tiang': tiang, 'qb_relung': lambda l: ukir('relung', l), 'qb_ukir_mimbar': lambda l: ukir('mimbar', l), 'qb_gerbang': lambda l: ukir('gerbang', l), 'qb_balkon': lambda l: ukir('balkon', l)}; SEARAH = ('qb_relung', 'qb_ukir_mimbar', 'qb_gerbang')
 def buat(n, l): return SENDIRI[n](l) if n in SENDIRI else baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, uv, cermin_z=n not in SEARAH)
 objs = {}
 for n in TATA['mods']:
@@ -153,17 +181,17 @@ for s in TATA['slabs']: kotak(s['x'], s['z'], s['w'], s['d'], s['y0'], s['y1'], 
 QB = TATA['qb']; C = QB['court']; kotak(640, (QB['z0'] + QB['z1']) / 2, 53.4, QB['z1'] - QB['z0'], -.3, 0, 'karpet'); kotak(640, (C['z0'] + C['z1']) / 2, C['x1'] - C['x0'], C['z1'] - C['z0'], 0, .02, 'lantai'); kotak(640, 3088, 260, 240, -.6, -.3, 'lantai')
 def lampu(x, y, z, watt, r): L = bpy.data.lights.new('l', 'POINT'); L.energy = watt; L.shadow_soft_size = r; L.color = (1, .88, .68); o = bpy.data.objects.new('l', L); susun.objects.link(o); o.location = pas(x, y, z)
 for x, z in TATA['lamps']: lampu(x, 6.6, z, 2600, .9)
-for it in TATA['mods']['qb_lampu'][len(TATA['lamps']):]: lampu(it['p'][0], 7.0, it['p'][2], 420, .4)
+for x, z in TATA['lampu_kecil']: lampu(x, 7.0, z, 420, .4)
 S_ = bpy.data.lights.new('s', 'SUN'); S_.energy = 3; S_.angle = .05; o = bpy.data.objects.new('s', S_); susun.objects.link(o); o.rotation_euler = (math.radians(35), math.radians(20), 0)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.82, .9, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .9
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16 if CEPAT else 96; sc.cycles.use_denoising = False
 if '--foto' in ARG: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'quba_susunan.blend'))
 # contoh yang di-bake dari tiap modul: satu letak yang mewakili (nomor urut di qubaMods)
-CONTOH = {'qb_tiang': 30, 'qb_lengkung': 45, 'qb_lengkung_besar': 0, 'qb_pita_besar': 1, 'qb_muka_besar': 1, 'qb_kubah_kecil': 24, 'qb_layar': 8, 'qb_kubah_besar': 1, 'qb_kubah_utama': 0, 'qb_mihrab': 0, 'qb_mimbar': 0, 'qb_gugus': 0}
+CONTOH = {'qb_tiang': 30, 'qb_lengkung': 45, 'qb_lengkung_besar': 0, 'qb_pita_besar': 1, 'qb_muka_besar': 1, 'qb_kubah_kecil': 24, 'qb_layar': 8, 'qb_kubah_besar': 1, 'qb_kubah_utama': 0, 'qb_relung': 0, 'qb_ukir_mimbar': 0, 'qb_gerbang': 0, 'qb_balkon': 2, 'qb_gugus': 0}
 hasil = {}
 for n, i in CONTOH.items():
     c = letak[n][i]; me = c.data.copy(); c.data = me
-    for q in bpy.context.view_layer.objects: q.select_set(False)
+    for q in bpy.context.view_layer.objects: q and q.select_set(False)
     for q in objs.values(): q.hide_render = True
     c.select_set(True); bpy.context.view_layer.objects.active = c
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')

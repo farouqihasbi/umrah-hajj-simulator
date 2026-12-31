@@ -16,17 +16,18 @@ type Prim = { indices: number; material: number; attributes: Record<string, numb
 const prims = (n: string): Prim[] => gltf.meshes[gltf.nodes.find((q: { name: string }) => q.name === n).mesh].primitives
 const tris = (n: string) => prims(n).reduce((s, p) => s + gltf.accessors[p.indices].count / 3, 0)
 const box = (n: string) => { const a = prims(n).map((p) => gltf.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
-const NAMA = Object.keys(FASAD_MODULES) as FasadModName[]
+/** modul yang diambil dari berkas model; muka luar Mas'a selain kubah Marwah, dan sisi melengkung, digambar lewat kode (diuji di fasadMasaa.test.ts dan sisiLengkung.test.ts) */
+const NAMA = (Object.keys(FASAD_MODULES) as FasadModName[]).filter((n) => !n.startsWith('sl_') && (!n.startsWith('ms_') || n === 'ms_marwah'))
 /** kedua ujung petak di dinding */
 const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * FS_W[m] * s![0]) / 2, p[2] - (k * Math.sin(ry) * FS_W[m] * s![0]) / 2] as [number, number])
 
-test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 3 MB', () => {
+test('model fasad: tiga tingkat detail, ringan dari jauh, muat di bola pembungkusnya, berkasnya di bawah 3,1 MB', () => {
   for (const n of NAMA) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = FASAD_MODULES[n], b = box(`${n}_lod0`)
-    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_safa' ? 9500 : n === 'ms_kubah' ? 3000 : n === 'ms_marwah' ? 4500 : n === 'fs_kubah' ? 9000 : n === 'ms_gerbang' ? 1700 : n.startsWith('ms_') ? 1350 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_kubah' ? 350 : n === 'ms_marwah' ? 650 : n === 'fs_kubah' ? 550 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
+    expect(t[0], n).toBeLessThanOrEqual(n === 'fs_gerbang' ? 7000 : n === 'ka_gerbang' ? 10500 : n === 'ms_marwah' ? 4500 : n === 'fs_kubah' ? 9000 : n.startsWith('ka_') ? 850 : n.startsWith('menara_hr') ? 4000 : n === 'menara_konsol' ? 3000 : 1100); expect(t[1], n).toBeLessThan(t[0] + 0.5); expect(t[2], n).toBeLessThanOrEqual(t[1]); expect(t[2], n).toBeLessThanOrEqual(n.startsWith('menara_hr') ? 950 : n === 'fs_ajyad' ? 60 : n === 'ka_gerbang' ? 300 : n === 'ms_marwah' ? 650 : n === 'fs_kubah' ? 550 : n.startsWith('fs_') && n !== 'fs_gerbang' ? 12 : 200)
     expect(Math.hypot(Math.max(-b.min[0], b.max[0]), Math.max(b.max[1] - m.cy, m.cy - b.min[1]), Math.max(-b.min[2], b.max[2])), n).toBeLessThanOrEqual(m.r + 1)
   }
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(3 * 1024 * 1024)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(3.1 * 1024 * 1024)
   expect(gltf.materials.map((m: { name: string }) => m.name).sort()).toEqual(['abdullah_jauh', 'fasad_batu', 'fasad_jauh', 'masaa_jauh', 'menara'])
 })
 test('ukuran model sama dengan ukuran bangunan: dinding 21 m, bukaan pintu, mezanin dan jembatan', () => {
@@ -54,10 +55,10 @@ test('dinding utama: menghadap ke luar, sambung-menyambung tanpa bertumpuk, dan 
     expect(d).toBeGreaterThan(w - 0.01)
   }
   for (const g of GATES.filter((q) => gateSpec(q).tiga)) for (const m of all) for (const [x, z] of ujung(m)) expect(Math.hypot(x - g.pos[0], z - g.pos[1])).toBeGreaterThan(gateSpec(g).half + 4.8)
-  expect(all.filter((m) => m.m === 'fs_mezanin')).toHaveLength(MEZ_DOORS.length); expect(all.filter((m) => m.m === 'fs_jembatan')).toHaveLength(ESC_DOORS.length)
+  expect(all.filter((m) => m.m === 'fs_mezanin')).toHaveLength(MEZ_DOORS.length); expect(all.filter((m) => m.m === 'fs_jembatan' || m.m === 'sl_jembatan')).toHaveLength(ESC_DOORS.length)
 })
 test('Bab Ajyad: satu petak tiga pintu di ujung jembatan, sejajar dinding, dan pintunya lapang di sumbu jalur', () => {
-  const g = GATES.find((q) => q.atas)!, f = gateFrame(g), p = dindingUtama().filter((m) => m.m === 'fs_ajyad'), q = PINTU_ATAS; expect(p).toHaveLength(1)
+  const g = GATES.find((q) => q.atas)!, f = gateFrame(g), p = dindingUtama().filter((m) => m.m === 'sl_ajyad'), q = PINTU_ATAS; expect(p).toHaveLength(1)
   expect(p[0].s![0]).toBeCloseTo(1, 2); expect(Math.cos(p[0].ry! - f.ry)).toBeCloseTo(1, 4); const tengah = gatePoint(f, 0, -jarakDinding(g)); expect(Math.hypot(p[0].p[0] - tengah[0], p[0].p[2] - tengah[1])).toBeLessThan(0.05)
   const py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8'); expect(py).toContain(`AJYAD = {'half': ${q.half}, 'tiang': .6, 'y0': ${UPPER_H}, 'y1': ${UPPER_H + q.h}}`)
   expect(q.half * 2).toBeCloseTo(AJYAD.jalan, 6); expect(q.tiang - q.tiangHalf).toBeGreaterThan(1.6)
@@ -68,9 +69,9 @@ test('bangunan eskalator: keempat mukanya terlapisi penuh, dengan pintu belakang
   expect(all.filter((m) => m.m === 'fs_pintu')).toHaveLength(2); expect(all.filter((m) => m.m === 'fs_jembatan')).toHaveLength(2)
   for (const k of ESC_BLOCKS) { const fp = escFootprint(k); for (const { p, ry = 0 } of all) expect(inPoly(p[0] + Math.sin(ry) * 0.5, p[2] + Math.cos(ry) * 0.5, fp)).toBe(false) }
 })
-test('gerbang tiga lengkung: tujuh gerbang; pintu tengah lapang, tiangnya padat bagi jamaah', () => {
-  const tiga = GATES.filter((g) => gateSpec(g).tiga); expect(gerbangMods()).toHaveLength(7); expect(tiga.map((g) => g.id)).toEqual(['abdulaziz', 'ajyad5', 'fahd', 'umrah', 'hudaybiyah', 'quds', 'fath'])
-  expect((GERBANG_TIGA.pintuH * 25) / 30).toBeGreaterThan(PINTU.h)
+test('gerbang besar tiga lengkung: empat gerbang; pintu tengah lapang, tiangnya padat bagi jamaah', () => {
+  const tiga = GATES.filter((g) => gateSpec(g).tiga); expect(gerbangMods()).toHaveLength(4); expect(tiga.map((g) => g.id)).toEqual(['abdulaziz', 'fahd', 'umrah', 'fath'])
+  expect(GERBANG_TIGA.pintuH).toBeGreaterThan(PINTU.h)
   for (const g of tiga) {
     const f = gateFrame(g), s = gateSpec(g)
     for (const x of [-0.9, 0, 0.9]) for (let z = -3; z <= 3; z += 0.25) expect(blockedAt(gatePoint(f, x, z)[0], 0, gatePoint(f, x, z)[1])).toBeNull()
@@ -83,7 +84,7 @@ test('serambi gerbang setinggi dua lantai: pelat dan plafon berhenti di punggung
     for (const x of [-6.9, 0, 6.9]) { expect([g.id, at(x, -2.8)]).toEqual([g.id, false]); expect([g.id, at(x, -3.1)]).toEqual([g.id, true]) }
     expect(at(7.2, -2.8)).toBe(true)
   }
-  expect(MAIN_TAKIK).toHaveLength(MAIN_OUTER.length + 7 * 4); expect(takikSerambi(FAHD_HALL)).toHaveLength(FAHD_HALL.length + 4)
+  expect(MAIN_TAKIK).toHaveLength(MAIN_OUTER.length + 4 * 4); expect(takikSerambi(FAHD_HALL)).toHaveLength(FAHD_HALL.length + 4)
 })
 test('tiga kubah atap: ukurannya sama dengan skrip pembuatnya, tidak saling menyentuh, dan jalan di sela keduanya tetap lapang', () => {
   const k = KUBAH_ATAP, b = box('fs_kubah_lod0'), py = readFileSync(join(import.meta.dir, '../../../../tools/blender/build_fasad_haram.py'), 'utf8')

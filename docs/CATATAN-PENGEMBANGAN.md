@@ -1030,7 +1030,7 @@ disesuaikan dengan keadaan di lapangan. Sumber, kutipan dan daftar temuan ada di
 - **FPS** di laptop pemilik proyek (Chrome 159, Intel UHD Graphics 0xA788, 1280 × 720, kualitas sedang), pratinjau commit `383fba2`: dari dalam gerbang (depan) 62; dari atas 71; kaki eskalator utara setinggi mata 67; lantai atas dengan dua bukaan 75; lorong tengah lantai atas setinggi mata 49 (terendah 42); titik pandang teras 71; tempat eskalator lama di teras barat 68; kamera permainan di dalam gerbang 47 (terendah 45). Semuanya di atas sasaran 30.
 - **Belum dibangun** (alasannya di `docs/ARSITEKTUR-HARAM.md`): Gerbang 3 Bab Ajyad sebagai pintu lantai satu lewat jembatan; Gerbang 16 Al-Arqam
   dan Gerbang 25 Marwah dengan eskalator dan liftnya (perlu lantai atas Mas'a); bangunan eskalator sampai atap (perlu tingkat atap).
-- **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya).
+- **Tetap penempatan simulasi**: lift sisi barat, tangga teras barat, ramp ruang salat barat (tidak ada sumber letaknya). Tangga dan ramp itu dihapus 2026-12-31.
 - **Belum diuji**: HP Android sungguhan; lebar layar 360 px; naik-turun eskalator baru dengan tangan (baru lewat uji main otomatis).
 
 
@@ -2161,6 +2161,90 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Bangunan** (`render/transit/Station.tsx`): dinding kaca, bangku, loket, gerai kafe dan oleh-oleh, dan pot tanaman dari model yang sudah ada, jadi tidak ada berkas baru yang diunduh. Badan kereta berhidung lancip dibuat sendiri (`keretaGeo.ts`), bukan tiruan kereta asli. Aula tetap terang pada malam hari.
 - **Dijaga test**: jalan berangkat dan jalan tiba bebas dari orang, koper, dan benda; tidak ada yang bertumpuk atau berjalan menembus benda.
 - **Beban**: segitiga terbanyak yang terukur 218 ribu per layar (kualitas Tinggi; batasnya 300 ribu), di HP sekitar 78 ribu.
-- **Uji**: 1.190 test, pemeriksaan tipe, dan build lulus; misi `kereta` otomatis selesai.
+- **Uji**: 1.230 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi `kereta`, `medinah`, `quba`, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
+
+## Lorong di balik dinding Mataf (2026-12-31)
+
+Cabang `claude/haram-lorong`, dari `main` (`62f52c7`). Tahap kedua Masjidil Haram menurut gambar pemilik (F12): 57 menjadi 65 persen di `docs/KEMIRIPAN-HARAM.md`. Lorong di gambar terletak tepat di balik dinding Mataf, jadi di permainan ia adalah lantai dasar di bawah teras, bukan terasnya.
+
+- **Tata letak** (`config/lorongMataf.ts`): 25 pilar lebar di bawah kaki lengkung lantai atas, 22 pilar dinding, 27 petak langit-langit. 216 tiang kecil di jalur itu dihapus dari lantai dasar (`hallCells`); tiang lantai Mataf di bawahnya tidak berubah (`ringCells`).
+- **Bentuk** (`render/haram/lorongMatafGeo.ts`, `LorongMataf.tsx`): langit-langit petak bintang berkubah, pilar berkepala sarang tawon, lantai berbintik bergaris hitam, pagar batu berpanel gelap di lima lubang tangga. Gambarnya dibuat sendiri (`lorongTexture`, `terrazzoTexture`), tanpa tulisan dan tanpa berkas baru untuk diunduh. Tidak digambar bagi pemain di atap.
+- **Dinding Mataf** sekarang berkerawang dan berbingkai juga di sisi dalamnya.
+- **Jalan otomatis** digeser ke tengah celah antarpilar; dua lengkung gerbang yang jatuh di tepi lorong (Al-Quds dan satu di selatan) dihapus.
+- **Segitiga per layar** (9 titik, 8 arah): paling banyak 295.000 di kualitas tinggi (Mataf barat; batasnya 300.000) dan 188.000 di kualitas rendah. Diukur sebelum garis hitam lantai disembunyikan dari lantai Mataf. Satu arah di lorong barat kualitas rendah tidak terbaca.
+- **Uji**: 1.189 test, pemeriksaan tipe dan build lulus; 7 uji jalan baru (`rute-lorong-mataf.json`) dan 18 di tepi Mataf lulus di Chrome; misi `umrah` selesai.
+- **Ikut hilang dari jalur itu**: 48 kipas (668 menjadi 620) dan 39 rak mushaf yang menempel di tiang kecil (559 menjadi 520).
+- **Kekurangan**: kubah kecil di sekeliling kubah utama digambar datar; panel pagar tidak tembus pandang; semua ukuran perkiraan dari gambar.
+- **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Tangga teras barat dan ramp ruang salat barat dihapus** atas persetujuan pemilik: keduanya karangan, tidak ada di peta (`docs/PETA-LIFT-TANGGA.md`). Langit-langit lorong dan lantai teras di atasnya sekarang utuh. Naik dan turun lantai atas di gedung lama lewat eskalator Gerbang Raja Fahd; pengguna kursi roda lewat lift. Rute misi jelajah gedung dialihkan ke sana, sekitar 300 m lebih panjang.
+- **Langit-langit ringan** (`jauh` di `lorongMatafGeo.ts`) menggantikan kubah kecilnya bagi pemain di lantai Mataf, karena satu arah di Mataf barat laut sempat 306.000 segitiga. Sesudahnya paling banyak 291.000 di titik itu (versi tayang 286.000).
+- **Uji sesudah penghapusan**: 1.190 test, pemeriksaan tipe dan build lulus; 9 uji jalan (`rute-lorong-mataf.json`) dan misi `interior` serta `umrah` selesai di Chrome.
+- **Masih karangan dan dibiarkan**: lift barat, dan tangga, dua eskalator serta lift di lorong timur.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Muka luar Masjid Quba menurut gambar pemilik (2026-12-31)
+
+Cabang `claude/quba-luar`, dari `main` (`62f52c7`). Permintaan pemilik proyek: lanjutkan dengan gambar kirimannya (31 gambar model 3D Masjid Quba; dilihat saja, tidak disimpan).
+
+- **Digambar dengan kode** (`config/qubaLuar.ts`, `render/madinah/qubaLuarGeo.ts`, `qubaLuarTex.ts`, `QubaLuar.tsx`): dinding batu kelabu dan putih, mahkota tembok berlubang wajik, dua gerbang lengkung tiga di tiap sisi barat dan timur dengan empat pintu kayu di antaranya, gapura utara, dinding kiblat dengan penopang mihrab, ruang kubah besar yang lebih tinggi, enam kubah besar, 56 kubah kecil (sebelumnya 48), dan empat menara di atas sudut bangunan (sebelumnya di luar sudut). Tidak ada berkas unduhan baru.
+- **Ruang dalam tetap** (`quba.glb`). Modul atap dan mahkota lamanya (`qb_atap_*`, `qb_mahkota`) masih ada di berkas itu tetapi tidak dipakai lagi.
+- **Tenda halaman** digambar terlipat, karena halaman pada gambar terbuka.
+- **Pintu**: bukaan gerbang menyempit dari 4,8 m menjadi 2,8 m. Gerbang barat, timur dan utara di tempat lama tetap terbuka; gerbang lain dan semua pintu kayu tertutup dan tidak bisa dibuka.
+- **Tanpa tulisan**: medali pintu dan bidang di bawah lengkung tiga dibiarkan kosong berhias, menunggu berkas kaligrafi yang diperiksa pemilik.
+- **Segitiga per layar** (kualitas tinggi, 8 arah): serambi utara 257.000, sebelumnya 417.000; empat titik lain di bawah 200.000. Di bawah atap dipakai bentuk luar yang ringan, dan jarak model rinci lampu dipendekkan.
+- **Uji**: test, pemeriksaan tipe dan build lulus; misi `quba` (pria dan wanita), `hari1`, `madinah` dan `tl` selesai di Chrome (sebelum bentuk ringan di bawah atap dipasang, yang hanya mengubah tampilan).
+- **Kekurangan**: ukuran diskala dari gambar (PERKIRAAN); pengeras suara di mahkota tembok belum digambar; lengkung halaman masih bentuk lama, sedangkan pada gambar tiangnya lebih ramping dan lengkungnya bulat. **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Muka luar Mas'a, ujung Safa dan ujung Marwah (2026-12-31, tayang)
+
+- **Bentuk baru dari kode**: `render/haram/masaaLuarGeo.ts` (bentuk, tiga tingkat rincian), `masaaLuarTex.ts` (satu lembar gambar 2048 × 1024), `MasaaLuar.tsx` (gambar), `fasadMasaa.ts` (penataan). Menggantikan modul `ms_*` di `fasad_haram.glb`, kecuali kubah Marwah. Modul lama masih tersimpan di berkas itu tetapi tidak dipakai; membuangnya perlu Blender.
+- **Satu bahan** untuk semua petak: tiga jalur gambar berulang mendatar (marmer biru, ukiran putih, kisi), dan bidangnya dipotong di tiap batas jalur. `InstLod` menerima bentuk dari kode lewat `bentuk`.
+- **Tabrakan**: kaki tiang dan alas batunya padat sampai 1,8 m di luar garis dinding (`padatMasaa`), dan ikut diperiksa untuk jalur jamaah (`diMukaMasaa` di `data/haramObstacles.ts`). Pintu, gerbang, tangga Pintu 15 dan kedua bangunan naik tetap terbuka.
+- **Ujung Safa** tujuh bidang datar mengikuti busur lama, jadi garis tabrakan dan jarak ke Jembatan Ajyad tidak berubah.
+- **Uji jalan** baru: `tools/browser-test/haram/rute-muka-masaa.json`.
+- **Belum**: tangga luar kembar seperti di gambar, pintu di lengkung ujung Safa, blok persegi di timurnya. Belum diuji di HP sungguhan.
+- **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720): sudut utara 223 ribu segitiga, Pintu 15 257 ribu, ujung Safa 308 ribu; versi lama di sudut yang sama 268, 300 dan 315 ribu. Kualitas otomatisnya tidak selalu sama saat diukur, jadi selisihnya hanya kira-kira.
+
+## Sisi melengkung luar Masjidil Haram (2026-12-31)
+
+Cabang `claude/haram-sisi-lengkung`, dari `main` (`25a7758`). Permintaan pemilik proyek: lanjut ke sisi melengkung.
+
+- **Bentuk baru dari kode**: `render/haram/sisiLengkungGeo.ts` (tiga tingkat rincian), `sisiLengkungTex.ts` (satu lembar gambar 2048 × 1024, tanpa tulisan), `SisiLengkung.tsx`. Alat gambar bersama dengan muka Mas'a dipindah ke `kumpul.ts`; keluaran muka Mas'a tidak berubah.
+- **Gerbang batu** (`BATU`, `petakBatu`, `padatBatu`, `pintuSamping` di `config/haramGates.ts`): Al-Quds, Al-Hudaybiyah dan Ajyad. Pintu lama di dalam portal diganti satu pintu tengah selebar 9 m dan pintu di balik tiap lengkung samping. Ajyad hanya dua lengkung, supaya jembatan pendek ke lantai atas tidak tertutup.
+- **Dinding bangunan** dipotong menurut `dindingLuar()`, dan batas tabrakan mengikuti potongan yang sama (`GROUND_WALLS`).
+- **Batu kelabu muda** dipakai di semua ruas luar kecuali sayap Raja Fahd (ruas 9 sampai 18) dan sisi Mas'a.
+- **Di balik tangga kiri Gerbang 1** dindingnya polos, karena bukaan petak jendela menumpuk dengan pintu tangganya.
+- **Beban gambar** (Chrome tanpa kartu grafis, 1280 × 720, angka tertinggi di kualitas tinggi): dekat Al-Quds 189 dan 220 ribu segitiga, dekat Al-Hudaybiyah 195 ribu, dari bawah jembatan 332 ribu; versi lama di titik yang sama 205, 223, 214 dan 340 ribu. Titik terakhir melewati batas 300 ribu sejak sebelum tahap ini.
+- **Uji jalan**: `rute-gerbang.json` diperbarui; pintu tengah dan samping bisa dilewati, pilar dan dinding di antaranya menahan. 74 rute lama di sekitarnya dan misi `1`, `sai`, `interior`, `hari1` selesai.
+- **Belum**: gerbang Umrah, Al-Fath dan Raja Abdulaziz masih bentuk lama. Belum diuji di HP sungguhan dan Safari.
+- **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
+
+## Ruang dalam Masjid Quba menurut gambar pemilik (2026-12-31)
+
+Cabang `claude/quba-dalam`, disetujui pemilik dan ditayangkan 2026-12-31. Acuannya 17 gambar model 3D dari pemilik ([Q10] di `docs/UKURAN.md`), dilihat saja dan tidak disimpan di repo.
+
+- **Bentuk dari kode**: `render/madinah/qubaDalamGeo.ts` (bentuk), `qubaDalamTex.ts` (satu lembar gambar, karpet, lantai halaman), `QubaDalam.tsx`; letaknya di `qubaModules.ts`, ukurannya di `config/quba.ts`. Isinya dinding kiblat, mimbar, lampu dua lingkaran berkipas, 20 lemari tinggi, balkon, langit-langit kubah, karpet merah, lantai halaman hitam putih, dan satu lengkung besar di tepi selatan halaman.
+- **Ukiran NURBS dan SubD** (permintaan pemilik): `tools/rhino/ukiran_quba.py` membuat muqarnas relung mihrab (empat tingkat, tujuh sel, tangkai gantung), muqarnas kepala tiang (tiga tingkat, lima sel tiap muka), kepala tiang kecil mihrab, serta tritisan dan mahkota daun mimbar. Semuanya permukaan NURBS yang ditulis ke `tools/rhino/out/ukir_*.3dm`. Daun mahkotanya jaring kendali yang dihaluskan Catmull-Clark (SubD) di Blender. Rhino sendiri tidak dijalankan (hanya ada di Windows); berkasnya dibuat dengan `rhino3dm` dan belum dibuka di Rhino.
+- **Blender**: `build_quba.py` merakitnya ke `quba.glb` bersama hitungan cahaya, dan cahaya seluruh modul Quba dihitung ulang dengan susunan yang baru. Muka kepala tiang yang halus difoto lalu dipasang sebagai gambar untuk jarak jauh. Modul lama yang sudah diganti (mihrab, mimbar, lampu, tenda, papan, medali) dikeluarkan; berkasnya 1.226 KB (sebelumnya 1.234 KB).
+- **Film**: `tools/blender/film_ukiran_quba.py` lalu `video/src/Ukiran.tsx` (komposisi `UkiranQuba`). Tidak dipasang di situs.
+- **Beban** (kualitas tinggi, 1280 × 720): paling berat 254 ribu segitiga (pandangan ke halaman); mihrab 102 ribu, dari dekat 108 ribu. Batasnya 300 ribu.
+- **Kekurangan**: ukuran perkiraan; bidang kaligrafi kosong menunggu berkas yang diperiksa pemilik; balkon hanya dilihat; papan "Area Shalat Pria" pindah ke lengkung samping supaya mihrab terlihat; belum diuji di HP sungguhan dan Safari. Foto [Q8] memperlihatkan karpet krem, lampu tiga cincin, marmer merah dan tenda; di sini mengikuti gambar pemilik.
+
+**Belum dikerjakan dari 17 gambar itu**: pintu merah-emas di dalam ceruk stalaktit dan tugu marmer bergulung di dinding samping; pagar, tangga dan pohon kurma di luar; lingkungan sekitarnya menurut denah dari atas.
+
+## Muqarnas lain: gerbang, menara dan kubah (2026-12-31)
+
+Cabang `claude/muqarnas`, dari `main` (`89b1617`), disetujui pemilik dan ditayangkan. Permintaan pemilik: lanjut ke muqarnas yang lain. Semuanya permukaan NURBS dari `tools/rhino/ukiran_lain.py`, dirakit di Blender.
+
+- **Enam gerbang lengkung tiga Masjid Quba**: papan bercorak bintang di atas pintu diganti relung empat tingkat dengan tudung beralur (`qb_gerbang`). Bingkainya maju dari dinding di atas pilaster batu, dan daun pintunya merah-emas tanpa tulisan.
+- **Balkon empat menara Masjid Quba**: konsol tiga tingkat yang sungguh berbentuk (`qb_balkon`), sebelumnya gambar datar.
+- **Kubah sayap Raja Fahd**: peralihan persegi ke lingkaran kini pendentif delapan tingkat, dengan dinding bata merah muda di antaranya (`ih_kubah`). Supaya muat, tambur dan cangkang dalamnya naik 1,9 m; puncak dalam menjadi 11,9 m di atas plafon.
+- **Balkon menara Masjidil Haram**: konsol yang sama, satu modul dipakai bersama (`menara_konsol`), berbentuk penuh sampai 65 m.
+- **Diperbaiki sekalian**: kepala tiang dalam Quba di samping gerbang menembus relung pintu, jadi dirampingkan.
+- **Berkas**: `fasad_haram.glb` 3,02 MiB, sehingga batas ujinya naik dari 3 menjadi 3,1 MiB; `interior_haram.glb` 1.016 KB (sebelumnya 870 KB); `quba.glb` 1.256 KB. Ketiganya dimuat per kawasan, bukan di awal.
+- **Beban** (kualitas tinggi, 960 × 600): gerbang Quba 201 ribu segitiga, kubah 197 ribu, menara Masjidil Haram 66 ribu. Angkanya berubah menurut jumlah jamaah yang sedang tampak. Batasnya 300 ribu.
+- **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `quba`, `interior` (pria) dan `hari1` (pria dan wanita) selesai di Chrome.
+- **Kekurangan**: ukuran dan jumlah sel perkiraan; warna bata dari satu foto. Muqarnas kepala tiang, pita gerbang dan ceruk dinding di Masjidil Haram, serta pelipit dinding Masjid Nabawi, masih gambar datar. Belum diuji di HP sungguhan dan Safari.

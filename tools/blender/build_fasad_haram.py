@@ -7,6 +7,7 @@
 # Medali di dinding dan bidang di atas pintu aslinya bertulisan: di sini kosong (aturan proyek: kaligrafi hanya dari berkas yang sudah diperiksa).
 # Sumbu modul: x sepanjang dinding (tengah = 0), y ke atas, +z ke luar; bidang dinding di z = 0.
 # Tingkat detail: 0 = lengkap; 1 dan 2 = bidang bergambar (`fasad_jauh`) hasil potret tegak lurus tingkat 0, ditambah badan yang menonjol.
+import json
 import math
 import os
 import sys
@@ -16,7 +17,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw
-from asetlib import Mesh, Petak, V, export, pbr, to_object, tris
+from asetlib import Mesh, Petak, V, baca_rhino, export, pbr, to_object, tris
 
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = os.path.abspath(ARG[0]); os.makedirs(OUT, exist_ok=True)
@@ -941,11 +942,18 @@ def bidang_muka(m, n, i, r, L, bawah):
     t = U(n); w = -L[0][0]; hi = max(y for _, y in L)
     for p, q in zip(L, L[1:]):
         if q[0] - p[0] > 1e-4: m.quad(B, [di_muka(i, r, p[0], bawah), di_muka(i, r, q[0], bawah), di_muka(i, r, q[0], q[1]), di_muka(i, r, p[0], p[1])], [(t[0] + (t[2] - t[0]) * (x / w + 1) / 2, t[1] + (t[3] - t[1]) * (y - bawah) / (hi - bawah)) for x, y in ((p[0], bawah), (q[0], bawah), q, p)])
-def balkon(m, y, a, c, tinggi, atas, c1, lod, konsol):
-    """balkon bersegi delapan: konsol melebar, pagar, tiang di tiap sudut, tritisan lebar, atap miring. `y` alas konsol, `a` apotema pagar, `c` batang di bawah, `atas` tinggi tritisan, `c1` batang di atasnya"""
+def menara_konsol(lod):
+    """konsol bermuqarnas di bawah balkon menara: permukaan NURBS dari tools/rhino/ukiran_lain.py (modul balkon), satuan apotema pagar 1 dan tinggi 1. Satu modul untuk semua balkon, diperbesar di permainan
+    (fasadModules.ts `konsolMods`); dari jauh kerucut bergambar"""
+    global B
+    B = 'menara'; p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../rhino/out/ukir_balkon.json'); t = {'putih_luar': U('putih'), 'ceruk_putih': U('krem')}
+    if lod == 0: m = baca_rhino(p, 1, t.get, lambda _: B, pakai=lambda q: q['n'] != 'dinding sel')      # dindingnya hanya 2% tinggi konsol: tidak terlihat dari bawah
+    else: m = Mesh(); segi(m, 'muqarnas', json.load(open(p, encoding='utf8'))['ukuran']['dalam'], 0, 1, 1)
+    B = 'fasad_batu'; return m
+def balkon(m, y, a, c, tinggi, atas, c1, lod):
+    """balkon bersegi delapan: konsol melebar, pagar, tiang di tiap sudut, tritisan lebar (konsol muqarnasnya modul `menara_konsol`), atap miring. `y` alas konsol, `a` apotema pagar, `c` batang di bawah, `atas` tinggi tritisan, `c1` batang di atasnya"""
     k = y + tinggi
-    if lod == 0: segi(m, 'putih', c + .12, y - .25, c + .12, y); kq = (0, 0, .5, 1); segi(m, konsol, c, y, c + (a - c) * .45, y + tinggi * .5, q=kq); segi(m, 'putih', c + (a - c) * .55, y + tinggi * .5, c + (a - c) * .55, y + tinggi * .56); segi(m, konsol, c + (a - c) * .55, y + tinggi * .56, a, k, q=kq)
-    else: segi(m, konsol, c, y, a, k)
+    if lod == 0: segi(m, 'putih', c + .12, y - .25, c + .12, y)
     segi(m, 'gigi' if lod == 0 else 'putih', a + .05, k, a + .05, k + .3); segi(m, 'ukir', a, k + .3, a, k + 1.3, q=(0, 0, 1, .28)); segi(m, 'putih', a + .1, k + 1.3, a + .1, k + 1.45)
     if lod == 0: segi(m, 'putih', a + .1, k + 1.45, a - .2, k + 1.45); segi(m, 'putih', a - .2, k + .1, a - .2, k + 1.45, balik=True)
     segi(m, 'putih', a - .2, k + .1, .6, k + .1); segi(m, 'panel', c * .74, k + .1, c * .74, atas, 3.2)
@@ -976,7 +984,7 @@ def menara(p, lod):
         m.quad(B, [sx * w + nz * w + V(0, y1, 0), sx * o + nz * c8 + V(0, y2, 0), sx * c8 + nz * o + V(0, y2, 0)], [(t[0] * .5 + t[2] * .5, t[1]), (t[2] * .8 + t[0] * .2, t[3] * .4 + t[1] * .6), (t[0] * .8 + t[2] * .2, t[3] * .4 + t[1] * .6)])
     segi(m, 'marmer', o, y2, o, ys, 5.6, (0, 0, .9, .3)); c = o
     for i, (y, a, tinggi, atas, c1) in enumerate(p['balkon']):
-        akhir = i == len(p['balkon']) - 1; y = balkon(m, y, a, c, tinggi, atas, c1, lod, 'muqarnas' if i else 'corbel'); c = c1
+        akhir = i == len(p['balkon']) - 1; y = balkon(m, y, a, c, tinggi, atas, c1, lod); c = c1
         if akhir: break
         n = p['balkon'][i + 1][0]; k = y + 2.2; segi(m, 'putih', c + .3, y - .2, c + .3, y + .5); segi(m, 'ukir', c + .22, y + .5, c + .1, k, q=(0, 0, .6, .4)); segi(m, 'putih', c + .16, k, c, k + .3)
         segi(m, 'panel', c, k + .3, c, n - .25, 3.2 if lod < 2 else None)
@@ -1021,6 +1029,7 @@ def alas(w, H1, lod):
                 for yy, bl in ((a, -1), (b, 1)): m.quad(B, [V(c * x + s * z, yy, -s * x + c * z) for x, z in ((-w - d, w + d), (w + d, w + d), (w, w), (-w, w))][::bl], [U('putih')[:2]] * 4)
     return m
 for n_, p_ in MENARA.items(): BUAT_MENARA = globals().setdefault('BUAT_MENARA', {}); BUAT_MENARA[n_] = lambda lod, p=p_: terang(p, lod); BUAT_MENARA[n_.replace('_hr', '_alas')] = lambda lod, p=p_: alas(p['w'], p['dari'], lod)
+BUAT_MENARA['menara_konsol'] = menara_konsol
 
 
 # ---------------------------------------------------------------- potret tegak lurus untuk tingkat detail jauh

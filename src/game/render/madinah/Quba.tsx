@@ -4,16 +4,19 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
-import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, HIJRAH, QB, QUBA_BAY, QUBA_BUS, QUBA_CARPET, QUBA_DOOR_F, QUBA_FLOOR, QUBA_GATE, QUBA_PIER, QUBA_PLAZA, QUBA_SCREENS, QUBA_WALL, QUBA_WALLS, guideSpot, qubaFloor, qubaPiers, qubaSitters, qrow, qx, qz, solidRuns, type Pt } from '../../config/madinah'
+import { AVENUE, AVENUE_LENGTH, AVENUE_WIDTH, HIJRAH, BALKON, LEMARI, QB, QUBA_BUS, QUBA_CARPET, QUBA_DOOR_F, QUBA_FLOOR, QUBA_GATE, QUBA_PIER, QUBA_PLAZA, QUBA_SCREENS, QUBA_WALL, QUBA_WALLS, guideSpot, qubaFloor, qubaPiers, qubaSitters, qrow, qx, qz, solidRuns, type Pt } from '../../config/madinah'
 import { playerPos } from '../../input/input'
 import { Character } from '../Character'
 import { BusAt, Fleet, type Ride } from '../transit/Props'
 import { MUTAWWIF_LOOK } from '../people/look'
-import { carpetTexture, graniteTexture, marbleTexture, qubaCourtTexture } from '../textures'
+import { graniteTexture, marbleTexture } from '../textures'
+import { kotakLuar } from '../../config/qubaLuar'
+import { QubaDalam, QubaLantai } from './QubaDalam'
+import { QubaLuar } from './QubaLuar'
 import { InstLod, useQubaLight } from '../haram/InstLod'
 import { AreaSign, ScreenColliders, Seated } from './NabawiParts'
-import { Block, Inst, Minaret, Palms, Plaque, Sign, type InstItem } from './parts'
-import { LAMP_Y, QUBA_LAMPS, qubaMods, qubaSlabs, type QubaModName, type Slab } from './qubaModules'
+import { Block, Inst, Palms, Plaque, Sign, type InstItem } from './parts'
+import { KAWAT, LAMP_Y, QUBA_LAMPS, balkonSlabs, qubaDalamMods, qubaMods, qubaSlabs, type QubaModName, type Slab } from './qubaModules'
 
 /** titik-titik di sepanjang garis, tiap `step` meter, digeser `off` meter ke samping */
 function along(poly: Pt[], step: number, off: number, start = 0): Pt[] {
@@ -129,7 +132,7 @@ export function Guide() {
 
 /** kotak-kotak dinding dan atap sebagai satu bentuk; UV memakai ukuran sebenarnya (1,6 m per ulangan) supaya butir batunya sama besar di mana-mana */
 function slabGeometry(list: Slab[]) {
-  const COLOR = { granit: '#ffffff', batu: '#e4e2dc', plester: '#ded9cf', putih: '#f6f4ee' }
+  const COLOR = { granit: '#ffffff', plester: '#ded9cf', putih: '#f6f4ee' }
   const p: number[] = [], n: number[] = [], u: number[] = [], c: number[] = [], idx: number[] = [], col = new THREE.Color()
   for (const s of list) {
     const x0 = s.x - s.w / 2, x1 = s.x + s.w / 2, z0 = s.z - s.d / 2, z1 = s.z + s.d / 2, { y0, y1 } = s
@@ -144,21 +147,24 @@ function slabGeometry(list: Slab[]) {
   g.setIndex(idx); return g
 }
 
-const isStone = (s: Slab) => s.c === 'granit' || s.c === 'batu'
-/** yang menjatuhkan bayangan cukup kulit luarnya; isi ruangan memakai cahaya yang sudah dihitung di Blender */
-const CASTS: QubaModName[] = ['qb_atap_kecil', 'qb_atap_besar', 'qb_atap_utama', 'qb_mahkota', 'qb_tenda']
-/** bangunan 1986: kisi tiang, lengkung, kubah berpendentif, mihrab, mimbar, lampu, dan tenda halaman */
+const isStone = (s: Slab) => s.c === 'granit'
+/** bangunan 1986: kisi tiang, lengkung, kubah berpendentif, dan isi ruangannya (QubaDalam.tsx). Yang menjatuhkan bayangan cukup kulit luarnya (QubaLuar.tsx); isi ruangan memakai cahaya yang sudah dihitung di Blender */
 function QubaBuilding({ night }: { night: boolean }) {
   useQubaLight(night)
   const mods = useMemo(qubaMods, [])
-  const [stone, plain] = useMemo(() => { const l = qubaSlabs(); return [slabGeometry(l.filter(isStone)), slabGeometry(l.filter((s) => !isStone(s)))] }, [])
+  const [stone, plain, balkon] = useMemo(() => { const l = qubaSlabs(); return [slabGeometry(l.filter(isStone)), slabGeometry(l.filter((s) => !isStone(s))), slabGeometry(balkonSlabs())] }, [])
   const granite = useMemo(graniteTexture, [])
   const rods = useMemo<InstItem[]>(() => QUBA_LAMPS.map((l) => ({ p: [qx(l.x), (LAMP_Y + l.top) / 2, qz(l.d)], s: [1, l.top - LAMP_Y, 1] })), [])
+  const kawat = useMemo<InstItem[]>(() => KAWAT.d.map((d) => ({ p: [qx(0), KAWAT.y, qz(d)], s: [KAWAT.panjang, 1, 1] })), [])
   return (
     <>
       <mesh geometry={stone} castShadow receiveShadow><meshStandardMaterial map={granite} vertexColors roughness={0.45} userData={{ noBrick: true }} /></mesh>
       <mesh geometry={plain} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} userData={{ noBrick: true }} /></mesh>
-      {(Object.keys(mods) as QubaModName[]).map((k) => <InstLod key={k} name={k} items={mods[k]} shadow={CASTS.includes(k)} />)}
+      {/* langit-langit di bawah balkon ikut terang oleh lampu gantungnya */}
+      <mesh geometry={balkon} receiveShadow><meshStandardMaterial vertexColors roughness={0.7} emissive="#ffecd0" emissiveIntensity={night ? 0.2 : 0.26} userData={{ noBrick: true }} /></mesh>
+      <Inst items={kawat} shadow={false}><boxGeometry args={[1, 0.014, 0.014]} /><meshStandardMaterial color="#c4c7ca" roughness={0.5} /></Inst>
+      {(Object.keys(mods) as QubaModName[]).map((k) => <InstLod key={k} name={k} items={mods[k]} shadow={false} />)}
+      <QubaDalam night={night} />
       <Inst items={rods} shadow={false}><cylinderGeometry args={[0.025, 0.025, 1, 5]} /><meshStandardMaterial color="#c9a24a" metalness={0.6} roughness={0.35} /></Inst>
     </>
   )
@@ -166,15 +172,19 @@ function QubaBuilding({ night }: { night: boolean }) {
 
 /** tabrakan bangunan dan perabot tetapnya */
 function QubaColliders() {
-  const piers = useMemo(qubaPiers, []), walls = useMemo(() => QUBA_WALLS.flatMap((s) => solidRuns(s, QUBA_GATE.half)), []), mods = useMemo(qubaMods, [])
+  const piers = useMemo(qubaPiers, []), walls = useMemo(() => QUBA_WALLS.flatMap((s) => solidRuns(s, QUBA_GATE.half)), []), mods = useMemo(qubaMods, []), isi = useMemo(qubaDalamMods, [])
   const wq = qz(QUBA_WALL.qibla - QUBA_WALL.qiblaT / 2), t = QUBA_WALL.t / 2
   return (
     <>
       {walls.map(({ a, b }, i) => <CuboidCollider key={i} args={[Math.abs(b[0] - a[0]) / 2 + t, QUBA_WALL.h / 2, Math.abs(b[1] - a[1]) / 2 + (a[1] === b[1] ? t : 0)]} position={[(a[0] + b[0]) / 2, QUBA_WALL.h / 2, (a[1] + b[1]) / 2]} />)}
       <CuboidCollider args={[QUBA_WALL.x, 4, QUBA_WALL.qiblaT / 2]} position={[640, 4, wq]} />
+      {kotakLuar().map(([x, z, w, d], i) => <CuboidCollider key={i} args={[w, 5, d]} position={[x, 5, z]} />)}
       {piers.map(([x, z], i) => <CuboidCollider key={i} args={[QUBA_PIER, 2.5, QUBA_PIER]} position={[x, 2.5, z]} />)}
-      {mods.qb_mimbar.map((m, i) => <CuboidCollider key={i} args={[0.75, 1.6, 1.75]} position={[m.p[0], 1.6, m.p[2] - 1.7]} />)}
+      {isi.qd_mimbar.map((m, i) => <CuboidCollider key={i} args={[0.75, 1.6, 1.75]} position={[m.p[0], 1.6, m.p[2] - 1.7]} />)}
       {mods.qb_lemari.map((m, i) => <CuboidCollider key={i} args={[1.2, 1.3, 0.3]} position={[m.p[0], 1.3, m.p[2]]} rotation={[0, m.ry ?? 0, 0]} />)}
+      {isi.qd_lemari.map((m, i) => { const r = m.ry ?? 0, t = LEMARI.tebal / 2; return <CuboidCollider key={i} args={[LEMARI.lebar / 2, LEMARI.h / 2, t]} position={[m.p[0] + t * Math.sin(r), LEMARI.h / 2, m.p[2] + t * Math.cos(r)]} rotation={[0, r, 0]} /> })}
+      {/* lantai balkon: hanya menahan kamera supaya tidak naik ke atasnya */}
+      <CuboidCollider args={[BALKON.x, (BALKON.y1 - BALKON.y0) / 2, (BALKON.d1 - BALKON.d0) / 2]} position={[qx(0), (BALKON.y0 + BALKON.y1) / 2, qz((BALKON.d0 + BALKON.d1) / 2)]} />
     </>
   )
 }
@@ -183,8 +193,6 @@ function QubaColliders() {
 function QubaMosque({ crowd, night }: { crowd: number; night: boolean }) {
   const speed = useRef(0)
   const marble = useMemo(() => { const t = marbleTexture(); t.repeat.set((QUBA_PLAZA.x1 - QUBA_PLAZA.x0) / 3, (QUBA_PLAZA.z1 - QUBA_PLAZA.z0) / 3); return t }, [])
-  const carpet = useMemo(() => { const t = carpetTexture('#a89c89', 'rgba(38,42,58,.75)', QUBA_CARPET.x1 - QUBA_CARPET.x0, QUBA_CARPET.z1 - QUBA_CARPET.z0); return t }, [])
-  const courtMap = useMemo(() => { const t = qubaCourtTexture(); t.repeat.set((QB.court.x1 - QB.court.x0) / QUBA_BAY, (QB.court.z1 - QB.court.z0) / QUBA_BAY); return t }, [])
   const C = QB.court
   const cars = useMemo<Ride[]>(() => Array.from({ length: 18 }, (_, i): Ride => ({ p: [712 + (i % 3) * 20, 0, 3044 + Math.floor(i / 3) * 14], ry: i % 2 ? Math.PI : 0, c: ['#f3f3ef', '#8a8f96', '#3a4a66', '#d8d8d2'][i % 4] })), [])
   const benches = useMemo<InstItem[]>(() => [[545, 3050], [545, 3090], [575, 3120], [600, 3012], [680, 3012], [700, 3140]].map(([x, z]) => ({ p: [x, 0.3, z] })), [])
@@ -196,7 +204,6 @@ function QubaMosque({ crowd, night }: { crowd: number; night: boolean }) {
     <>
       <RigidBody type="fixed" colliders={false}>
         <QubaColliders />
-        {[QB.x0 - 1.4, QB.x1 + 1.4].flatMap((x) => [QB.z0 - 1.4, QB.z1 + 1.4].map((z) => <Minaret key={`${x}${z}`} at={[x, z]} h={41} cap="#f1ece0" />))}
         <ScreenColliders list={QUBA_SCREENS} />
         {/* rak alas kaki di serambi barat, papan informasi di tepi utara halaman */}
         {[4, 3].map((k) => <Block key={k} x={qx(-25.4)} z={qz(qrow(k))} w={0.8} d={4} h={1.4} color="#6b4a2a" />)}
@@ -216,13 +223,9 @@ function QubaMosque({ crowd, night }: { crowd: number; night: boolean }) {
       <mesh position={[(QUBA_PLAZA.x0 + QUBA_PLAZA.x1) / 2, QUBA_FLOOR.plaza, (QUBA_PLAZA.z0 + QUBA_PLAZA.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[QUBA_PLAZA.x1 - QUBA_PLAZA.x0, QUBA_PLAZA.z1 - QUBA_PLAZA.z0]} /><meshStandardMaterial map={marble} roughness={0.35} />
       </mesh>
-      <mesh position={[(QB.x0 + QB.x1) / 2, QUBA_FLOOR.hall, (QB.z0 + QB.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[QUBA_CARPET.x1 - QUBA_CARPET.x0, QUBA_CARPET.z1 - QUBA_CARPET.z0]} /><meshStandardMaterial map={carpet} roughness={0.9} />
-      </mesh>
-      <mesh position={[(C.x0 + C.x1) / 2, QUBA_FLOOR.court, (C.z0 + C.z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[C.x1 - C.x0, C.z1 - C.z0]} />{/* cahaya siang yang menembus kain tenda */}<meshStandardMaterial map={courtMap} roughness={0.3} emissiveMap={courtMap} emissive="#ffe9c8" emissiveIntensity={night ? 0.06 : 0.28} />
-      </mesh>
+      <QubaLantai />
       <mesh position={[735, 0.1, 3085]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[62, 98]} /><meshStandardMaterial color="#4a4d54" roughness={0.95} /></mesh>
+      <QubaLuar night={night} />
       <Suspense fallback={null}><QubaBuilding night={night} /></Suspense>
       <pointLight position={[qx(-9), 6, qz(18)]} intensity={night ? 120 : 60} distance={45} decay={1.5} color="#ffe9c0" />
       <pointLight position={[qx(9), 6, qz(18)]} intensity={night ? 120 : 60} distance={45} decay={1.5} color="#ffe9c0" />
@@ -232,16 +235,17 @@ function QubaMosque({ crowd, night }: { crowd: number; night: boolean }) {
       <Seated spots={women} y={QUBA_FLOOR.hall} seed={12} female />
       <group position={[0, QUBA_FLOOR.hall, 0]}><InstLod name="nb_sekat" items={QUBA_SCREENS} shadow /></group>
       <AreaSign women at={QUBA_DOOR_F} />
-      <AreaSign at={[640, C.z1 - 0.6]} />
+      {/* di lengkung samping, supaya mihrab terlihat dari halaman lewat lengkung tengahnya */}
+      <AreaSign at={[qx(-11.5), C.z1 - 0.6]} />
       <Palms list={around} />
       <PolyWalkers poly={loop} count={Math.round(crowd * 0.2)} />
 
       <Sign lines={['Rak alas kaki']} position={[qx(-25), 2.2, qz(qrow(3.5))]} width={2.6} />
       <Plaque lines={['Sejarah & keutamaan']} position={[qx(11.68), 1.5, C.z0 + 0.27]} width={3.2} />
-      <Sign lines={['MASJID QUBA', 'مسجد قباء']} position={[640, 33, 3084]} width={20} />
-      <Sign lines={['Gerbang barat']} position={[QB.x0, 14, QUBA_GATE.z]} width={6} />
-      <Sign lines={['Gerbang utara']} position={[640, 14, QB.z0]} width={6} />
-      <Sign lines={['Gerbang timur']} position={[QB.x1, 14, QUBA_GATE.z]} width={6} />
+      <Sign lines={['MASJID QUBA', 'مسجد قباء']} position={[qx(-17), 6, qz(108)]} width={9} />
+      <Sign lines={['Gerbang barat']} position={[QB.x0 - 5, 4.6, QUBA_GATE.z + 6]} width={4.5} />
+      <Sign lines={['Gerbang utara']} position={[646, 4.6, QB.z0 - 5]} width={4.5} />
+      <Sign lines={['Gerbang timur']} position={[QB.x1 + 5, 4.6, QUBA_GATE.z + 6]} width={4.5} />
       <Sign lines={['Tempat wudhu & toilet']} position={[560, 7, 3018]} width={9} />
       <Sign lines={['Alun-alun Ar-Rihba']} position={[565, 5, 3090]} width={8} />
       <Sign lines={['Parkir']} position={[735, 5, 3040]} width={4} />

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AISLES, FAHD_HALL, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2OldColumns, hallCells, inFahd, inMainHall, nearDown, ringDepth, ringMitre, ringPiers, ringSide, underRoof, upperOldCells } from './haram'
+import { AISLES, FAHD_HALL, MAIN_OUTER, MATAF_POLY, RING, RING_OUTER, RING_SIDES, distPoly, distSeg, floor2OldColumns, hallCells, inFahd, inMainHall, nearDown, ringDepth, ringCells, ringMitre, ringPiers, ringSide, underRoof, upperOldCells } from './haram'
 
 /** selisih dua arah garis (tanpa memandang ujung mana awalnya), dalam derajat */
 const off = (a: number, b: number) => { const d = Math.abs(((a - b) % 180 + 180) % 180); return Math.min(d, 180 - d) }
@@ -49,7 +49,7 @@ describe('cincin bangunan lama (perluasan Saudi pertama): arah sisi dan modul fa
 })
 
 describe('tata tiang bangunan lama: deret sejajar tiap sisi cincin', () => {
-  const old = hallCells().filter((c) => c.g === 0), reg = old.filter((c) => !c.m), mit = old.filter((c) => c.m)
+  const old = ringCells(), reg = old.filter((c) => !c.m), mit = old.filter((c) => c.m)
   test('jumlahnya wajar dan tidak ada dua tiang yang terlalu rapat', () => {
     expect(old.length).toBeGreaterThan(1500); expect(old.length).toBeLessThan(1800); expect(mit.length).toBeGreaterThan(120)
     for (let a = 0; a < old.length; a++) for (let b = a + 1; b < old.length; b++) {

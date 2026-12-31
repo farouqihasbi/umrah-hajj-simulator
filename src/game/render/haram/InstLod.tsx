@@ -11,7 +11,8 @@ import { assetUrl } from '../../config/build'
 import { LAYANAN_MODULES, type LayananModName } from '../transit/layananModules'
 import { NABAWI_LUAR_MODULES, NABAWI_MODULES, type NabawiLuarModName, type NabawiModName } from '../madinah/nabawiModules'
 import { NABAWI_DALAM_MODULES, type NabawiDalamModName } from '../madinah/nabawiDalamModules'
-import { QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
+import { QUBA_DALAM_MODULES, QUBA_MODULES, type QubaModName } from '../madinah/qubaModules'
+import type { QdName } from '../madinah/qubaDalamGeo'
 import { INTERIOR_MODULES, type InteriorModName } from './interiorModules'
 import { PERLENGKAPAN_MODULES, type PerlengkapanModName } from './perlengkapanModules'
 import { ATAP_MODULES, type AtapModName } from './atapModules'
@@ -48,9 +49,9 @@ export const NABAWI_LUAR_URL = assetUrl('/assets/buildings/nabawi_luar.glb')
 export const NABAWI_DALAM_URL = assetUrl('/assets/buildings/nabawi_dalam.glb')
 /** Abraj Al-Bait: tidak menahan muatan awal; dimuat setelah kawasan Haram tampil (render/Abraj.tsx) */
 export const ABRAJ_URL = assetUrl('/assets/buildings/abraj.glb')
-export type AnyMod = AtapAbdullahModName | FasadModName | AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | NabawiLuarModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | NabawiDalamModName
-const ALL: Record<AnyMod, ModSpec> = { ...ATAP_ABDULLAH_MODULES, ...ABRAJ_MODULES, ...FASAD_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...NABAWI_LUAR_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...NABAWI_DALAM_MODULES }
-const urlOf = (name: AnyMod) => (name in NABAWI_LUAR_MODULES ? NABAWI_LUAR_URL : name in ATAP_ABDULLAH_MODULES ? ATAP_ABDULLAH_URL : name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
+export type AnyMod = AtapAbdullahModName | FasadModName | AbrajModName | ModName | MasaaModName | MasyairModName | NabawiModName | NabawiLuarModName | LayananModName | InteriorModName | PerlengkapanModName | VertikalModName | AtapModName | LantaiMatafModName | PerluasanModName | QubaModName | QdName | NabawiDalamModName
+const ALL: Record<AnyMod, ModSpec> = { ...ATAP_ABDULLAH_MODULES, ...ABRAJ_MODULES, ...FASAD_MODULES, ...MODULES, ...MASAA_MODULES, ...MASYAIR_MODULES, ...NABAWI_MODULES, ...NABAWI_LUAR_MODULES, ...LAYANAN_MODULES, ...INTERIOR_MODULES, ...PERLENGKAPAN_MODULES, ...VERTIKAL_MODULES, ...ATAP_MODULES, ...LANTAI_MATAF_MODULES, ...PERLUASAN_MODULES, ...QUBA_MODULES, ...QUBA_DALAM_MODULES, ...NABAWI_DALAM_MODULES }
+const urlOf = (name: AnyMod) => (name in NABAWI_LUAR_MODULES ? NABAWI_LUAR_URL : name in ATAP_ABDULLAH_MODULES ? ATAP_ABDULLAH_URL : name in FASAD_MODULES ? FASAD_URL : name in PERLUASAN_MODULES ? PERLUASAN_URL : name in LANTAI_MATAF_MODULES ? LANTAI_MATAF_URL : name in ATAP_MODULES ? ATAP_URL : name in VERTIKAL_MODULES ? VERTIKAL_URL : name in QUBA_MODULES || name in QUBA_DALAM_MODULES ? QUBA_URL : name in NABAWI_DALAM_MODULES ? NABAWI_DALAM_URL : name in ABRAJ_MODULES ? ABRAJ_URL : name in INTERIOR_MODULES ? INTERIOR_URL : name in PERLENGKAPAN_MODULES ? PERLENGKAPAN_URL : name in NABAWI_MODULES ? NABAWI_URL : name in LAYANAN_MODULES ? LAYANAN_URL : name in MASYAIR_MODULES ? MASYAIR_URL : name in MASAA_MODULES ? MASAA_URL : MASJID_URL)
 /** bahan tembus pandang dan lampu tidak menjatuhkan bayangan */
 const NO_CAST = new Set(['kaca', 'lampu_hijau'])
 const FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.4 } as const
@@ -108,12 +109,12 @@ export function useNabawiLuarLight(night: boolean) {
     cahaya.emissiveIntensity = night ? 1.7 : 0.7; m.emissiveMap = m.map; m.emissive.set('#fff0d8'); m.emissiveIntensity = night ? 0.42 : 0.12; m.needsUpdate = true
   }, [materials, night])
 }
-/** Masjid Quba: lampu, dan tenda halaman yang tembus cahaya siang */
+/** Masjid Quba: jendela kubah yang menyala, bayangan kubahnya, dan pantulan lampu di malam hari */
 export function useQubaLight(night: boolean) {
   const { materials } = useGLTF(QUBA_URL)
   useEffect(() => {
-    const { cahaya, tenda, quba } = materials as Record<string, THREE.MeshStandardMaterial>
-    cahaya.emissiveIntensity = night ? 1.7 : 0.9; tenda.emissiveIntensity = night ? 0.25 : 1
+    const { cahaya, quba } = materials as Record<string, THREE.MeshStandardMaterial>
+    cahaya.emissiveIntensity = night ? 1.7 : 0.9
     // kubahnya terbuka di bawah: tanpa DoubleSide matahari menembus sisi depannya
     quba.shadowSide = THREE.DoubleSide
     // malam: pantulan lampu di sisi yang membelakangi cahaya, seperti Masjid Nabawi
@@ -154,7 +155,7 @@ export function useLayananLight(night: boolean) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, shadow = false, far: farProp, tutup, geserZ }: { name: AnyMod; items: Mod[]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
+export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tutup, geserZ }: { name: AnyMod; items: Mod[]; /** bentuk yang digambar lewat kode, satu daftar mesh per tingkat; menggantikan isi berkas modelnya */ bentuk?: THREE.Mesh[][]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
   const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
@@ -165,14 +166,14 @@ export function InstLod({ name, items, shadow = false, far: farProp, tutup, gese
       M.compose(P.set(...it.p), q.setFromAxisAngle(Y, it.ry ?? 0), S.set(...s)); if (it.k) M.elements[9] += it.k * s[2]; M.toArray(mats, i * 16)
       balls.set([it.p[0], it.p[1] + spec.cy * s[1], it.p[2], spec.r * Math.max(...s) + 1], i * 4)
     })
-    const levels = [0, 1, 2].map((l) => partsOf(nodes, `${name}_lod${l}`).map((m) => {
+    const levels = [0, 1, 2].map((l) => (bentuk?.[l] ?? partsOf(nodes, `${name}_lod${l}`)).map((m) => {
       const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
       im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false; im.matrixAutoUpdate = false
       return im
     }))
     const group = new THREE.Group(); group.matrixAutoUpdate = false; levels.flat().forEach((im) => group.add(im))
     return { mats, balls, levels, group, dz: 0, last: new THREE.Matrix4().makeScale(0, 0, 0) }
-  }, [nodes, name, items, shadow])
+  }, [nodes, name, items, bentuk, shadow])
   useEffect(() => () => { g.levels.flat().forEach((im) => im.dispose()) }, [g])
   const tmp = useMemo(() => ({ f: new THREE.Frustum(), m: new THREE.Matrix4(), s: new THREE.Sphere(), q: '' }), [])
   useFrame(({ camera }) => {

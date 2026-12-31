@@ -9,6 +9,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier
 import { HH } from '../config/haram'
 import { MATAF_Y } from '../config/turunMataf'
 import { UJUNG, busurSafa } from '../config/ujungSafa'
+import { padatMasaa } from './haram/fasadMasaa'
 import { MASAA, MASAA_ANGLE, MASAA_AT, MASAA_MID_X, ZAMZAM, fromMasaa, toMasaa } from '../config/world'
 import { lodEvery, sidestep } from '../data/haramCrowd'
 import { KACA, TONGGAK, hillGlass, wheelPosts } from '../data/haramInterior'
@@ -103,6 +104,7 @@ function useMasaaLight(night: boolean) {
   }, [materials, night])
 }
 
+const PADAT = padatMasaa()
 export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean }) {
   const { nodes } = useGLTF(MASAA_URL)
   useMasaaLight(night)
@@ -126,7 +128,9 @@ export function Masaa({ crowd, night = false }: { crowd: number; night?: boolean
           <LowWall z0={Z_NORTH} z1={-MASAA.gateZ} />
           <LowWall z0={MASAA.gateZ} z1={Z_SOUTH} />
           {g.shell.map((r, i) => { const b = runBox(r.run), h = (r.y1 - r.y0) / 2; return <CuboidCollider key={i} args={[b.half, h, 0.5]} position={[b.x, r.y0 + h, b.z]} rotation={[0, b.ry, 0]} /> })}
-          {/* dinding luar ujung Safa yang membulat (gambarnya modul `ms_safa`) */}
+          {/* kaki tiang dan alas batu di muka luarnya (render/haram/MasaaLuar.tsx); tingginya sampai jauh di atas kepala supaya kamera pun tidak masuk ke sela tiang */}
+          {PADAT.map(([x0, x1, z0, z1], i) => <CuboidCollider key={`m${i}`} args={[(x1 - x0) / 2, 7, (z1 - z0) / 2]} position={[(x0 + x1) / 2, 7, (z0 + z1) / 2]} />)}
+          {/* dinding luar ujung Safa yang membulat (gambarnya modul `ms_kotak` dan `ms_sempit`) */}
           {g.ujung.map((b, i) => <CuboidCollider key={`u${i}`} args={[b.half + 0.1, UJUNG.h / 2, 0.5]} position={[b.x, UJUNG.h / 2, b.z]} rotation={[0, b.ry, 0]} />)}
           <group position={[MASAA_MID_X, 0, 0]}>
             <CuboidCollider args={[WIDTH / 2, 1.6, 0.3]} position={[0, 1.6, Z_SOUTH + 0.3]} />

@@ -10,3 +10,5 @@ out
 public/halaman
 # bahan film pembuka bab, dibuat ulang lewat tools/bab
 public/bab
+# bahan film ukiran Masjid Quba, dibuat ulang menurut README.md
+public/ukiran

@@ -60,13 +60,13 @@ describe('graf navigasi Masjidil Haram', () => {
     const E = { ...G, edges: G.edges.map((e) => (e.kind === 'stairs' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
     const down = findPath(E, 'lt2_depan', 'g_fahd')!, access = findPath(G, 'lt2_depan', 'g_fahd', { accessible: true })!
     expect(esd(down).some((id) => id.endsWith('_turun_1'))).toBe(true); expect(esd(down).some((id) => id.includes('_naik_'))).toBe(false); expect(down).not.toContain('lift_0')
-    expect(access).toContain('lift_fahd_1'); expect(access).toContain('lift_fahd_0'); expect(access.some((id) => id.endsWith('_turun_1') || id.endsWith('_turun_0') || id === 'tangga_0')).toBe(false)
+    expect(access).toContain('lift_fahd_1'); expect(access).toContain('lift_fahd_0'); expect(access.some((id) => id.endsWith('_turun_1') || id.endsWith('_turun_0'))).toBe(false)
     // eskalator searah: naik tidak bisa lewat eskalator turun
     const up = findPath(E, 'g_fahd', 'lt2_depan')!, i0 = up.findIndex((id) => id.endsWith('_naik_0')), i1 = up.findIndex((id) => id.endsWith('_naik_1'))
     expect(i0).toBeGreaterThan(-1); expect(i1).toBe(i0 + 1); expect(up.some((id) => id.includes('_turun_'))).toBe(false)
-    // dari balkon teras barat ke Ka'bah: sarana turun terdekat adalah lift atau tangga teras, bukan eskalator; pengguna kursi roda lewat lift
+    // dari balkon teras barat ke Ka'bah: sarana turun terdekat adalah lift sisi barat, bukan eskalator; pengguna kursi roda juga lewat lift
     const west = findPath(G, 'balkon', 'hajar')!
-    expect(west.includes('lift_0') || west.includes('tangga_0')).toBe(true); expect(west.some((id) => id.startsWith('esd_') || id.startsWith('esk_'))).toBe(false)
+    expect(west).toContain('lift_1'); expect(west.some((id) => id.startsWith('esd_') || id.startsWith('esk_'))).toBe(false)
     expect(findPath(G, 'balkon', 'hajar', { accessible: true })).toContain('lift_0')
   })
   test('pengalihan rute: eskalator dalam turun ditutup, rute beralih ke sarana lain; semua akses ditutup, tidak ada rute', () => {
@@ -129,38 +129,39 @@ describe('graf navigasi Masjidil Haram', () => {
         // di luar lubang, jarak bidang miring ke sisi bawah pelat tidak kurang dari tinggi bebas
         if (t < holeStart(i)) expect(slabY(i) - SLAB_T - i.h0 - t * (i.h1 - i.h0)).toBeGreaterThanOrEqual(HEADROOM - 0.2)
       }
-      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'teras' ? inPoly(x, z, RING_ROOF) : i.slab === 'perluasan' ? inKa(x, z) : i.slab === 'basemen' ? !inPoly(x, z, MAIN_OUTER) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} lubang di pelat`).toBe(true)
+      if (i.slab) for (const [x, z] of holeOf(i)) expect(i.slab === 'perluasan' ? inKa(x, z) : i.slab === 'basemen' ? !inPoly(x, z, MAIN_OUTER) : inPoly(x, z, MAIN_OUTER) && !inPoly(x, z, MATAF_POLY), `${i.id} lubang di pelat`).toBe(true)
       expect(inclineHeight(i, i.bottom[0], i.bottom[1])).toBeCloseTo(i.h0)
       expect(inclineHeight(i, i.top[0], i.top[1])).toBeCloseTo(i.h1)
       expect(along(i, (i.bottom[0] + i.top[0]) / 2, (i.bottom[1] + i.top[1]) / 2).t).toBeCloseTo(0.5)
     }
     const deg = (id: string) => (slopeOf(INCLINES.find((i) => i.id === id)!) * 180) / Math.PI
-    expect(deg('tangga')).toBeGreaterThan(25); expect(deg('tangga')).toBeLessThan(35)
-    // ramp 1:7 (sekitar 8°): jauh lebih landai daripada tangga
-    expect(deg('ramp')).toBeGreaterThan(7.5); expect(deg('ramp')).toBeLessThan(8.5)
+    // Jembatan Ajyad 1:7 (sekitar 8°): jauh lebih landai daripada tangga
+    expect(deg('ajyad')).toBeGreaterThan(7.5); expect(deg('ajyad')).toBeLessThan(8.5)
     expect(inPoly(-84.75, 34.4, RING_OUTER)).toBe(true)
   })
-  test('rute ke lantai atas: biasa boleh lewat tangga; aksesibilitas tanpa eskalator dan tangga, lift jalur utama dan ramp alternatif; semua akses mekanis mati, tangga dan ramp tetap bisa', () => {
+  test('tangga teras barat dan ramp ruang shalat barat (karangan, tidak ada di peta) tidak kembali', () => {
+    expect(INCLINES.some((i) => /teras barat|shalat barat/.test(i.name))).toBe(false)
+    // di dalam bangunan lama tidak ada tangga dari lantai dasar ke lantai atas selain tangga Gerbang Raja Fahd
+    expect(INCLINES.filter((i) => i.h0 >= 0 && i.slab === 'lantai2').map((i) => i.id).sort()).toEqual(['fahd_s2', 'fahd_u2'])
+  })
+  test('rute ke lantai atas: kursi roda hanya lewat lift; tanpa mesin, tangga Gerbang Raja Fahd tetap bisa', () => {
     const access = findPath(G, 'mataf_w', 'lt2_barat', { accessible: true })!
     for (const e of access.slice(1).map((id, k) => [access[k], id])) {
       const edge = G.edges.find((x) => (x.a === e[0] && x.b === e[1]) || (x.b === e[0] && x.a === e[1]))!
-      expect(['walk', 'lift', 'ramp']).toContain(edge.kind)
+      expect(['walk', 'lift']).toContain(edge.kind)
     }
-    // kursi roda: lift jalur utama, juga ketika ramp jauh lebih dekat (dari Gerbang Umrah ke ruang shalat lantai 2)
-    const wheel = findPath(G, 'umrah', 'lt2_barat', { accessible: true })!
-    expect(wheel).toContain('lift_1'); expect(wheel).not.toContain('ramp_0')
-    // rute biasa dari tempat yang sama boleh lewat ramp
-    expect(findPath(G, 'umrah', 'lt2_barat')).toContain('ramp_1')
-    // lift ditutup: rute kursi roda beralih ke ramp sebagai alternatif
+    const sambungan = (r: string[]) => r.slice(1).map((id, k) => G.edges.find((x) => (x.a === r[k] && x.b === id) || (x.b === r[k] && x.a === id))!.kind)
+    expect(findPath(G, 'umrah', 'lt2_barat', { accessible: true })).toContain('lift_1')
+    expect(findPath(G, 'umrah', 'lt2_barat')).toBeTruthy()
+    // semua lift ditutup: kursi roda masih punya jalan lewat ramp di luar bangunan (Syubaikah atau Ajyad), yang ada di peta
     const liftOff = { ...G, edges: G.edges.map((e) => (e.kind === 'lift' ? { ...e, closed: true } : e)) }
-    expect(findPath(liftOff, 'umrah', 'lt2_barat', { accessible: true })).toContain('ramp_1')
+    expect(sambungan(findPath(liftOff, 'umrah', 'lt2_barat', { accessible: true })!)).toContain('ramp')
     // setiap tujuan di peta tetap terjangkau dengan rute kursi roda (kecuali mezanin Pintu 15 Mas'a, mezanin dan basemen sayap Raja Fahd: di peta hanya tangga dan eskalator yang sampai ke sana), dan tidak ada yang memakai ramp selama lift tersedia
-    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); const mez = p.id.startsWith('mz_') || p.id === 'pm_15_dalam' || p.id.startsWith('bf_') || PINTU_BAWAH.some((q) => p.id === `pt_${q.no}`); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: !mez }); if (!r) continue; const i = r!.indexOf('ramp_0'); expect({ to: p.id, lewatRamp: i >= 0 && (r![i + 1] === 'ramp_1' || r![i - 1] === 'ramp_1') }).toEqual({ to: p.id, lewatRamp: false }) }
-    // dari teras selatan turun ke Mataf: tangga lebih dekat daripada eskalator
-    expect(findPath(liftOff, 'teras_s', 'mataf_w')).toContain('tangga_0')
+    for (const p of NAV_PLACES) { const r = findPath(G, HOTEL_NODE, p.id, { accessible: true }); const mez = p.id.startsWith('mz_') || p.id === 'pm_15_dalam' || p.id.startsWith('bf_') || PINTU_BAWAH.some((q) => p.id === `pt_${q.no}`); expect({ to: p.id, ok: !!r }).toEqual({ to: p.id, ok: !mez }) }
+    // tanpa lift dan eskalator: dari Mataf ke balkon lewat tangga Gerbang Raja Fahd, dan sebaliknya
     const noMachines = { ...G, edges: G.edges.map((e) => (e.kind === 'escalator' || e.kind === 'lift' ? { ...e, closed: true } : e)) }
-    expect(findPath(noMachines, 'mataf_w', 'balkon')).toContain('tangga_1')
-    expect(findPath(noMachines, 'umrah_b', 'balkon', { accessible: true })).toContain('ramp_1')
+    expect(findPath(noMachines, 'mataf_w', 'balkon')!.some((id) => id.startsWith('tgf_'))).toBe(true)
+    expect(findPath(noMachines, 'balkon', 'mataf_w')!.some((id) => id.startsWith('tgf_'))).toBe(true)
     // Mataf 4,9 m di bawah lantai dasar dan tidak punya ramp: tanpa lift, kursi roda memang tidak bisa turun ke sana
     expect(findPath(noMachines, 'umrah_b', 'mataf_w', { accessible: true })).toBeNull(); expect(findPath(G, 'umrah_b', 'mataf_w', { accessible: true })).toContain('lift_m')
   })

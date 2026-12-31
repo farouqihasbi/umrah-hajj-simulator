@@ -1,4 +1,4 @@
-import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, inPoly, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
+import { AISLES, FAHD, FAHD_ESC, FAHD_HALL, FAHD_NAVE_END, GATES, HH, MAIN_OUTER, MATAF_POLY, RING, RING_ROOF, RING_SIDES, distPoly, distSeg, fromFahd, hallCells, inFahd, inPoly, toFahd, underRoof, upperWingCells, type HallCol, type Pt } from '../config/haram'
 import { INNER_ESC, INNER_FOOT, innerAt, roofWells } from '../config/haramEscalators'
 import { MEN_ROWS, PRAYER_SECTORS, SAF_GAP, WOMEN_FROM, sectorAngle, sectorHalf, type PrayerSector } from '../config/haramPrayer'
 import { zoneOf, type ZoneId } from '../config/haramZones'
@@ -88,10 +88,10 @@ export const hallCoffers = (): Coffer[] => coffersOf(CELLS, hallArches(), 0)
 // ---------- lantai atas sayap Raja Fahd: lengkungan kisi 5 m setinggi ruangnya, dan sisi dalam tiga kubah ----------
 /**
  * Ukuran lantai atas sayap (tools/rhino/interior.json): tinggi ruang dari lantai atas ke plafon, tinggi awal lengkung `riwaq5a`,
- * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
+ * garis tengah tiang, dan ukuran sisi dalam kubah (`kubah`, dinaikkan setinggi pendentif muqarnasnya: tools/rhino/ukiran_lain.py). Tinggi lantai dasar 9,80 dari Saudipedia; awal lengkung 5,3 = tinggi tiang lantai atas 4,70
  * (koran Al-Jazirah, docs/UKURAN.md) ditambah kapital 0,6; sisanya PERKIRAAN.
  */
-export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 5.9, domeDrum: 3, domeTop: 10, domeWindows: 32 } as const
+export const ATAS = { h: DECOR.ceil2 - UPPER_Y, spring: 6.2, spring0: 5.9, domeDrum: 3, domeTop: 11.9, domeWindows: 32 } as const
 let UP_ARCHES: HallArch[] | null = null
 /** lengkungan lantai atas sayap: di antara tiang kisi 5 m yang bersebelahan; di petak kubah hanya tepi petaknya yang berlengkung */
 export const upperArches = (): HallArch[] => (UP_ARCHES ??= archesOf(upperWingCells(), UPPER_Y))
@@ -130,7 +130,8 @@ export function aisleArches(): AisleArch[] {
     for (let d = LORONG.first; d < len; d += 1) {
       if (d - last < LORONG.step) continue
       const c: Pt = [a[0] + u[0] * d, a[1] + u[1] * d], piers = [-1, 1].map((k): Pt => [c[0] + n[0] * off * k, c[1] + n[1] * off * k]) as [Pt, Pt]
-      const ok = piers.every(([x, z]) => underRoof(x, z) && distPoly(x, z, MATAF_POLY) > 9 && distPoly(x, z, MAIN_OUTER) > 4 && colGap(x, z) > 2.3 && facGap(x, z) > 1.6 && !tall(x, z))
+      // lorong di bawah teras berlangit-langit sendiri yang lebih rendah (config/lorongMataf.ts)
+      const ok = piers.every(([x, z]) => underRoof(x, z) && !inPoly(x, z, RING_ROOF) && distPoly(x, z, RING_ROOF) > 3.6 && distPoly(x, z, MATAF_POLY) > 9 && distPoly(x, z, MAIN_OUTER) > 4 && colGap(x, z) > 2.3 && facGap(x, z) > 1.6 && !tall(x, z))
         && distPoly(c[0], c[1], MATAF_POLY) > 9 && !tall(c[0], c[1])
       // lorong lain yang bersilangan tidak boleh tertutup pilar
       const cross = AISLES.some(([p, q]) => (p !== a || q !== b) && piers.some(([x, z]) => distSeg(x, z, p, q) < 3.2))

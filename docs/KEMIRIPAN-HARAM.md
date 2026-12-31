@@ -5,7 +5,7 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 57 persen** (27 dari 47 ciri). Sebelum tahap dinding Mataf: 46 persen.
+**Nilai sekarang: 76 persen** (35,5 dari 47 ciri). Sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
@@ -14,20 +14,20 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Ka'bah | 83 persen |
 | Gerbang besar | 43 persen |
 | Menara | 50 persen |
-| Sisi Mas'a | 60 persen |
-| Ujung Safa | 50 persen |
-| Ujung Marwah | 75 persen |
-| Sisi melengkung luar | 0 persen |
+| Sisi Mas'a | 90 persen |
+| Ujung Safa | 100 persen |
+| Ujung Marwah | 100 persen |
+| Sisi melengkung luar | 100 persen |
 | Atap | 75 persen |
-| Lorong lantai atas | 33 persen |
+| Lorong lantai atas | 92 persen |
 | Lorong lantai Mataf | 50 persen |
 
 ## Urutan pengerjaan yang diusulkan
 
 1. **Dinding sekeliling Mataf**: selesai dan tayang.
-2. **Lorong lantai atas**: langit-langit bintang biru, pilar bersudut berkepala sarang tawon.
-3. **Sisi Mas'a, ujung Safa dan Marwah**: tiang bulat berkaki gembung, kisi gelap, bidang putih berukir.
-4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda.
+2. **Lorong lantai atas**: selesai dan tayang. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
+3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai dan tayang.
+4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda. Selesai dan tayang.
 5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
 
 **Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya; dan apakah tingkat lengkung putih-emas di atas dinding Mataf dipertahankan (sesuai tinggi 21 m di peta) atau diganti.
@@ -63,23 +63,23 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |
 | Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; perlu keputusan |
 | Sisi Mas'a | Lengkung tinggi berselang batu belang | 1 |  |
-| Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 0 |  |
-| Sisi Mas'a | Kisi gelap dan bidang putih berukir | 0,5 | kisinya masih emas |
+| Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 1 |  |
+| Sisi Mas'a | Kisi gelap dan bidang putih berukir | 1 | ukirannya gambar, bukan pahatan |
 | Sisi Mas'a | Dinding puncak bercelah | 1 |  |
-| Sisi Mas'a | Pintu berkanopi dan tangga luar | 0,5 |  |
-| Ujung Safa | Dinding membulat, tiga lengkung besar, relung sempit di sela | 0,5 | tanpa tiang, relungnya sederhana |
-| Ujung Safa | Kubah landai di atas leher | 0,5 | di gambar lehernya terbuka bertiang |
+| Sisi Mas'a | Pintu berkanopi dan tangga luar | 0,5 | kanopi hijau sudah ada; tangga luar hanya di Pintu 15, bentuknya berbeda |
+| Ujung Safa | Dinding membulat, tiga lengkung besar, relung sempit di sela | 1 | dindingnya tujuh bidang datar yang mengikuti busur; di gambar juga bersegi |
+| Ujung Safa | Kubah landai di atas leher | 1 |  |
 | Ujung Marwah | Atap segi delapan berjendela bertiga | 1 |  |
-| Ujung Marwah | Tiga lengkung bertiang, balkon putih di dalamnya | 0,5 | tanpa tiang dan balkon |
-| Sisi melengkung luar | Tiga lengkung batu kelabu muda berlapis dengan konsol sarang tawon | 0 | masih dinding marmer biru berjendela emas |
-| Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 0 |  |
+| Ujung Marwah | Tiga lengkung bertiang, balkon putih di dalamnya | 1 | jendela balkonnya gambar, tidak berlubang |
+| Sisi melengkung luar | Tiga lengkung batu kelabu muda berlapis dengan konsol sarang tawon | 1 | Gerbang Al-Quds, Al-Hudaybiyah dan Ajyad; Ajyad hanya dua lengkung karena jembatan pendek masuk di tempat lengkung ketiga |
+| Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 1 | di ruas dinding yang sempit deretnya tiga jendela |
 | Atap | Tiga kubah cokelat berleher belang | 1 |  |
 | Atap | Blok mesin polos di sekeliling cincin | 0,5 | baru sebagian |
-| Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 0 | panel krem polos |
-| Lorong lantai atas | Balok berlapis pita kerawang | 0,5 | tanpa kerawang |
-| Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 0 |  |
-| Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 0,5 | sisi dalamnya belum berukir |
-| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuknya lain |
-| Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 0,5 | garisnya merah bata |
+| Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 1 | satu kubah cekung per ubin; kubah-kubah kecil di sekelilingnya digambar datar |
+| Lorong lantai atas | Balok berlapis pita kerawang | 1 |  |
+| Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 1 |  |
+| Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 1 |  |
+| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuk dan hiasannya sesuai, tetapi panelnya tidak tembus pandang |
+| Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 1 |  |
 | Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 0,5 | kotaknya polos |
 | Lorong lantai Mataf | Pilar segi delapan beralas hitam | 0,5 | persegi |

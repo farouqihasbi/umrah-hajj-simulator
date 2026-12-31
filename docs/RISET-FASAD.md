@@ -43,7 +43,7 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 - Dua menara marmer mengapit, masing-masing dengan jendela ramping berpuncak runcing dan lampu dinding.
 - Di permainan: lebar 24 m dan tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `docs/RISET-MENARA.md`). Gerbang yang lebih kecil 25 m.
 
-**Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah, Al-Fath, Ajyad (5), Al-Hudaybiyah dan Al-Quds memakai bentuk yang sama karena foto dekatnya belum ada.
+**Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah dan Al-Fath memakai bentuk yang sama karena foto dekatnya belum ada. Ajyad (5), Al-Hudaybiyah dan Al-Quds sejak 2026-12-31 mengikuti gambar F12, lihat "Sisi melengkung" di bawah.
 Bentuk gerbang-gerbang itu yang sebenarnya **belum dipastikan**, kecuali Gerbang Raja Fahd (lihat bagiannya di bawah).
 
 ## Bab Ajyad (Pintu 3, lantai atas)
@@ -65,6 +65,36 @@ Foto dekat dinding timur Mas'a dari pelataran **belum ditemukan**. Yang terbaca 
 | Kubah segi delapan di atas ujung Marwah, garis tengah ±28 m | F3, F4 | ditambahkan dengan model kubah yang sudah ada |
 
 **Perkiraan**: ukuran dan hiasan di dalam lengkung, warna batunya (disamakan dengan dinding F1), bentuk pintu bernomor dan kedua gerbang, tinggi kubah Marwah.
+
+## Muka luar Mas'a (2026-12-31)
+
+Gambar acuan F12 (45 gambar kiriman pemilik; daftar di `KEMIRIPAN-HARAM.md`) memperlihatkan muka luar Mas'a dari dekat. **Hanya dilihat**; bentuk dan gambarnya dibuat sendiri. Tata letak, jumlah dan letak pintu tetap dari peta dan foto udara di atas.
+
+| Bagian | Di gambar F12 | Di permainan |
+|---|---|---|
+| Di antara lengkung | tiang bulat berkaki gembung, berkepala alur, di depan pilar marmer biru | sama, satu tiang di tiap batas petak |
+| Lengkung | batu belang hitam-putih, bidang putih berukir di sekelilingnya, blok berbunga di atas kepala tiang | sama |
+| Isi lengkung | kisi gelap berpaku emas; ambang ceruk; bidang gelap berbintang; tiga jendela bertingkat; pintu kisi tinggi | sama |
+| Puncak dinding | pita biru, lis, tembok putih berukir dengan empat bukaan, penutup biru | sama |
+| Ujung Safa | lengkung besar berselang relung berbingkai belang; jendela lebar di bawah; kubah landai di atas leher terbuka bertiang | sama; dua belas tiang di leher kubah |
+| Ujung Marwah | tiga lengkung bertiang di antara dua pilar biru, balkon putih, deret jendela bertiga, pintu berkanopi hijau di kedua tepi | sama; kedua pintu tepinya **hiasan** karena tidak ada di peta |
+
+**Perkiraan**: semua tinggi bagian, dihitung dari gambar dengan pembanding tinggi dinding 30 m; warna; bentuk petak pintu bernomor, gerbang An-Nabi dan As-Salam, serta muka masuk Al-Arqam dan tangga Marwah, yang tidak terlihat jelas di gambar.
+
+## Sisi melengkung (2026-12-31)
+
+Gambar F12 memperlihatkan sisi luar yang melengkung dari batu kelabu muda, tanpa marmer biru. **Hanya dilihat**; bentuk dan gambarnya dibuat sendiri.
+
+| Bagian | Di gambar F12 | Di permainan |
+|---|---|---|
+| Batu dinding | ubin kelabu muda, sebagian lebih gelap; alas hitam | sama |
+| Gerbang | muka datar yang menonjol, tiga lengkung runcing sama besar, tiap lengkung dalam bingkai bertingkat | sama di Al-Quds dan Al-Hudaybiyah; Ajyad dua lengkung |
+| Lengkung | empat lapis batu, berdiri di atas konsol sarang tawon | sama |
+| Di atas lengkung | bidang ukiran halus dan lis sarang tawon | sama |
+| Di balik lengkung | dinding dengan pintu dan jendela lebar di tengah | sama; pintu kiri dan kanan dibuka |
+| Di samping gerbang | deret jendela kecil berpuncak bertingkat, ambang berukir, bukaan rendah lebar di bawahnya | sama; bukaan rendahnya digambar sebagai pintu kaca gelap yang tertutup |
+
+**Perkiraan**: semua ukuran, dihitung dari gambar dengan pembanding tinggi dinding 21 m; gerbang mana yang berbentuk begini (gambar tidak menyebut namanya); batu kelabu muda juga dipakai di ruas Gerbang Umrah, Al-Fath dan Raja Abdulaziz, sedangkan ketiga gerbang itu sendiri belum diubah. Sayap Raja Fahd tetap marmer biru.
 
 ## Ujung Safa (2026-12-28)
 
@@ -178,6 +208,20 @@ F12 = 45 gambar model 3D kiriman pemilik proyek (2026-12-30), hanya dilihat bent
 **Perkiraan**: semua ukuran selain jarak lengkungnya, diperkirakan dari perbandingan di gambar.
 **Berbeda dari F12**: di gambar tidak ada tingkat lengkung lagi di atas atap yang menjorok. Di permainan ada, karena tinggi atap 21 m diambil dari peta. Menunggu keputusan pemilik.
 **Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11 dan F12. Foto sisi timur yang lebih baru belum ditemukan.
+
+## Lorong di balik dinding Mataf (2026-12-31)
+
+| Bagian | Sumber | Di permainan |
+|---|---|---|
+| Letaknya: tepat di balik dinding Mataf, setinggi puncak serambi Utsmani | F12 | lantai dasar di bawah teras, lebar 15 sampai 20 m |
+| Lorong bebas tiang kecil, dibatasi pilar lebar bersudut terpotong | F12 | satu pilar di tiap modul fasad, 2,2 × 1,8 m |
+| Pilar bernat mendatar, berbingkai, beralas hitam, berkepala sarang tawon | F12 | kepala tiga susun, mulai 6,5 m |
+| Langit-langit berpetak: bingkai bertingkat dengan pita kerawang, celah hitam dan pita sulur | F12 | bingkai mulai 8,6 m, bidang bintang 9,42 m |
+| Bidang bintang krem bergaris biru, kubah segi delapan biru | F12 | ubin ±4 m, digambar sendiri |
+| Lantai pucat berbintik mengilap dengan dua garis hitam melengkung | F12 | garis selebar 0,32 m |
+| Pagar bertiang putih dan panel gelap di tepi lubang | F12 | di sekeliling lubang tangga ke Mataf |
+
+**Perkiraan**: semua ukurannya, dari perbandingan di gambar dan tinggi pelat yang sudah ada.
 
 ## Atap masjid lama (2026-12-28)
 

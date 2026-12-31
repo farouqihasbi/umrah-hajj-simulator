@@ -8,8 +8,8 @@ const node = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
 test('zona simpul: lantai dasar, teras, dan ruang shalat lantai 2 dibedakan dari letaknya', () => {
   expect(zoneOfNode(node('mataf_w'))).toBe('mataf'); expect(zoneOfNode(node('abdulaziz_a'))).toBe('dasar')
   expect(zoneOfNode(node('balkon'))).toBe('teras')
-  expect(zoneOfNode(node('tangga_1'))).toBe('teras')
-  expect(zoneOfNode(node('ramp_1'))).toBe('lantai2')
+  expect(zoneOfNode(node('teras_sudut'))).toBe('teras')
+  expect(zoneOfNode(node('lt2_lengkung'))).toBe('lantai2')
   expect(zoneOfNode(node('lt2_barat'))).toBe('lantai2')
   for (const id of ['ka_kubah', 'ka_gerbang_dalam', 'ka_pandang', 'ka_lift1']) expect(zoneOfNode(node(id))).toBe('utara')
 })

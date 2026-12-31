@@ -1,5 +1,5 @@
 import { offsetRing } from './atap'
-import { MAIN_OUTER, MATAF_POLY, distPoly, hallColumns, inPoly, type Pt } from './haram'
+import { MAIN_OUTER, MATAF_POLY, distPoly, hallCells, inPoly, ringCells, type Pt } from './haram'
 import { DOWN, SLAB_T, TURUN_BASEMEN, along, holesIn, inclineHeight, runOf } from './haramStairs'
 import { LIFT_TIMUR, MATAF_Y } from './turunMataf'
 import { WORLD } from './world'
@@ -49,9 +49,9 @@ export function basementWalls(): [Pt, Pt][] {
 export const inBasement = (x: number, z: number) => inPoly(x, z, BASEMENT)
 export const inCorridor = (x: number, z: number) => inBasement(x, z) && !inPoly(x, z, MATAF_POLY)
 
-/** tiang lorong: menerus dari tiang ruang salat di atasnya, dikurangi yang berdiri di jalur masuk tangga */
+/** tiang lorong: di kisi tiang bangunan lama (di bawah teras, lantai atasnya memakai pilar lebar), dikurangi yang berdiri di jalur masuk tangga */
 let COLS: Pt[] | null = null
-export const basementColumns = (): Pt[] => (COLS ??= hallColumns().filter(([x, z]) => inCorridor(x, z) && distPoly(x, z, BASEMENT) > 1
+export const basementColumns = (): Pt[] => (COLS ??= [...ringCells(), ...hallCells().filter((c) => c.g)].map((c) => c.p).filter(([x, z]) => inCorridor(x, z) && distPoly(x, z, BASEMENT) > 1
   && !DOWN.some((i) => { const { t, s } = along(i, x, z), m = t * runOf(i); return m > -4 && m < runOf(i) + 1 && s < i.width / 2 + 1.1 })))
 
 /** tinggi permukaan jalan turun di titik ini, atau null */

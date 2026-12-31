@@ -13,8 +13,8 @@ export interface AccessZone { id: ZoneKey; name: string; open: boolean; via: str
 export const HARAM_ACCESS: AccessZone[] = [
   { id: 'mataf', name: 'Lantai Mataf: pelataran tawaf dan lorong di sekelilingnya', open: true, via: 'tangga, eskalator dan lift dari lantai dasar', note: 'beda tingginya perkiraan; basemen di luar lorong belum dibuat' },
   { id: 'dasar', name: 'Lantai dasar: ruang shalat, Mas\'a', open: true, via: 'gerbang' },
-  { id: 'teras', name: 'Lantai atas: teras di atas serambi Mataf', open: true, via: 'eskalator, lift, tangga' },
-  { id: 'lantai2', name: 'Lantai atas: ruang shalat lantai 2', open: true, via: 'ramp, atau dari teras lewat deret lengkung', note: 'tata ruang interpretatif' },
+  { id: 'teras', name: 'Lantai atas: teras di atas serambi Mataf', open: true, via: 'lift sisi barat, atau eskalator dan tangga Gerbang Raja Fahd lewat ruang shalat lantai 2' },
+  { id: 'lantai2', name: 'Lantai atas: ruang shalat lantai 2', open: true, via: 'eskalator dan tangga Gerbang Raja Fahd, atau dari teras lewat deret lengkung', note: 'tata ruang interpretatif' },
   { id: 'masaa1', name: "Lantai satu Mas'a", open: true, via: 'eskalator dan lift Gerbang 16 Al-Arqam, tangga dan lift Marwah', note: 'bentuk bangunan naiknya dan letak persis liftnya perkiraan' },
   { id: 'lantai3', name: 'Lantai 3', open: false, via: '-', note: 'belum dimodelkan' },
   { id: 'atap', name: 'Atap masjid', open: true, via: 'tangga, eskalator dan lift Gerbang Raja Fahd', note: "letak lajur kereta golf dan loket perkiraan; atap Mas'a belum dibuka" },

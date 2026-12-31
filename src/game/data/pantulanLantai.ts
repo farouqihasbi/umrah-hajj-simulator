@@ -1,4 +1,5 @@
 import { MAIN_OUTER, MATAF_POLY, hallCells, inPoly, type Pt } from '../config/haram'
+import { petakLangit, pilarLorong, pilarDalam } from '../config/lorongMataf'
 import { DECOR, hallLamps } from './haramDecor'
 import { SPAN, aisleLamps, hallCoffers } from './haramInterior'
 
@@ -14,7 +15,7 @@ export const PETA_LANTAI = (() => {
 /** jari-jari tiang di peta: bangunan lama, sayap Raja Fahd (sedikit lebih lebar daripada batangnya karena alasnya ikut terpantul) */
 export const TIANG_PETA = [0.45, 0.55] as const
 /** terang plafon di peta (0 sampai 255) */
-export const TERANG = { langit: 90, datar: 62, balok: 24, pelipit: 60, celah: 255, ukir: 90 } as const
+export const TERANG = { langit: 90, datar: 62, balok: 24, pelipit: 60, celah: 255, ukir: 90, bintang: 130 } as const
 /** letak celah lampu di petak plafon bangunan lama, sebagai bagian dari setengah lebar petak (bukaan 3,59 dari bentang 5,03; docs/UKURAN.md) */
 export const CELAH = { luar: 0.7, dalam: 0.6 } as const
 
@@ -40,6 +41,12 @@ export function petaPantulan(n: number): Uint8Array<ArrayBuffer> {
       if (m <= 1) out[at] = m > CELAH.luar + 0.03 ? TERANG.balok : c.g ? TERANG.ukir : m > CELAH.luar ? TERANG.pelipit : m > CELAH.dalam ? TERANG.celah : TERANG.ukir
     })
   }
+  // lorong di bawah teras: bidang bintangnya terang, bingkainya lebih teduh; pilar lebarnya ikut terpantul
+  for (const p of petakLangit()) tiap(p.x, p.z, Math.hypot(p.hw, p.hd), (dx, dz, at) => {
+    const u = p.hw - Math.abs(dx * Math.cos(p.ry) - dz * Math.sin(p.ry)), v = p.hd - Math.abs(dx * Math.sin(p.ry) + dz * Math.cos(p.ry)), m = Math.min(u, v)
+    if (m >= 0) out[at] = m > 1 ? TERANG.bintang : TERANG.balok
+  })
+  for (const p of [...pilarLorong(), ...pilarDalam()]) tiap(p.x, p.z, Math.hypot(p.hw, p.hd), (dx, dz, at) => { if (Math.abs(dx * Math.cos(p.ry) - dz * Math.sin(p.ry)) < p.hw && Math.abs(dx * Math.sin(p.ry) + dz * Math.cos(p.ry)) < p.hd) out[at + 1] = 255 })
   for (const [x, z] of [...hallLamps(), ...aisleLamps().map(({ p }): Pt => [p[0], p[2]])]) tiap(x, z, 0.6, (dx, dz, at) => { if (Math.hypot(dx, dz) < 0.6) out[at] = TERANG.celah })
   for (const { p: [x, z], g } of hallCells()) { const r = TIANG_PETA[g]; tiap(x, z, r + 1 / k, (dx, dz, at) => { out[at + 1] = Math.max(out[at + 1], Math.round(255 * Math.min(1, Math.max(0, (r - Math.hypot(dx, dz)) * k + 0.5)))) }) }
   return out
