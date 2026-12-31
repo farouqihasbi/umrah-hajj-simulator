@@ -109,12 +109,12 @@ export function useNabawiLuarLight(night: boolean) {
     cahaya.emissiveIntensity = night ? 1.7 : 0.7; m.emissiveMap = m.map; m.emissive.set('#fff0d8'); m.emissiveIntensity = night ? 0.42 : 0.12; m.needsUpdate = true
   }, [materials, night])
 }
-/** Masjid Quba: lampu, dan tenda halaman yang tembus cahaya siang */
+/** Masjid Quba: jendela kubah yang menyala, bayangan kubahnya, dan pantulan lampu di malam hari */
 export function useQubaLight(night: boolean) {
   const { materials } = useGLTF(QUBA_URL)
   useEffect(() => {
-    const { cahaya, tenda, quba } = materials as Record<string, THREE.MeshStandardMaterial>
-    cahaya.emissiveIntensity = night ? 1.7 : 0.9; tenda.emissiveIntensity = night ? 0.25 : 1
+    const { cahaya, quba } = materials as Record<string, THREE.MeshStandardMaterial>
+    cahaya.emissiveIntensity = night ? 1.7 : 0.9
     // kubahnya terbuka di bawah: tanpa DoubleSide matahari menembus sisi depannya
     quba.shadowSide = THREE.DoubleSide
     // malam: pantulan lampu di sisi yang membelakangi cahaya, seperti Masjid Nabawi

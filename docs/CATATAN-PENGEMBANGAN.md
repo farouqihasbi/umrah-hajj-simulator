@@ -2209,12 +2209,15 @@ Cabang `claude/haram-sisi-lengkung`, dari `main` (`25a7758`). Permintaan pemilik
 - **Belum**: gerbang Umrah, Al-Fath dan Raja Abdulaziz masih bentuk lama. Belum diuji di HP sungguhan dan Safari.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB.
 
-## Bahan untuk tahap Masjid Quba berikutnya (diterima 2026-12-31, belum dikerjakan)
+## Ruang dalam Masjid Quba menurut gambar pemilik (2026-12-31)
 
-17 gambar model 3D dari pemilik, dilihat saja dan tidak disimpan di repo:
+Cabang `claude/quba-dalam`, menunggu persetujuan. Acuannya 17 gambar model 3D dari pemilik ([Q10] di `docs/UKURAN.md`), dilihat saja dan tidak disimpan di repo.
 
-- **Ruang salat**: lengkung besar ke arah halaman, lampu gantung dua lingkaran berkipas, pilar granit gelap berkepala stalaktit, karpet merah, lemari kayu.
-- **Dinding samping**: pintu merah-emas di dalam ceruk stalaktit, tugu marmer bergulung di atas alas bertingkat.
-- **Dinding kiblat**: mihrab, mimbar marmer putih, lemari kayu, bidang kaligrafi hijau (**menunggu berkas yang diperiksa pemilik**).
-- **Luar**: pagar, tangga, pohon kurma, muka ke halaman, pandangan dari udara, denah dari atas.
-- **Kubah**: susunan gambar hijau di langit-langitnya.
+- **Bentuk dari kode**: `render/madinah/qubaDalamGeo.ts` (bentuk), `qubaDalamTex.ts` (satu lembar gambar, karpet, lantai halaman), `QubaDalam.tsx`; letaknya di `qubaModules.ts`, ukurannya di `config/quba.ts`. Isinya dinding kiblat, mimbar, lampu dua lingkaran berkipas, 20 lemari tinggi, balkon, langit-langit kubah, karpet merah, lantai halaman hitam putih, dan satu lengkung besar di tepi selatan halaman.
+- **Ukiran NURBS dan SubD** (permintaan pemilik): `tools/rhino/ukiran_quba.py` membuat muqarnas relung mihrab (empat tingkat, tujuh sel, tangkai gantung), muqarnas kepala tiang (tiga tingkat, lima sel tiap muka), kepala tiang kecil mihrab, serta tritisan dan mahkota daun mimbar. Semuanya permukaan NURBS yang ditulis ke `tools/rhino/out/ukir_*.3dm`. Daun mahkotanya jaring kendali yang dihaluskan Catmull-Clark (SubD) di Blender. Rhino sendiri tidak dijalankan (hanya ada di Windows); berkasnya dibuat dengan `rhino3dm` dan belum dibuka di Rhino.
+- **Blender**: `build_quba.py` merakitnya ke `quba.glb` bersama hitungan cahaya, dan cahaya seluruh modul Quba dihitung ulang dengan susunan yang baru. Muka kepala tiang yang halus difoto lalu dipasang sebagai gambar untuk jarak jauh. Modul lama yang sudah diganti (mihrab, mimbar, lampu, tenda, papan, medali) dikeluarkan; berkasnya 1.226 KB (sebelumnya 1.234 KB).
+- **Film**: `tools/blender/film_ukiran_quba.py` lalu `video/src/Ukiran.tsx` (komposisi `UkiranQuba`). Tidak dipasang di situs.
+- **Beban** (kualitas tinggi, 1280 × 720): paling berat 254 ribu segitiga (pandangan ke halaman); mihrab 102 ribu, dari dekat 108 ribu. Batasnya 300 ribu.
+- **Kekurangan**: ukuran perkiraan; bidang kaligrafi kosong menunggu berkas yang diperiksa pemilik; balkon hanya dilihat; papan "Area Shalat Pria" pindah ke lengkung samping supaya mihrab terlihat; belum diuji di HP sungguhan dan Safari. Foto [Q8] memperlihatkan karpet krem, lampu tiga cincin, marmer merah dan tenda; di sini mengikuti gambar pemilik.
+
+**Belum dikerjakan dari 17 gambar itu**: pintu merah-emas di dalam ceruk stalaktit dan tugu marmer bergulung di dinding samping; pagar, tangga dan pohon kurma di luar; lingkungan sekitarnya menurut denah dari atas.

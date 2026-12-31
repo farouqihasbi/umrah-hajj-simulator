@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { BALKON, LEMARI, QUBA_BAY, QUBA_PIER } from '../../config/quba'
-import { KumpulUmum, lancip, sarangTawon, type Lembar, type Tingkat, type V2, type V3 } from '../haram/kumpul'
+import { KumpulUmum, lancip, type Lembar, type Tingkat, type V2, type V3 } from '../haram/kumpul'
 
 /**
  * Isi ruang dalam Masjid Quba menurut gambar kiriman pemilik proyek (17 gambar, 2026-12-31; dilihat saja, tidak disimpan): dinding kiblat bermihrab, mimbar, lampu dua lingkaran berkipas,
@@ -93,11 +93,8 @@ export function dindingKiblat(sisi: number): Dua {
   q.empat([[-O, 0.12, 0.05], [O, 0.12, 0.05], [O, 0.12, -1.5], [-O, 0.12, -1.5]], [0, 1, 0], 'ceruk')
   // lis marmer antara karpet dan dinding
   q.empat([[-D, 0.115, 0], [D, 0.115, 0], [D, 0.115, 0.42], [-D, 0.115, 0.42]], [0, 1, 0], 'ceruk')
-  // relung setengah tabung, lalu setengah kubah yang mengikuti lengkung mukanya
-  const n = 10, zc = zb - 0.02, P = (r: number, y: number, i: number): V3 => { const t = (i / n) * Math.PI; return [r * Math.cos(t), y, zc - r * Math.sin(t)] }, prof: V2[] = [[QD.relung, 0], [QD.relung, 0.9], ...lancip(QD.relung, QD.puncak - QD.awal, QD.awal, BAGI).slice(0, BAGI.length)]
-  for (let j = 1; j < prof.length; j++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI; q.empat([P(...prof[j - 1], i), P(...prof[j - 1], i + 1), P(...prof[j], i + 1), P(...prof[j], i)], [-Math.cos(t), -0.2, Math.sin(t)], j === 1 ? 'ceruk2' : 'ceruk', undefined, [i, i + 1, i + 1, i].map((k): V3 => [-Math.cos((k / n) * Math.PI), 0, Math.sin((k / n) * Math.PI)])) }
-  sarangTawon(q, ['putih', 'krem', 'teduh'], 0.12, Math.PI - 0.12, 3.15, 4.05, 9, 3, 0, 0.07, true, (u, v, d) => [(QD.relung - 0.01 - d) * Math.cos(u), v, zc - (QD.relung - 0.01 - d) * Math.sin(u)])
-  for (const s of [-1, 1]) q.putar(s * 1.12, zb + 0.09, [[0.15, 0], [0.15, 0.18], [0.09, 0.3], [0.085, 3.2], [0.1, 3.24], [0.09, 3.3], [0.17, 3.55], [0.17, 3.62]], 8, 'putih')
+  // relungnya sendiri (muqarnas, tudung, kepala tiang kecil) permukaan NURBS di quba.glb: qb_relung
+  for (const s of [-1, 1]) q.putar(s * 1.12, zb + 0.09, [[0.15, 0], [0.15, 0.18], [0.09, 0.3], [0.085, 3.18], [0.1, 3.21], [0.085, 3.27]], 8, 'putih')
   q.gambar('ukir', -Xb + 0.05, Xb - 0.05, Yb - 0.5, Yb - 0.14, zb + 0.01)
   // bidang kaligrafi dari atas ke bawah
   medali(q, 'medali', 0, 9.95, 0.62); bidang(q, 'panjang', 0, 8.45, 5.6, 0.62)
@@ -113,8 +110,7 @@ function mimbar(q: Kumpul) {
   // gapura pintu di depan: dua pilar, pintu ukir, bidang di atasnya, tritisan, dan mahkota
   for (const s of [-1, 1]) { q.kotak(s > 0 ? 0.42 : -w + 0.03, s > 0 ? w - 0.03 : -0.42, 0.25, 3.05, zp, L - 0.06, 'putih', undefined, false, false); if (r < 2) q.putar(s * 0.58, L - 0.03, [[0.1, 0.25], [0.1, 0.42], [0.06, 0.55], [0.055, 2.6], [0.12, 2.9], [0.12, 3.02]], r ? 5 : 8, 'putih') }
   q.gambar('pintu', -0.42, 0.42, 0.25, 3.05, L - 0.2); q.empat([[-0.42, 0.25, zp], [0.42, 0.25, zp], [0.42, 3.05, zp], [-0.42, 3.05, zp]], [0, 0, -1], 'kayuTua'); q.kotak(-w + 0.03, w - 0.03, 3.05, 3.68, zp, L - 0.04, 'putih'); q.gambar('ukir', -0.6, 0.6, 3.18, 3.56, L - 0.03)
-  q.kotak(-w - 0.06, w + 0.06, 3.68, 3.8, zp - 0.05, L + 0.04, 'pelipit'); q.kotak(-w - 0.12, w + 0.12, 3.8, 3.95, zp - 0.1, L + 0.1, 'pelipit')
-  for (const [a, b, n] of [[[-w - 0.1, L + 0.08], [w + 0.1, L + 0.08], [0, 0, 1]], [[-w - 0.1, zp - 0.08], [-w - 0.1, L + 0.08], [-1, 0, 0]], [[w + 0.1, zp - 0.08], [w + 0.1, L + 0.08], [1, 0, 0]]] as [V2, V2, V3][]) q.gerigi(a, b, 3.95, 0.26, 0.17, n, 'putih')
+  // tritisan bermuqarnas dan mahkota daunnya permukaan NURBS dan SubD di quba.glb: qb_ukir_mimbar
   // badan tangga: dinding miring berpanil di kedua sisi, pegangan kayu, dan pintu kecil di bawah lantai atas
   const y1 = 1.25, S: V2[] = [[0, 0.25], [zp, 0.25], [zp, y1], [zl, F + 0.72], [0, F + 0.72]], X = w - 0.09
   for (const s of [-1, 1]) for (const [x, n] of [[s * X, s], [s * (X - 0.12), -s]] as const) {
