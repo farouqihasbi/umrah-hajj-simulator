@@ -5,6 +5,8 @@ import { QB, QUBA_BAY, QUBA_BIG, QUBA_ENTRY, QUBA_GATE, QUBA_PIER, QUBA_SCREENS,
 import { H1 } from '../../data/hari1'
 import { MADINAH_STEPS, stepsFor } from '../../data/madinahMission'
 import { newMission, stepMission } from '../../logic/mission'
+import { LUAR } from '../../config/qubaLuar'
+import { BENTUK_KUBAH } from './qubaLuarGeo'
 import { PLAYER } from '../../config/world'
 import { QUBA_MODULES, qubaMods, qubaSlabs, type QubaModName } from './qubaModules'
 
@@ -31,10 +33,10 @@ test('ukuran yang bersumber: tapak, kisi denah, jumlah kubah besar, dan tinggi',
   const near = (d: number, list: readonly number[]) => Math.min(...list.map((v) => Math.abs(v - d)))
   for (const d of [17, 19.5, 31.5, 33.9]) expect(near(d, QUBA_BIG.rows), `${d}`).toBeLessThan(0.25)
   const rows = Array.from({ length: 11 }, (_, k) => qrow(k)); for (const d of [39.9, 45.8, 51.5, 57.3, 63, 68.8, 74.7, 80.2, 86.2, 92.3]) expect(near(d, rows), `${d}`).toBeLessThan(0.4)
-  expect(mods.qb_kubah_besar.length + mods.qb_kubah_utama.length).toBe(6); expect(mods.qb_atap_kecil.length).toBe(mods.qb_kubah_kecil.length)
-  const top = (n: QubaModName) => box(`${n}_lod0`).max[1]
-  expect(Math.abs(top('qb_atap_utama') - 26.1)).toBeLessThan(1); expect(Math.abs(top('qb_atap_besar') - 20.1)).toBeLessThan(1); expect(Math.abs(top('qb_atap_kecil') - 14.6)).toBeLessThan(1)
-  expect(QUBA_WALL.h + top('qb_mahkota')).toBeCloseTo(12, 1)
+  expect(mods.qb_kubah_besar.length + mods.qb_kubah_utama.length).toBe(6); expect(mods.qb_kubah_kecil.length).toBe(56) // 56 kubah kecil: Saudipedia, dan dihitung pada gambar acuan
+  // tinggi dari gambar tampak: dinding 12,0, kubah kecil 14,6, kubah besar 20,1, kubah utama 26,1; menara 47 sampai 48 m
+  for (const [a, b] of [[LUAR.h + LUAR.mahkota.h, 12], [LUAR.kubahKecil.puncak, 14.6], [BENTUK_KUBAH.belakang.puncak, 20.1], [BENTUK_KUBAH.samping.puncak, 20.1], [BENTUK_KUBAH.utama.puncak, 26.1]]) expect(Math.abs(a - b)).toBeLessThan(0.5)
+  expect(LUAR.menara.puncak).toBeGreaterThanOrEqual(47); expect(LUAR.menara.puncak).toBeLessThanOrEqual(48)
 })
 
 test('parameter Rhino memakai kisi dan tiang yang sama dengan permainan', () => {

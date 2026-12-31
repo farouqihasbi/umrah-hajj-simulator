@@ -2151,3 +2151,17 @@ Cabang `claude/ramai-bandara-bus`. Permintaan pemilik proyek: bandara dan bus ti
 - **Uji**: 1.184 test, pemeriksaan tipe, dan build lulus di atas `main` terbaru; misi tiba di Madinah, tiba di Jeddah, `nabawi`, dan `umrah` otomatis selesai.
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, seperti kerumunan di tempat lain; antreannya tidak maju. Bus bab 5 di permainan tetap hanya berisi rombongan bernama. Tata letaknya interpretatif, bukan denah bandara asli. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 43).
+
+## Muka luar Masjid Quba menurut gambar pemilik (2026-12-31)
+
+Cabang `claude/quba-luar`, dari `main` (`62f52c7`). Permintaan pemilik proyek: lanjutkan dengan gambar kirimannya (31 gambar model 3D Masjid Quba; dilihat saja, tidak disimpan).
+
+- **Digambar dengan kode** (`config/qubaLuar.ts`, `render/madinah/qubaLuarGeo.ts`, `qubaLuarTex.ts`, `QubaLuar.tsx`): dinding batu kelabu dan putih, mahkota tembok berlubang wajik, dua gerbang lengkung tiga di tiap sisi barat dan timur dengan empat pintu kayu di antaranya, gapura utara, dinding kiblat dengan penopang mihrab, ruang kubah besar yang lebih tinggi, enam kubah besar, 56 kubah kecil (sebelumnya 48), dan empat menara di atas sudut bangunan (sebelumnya di luar sudut). Tidak ada berkas unduhan baru.
+- **Ruang dalam tetap** (`quba.glb`). Modul atap dan mahkota lamanya (`qb_atap_*`, `qb_mahkota`) masih ada di berkas itu tetapi tidak dipakai lagi.
+- **Tenda halaman** digambar terlipat, karena halaman pada gambar terbuka.
+- **Pintu**: bukaan gerbang menyempit dari 4,8 m menjadi 2,8 m. Gerbang barat, timur dan utara di tempat lama tetap terbuka; gerbang lain dan semua pintu kayu tertutup dan tidak bisa dibuka.
+- **Tanpa tulisan**: medali pintu dan bidang di bawah lengkung tiga dibiarkan kosong berhias, menunggu berkas kaligrafi yang diperiksa pemilik.
+- **Segitiga per layar** (kualitas tinggi, 8 arah): serambi utara 257.000, sebelumnya 417.000; empat titik lain di bawah 200.000. Di bawah atap dipakai bentuk luar yang ringan, dan jarak model rinci lampu dipendekkan.
+- **Uji**: test, pemeriksaan tipe dan build lulus; misi `quba` (pria dan wanita), `hari1`, `madinah` dan `tl` selesai di Chrome (sebelum bentuk ringan di bawah atap dipasang, yang hanya mengubah tampilan).
+- **Kekurangan**: ukuran diskala dari gambar (PERKIRAAN); pengeras suara di mahkota tembok belum digambar; lengkung halaman masih bentuk lama, sedangkan pada gambar tiangnya lebih ramping dan lengkungnya bulat. **Belum diuji**: HP dan laptop sungguhan, Safari.
+- **Status**: belum ditayangkan, menunggu persetujuan pemilik.
