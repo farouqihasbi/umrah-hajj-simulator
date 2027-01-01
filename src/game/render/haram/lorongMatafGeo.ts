@@ -16,7 +16,7 @@ export const GAMBAR = {
 } as const
 
 /** pengumpul segi empat bertekstur dalam koordinat dunia; `n` = arah kira-kira muka depannya */
-class Rakit {
+export class Rakit {
   pos: number[] = []; uv: number[] = []; nor: number[] = []
   segitiga(p: V3[], t: [number, number][], n: V3) {
     const [a, b, c] = p, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
@@ -32,7 +32,7 @@ class Rakit {
   }
 }
 /** potongan mendatar petak gambar */
-const potongUv = ([u0, v0, u1, v1]: Uv, a: number, b: number, c = 0, d = 1): Uv => [u0 + (u1 - u0) * a, v0 + (v1 - v0) * c, u0 + (u1 - u0) * b, v0 + (v1 - v0) * d]
+export const potongUv = ([u0, v0, u1, v1]: Uv, a: number, b: number, c = 0, d = 1): Uv => [u0 + (u1 - u0) * a, v0 + (v1 - v0) * c, u0 + (u1 - u0) * b, v0 + (v1 - v0) * d]
 
 /** pilar bersudut terpotong: alas hitam, badan berbingkai, kepala sarang tawon tiga susun yang melebar, lalu balok penumpu */
 function pilar(q: Rakit, p: PilarLorong) {

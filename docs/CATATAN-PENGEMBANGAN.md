@@ -2165,6 +2165,18 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 1: lantai Mataf (2027-01-01 WIB)
+
+Cabang `claude/haram-lantai-mataf`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 47). Tahap pertama dari lima: Masjidil Haram disempurnakan per lantai dari bawah ke atas. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 76 menjadi 79 persen.
+
+- **Lorong** (`config/lorongBawah.ts`, `render/haram/lorongBawahGeo.ts`): langit-langit berkotak kerawang dengan lampu dan balok berhias, tiang segi delapan beralas hitam dengan kepala sarang tawon, dan dinding belakang yang selalu digambar. Sebelumnya lorong tampak terbuka ke langit bila dilihat dari seberang Mataf.
+- **Jamaah duduk** menghadap Ka'bah dalam delapan kelompok, pria dan wanita terpisah: 16, 28, 60, atau 76 orang menurut kualitas grafis.
+- **Serambi Utsmani** berwarna bata jingga. **Kaki Ka'bah** bergaris susunan batu, kecuali di bawah pintu dan di sisi Hijr.
+- **Aturan** (`lorongBawah.test.ts`): kotak dan balok hanya di antara tiang sungguhan dan tidak menutup lubang tangga atau lift; jamaah duduk tidak menghalangi jalan, dan pria wanita tidak tercampur; tiang di dalam jari-jari tabrakannya; kepala tiang tidak terpotong balok di tingkat rincian mana pun.
+- **Segitiga per layar** (8 titik, 8 arah, kualitas tinggi): paling banyak 294.000 dari batas 300.000. Satu arah di Mataf barat laut tidak terbaca.
+- **Diuji**: semua tes dan build; misi `interior`, `mw`, dan `umrah` selesai otomatis pada build terakhir; `journey` selesai sebelum bentuk tiang jauh dan jumlah jamaah duduk disetel terakhir.
+- **Kekurangan**: basemen di bawah sayap Raja Fahd masih bertiang lama; letak tangga di belakang serambi Utsmani berbeda dari gambar; semua ukuran perkiraan dari gambar. **Belum diuji**: FPS di HP sungguhan.
+
 ## Masjid Nabawi: tangga gerbang dan ruang lega (2027-01-01 WIB)
 
 Cabang `claude/nabawi-tangga-tiang`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 46). Rinciannya di `docs/ARSITEKTUR-NABAWI.md`, langkah 12.
