@@ -31,7 +31,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 
 Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), satu lantai satu cabang:
 
-1. **Lantai Mataf**: selesai, menunggu persetujuan.
+1. **Lantai Mataf**: selesai dan tayang.
 2. **Lantai dasar**: gerbang besar (pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf) dan tangga di belakang serambi Utsmani.
 3. **Mezanin**.
 4. **Lantai atas**: pagar lubang dan pita kerawang dinding Mataf.

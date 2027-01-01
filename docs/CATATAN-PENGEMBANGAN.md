@@ -2167,7 +2167,7 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjidil Haram per lantai, 1: lantai Mataf (2027-01-01 WIB)
 
-Cabang `claude/haram-lantai-mataf`, menunggu persetujuan pemilik. Tahap pertama dari lima: Masjidil Haram disempurnakan per lantai dari bawah ke atas. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 76 menjadi 79 persen.
+Cabang `claude/haram-lantai-mataf`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 47). Tahap pertama dari lima: Masjidil Haram disempurnakan per lantai dari bawah ke atas. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 76 menjadi 79 persen.
 
 - **Lorong** (`config/lorongBawah.ts`, `render/haram/lorongBawahGeo.ts`): langit-langit berkotak kerawang dengan lampu dan balok berhias, tiang segi delapan beralas hitam dengan kepala sarang tawon, dan dinding belakang yang selalu digambar. Sebelumnya lorong tampak terbuka ke langit bila dilihat dari seberang Mataf.
 - **Jamaah duduk** menghadap Ka'bah dalam delapan kelompok, pria dan wanita terpisah: 16, 28, 60, atau 76 orang menurut kualitas grafis.
