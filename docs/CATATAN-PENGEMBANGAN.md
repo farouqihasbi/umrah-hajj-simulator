@@ -2337,7 +2337,7 @@ Cabang `claude/raudhah-4` (PR 49), disetujui pemilik dan ditayangkan. Permintaan
 
 ## Kain ihram organik (2027-01-01)
 
-Cabang `claude/kain-ihram`, menunggu persetujuan pemilik. Permintaan pemilik: "Kain ihram".
+Cabang `claude/kain-ihram`, disetujui pemilik dan ditayangkan. Permintaan pemilik: "Kain ihram".
 
 - **Tiga kain** (izar, rida, rida saat idtiba') dibentuk ulang dari `tools/rhino/ihram.py`. Tiap kain satu lembar terbuka yang benar-benar dililitkan, bukan bentuk padat: `out/ihram.3dm` memuat SubD setebal 4 mm dan permukaan NURBS-nya. Grasshopper tidak dipakai.
 - **Izar** melilit satu putaran lebih, ujungnya menumpuk di depan, tepi atasnya digulung. **Rida** menutup kedua bahu dan ujungnya disampirkan ke bahu kiri. **Idtiba'** lewat bawah ketiak kanan, jadi hanya bahu kanan yang terbuka.
