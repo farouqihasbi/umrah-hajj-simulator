@@ -15,6 +15,7 @@ import { JalurAjyad } from './JalurAjyad'
 import { JembatanAjyad } from './JembatanAjyad'
 import { JembatanPendek } from './JembatanPendek'
 import { RampSyubaikah } from './RampSyubaikah'
+import { MZ, PAPAN_MEZ, pintuMez } from './mezaninGeo'
 import { reling, tembokBatu, type Tembok } from './pagarBatu'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2'
@@ -53,7 +54,7 @@ function InclinePart({ i }: { i: Incline }) {
 /** tabrakan pagar datar setinggi pinggang; gambarnya di Vertikal.tsx */
 export function RailWall({ r, y }: { r: [Pt, Pt]; y: number }) { const b = runBox(r); return <CuboidCollider args={[b.half, 0.6, 0.12]} position={[b.x, y + 0.6, b.z]} rotation={[0, b.ry, 0]} /> }
 
-/** pelat marmer dari bidang-bidang cembung setinggi `y`, penyangganya dari lantai di bawahnya (`h0`), dan tabrakan pagarnya */
+/** pelat marmer dari bidang-bidang cembung setinggi `y`, serta tabrakan penyangganya dari lantai di bawahnya (`h0`) dan pagarnya; tiang, tepi dan langit-langitnya digambar Mezanin.tsx */
 function Pelat({ polys, rails, posts, y, h0 }: ReturnType<typeof mezanin> & { y: number; h0: number }) {
   const H = y - LAND_T - h0
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,7 +62,7 @@ function Pelat({ polys, rails, posts, y, h0 }: ReturnType<typeof mezanin> & { y:
   return (
     <>
       {g.map(({ hull, geo }, k) => <group key={k}><ConvexHullCollider args={[hull]} /><mesh geometry={geo} castShadow receiveShadow><meshStandardMaterial color={STONE} roughness={0.4} /></mesh></group>)}
-      {posts.map(([x, z], k) => <group key={k} position={[x, h0 + H / 2, z]} rotation={[0, -FAHD.ang, 0]}><CuboidCollider args={[0.23, H / 2, 0.23]} /><mesh><boxGeometry args={[0.45, H, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh></group>)}
+      {posts.map(([x, z], k) => <CuboidCollider key={k} args={[MZ.tiang, H / 2, MZ.tiang]} position={[x, h0 + H / 2, z]} rotation={[0, -FAHD.ang, 0]} />)}
       {rails.map((r, k) => <RailWall key={k} r={r} y={y} />)}
     </>
   )
@@ -141,16 +142,12 @@ function TanggaGerbang1() {
     </>
   )
 }
-/** kusen dan papan nomor Pintu 78 dan 80 di mezanin (config/fahd.ts `MEZ`), terbaca dari dalam dan dari bordes tangga luar */
+/** papan nomor Pintu 78 dan 80 di mezanin (config/fahd.ts `MEZ`), terbaca dari dalam dan dari bordes tangga luar; bingkai pintunya di Mezanin.tsx */
 function PintuMezanin({ s }: { s: 1 | -1 }) {
-  const [a, b] = doorRuns(MEZ_DOORS)[s > 0 ? 0 : 1], q = runBox([a, b]), h = MEZ.doorH
-  return (
-    <group position={[q.x, MEZ_Y, q.z]} rotation={[0, q.ry, 0]}>
-      {[-1, 1].map((k) => <mesh key={k} position={[k * (q.half - 0.12), h / 2, 0]}><boxGeometry args={[0.24, h, 1.34]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>)}
-      <mesh position={[0, h - 0.12, 0]}><boxGeometry args={[q.half * 2, 0.24, 1.34]} /><meshStandardMaterial color="#b98b3f" roughness={0.35} metalness={0.5} /></mesh>
-      {[0, Math.PI].map((ry) => <Plaque key={ry} lines={[`PINTU ${MEZ.no[s]}`, `باب ${MEZ.no[s]}`]} position={[0, h + 0.75, ry ? -0.72 : 0.72]} ry={ry} width={2.6} />)}
-    </group>
-  )
+  const q = runBox(doorRuns(MEZ_DOORS)[s > 0 ? 0 : 1])
+  // sisi yang menghadap ruang salat dipasang lebih rendah supaya tidak terpotong plafon
+  const { n } = pintuMez(s), [ox, oz] = fromFahd(0, 0), [nx, nz] = fromFahd(s * n[0], n[1]), dalam = Math.sin(q.ry) * (nx - ox) + Math.cos(q.ry) * (nz - oz) > 0 ? 1 : -1
+  return <group position={[q.x, MEZ_Y, q.z]} rotation={[0, q.ry, 0]}>{[1, -1].map((k) => <Plaque key={k} lines={[`PINTU ${MEZ.no[s]}`, `باب ${MEZ.no[s]}`]} position={[0, k === dalam ? PAPAN_MEZ.fahd : MEZ.doorH + 0.75, k * 0.78]} ry={k > 0 ? 0 : Math.PI} width={k === dalam ? PAPAN_MEZ.w : 2.6} />)}</group>
 }
 
 /**

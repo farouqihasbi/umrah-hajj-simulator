@@ -2165,6 +2165,19 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 3: mezanin (2027-01-01 WIB)
+
+Cabang `claude/haram-mezanin`, menunggu persetujuan pemilik. Mezanin tidak ada di gambar acuan pemilik, jadi nilai di `docs/KEMIRIPAN-HARAM.md` tidak berubah (86 persen, sementara).
+
+- **Mezanin Gerbang Raja Fahd** (dua sisi, bawah dan atas; `render/haram/mezaninGeo.ts`, `Mezanin.tsx`): dinding marmer berpanel dengan pita hijau emas, tepi lantai berukir, langit-langit berkotak dengan lampu, tiang segi delapan, daun pintu hijau di Pintu 78 dan 80, garis tepi lantai, dan papan "MEZANIN". Sebelumnya dinding, pelat dan tiangnya polos.
+- **Mezanin Pintu 15 Mas'a**: tepi lantai dan langit-langit yang sama, konsol berundak, dan dinding berpanel di petak pintunya.
+- **Papan nomor pintu** di sisi dalam dipindah supaya tidak terpotong plafon (78 dan 80) atau tertutup pita (15).
+- **Bagian bawah tangga dan eskalator** tidak lagi hitam pada malam hari.
+- **Lebih ringan**: benda yang tertutup bangunan tidak digambar (`config/ruangDasar.ts`: muka luar, menara, kompleks utara, lantai Mataf bagi orang di lantai atas dan Mas'a). Segitiga terbanyak di 11 titik (8 arah, kualitas tinggi) turun dari 343.000 menjadi 290.000.
+- **Aturan**: `mezanin.test.ts` (pintu dan mulut tangga bebas, tiang sama dengan tabrakannya, tidak menembus plafon, papan nomor utuh) dan tambahan di `ruangDasar.test.ts`.
+- **Diuji**: semua tes dan build; misi `interior`, `mw`, dan `umrah` selesai otomatis.
+- **Kekurangan**: tidak ditemukan foto mezanin, baik di gambar pemilik maupun di pencarian web. Hiasannya **rancangan simulasi** yang mengikuti serambi gerbang di sebelahnya; letaknya tetap dari peta, dan tingginya perkiraan. Jamaah tidak ditambah di mezanin karena tangga, eskalator dan pintunya semua bermuara di sana. Kursi roda tidak bisa ke mezanin. **Belum diuji**: FPS di HP sungguhan dan Safari.
+
 ## Masjidil Haram per lantai, 2: lantai dasar (2027-01-01 WIB)
 
 Cabang `claude/haram-lantai-dasar` (PR 48), disetujui pemilik dan ditayangkan. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 79 menjadi 86 persen (sementara).

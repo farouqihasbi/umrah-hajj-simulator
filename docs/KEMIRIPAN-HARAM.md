@@ -33,7 +33,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 
 1. **Lantai Mataf**: selesai dan tayang.
 2. **Lantai dasar**: selesai dan tayang. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
-3. **Mezanin**.
+3. **Mezanin** (selesai dikerjakan, menunggu persetujuan). Tidak ada gambar acuannya, jadi hiasannya rancangan simulasi dan tidak ikut dinilai.
 4. **Lantai atas**: pagar lubang dan pita kerawang dinding Mataf.
 5. **Atap**: menara, blok mesin, tiang lampu, pagar puncak gerbang.
 

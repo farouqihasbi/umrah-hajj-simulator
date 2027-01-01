@@ -6,6 +6,7 @@ import { MAIN_OUTER, inPoly } from '../../config/haram'
 import { DINDING_TENGAH, UNDAK, padatUtara } from '../../config/kompleksUtara'
 import { inKa } from '../../config/perluasan'
 import { kaRy, kutub } from '../../config/perluasanDasar'
+import { diMasaa } from '../../config/ruangDasar'
 import { isThrifty } from '../../logic/device'
 import { useGame } from '../../state/store'
 import { Plaque } from '../madinah/parts'
@@ -13,8 +14,8 @@ import { ShowIf } from './MasaaUpper'
 import { bagianUtara } from './kompleksUtaraGeo'
 import { bentukMenaraUtara } from './menaraUtaraGeo'
 
-/** dari dalam masjid lama, dari atapnya, dari dalam perluasan, dan dari pelataran selatan kompleks ini tertutup gedung perluasan */
-export const utaraTampak = (x: number, y: number, z: number) => !(z > 150 || inPoly(x, z, MAIN_OUTER) || (y < 34 && inKa(x, z)))
+/** dari dalam masjid lama, dari atapnya, dari dalam Mas'a, dari dalam perluasan, dan dari pelataran selatan kompleks ini tertutup gedung perluasan */
+export const utaraTampak = (x: number, y: number, z: number) => !(z > 150 || inPoly(x, z, MAIN_OUTER) || diMasaa(x, y, z) || (y < 34 && inKa(x, z)))
 
 /** papan di dinding tengah lantai dasar (tulisannya di F11 sama; lambang kementerian tidak dipasang) */
 const PAPAN_RS = kutub(UNDAK.r0 - DINDING_TENGAH.maju - 0.3, 0)

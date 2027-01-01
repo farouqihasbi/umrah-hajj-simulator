@@ -10,7 +10,8 @@ import { PINTU, PINTU_DINDING } from '../../config/pintuFahd'
 import { ESC, ESC_DOORS, ESC_DOOR_FILL, MEZ_DOORS, MEZ_DOOR_FILL, cutRuns, doorRuns, innerWells, onEscUpper, roofWells } from '../../config/haramEscalators'
 import { dibalikPerluasan, lewatPintu } from '../../config/perluasan'
 import { BATU, MAIN_TAKIK, ambangBatu, dindingBawah, dindingLuar, takikSerambi } from '../../config/haramGates'
-import { FAHD, levelAt } from '../../config/fahd'
+import { FAHD, UPPER_H, levelAt } from '../../config/fahd'
+import { RUANG, diRuangAtas } from '../../config/ruangDasar'
 import { MENARA } from '../../config/menaraHaram'
 import { playerPos } from '../../input/input'
 import { FLOOR } from '../stoneStyle'
@@ -89,8 +90,8 @@ export function MasjidilHaramMainBuilding({ night = false }: { night?: boolean }
   )
 }
 
-/** dari dalam atau belakang Perluasan Raja Abdullah, serambi Mataf hanya terlihat lewat pintu-pintu sisi Ka'bah dan jembatannya */
-const dariUtara = (c: THREE.Vector3) => (dibalikPerluasan(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatPintu(c.x, c.z, [x, z], r + 1) : null)
+/** dari ruang salat lantai atas serambi Mataf tertutup tepi lantainya (config/ruangDasar.ts); dari dalam atau belakang Perluasan Raja Abdullah, serambi Mataf hanya terlihat lewat pintu-pintu sisi Ka'bah dan jembatannya */
+const dariUtara = (c: THREE.Vector3) => (diRuangAtas(c.x, c.y, c.z, RUANG.serambi) && c.y < UPPER_H + 4 ? () => false : dibalikPerluasan(c.x, c.y, c.z) ? (x: number, z: number, r: number) => lewatPintu(c.x, c.z, [x, z], r + 1) : null)
 
 /** serambi di tepi Mataf: dinding lengkung besar beserta pagar dan lampu terasnya, dan pagar tepi atap dengan lampu bola */
 export function HaramArches({ night = false }: { night?: boolean }) {

@@ -32,6 +32,8 @@ function moving(m: THREE.Material, u: { value: number }) {
 function Loaded() {
   const { materials } = useGLTF(VERTIKAL_URL)
   useMemo(() => { moving(materials.langkah_naik, phase.up); moving(materials.langkah_turun, phase.down) }, [materials])
+  // malam: badan tangga, eskalator dan pagarnya ikut terang seperti dinding di sekitarnya, supaya sisi bawahnya tidak hitam
+  useMemo(() => { for (const [n, m] of Object.entries(materials)) if (!n.startsWith('langkah') && !m.userData.sorot) { m.userData.sorot = 0.35; m.needsUpdate = true } }, [materials])
   const g = useMemo(() => {
     const lanes = escLanes().map((l) => ({ up: l.up, ...laneMods(l) })), list = rails()
     return {

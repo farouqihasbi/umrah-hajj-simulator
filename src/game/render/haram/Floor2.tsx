@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { holesIn } from '../../config/haramStairs'
 import { innerWells, roofWells } from '../../config/haramEscalators'
 import { levelAt } from '../../config/fahd'
+import { diLuarBangunan } from '../../config/ruangDasar'
+import { playerPos } from '../../input/input'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { MAIN_TAKIK } from '../../config/haramGates'
@@ -49,6 +51,7 @@ const STONE = '#d9d6cf'
  * Plafon berpanel hanya menghadap ke bawah (satu sisi), jadi kamera yang berada di atasnya tetap melihat ke dalam; atap di atasnya
  * tetap disembunyikan selama pemain berada di ruang ini.
  */
+const tertutup = (x: number, z: number) => hallBelow(x, z) || diLuarBangunan(x, playerPos.y, z)
 export function HaramFloor2({ night = false }: { night?: boolean }) {
   const g = useMemo(() => {
     const shape = new THREE.Shape(MAIN_TAKIK.map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -84,8 +87,8 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         {g.balcony.map((b, i) => <CuboidCollider key={`b${i}`} args={[b.half, 1.1, 0.3]} position={[b.x, UPPER_Y + 1.1, b.z]} rotation={[0, b.ry, 0]} />)}
         <CuboidCollider args={[east.half, (HH.main - UPPER_Y) / 2, 0.4]} position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]} />
       </RigidBody>
-      {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam */}
-      <HideWhenInside inside={hallBelow}>
+      {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam, dan saat di pelataran di balik dindingnya */}
+      <HideWhenInside inside={tertutup}>
         <mesh geometry={g.top} material={carpet} receiveShadow />
         <InstLod name="lengkung2" items={g.arches} shadow />
         <InstLod name="pagar" items={g.rail} />

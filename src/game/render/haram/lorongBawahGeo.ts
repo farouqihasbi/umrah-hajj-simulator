@@ -10,7 +10,7 @@ import { GAMBAR, Rakit, potongUv } from './lorongMatafGeo'
 type V3 = [number, number, number]
 const G = GAMBAR, C8 = Math.cos(Math.PI / 8)
 /** delapan titik segi delapan berapotema `r` setinggi y; `siku` 0..1 menggeser titiknya ke sudut persegi */
-const segi8 = (r: number, y: number, siku = 0): V3[] => Array.from({ length: 8 }, (_, i) => {
+export const segi8 = (r: number, y: number, siku = 0): V3[] => Array.from({ length: 8 }, (_, i) => {
   const t = ((i + 0.5) / 8) * 2 * Math.PI, x = (r * Math.cos(t)) / C8, z = (r * Math.sin(t)) / C8, kx = Math.sign(x) * r, kz = Math.sign(z) * r
   return [x + (kx - x) * siku, y, z + (kz - z) * siku]
 })

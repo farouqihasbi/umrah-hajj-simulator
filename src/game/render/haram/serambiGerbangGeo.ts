@@ -14,9 +14,11 @@ const px = (x: number, y: number, w: number, h: number): Uv => [(x + 1.5) / 1024
 /** petak gambar 1024 × 1024 (serambiGerbangTex.ts): [x, y, lebar, tinggi] piksel */
 export const PETAK_SG = {
   panel: [0, 0, 256, 512], kaca: [256, 0, 384, 512], pintu: [640, 0, 128, 512], hijau: [768, 0, 256, 512], plafon: [0, 512, 384, 384], belang: [384, 512, 384, 128], marmer: [384, 640, 256, 256], lebar: [640, 640, 384, 256], pita: [0, 896, 1024, 64],
-  granit: [0, 960, 200, 64], zamrud: [200, 960, 200, 64], emas: [400, 960, 200, 64], putih: [600, 960, 200, 64], gelap: [800, 960, 224, 64], fris: [768, 512, 256, 128],
+  granit: [0, 960, 200, 64], zamrud: [200, 960, 200, 64], emas: [400, 960, 200, 64], putih: [600, 960, 200, 64], cokelat: [800, 960, 224, 64], fris: [768, 512, 256, 128],
 } as const
-const G = Object.fromEntries(Object.entries(PETAK_SG).map(([k, [x, y, w, h]]) => [k, px(x, y, w, h)])) as unknown as Record<keyof typeof PETAK_SG, Uv>
+/** petak yang sama dalam koordinat gambar 0..1; dipakai juga mezanin (mezaninGeo.ts) */
+export const UV_SG = Object.fromEntries(Object.entries(PETAK_SG).map(([k, [x, y, w, h]]) => [k, px(x, y, w, h)])) as unknown as Record<keyof typeof PETAK_SG, Uv>
+const G = UV_SG
 
 /** muka kulit depan dan belakang dinding berpintu tiga; tinggi bagian-bagiannya dari lantai */
 export const SERAMBI = {

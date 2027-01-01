@@ -340,6 +340,7 @@ Diminta pemilik proyek: "Saya merasa tinggi lantai 1 nya kok rendah ya". Keputus
 
 Basemen sayap Raja Fahd (4,30 m [N3]) sudah dibuat (`docs/RISET-INTERIOR-HARAM.md`, temuan 3); basemen bangunan lama (3,5 m [N1]) **belum**. Mezanin Mas'a baru ada di Pintu 15; mezanin Perluasan Raja Abdullah belum.
 Kursi roda tidak bisa ke mezanin: di peta hanya ada tangga dan eskalator di sana.
+Hiasan mezanin (panel dinding, pita, langit-langit, bentuk tiang, daun pintu; 2027-01-01) **rancangan simulasi**: belum ada foto acuannya.
 
 ## Mezanin dan pintu Mas'a (2026-12-27)
 

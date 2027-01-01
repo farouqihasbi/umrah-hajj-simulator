@@ -5,13 +5,13 @@ import { MASAA, MASAA_ANGLE, MASAA_AT } from '../../config/world'
 import { Plaque } from '../madinah/parts'
 import { RailWall } from './Inclines'
 import { pantul } from './MasaaUpper'
+import { MezaninMasaa } from './Mezanin'
+import { PAPAN_MEZ } from './mezaninGeo'
 import { PapanNomor, type PapanPintu } from './PintuSayap'
 
 const WHITE = '#fbf9f3', STONE = '#e4dfd2', EMAS = '#b98b3f', X1 = MASAA.x1 + 0.5, T = 0.3
 const M = MEZ15, SIDE = M.lebar / 2 + 0.1, TH = Math.atan2(M.y, M.run), L = Math.hypot(M.y, M.run), TENGAH = KAKI_15 - M.run / 2
 const PAPAN: PapanPintu[] = PINTU_TIMUR.map((p) => ({ no: p.no, at: p.at, ry: p.ry, landai: false, y: PINTU_MASAA.h + 0.4, z: [0.5, -0.24], k: 1 }))
-/** konsol penyangga mezanin: di kedua tepi dan di kedua tiang yang dilaluinya */
-const KONSOL = [M.z0 + 0.4, 12, 20, M.z1 - 0.4]
 
 /** Pintu 15 di mezanin: pelat di dalam Mas'a, bordes dan tangga luarnya. Anak tangga dan pagarnya digambar Vertikal.tsx */
 function Mezanin15({ night }: { night: boolean }) {
@@ -24,8 +24,8 @@ function Mezanin15({ night }: { night: boolean }) {
           <mesh castShadow receiveShadow><boxGeometry args={[b - a, M.slab, d - c]} />{batu}</mesh>
         </group>
       ))}
-      <mesh position={[M.x0 - 0.03, M.y - M.slab / 2, (M.z0 + M.z1) / 2]}><boxGeometry args={[0.06, 0.12, M.z1 - M.z0]} />{emas}</mesh>
-      {KONSOL.map((z) => <mesh key={z} position={[(M.x0 + X1) / 2 + 0.3, M.y - M.slab - 0.2, z]}><boxGeometry args={[X1 - M.x0 - 0.6, 0.4, 0.35]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh>)}
+      {/* tepi lantai, langit-langit, konsol dan dinding petak pintunya */}
+      <MezaninMasaa />
       {PAGAR_15.map((r, i) => <RailWall key={i} r={r} y={M.y} />)}
       {TIANG_15.map(([x, z]) => <group key={z} position={[x, (M.y - M.slab) / 2, z]}><CuboidCollider args={[0.23, (M.y - M.slab) / 2, 0.23]} /><mesh castShadow><boxGeometry args={[0.45, M.y - M.slab, 0.45]} /><meshStandardMaterial color={WHITE} roughness={0.5} /></mesh></group>)}
       {/* bidang miring yang dipijak: naik ke arah barat; muka atasnya tepat dari kaki ke bordes */}
@@ -40,7 +40,7 @@ function Mezanin15({ night }: { night: boolean }) {
       {/* kusen emas dan papan nomor di kedua sisi pintu */}
       {[-1, 1].map((s) => <mesh key={s} position={[X1, M.y + M.h / 2, M.z + s * (M.half + 0.1)]}><boxGeometry args={[1.1, M.h, 0.24]} />{emas}</mesh>)}
       <mesh position={[X1, M.y + M.h + 0.12, M.z]}><boxGeometry args={[1.1, 0.24, 2 * M.half + 0.44]} />{emas}</mesh>
-      {[1, -1].map((s) => <Plaque key={s} lines={[`PINTU ${M.no}`, 'باب ١٥']} position={[X1 + s * 0.6, M.y + M.h + 0.85, M.z]} ry={(s * Math.PI) / 2} width={2.6} />)}
+      {[1, -1].map((s) => <Plaque key={s} lines={[`PINTU ${M.no}`, 'باب ١٥']} position={[X1 + s * 0.6, M.y + (s < 0 ? PAPAN_MEZ.masaa : M.h + 0.85), M.z]} ry={(s * Math.PI) / 2} width={s < 0 ? PAPAN_MEZ.w : 2.6} />)}
       {/* papan bertiang di kaki tangga */}
       <Plaque lines={["TANGGA · MEZANIN MAS'A", 'الميزانين']} position={[KAKI_15 + 0.1, 3.5, M.z]} ry={Math.PI / 2} width={3.2} />
       {[-1, 1].map((s) => <mesh key={s} position={[KAKI_15 + 0.04, 2, M.z + s * 1.66]} castShadow><boxGeometry args={[0.09, 4, 0.09]} />{emas}</mesh>)}

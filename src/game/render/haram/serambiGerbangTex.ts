@@ -76,7 +76,8 @@ const LUKIS: Record<keyof typeof PETAK_SG, (g: G, w: number, h: number) => void>
   fris: (g, w, h) => { isi(g, '#f3efe6', 0, 0, w, h); const t = (h - 20) / 2; for (const r of [0, 1]) for (let i = -1; i <= 4; i++) { const s = w / 4, x = (i + (r ? 0 : 0.5)) * s, y = 12 + r * t; g.fillStyle = r ? '#a79d88' : '#c2b9a5'; g.beginPath(); g.moveTo(x - s * 0.4 + s / 2, y + t); g.lineTo(x - s * 0.4 + s / 2, y + t * 0.5); g.quadraticCurveTo(x + s / 2 - s * 0.3, y + t * 0.16, x + s / 2, y + 3); g.quadraticCurveTo(x + s / 2 + s * 0.3, y + t * 0.16, x + s * 0.4 + s / 2, y + t * 0.5); g.lineTo(x + s * 0.4 + s / 2, y + t); g.closePath(); g.fill() } isi(g, '#c8a24a', 0, 0, w, 7); isi(g, '#ffffff', 0, h - 9, w, 9) },
   granit: (g, w, h) => { isi(g, '#17181b', 0, 0, w, h); for (let i = 0; i < 200; i++) isi(g, `rgba(200,200,210,${0.05 + 0.12 * acak(i)})`, acak(i * 1.7) * w, acak(i * 2.3) * h, 2, 2) },
   zamrud: (g, w, h) => { isi(g, '#0f5b43', 0, 0, w, h); isi(g, '#c8a24a', 0, 0, w, 4); isi(g, '#c8a24a', 0, h - 4, w, 4) },
-  emas: (g, w, h) => isi(g, '#c8a24a', 0, 0, w, h), putih: (g, w, h) => isi(g, '#f5f2ec', 0, 0, w, h), gelap: (g, w, h) => isi(g, '#16302f', 0, 0, w, h),
+  emas: (g, w, h) => isi(g, '#c8a24a', 0, 0, w, h), putih: (g, w, h) => isi(g, '#f5f2ec', 0, 0, w, h), /** marmer cokelat tua, sama dengan kaki tiang Mas'a */
+  cokelat: (g, w, h) => { isi(g, '#3a1f17', 0, 0, w, h); for (let i = 0; i < 40; i++) isi(g, `rgba(150,104,84,${0.12 + 0.2 * acak(i)})`, acak(i * 1.7) * w, acak(i * 2.3) * h, 26 * acak(i * 3.1), 1.5) },
 }
 export function serambiGerbangTexture() {
   return canvasTexture(1024, 1024, (g) => { isi(g, '#f1eee8', 0, 0, 1024, 1024); for (const k of Object.keys(PETAK_SG) as (keyof typeof PETAK_SG)[]) { const [x, y, w, h] = PETAK_SG[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); LUKIS[k](g, w, h); g.restore() } })

@@ -24,6 +24,7 @@ import { HaramUpper } from './haram/Upper'
 import { HaramFloor2 } from './haram/Floor2'
 import { TempatMinum } from './haram/TempatMinum'
 import { HaramInclines } from './haram/Inclines'
+import { MezaninFahd } from './haram/Mezanin'
 import { HaramEscalatorBlocks } from './haram/EscalatorBlocks'
 import { HaramPintuSayap } from './haram/PintuSayap'
 import { HaramInnerEscalators } from './haram/InnerEscalators'
@@ -68,6 +69,7 @@ export function Haram({ night = false }: { night?: boolean }) {
       <HaramLantaiMataf night={night} />
       <HaramBasemenFahd night={night} />
       <HaramInclines />
+      <MezaninFahd />
       <TempatMinum />
       <HaramVertikal />
       <HaramPintuSayap />
