@@ -2167,7 +2167,7 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjid Nabawi: tangga gerbang dan ruang lega (2027-01-01 WIB)
 
-Cabang `claude/nabawi-tangga-tiang`. **Menunggu persetujuan pemilik.** Rinciannya di `docs/ARSITEKTUR-NABAWI.md`, langkah 12.
+Cabang `claude/nabawi-tangga-tiang`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 46). Rinciannya di `docs/ARSITEKTUR-NABAWI.md`, langkah 12.
 
 - **Tangga granit** tiga anak tangga di depan 21 pintu, dan jalur landai berpagar emas di 9 gerbang besar. Lantai masjid ikut naik 0,45 m.
 - **Ruang lega** berlampu besar di sembilan tempat, dengan empat tiang berkelompok di sudutnya dan di sudut dua halaman dalam.
