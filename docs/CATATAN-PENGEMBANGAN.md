@@ -2311,7 +2311,7 @@ Cabang `claude/jamaah-organik`, disetujui pemilik dan ditayangkan. Permintaan pe
 
 ## Raudhah putaran keempat (2027-01-01)
 
-Cabang `claude/raudhah-4`, menunggu persetujuan pemilik. Permintaan pemilik: "Lanjutkan Raudhah".
+Cabang `claude/raudhah-4` (PR 49), disetujui pemilik dan ditayangkan. Permintaan pemilik: "Lanjutkan Raudhah".
 
 - **Cara menilai diperketat**: delapan gambar pemilik (nomor 8 sampai 15) dipotret ulang dari sudut yang sama di permainan, lalu dijajarkan. Dengan cara itu versi yang sudah tayang hanya bernilai sekitar 69 persen, bukan 91 persen seperti yang ditulis sebelumnya. Sesudah putaran ini 90 persen, sementara (`docs/KEMIRIPAN-RAUDHAH.md`).
 - **Mihrab Sulaimani**: sekarang beratap limas, bermahkota emas, berpita kuning, berceruk marmer putih, diapit dua gapura. Sebelumnya hanya kotak bertatah.
