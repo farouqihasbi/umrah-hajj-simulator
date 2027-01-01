@@ -186,6 +186,23 @@ test('kerudung dari Rhino: enam lembar SubD dan NURBS yang sama, tertutup meling
   }
 })
 
+test("kain ihram dari Rhino: tiga lembar terbuka SubD dan NURBS; izar melilit lebih dari satu putaran, dan idtiba' membuka bahu kanan saja", () => {
+  const root = join(import.meta.dir, '../../../../tools/rhino/out'), q = JSON.parse(readFileSync(join(root, 'ihram.json'), 'utf8')) as { model: Record<string, { baris: number; kolom: number; titik: number[][] }> }
+  expect(readFileSync(join(root, 'ihram.3dm')).subarray(0, 24).toString('latin1')).toContain('3D Geometry File Format')
+  expect(Object.keys(q.model).sort()).toEqual(['izar', 'rida', 'rida_idtiba'])
+  const m = (n: string) => q.model[n].titik.map((p) => p.map((v) => v / 1e5))
+  for (const [n, k] of Object.entries(q.model)) expect(k.titik.length, n).toBe(k.baris * k.kolom)
+  // izar: sudut yang ditempuh satu baris di tengah kain, dari ujung dalam ke ujung luar
+  const c = q.model.izar.kolom, row = m('izar').slice(9 * c, 10 * c), ang = row.map((p) => Math.atan2(p[0], -p[1]))
+  const turn = ang.slice(1).reduce((s, a, i) => { let d = a - ang[i]; while (d < -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI; return s + d }, 0)
+  expect(turn).toBeGreaterThan(2 * Math.PI * 1.1)
+  // menutup pusar sampai bawah lutut (lutut .475 m), tetapi tidak menyentuh lantai
+  const z = m('izar').map((p) => p[2]); expect(Math.max(...z)).toBeGreaterThan(1.02); expect(Math.min(...z)).toBeGreaterThan(.12); expect(Math.min(...z)).toBeLessThan(.25)
+  // kiri tokoh = +x: kain di atas bahu (z > 1,38) ada di kedua sisi pada rida, hanya di kiri pada idtiba'
+  const bahu = (n: string, s: number) => m(n).some((p) => p[2] > 1.38 && p[0] * s > .09)
+  expect([bahu('rida', 1), bahu('rida', -1), bahu('rida_idtiba', 1), bahu('rida_idtiba', -1)]).toEqual([true, true, true, false])
+})
+
 /** letak sendi satu orang kerumunan pada sikap `q`; rumusnya sama dengan shader di Figures.tsx, sendi diamnya dibaca dari rangka model */
 const bone = (() => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))

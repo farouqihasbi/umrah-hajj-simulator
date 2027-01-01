@@ -21,9 +21,9 @@ const MOVE: [Look, number][] = [[L.ihram, 1.25], [L.wanita, 1.05], [L.tua, 0.62]
 /** detik klip shalat (data/salat.ts): bersedekap, rukuk, sujud, duduk */
 const PRAY = [L.ihram, L.wanita, L.gamis].flatMap((l) => [2.2, 5.3, 9.8, 11.8].map((t): [Look, number] => [l, t]))
 
-function Actor({ look, speed, pray }: { look: Look; speed: number; pray?: number }) {
+function Actor({ look, speed, pray, idtiba }: { look: Look; speed: number; pray?: number; idtiba?: boolean }) {
   const v = useRef(speed), p = useRef(pray ?? -1)
-  return <Character speed={v} look={look} pray={p} hero />
+  return <Character speed={v} look={look} pray={p} hero idtiba={idtiba} />
 }
 /** kerumunan (instancing) dengan orang yang sama, supaya bisa dibandingkan dengan model tokoh */
 function Copies() {
@@ -47,6 +47,8 @@ export function Lineup() {
       {MOVE.map(([l, v], i) => <group key={i} position={[i * 1.3 - 3.25, 0, 0]}><Actor look={l} speed={v} /></group>)}
       {/* yang shalat menghadap Ka'bah (utara dari barisan ini) */}
       {PRAY.map(([l, p], i) => <group key={i} position={[4.9 + (i % 4) * 1.3, 0, 3 - Math.floor(i / 4) * 3]} rotation-y={Math.PI}><Actor look={l} speed={0} pray={p} /></group>)}
+      {/* idtiba' (bahu kanan terbuka): dari depan, dari belakang, dan berjalan */}
+      {[0, Math.PI, 0].map((r, i) => <group key={i} position={[11.6 + i * 1.3, 0, 3]} rotation-y={r}><Actor look={L.ihram} speed={i === 2 ? 1.25 : 0} idtiba /></group>)}
       <group position={[-5.2, 0, 3]}><Chair walk={push} /></group>
       <group position={[-6.8, 0, 3]}><Chair walk={push} rider={L.nenek} alone /></group>
       <Copies />
