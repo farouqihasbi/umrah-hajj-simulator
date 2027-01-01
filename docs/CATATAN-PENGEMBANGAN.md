@@ -2167,7 +2167,7 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Lobi hotel lebih ramai (2026-12-31 WIB)
 
-Cabang `claude/ramai-lobi-hotel`. **Menunggu persetujuan pemilik.** Lanjutan dari bandara dan stasiun: lobi hotel Makkah hanya berisi beberapa orang, dan lobi hotel Madinah hampir kosong.
+Cabang `claude/ramai-lobi-hotel`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 45). Lanjutan dari bandara dan stasiun: lobi hotel Makkah hanya berisi beberapa orang, dan lobi hotel Madinah hampir kosong.
 
 - **Orang** (`data/lobiJamaah.ts`): antre check-in, duduk di sofa, makan di restoran, menunggu lift, rombongan lain bersama pemimpinnya, mengobrol, menitipkan koper, dan yang berjalan dari pintu ke lift. Makkah sampai 54 orang diam dan 12 berjalan; Madinah sampai 70 dan 15.
 - **Perabot**: Madinah kini punya delapan tiang, 14 sofa, permadani, lampu plafon, tiga resepsionis, dan lift kedua. Makkah mendapat enam meja makan dan sofa tambahan. Dinding kedua lobi memakai panel kayu, tidak lagi bertekstur batu.
