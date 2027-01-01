@@ -5,12 +5,12 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 76 persen** (35,5 dari 47 ciri). Sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 79 persen** (37 dari 47 ciri), sesudah lorong lantai Mataf. Sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding Mataf | 80 persen |
-| Serambi Utsmani | 67 persen |
+| Serambi Utsmani | 83 persen |
 | Ka'bah | 83 persen |
 | Gerbang besar | 43 persen |
 | Menara | 50 persen |
@@ -20,7 +20,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Sisi melengkung luar | 100 persen |
 | Atap | 75 persen |
 | Lorong lantai atas | 92 persen |
-| Lorong lantai Mataf | 50 persen |
+| Lorong lantai Mataf | 100 persen |
 
 ## Urutan pengerjaan yang diusulkan
 
@@ -28,7 +28,14 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 2. **Lorong lantai atas**: selesai dan tayang. "Lantai atas" di sini berarti satu tingkat di atas lantai Mataf, yaitu lantai dasar tepat di balik dinding Mataf (di gambar puncak serambi Utsmani terlihat dari bukaannya).
 3. **Sisi Mas'a, ujung Safa dan Marwah**: selesai dan tayang.
 4. **Sisi melengkung luar**: gerbang tiga lengkung dari batu kelabu muda. Selesai dan tayang.
-5. **Gerbang besar**: pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf.
+
+Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), satu lantai satu cabang:
+
+1. **Lantai Mataf**: selesai, menunggu persetujuan.
+2. **Lantai dasar**: gerbang besar (pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf) dan tangga di belakang serambi Utsmani.
+3. **Mezanin**.
+4. **Lantai atas**: pagar lubang dan pita kerawang dinding Mataf.
+5. **Atap**: menara, blok mesin, tiang lampu, pagar puncak gerbang.
 
 **Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya; dan apakah tingkat lengkung putih-emas di atas dinding Mataf dipertahankan (sesuai tinggi 21 m di peta) atau diganti.
 
@@ -47,11 +54,11 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Dinding Mataf | Tiang lampu bermahkota | 0,5 | empat lengan, di gambar delapan |
 | Dinding Mataf | Di atas atap itu langsung langit | 0 | di permainan masih ada satu tingkat lengkung putih dan emas, karena tinggi atap 21 m menurut peta |
 | Serambi Utsmani | Lengkung bata, tiang putih beralas hitam, mercon, kubah kecil | 1 |  |
-| Serambi Utsmani | Warna bata jingga | 0,5 | lebih cokelat |
+| Serambi Utsmani | Warna bata jingga | 1 |  |
 | Serambi Utsmani | Tangga berpagar di belakang serambi | 0,5 | letaknya berbeda |
 | Ka'bah | Kiswah, sabuk, tirai pintu, talang emas | 1 |  |
 | Ka'bah | Hijr Ismail dan tiga lampunya, Maqam Ibrahim | 1 |  |
-| Ka'bah | Alas batu miring di kaki dinding | 0,5 | kurang jelas |
+| Ka'bah | Alas batu miring di kaki dinding | 0,5 | susunan batunya sudah terlihat; lerengnya lebih rendah daripada di gambar karena mengikuti ukuran aslinya |
 | Gerbang besar | Tiga lengkung belang di atas empat tiang putih | 1 |  |
 | Gerbang besar | Bidang berukir, tiga jendela bertiga, deret konsol | 1 |  |
 | Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | lerengnya belum ada |
@@ -81,5 +88,5 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 1 |  |
 | Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuk dan hiasannya sesuai, tetapi panelnya tidak tembus pandang |
 | Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 1 |  |
-| Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 0,5 | kotaknya polos |
-| Lorong lantai Mataf | Pilar segi delapan beralas hitam | 0,5 | persegi |
+| Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 1 | kerawangnya gambar, bukan pahatan; di bawah sayap Raja Fahd belum diganti |
+| Lorong lantai Mataf | Pilar segi delapan beralas hitam | 1 | di bawah sayap Raja Fahd masih tiang lama |

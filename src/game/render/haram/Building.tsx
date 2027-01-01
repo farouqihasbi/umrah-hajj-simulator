@@ -117,8 +117,8 @@ export function HaramPortico() {
         {porticoColumns().map(([x, z], i) => <CylinderCollider key={i} args={[2.35, 0.5]} position={[x, 2.35, z]} />)}
       </RigidBody>
       <InstLod name="tiang_serambi" items={g.cols} shadow tutup={dariUtara} />
-      <InstLod name="pilar_serambi" items={g.pilar} shadow tutup={dariUtara} />
-      <InstLod name="serambi" items={g.bays} shadow tutup={dariUtara} />
+      <InstLod name="pilar_serambi" items={g.pilar} bata shadow tutup={dariUtara} />
+      <InstLod name="serambi" items={g.bays} bata shadow tutup={dariUtara} />
       <HideWhenInside inside={inPortico}>
         <InstLod name="kubah_serambi" items={g.bays} shadow tutup={dariUtara} />
         <mesh geometry={g.up} receiveShadow><meshStandardMaterial color="#e9e3d4" roughness={0.6} userData={{ noBrick: true }} /></mesh>

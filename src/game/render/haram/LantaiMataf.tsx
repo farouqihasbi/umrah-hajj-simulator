@@ -1,19 +1,27 @@
 'use client'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
-import { MAIN_OUTER, MATAF_POLY, type Pt } from '../../config/haram'
+import { MAIN_OUTER, MATAF_POLY, distPoly, type Pt } from '../../config/haram'
 import { inBasemenFahd } from '../../config/basemenFahd'
 import { SLAB_T } from '../../config/haramStairs'
-import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, groundHoles, hallHoles } from '../../config/lantaiMataf'
+import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, groundHoles, hallHoles, inBasement, inCorridor } from '../../config/lantaiMataf'
+import { jamaahLorong, type Duduk } from '../../config/lorongBawah'
 import { MATAF_Y } from '../../config/turunMataf'
 import { WORLD } from '../../config/world'
 import { lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
+import { PRAY_POSE } from '../../data/haramPrayer'
+import { useGame } from '../../state/store'
+import { Figures, type FiguresHandle } from '../people/Figures'
+import { makeLook } from '../people/look'
 import { FLOOR } from '../stoneStyle'
-import { useCeilingMaterial } from './Decor'
+import { dindingLorongTexture, langitMatafTexture, lorongTexture } from '../textures'
 import { capGeo, closedRuns, runBox } from './geo'
 import { ShowIf } from './MasaaUpper'
 import { InstLod } from './InstLod'
+import { belakangLorong, langitLorong, tiangLorong } from './lorongBawahGeo'
+import type { Mod } from './modules'
 
 const STONE = '#f6f3ea'
 
@@ -37,6 +45,37 @@ function GroundSlab() {
 
 /** isi lorong Mataf digambar bila pemain di bawah, atau cukup dekat untuk melihatnya lewat tepi Mataf dan lubang tangga; dari sayap yang jauh lantainya menutupi semuanya */
 export const lorongTampak = (x: number, y: number, z: number) => (y < -1 && !inBasemenFahd(x, z)) || Math.hypot(x, z) < 150
+const tiangLorongLod = () => { const bahan = new THREE.MeshStandardMaterial({ map: lorongTexture(), emissiveMap: lorongTexture(), emissive: '#fff4e2', emissiveIntensity: 0.12, roughness: 0.45, userData: { noBrick: true } }); return ([0, 1, 2] as const).map((l) => [new THREE.Mesh(tiangLorong(l), bahan)]) }
+/** tiang, balok dan kotak kerawang, dinding, dan jamaah yang duduk di lorong (config/lorongBawah.ts) */
+function IsiLorong({ night, cols, bays }: { night: boolean; cols: Mod[]; bays: Mod[] }) {
+  const quality = useGame((s) => s.quality)
+  const g = useMemo(() => ({ tiang: tiangLorongLod(), langit: langitLorong(), belakang: belakangLorong(), peta: langitMatafTexture(), pancar: langitMatafTexture(true), dinding: dindingLorongTexture() }), [])
+  useEffect(() => () => { for (const b of [...g.langit, g.belakang, ...g.tiang.flat().map((m) => m.geometry)]) b.dispose(); for (const t of [g.peta, g.pancar, g.dinding]) t.dispose() }, [g])
+  const langit = useMemo(() => new THREE.MeshStandardMaterial({ map: g.peta, emissiveMap: g.pancar, emissive: '#fff0d4', roughness: 0.85, userData: { noBrick: true } }), [g])
+  langit.emissiveIntensity = night ? 0.95 : 0.6
+  const duduk = useMemo(() => jamaahLorong(quality === 'lite' ? 16 : quality === 'low' ? 28 : quality === 'medium' ? 60 : 76), [quality])
+  return (
+    <>
+      <mesh geometry={g.belakang}><meshStandardMaterial map={g.dinding} emissiveMap={g.dinding} emissive="#fff0d4" emissiveIntensity={night ? 0.25 : 0.12} roughness={0.7} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
+      <InstLod name="lm_tiang" items={cols} bentuk={g.tiang} />
+      {/* balok dan kotaknya hanya terlihat dari bawah langit-langit itu sendiri; dari pelataran cukup bidang polosnya */}
+      <ShowIf when={dekatLorong}>{g.langit.map((b, i) => <mesh key={i} geometry={b} material={langit} />)}</ShowIf>
+      <Suspense fallback={null}><InstLod name="lm_dinding" items={bays} /></Suspense>
+      <JamaahDuduk orang={duduk} />
+    </>
+  )
+}
+/** pemain di lantai Mataf, di dalam lorong atau paling jauh 18 m dari tepinya */
+const dekatLorong = (x: number, y: number, z: number) => y < -1 && inBasement(x, z) && (inCorridor(x, z) || distPoly(x, z, MATAF_POLY) < 18)
+function JamaahDuduk({ orang }: { orang: Duduk[] }) {
+  const looks = useMemo(() => orang.map((o, i) => makeLook(9100 + i * 13, 'haram', { female: o.wanita })), [orang]), fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
+  useFrame(() => {
+    const f = fig.current
+    if (!f || f === last.current) return
+    orang.forEach((o, i) => { f.set(i, o.x, MATAF_Y, o.z, o.ry, 0); f.pose(i, PRAY_POSE.duduk) }); f.commit(); last.current = f
+  })
+  return <Figures ref={fig} count={orang.length} ctx="haram" looks={looks} batas />
+}
 /** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, dan tiang. Tepi Matafnya di DindingMataf.tsx */
 function Corridor({ night }: { night: boolean }) {
   const g = useMemo(() => {
@@ -50,7 +89,8 @@ function Corridor({ night }: { night: boolean }) {
       full: sides.filter((s) => s.ya > -0.1).map(({ a, b }) => runBox([a, b])), cols: lorongColumns(), bays: wallBays(),
     }
   }, [])
-  const ceilMat = useCeilingMaterial(night), H = BASEMENT_H / 2, cy = MATAF_Y + H
+  const ceilMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#e9dfca', roughness: 0.9, emissive: '#fff0d4', userData: { noBrick: true } }), []), H = BASEMENT_H / 2, cy = MATAF_Y + H
+  ceilMat.emissiveIntensity = night ? 0.34 : 0.3
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
@@ -62,7 +102,7 @@ function Corridor({ night }: { night: boolean }) {
       {/* menghadap ke bawah, jadi dari arah matahari terlihat sisi belakangnya: inilah yang menaungi lorong */}
       <mesh geometry={g.ceil} material={ceilMat} castShadow />
       <mesh geometry={g.geo} receiveShadow><meshStandardMaterial color={STONE} roughness={0.45} side={THREE.DoubleSide} userData={{ noBrick: true }} /></mesh>
-      <ShowIf when={lorongTampak}><Suspense fallback={null}><InstLod name="lm_tiang" items={g.cols} /><InstLod name="lm_dinding" items={g.bays} /></Suspense></ShowIf>
+      <ShowIf when={lorongTampak}><IsiLorong night={night} cols={g.cols} bays={g.bays} /></ShowIf>
     </>
   )
 }

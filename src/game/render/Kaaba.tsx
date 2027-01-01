@@ -9,6 +9,7 @@ import { gambarKiswah, tampilKaligrafi } from '../config/kaligrafi'
 import { useGame } from '../state/store'
 import { fitMaterial, fitTexture } from './hemat'
 import { hijrWall } from '../logic/hijr'
+import { natSyadzarwan } from './haram/lorongBawahGeo'
 
 const HIJR_WALL = hijrWall()
 /** badan tabrakan Ka'bah: segi empat sebenarnya ditambah 0,5 m untuk syadzarwan */
@@ -65,12 +66,14 @@ function Part({ name, shadow = true }: { name: string; shadow?: boolean }) {
 }
 
 export function Kaaba() {
+  const nat = useMemo(natSyadzarwan, [])
   return (
     <RigidBody type="fixed" colliders={false} rotation={[0, KAABA.yaw, 0]}>
       <ConvexHullCollider args={[HULL]} />
       {/* dinding Hijr mengikuti lengkungannya dan kedua celahnya terbuka: pemain bisa masuk, dan penjelasan "memotong lewat Hijir" muncul bila ia menembusnya */}
       {HIJR_WALL.map((w, i) => <CuboidCollider key={i} args={[w.half, 1.5, HIJR.wallThickness / 2]} position={[w.x, 1.5, w.z]} rotation={[0, w.ry, 0]} />)}
       <Detailed distances={KAABA_LOD}><Part name="kaaba_lod0" /><Part name="kaaba_lod1" /><Part name="kaaba_lod2" /></Detailed>
+      <Detailed distances={[0, 22]}><mesh geometry={nat}><meshStandardMaterial color="#8f8b83" roughness={0.9} userData={{ noBrick: true }} /></mesh><group /></Detailed>
     </RigidBody>
   )
 }

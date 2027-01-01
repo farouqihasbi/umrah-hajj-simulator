@@ -522,7 +522,50 @@ export function matafScreenTexture() {
  * Gambar lorong di bawah teras (render/haram/lorongMatafGeo.ts `GAMBAR`), digambar sendiri tanpa tulisan: ubin langit-langit bintang biru dan krem, badan dan
  * kepala pilar, isi kubah kecil, dan pita-pita bingkai langit-langitnya.
  */
+/** langit-langit lorong lantai Mataf: kotak kerawang berlampu kecil (kiri atas), pita balok, dan krem polos; digambar sendiri menurut bentuk pada gambar acuan (F12) */
+export function langitMatafTexture(pancar = false) {
+  const t = canvasTexture(512, 512, (g) => {
+    const krem = pancar ? '#8a8378' : '#e9dfca', tua = pancar ? '#4a443a' : '#b9a582', P2 = Math.PI * 2
+    g.fillStyle = krem; g.fillRect(0, 0, 512, 512)
+    // kotak 384 × 384: bingkai bertingkat, lalu kisi bintang segi delapan di atas dasar yang lebih gelap
+    g.fillStyle = pancar ? '#6b6458' : '#d8c7a5'; g.fillRect(14, 14, 356, 356); g.fillStyle = krem; g.fillRect(24, 24, 336, 336)
+    g.fillStyle = tua; g.fillRect(38, 38, 308, 308)
+    g.save(); g.beginPath(); g.rect(38, 38, 308, 308); g.clip()
+    const n = 6, d = 308 / n
+    for (const [w, c] of [[9, pancar ? '#5c5548' : '#9c8862'], [6, pancar ? '#9b9382' : '#f1e6cc']] as const) {
+      g.strokeStyle = c; g.lineWidth = w
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+        const x = 38 + i * d, y = 38 + j * d
+        g.beginPath(); for (let k = 0; k <= 8; k++) { const r = k % 2 ? d * 0.3 : d * 0.46, a = (k / 8) * P2; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) } g.stroke()
+        g.beginPath(); g.moveTo(x + d * 0.46, y); g.lineTo(x + d * 0.54, y); g.moveTo(x, y + d * 0.46); g.lineTo(x, y + d * 0.54); g.stroke()
+        g.beginPath(); g.moveTo(x + d * 0.22, y + d * 0.22); g.lineTo(x + d * 0.78, y + d * 0.78); g.moveTo(x + d * 0.78, y + d * 0.22); g.lineTo(x + d * 0.22, y + d * 0.78); g.stroke()
+      }
+    }
+    g.restore()
+    // lampu kecil bersegi delapan di tengah kotak, berbingkai emas
+    const segi = (r: number) => { g.beginPath(); for (let k = 0; k <= 8; k++) { const a = Math.PI / 8 + (k / 8) * P2; g.lineTo(192 + r * Math.cos(a), 192 + r * Math.sin(a)) } }
+    segi(58); g.fillStyle = pancar ? '#7a6a3c' : '#c9a24a'; g.fill(); segi(50); g.fillStyle = pancar ? '#ffffff' : '#fff6dc'; g.fill()
+    // pita balok: deret bunga berbingkai (v 0,13 sampai 0,245)
+    const y0 = 512 * (1 - 0.245), h = 512 * 0.115; g.fillStyle = pancar ? '#7c7466' : '#dccdae'; g.fillRect(0, y0, 512, h); g.fillStyle = tua; g.fillRect(0, y0 + 5, 512, 2); g.fillRect(0, y0 + h - 7, 512, 2)
+    for (let i = 0; i < 16; i++) { const x = 16 + i * 32, y = y0 + h / 2; g.strokeStyle = tua; g.lineWidth = 2.5; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x, y, 13, 5, (k * Math.PI) / 4, 0, P2); g.stroke() } }
+  })
+  return t
+}
+/** dinding lorong lantai Mataf dari jauh: relung lengkung berkisi, pita hijau di atas, alas gelap; berulang mendatar */
+export function dindingLorongTexture() {
+  return canvasTexture(256, 256, (g) => {
+    g.fillStyle = '#d9cfb9'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#2b211c'; g.fillRect(0, 236, 256, 20); g.fillStyle = '#1f5a3c'; g.fillRect(0, 34, 256, 12); g.fillStyle = '#c9a24a'; g.fillRect(0, 31, 256, 3); g.fillRect(0, 46, 256, 3)
+    const relung = (w: number, c: string) => { g.fillStyle = c; g.beginPath(); g.moveTo(128 - w, 236); g.lineTo(128 - w, 130); g.quadraticCurveTo(128 - w, 78, 128, 66 + (74 - w) * 0.6); g.quadraticCurveTo(128 + w, 78, 128 + w, 130); g.lineTo(128 + w, 236); g.fill() }
+    relung(76, '#c2a571'); relung(66, '#8f856f')
+    g.save(); g.clip(); g.strokeStyle = '#d8cdb3'; g.lineWidth = 3; for (let i = -12; i < 30; i++) { g.beginPath(); g.moveTo(i * 16, 50); g.lineTo(i * 16 + 190, 240); g.moveTo(i * 16, 50); g.lineTo(i * 16 - 190, 240); g.stroke() } g.restore()
+  }, true)
+}
+let _lorong: THREE.CanvasTexture | null = null
+/** dipakai bersama lorong lantai dasar dan lorong lantai Mataf; dilukis sekali */
 export function lorongTexture() {
+  return (_lorong ??= lukisLorong())
+}
+function lukisLorong() {
   return canvasTexture(1024, 1024, (g) => {
     const P2 = 2 * Math.PI, petak = (x: number, y: number, w: number, h: number, gambar: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); gambar(); g.restore() }
     const segi = (x: number, y: number, r: number, n = 8, putar = Math.PI / 8) => { g.beginPath(); for (let i = 0; i <= n; i++) { const t = putar + (i / n) * P2; g.lineTo(x + r * Math.cos(t), y + r * Math.sin(t)) } g.closePath() }

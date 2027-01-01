@@ -151,11 +151,18 @@ export function useLayananLight(night: boolean) {
   }, [materials, night])
 }
 
+let _bata: THREE.MeshStandardMaterial | null = null
+/** bata jingga serambi Utsmani menurut gambar acuan (F12); satu salinan bahan `pasir` yang dirona, tetap disorot lampu di malam hari */
+function bataJingga(m: THREE.MeshStandardMaterial) {
+  if (m.name !== 'pasir') return m
+  if (!_bata) { _bata = m.clone(); _bata.color.setRGB(1.5, 1.2, 1.07); _bata.userData = { ...m.userData, sorot: 0.42 } }
+  return _bata
+}
 /**
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tutup, geserZ }: { name: AnyMod; items: Mod[]; /** bentuk yang digambar lewat kode, satu daftar mesh per tingkat; menggantikan isi berkas modelnya */ bentuk?: THREE.Mesh[][]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
+export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tutup, geserZ, bata = false }: { name: AnyMod; items: Mod[]; /** bentuk yang digambar lewat kode, satu daftar mesh per tingkat; menggantikan isi berkas modelnya */ bentuk?: THREE.Mesh[][]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** bahan `pasir` dirona menjadi bata jingga (serambi Utsmani) */ bata?: boolean; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
   const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
@@ -167,13 +174,13 @@ export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tut
       balls.set([it.p[0], it.p[1] + spec.cy * s[1], it.p[2], spec.r * Math.max(...s) + 1], i * 4)
     })
     const levels = [0, 1, 2].map((l) => (bentuk?.[l] ?? partsOf(nodes, `${name}_lod${l}`)).map((m) => {
-      const im = new THREE.InstancedMesh(m.geometry, m.material, items.length)
+      const im = new THREE.InstancedMesh(m.geometry, bata ? bataJingga(m.material as THREE.MeshStandardMaterial) : m.material, items.length)
       im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false; im.matrixAutoUpdate = false
       return im
     }))
     const group = new THREE.Group(); group.matrixAutoUpdate = false; levels.flat().forEach((im) => group.add(im))
     return { mats, balls, levels, group, dz: 0, last: new THREE.Matrix4().makeScale(0, 0, 0) }
-  }, [nodes, name, items, bentuk, shadow])
+  }, [nodes, name, items, bentuk, shadow, bata])
   useEffect(() => () => { g.levels.flat().forEach((im) => im.dispose()) }, [g])
   const tmp = useMemo(() => ({ f: new THREE.Frustum(), m: new THREE.Matrix4(), s: new THREE.Sphere(), q: '' }), [])
   useFrame(({ camera }) => {
