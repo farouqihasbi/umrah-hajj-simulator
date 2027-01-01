@@ -9,9 +9,9 @@ import { FACILITIES, FACILITY_SIZE, type Facility } from './haramFacilities'
 import { GATE_ROUTES, GROUP_SIZE, GUARD_POSTS, HIJR_REACH, SIDESTEP_R, TAWAF_MAX_R, TAWAF_MIN_R, buildCrowd, crowdPose, crowdShare, inKaabaOrHijr, lodEvery, sidestep, type CrowdNpc, type CrowdPose, type CrowdRole } from './haramCrowd'
 
 /** semua jumlah kerumunan yang bisa muncul di permainan: tiap kualitas grafis × tiap waktu */
-const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [crowdFor(q.crowd, t, false), crowdFor(q.crowd, t, true)])))].sort((a, b) => a - b)
+const COUNTS = [...new Set(Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [crowdFor(q.haram, t, false), crowdFor(q.haram, t, true)])))].sort((a, b) => a - b)
 /** semua susunan yang bisa muncul: jumlah × bagian jamaah di zona shalat menurut waktu (ditambah bagian bawaan dunia tanpa pilihan waktu) */
-const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), timeInfo(t).pray] as [number, number]))), ...Object.values(QUALITY).map((q) => [q.crowd, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
+const SETUPS: [number, number][] = [...new Map([...Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.haram, t, sepi), timeInfo(t).pray] as [number, number]))), ...Object.values(QUALITY).map((q) => [q.haram, PRAY_SHARE] as [number, number])].map((s) => [s.join('|'), s])).values()]
 const cols = [...arcadeColumns(), ...porticoColumns(), ...hallColumns()]
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 /** contoh waktu yang menyapu seluruh jalur: orang tawaf paling lambat butuh ±12 menit per putaran, jalur terpanjang ±10 menit bolak-balik */
@@ -102,6 +102,22 @@ describe('jalur: UJI WAJIB Hijir Ismail (seluruh orang, seluruh jumlah, sepanjan
       // jarak menyingkir penuh hanya dijamin bila orang itu tidak tertahan di jari-jari aman (keselamatan tawaf didahulukan)
       if (k % 3 !== 1 && Math.hypot(q.x, q.z) > TAWAF_MIN_R + 1e-6) expect(Math.hypot(q.x - P.x * out, q.z - P.z * out)).toBeGreaterThanOrEqual(SIDESTEP_R - 1e-6)
     }
+  })
+})
+
+describe('lajur tawaf', () => {
+  test('orang yang tawaf tidak pernah saling menembus: jarak pusat badan selalu lebih dari 0,55 m, pada tiap jumlah dan sepanjang waktu', () => {
+    for (const n of COUNTS) {
+      const list = buildCrowd(n).filter((c) => c.ring).sort((a, b) => a.ring!.r - b.ring!.r), Q = { ...P }
+      for (const t of [0, 41, 333, 1207, 5000]) {
+        const at = list.map((c) => { crowdPose(c, t, Q); return [Q.x, Q.z, c.ring!.r] })
+        for (let i = 0; i < at.length; i++) for (let k = i + 1; k < at.length && at[k][2] - at[i][2] < 0.6; k++) expect(Math.hypot(at[i][0] - at[k][0], at[i][1] - at[k][1])).toBeGreaterThan(0.55)
+      }
+    }
+  })
+  test('lebih rapat di dekat Ka\'bah daripada di lingkar luar', () => {
+    const ring = buildCrowd(700).filter((c) => c.ring).map((c) => c.ring!.r), per = (a: number, b: number) => ring.filter((r) => r >= a && r < b).length / (Math.PI * (b * b - a * a))
+    expect(per(17, 28)).toBeGreaterThan(per(28, 40) * 1.5); expect(per(28, 40)).toBeGreaterThan(per(40, 58))
   })
 })
 

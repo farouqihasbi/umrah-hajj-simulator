@@ -428,13 +428,16 @@ export const birAliTowers = (): Mod[] => [-1, 1].flatMap((s) => [BA.z0, BA.z1].m
 export const birAliDomes = (): Mod[] => ([[0, -70, 5], ...[-1, 1].flatMap((s) => [[17.8, -70, 3.4], [26.7, -22, 3], [26.7, -54, 3], [35.6, -14, 3], [35.6, -86, 3], [17.8, -86, 3]].map(([x, z, r]) => [s * x, z, r]))]).map(([x, z, r]) => ({ p: [x, 14.4, z], s: [r, r, r] }))
 export const BA_PALMS: Pt[] = [[-17, -30], [17, -30], [-17, -46], [17, -46], [-9, -43], [9, -43]], BA_POOL: Pt = [0, -39]
 
-/** titik duduk jamaah di petak karpet, bebas dari tiang, halaman dalam, wadah Zamzam dan orang lain: pria di ruang depan (selatan), wanita di dua area di utara (NABAWI_WOMEN) */
+/**
+ * Tempat jamaah di petak karpet, bebas dari tiang, halaman dalam, wadah Zamzam dan orang lain: pria di ruang depan (selatan), wanita di dua area di utara (NABAWI_WOMEN).
+ * Saf depan lebih penuh daripada saf belakang. Jumlah dan sebarannya PERKIRAAN, jauh di bawah keadaan ramai.
+ */
 export function nabawiSitters(count: number, female = false): Pt[] {
   let s = female ? 91 : 77
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), cols = nabawiColumns(), out: Pt[] = []
   while (out.length < count) {
     const a = NABAWI_WOMEN[r() < 0.35 ? 0 : 1]
-    const [x, z] = female ? matSpot(MQ.x0, MQ.zWing, Math.max(a.x0 + 4, a.x1 - 90) + r() * Math.min(a.x1 - a.x0 - 8, 86), a.z1 - 3 - r() * 30) : matSpot(MQ.x0, MQ.zWing, -60 + r() * 130, -118 + r() * 42)
+    const [x, z] = female ? matSpot(MQ.x0, MQ.zWing, Math.max(a.x0 + 4, a.x1 - 90) + r() * Math.min(a.x1 - a.x0 - 8, 86), a.z1 - 3 - r() * 30) : matSpot(MQ.x0, MQ.zWing, -60 + r() * 130, -76 - Math.pow(r(), 1.9) * 42)
     if (Math.abs(x - MQ.oldX0) < 1.6 || Math.abs(x - MQ.oldX1) < 1.6 || [...cols, ...ZAMZAM].some(([b, c]) => Math.hypot(b - x, c - z) < 2.4) || COURTS.some((c) => inRect(x, z, c)) || out.some(([b, c]) => Math.hypot(b - x, c - z) < 1.1)) continue
     out.push([x, z])
   }

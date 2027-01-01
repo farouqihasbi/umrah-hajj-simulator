@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GATE_SIGNS, MQ, NABAWI_DOORS_F, NABAWI_SCREENS, NABAWI_WOMEN, QB, QUBA_CARPET, QUBA_DOOR_F, QUBA_ENTRY, QUBA_PASSAGE, QUBA_PRAY, QUBA_PRAY_F, QUBA_SCREENS, QUBA_WOMEN, SEKAT_NB, guideSpot, qubaPiers, qubaSitters, type Pt, type Rect, type Screen } from '../config/madinah'
+import { QUALITY } from '../state/store'
 import { ZAMZAM, nabawiColumns, nabawiSitters } from '../render/madinah/nabawiModules'
 import { stepView } from '../logic/mission'
 import { stepsFor } from './madinahMission'
@@ -64,6 +65,14 @@ test('Nabawi: area wanita mencakup semua pintu wanita di utara dan tidak satu pu
   for (const r of NABAWI_WOMEN) expect(women.some((p) => inR(p, r))).toBe(true)
   for (const s of NABAWI_SCREENS) { for (const c of [...nabawiColumns(), ...ZAMZAM]) expect(gap(c, s)).toBeGreaterThan(1.2); expect(s.p[2]).toBeGreaterThan(MQ.zNorth) }
   for (const d of NABAWI_DOORS_F) for (const s of NABAWI_SCREENS) expect(gap(d, s)).toBeGreaterThan(2)
+})
+
+test('Nabawi: pada tiap kualitas grafis tiap jamaah punya petak sendiri, di saf yang sama dengan karpetnya, dan saf depan lebih penuh', () => {
+  for (const q of Object.values(QUALITY)) for (const f of [false, true]) {
+    const l = nabawiSitters(Math.round(q.nabawi * (f ? 0.4 : 0.6)), f)
+    for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) expect(Math.hypot(l[i][0] - l[k][0], l[i][1] - l[k][1])).toBeGreaterThan(1.09)
+  }
+  const men = nabawiSitters(216); expect(men.filter((p) => p[1] > -97).length).toBeGreaterThan(men.length * 0.55)
 })
 
 test('model sekat di GLB sama dengan ukuran tabrakannya dan parameter Rhino', () => {

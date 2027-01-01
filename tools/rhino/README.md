@@ -12,6 +12,7 @@
 | `ukiran_lain.py`, `out/ukir_{gerbang,balkon,pendentif}.*` | Muqarnas relung gerbang dan konsol balkon menara Masjid Quba (konsolnya dipakai juga di menara Masjidil Haram), serta pendentif kubah sayap Raja Fahd. Alat dan syaratnya sama dengan `ukiran_quba.py`; jalankan ulang, lalu bangun ulang `build_quba.py`, `build_interior_haram.py` dan `build_fasad_haram.py` di Blender. Dijaga `src/game/render/ukiranLain.test.ts` |
 | `ukiran_tiang.py`, `out/ukir_tiang_{c,f,a}.*` | Muqarnas kepala tiang Masjidil Haram: perluasan Saudi pertama, sayap Raja Fahd lantai dasar, dan lantai atasnya. Alat dan syaratnya sama dengan `ukiran_quba.py`; sesudahnya jalankan ulang `tools/blender/build_interior_haram.py`. `ukiranTiang.test.ts` menjaga ukurannya terhadap `interior.json` |
 | `interior.json`, `interior.py`, `jalankan_interior.py`, `interior.gh` | Modul interior Masjidil Haram (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung): ukuran, bentuk, penyusun definisi, dan hasilnya (tujuh belas slider, satu komponen Python 3) |
+| `jamaah.py` | Enam model kerudung tokoh sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
 | `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 
 ## Mengubah lengkungan
@@ -70,6 +71,14 @@ Modul `nd_*` adalah bagian dalam Masjid Nabawi (jenis 16 sampai 28, ditambah jen
 dengan `NB_BAY`, `OT_BAY` dan `MQ` di `src/game/config/madinah.ts`; `nabawiDalam.test.ts` gagal bila tidak. Modul bagian Utsmani dibuat 5 m dan diregangkan ke 5,33 m di arah barat-timur.
 
 Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: dua puluh modul Masjid Nabawi, 505 permukaan; 23 modul Masjidil Haram, 594 permukaan; tujuh belas modul Masjid Quba, 184 permukaan (keluaran detail penuh). Grasshopper 2 belum dicoba.
+
+## Mengubah kerudung tokoh
+
+1. Ubah angka di `jamaah.py`: `CINCIN` (lingkar wajah sampai leher), `BADAN` (lebar bahu dan dada) atau `MODEL` (tinggi tepi, jumlah lipatan, ujung lancip tiap model). Tinggi tepi harus sama dengan `hij(...)` di `tools/blender/build_human.py` dan `HIJAB_HEM` di permainan; skrip dan ujinya menolak bila berbeda.
+2. Jalankan `python3 tools/rhino/jamaah.py` (paket `rhino3dm`; Rhino tidak perlu terpasang). Hasilnya `out/kerudung.3dm` (enam model, tiap model sebagai SubD dan NURBS berdampingan, bisa dibuka dan digeser titiknya di Rhino) dan `out/kerudung.json` (titik kendali untuk Blender).
+3. Bangun ulang tokohnya: `build_human.py <folder> tokoh` dan `build_human.py <folder> kerumunan`, salin GLB dan `lipatan_*.webp` ke `public/assets/characters/`, lalu `bun tools/assets/compress_minifig.mjs characters/minifig.glb` dan `characters/minifig_crowd.glb`.
+
+Titik yang digeser di Rhino tidak terbaca kembali oleh skrip; perubahan tetap harus ditulis di `jamaah.py`.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

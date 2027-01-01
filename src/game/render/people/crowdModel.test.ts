@@ -11,7 +11,7 @@ import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { floatCopy } from './attr'
-import { FOLD_NODES, dressMaterial } from './fabric'
+import { FOLD_NODES, VEIL_NODES, dressMaterial } from './fabric'
 
 /** baca bagian JSON sebuah berkas GLB */
 function glb(name: string) {
@@ -23,7 +23,7 @@ function glb(name: string) {
 }
 const full = glb('minifig.glb'), crowd = glb('minifig_crowd.glb'), chair = glb('kursi_roda.glb')
 const lod = (l: number) => Object.fromEntries(Object.entries(crowd.tris).filter(([n]) => n.endsWith(`_lod${l}`)).map(([n, t]) => [n.slice(0, -5), t]))
-const LOD = [0, 1, 2].map(lod)
+const LOD = [0, 1, 2, 3].map(lod)
 /** segitiga satu orang: badan + bagian yang tampil menurut busananya (sama dengan pemilihan di Figures.tsx dan Character.tsx) */
 const perPerson = (tris: Record<string, number>, L: Look) => { const show = partsFor(L, false, false); return Object.entries(tris).reduce((s, [part, t]) => s + (part === 'body' || show[part] ? t : 0), 0) }
 const LOOKS = Array.from({ length: 400 }, (_, i) => (['haram', 'city', 'staff'] as const).map((c) => makeLook(i * 13 + 5, c))).flat()
@@ -33,19 +33,20 @@ test('model kerumunan memakai tulang yang sama dengan model pemain, tanpa klip a
   expect(crowd.anims).toBe(0)
 })
 
-test('setiap bagian busana ada di ketiga tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal dan telapak kaki rinci tidak dipakai kerumunan', () => {
+test('setiap bagian busana ada di keempat tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal dan telapak kaki rinci tidak dipakai kerumunan', () => {
   for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
     if (!on || full.tris[part] === undefined || ['sandal', 'kaki', 'sepatu', 'flag'].includes(part)) continue
     expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
     if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
+    if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f', 'tongkat'].includes(part)) expect(LOD[3][part], part).toBeGreaterThan(0)
   }
   for (const m of crowd.mats) expect([...full.mats, 'hip']).toContain(m)   // pinggul pemain tidak dibuat, karena selalu di balik kain
 })
 
-test('anggaran segitiga: tokoh paling banyak 5.000 termasuk tas dan ransel; kerumunan 3.300 / 1.800 / 450', () => {
+test('anggaran segitiga: tokoh paling banyak 5.000 termasuk tas dan ransel; kerumunan 3.300 / 1.800 / 450 / 240', () => {
   for (const L of LOOKS) {
     expect(perPerson(full.tris, L)).toBeLessThanOrEqual(5000)
-    ;[3300, 1800, 450].forEach((max, l) => expect(perPerson(LOD[l], L)).toBeLessThanOrEqual(max))
+    ;[3300, 1800, 450, 240].forEach((max, l) => expect(perPerson(LOD[l], L)).toBeLessThanOrEqual(max))
   }
   for (const female of [false, true]) for (const ihram of [false, true]) for (const hijabStyle of HIJAB_STYLES.map(([h]) => h)) expect(perPerson(full.tris, playerLook(female, ihram, 'krem', 1, { ...DEFAULT_AVATAR, backpack: true, handbag: false, hijabStyle }))).toBeLessThanOrEqual(5000)
   expect(perPerson(full.tris, TOURLEADER_LOOK) + full.tris.flag).toBeLessThanOrEqual(5200)
@@ -53,9 +54,10 @@ test('anggaran segitiga: tokoh paling banyak 5.000 termasuk tas dan ransel; keru
 })
 
 test('tingkat detail kerumunan menurut jarak, dengan kelonggaran di batasnya supaya tidak berganti bolak-balik', () => {
-  expect([2, 15, 80].map((d) => crowdLod(d, -1))).toEqual([0, 1, 2])
+  expect([2, 15, 30, 80].map((d) => crowdLod(d, -1))).toEqual([0, 1, 2, 3])
   expect(crowdLod(CROWD_LOD[0] + 0.5, 0)).toBe(0); expect(crowdLod(CROWD_LOD[0] + 0.5, 1)).toBe(1)
   expect(crowdLod(CROWD_LOD[1] + 1, 1)).toBe(1); expect(crowdLod(CROWD_LOD[1] + 1, 2)).toBe(2)
+  expect(crowdLod(CROWD_LOD[2] + 2, 2)).toBe(2); expect(crowdLod(CROWD_LOD[2] + 2, 3)).toBe(3)
   expect(crowdLod(7, -1, 0.6)).toBe(1)
 })
 
@@ -70,7 +72,7 @@ test('lanjut usia: membungkuk, sebagian bertongkat; petugas, mutawwif dan jamaah
 
 test('ketiga berkas dikompres meshopt dan kecil', () => {
   const dir = join(import.meta.dir, '../../../../public/assets/characters')
-  for (const [name, kb] of [['minifig.glb', 700], ['minifig_crowd.glb', 400], ['kursi_roda.glb', 120]] as const) {
+  for (const [name, kb] of [['minifig.glb', 700], ['minifig_crowd.glb', 440], ['kursi_roda.glb', 120]] as const) {
     const b = readFileSync(join(dir, name))
     expect(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired).toContain('EXT_meshopt_compression')
     expect(b.length).toBeLessThan(kb * 1024)
@@ -98,7 +100,7 @@ test('warna lengan bawah (kulit pada pria berihram) hanya ada di lengan, tidak d
       for (let i = 0; i < si.count; i++) expect([0, 1, 2, 3].reduce((s, k) => s + (leg[si.getComponent(i, k)] ? sw.getComponent(i, k) : 0), 0), `${name} ${m.name} titik ${i}`).toBeLessThan(0.5)
     })
   }
-  expect(seen).toBe(4)
+  expect(seen).toBe(5)
 })
 
 test('floatCopy membaca atribut yang berselang-seling per komponen, bukan seluruh penyangganya', () => {
@@ -126,10 +128,11 @@ test('gambar lipatan: satu per simpul berbusana, 1024 px atau kurang, kecil, dan
   for (const n of FOLD_NODES) {
     const w = readFileSync(join(dir, `lipatan_${n}.webp`)); total += w.length
     expect(w.subarray(8, 16).toString('latin1')).toBe('WEBPVP8 ')
-    expect([w.readUInt16LE(26) & 0x3fff, w.readUInt16LE(28) & 0x3fff]).toEqual([1024, 1024])
+    const px = n.startsWith('hijab') ? 512 : 1024
+    expect([w.readUInt16LE(26) & 0x3fff, w.readUInt16LE(28) & 0x3fff]).toEqual([px, px])
     for (const p of j.meshes[j.nodes.find((x: { name: string }) => x.name === n).mesh].primitives) expect(p.attributes.TEXCOORD_0).toBeDefined()
   }
-  expect(total).toBeLessThan(400 * 1024)
+  expect(total).toBeLessThan(500 * 1024)   // kerudung: hanya gambar model yang dipakai tokohnya yang diunduh
 })
 
 test('kain polos dan kain berlipat tidak berbagi shader', () => {
@@ -168,6 +171,19 @@ test('tangan dan kaki dari Rhino: permukaan NURBS di tools/rhino/out/ dibuat dar
   const read = (f: string) => JSON.parse(readFileSync(join(import.meta.dir, '../../../../tools/rhino', f), 'utf8')), out = read('out/tangan_kaki.json')
   expect(out.param, 'jalankan tools/rhino/tangan_kaki.py lagi').toEqual(read('tangan_kaki.json'))
   expect(out.permukaan.length).toBe(12)
+})
+
+test('kerudung dari Rhino: enam lembar SubD dan NURBS yang sama, tertutup melingkar, tepinya sama dengan HIJAB_HEM, dan wajah tetap terbuka polos', () => {
+  const root = join(import.meta.dir, '../../../../tools/rhino/out'), q = JSON.parse(readFileSync(join(root, 'kerudung.json'), 'utf8')) as { nu: number; model: Record<string, { param: { tepi: number }; titik: number[][]; baris: number }> }
+  expect(readFileSync(join(root, 'kerudung.3dm')).subarray(0, 24).toString('latin1')).toContain('3D Geometry File Format')
+  expect(Object.keys(q.model).sort()).toEqual([...VEIL_NODES].sort())
+  const hems = Object.values(HIJAB_HEM).map((h) => h.toFixed(3))
+  for (const [n, m] of Object.entries(q.model)) {
+    expect(m.titik.length % q.nu, n).toBe(0); expect(hems, n).toContain(m.param.tepi.toFixed(3))
+    // tepi atas membingkai wajah, tepi bawah menutup bahu: lembarnya melebar ke bawah
+    const top = m.titik.slice(0, q.nu), low = m.titik.slice(-q.nu), wide = (l: number[][]) => Math.max(...l.map((p) => Math.abs(p[0])))
+    expect(wide(low), n).toBeGreaterThan(wide(top))
+  }
 })
 
 /** letak sendi satu orang kerumunan pada sikap `q`; rumusnya sama dengan shader di Figures.tsx, sendi diamnya dibaca dari rangka model */

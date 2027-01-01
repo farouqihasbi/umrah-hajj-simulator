@@ -1,12 +1,13 @@
 # Pembuat karakter manusia berproporsi nyata TANPA WAJAH untuk Umrah & Hajj Simulator.
 #   python tools/blender/build_human.py <folder_keluaran> [nama_simpul,nama_simpul]
 # Butuh Python 3.13 dengan: pip install bpy scikit-image   (Blender 5.x sebagai modul Python; tanpa antarmuka)
-# Hasil: minifig.glb (pemain dan tokoh) dan minifig_crowd.glb (kerumunan, tiga tingkat detail `_lod0..2`, tanpa klip).
+# Hasil: minifig.glb (pemain dan tokoh) dan minifig_crowd.glb (kerumunan, empat tingkat detail `_lod0..3`, tanpa klip).
 # Nama berkas dipertahankan supaya tidak ada jalur aset yang berubah.
 #
 # Cara kerja: tiap bentuk ditulis sebagai fungsi jarak (SDF) memakai numpy, diubah menjadi permukaan (marching cubes), disederhanakan
 # oleh Blender, lalu normalnya diambil dari bentuk asli yang halus. Bayangan lipatan (ambient occlusion) disimpan sebagai warna titik.
-# Lipatan, jahitan dan kerut kain ihram serta gamis pria dipanggang ke gambar `lipatan_<simpul>.webp` (bake_folds); anyaman handuk, rajutan kopiah,
+# Kerudung tidak lewat SDF: lembarnya permukaan SubD/NURBS dari tools/rhino/jamaah.py (kelas Lembar).
+# Lipatan, jahitan dan kerut kain ihram, gamis, abaya dan kerudung dipanggang ke gambar `lipatan_<simpul>.webp` (bake_folds); anyaman handuk, rajutan kopiah,
 # rumbai dan kancing digambar shader permainan (src/game/render/people/fabric.ts).
 # Kepala SENGAJA polos: tidak ada mata, alis, hidung, mulut, janggut, kumis, atau kacamata. Jangan ditambahkan.
 # Semua bentuk, rangka dan gerakan dibuat skrip ini, kecuali irama klip Salat: diambil dari gerakan karya sameka (CC BY 4.0; lihat ambil_gerak_salat.py
@@ -17,13 +18,13 @@ from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 from skimage.measure import marching_cubes
 from scipy.interpolate import BSpline, PchipInterpolator
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 from scipy.spatial import cKDTree
 
 OUT = sys.argv[1].rstrip('/')
-# argumen kedua: nama bagian yang dibangun saja (pratinjau), atau `kerumunan` untuk hanya membuat model kerumunan
-CROWD_ONLY = sys.argv[2:3] == ['kerumunan']
-ONLY = set(sys.argv[2].split(',')) if len(sys.argv) > 2 and not CROWD_ONLY else None
+# argumen kedua: nama bagian yang dibangun saja (pratinjau), `kerumunan` untuk hanya membuat model kerumunan, atau `tokoh` untuk hanya membuat model pemain dan tokoh
+CROWD_ONLY, HERO_ONLY = sys.argv[2:3] == ['kerumunan'], sys.argv[2:3] == ['tokoh']
+ONLY = set(sys.argv[2].split(',')) if len(sys.argv) > 2 and not CROWD_ONLY and not HERO_ONLY else None
 S, C, TAU, PI = math.sin, math.cos, math.tau, math.pi
 T0 = time.time()
 
@@ -475,58 +476,97 @@ part('hair_medium', hair_fn(.013, .0028, 90, (1.622, 1.535, 1.450), 9, .012), *H
 GAP = .019      # jarak hijab dari abaya
 
 
-def hijab_fn(hem, zs, rx, ry, cy, fold=.006, tip=0.0, cover=False):
-    """kerudung: kain melingkari wajah, terkumpul di bawah dagu, lalu jatuh di bahu dan dada sampai `hem`"""
-    def fn(P):
-        x, y, z = P[..., 0], P[..., 1], P[..., 2]; th = np.arctan2(x, -(y - .01))
-        n1 = noise(P, 22, 11)
-        d = smin(ell(P, HC + [0, .014, .018], (.092, .113, .117)), ell(P, HC + [0, -.016, -.058], (.078, .080, .080)), .05)
-        for s in (-1, 1): d = smin(d, ell(P, HC + [s * .080, .012, -.018], (.020, .032, .044)), .03)   # ruang untuk telinga
-        # lipatan lembut di sisi kepala yang mengikuti lingkar wajah
-        ring_ = np.hypot(x / .062, (z - HC[2]) / .09)
-        d = d - .0022 * np.sin(ring_ * 9 + n1 * 1.2) * sstep(1.0, 1.5, ring_)
-        deep = sstep(1.42, hem, z)
-        f = fold * (.35 + .65 * deep) * (rdg(th * 7 + n1 * 2.2 + z * 6) * .9 + rdg(th * 12 + n1 * 3) * .45 + .3 * noise(P, 30, 12) + .3)
-        # lipatan melintang di dada dari dagu ke bahu
-        f = f + .0075 * rdg((z - .22 * np.abs(x) + .34 * x) * 74 + n1 * 2.8) * sstep(1.16, 1.28, z) * sstep(1.47, 1.40, z) * (y < .06)
-        e = (x + .02) * .60 + (z - 1.33) * .80 + .012 * n1   # ujung kain yang disampirkan ke bahu
-        f = f + (y < .05) * (.007 * sstep(.010, -.010, e) * sstep(-.40, -.2, e) - .005 * np.exp(-((e - .010) / .010) ** 2))
-        low = hem - .012 * np.cos(th * 3 + .6) - tip * np.maximum(0, np.cos(th)) ** 5 - tip * .8 * np.maximum(0, -np.cos(th)) ** 5
-        c = tube(P, zs, rx, ry, cy, f, 2.2)
-        for s in (-1, 1): c = smin(c, np.minimum(ell(P, side(np.array([.150, .010, 1.335]), s), (.092, .096, .092)), sd_trap(P, s, .034)) - f, .06)
-        c = smin(c, inner(P) - GAP - .008 * sstep(.0, .08, y) - .012 * sstep(.10, .15, np.abs(x)) * sstep(1.02, 1.12, z), .03)   # selalu di luar abaya dan lengannya
-        if cover: low = low + .225 * sstep(.115, .205, np.abs(x)) + .03 * sstep(.05, -.05, y)   # khimar: sisinya naik sampai siku, lengan keluar dari bawahnya
-        c = smax(c, low - z, .008)
-        d = smin(d, c, .035)
-        # bukaan wajah: lonjong, masuk sampai kulit kepala
-        o = (np.hypot(x / .056, (z - (HC[2] - .004)) / .081) - 1) * .056
-        d = smax(d, -np.maximum(o, y + .035), .010)
-        # rongga di dalam supaya kulit wajah terlihat di balik tepi kain
-        return smax(d, -np.maximum(sd_head_smooth(P) - .003, y + .02), .004)
-    return fn
+KERUDUNG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../rhino/out/kerudung.json'), encoding='utf8'))   # titik kendali SubD/NURBS dari tools/rhino/jamaah.py
+KU, KV = 512, 320      # kerapatan lembar kerudung yang halus, melingkar x memanjang
 
 
 def sd_head_smooth(P): return smin(ell(P, HC + [0, .010, .022], (.077, .096, .098)), ell(P, HC + [0, -.026, -.050], (.058, .062, .072)), .05)
 
 
-def hij(node, hem, wide=0.0, tip=0.0, cover=False, fold=.006):
-    top = [1.36, 1.40, 1.44, 1.49]; tx, ty = [.172, .122, .088, .074], [.132, .110, .086, .072]
-    lo = min(hem - tip - .03, 1.18)
-    if cover:
-        zs = [lo, .95, 1.10, 1.25, 1.33] + top[1:]; rx = [.322, .312, .296, .268, .226, .140, .090, .074]; ry = [.196, .186, .172, .150, .128, .100, .082, .072]
-    else:
-        zs = [lo, 1.18, 1.28] + top if lo < 1.17 else [lo, 1.28] + top
-        rx = ([.214 + wide, .208 + wide, .202] if lo < 1.17 else [.206 + wide, .202]) + tx; ry = ([.172 + wide, .166, .156] if lo < 1.17 else [.166, .156]) + ty
-    cy = [.004] * (len(zs) - 4) + [.006, .008, .010, .008]
-    part(node, hijab_fn(hem, zs, rx, ry, cy, fold, tip, cover), (-.37, -.25, lo - .02), (.37, .25, 1.72), 'hijab', 'over', .0055)
+class Lembar:
+    """kerudung sebagai satu lembar kain: permukaan NURBS yang menutup melingkar (u: tengkuk -> kiri -> dagu -> kanan) dari tepi wajah (v = 0) ke tepi bawah (v = 1).
+    Segitiganya mengikuti jaring itu, jadi lipatannya mulus; kerut halusnya masuk ke gambar lipatan."""
+    def __init__(self, nama):
+        q = KERUDUNG['model'][nama]; nu, m = KERUDUNG['nu'], q['baris']; C = np.array(q['titik'], float).reshape(m, nu, 3) * 1e-5; C = np.concatenate([C, C[:, :3]], 1)
+        kv = np.r_[[0] * 3, np.arange(m - 2), [m - 3] * 3].astype(float); v = np.linspace(0, m - 3, 1200)
+        w = BSpline(kv, C, 3)(v); along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(w, axis=0), axis=2).mean(1))]; v = np.interp(np.linspace(0, along[-1], KV + 1), along, v)   # baris berjarak sama di kain
+        u = np.linspace(0, nu, KU + 1) + 2; P = BSpline(np.arange(nu + 7, dtype=float) - 1, BSpline(kv, C, 3)(v).transpose(1, 0, 2), 3)(u).transpose(1, 0, 2); P[:, -1] = P[:, 0]
+        self.v = np.linspace(0, 1, KV + 1)[:, None] * np.ones(KU + 1); self.kecil = q['param']['lipat']
+        for _ in range(3): P = self.jaga(P)
+        P = self.ratakan(P, 2); P = self.jaga(P); self.P = P; self.N = self.normal(P); H = P + self.N * self.kerut(P)[..., None]; self.H = H; self.NH = self.normal(H)
+
+    def jaga(self, P):
+        """dorong kain ke luar sampai berjarak GAP dari abaya dan lengannya, dan tidak menyentuh kepala. Dorongannya searah kain itu sendiri dan diratakan, jadi kainnya tidak tertekuk di
+        pertemuan bahu dan lengan; tepi wajahnya justru ditempelkan ke kulit"""
+        x, y, z = P.reshape(-1, 3).T; q = P.reshape(-1, 3); v = self.v.reshape(-1); d = np.full(len(q), 9.0); i = np.nonzero(z < 1.47)[0]
+        d[i] = inner(q[i]) - GAP - .008 * sstep(.0, .08, y[i]) - .012 * sstep(.10, .15, np.abs(x[i])) * sstep(1.02, 1.12, z[i]); i = np.nonzero(z > 1.40)[0]; h = sd_head_smooth(q[i]) + .003 - .014 * sstep(.0, .05, v[i])
+        d[i] = np.minimum(d[i], h); push = np.minimum(np.maximum(-d, 0), .05).reshape(P.shape[:2])[:, :-1]
+        push = gaussian_filter(maximum_filter(push, (13, 13), mode=('nearest', 'wrap')), (5, 5), mode=('nearest', 'wrap')); push = np.concatenate([push, push[:, :1]], 1)
+        N = self.ratakan(self.normal(P), 30); out = P + N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9) * push[..., None]
+        k = self.v[:, 0] < .012; e = out[k]; out[k] = e - grad(sd_head_smooth, e.reshape(-1, 3)).reshape(e.shape) * (sd_head_smooth(e) + .003)[..., None]; return out
+
+    @staticmethod
+    def ratakan(P, n):
+        for _ in range(n):
+            Q = P[:, :-1]; Q = (np.roll(Q, 1, 1) + np.roll(Q, -1, 1) + 2 * Q) / 4; Q[1:-1] = (Q[:-2] + Q[2:] + 2 * Q[1:-1]) / 4; P = np.concatenate([Q, Q[:, :1]], 1)
+        return P
+
+    @staticmethod
+    def normal(P):
+        Q = np.concatenate([P[:, -2:-1], P, P[:, 1:2]], 1); n = np.cross(np.gradient(P, axis=0), Q[:, 2:] - Q[:, :-2]); return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-12)
+
+    def kerut(self, P):
+        """kerut halus (meter, ke luar): gantungan kain di bawah dagu, tepi kain yang disampirkan ke bahu, kerut dari pelipis ke tengkuk, kerut jatuh, dan keliman"""
+        x, y, z = np.moveaxis(P, -1, 0); th = np.arctan2(x, -(y - .01)); n1 = noise(P, 22, 11); n2 = noise(P, 48, 12); v = self.v; dada = sstep(.04, -.05, y)
+        f = .0042 * rdg((z - 1.5 * x * x + .34 * x) * 118 + n1 * 2.6) * sstep(1.14, 1.27, z) * sstep(1.46, 1.40, z) * dada * (.7 + .5 * n2)
+        e = (x + .02) * .60 + (z - 1.33) * .80 + .012 * n1; f = f + dada * sstep(1.48, 1.43, z) * (.0045 * sstep(.005, -.005, e) * sstep(-.40, -.2, e) - .0035 * np.exp(-((e - .007) / .006) ** 2))
+        ring = np.hypot(x / .062, (z - HC[2]) / .09); f = f + .0016 * np.sin(ring * 15 + n1 * 2.2) * sstep(1.05, 1.5, ring) * sstep(1.42, 1.50, z)
+        turun = sstep(1.36, 1.20, z); f = f + self.kecil * .38 * turun * (rdg(th * 15 + n1 * 2.6 + z * 5) * .8 + rdg(th * 26 - n1 * 3) * .4 + .3 * n2)
+        f = f + (1 - dada) * .0034 * rdg((z + .9 * np.abs(x)) * 84 + n1 * 2.6) * sstep(1.16, 1.28, z) * sstep(1.52, 1.44, z)
+        tepi = (1 - v) * (KV * np.linalg.norm(np.diff(P, axis=0), axis=-1).mean()); f = f + .0012 * sstep(.0135, .0125, tepi) - .0012 * groove(tepi - .0120, .0012)   # keliman 12 mm
+        return f * sstep(.0, .06, v) + .0006 * n2
+
+    def jala(self, cols, rows):
+        """segitiga `cols` x `rows`; barisnya lebih rapat di tepi wajah dan di lekuk leher. Hasil: titik, arah, uv, segitiga (jahitan uv di tengkuk)"""
+        s = np.linspace(0, 1, 2001); d = 1 + 1.6 * np.exp(-(s / .05) ** 2) + .8 * np.exp(-((s - self.leher()) / .10) ** 2); c = np.r_[0, np.cumsum(d[1:] + d[:-1])]; j = np.round(np.interp(np.linspace(0, c[-1], rows + 1), c, s) * KV).astype(int)
+        i = np.round(np.linspace(0, KU, cols + 1)).astype(int); P = self.P[np.ix_(j, i)].reshape(-1, 3); N = self.N[np.ix_(j, i)].reshape(-1, 3); uv = np.stack(np.meshgrid(i / KU, j / KV), -1).reshape(-1, 2)
+        a = (np.arange(rows)[:, None] * (cols + 1) + np.arange(cols)).ravel(); b = a + 1; k = a + cols + 1; f = []
+        for p, q, r in zip(a, b, k):   # belah tiap petak pada diagonal yang lebih mengikuti lipatan
+            t = r + 1; f += [[p, q, r], [q, t, r]] if np.linalg.norm(P[q] - P[r]) < np.linalg.norm(P[p] - P[t]) else [[p, t, r], [p, q, t]]
+        return P, N, uv, np.array(f)
+
+    def leher(self): return float(np.argmin(np.hypot(self.P[:, KU // 2, 0], self.P[:, KU // 2, 1] + 0) + 9 * (self.P[:, KU // 2, 2] > 1.46)) / KV)
+
+    def padat(self):
+        """permukaan rapat untuk bayangan lipatan besar; kerut halusnya tidak ikut, karena lebih tinggi daripada titik-titik modelnya dan keteduhannya sudah ada di gambar lipatan"""
+        j, i = np.arange(0, KV + 1, 4), np.arange(0, KU + 1, 4); P = self.P[np.ix_(j, i)]; n, m = len(j), len(i); a = (np.arange(n - 1)[:, None] * m + np.arange(m - 1)).ravel()
+        return P.reshape(-1, 3), np.concatenate([np.stack([a, a + 1, a + m], 1), np.stack([a + 1, a + m + 1, a + m], 1)])
+
+    def halus(self, uv):
+        """arah permukaan halus dan keteduhan lipatannya pada koordinat gambar `uv`"""
+        if not hasattr(self, 'teduh'):
+            d = ((self.H - self.P) * self.N).sum(-1); r = d.copy()
+            for _ in range(40): r = (np.roll(r, 1, 1) + np.roll(r, -1, 1) + np.r_[r[:1], r[:-1]] + np.r_[r[1:], r[-1:]]) / 4
+            self.teduh = np.clip(1 + (d - r) * 150, .45, 1)
+        c = [uv[:, 1] * KV, uv[:, 0] * KU]; g = np.stack([map_coordinates(self.NH[..., k], c, order=1, mode='nearest') for k in range(3)], -1)
+        return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9), map_coordinates(self.teduh, c, order=1, mode='nearest')
 
 
-hij('hijab_travel', 1.335, 0, 0, False, .003)
+LEMBAR = {}
+
+
+def hij(node, hem):
+    if abs(KERUDUNG['model'][node]['param']['tepi'] - hem) > 1e-9: raise SystemExit(f'{node}: tepi kerudung berbeda dari tools/rhino/jamaah.py')
+    PARTS.setdefault(node, []).append(dict(lembar=node, mat='hijab', kind='over'))
+
+
+# tinggi tepi bawahnya dipakai permainan (parts.ts: HIJAB_HEM) dan harus sama dengan tools/rhino/jamaah.py
+hij('hijab_travel', 1.335)
 hij('hijab_short', 1.245)
 hij('hijab', 1.135)
-hij('hijab_square', 1.22, 0, .17)
-hij('hijab_waist', .985, .006)
-hij('hijab_long', .80, 0, 0, True, .009)
+hij('hijab_square', 1.22)
+hij('hijab_waist', .985)
+hij('hijab_long', .80)
 
 
 # ---------------------------------------------------------------- kain ihram
@@ -936,22 +976,27 @@ part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fo
 # ---------------------------------------------------------------- anggaran segitiga
 # per simpul, satu baris angka per potongan (urut seperti dipanggil di atas): (pemain, kerumunan dekat, sedang, jauh); 0 = tidak dibuat.
 # Sasaran satu orang berbusana lengkap: pemain dan tokoh <= 5.000, kerumunan sekitar 3.000 / 1.500 / 400.
-TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3}
+TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3, 'lod3': 4}
 SL = (160, 130, 80, 16)
 TRIS = {
     'body': [(0, 820, 440, 110), (340, 230, 120, 36), (246, 100, 50, 10), (246, 100, 50, 10), (880, 0, 0, 0), (84, 0, 0, 0)],
     'kaki': [(136, 0, 0, 0)] * 2, 'sepatu': [(44, 0, 0, 0)] * 2,
     'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
-    'hijab_travel': [(620, 0, 0, 0)], 'hijab_short': [(660, 520, 320, 64)], 'hijab': [(720, 560, 340, 70)], 'hijab_square': [(740, 0, 0, 0)],
-    'hijab_waist': [(760, 0, 0, 0)], 'hijab_long': [(800, 640, 400, 84)],
+    # kerudung: (kolom, baris) jaringnya per tingkat
+    'hijab_travel': [((26, 11), 0, 0, 0)], 'hijab_short': [((28, 12), (22, 11), (16, 9), (8, 5))], 'hijab': [((30, 12), (24, 11), (18, 9), (8, 5))], 'hijab_square': [((30, 12), 0, 0, 0)],
+    'hijab_waist': [((29, 13), 0, 0, 0)], 'hijab_long': [((31, 13), (26, 12), (20, 10), (8, 5))],
     'izar': [(680, 640, 420, 90), (28, 0, 0, 0)], 'rida': [(850, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)], 'rida_idtiba': [(980, 680, 430, 110), (22, 0, 0, 0), (8, 0, 0, 0)],
-    'sandal': [(34, 0, 0, 0), (76, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
+    'sandal': [(34, 0, 0, 0), (68, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
     'robe_m': [(1040, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
     'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)], 'idcard_f': [(30, 14, 14, 0), (12, 0, 0, 0)],
     'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
     'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
     'handbag': [(120, 0, 0, 0), (60, 0, 0, 0)], 'shopbag': [(80, 0, 0, 0), (60, 0, 0, 0)], 'docs': [(12, 0, 0, 0), (12, 0, 0, 0)],
 }
+# tingkat ke-4 (`lod3`, orang yang tingginya tinggal belasan sampai dua puluhan titik di layar): sekitar 200 segitiga sekujur badan, supaya kerumunannya bisa jauh lebih banyak
+SANGAT_JAUH = {'body': (46, 18, 5, 5, 0, 0), 'hair': (12,), 'hair_short': (12,), 'hair_medium': (12,), 'hijab_short': ((6, 4),), 'hijab': ((6, 4),), 'hijab_long': ((6, 4),), 'izar': (34,), 'rida': (44,), 'rida_idtiba': (44,),
+               'kopiah': (10,), 'robe_m': (40, 8, 8), 'robe_f': (40, 8, 8), 'shirt': (30, 8, 8), 'pants': (34,), 'vest': (28,)}
+TRIS = {k: [(*t, (SANGAT_JAUH.get(k, ()) + (0,) * 9)[i]) for i, t in enumerate(v)] for k, v in TRIS.items()}
 CLOTH = ('cloth', 'hijab', 'vest')
 
 
@@ -974,10 +1019,10 @@ def ao(p, nrm, trees, n=28, far=.16, lift=.005):
 
 # ---------------------------------------------------------------- gambar lipatan
 # simpul yang lipatan, jahitan dan kerutnya dipanggang ke gambar `lipatan_<simpul>.webp` (R, G = arah normal; B = keteduhan lipatan)
-FOLDS = {'izar': 1024, 'rida': 1024, 'rida_idtiba': 1024, 'robe_m': 1024, 'robe_f': 1024}
+FOLDS = {'izar': 1024, 'rida': 1024, 'rida_idtiba': 1024, 'robe_m': 1024, 'robe_f': 1024, **dict.fromkeys(KERUDUNG['model'], 512)}
 
 
-def bake_folds(node, me, fns, piece):
+def bake_folds(node, me, fns, piece, lembar=None):
     """bandingkan permukaan kasar (segitiga) dengan bentuk asli yang halus: selisih arahnya ditulis sebagai peta normal.
     Kerangka singgungnya sama dengan yang dihitung shader permainan (people/fabric.ts), jadi arah lipatannya tepat."""
     from PIL import Image
@@ -1004,13 +1049,15 @@ def bake_folds(node, me, fns, piece):
         iy, ix = np.nonzero(who == k)
         for j in range(0, len(iy), 60000):
             y, x = iy[j:j + 60000], ix[j:j + 60000]; p = pos[y, x]; m = nor[y, x]; q = p.copy()
-            for _ in range(5):   # turun ke permukaan halus sepanjang arah normalnya
-                q = q - np.clip(fn(q), -.008, .008)[:, None] * m
-            far = np.linalg.norm(q - p, axis=1) > .03; q[far] = p[far]
-            g = grad(fn, q, .0011); bad = (g * m).sum(1) < .15; g[bad] = m[bad]
+            if lembar: g, teduh = lembar.halus(np.stack([(x + .5) / n, (y + .5) / n], 1))
+            else:
+                for _ in range(5):   # turun ke permukaan halus sepanjang arah normalnya
+                    q = q - np.clip(fn(q), -.008, .008)[:, None] * m
+                far = np.linalg.norm(q - p, axis=1) > .03; q[far] = p[far]; g = grad(fn, q, .0011)
+            bad = (g * m).sum(1) < .15; g[bad] = m[bad]
             M_ = np.stack([T[y, x], B[y, x], m], -1); v = np.linalg.solve(M_ + np.eye(3) * 1e-9, g[..., None])[..., 0]
             v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9); v[v[:, 2] < .1] = (0, 0, 1); out[y, x] = v
-            tall[y, x] = 1 - np.mean([np.clip((h * .62 - fn(q + g * h)) / (h * .62), 0, 1) for h in (.007, .016, .032)], 0)
+            tall[y, x] = teduh if lembar else 1 - np.mean([np.clip((h * .62 - fn(q + g * h)) / (h * .62), 0, 1) for h in (.007, .016, .032)], 0)
     # tepi pulau UV dilebarkan supaya tidak ada garis pada gambar yang diperkecil
     have = who >= 0; img = np.concatenate([out[..., :2] * .5 + .5, tall[..., None]], -1)
     for _ in range(14):
@@ -1035,8 +1082,11 @@ def unwrap(o, faces):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+GEMBUNG = {'lod1': .004, 'lod2': .012, 'lod3': .020}
+
+
 def build(tier):
-    """tier: pemain | lod0 | lod1 | lod2 (tiga yang terakhir untuk kerumunan, nama simpulnya berakhiran tingkatnya)"""
+    """tier: pemain | lod0 | lod1 | lod2 | lod3 (empat yang terakhir untuk kerumunan, nama simpulnya berakhiran tingkatnya)"""
     objs = []; crowd = tier != 'pemain'
     for node, ps in PARTS.items():
         if ONLY and node not in ONLY: continue
@@ -1053,22 +1103,32 @@ def build(tier):
                 if p['mat'] not in mats: mats.append(p['mat'])
                 V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'])); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); base += len(v)
                 RUV.append(np.concatenate([np.stack([along, np.zeros(k)], 1), np.stack([along, np.ones(k)], 1)])); continue
-            key = (node, i); RUV.append(None)
+            key = (node, i)
+            if 'lembar' in p:
+                if node not in LEMBAR: LEMBAR[node] = Lembar(p['lembar'])
+                L = LEMBAR[node]; DENSE[key] = L.padat(); v, nm, uv, f = L.jala(*want); W.append(weights(v, p['kind'], crowd))
+                if tier in GEMBUNG: v = v + nm * (GEMBUNG[tier] + .002)
+                if p['mat'] not in mats: mats.append(p['mat'])
+                V.append(v); F.append(f + base); N.append(nm); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); RUV.append(uv); base += len(v); continue
+            RUV.append(None)
             if key not in DENSE:
                 DENSE[key] = surf(p['fn'], p['lo'], p['hi'], p['h'])
                 if p['hem']: DENSE[key] = cut(*DENSE[key], (0, 0, p['hem']), (0, 0, -1), True)
             v, f = decimate(*DENSE[key], want, 0 if crowd else p['knee'])
             if p['crease'] and not crowd: v, f = cut(v, f, (0, p['crease'], 0), (0, 1, 0))
-            nm = grad(p['whole'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014}[tier])
+            nm = grad(p['whole'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014, 'lod3': .020}[tier])
             # tingkat jauh: kain digembungkan sedikit supaya badan di baliknya tidak menembus sisi-sisinya yang besar
-            if p['mat'] in CLOTH and tier in ('lod1', 'lod2'): v = v + nm * (.004 if tier == 'lod1' else .012)
+            if p['mat'] in CLOTH and tier in GEMBUNG: v = v + nm * GEMBUNG[tier]
             # arah sisi harus sama dengan arah normal
             fn_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); flip = np.einsum('ij,ij->i', fn_, nm[f].mean(1)) < 0
             if flip.mean() > .5: f = f[:, ::-1]
             lab = p['mat'](v[f].mean(1)) if callable(p['mat']) else np.full(len(f), p['mat'], object)
+            wv = weights(v, p['kind'], crowd)
+            # tingkat jauh: sisi besar di samping pinggul bisa memuat titik yang ikut paha; sisi itu bukan lengan, jadi tidak berwarna kulit
+            if crowd and callable(p['mat']): lab = np.where((lab == 'armLo') & (wv[:, [k for n, k in BI.items() if n.startswith(('hips', 'leg', 'shin'))]].sum(1)[f] >= .5).any(1), 'hip', lab)
             for m in dict.fromkeys(lab):
                 if m not in mats: mats.append(m)
-            V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, p['kind'], crowd)); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), i)); base += len(v)
+            V.append(v); F.append(f + base); N.append(nm); W.append(wv); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), i)); base += len(v)
         if not V: continue
         RUV = np.concatenate([np.zeros((len(v), 2)) if r is None else r for v, r in zip(V, RUV)])
         V, F, N, W, MI, PI_ = map(np.concatenate, (V, F, N, W, MI, PI_))
@@ -1082,7 +1142,7 @@ def build(tier):
         for i in range(len(ps)):
             if (node, i) in DENSE: a, c = DENSE[(node, i)]; dv.append(a); df.append(c + b); b += len(a)
         tree = BVHTree.FromPolygons(np.concatenate(dv).tolist(), np.concatenate(df).tolist())
-        A = np.clip(ao(V, N, [tree], 14, lift=.018) if crowd else ao(V, N, [tree], lift=.0015 if node == 'kaki' else .005), 0, 1); A = .34 + .66 * A ** 1.15
+        A = np.clip(ao(V, N, [tree], 14, lift=.018) if crowd else ao(V, N, [tree], lift=.0015 if node == 'kaki' else .010 if node in LEMBAR else .005), 0, 1); A = .34 + .66 * A ** 1.15
         name = node + (f'_{tier}' if crowd else ''); me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], F.tolist()); me.update()
         me.polygons.foreach_set('use_smooth', [True] * len(F)); me.polygons.foreach_set('material_index', MI.tolist())
         for m in mats: me.materials.append(M[m])
@@ -1092,6 +1152,8 @@ def build(tier):
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         if tier == 'pemain' and node in FOLDS:
             uv = me.uv_layers.new(name='UVMap'); q = RUV[F.reshape(-1)]; q[:, 1] = 1 - q[:, 1]; uv.uv.foreach_set('vector', q.ravel())
+            if node in LEMBAR: bake_folds(node, me, [None], np.zeros(len(F), int), LEMBAR[node])
+        if tier == 'pemain' and node in FOLDS and node not in LEMBAR:
             unwrap(o, PI_ >= 0); me = o.data; got = np.empty(len(F) * 6); me.uv_layers['UVMap'].uv.foreach_get('vector', got)
             got = got.reshape(-1, 2); rib = np.repeat(PI_ < 0, 3); got[rib] = q[rib]; me.uv_layers['UVMap'].uv.foreach_set('vector', got.ravel())   # koordinat rumbai dikembalikan
             bake_folds(node, me, [p.get('fine') for p in ps], PI_)
@@ -1514,8 +1576,8 @@ def thin(j, data, a, name, tol=.004):
     print('SALAT', len(keep), 'kunci dari', len(T), '|', len(V), 'jalur')
 
 
-for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY else (True, False)):
-    objs = [o for t in (('lod0', 'lod1', 'lod2') if crowd else ('pemain',)) for o in build(t)]; rig = make_rig(); bind(rig, objs)
+for crowd in ((True,) if CROWD_ONLY else (False,) if ONLY or HERO_ONLY else (True, False)):
+    objs = [o for t in (('lod0', 'lod1', 'lod2', 'lod3') if crowd else ('pemain',)) for o in build(t)]; rig = make_rig(); bind(rig, objs)
     if crowd:
         export(rig, objs, OUT + '/minifig_crowd.glb', False)
         for o in [*objs, rig]: bpy.data.objects.remove(o, do_unlink=True)

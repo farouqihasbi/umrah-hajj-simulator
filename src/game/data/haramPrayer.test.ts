@@ -12,7 +12,7 @@ const cols = hallColumns()
 const P: CrowdPose = { x: 0, z: 0, ry: 0, moving: false, y: 0 }
 const Q: PrayPose = { step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 }
 /** semua susunan yang dipakai permainan: jumlah jamaah × bagian di zona shalat, per kualitas grafis dan waktu */
-const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.crowd, t, sepi), TIME_INFO[t].pray] as [number, number])))
+const SETUPS = Object.values(QUALITY).flatMap((q) => TIMES.flatMap((t) => [false, true].map((sepi) => [crowdFor(q.haram, t, sepi), TIME_INFO[t].pray] as [number, number])))
 
 describe('zona shalat: bentuk dan letak', () => {
   test('ada tiga zona dengan id unik; tiap zona punya papan di lorong gerbangnya dan menjadi tujuan peta kategori Ibadah', () => {
@@ -102,7 +102,7 @@ describe('jamaah zona shalat di kerumunan', () => {
           expect(P.moving).toBe(false); expect([P.x, P.z]).toEqual(c.stand!.pos)
           expect(inKaabaOrHijr(P.x, P.z, 1)).toBe(false)
         }
-        const s = PRAYER_SECTORS.find((z) => inSector(z, P.x, P.z))!
+        const s = PRAYER_SECTORS.find((z) => inSector(z, P.x, P.z, 1e-6))!   // tempat paling ujung tepat di garis batas zona
         expect(s).toBeTruthy()
         const row = Math.round((Math.hypot(P.x, P.z) - s.r0) / SAF_GAP)
         expect(c.look!.female).toBe(row >= WOMEN_FROM)

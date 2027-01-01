@@ -101,10 +101,10 @@ interface Bucket { part: string; /** bahan yang diwarnai per orang; kosong = war
 const SKIP = ['flag', 'flag_logo', 'vest_logo', 'sandal']
 /** warna badan dipilih di shader dari nomor ini: kulit, badan dan lengan, pinggul, tungkai, telapak kaki, lengan bawah */
 const BODY_SLOT: Record<string, number> = { skin: 0, torso: 1, armU_L: 1, armU_R: 1, armLo: 5, hip: 2, leg: 3, foot: 4 }
-const LEVELS = 3
+const LEVELS = 4
 let _buckets: Bucket[][] | null = null
 /**
- * Pecah model kerumunan (pose diam) menjadi kelompok per bagian, untuk ketiga tingkat detail; dihitung sekali untuk semua kerumunan.
+ * Pecah model kerumunan (pose diam) menjadi kelompok per bagian, untuk keempat tingkat detail; dihitung sekali untuk semua kerumunan.
  * Satu bagian = satu panggilan gambar: delapan bahan badan digabung dengan nomor warna di tiap titik, bahan berwarna tetap dicetak ke titiknya.
  */
 function bucketsOf(scene: THREE.Object3D): Bucket[][] {
@@ -226,8 +226,8 @@ const ELDER_POSE = { cane: [0.22, 0, -0.3, 0], plain: [0.13, 0, -0.1, 0] }
 const LONE = new THREE.Color()
 
 /**
- * Kerumunan yang memakai model karakter utama versi ringan (minifig_crowd.glb) dengan TIGA TINGKAT DETAIL per orang: sekitar 3 ribu segitiga
- * di dekat kamera, 1,5 ribu di jarak sedang, dan 400 di kejauhan (crowdLod.ts). Orang di luar pandangan tidak digambar.
+ * Kerumunan yang memakai model karakter utama versi ringan (minifig_crowd.glb) dengan EMPAT TINGKAT DETAIL per orang: sekitar 3 ribu segitiga
+ * di dekat kamera, 1,5 ribu di jarak sedang, 400 di kejauhan, dan 200 di tempat yang sangat jauh (crowdLod.ts). Orang di luar pandangan tidak digambar.
  * Digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri,
  * dan melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */

@@ -2281,3 +2281,18 @@ Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), disetujui pemilik dan d
 - **Beban**: dihitung dari letak semua tiang, tambahannya di kualitas tinggi rata-rata 5 sampai 9 ribu segitiga per layar, paling banyak 21 ribu. Diukur di Chrome (kualitas tinggi, 960 × 600), puncaknya di sayap 146 ribu (sebelumnya 132 ribu) dan di cincin 197 ribu (192 ribu). Sesekali tercatat 317 sampai 328 ribu, juga di versi lama, di atas batas 300 ribu; penyebabnya belum dicari.
 - **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `interior` (pria) dan `hari1` (wanita) selesai di Chrome.
 - **Kekurangan**: jumlah sel dan ukuran perkiraan dari foto. Di foto asli, lengkung kecil sayap berbingkai ganda dan ceruknya berpanel sulur di atasnya; di sini polos. Pergantian bentuk penuh ke gambar bisa terlihat saat berjalan mendekat. Kepala pilar persegi di tepi susunan, pita gerbang dan ceruk dinding masih seperti semula. Belum diuji di HP sungguhan dan Safari.
+
+## Jamaah: kerudung organik dan kerumunan lebih ramai (2027-01-01)
+
+Cabang `claude/jamaah-organik`, menunggu persetujuan pemilik. Permintaan pemilik: kerjakan manusia atau populasinya, dengan SubD dan NURBS Rhino untuk bentuk yang organik.
+
+- **Enam model kerudung** dibentuk ulang dari `tools/rhino/jamaah.py`: tiap model satu lembar kain SubD, disertai permukaan NURBS yang sama (`out/kerudung.3dm`). Blender menjauhkan kain dari bahu, lalu lipatan halusnya dipanggang ke gambar (`lipatan_hijab*.webp`, 512 piksel, hanya gambar model yang dipakai tokohnya yang diunduh). Sebelumnya bentuknya dari rumus dan terlihat seperti cangkang.
+- **Tingkat "sangat jauh"** (sekitar 200 segitiga per orang) ditambahkan di bawah tiga tingkat lama, dan jarak pergantiannya diperpendek, supaya orangnya bisa jauh lebih banyak.
+- **Masjidil Haram**: jumlah dasar jamaah 110 / 150 / 420 / 700 menurut kualitas (sebelumnya 60 / 60 / 140 / 260), dikalikan waktu seperti semula. Kawasan lain memakai angka lama.
+- **Lajur tawaf**: orang tawaf berjalan di lingkaran-lingkaran sepusat, selajur sekecepatan, jadi tidak saling menembus (diuji di semua jumlah). Lebih rapat di dekat Ka'bah, makin longgar ke luar. Jamaah lanjut usia punya lajur pelan di lingkar luar; rombongan paling banyak empat.
+- **Ruang salat Masjid Nabawi**: 40 / 70 / 220 / 360 orang (sebelumnya 14 / 24 / 70 / 70), saf depan lebih penuh, dan satu dari tiga memperagakan salat; sebelumnya semuanya duduk diam.
+- **Diperbaiki sekalian**: bercak warna kulit di pinggul pada tingkat jauh.
+- **Berkas**: `minifig_crowd.glb` 416 KB (batas ujinya naik dari 400 menjadi 440 KB); gambar lipatan semuanya di bawah 500 KB (sebelumnya 400 KB).
+- **Beban** (Chrome, kualitas tinggi, 960 x 600): Mataf 243 sampai 291 ribu segitiga, ruang salat Nabawi 242 sampai 250 ribu. Batasnya 300 ribu. Mataf di kualitas rendah dan sedang: 156 sampai 177 ribu.
+- **Uji**: seluruh test (1.265), pemeriksaan tipe dan build lulus; misi `umrah` (pria), `interior` (pria) dan `hari1` (wanita) selesai di Chrome.
+- **Kekurangan**: jumlah dan kerapatan perkiraan, masih jauh di bawah keadaan ramai yang sebenarnya. Kain ihram pria di kerumunan dan ujung kain saat sujud masih kaku. Tokoh tetap tanpa wajah. Belum diuji di HP sungguhan dan Safari.
