@@ -6,18 +6,18 @@ Target pemilik proyek (2026-12-29): **95 persen**. Acuannya sepuluh gambar T1 da
 Nilainya jumlah angka dibagi banyaknya ciri. Ini penilaian mata oleh pembuatnya sendiri, bukan ukuran dari perangkat; pemilik proyek boleh mengubah angka mana pun.
 Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut dihitung.
 
-**Nilai sekarang: 96 persen** (55 dari 57 ciri); bagian luar saja 98 persen.
+**Nilai sekarang: 99 persen** (56,5 dari 57 ciri); bagian luar saja 100 persen. Nilai ini hanya menghitung ciri yang ada di daftar, bukan kemiripan foto.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding perluasan | 100 persen |
-| Gerbang besar | 90 persen |
+| Gerbang besar | 100 persen |
 | Menara | 100 persen |
 | Pelataran | 100 persen |
 | Payung | 100 persen |
 | Sisi Utsmani | 100 persen |
 | Atap | 100 persen |
-| Ruang dalam | 91 persen |
+| Ruang dalam | 95 persen |
 
 ## Rincian
 
@@ -36,7 +36,7 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Gerbang besar | Pintu perunggu keemasan | 1 |  |
 | Gerbang besar | Menara pintu berceruk ukiran putih | 1 |  |
 | Gerbang besar | Nomor emas Latin dan Arab | 1 |  |
-| Gerbang besar | Anak tangga granit | 0 | lantai permainan datar |
+| Gerbang besar | Anak tangga granit | 1 |  |
 | Gerbang besar | Kubah putih bertambur biru di Gerbang Raja Fahd | 1 |  |
 | Menara | Alas persegi berceruk | 1 |  |
 | Menara | Segi delapan berjendela | 1 |  |
@@ -79,4 +79,4 @@ Bidang yang aslinya bertulisan tetap kosong menurut aturan proyek dan tidak ikut
 | Ruang dalam | Jendela di bawah kubah geser | 1 |  |
 | Ruang dalam | Kubah cokelat bermotif | 1 |  |
 | Ruang dalam | Dinding dalam bermarmer dan berjendela | 1 |  |
-| Ruang dalam | Tiang berkelompok dan bentang lebar tanpa lengkung | 0 | di permainan tiangnya satu-satu tiap 6 m |
+| Ruang dalam | Tiang berkelompok dan bentang lebar tanpa lengkung | 0,5 | ada di sembilan ruang dan di sudut dua halaman dalam; letak dan jumlahnya perkiraan |

@@ -40,7 +40,7 @@ test('parameter Rhino memakai kisi, awal lengkung dan tinggi ruang yang sama den
   expect([P.nd_tiang_lama.pelipit, P.nd_tiang_raudhah.pelipit]).toEqual([2.5, 2.5])
 })
 test('tiang, lengkung dan petak: semua tiang terpakai, tiang bernama berlapis marmer Raudhah, dua belas petak pagar menghadap ke luar', () => {
-  expect(mods.nd_tiang.length).toBe(N.saudiColumns().length); expect(mods.nd_tiang_lama.length + mods.nd_tiang_raudhah.length).toBe(N.ottomanColumns().length)
+  expect(mods.nd_tiang.length).toBe(N.saudiColumns().length + 3 * N.simpulKelompok().length); expect(mods.nd_tiang_lama.length + mods.nd_tiang_raudhah.length).toBe(N.ottomanColumns().length)
   for (const p of PILLARS) expect(mods.nd_tiang_raudhah.some((m) => Math.hypot(m.p[0] - p.p[0], m.p[2] - p.p[1]) < 0.01), p.id).toBe(true)
   const kisi = [...mods.nd_kisi, ...mods.nd_kisi_selatan]; expect(kisi.length).toBe(12); expect(mods.nd_kisi_selatan.every((m) => m.p[2] === CHAMBER.z1)).toBe(true)
   const cx = (CHAMBER.x0 + CHAMBER.x1) / 2, cz = (CHAMBER.z0 + CHAMBER.z1) / 2
@@ -64,7 +64,7 @@ test('mukabbariyah dan Dakkat al-Aghawat berdiri di antara tiang, tidak menimpa 
 })
 test('pejalan yang mengikuti pembimbing menyelesaikan misi Nabawi tanpa menyentuh tiang, dinding, mimbar, mihrab, pagar, atau pelataran', () => {
   const r = PLAYER.radius, saudi = N.saudiColumns(), ot = N.ottomanColumns(), walls = N.wallSolids(), kotak = [CHAMBER, MIMBAR_BOX, DAKKA_BOX, ...MIHRABS.map((m) => ({ x0: m.p[0] - 2, x1: m.p[0] + 2, z0: m.p[1] - 0.8, z1: m.p[1] + 0.8 }))]
-  const touch = (x: number, z: number) => saudi.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.7 + r) ? 'tiang' : ot.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.5 + r) ? 'tiang lama' : mukabbariyahPosts().some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.3 + r) ? 'mukabbariyah'
+  const touch = (x: number, z: number) => saudi.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.7 + r) ? 'tiang' : N.simpulKelompok().some((c) => Math.hypot(c[0] - x, c[1] - z) < N.KELOMPOK.r + r) ? 'tiang kelompok' : ot.some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.5 + r) ? 'tiang lama' : mukabbariyahPosts().some((c) => Math.hypot(c[0] - x, c[1] - z) < 0.3 + r) ? 'mukabbariyah'
     : kotak.some((b) => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) ? 'perabot' : walls.some(({ a, b }) => Math.abs(x - (a[0] + b[0]) / 2) < Math.max(1.5, Math.abs(b[0] - a[0])) / 2 + r && Math.abs(z - (a[1] + b[1]) / 2) < Math.max(1.5, Math.abs(b[1] - a[1])) / 2 + r) ? 'dinding' : null
   for (const female of [false, true]) {
     const steps = stepsFor('nabawi', female)!, mulai = steps.findIndex((s) => s.id === 'salam'), akhir = steps.findIndex((s) => s.id === 'baqigate')

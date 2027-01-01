@@ -57,7 +57,7 @@ export function nabawiDalamMods(): Record<NabawiDalamModName, Mod[]> {
   const diKamar = (x: number, z: number) => x > CHAMBER.x0 - 0.1 && x < CHAMBER.x1 + 0.1 && z > CHAMBER.z0 - 0.1 && z < CHAMBER.z1 + 0.1, W = (N.OT_XS[17] - N.OT_XS[0]) / 17
   const utsmani = mih.utsmani[0], tepi = bays.filter((b) => Math.abs(b.z + b.d / 2 - MQ.zQibla) < 0.01)
   return {
-    nd_tiang: N.saudiColumns().map(tegak), nd_lengkung: N.saudiArches(), nd_plafon: N.saudiCeiling(), nd_lampu: N.nabawiLamps(), nd_kubah_geser: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })), nd_ruang_kubah: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })),
+    nd_tiang: N.tiangSaudi(), nd_lengkung: N.saudiArches(), nd_plafon: N.saudiCeiling(), nd_lampu: N.nabawiLamps(), nd_kubah_geser: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })), nd_ruang_kubah: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })),
     nd_tiang_lama: ot.filter((p) => !diRaudhah(p)).map(tegak), nd_tiang_raudhah: ot.filter(diRaudhah).map(tegak), nd_lengkung_lama: arches,
     nd_kubah_lama: domed.map((b) => ({ p: [b.x, 0, b.z], s: [SX, 1, 1] })), nd_langit_lama: bays.filter((b) => !b.domed && !diKamar(b.x, b.z)).map((b) => ({ p: [b.x, OT_BAY.ceil, b.z], s: [b.w, 1, b.d] })),
     // dinding di atas deret muka bagian Utsmani, menutup selisih tinggi langit-langitnya (10,4 m) dan langit-langit bagian Saudi (12,55 m)

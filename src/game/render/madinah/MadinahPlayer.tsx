@@ -6,7 +6,8 @@ import { useFrame, useThree } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
-import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F, qubaFloor } from '../../config/madinah'
+import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F } from '../../config/madinah'
+import { lantaiKota } from './nabawiTangga'
 import { levelAt } from '../../config/fahd'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
 import { FLOOR_Y, floorAt } from '../../config/masaaUpper'
@@ -153,7 +154,7 @@ export function MadinahPlayer() {
       b.setLinvel({ x: 0, y: 0, z: 0 }, true)
       m.heading = Math.atan2(o[0] - f[0], o[2] - f[2])
       if (rd.t >= 1) ride.current = null
-      applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip)
+      applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip, visual.current?.position.y ?? 0)
       return
     }
     if (playing) {
@@ -164,7 +165,7 @@ export function MadinahPlayer() {
       const l = stepLift({ b, dt, playing, tapped })
       if (g.spot !== l.spot || (l.spot && g.liftView !== l.view)) useGame.setState({ spot: l.spot, liftView: l.view })
       if (l.spot) tapped = false
-      if (l.carried) { applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip); return }
+      if (l.carried) { applyMotion(m, b, visual.current, camera, cam === 'first', 0, 0, dt, camClip, visual.current?.position.y ?? 0); return }
     }
 
     // ---------- misi ----------
@@ -333,8 +334,8 @@ export function MadinahPlayer() {
       const k = Math.min(1, dt * 3), mat = g.gender === 'wanita' ? QUBA_PRAY_F : QUBA_PRAY // bergeser halus ke petak karpetnya
       b.setTranslation({ x: pos.x + (mat[0] - pos.x) * k, y: pos.y, z: pos.z + (mat[1] - pos.z) * k }, true)
     }
-    applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip)
-    if (visual.current) { const v = visual.current.position; v.y += ((g.zone === 'city' ? qubaFloor(pos.x, pos.z) : 0) - v.y) * Math.min(1, dt * 10) }
+    applyMotion(m, b, visual.current, camera, cam === 'first', vx, vz, dt, camClip, visual.current?.position.y ?? 0)
+    if (visual.current) { const v = visual.current.position; v.y += ((g.zone === 'city' ? lantaiKota(pos.x, pos.z) : 0) - v.y) * Math.min(1, dt * 10) }
     photoCam(camera)
     if (!playing) return
 

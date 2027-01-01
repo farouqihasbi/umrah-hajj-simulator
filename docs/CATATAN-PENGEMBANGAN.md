@@ -2165,6 +2165,16 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjid Nabawi: tangga gerbang dan ruang lega (2027-01-01 WIB)
+
+Cabang `claude/nabawi-tangga-tiang`. **Menunggu persetujuan pemilik.** Rinciannya di `docs/ARSITEKTUR-NABAWI.md`, langkah 12.
+
+- **Tangga granit** tiga anak tangga di depan 21 pintu, dan jalur landai berpagar emas di 9 gerbang besar. Lantai masjid ikut naik 0,45 m.
+- **Ruang lega** berlampu besar di sembilan tempat, dengan empat tiang berkelompok di sudutnya dan di sudut dua halaman dalam.
+- **Aturan** (`nabawiTangga.test.ts`): tiap pintu naik tepat tiga anak tangga, tangga tidak menimpa payung, pagar atau menara, landainya 1 banding 12, dan ruang lega bebas tiang.
+- **Diuji**: semua tes dan build; misi `nabawi`, `madinah`, `medinah`, `tl`, dan `journey` selesai otomatis. Segitiga terbanyak pada foto uji 212 ribu.
+- **Kekurangan**: ruang dalam dan halaman masih sepi jamaah. **Belum diuji**: FPS di HP sungguhan.
+
 ## Lobi hotel lebih ramai (2026-12-31 WIB)
 
 Cabang `claude/ramai-lobi-hotel`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 45). Lanjutan dari bandara dan stasiun: lobi hotel Makkah hanya berisi beberapa orang, dan lobi hotel Madinah hampir kosong.
