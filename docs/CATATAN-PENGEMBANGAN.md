@@ -2251,7 +2251,7 @@ Cabang `claude/muqarnas`, dari `main` (`89b1617`), disetujui pemilik dan ditayan
 
 ## Muqarnas kepala tiang Masjidil Haram (2026-12-31)
 
-Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), menunggu persetujuan pemilik. Permintaan pemilik: muqarnas kepala tiang. Permukaan NURBS dari `tools/rhino/ukiran_tiang.py`, dirakit di Blender.
+Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), disetujui pemilik dan ditayangkan. Permintaan pemilik: muqarnas kepala tiang. Permukaan NURBS dari `tools/rhino/ukiran_tiang.py`, dirakit di Blender.
 
 - **Tiga jenis kepala tiang**: perluasan Saudi pertama (`ih_kepala`, 1.443 buah), lantai dasar sayap Raja Fahd (`ih_kepala5`, 697) dan lantai atasnya (`ih_kapital`, 689). Gambar datarnya diganti ukiran: dua tingkat muqarnas dari batang bulat ke bujur sangkar, pita zigzag, lima lengkung kecil tiap muka, dan ceruk tiga tingkat yang diapit gerigi.
 - **Dekat dan jauh**: ukiran penuh (sekitar 5 ribu segitiga) hanya sampai 5 m dari pemain, 7 m di kualitas tinggi. Lebih jauh dari itu dipakai bidang sederhana (144 sampai 160 segitiga) bergambar foto ukiran halusnya, yang dibuat Blender dari permukaan yang sama.
