@@ -100,7 +100,7 @@ test('warna lengan bawah (kulit pada pria berihram) hanya ada di lengan, tidak d
       for (let i = 0; i < si.count; i++) expect([0, 1, 2, 3].reduce((s, k) => s + (leg[si.getComponent(i, k)] ? sw.getComponent(i, k) : 0), 0), `${name} ${m.name} titik ${i}`).toBeLessThan(0.5)
     })
   }
-  expect(seen).toBe(5)
+  expect(seen).toBe(4)   // tokoh dan tiga tingkat; di tingkat terjauh lengan bawahnya tidak punya sisi sendiri
 })
 
 test('floatCopy membaca atribut yang berselang-seling per komponen, bukan seluruh penyangganya', () => {

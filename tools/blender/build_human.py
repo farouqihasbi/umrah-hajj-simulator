@@ -993,9 +993,9 @@ TRIS = {
     'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
     'handbag': [(120, 0, 0, 0), (60, 0, 0, 0)], 'shopbag': [(80, 0, 0, 0), (60, 0, 0, 0)], 'docs': [(12, 0, 0, 0), (12, 0, 0, 0)],
 }
-# tingkat ke-4 (`lod3`, orang yang tingginya tinggal belasan sampai dua puluhan titik di layar): sekitar 200 segitiga sekujur badan, supaya kerumunannya bisa jauh lebih banyak
-SANGAT_JAUH = {'body': (46, 18, 5, 5, 0, 0), 'hair': (12,), 'hair_short': (12,), 'hair_medium': (12,), 'hijab_short': ((6, 4),), 'hijab': ((6, 4),), 'hijab_long': ((6, 4),), 'izar': (34,), 'rida': (44,), 'rida_idtiba': (44,),
-               'kopiah': (10,), 'robe_m': (40, 8, 8), 'robe_f': (40, 8, 8), 'shirt': (30, 8, 8), 'pants': (34,), 'vest': (28,)}
+# tingkat ke-4 (`lod3`, orang yang tingginya tinggal belasan sampai dua puluhan titik di layar): sekitar 130 segitiga sekujur badan, supaya kerumunannya bisa jauh lebih banyak
+SANGAT_JAUH = {'body': (30, 12, 4, 4, 0, 0), 'hair': (10,), 'hair_short': (10,), 'hair_medium': (10,), 'hijab_short': ((6, 3),), 'hijab': ((6, 3),), 'hijab_long': ((6, 3),), 'izar': (24,), 'rida': (32,), 'rida_idtiba': (32,),
+               'kopiah': (10,), 'robe_m': (30, 6, 6), 'robe_f': (30, 6, 6), 'shirt': (24, 6, 6), 'pants': (24,), 'vest': (24,)}
 TRIS = {k: [(*t, (SANGAT_JAUH.get(k, ()) + (0,) * 9)[i]) for i, t in enumerate(v)] for k, v in TRIS.items()}
 CLOTH = ('cloth', 'hijab', 'vest')
 

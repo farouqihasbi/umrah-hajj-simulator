@@ -1,7 +1,7 @@
 /** jarak kamera (m) pergantian tingkat detail orang kerumunan: di bawah [0] dekat, di bawah [1] sedang, di bawah [2] jauh, sesudahnya sangat jauh */
 export const CROWD_LOD = [6.5, 16, 34] as const
 /** pengali jarak menurut pilihan kualitas */
-export const CROWD_LOD_FACTOR = { lite: 0.4, low: 0.6, medium: 1, high: 1.2 } as const
+export const CROWD_LOD_FACTOR = { lite: 0.4, low: 0.6, medium: 0.9, high: 0.9 } as const
 /** kelonggaran supaya orang yang berjalan tepat di batas tidak berganti model bolak-balik */
 const SLACK = 1.12
 /** tingkat detail pada jarak `d`; `prev` = tingkat yang sedang dipakai (-1 = belum ada) */

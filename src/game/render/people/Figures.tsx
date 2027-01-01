@@ -227,7 +227,7 @@ const LONE = new THREE.Color()
 
 /**
  * Kerumunan yang memakai model karakter utama versi ringan (minifig_crowd.glb) dengan EMPAT TINGKAT DETAIL per orang: sekitar 3 ribu segitiga
- * di dekat kamera, 1,5 ribu di jarak sedang, 400 di kejauhan, dan 200 di tempat yang sangat jauh (crowdLod.ts). Orang di luar pandangan tidak digambar.
+ * di dekat kamera, 1,5 ribu di jarak sedang, 400 di kejauhan, dan 130 di tempat yang sangat jauh (crowdLod.ts). Orang di luar pandangan tidak digambar.
  * Digambar dengan instancing per bagian. Tiap orang tetap punya jenis kelamin, warna kulit, model rambut atau hijab, busana, tinggi dan lebar sendiri,
  * dan melangkah dengan kaki dan lengannya sendiri: ayunan dihitung di shader dari fase langkah orang itu.
  */
@@ -255,7 +255,8 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const body = b.mat === 'body', robe = b.part === 'robe_f', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat, robe), n)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)
-      mesh.frustumCulled = false; mesh.castShadow = shadows; mesh.visible = false; mesh.count = 0
+      // orang di tingkat terjauh tidak berbayangan: di layar bayangannya hanya beberapa titik, padahal tiap orang berbayangan digambar dua kali
+      mesh.frustumCulled = false; mesh.castShadow = shadows && a < LEVELS - 1; mesh.visible = false; mesh.count = 0
       group.add(mesh)
       return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, hem: robe ? attr('aHem', 1) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
     }))

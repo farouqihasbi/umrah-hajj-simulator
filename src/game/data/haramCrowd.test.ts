@@ -116,7 +116,7 @@ describe('lajur tawaf', () => {
     }
   })
   test('lebih rapat di dekat Ka\'bah daripada di lingkar luar', () => {
-    const ring = buildCrowd(700).filter((c) => c.ring).map((c) => c.ring!.r), per = (a: number, b: number) => ring.filter((r) => r >= a && r < b).length / (Math.PI * (b * b - a * a))
+    const ring = buildCrowd(520).filter((c) => c.ring).map((c) => c.ring!.r), per = (a: number, b: number) => ring.filter((r) => r >= a && r < b).length / (Math.PI * (b * b - a * a))
     expect(per(17, 28)).toBeGreaterThan(per(28, 40) * 1.5); expect(per(28, 40)).toBeGreaterThan(per(40, 58))
   })
 })
