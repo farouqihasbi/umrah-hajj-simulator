@@ -2320,5 +2320,5 @@ Cabang `claude/raudhah-4`, menunggu persetujuan pemilik. Permintaan pemilik: "La
 - **Rak mushaf** di sisi utara kamar makam menahan pemain; uji memastikan rute misi tidak terpotong.
 - **Papan nama Mihrab Sulaimani** pindah ke tiang sebelahnya, supaya atapnya tidak tertutup.
 - **Berkas**: `nabawi_dalam.glb` 1,97 MB (sebelumnya 1,78 MB; batas uji 2 MB, tidak dinaikkan).
-- **Beban** (kualitas tinggi, 8 arah per titik, 11 titik di bagian Utsmani): paling banyak 299 ribu segitiga, tepat di bawah batas 300 ribu, di utara Mihrab Utsmani menghadap ke utara. Supaya muat, bentuk penuh beberapa benda dipakai dari jarak yang lebih dekat.
+- **Beban** (kualitas tinggi, 8 arah per titik, 11 titik di bagian Utsmani): paling banyak 294 ribu segitiga (batas 300 ribu), di utara Mihrab Utsmani menghadap ke utara. Supaya muat, bentuk penuh beberapa benda dipakai dari jarak yang lebih dekat.
 - **Kekurangan**: semua bidang kaligrafi masih kosong. Lukisan kubah, jalinan di muka mihrab, lebar Mihrab Sulaimani, dan motif karpet masih lebih sederhana dari gambar. Di gambar ada dua macam panel tiang Raudhah; di sini satu. Belum diuji di HP sungguhan dan Safari.
