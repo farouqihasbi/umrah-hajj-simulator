@@ -90,10 +90,11 @@ test('interior baru diunduh saat pemain mendekati masjid', () => {
 
 test('gapura Raudhah berdiri di tengah petak pada garis kiblat Raudhah, tiangnya merapat ke tiang marmer sehingga lorongnya tetap terbuka', async () => {
   const { nabawiDalamMods } = await import('./nabawiDalamModules'), { RAWDAH, OT_BAY } = await import('../../config/madinah'), { MIHRABS } = await import('../../data/nabawiOld')
-  const g = nabawiDalamMods().nd_gapura, kolom = nabawiDalamMods().nd_tiang_raudhah.map((m) => [m.p[0], m.p[2]])
-  expect(g.length).toBe(2)
+  const g = nabawiDalamMods().nd_gapura, kolom = [...nabawiDalamMods().nd_tiang_raudhah, ...nabawiDalamMods().nd_tiang_lama].map((m) => [m.p[0], m.p[2]])
+  // dua di timur Mihrab Nabawi, dan satu di tiap sisi Mihrab Sulaimani
+  expect(g.length).toBe(4); const sul = MIHRABS.find((h) => h.id === 'sulaimani')!; expect(g.filter((m) => Math.abs(Math.abs(m.p[0] - sul.p[0]) - OT_BAY.x) < 0.01).length).toBe(2)
   for (const m of g) {
-    expect(m.p[2]).toBe(RAWDAH.z1); expect(((m.p[0] - RAWDAH.x0) / OT_BAY.x) % 1).toBeCloseTo(0.5, 6)
+    expect(m.p[2]).toBe(RAWDAH.z1); expect(Math.abs(((m.p[0] - RAWDAH.x0) / OT_BAY.x) % 1)).toBeCloseTo(0.5, 6)
     // setengah jarak tiang gapura 1,78 m (build_nabawi_dalam.py): tiap tiangnya kurang dari 1 m dari sebuah tiang marmer
     for (const s of [-1.78, 1.78]) expect(Math.min(...kolom.map(([x, z]) => Math.hypot(x - m.p[0] - s, z - m.p[2])))).toBeLessThan(1)
     for (const h of MIHRABS) expect(Math.abs(h.p[0] - m.p[0]) > 3 || Math.abs(h.p[1] - m.p[2]) > 3).toBe(true)
@@ -101,8 +102,8 @@ test('gapura Raudhah berdiri di tengah petak pada garis kiblat Raudhah, tiangnya
 })
 
 test('rak mushaf Raudhah tidak memotong rute misi Masjid Nabawi, tidak menimpa mihrab, mimbar atau tiang, dan satu berdiri di bawah gapura timur', async () => {
-  const C = await import('../../config/madinah'), { RAWDAH, OT_BAY, MIMBAR_BOX } = C, RAUDHAH_SHELVES = [...C.RAUDHAH_SHELVES, ...C.RAUDHAH_WOOD_SHELVES], { NABAWI_STEPS } = await import('../../data/madinahMission'), { MIHRABS } = await import('../../data/nabawiOld'), { nabawiDalamMods } = await import('./nabawiDalamModules'), N = await import('./nabawiModules')
-  expect(RAUDHAH_SHELVES.length).toBe(4); expect(nabawiDalamMods().nd_rak.length).toBe(2); expect(nabawiDalamMods().nd_rak_kayu.length).toBe(2); expect(nabawiDalamMods().nd_kipas.length).toBeGreaterThan(5); expect(nabawiDalamMods().nd_kipas.length).toBeLessThan(20)
+  const C = await import('../../config/madinah'), { RAWDAH, OT_BAY, MIMBAR_BOX } = C, RAUDHAH_SHELVES = [...C.RAUDHAH_SHELVES, ...C.RAUDHAH_WOOD_SHELVES, ...C.CHAMBER_SHELVES], { NABAWI_STEPS } = await import('../../data/madinahMission'), { MIHRABS } = await import('../../data/nabawiOld'), { nabawiDalamMods } = await import('./nabawiDalamModules'), N = await import('./nabawiModules')
+  expect(RAUDHAH_SHELVES.length).toBe(7); expect(nabawiDalamMods().nd_rak.length).toBe(5); for (const r of C.CHAMBER_SHELVES) expect(r.z1).toBeLessThan(C.CHAMBER.z0); expect(nabawiDalamMods().nd_rak_kayu.length).toBe(2); expect(nabawiDalamMods().nd_kipas.length).toBeGreaterThan(5); expect(nabawiDalamMods().nd_kipas.length).toBeLessThan(20)
   // badan pemain 0,4 m ditambah kelonggaran 0,3 m
   const kena = (x: number, z: number) => RAUDHAH_SHELVES.some((r) => x > r.x0 - 0.7 && x < r.x1 + 0.7 && z > r.z0 - 0.7 && z < r.z1 + 0.7)
   let dari: Pt | null = null
@@ -136,10 +137,10 @@ test('lapisan dinding barat dan timur bagian Utsmani tidak menutup pintu, tidak 
 })
 test('ukiran Raudhah: timbul dan tembus hanya di jarak dekat, dan papan nama tidak menutup mihrab atau saling menimpa', () => {
   // kepala tiang berikal, mahkota dan bilah kerawang, pagar mimbar: ada di detail penuh, hilang di kejauhan supaya bebannya tidak naik
-  for (const [n, dekat, sedang] of [['nd_mihrab_nabawi', 4000, 700], ['nd_mimbar', 3500, 1100], ['nd_tiang_lama', 1300, 500], ['nd_tiang_raudhah', 1400, 500], ['nd_balok', 200, 70]] as const) { expect(tris(`${n}_lod0`), n).toBeGreaterThan(dekat); expect(tris(`${n}_lod1`), n).toBeLessThan(sedang) }
+  for (const [n, dekat, sedang] of [['nd_mihrab_nabawi', 4000, 700], ['nd_mihrab_sulaimani', 4000, 700], ['nd_mihrab_utsmani', 1500, 800], ['nd_lampu_lama', 2000, 520], ['nd_dakka', 6000, 1200], ['nd_mimbar', 3500, 1100], ['nd_tiang_lama', 1300, 500], ['nd_tiang_raudhah', 1400, 500], ['nd_balok', 200, 70]] as const) { expect(tris(`${n}_lod0`), n).toBeGreaterThan(dekat); expect(tris(`${n}_lod1`), n).toBeLessThan(sedang) }
   // daun dan ikal kepala tiang menonjol dari batangnya
   for (const n of ['nd_tiang_lama_lod0', 'nd_tiang_raudhah_lod0']) expect(box(n).max[0], n).toBeGreaterThan(0.41)
-  const L = namePlaques(), mih = MIHRABS.filter((m) => m.id !== 'sulaimani'); expect(L.length).toBe(MIHRABS.length + PILLARS.length)
+  const L = namePlaques(), mih = MIHRABS; expect(L.length).toBe(MIHRABS.length + PILLARS.length)
   for (const m of mih) for (const h of L) if (h.p[2] > m.p[1] - 8 && h.p[2] < m.p[1]) expect(Math.abs(h.p[0] - m.p[0]) - h.w / 2, `${h.id} di depan ${m.id}`).toBeGreaterThan(1.7)
   for (const a of L) for (const b of L) if (a.id < b.id && Math.abs(a.p[2] - b.p[2]) < 0.5) expect(Math.abs(a.p[0] - b.p[0]), `${a.id} dan ${b.id}`).toBeGreaterThan((a.w + b.w) / 2)
 })

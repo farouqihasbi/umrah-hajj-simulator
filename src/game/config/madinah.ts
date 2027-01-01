@@ -47,6 +47,8 @@ export const RAUDHAH_SHELVES: Rect[] = [-0.5, 3.5].map((k) => ({ x0: RAWDAH.x0 +
 export const RAUDHAH_WOOD_SHELVES: Rect[] = [1.5, 2.5].map((k) => ({ x0: RAWDAH.x0 + k * OT_BAY.x - 1.85, x1: RAWDAH.x0 + k * OT_BAY.x + 1.85, z0: RAWDAH.z1 + OT_BAY.z - 0.25, z1: RAWDAH.z1 + OT_BAY.z + 0.25 }))
 /** mukabbariyah (panggung muazin) di petak barat laut Raudhah, di utara mimbar; tapak 4,2 × 3,4 m PERKIRAAN. Orang bisa lewat di bawahnya */
 export const MUKABBARIYAH: Pt = [MIMBAR[0], RAWDAH.z0 + OT_BAY.z / 2]
+/** rak mushaf kuningan di sisi utara pagar kamar makam, satu di tiap petak di antara tiangnya (dari gambar acuan 8; ukuran PERKIRAAN). Menahan pemain */
+export const CHAMBER_SHELVES: Rect[] = [0.5, 1.5, 2.5].map((k) => ({ x0: CHAMBER.x0 + k * OT_BAY.x - 1.85, x1: CHAMBER.x0 + k * OT_BAY.x + 1.85, z0: CHAMBER.z0 - 0.8, z1: CHAMBER.z0 - 0.3 }))
 /** Dakkat al-Aghawat: pelataran rendah berpagar di utara pagar kamar makam, satu baris petak darinya; tapak 14,4 × 3,8 m PERKIRAAN */
 export const DAKKA: Pt = [DOME[0], CHAMBER.z0 - 1.5 * OT_BAY.z], DAKKA_BOX: Rect = { x0: DAKKA[0] - 7.2, x1: DAKKA[0] + 7.2, z0: DAKKA[1] - 1.9, z1: DAKKA[1] + 1.9 }
 /** lorong di depan sisi selatan pagar kamar makam (Muwajahah), tempat jamaah lewat dari Bab as-Salam */

@@ -1,4 +1,4 @@
-import { CHAMBER, DAKKA, MIMBAR, MOSQUE_WALLS, MQ, MUKABBARIYAH, OT_BAY, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, RAWDAH, type Pt } from '../../config/madinah'
+import { CHAMBER, CHAMBER_SHELVES, DAKKA, MIMBAR, MOSQUE_WALLS, MQ, MUKABBARIYAH, OT_BAY, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, RAWDAH, type Pt } from '../../config/madinah'
 import { MIHRABS, PILLARS } from '../../data/nabawiOld'
 import type { Mod, ModSpec } from '../haram/modules'
 import * as N from './nabawiModules'
@@ -11,10 +11,10 @@ export type NabawiDalamModName = 'nd_tiang' | 'nd_lengkung' | 'nd_plafon' | 'nd_
   | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_pintu_lama' | 'nd_dakka' | 'nd_dinding' | 'nd_ruang_kubah' | 'nd_gapura' | 'nd_rak' | 'nd_rak_kayu' | 'nd_kipas'
 export const NABAWI_DALAM_MODULES: Record<NabawiDalamModName, ModSpec> = {
   nd_tiang: { lod: [8.5, 22], r: 6, cy: 5.8, far: 150 }, nd_lengkung: { lod: [9, 24], r: 4.9, cy: 9.05, far: 120 }, nd_plafon: { lod: [11, 24], r: 4.4, cy: 12.2, far: 120 }, nd_lampu: { lod: [8, 22], r: 3.8, cy: -2.8, far: 90 }, nd_kubah_geser: { lod: [32, 80], r: 13.1, cy: 1.8, far: 140 },
-  nd_tiang_lama: { lod: [7.5, 20], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [8.5, 24], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [10.5, 21.5], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [9.5, 20.5], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
-  nd_balok: { lod: [8, 18], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [7.5, 20], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
-  nd_mihrab_nabawi: { lod: [12, 34], r: 4.6, cy: 3.7, far: 120 }, nd_gapura: { lod: [10, 30], r: 3.8, cy: 3, far: 110 }, nd_rak: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_rak_kayu: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_kipas: { lod: [12, 30], r: 1.6, cy: 8.1, far: 60 }, nd_mihrab_sulaimani: { lod: [12, 34], r: 3.1, cy: 2.4, far: 120 }, nd_mihrab_utsmani: { lod: [12, 34], r: 5, cy: 4.4, far: 120 },
-  nd_mimbar: { lod: [10, 30], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [10, 30], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_pintu_lama: { lod: [12, 30], r: 2.3, cy: 1.8, far: 90 }, nd_dakka: { lod: [11, 30], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
+  nd_tiang_lama: { lod: [6.8, 18], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [8.5, 24], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [10.5, 21.5], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [8.7, 19.5], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
+  nd_balok: { lod: [6.5, 17], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [7, 16], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
+  nd_mihrab_nabawi: { lod: [9.5, 30], r: 4.6, cy: 3.7, far: 120 }, nd_gapura: { lod: [8, 24], r: 3.8, cy: 3, far: 110 }, nd_rak: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_rak_kayu: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_kipas: { lod: [12, 30], r: 1.6, cy: 8.1, far: 60 }, nd_mihrab_sulaimani: { lod: [9.5, 30], r: 3.8, cy: 3.1, far: 120 }, nd_mihrab_utsmani: { lod: [12, 30], r: 5, cy: 4.4, far: 120 },
+  nd_mimbar: { lod: [9, 28], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [10, 30], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_pintu_lama: { lod: [12, 30], r: 2.3, cy: 1.8, far: 90 }, nd_dakka: { lod: [13, 34], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
 }
 const U = Math.PI, Q = Math.PI / 2
 /** tebal badan mihrab (interior.json `tebal`) dan muka dinding kiblat di sisi ruangan */
@@ -33,10 +33,10 @@ export function chamberGrilles(): Record<'nd_kisi_selatan' | 'nd_kisi', Mod[]> {
     nd_kisi: [...k.map((i): Mod => ({ p: [CHAMBER.x0 + i * OT_BAY.x, 0, CHAMBER.z0], ry: U, s })), ...k.map((i): Mod => ({ p: [CHAMBER.x1, 0, CHAMBER.z0 + i * OT_BAY.z], ry: Q })), ...k.map((i): Mod => ({ p: [CHAMBER.x0, 0, CHAMBER.z0 + i * OT_BAY.z], ry: -Q }))],
   }
 }
-/** papan nama mihrab dan tiang: papan Mihrab Nabawi dan Utsmani di tiang sebelahnya, supaya mahkota, atap dan mawar di atas mihrabnya tidak tertutup */
+/** papan nama mihrab dan tiang: papan mihrab di tiang sebelahnya, supaya mahkota, atap dan mawar di atas mihrabnya tidak tertutup */
 export function namePlaques(): { id: string; lines: string[]; p: [number, number, number]; w: number }[] {
   return [
-    ...MIHRABS.map((h) => ({ id: h.id, lines: [h.name, h.arab], w: h.id === 'sulaimani' ? 3 : 1.7, p: (h.id === 'nabawi' ? [h.p[0] - OT_BAY.x / 2 - 0.6, 3.4, h.p[1] - 0.42] : h.id === 'utsmani' ? [h.p[0] + OT_BAY.x / 2, 3.4, MQ.zQibla - 3.4 - 0.42] : [h.p[0], 5.6, h.p[1] - 0.95]) as [number, number, number] })),
+    ...MIHRABS.map((h) => ({ id: h.id, lines: [h.name, h.arab], w: 1.7, p: (h.id === 'nabawi' ? [h.p[0] - OT_BAY.x / 2 - 0.6, 3.4, h.p[1] - 0.42] : h.id === 'utsmani' ? [h.p[0] + OT_BAY.x / 2, 3.4, MQ.zQibla - 3.4 - 0.42] : [h.p[0] - OT_BAY.x / 2, 3.4, h.p[1] - 0.42]) as [number, number, number] })),
     ...PILLARS.map((h) => ({ id: h.id, lines: [h.name, h.arab], w: 1.7, p: [h.p[0] + (h.id === 'mukhallaqah' ? 0.6 : 0), 3.4, h.p[1] - 0.42] as [number, number, number] })),
   ]
 }
@@ -71,8 +71,10 @@ export function nabawiDalamMods(): Record<NabawiDalamModName, Mod[]> {
     nd_rak_kayu: RAUDHAH_WOOD_SHELVES.map((r) => ({ p: [(r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2] })),
     // kipas angin di petak berkubah yang tidak berlampu gantung, hanya di Raudhah dan satu petak di sekelilingnya
     nd_kipas: domed.filter((b) => (Math.round((b.x - N.OT_XS[0]) / W - 0.5) + Math.round((b.z - CHAMBER.z0) / OT_BAY.z - 0.5)) % 2 !== 0 && b.x > RAWDAH.x0 - OT_BAY.x && b.x < RAWDAH.x1 && b.z > RAWDAH.z0 - OT_BAY.z && b.z < RAWDAH.z1 + 2 * OT_BAY.z && ![MIMBAR, MUKABBARIYAH].some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 3)).map((b) => ({ p: [b.x, 0, b.z] })),
-    nd_rak: RAUDHAH_SHELVES.map((r) => ({ p: [(r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2] })),
-    nd_gapura: [2.5, 3.5].map((k) => ({ p: [RAWDAH.x0 + k * OT_BAY.x, 0, RAWDAH.z1] })),
+    // rak di sisi utara kamar makam lebih tinggi, seperti di gambar acuan 8; mukanya menghadap utara
+    nd_rak: [...RAUDHAH_SHELVES.map((r): Mod => ({ p: [(r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2] })), ...CHAMBER_SHELVES.map((r): Mod => ({ p: [(r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2], ry: U, s: [1, 1.45, 1] }))],
+    // dan di kiri kanan Mihrab Sulaimani (gambar acuan 15)
+    nd_gapura: [-2.5, -0.5, 2.5, 3.5].map((k) => ({ p: [RAWDAH.x0 + k * OT_BAY.x, 0, RAWDAH.z1] })),
     nd_mihrab_nabawi: [{ p: [mih.nabawi[0], 0, mih.nabawi[1] + TEBAL.nabawi / 2], ry: U }], nd_mihrab_sulaimani: [{ p: [mih.sulaimani[0], 0, mih.sulaimani[1] + TEBAL.sulaimani / 2], ry: U }], nd_mihrab_utsmani: [{ p: [utsmani, 0, WALL_Z], ry: U }],
     // punggung mimbar di sisi kiblat, pintunya menghadap jamaah di utara
     // pelapis dinding dalam perluasan; bangunan Utsmani punya dindingnya sendiri

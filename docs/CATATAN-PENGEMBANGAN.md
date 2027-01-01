@@ -2308,3 +2308,17 @@ Cabang `claude/jamaah-organik`, disetujui pemilik dan ditayangkan. Permintaan pe
 - **Beban** (kualitas tinggi, 8 arah per titik, sesudah digabung dengan lantai Mataf): Mataf siang dari 8 titik paling banyak 284 ribu segitiga (diukur saat jumlah dasarnya 560), magrib dari 2 titik terberat 284 ribu; ruang salat Nabawi dari 3 titik 288 ribu. Batasnya 300 ribu. Dengan 700 orang puncaknya 339 ribu, karena itu jumlahnya diturunkan. Kualitas rendah dan sedang di Mataf 156 sampai 177 ribu. Barisan uji `?barisan=1` memang di atas batas (282 sampai 332 ribu); sekali tercatat 643 ribu di sana, tidak terulang, penyebabnya belum dicari.
 - **Uji**: seluruh test (1.272), pemeriksaan tipe dan build lulus; misi `umrah` (wanita) dan `interior` (pria) selesai di Chrome pada build terakhir, `umrah` (pria), `interior` (wanita) dan `hari1` (pria dan wanita) pada build sebelumnya.
 - **Kekurangan**: jumlah dan kerapatan perkiraan, masih jauh di bawah keadaan ramai yang sebenarnya. Kain ihram pria di kerumunan dan ujung kain saat sujud masih kaku. Tokoh tetap tanpa wajah. Belum diuji di HP sungguhan dan Safari.
+
+## Raudhah putaran keempat (2027-01-01)
+
+Cabang `claude/raudhah-4`, menunggu persetujuan pemilik. Permintaan pemilik: "Lanjutkan Raudhah".
+
+- **Cara menilai diperketat**: delapan gambar pemilik (nomor 8 sampai 15) dipotret ulang dari sudut yang sama di permainan, lalu dijajarkan. Dengan cara itu versi yang sudah tayang hanya bernilai sekitar 69 persen, bukan 91 persen seperti yang ditulis sebelumnya. Sesudah putaran ini 90 persen, sementara (`docs/KEMIRIPAN-RAUDHAH.md`).
+- **Mihrab Sulaimani**: sekarang beratap limas, bermahkota emas, berpita kuning, berceruk marmer putih, diapit dua gapura. Sebelumnya hanya kotak bertatah.
+- **Mihrab Utsmani**: tebakan lama (bingkai emas dan papan merah panjang) diganti susunan dari gambar 11.
+- **Lampu** gantung dan lampu balok, **pagar Dakka**, **pintu dan jam di dinding barat**, **panel tiang Raudhah**, **ubin dan papan merah dinding**, **sisi mimbar**, dan **kotak pendingin jendela** dibentuk atau digambar ulang dari gambar.
+- **Rak mushaf** di sisi utara kamar makam menahan pemain; uji memastikan rute misi tidak terpotong.
+- **Papan nama Mihrab Sulaimani** pindah ke tiang sebelahnya, supaya atapnya tidak tertutup.
+- **Berkas**: `nabawi_dalam.glb` 1,97 MB (sebelumnya 1,78 MB; batas uji 2 MB, tidak dinaikkan).
+- **Beban** (kualitas tinggi, 8 arah per titik, 11 titik di bagian Utsmani): paling banyak 299 ribu segitiga, tepat di bawah batas 300 ribu, di utara Mihrab Utsmani menghadap ke utara. Supaya muat, bentuk penuh beberapa benda dipakai dari jarak yang lebih dekat.
+- **Kekurangan**: semua bidang kaligrafi masih kosong. Lukisan kubah, jalinan di muka mihrab, lebar Mihrab Sulaimani, dan motif karpet masih lebih sederhana dari gambar. Di gambar ada dua macam panel tiang Raudhah; di sini satu. Belum diuji di HP sungguhan dan Safari.

@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
+import { BIG_GATES, CHAMBER, CHAMBER_SHELVES, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
 import { QUALITY, useGame } from '../../state/store'
 import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture, raudhahCarpetTexture } from '../textures'
@@ -66,7 +66,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <ScreenColliders list={NABAWI_SCREENS} />
         {MIHRABS.map((h) => <CuboidCollider key={h.id} args={[2, 2.5, 0.8]} position={[h.p[0], 2.5, h.p[1]]} />)}
         {[...sisi.barat, ...sisi.timur].map(({ p, s }) => <CuboidCollider key={`d${p[0]},${p[2]}`} args={[0.4, 3, (s![0] * 5.33) / 2]} position={[p[0], 3, p[2]]} />)}
-        {[...RAUDHAH_SHELVES, ...RAUDHAH_WOOD_SHELVES].map((r) => <CuboidCollider key={`${r.x0},${r.z0}`} args={[(r.x1 - r.x0) / 2, 0.85, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 0.85, (r.z0 + r.z1) / 2]} />)}
+        {[...RAUDHAH_SHELVES, ...RAUDHAH_WOOD_SHELVES, ...CHAMBER_SHELVES].map((r) => <CuboidCollider key={`${r.x0},${r.z0}`} args={[(r.x1 - r.x0) / 2, 0.85, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 0.85, (r.z0 + r.z1) / 2]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
       <InstLod name="nb_pagar" items={m.fences} />
