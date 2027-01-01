@@ -2281,3 +2281,15 @@ Cabang `claude/muqarnas`, dari `main` (`89b1617`), disetujui pemilik dan ditayan
 - **Beban** (kualitas tinggi, 960 × 600): gerbang Quba 201 ribu segitiga, kubah 197 ribu, menara Masjidil Haram 66 ribu. Angkanya berubah menurut jumlah jamaah yang sedang tampak. Batasnya 300 ribu.
 - **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `quba`, `interior` (pria) dan `hari1` (pria dan wanita) selesai di Chrome.
 - **Kekurangan**: ukuran dan jumlah sel perkiraan; warna bata dari satu foto. Muqarnas kepala tiang, pita gerbang dan ceruk dinding di Masjidil Haram, serta pelipit dinding Masjid Nabawi, masih gambar datar. Belum diuji di HP sungguhan dan Safari.
+
+## Muqarnas kepala tiang Masjidil Haram (2026-12-31)
+
+Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), disetujui pemilik dan ditayangkan. Permintaan pemilik: muqarnas kepala tiang. Permukaan NURBS dari `tools/rhino/ukiran_tiang.py`, dirakit di Blender.
+
+- **Tiga jenis kepala tiang**: perluasan Saudi pertama (`ih_kepala`, 1.443 buah), lantai dasar sayap Raja Fahd (`ih_kepala5`, 697) dan lantai atasnya (`ih_kapital`, 689). Gambar datarnya diganti ukiran: dua tingkat muqarnas dari batang bulat ke bujur sangkar, pita zigzag, lima lengkung kecil tiap muka, dan ceruk tiga tingkat yang diapit gerigi.
+- **Dekat dan jauh**: ukiran penuh (sekitar 5 ribu segitiga) hanya sampai 5 m dari pemain, 7 m di kualitas tinggi. Lebih jauh dari itu dipakai bidang sederhana (144 sampai 160 segitiga) bergambar foto ukiran halusnya, yang dibuat Blender dari permukaan yang sama.
+- **Badan pengganti di `masjid.glb`** (dipakai sebelum interior terunduh) menembus ceruk baru, jadi dirampingkan di tingkat terdekat. `masjid.glb` dibangun ulang dengan `build_tahap2.py`; gambar dan ukuran modul lainnya dicocokkan dan sama.
+- **Berkas**: `interior_haram.glb` 1.227 KB (sebelumnya 1.016 KB), batas ujinya naik dari 1 menjadi 1,25 MiB, dan batas segitiga ketiga kepala tiang dari 3.000 menjadi 5.200. `masjid.glb` 707 KB (sebelumnya 748 KB).
+- **Beban**: dihitung dari letak semua tiang, tambahannya di kualitas tinggi rata-rata 5 sampai 9 ribu segitiga per layar, paling banyak 21 ribu. Diukur di Chrome (kualitas tinggi, 960 × 600), puncaknya di sayap 146 ribu (sebelumnya 132 ribu) dan di cincin 197 ribu (192 ribu). Sesekali tercatat 317 sampai 328 ribu, juga di versi lama, di atas batas 300 ribu; penyebabnya belum dicari.
+- **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `interior` (pria) dan `hari1` (wanita) selesai di Chrome.
+- **Kekurangan**: jumlah sel dan ukuran perkiraan dari foto. Di foto asli, lengkung kecil sayap berbingkai ganda dan ceruknya berpanel sulur di atasnya; di sini polos. Pergantian bentuk penuh ke gambar bisa terlihat saat berjalan mendekat. Kepala pilar persegi di tepi susunan, pita gerbang dan ceruk dinding masih seperti semula. Belum diuji di HP sungguhan dan Safari.

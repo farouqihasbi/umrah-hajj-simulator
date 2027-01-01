@@ -20,8 +20,8 @@ const NAMES = Object.keys(INTERIOR_MODULES) as InteriorModName[]
 test('tiap modul interior punya tiga tingkat detail, hemat segitiga, dan muat di bola pembungkusnya', () => {
   for (const n of NAMES) {
     const t = [0, 1, 2].map((l) => tris(`${n}_lod${l}`)), m = INTERIOR_MODULES[n]
-    // sisi dalam kubah benda besar yang hanya ada tiga buah; modul lain berulang ratusan kali
-    expect(t[0], n).toBeLessThanOrEqual(n === 'ih_kubah' ? 11000 : 3000)
+    // sisi dalam kubah benda besar yang hanya ada tiga buah; kepala tiang bermuqarnas hanya tampil penuh sampai beberapa meter dari pemain (ukiranTiang.test.ts); modul lain berulang ratusan kali
+    expect(t[0], n).toBeLessThanOrEqual(n === 'ih_kubah' ? 11000 : /^ih_(kepala5?|kapital)$/.test(n) ? 5200 : 3000)
     if (INTERIOR_LOD.includes(n)) { expect(t[1], n).toBeLessThan(t[0] * 0.45); expect(t[2], n).toBeLessThan(t[1] * 0.45) }
     else { expect(t[0], n).toBeLessThanOrEqual(100); expect(t[1]).toBe(t[0]); expect(t[2]).toBe(t[0]) }
     for (const l of [0, 1, 2]) {
@@ -93,7 +93,7 @@ test('cahaya statis di-bake: modul arsitektur membawa warna titik, lantai dan ka
 })
 
 test('berkas dikompres meshopt dan kecil; tidak ikut muatan awal (dimuat saat pemain mendekati masjid)', () => {
-  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1024 * 1024)
+  expect(gltf.extensionsRequired).toContain('EXT_meshopt_compression'); expect(buf.length).toBeLessThan(1.25 * 1024 * 1024)
   const src = (f: string) => readFileSync(join(root, 'src/game/render', f), 'utf8')
   // tidak dipramuat: tidak ada useGLTF.preload untuk berkas interior, dan komponennya dibungkus Suspense dengan lantai polos sebagai pengganti
   for (const f of ['haram/Interior.tsx', 'haram/InstLod.tsx', 'Haram.tsx']) expect(/preload\(\s*INTERIOR_URL/.test(src(f)), f).toBe(false)
