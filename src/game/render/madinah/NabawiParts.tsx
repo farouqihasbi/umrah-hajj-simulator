@@ -6,12 +6,13 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { MQ, SEKAT_NB, type Screen } from '../../config/madinah'
 import { playerPos } from '../../input/input'
-import { PRAY_POSE } from '../../data/haramPrayer'
+import { lodEvery } from '../../data/haramCrowd'
+import { PRAY_LEN, PRAY_POSE, prayPose, type PrayPose } from '../../data/haramPrayer'
 import { foldUmbrella } from './pelataran'
 import { InstLod, NABAWI_LUAR_URL, partsOf } from '../haram/InstLod'
 import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
-import { makeLook } from '../people/look'
+import { makeLook, rng } from '../people/look'
 import { DOME_SLIDE, nabawiSitters, roofZones, type RoofKind } from './nabawiModules'
 import { LANTAI_NB } from './nabawiTangga'
 import { roofGridTexture, roofSlabTexture } from '../textures'
@@ -94,19 +95,29 @@ export function useSlidingDomes(open: boolean) {
 
 /** tinggi karpet merah yang digambar (m) */
 export const CARPET_Y = 0.05
-/** jamaah yang duduk menghadap kiblat (selatan) di petak karpetnya: pria di ruang depan, wanita di dua area di utara */
+/** jamaah di petak karpetnya menghadap kiblat (selatan): dua dari tiga duduk, sisanya salat sunnah sendiri-sendiri; pria di ruang depan, wanita di dua area di utara */
 export function Sitters({ count }: { count: number }) {
   const [men, women] = useMemo(() => { const w = Math.round(count * 0.4); return [nabawiSitters(count - w), nabawiSitters(w, true)] }, [count])
-  return <><Seated spots={men} y={LANTAI_NB + CARPET_Y} seed={6} female={false} /><Seated spots={women} y={LANTAI_NB + CARPET_Y} seed={7} female /></>
+  return <><Seated spots={men} y={LANTAI_NB + CARPET_Y} seed={6} female={false} salat /><Seated spots={women} y={LANTAI_NB + CARPET_Y} seed={7} female salat /></>
 }
-/** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y`; semuanya wanita atau semuanya pria */
-export function Seated({ spots, y, seed, female }: { spots: [number, number][]; y: number; seed: number; female: boolean }) {
+/** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y`; semuanya wanita atau semuanya pria. `salat` = satu dari tiga memperagakan salat (data/haramPrayer.ts) */
+export function Seated({ spots, y, seed, female, salat = false }: { spots: [number, number][]; y: number; seed: number; female: boolean; salat?: boolean }) {
   const fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
   const looks = useMemo(() => spots.map((_, i) => makeLook(seed * 1000 + i * 13 + 5, 'city', { female })), [spots, seed, female])
-  useFrame(() => {
+  const gerak = useMemo(() => { const r = rng(seed * 313 + 1); return spots.map((_, i) => (salat && i % 3 === 1 ? { off: r() * PRAY_LEN, tempo: 0.85 + r() * 0.3, sit: false } : null)) }, [spots, seed, salat])
+  const sikap = useRef<PrayPose>({ step: 'qiyam', bend: 0, leg: 0, arm: 0, knee: 0, fold: 0 }), frame = useRef(0)
+  useFrame((state) => {
     const f = fig.current
-    if (!f || f === last.current) return
-    spots.forEach(([x, z], i) => { f.set(i, x, y, z, 0, 0); f.pose(i, PRAY_POSE.duduk) })
+    if (!f) return
+    const baru = f !== last.current
+    if (!baru && !salat) return
+    const t = state.clock.elapsedTime, cam = state.camera.position, n = frame.current++
+    spots.forEach(([x, z], i) => {
+      const g = gerak[i]
+      // yang duduk cukup ditaruh sekali; yang salat diperbarui menurut jaraknya, seperti kerumunan Masjidil Haram
+      if (!baru && (!g || (n + i) % lodEvery(Math.hypot(x - cam.x, z - cam.z)))) return
+      f.set(i, x, y, z, 0, 0); f.pose(i, g ? prayPose(g, t, sikap.current) : PRAY_POSE.duduk)
+    })
     f.commit(); last.current = f
   })
   return <Figures ref={fig} count={spots.length} ctx="city" seed={seed} looks={looks} />

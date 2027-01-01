@@ -2167,14 +2167,14 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjidil Haram per lantai, 2: lantai dasar (2027-01-01 WIB)
 
-Cabang `claude/haram-lantai-dasar`, menunggu persetujuan pemilik. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 79 menjadi 86 persen (sementara).
+Cabang `claude/haram-lantai-dasar` (PR 48), disetujui pemilik dan ditayangkan. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 79 menjadi 86 persen (sementara).
 
 - **Serambi gerbang besar** (Raja Abdulaziz, Raja Fahd, Umrah, Al-Fath; `render/haram/serambiGerbangGeo.ts`, `serambiGerbangTex.ts`): dinding marmer putih berpanel, tiga pintu hijau berbunga emas yang terbuka ke dalam, kaca kerawang tinggi di atasnya, langit-langit berukir, dan dinding belakang ke arah Mataf dengan tiga bidang hijau tanpa tulisan. Semuanya kulit di depan modul `fs_gerbang`, tanpa berkas baru untuk diunduh. Papan "Keluar" yang menempel di dinding belakang dihapus, karena papan gantung di depannya sudah memuat keterangan yang sama.
 - **Jamaah duduk** di kiri dan kanan lorong keempat gerbang (`data/jamaahDasar.ts`): 16, 32, 72, atau 112 orang menurut kualitas grafis, pria dan wanita di sisi yang berbeda. Pemain didorong pelan memutar, tidak menembus mereka.
 - **Punggung papan gantung** berhias bintang; sebelumnya hijau polos.
 - **Lebih ringan**: dinding lengkung Mataf punya bentuk ringan untuk dilihat dari jauh, dan yang tertutup bangunan tidak digambar bagi orang di ruang salat (`config/ruangDasar.ts`: orang dan lorong di lantai Mataf, menara, muka luar). Segitiga terbanyak di dalam Gerbang Raja Abdulaziz turun dari 349.000 (diukur setelah jamaahnya ditambah) menjadi 251.000. Alat ukurnya `tools/browser-test/haram/rincian.js`.
 - **Aturan**: `serambiGerbang.test.ts` (ketiga pintu tetap terbuka, daun pintunya padat, petak gambar tidak bertumpuk), `jamaahDasar.test.ts`, `ruangDasar.test.ts`, dan bentuk jauh di `dindingMataf.test.ts`.
-- **Diuji**: semua tes dan build; misi `interior`, `mw`, `umrah`, dan `hari1` selesai otomatis. Segitiga terbanyak di 11 titik lantai dasar dan Mataf (8 arah, kualitas tinggi): 292.000 dari batas 300.000 (dua arah tidak terbaca).
+- **Diuji**: semua tes dan build; misi `interior`, `mw`, `umrah`, dan `hari1` selesai otomatis. Segitiga terbanyak di 11 titik lantai dasar dan Mataf (8 arah, kualitas tinggi): 292.000 dari batas 300.000 (dua arah tidak terbaca). Sesudah digabung dengan jamaah yang lebih banyak, di 13 titik paling banyak 269.000.
 - **Kekurangan**: gambar F12 tidak tersedia saat tahap ini dikerjakan, jadi serambinya disusun dari catatan tertulis di `docs/KEMIRIPAN-HARAM.md` dan perlu dicocokkan pemilik. Gambar F11 memperlihatkan pintu logam perak dan dinding marmer gelap di tempat yang sama. Ukiran dan kerawangnya gambar, bukan pahatan; ukurannya perkiraan. Basemen sayap Raja Fahd masih bertiang lama. **Belum diuji**: FPS di HP sungguhan.
 
 ## Masjidil Haram per lantai, 1: lantai Mataf (2027-01-01 WIB)
@@ -2305,3 +2305,32 @@ Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), disetujui pemilik dan d
 - **Beban**: dihitung dari letak semua tiang, tambahannya di kualitas tinggi rata-rata 5 sampai 9 ribu segitiga per layar, paling banyak 21 ribu. Diukur di Chrome (kualitas tinggi, 960 × 600), puncaknya di sayap 146 ribu (sebelumnya 132 ribu) dan di cincin 197 ribu (192 ribu). Sesekali tercatat 317 sampai 328 ribu, juga di versi lama, di atas batas 300 ribu; penyebabnya belum dicari.
 - **Uji**: seluruh test, pemeriksaan tipe dan build lulus; misi `interior` (pria) dan `hari1` (wanita) selesai di Chrome.
 - **Kekurangan**: jumlah sel dan ukuran perkiraan dari foto. Di foto asli, lengkung kecil sayap berbingkai ganda dan ceruknya berpanel sulur di atasnya; di sini polos. Pergantian bentuk penuh ke gambar bisa terlihat saat berjalan mendekat. Kepala pilar persegi di tepi susunan, pita gerbang dan ceruk dinding masih seperti semula. Belum diuji di HP sungguhan dan Safari.
+
+## Jamaah: kerudung organik dan kerumunan lebih ramai (2027-01-01)
+
+Cabang `claude/jamaah-organik`, disetujui pemilik dan ditayangkan. Permintaan pemilik: kerjakan manusia atau populasinya, dengan SubD dan NURBS Rhino untuk bentuk yang organik.
+
+- **Enam model kerudung** dibentuk ulang dari `tools/rhino/jamaah.py`: tiap model satu lembar kain SubD, disertai permukaan NURBS yang sama (`out/kerudung.3dm`). Blender menjauhkan kain dari bahu, lalu lipatan halusnya dipanggang ke gambar (`lipatan_hijab*.webp`, 512 piksel, hanya gambar model yang dipakai tokohnya yang diunduh). Sebelumnya bentuknya dari rumus dan terlihat seperti cangkang.
+- **Tingkat "sangat jauh"** (sekitar 130 segitiga per orang, tanpa bayangan) ditambahkan di bawah tiga tingkat lama, dan jarak pergantiannya diperpendek, supaya orangnya bisa jauh lebih banyak.
+- **Masjidil Haram**: jumlah dasar jamaah 110 / 150 / 420 / 520 menurut kualitas (sebelumnya 60 / 60 / 140 / 260), dikalikan waktu seperti semula. Kawasan lain memakai angka lama.
+- **Lajur tawaf**: orang tawaf berjalan di lingkaran-lingkaran sepusat, selajur sekecepatan, jadi tidak saling menembus (diuji di semua jumlah). Lebih rapat di dekat Ka'bah, makin longgar ke luar. Jamaah lanjut usia punya lajur pelan di lingkar luar; rombongan paling banyak empat.
+- **Ruang salat Masjid Nabawi**: 40 / 70 / 220 / 360 orang (sebelumnya 14 / 24 / 70 / 70), saf depan lebih penuh, dan satu dari tiga memperagakan salat; sebelumnya semuanya duduk diam.
+- **Diperbaiki sekalian**: bercak warna kulit di pinggul pada tingkat jauh.
+- **Berkas**: `minifig_crowd.glb` 410 KB (batas ujinya naik dari 400 menjadi 440 KB); gambar lipatan semuanya di bawah 500 KB (sebelumnya 400 KB).
+- **Beban** (kualitas tinggi, 8 arah per titik, sesudah digabung dengan lantai Mataf): Mataf siang dari 8 titik paling banyak 284 ribu segitiga (diukur saat jumlah dasarnya 560), magrib dari 2 titik terberat 284 ribu; ruang salat Nabawi dari 3 titik 288 ribu. Batasnya 300 ribu. Dengan 700 orang puncaknya 339 ribu, karena itu jumlahnya diturunkan. Kualitas rendah dan sedang di Mataf 156 sampai 177 ribu. Barisan uji `?barisan=1` memang di atas batas (282 sampai 332 ribu); sekali tercatat 643 ribu di sana, tidak terulang, penyebabnya belum dicari.
+- **Uji**: seluruh test (1.272), pemeriksaan tipe dan build lulus; misi `umrah` (wanita) dan `interior` (pria) selesai di Chrome pada build terakhir, `umrah` (pria), `interior` (wanita) dan `hari1` (pria dan wanita) pada build sebelumnya.
+- **Kekurangan**: jumlah dan kerapatan perkiraan, masih jauh di bawah keadaan ramai yang sebenarnya. Kain ihram pria di kerumunan dan ujung kain saat sujud masih kaku. Tokoh tetap tanpa wajah. Belum diuji di HP sungguhan dan Safari.
+
+## Raudhah putaran keempat (2027-01-01)
+
+Cabang `claude/raudhah-4` (PR 49), disetujui pemilik dan ditayangkan. Permintaan pemilik: "Lanjutkan Raudhah".
+
+- **Cara menilai diperketat**: delapan gambar pemilik (nomor 8 sampai 15) dipotret ulang dari sudut yang sama di permainan, lalu dijajarkan. Dengan cara itu versi yang sudah tayang hanya bernilai sekitar 69 persen, bukan 91 persen seperti yang ditulis sebelumnya. Sesudah putaran ini 90 persen, sementara (`docs/KEMIRIPAN-RAUDHAH.md`).
+- **Mihrab Sulaimani**: sekarang beratap limas, bermahkota emas, berpita kuning, berceruk marmer putih, diapit dua gapura. Sebelumnya hanya kotak bertatah.
+- **Mihrab Utsmani**: tebakan lama (bingkai emas dan papan merah panjang) diganti susunan dari gambar 11.
+- **Lampu** gantung dan lampu balok, **pagar Dakka**, **pintu dan jam di dinding barat**, **panel tiang Raudhah**, **ubin dan papan merah dinding**, **sisi mimbar**, dan **kotak pendingin jendela** dibentuk atau digambar ulang dari gambar.
+- **Rak mushaf** di sisi utara kamar makam menahan pemain; uji memastikan rute misi tidak terpotong.
+- **Papan nama Mihrab Sulaimani** pindah ke tiang sebelahnya, supaya atapnya tidak tertutup.
+- **Berkas**: `nabawi_dalam.glb` 1,97 MB (sebelumnya 1,78 MB; batas uji 2 MB, tidak dinaikkan).
+- **Beban** (kualitas tinggi, 8 arah per titik, 11 titik di bagian Utsmani): paling banyak 295 ribu segitiga (batas 300 ribu), di utara Mihrab Utsmani menghadap ke utara. Supaya muat, bentuk penuh beberapa benda dipakai dari jarak yang lebih dekat.
+- **Kekurangan**: semua bidang kaligrafi masih kosong. Lukisan kubah, jalinan di muka mihrab, lebar Mihrab Sulaimani, dan motif karpet masih lebih sederhana dari gambar. Di gambar ada dua macam panel tiang Raudhah; di sini satu. Belum diuji di HP sungguhan dan Safari.

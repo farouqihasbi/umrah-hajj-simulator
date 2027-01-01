@@ -61,19 +61,42 @@ export function crowdShare(count: number, pray = PRAY_SHARE): Record<CrowdRole, 
   const n = Math.max(0, Math.floor(count)), big = n >= 20
   const keamanan = big ? Math.min(10, Math.max(2, Math.round(n * 0.05))) : 0
   const kebersihan = big ? Math.min(4, Math.max(1, Math.round(n * 0.03))) : 0
-  const gerbang = big ? Math.round(n * 0.1) : 0, berdoa = big ? Math.round(n * 0.05) : 0
+  const gerbang = big ? Math.min(36, Math.round(n * 0.1)) : 0, berdoa = big ? Math.min(30, Math.round(n * 0.05)) : 0
   const shalat = big ? Math.max(3, Math.round(n * Math.max(0, Math.min(0.15, pray)))) : 0
-  const groups = n >= 100 ? 2 : n >= 30 ? 1 : 0
-  const pemimpin = groups >= 1 ? 1 : 0, mutawwif = groups >= 2 ? 1 : 0, rombongan = groups * GROUP_SIZE
+  const groups = n >= 300 ? 4 : n >= 100 ? 2 : n >= 30 ? 1 : 0
+  const pemimpin = Math.ceil(groups / 2), mutawwif = Math.floor(groups / 2), rombongan = groups * GROUP_SIZE
   // lantai atas (V3 fase D): naik-turun eskalator, berjalan di teras dan ruang shalat lantai 2, berdiri di balkon
-  const eskalator = !big ? 0 : n >= 100 ? 4 : n >= 40 ? 3 : 1, lantai2 = !big ? 0 : n >= 40 ? Math.max(2, Math.round(n * 0.04)) : 1, balkon = !big ? 0 : n >= 40 ? Math.min(BALCONY_STANDS.length, Math.max(1, Math.round(n * 0.02))) : 1
+  const eskalator = !big ? 0 : n >= 100 ? 4 : n >= 40 ? 3 : 1, lantai2 = !big ? 0 : n >= 40 ? Math.min(14, Math.max(2, Math.round(n * 0.04))) : 1, balkon = !big ? 0 : n >= 40 ? Math.min(BALCONY_STANDS.length, Math.max(1, Math.round(n * 0.02))) : 1
   const ring = n - keamanan - kebersihan - gerbang - berdoa - shalat - pemimpin - mutawwif - rombongan - eskalator - lantai2 - balkon
   const lansia = Math.round(ring * 0.12)
   return { tawaf: ring - lansia, lansia, rombongan, pemimpin, mutawwif, berdoa, shalat, gerbang, keamanan, kebersihan, eskalator, lantai2, balkon }
 }
 export const GROUP_SIZE = 5
-/** jari-jari lingkar rombongan pertama (dipimpin Tour Leader) dan kedua (dipimpin mutawwif) */
-const GROUP_R = [30, 44]
+/** jari-jari lingkar tiap rombongan; yang ke-1 dan 3 dipimpin Tour Leader, yang ke-2 dan 4 dipimpin mutawwif */
+const GROUP_R = [30, 44, 37, 51]
+/** jarak antarlajur tawaf (m), dan jarak paling rapat dua orang selajur */
+export const LANE = 0.95, LANE_GAP = 1.2
+/**
+ * Lajur tawaf: lingkaran-lingkaran sepusat yang masing-masing berjalan dengan satu kecepatan, jadi orang selajur tidak pernah saling menembus dan orang di lajur sebelah lewat di sampingnya.
+ * Lebih rapat di dekat Ka'bah, makin longgar ke luar, seperti keadaan sebenarnya. Kerapatannya PERKIRAAN dan jauh di bawah keadaan ramai: perangkat biasa tidak sanggup menggambar puluhan ribu orang.
+ * Lajur yang dipakai rombongan dikosongkan. `pelan` = lajur jamaah lanjut usia: di lingkar luar, satu dari empat.
+ */
+function lanes(groups: number, pelan: boolean): { r: number; cap: number; w: number }[] {
+  const out: { r: number; cap: number; w: number }[] = []
+  for (let k = 0, r = TAWAF_MIN_R + 0.4; r <= TAWAF_MAX_R - 0.2; k++, r += LANE) {
+    if (GROUP_R.slice(0, groups).some((g) => Math.abs(g - r) < 1.6)) continue
+    if ((r > 38 && k % 4 === 0) !== pelan) continue
+    out.push({ r, cap: Math.floor((Math.PI * 2 * r) / LANE_GAP), w: r * (0.22 + 1.5 * Math.exp(-(r - TAWAF_MIN_R) / 11)) })
+  }
+  return out
+}
+/** bagi `count` orang ke lajur menurut bobotnya (sisa terbesar didahulukan), paling banyak `cap` per lajur */
+function fill(list: { cap: number; w: number }[], count: number): number[] {
+  const sum = list.reduce((a, l) => a + l.w, 0) || 1, want = list.map((l) => (l.w / sum) * count), n = list.map((l, i) => Math.min(l.cap, Math.floor(want[i])))
+  const order = list.map((_, i) => i).sort((a, b) => want[b] - Math.floor(want[b]) - (want[a] - Math.floor(want[a])) || a - b)
+  for (let left = count - n.reduce((a, b) => a + b, 0), turn = 0; left > 0 && turn < 200; turn++) for (const i of order) if (left > 0 && n[i] < list[i].cap) { n[i]++; left-- }
+  return n
+}
 
 const gate = (id: string) => GATES.find((g) => g.id === id)!
 const navNode = (id: string) => HARAM_NAV.nodes.find((n) => n.id === id)!
@@ -101,18 +124,23 @@ const CLEANER: Partial<Look> = { female: false, age: 1, outfit: 'koko', cloth: '
 /** susun kerumunan `count` orang; hasilnya tetap untuk `seed` yang sama */
 export function buildCrowd(count: number, seed = 7, pray = PRAY_SHARE): CrowdNpc[] {
   const share = crowdShare(count, pray), r = rng(seed * 977 + count), out: CrowdNpc[] = []
-  const ringAt = (lo: number, hi: number, vLo: number, vHi: number) => { const rad = lo + Math.pow(r(), 0.8) * (hi - lo); return { r: rad, a0: r() * Math.PI * 2, w: (vLo + r() * (vHi - vLo)) / rad } }
-  for (let i = 0; i < share.tawaf; i++) out.push({ role: 'tawaf', y: MATAF_Y, bob: r() * 6, ring: ringAt(TAWAF_MIN_R, TAWAF_MAX_R, 0.9, 1.4) })
+  const groups = share.pemimpin + share.mutawwif
+  const ringed = (n: number, pelan: boolean, vLo: number, vHi: number, put: (ring: NonNullable<CrowdNpc['ring']>, i: number) => void) => {
+    const list = lanes(groups, pelan); let i = 0
+    fill(list, n).forEach((k, j) => {
+      const { r: rad } = list[j], w = (vLo + r() * (vHi - vLo)) / rad, step = (Math.PI * 2) / Math.max(1, k), from = r() * Math.PI * 2, loose = Math.max(0, step - LANE_GAP / rad)
+      for (let q = 0; q < k; q++) put({ r: rad + (r() - 0.5) * 0.16, a0: from + q * step + r() * loose, w }, i++)
+    })
+  }
+  ringed(share.tawaf, false, 0.9, 1.4, (ring) => out.push({ role: 'tawaf', y: MATAF_Y, bob: r() * 6, ring }))
   // lanjut usia: lebih pelan dan di lingkar luar yang lebih lengang
-  for (let i = 0; i < share.lansia; i++) out.push({ role: 'lansia', y: MATAF_Y, bob: r() * 6, look: makeLook(seed * 131 + i, 'haram', { age: 2, hair: '#6b6b6b' }), ring: ringAt(38, TAWAF_MAX_R, 0.5, 0.75) })
+  ringed(share.lansia, true, 0.5, 0.75, (ring, i) => out.push({ role: 'lansia', y: MATAF_Y, bob: r() * 6, look: makeLook(seed * 131 + i, 'haram', { age: 2, hair: '#6b6b6b' }), ring }))
   // rombongan: pemimpin di depan, anggota dua baris di belakangnya dengan kecepatan sudut yang sama
-  const leaders: [CrowdRole, Look, number][] = [['pemimpin', TOURLEADER_LOOK, share.pemimpin], ['mutawwif', MUTAWWIF_LOOK, share.mutawwif]]
-  leaders.forEach(([role, look, n], g) => {
-    if (!n) return
-    const R = GROUP_R[g], a0 = r() * Math.PI * 2, w = 0.8 / R
+  for (let g = 0; g < groups; g++) {
+    const R = GROUP_R[g], a0 = r() * Math.PI * 2, w = 0.8 / R, [role, look]: [CrowdRole, Look] = g % 2 ? ['mutawwif', MUTAWWIF_LOOK] : ['pemimpin', TOURLEADER_LOOK]
     out.push({ role, look, y: MATAF_Y, bob: r() * 6, ring: { r: R, a0, w } })
     for (let k = 0; k < GROUP_SIZE; k++) { const row = 1 + Math.floor(k / 3), col = (k % 3) - 1; out.push({ role: 'rombongan', y: MATAF_Y, bob: r() * 6, ring: { r: R + col * 0.9, a0: a0 - (row * 1.3) / R, w } }) }
-  })
+  }
   // berdiri berdoa di tepi luar pelataran, di garis saf, menghadap Ka'bah
   for (let i = 0; i < share.berdoa; i++) { const a = r() * Math.PI * 2, rad = MATAF.outer - 4 + r() * 3, [x, z] = safStand(Math.cos(a) * rad, -Math.sin(a) * rad); out.push({ role: 'berdoa', y: MATAF_Y, bob: 0, stand: { pos: [x, z], ry: Math.atan2(-x, -z) } }) }
   // jamaah di zona shalat: tiap orang punya saf dan tempatnya sendiri; pria di saf depan, wanita di saf belakang. Satu dari empat hanya duduk.

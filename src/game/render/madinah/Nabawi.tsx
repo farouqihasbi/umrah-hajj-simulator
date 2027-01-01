@@ -1,8 +1,8 @@
 'use client'
 import { useMemo } from 'react'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { BIG_GATES, CHAMBER, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
-import { useGame } from '../../state/store'
+import { BIG_GATES, CHAMBER, CHAMBER_SHELVES, DAKKA_BOX, ESCALATORS, GATE, GATE_SIGNS, MIMBAR_BOX, MINARETS, MQ, RAUDHAH_SHELVES, RAUDHAH_WOOD_SHELVES, NABAWI_DOORS_F, NABAWI_SCREENS, RAWDAH, SERVICES, SERVICE_H, fenceRuns, type Pt } from '../../config/madinah'
+import { QUALITY, useGame } from '../../state/store'
 import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture, raudhahCarpetTexture } from '../textures'
 import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas, useSlidingDomes } from './NabawiParts'
@@ -66,7 +66,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
         <ScreenColliders list={NABAWI_SCREENS} />
         {MIHRABS.map((h) => <CuboidCollider key={h.id} args={[2, 2.5, 0.8]} position={[h.p[0], 2.5, h.p[1]]} />)}
         {[...sisi.barat, ...sisi.timur].map(({ p, s }) => <CuboidCollider key={`d${p[0]},${p[2]}`} args={[0.4, 3, (s![0] * 5.33) / 2]} position={[p[0], 3, p[2]]} />)}
-        {[...RAUDHAH_SHELVES, ...RAUDHAH_WOOD_SHELVES].map((r) => <CuboidCollider key={`${r.x0},${r.z0}`} args={[(r.x1 - r.x0) / 2, 0.85, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 0.85, (r.z0 + r.z1) / 2]} />)}
+        {[...RAUDHAH_SHELVES, ...RAUDHAH_WOOD_SHELVES, ...CHAMBER_SHELVES].map((r) => <CuboidCollider key={`${r.x0},${r.z0}`} args={[(r.x1 - r.x0) / 2, 0.85, (r.z1 - r.z0) / 2]} position={[(r.x0 + r.x1) / 2, 0.85, (r.z0 + r.z1) / 2]} />)}
       </RigidBody>
       <InstLod name="nb_dinding" items={m.walls} shadow />
       <InstLod name="nb_pagar" items={m.fences} />
@@ -111,7 +111,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
           {NABAWI_DOORS_F.map((p) => <AreaSign key={p[0]} women at={p} />)}
           <AreaSign at={[3.2, -120]} />
         </Naik>
-        <Sitters count={Math.min(quality === 'lite' ? 14 : quality === 'low' ? 24 : 70, Math.round(crowd * 0.8))} />
+        <Sitters count={Math.round(QUALITY[quality].nabawi * Math.min(1, crowd / QUALITY[quality].crowd))} />
       </NabawiGroup>
 
       {/* lantai halaman, karpet ruang shalat, lantai marmer halaman dalam, karpet hijau Raudhah */}

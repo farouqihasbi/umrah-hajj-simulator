@@ -53,11 +53,12 @@ export type Quality = 'lite' | 'low' | 'medium' | 'high'
 export type CamMode = 'third' | 'first'
 export { TIMES, type TimeOfDay } from '../config/timeOfDay'
 
-export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: number; label: string }> = {
-  lite: { dpr: 0.75, shadows: false, crowd: 60, label: 'Sangat ringan' },
-  low: { dpr: 1, shadows: false, crowd: 60, label: 'Rendah' },
-  medium: { dpr: 1.5, shadows: true, crowd: 140, label: 'Sedang' },
-  high: { dpr: 2, shadows: true, crowd: 260, label: 'Tinggi' },
+/** `crowd` = ukuran kerumunan umum (jalan, lobi, bandara); `haram` = jamaah di Masjidil Haram; `nabawi` = jamaah yang duduk dan salat di ruang salat Masjid Nabawi */
+export const QUALITY: Record<Quality, { dpr: number; shadows: boolean; crowd: number; haram: number; nabawi: number; label: string }> = {
+  lite: { dpr: 0.75, shadows: false, crowd: 60, haram: 110, nabawi: 40, label: 'Sangat ringan' },
+  low: { dpr: 1, shadows: false, crowd: 60, haram: 150, nabawi: 70, label: 'Rendah' },
+  medium: { dpr: 1.5, shadows: true, crowd: 140, haram: 420, nabawi: 220, label: 'Sedang' },
+  high: { dpr: 2, shadows: true, crowd: 260, haram: 520, nabawi: 360, label: 'Tinggi' },
 }
 
 export const PHASE_LABEL: Record<Phase, string> = {

@@ -444,7 +444,7 @@ Tidak ada gambar kerja arsitek yang terbaca. Yang bersumber ditulis sebagai bers
 | Kubah bagian Utsmani | 125 kubah, satu di tiap petak penuh, bukaan 4,4 m | **berbeda** | sumber menyebut 170 kubah [M6] |
 | Pagar kamar makam | 16 × 15 m, dua belas petak; sisi kiblat berlubang bulat, sisi lain berkisi hijau | ukuran bersumber; pola, tinggi dan lubang perkiraan | [M2]: tembaga di sisi kiblat, besi berlapis tembaga di sisi lain. Beda bahan itu hanya digambar sebagai beda warna |
 | Mimbar | 1,2 m lebar, 7,9 m tinggi; dua belas anak tangga, tiga di luar pintu dan sembilan di dalam; kubah kerucut di atas empat tiang | anak tangga, tiang dan pintu bersumber; ukuran perkiraan | [M7]. **Tahunnya berbeda**: 998 H [M13], 997 H di prasastinya menurut [M7] |
-| Mihrab Nabawi, Sulaimani, Utsmani | 3,4 × 4,6; 3,2 × 4,4; 3,9 × 5,3 m | perkiraan dari foto | letak [54][55]; bentuk [M9][M10] |
+| Mihrab Nabawi, Sulaimani, Utsmani | 3,4 × 4,6; 3,6 × 3,8; panel 3,4 × 2,3 m di atas ceruk 2,7 m | perkiraan dari foto | letak [54][55]; bentuk [M9][M10] |
 | Mukabbariyah | lantai 4,2 × 3,4 m setinggi 2,4 m di atas tiang | keberadaan dan ruang di bawahnya bersumber; ukuran perkiraan | [M11] |
 | Dakkat al-Aghawat | 14,4 × 3,8 m, tinggi 0,5 m | tinggi bersumber; panjang dan lebar perkiraan | [M12] |
 | Dinding kiblat | alas marmer, pita kaligrafi kosong, ubin biru | perkiraan dari foto | [M9] |

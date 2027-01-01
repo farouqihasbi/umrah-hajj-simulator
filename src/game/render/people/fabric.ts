@@ -13,7 +13,8 @@ const KIND: Record<string, Kind> = {
   fringe: 'fringe', kopiah: 'knit', belt: 'leather', sandal: 'leather',
 }
 /** simpul busana yang lipatan, jahitan dan kerutnya dipanggang ke gambar (tools/blender/build_human.py: bake_folds) */
-export const FOLD_NODES = ['izar', 'rida', 'rida_idtiba', 'robe_m', 'robe_f'] as const
+export const VEIL_NODES = ['hijab_travel', 'hijab_short', 'hijab', 'hijab_square', 'hijab_waist', 'hijab_long'] as const
+export const FOLD_NODES = ['izar', 'rida', 'rida_idtiba', 'robe_m', 'robe_f', ...VEIL_NODES] as const
 type FoldNode = (typeof FOLD_NODES)[number]
 const isFold = (n: string): n is FoldNode => (FOLD_NODES as readonly string[]).includes(n)
 export const foldUrl = (node: FoldNode) => assetUrl(`/assets/characters/lipatan_${node}.webp`)
@@ -57,7 +58,7 @@ vec3 folded(vec3 pos, vec3 n, vec2 uv, vec2 d, float face) {
 `
 /**
  * abaya di balik hijab tidak digambar, mulai 5 cm di atas tepi hijabnya (`hem`, pada pose diam `p`): bahu dan lengannya menembus hijab saat rukuk dan sujud.
- * Tepi hijab panjang naik di samping sampai siku; angkanya mengikuti `hijab_fn` di build_human.py.
+ * Tepi hijab panjang naik di samping sampai siku; angkanya mengikuti tepi hijab panjang di tools/rhino/jamaah.py.
  */
 export const UNDER_HIJAB = (p: string, hem: string) => `if (${p}.y > ${hem} + .05 + (${hem} < .9 ? .03 + .225 * smoothstep(.115, .205, abs(${p}.x)) : 0.)) discard;`
 /**
@@ -108,12 +109,12 @@ const BODY: Record<Kind, string> = {
 
 /**
  * pasang rincian permukaan menurut nama bahan model; bahan lain (kartu, tali) dibiarkan. `node` = nama simpul busananya:
- * kain ihram, gamis pria dan abaya memakai gambar lipatannya sendiri. `hem` = tinggi tepi hijab di atas abaya (parts.ts: hijabHem).
+ * kain ihram, gamis pria, abaya dan kerudung memakai gambar lipatannya sendiri. `hem` = tinggi tepi hijab di atas abaya (parts.ts: hijabHem).
  */
 export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node = '', hem = 9) {
   m.userData.noBrick = true
-  const fold = name === 'cloth' && isFold(node) ? node : null
-  const kind: Kind | undefined = fold ? (fold === 'robe_m' ? 'gamis' : fold === 'robe_f' ? 'cloth' : 'towel') : KIND[name]
+  const veil = name === 'hijab' && isFold(node), fold = (name === 'cloth' || veil) && isFold(node) ? node : null
+  const kind: Kind | undefined = veil ? 'veil' : fold ? (fold === 'robe_m' ? 'gamis' : fold === 'robe_f' ? 'cloth' : 'towel') : KIND[name]
   if (!kind) return m
   const uv = !!fold || kind === 'fringe', robe = fold === 'robe_f', inner = fold && INNER[fold]
   if (kind === 'fringe') m.side = THREE.DoubleSide

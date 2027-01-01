@@ -361,6 +361,14 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
   - Papan nama Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya (`namePlaques`, diuji), supaya mawar dan atapnya tidak tertutup.
   - Karpet digambar 1024 titik di Raudhah, 512 titik di bagian Utsmani lain.
   - Berkasnya 1,78 MB (sebelumnya 1,93): peta kasar dan logam setengah ukuran, kompres memakai `--ringkas`.
+- **Putaran keempat** (2027-01-01, dijajarkan langsung dengan gambar 8 sampai 15 dari sudut yang sama):
+  - Mihrab Sulaimani kini bersusunan sama dengan Mihrab Nabawi lewat dua fungsi bersama, `mahkota_mihrab` dan `badan_mihrab`, dengan ceruk lempeng marmer polos dan kubah zigzag. Badannya dilebarkan 1,12 kali dan dipendekkan 0,86 kali. Gapura berdiri di kedua sisinya.
+  - Mihrab Utsmani: bingkai emas dan papan merah panjang yang dulu ditebak dibuang. Gantinya panel tatahan bergaris hitam, empat keping di tiap sisi di atas ubin bunga, pita hijau yang menyambung dengan pita dinding, ceruk lempeng marmer berpita papan merah, dan panel batu di kiri kanan mawar.
+  - Lampu gantung bertabung kristal, bermangkuk porselen, dan delapan lentera. Lampu balok berupa papan kaca susu di atas tabung menyala, di kedua sisi balok.
+  - Dakkatul Aghwat bertonggak persegi dan berjeruji lengkung (`nd_dakka`). Dinding barat: tiga panel ubin di kiri, pintu di kanan, jam di antaranya.
+  - Panel tiang Raudhah, ubin dinding, deret papan merah, pita mihrab, dan sisi mimbar digambar ulang. Kotak pendingin kayu di ambang jendela. Tiga rak mushaf di sisi utara kamar makam (`CHAMBER_SHELVES`, menahan pemain, rute misi diuji tidak terpotong).
+  - Emas diterangkan dengan menurunkan kadar logamnya (`LG`): permainan tidak punya pantulan lingkungan di dalam ruangan, jadi logam penuh tampak cokelat.
+  - Semua bidang yang aslinya bertulisan tetap kosong atau berisi ornamen tanpa huruf.
 
 ## Langkah 12: tangga gerbang dan ruang lega bertiang kelompok (2027-01-01)
 

@@ -163,7 +163,7 @@ export const GameCanvas = memo(function GameCanvas() {
               <HideIfBoth when={dalamPerluasan}><Masaa crowd={crowdFor(Math.round(q.crowd / 3), tod, sepi)} night={lamps} /></HideIfBoth>
               <Player key={runId} />
             </Physics>
-            {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.crowd, tod, sepi)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
+            {LINEUP ? <Lineup /> : <Crowd count={crowdFor(q.haram, tod, sepi)} pray={timeInfo(tod).pray} shadows={quality === 'high' && atmos.sun.shadow} />}
             <Companion />
             <GoalMarker />
             <NavTrail />
