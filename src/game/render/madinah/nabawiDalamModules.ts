@@ -8,13 +8,13 @@ import * as N from './nabawiModules'
  * diberi cahaya oleh tools/blender/build_nabawi_dalam.py. Letak tiang, lengkung dan petaknya dari nabawiModules.ts. Data murni.
  */
 export type NabawiDalamModName = 'nd_tiang' | 'nd_lengkung' | 'nd_plafon' | 'nd_lampu' | 'nd_kubah_geser' | 'nd_tiang_lama' | 'nd_tiang_raudhah' | 'nd_lengkung_lama' | 'nd_kubah_lama' | 'nd_langit_lama' | 'nd_tutup'
-  | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_pintu_lama' | 'nd_dakka' | 'nd_dinding' | 'nd_ruang_kubah' | 'nd_gapura' | 'nd_rak' | 'nd_rak_kayu' | 'nd_kipas'
+  | 'nd_balok' | 'nd_lampu_lama' | 'nd_kisi_selatan' | 'nd_kisi' | 'nd_mihrab_nabawi' | 'nd_mihrab_sulaimani' | 'nd_mihrab_utsmani' | 'nd_mimbar' | 'nd_mukabbariyah' | 'nd_kiblat' | 'nd_pendingin' | 'nd_pintu_lama' | 'nd_dakka' | 'nd_dinding' | 'nd_ruang_kubah' | 'nd_gapura' | 'nd_rak' | 'nd_rak_kayu' | 'nd_kipas'
 export const NABAWI_DALAM_MODULES: Record<NabawiDalamModName, ModSpec> = {
   nd_tiang: { lod: [8.5, 22], r: 6, cy: 5.8, far: 150 }, nd_lengkung: { lod: [9, 24], r: 4.9, cy: 9.05, far: 120 }, nd_plafon: { lod: [11, 24], r: 4.4, cy: 12.2, far: 120 }, nd_lampu: { lod: [8, 22], r: 3.8, cy: -2.8, far: 90 }, nd_kubah_geser: { lod: [32, 80], r: 13.1, cy: 1.8, far: 140 },
   nd_tiang_lama: { lod: [6.8, 18], r: 3, cy: 2.8, far: 120 }, nd_tiang_raudhah: { lod: [8.5, 24], r: 3, cy: 2.8, far: 120 }, nd_lengkung_lama: { lod: [10.5, 21.5], r: 3.7, cy: 8, far: 110 }, nd_kubah_lama: { lod: [8.7, 19.5], r: 4.4, cy: 8.7, far: 90 }, nd_langit_lama: { lod: [20, 60], r: 0.8, cy: 0, far: 110 }, nd_tutup: { lod: [30, 80], r: 1.3, cy: 0, far: 160 },
   nd_balok: { lod: [6.5, 17], r: 2.6, cy: 5, far: 60 }, nd_lampu_lama: { lod: [7, 16], r: 2.9, cy: -2.6, far: 80 }, nd_kisi_selatan: { lod: [20, 60], r: 5, cy: 4.3, far: 120 }, nd_kisi: { lod: [18, 50], r: 5, cy: 4.3, far: 120 },
   nd_mihrab_nabawi: { lod: [9.5, 30], r: 4.6, cy: 3.7, far: 120 }, nd_gapura: { lod: [8, 24], r: 3.8, cy: 3, far: 110 }, nd_rak: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_rak_kayu: { lod: [10, 26], r: 2.3, cy: 0.85, far: 80 }, nd_kipas: { lod: [12, 30], r: 1.6, cy: 8.1, far: 60 }, nd_mihrab_sulaimani: { lod: [9.5, 30], r: 3.8, cy: 3.1, far: 120 }, nd_mihrab_utsmani: { lod: [12, 30], r: 5, cy: 4.4, far: 120 },
-  nd_mimbar: { lod: [9, 28], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [10, 30], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_pintu_lama: { lod: [12, 30], r: 2.3, cy: 1.8, far: 90 }, nd_dakka: { lod: [13, 34], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
+  nd_mimbar: { lod: [9, 28], r: 5.2, cy: 4, far: 120 }, nd_mukabbariyah: { lod: [10, 30], r: 3.6, cy: 2, far: 120 }, nd_kiblat: { lod: [20, 60], r: 5.9, cy: 5.2, far: 130 }, nd_pendingin: { lod: [12, 30], r: 1.2, cy: 6.25, far: 60 }, nd_pintu_lama: { lod: [12, 30], r: 2.3, cy: 1.8, far: 90 }, nd_dakka: { lod: [13, 34], r: 7.6, cy: 0.7, far: 110 }, nd_dinding: { lod: [12, 30], r: 6.8, cy: 6, far: 160 }, nd_ruang_kubah: { lod: [32, 80], r: 13.1, cy: 0.6, far: 140 },
 }
 const U = Math.PI, Q = Math.PI / 2
 /** tebal badan mihrab (interior.json `tebal`) dan muka dinding kiblat di sisi ruangan */
@@ -56,6 +56,7 @@ export function nabawiDalamMods(): Record<NabawiDalamModName, Mod[]> {
   const ot = N.ottomanColumns(), bays = N.ottomanBays(), domed = bays.filter((b) => b.domed), arches = N.ottomanArches(), mih = Object.fromEntries(MIHRABS.map((m) => [m.id, m.p])) as Record<string, Pt>
   const diKamar = (x: number, z: number) => x > CHAMBER.x0 - 0.1 && x < CHAMBER.x1 + 0.1 && z > CHAMBER.z0 - 0.1 && z < CHAMBER.z1 + 0.1, W = (N.OT_XS[17] - N.OT_XS[0]) / 17
   const utsmani = mih.utsmani[0], tepi = bays.filter((b) => Math.abs(b.z + b.d / 2 - MQ.zQibla) < 0.01)
+  const kiblat: Mod[] = [...tepi.map((b): Mod => ({ p: [b.x, 0, WALL_Z + 0.02], ry: U, s: [b.w / 5.33, 1, 1] })), ...sidePanels().barat, ...sidePanels().timur]
   return {
     nd_tiang: N.tiangSaudi(), nd_lengkung: N.saudiArches(), nd_plafon: N.saudiCeiling(), nd_lampu: N.nabawiLamps(), nd_kubah_geser: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })), nd_ruang_kubah: N.slidingDomes().map((m) => ({ p: [m.p[0], MQ.ceil, m.p[2]] })),
     nd_tiang_lama: ot.filter((p) => !diRaudhah(p)).map(tegak), nd_tiang_raudhah: ot.filter(diRaudhah).map(tegak), nd_lengkung_lama: arches,
@@ -80,7 +81,9 @@ export function nabawiDalamMods(): Record<NabawiDalamModName, Mod[]> {
     // pelapis dinding dalam perluasan; bangunan Utsmani punya dindingnya sendiri
     nd_dinding: N.nabawiWalls(),
     nd_mimbar: [{ p: [MIMBAR[0], 0, MIMBAR[1]], ry: U }], nd_mukabbariyah: [tegak(MUKABBARIYAH)], nd_dakka: [tegak(DAKKA)],
-    nd_kiblat: [...tepi.map((b): Mod => ({ p: [b.x, 0, WALL_Z + 0.02], ry: U, s: [b.w / 5.33, 1, 1] })), ...sidePanels().barat, ...sidePanels().timur],
+    nd_kiblat: kiblat,
+    // kotak pendingin di tiap jendela, kecuali di petak Mihrab Utsmani yang jendelanya tertutup mawar
+    nd_pendingin: kiblat.filter((m) => Math.abs(m.p[0] - utsmani) > 0.5 || m.ry !== U),
     nd_pintu_lama: [{ p: [MQ.oldX0 + SIDE_FACE, 0, OLD_DOOR_Z], ry: Q }],
   }
 }

@@ -902,9 +902,15 @@ def nd_kiblat(lod):
         n = (12, 6, 3)[lod]; P = [V(-w, y0, z), V(w, y0, z)] + [V(w * math.cos(i / n * math.pi), y1 - w + w * math.sin(i / n * math.pi), z) for i in range(n + 1)]
         sisi(m, P, N, reg, [((p.x + w) / 2 / w, (p.y - y0) / (y1 - y0)) for p in P] if gambar else None)
     lengkung(.86, 5.78, 8.36, .05, 'krem'); lengkung(.66, 5.95, 8.17, .07, 'emas'); lengkung(.56, 6.05, 8.07, .09, 'kaca_warna', True)
-    if lod < 2:      # kotak pendingin kayu berbilah di ambang jendela (gambar acuan 9 dan 11)
-        kot(m, -.5, .5, 6.0, 6.52, .09, .5, 'kayu'); sisi(m, [V(-.5, 6.52, .5), V(.5, 6.52, .5), V(.5, 6.78, .1), V(-.5, 6.78, .1)], N, 'kayu'); kot(m, -.9, .9, 5.72, 5.8, .05, .2, 'krem')
-        for i in range(5 if lod == 0 else 2): y = 6.1 + i * (.085 if lod == 0 else .2); strip(m, V(-.42, y, .506), V(.42, y, .506), N, .02 if lod == 0 else .045, 'gading_tua')
+    return m
+
+
+def nd_pendingin(lod):
+    """kotak pendingin kayu berbilah di ambang jendela dinding Utsmani (gambar acuan 9 dan 11); tidak dipasang di petak Mihrab Utsmani, karena jendelanya tertutup mawar"""
+    m = Mesh(); N = V(0, 0, 1); kot(m, -.5, .5, 6.0, 6.52, .09, .5, 'kayu', alas=lod < 2); sisi(m, [V(-.5, 6.52, .5), V(.5, 6.52, .5), V(.5, 6.78, .1), V(-.5, 6.78, .1)], N, 'kayu')
+    if lod == 2: return m
+    kot(m, -.9, .9, 5.72, 5.8, .05, .2, 'krem')
+    for i in range(5 if lod == 0 else 2): y = 6.1 + i * (.085 if lod == 0 else .2); strip(m, V(-.42, y, .506), V(.42, y, .506), N, .02 if lod == 0 else .045, 'gading_tua')
     return m
 
 
@@ -1151,7 +1157,7 @@ def nd_mihrab_utsmani(lod):
         e = 6 if lod == 0 else 3
         for s in (-1, 1):
             for g, z, reg in ((.05, .129, 'hitam'), (0, .141, 'batu_muda')):
-                dlm = [V(s * (1.12 - g) * math.cos(t), Y + (1.12 - g) * math.sin(t), z) for t in (-.93 + i / e * 1.55 for i in range(e + 1))]; lr = [V(s * (1.96 + g) * math.cos(t), 6.0 + (1.96 + g) * 1.16 * math.sin(t), z) for t in (.95 - i / e * .91 for i in range(e + 1))]; sisi(m, dlm + lr, N, reg)
+                dlm = [V(s * (1.12 - g) * math.cos(t), Y + (1.12 - g) * math.sin(t), z) for t in (-.93 + i / e * 1.55 for i in range(e + 1))]; lr = [V(s * (1.96 + g) * math.cos(t), 6.0 + (1.96 + g) * 1.16 * math.sin(t), z) for t in (.04 + i / e * .91 for i in range(e + 1))]; [sisi(m, [dlm[i], lr[i], lr[i + 1], dlm[i + 1]], N, reg) for i in range(e)]
             for g, z, reg in ((.03, .147, 'hitam'), (0, .153, 'gading_tua')): sisi(m, [V(s * (1.2 - g), 6.24 - g, z), V(s * (1.72 + g * 1.4), 6.24 - g, z), V(s * (1.3 - g), 7.1 + g * 1.6, z)], N, reg)
             if lod == 0: pita(m, [V(s * (1.38 + .13 * (1 - t / 13) * math.cos(t)), 6.46 + .13 * (1 - t / 13) * math.sin(t), .158) for t in range(12)], N, .014, 'batu_muda')
     return m
@@ -1234,7 +1240,7 @@ def nd_mimbar(lod):
     return m
 
 
-SENDIRI = {'nd_mimbar': nd_mimbar, 'nd_mihrab_sulaimani': nd_mihrab_sulaimani, 'nd_dakka': nd_dakka, 'nd_kisi': nd_kisi, 'nd_kisi_selatan': nd_kisi_selatan, 'nd_mihrab_utsmani': nd_mihrab_utsmani, 'nd_lampu_lama': nd_lampu_lama, 'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_tiang_lama': nd_tiang_lama, 'nd_kiblat': nd_kiblat, 'nd_pintu_lama': nd_pintu_lama, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_rak_kayu': nd_rak_kayu, 'nd_kipas': nd_kipas, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
+SENDIRI = {'nd_mimbar': nd_mimbar, 'nd_mihrab_sulaimani': nd_mihrab_sulaimani, 'nd_dakka': nd_dakka, 'nd_pendingin': nd_pendingin, 'nd_kisi': nd_kisi, 'nd_kisi_selatan': nd_kisi_selatan, 'nd_mihrab_utsmani': nd_mihrab_utsmani, 'nd_lampu_lama': nd_lampu_lama, 'nd_kubah_lama': nd_kubah_lama, 'nd_tiang_raudhah': nd_tiang_raudhah, 'nd_tiang_lama': nd_tiang_lama, 'nd_kiblat': nd_kiblat, 'nd_pintu_lama': nd_pintu_lama, 'nd_balok': nd_balok, 'nd_mihrab_nabawi': nd_mihrab_nabawi, 'nd_gapura': nd_gapura, 'nd_rak': nd_rak, 'nd_rak_kayu': nd_rak_kayu, 'nd_kipas': nd_kipas, 'nd_langit_lama': nd_langit_lama, 'nd_tutup': nd_tutup, 'nd_tiang': nd_tiang, 'nd_lengkung': nd_lengkung, 'nd_plafon': nd_plafon, 'nd_lampu': nd_lampu, 'nd_kubah_geser': nd_kubah_geser, 'nd_dinding': nd_dinding, 'nd_ruang_kubah': nd_ruang_kubah}; SEARAH = ('nd_kisi', 'nd_kisi_selatan', 'nd_mihrab_nabawi', 'nd_mihrab_sulaimani', 'nd_mihrab_utsmani', 'nd_mimbar', 'nd_kiblat')
 def buat(n, l): return pisah(SENDIRI[n](l) if n in SENDIRI else baca_rhino(os.path.join(RH, f'interior_{n}.json'), l, uv_kubah if n == 'nd_kubah_lama' else uv, bahan=lambda q: 'dalam' if q['b'] == 'quba' else q['b'], cermin_z=n not in SEARAH))
 objs = {}
 for n in TATA['mods']:

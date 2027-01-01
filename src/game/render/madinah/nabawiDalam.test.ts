@@ -144,3 +144,7 @@ test('ukiran Raudhah: timbul dan tembus hanya di jarak dekat, dan papan nama tid
   for (const m of mih) for (const h of L) if (h.p[2] > m.p[1] - 8 && h.p[2] < m.p[1]) expect(Math.abs(h.p[0] - m.p[0]) - h.w / 2, `${h.id} di depan ${m.id}`).toBeGreaterThan(1.7)
   for (const a of L) for (const b of L) if (a.id < b.id && Math.abs(a.p[2] - b.p[2]) < 0.5) expect(Math.abs(a.p[0] - b.p[0]), `${a.id} dan ${b.id}`).toBeGreaterThan((a.w + b.w) / 2)
 })
+test('kotak pendingin dipasang di semua jendela dinding Utsmani, kecuali di petak Mihrab Utsmani yang jendelanya tertutup mawar', () => {
+  const u = MIHRABS.find((h) => h.id === 'utsmani')!, di = (n: 'nd_kiblat' | 'nd_pendingin') => mods[n].filter((m) => Math.abs(m.p[0] - u.p[0]) < 2.6 && Math.abs(m.p[2] - mods.nd_mihrab_utsmani[0].p[2]) < 1)
+  expect(di('nd_kiblat').length).toBe(1); expect(di('nd_pendingin').length).toBe(0); expect(mods.nd_pendingin.length).toBe(mods.nd_kiblat.length - 1)
+})
