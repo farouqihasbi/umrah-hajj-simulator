@@ -13,6 +13,7 @@
 | `ukiran_tiang.py`, `out/ukir_tiang_{c,f,a}.*` | Muqarnas kepala tiang Masjidil Haram: perluasan Saudi pertama, sayap Raja Fahd lantai dasar, dan lantai atasnya. Alat dan syaratnya sama dengan `ukiran_quba.py`; sesudahnya jalankan ulang `tools/blender/build_interior_haram.py`. `ukiranTiang.test.ts` menjaga ukurannya terhadap `interior.json` |
 | `interior.json`, `interior.py`, `jalankan_interior.py`, `interior.gh` | Modul interior Masjidil Haram (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung): ukuran, bentuk, penyusun definisi, dan hasilnya (tujuh belas slider, satu komponen Python 3) |
 | `jamaah.py` | Enam model kerudung tokoh sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
+| `ihram.py` | Kain ihram pria (izar, rida, rida idtiba') sebagai tiga lembar terbuka: SubD setebal 4 mm dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
 | `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 
 ## Mengubah lengkungan
@@ -79,6 +80,14 @@ Diuji pada Rhino 9.2.26342, Grasshopper 1, 2026-12-26: dua puluh modul Masjid Na
 3. Bangun ulang tokohnya: `build_human.py <folder> tokoh` dan `build_human.py <folder> kerumunan`, salin GLB dan `lipatan_*.webp` ke `public/assets/characters/`, lalu `bun tools/assets/compress_minifig.mjs characters/minifig.glb` dan `characters/minifig_crowd.glb`.
 
 Titik yang digeser di Rhino tidak terbaca kembali oleh skrip; perubahan tetap harus ditulis di `jamaah.py`.
+
+## Mengubah kain ihram
+
+1. Ubah angka di `ihram.py`: `PINGGUL`, `TEPI_IZAR`, `JATUH` (izar); `LEHER`, `BAWAH`, `SAMPIR`, `BADAN`, `KETIAK` (kain atas).
+2. Jalankan `python3 tools/rhino/ihram.py` (paket `rhino3dm`, `numpy`, `scipy`) sampai selesai. Hasilnya `out/ihram.3dm` dan `out/ihram.json`.
+3. Bangun ulang tokohnya seperti langkah 3 pada kerudung. Periksa dengan `?barisan=1`: berdiri, jalan, lari, rukuk, sujud, duduk, dan idtiba'.
+
+Jarak dari badan, kerut halus dan rumbainya diatur kelas `LembarBuka` di `tools/blender/build_human.py`.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

@@ -2334,3 +2334,18 @@ Cabang `claude/raudhah-4` (PR 49), disetujui pemilik dan ditayangkan. Permintaan
 - **Berkas**: `nabawi_dalam.glb` 1,97 MB (sebelumnya 1,78 MB; batas uji 2 MB, tidak dinaikkan).
 - **Beban** (kualitas tinggi, 8 arah per titik, 11 titik di bagian Utsmani): paling banyak 295 ribu segitiga (batas 300 ribu), di utara Mihrab Utsmani menghadap ke utara. Supaya muat, bentuk penuh beberapa benda dipakai dari jarak yang lebih dekat.
 - **Kekurangan**: semua bidang kaligrafi masih kosong. Lukisan kubah, jalinan di muka mihrab, lebar Mihrab Sulaimani, dan motif karpet masih lebih sederhana dari gambar. Di gambar ada dua macam panel tiang Raudhah; di sini satu. Belum diuji di HP sungguhan dan Safari.
+
+## Kain ihram organik (2027-01-01)
+
+Cabang `claude/kain-ihram`, menunggu persetujuan pemilik. Permintaan pemilik: "Kain ihram".
+
+- **Tiga kain** (izar, rida, rida saat idtiba') dibentuk ulang dari `tools/rhino/ihram.py`. Tiap kain satu lembar terbuka yang benar-benar dililitkan, bukan bentuk padat: `out/ihram.3dm` memuat SubD setebal 4 mm dan permukaan NURBS-nya. Grasshopper tidak dipakai.
+- **Izar** melilit satu putaran lebih, ujungnya menumpuk di depan, tepi atasnya digulung. **Rida** menutup kedua bahu dan ujungnya disampirkan ke bahu kiri. **Idtiba'** lewat bawah ketiak kanan, jadi hanya bahu kanan yang terbuka.
+- **Builder**: kelas `LembarBuka` menjaga jarak kain dari badan dan dari lilitan di bawahnya, menambah kerut halus dan keliman, dan membuat rumbai di ujung kain. Baris jaringnya dirapatkan di lutut.
+- **Gerak**: ujung kain di punggung ikut badan, bukan lengan, jadi tidak melar saat sujud dan duduk; izar lebih tegas ikut kaki di sisinya (jenis bobot `sarung`). Ujung kain yang runcing saat sujud hilang.
+- **Anyaman handuk** di shader ditipiskan (relief 2,1 mm menjadi 0,7 mm), supaya lipatannya yang terlihat. Tengkuk sekarang sewarna kulit.
+- **Alat uji** `?barisan=1` ditambah tiga contoh idtiba'.
+- **Berkas**: `minifig.glb` 646 KB (sebelumnya 675 KB), `minifig_crowd.glb` 412 KB.
+- **Beban** (kualitas tinggi, 8 arah per titik): Mataf siang dari 4 titik paling banyak 277 ribu segitiga, magrib dari 2 titik 277 ribu (batas 300 ribu). Ruang salat Nabawi tidak diukur ulang, karena jamaahnya tidak berihram.
+- **Uji**: seluruh test (1.288), pemeriksaan tipe dan build lulus; misi `umrah` (pria, tujuh putaran tawaf dan tujuh sa'i) dan `interior` (pria) selesai di Chrome.
+- **Kekurangan**: saat lari kencang masih bisa terlihat celah kecil di tepi izar dan di siku kiri. Kain bergerak mengikuti tulang, bukan simulasi kain. Cara melilit, ukuran dan lipatannya PERKIRAAN. Belum diuji di HP sungguhan dan Safari.

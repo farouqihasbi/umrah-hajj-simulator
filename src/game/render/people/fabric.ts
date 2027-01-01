@@ -82,7 +82,7 @@ const BODY: Record<Kind, string> = {
     bool alt = mod(b.x + b.y, 2.) < 1.; float t = alt ? f.x : f.y, o = alt ? f.y : f.x;
     float rib = pow(.5 - .5 * cos(t * 25.1327), .55) * smoothstep(0., .10, min(o, 1. - o)) * smoothstep(.0, .06, 3.1416 - abs(an));
     float loop = fn3(vRest * vec3(520., 420., 520.)), big = fn3(vRest * 34.);
-    h = rib * .0021 * mid + loop * .0007 * near_ + big * .0010; shade = 1. - .15 * (1. - rib) * mid - .07 * (1. - loop) * near_ - .03 * (1. - big);`,
+    h = rib * .0007 * mid + loop * .0007 * near_ + big * .0010; shade = 1. - .05 * (1. - rib) * mid - .07 * (1. - loop) * near_ - .03 * (1. - big);`,
   // gamis pria: kain katun halus dengan empat kancing gelap di belahan dada
   gamis: `float near_ = 1. - smoothstep(.0005, .0020, px); float big = fn3(vRest * 22.), weave = sin(vRest.x * 2400. + vRest.z * 2400.) * sin(vRest.y * 2400.);
     h = weave * .00010 * near_ + big * .0010; shade = 1. - .04 * (1. - big) + .03 * weave * near_;
@@ -125,7 +125,7 @@ export function dressMaterial(m: THREE.MeshStandardMaterial, name: string, node 
     if (inner) sh.vertexShader = (robe ? 'uniform float uHem;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', sink(inner))
     sh.fragmentShader = NOISE + (uv ? 'varying vec2 vFold;\n' : '') + (fold ? FOLD : '') + (robe ? 'uniform float uHem;\n' : '') + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  ${robe ? UNDER_HIJAB('vRest', 'uHem') : ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} h *= min(1., length(fwidth(vViewPosition)) / px); }\n${fold ? '  vec3 fold = texture2D(tFold, vFold).xyz; shade *= mix(.52, 1., fold.z);\n' : ''}  diffuseColor.rgb *= shade;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float h = 0., shade = 1.;\n  { float px = length(fwidth(vRest)); ${BODY[kind]} h *= min(1., length(fwidth(vViewPosition)) / px); }\n${fold ? '  vec3 fold = texture2D(tFold, vFold).xyz; shade *= mix(' + (kind === 'towel' ? '.70' : '.52') + ', 1., fold.z);\n' : ''}  diffuseColor.rgb *= shade;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${fold ? '  normal = folded(-vViewPosition, normal, vFold, fold.xy * 2. - 1., faceDirection);\n' : ''}  normal = bumpy(-vViewPosition, normal, h);`)
       // cahaya yang menembus kulit di tepi dan sisi teduh; kain tipis juga sedikit meneruskan cahaya
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  { float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * ${kind === 'skin' ? 'vec3(.09, .035, .02) * (1. + 1.5 * rim)' : kind === 'hair' || kind === 'leather' ? 'vec3(.02)' : 'vec3(.05) * (1. + rim)'}; }`)
