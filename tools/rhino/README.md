@@ -14,6 +14,7 @@
 | `interior.json`, `interior.py`, `jalankan_interior.py`, `interior.gh` | Modul interior Masjidil Haram (lengkungan riwaq, lengkung lorong, kapital, plafon, lampu gantung): ukuran, bentuk, penyusun definisi, dan hasilnya (tujuh belas slider, satu komponen Python 3) |
 | `jamaah.py` | Enam model kerudung tokoh sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
 | `ihram.py` | Kain ihram pria (izar, rida, rida idtiba') sebagai tiga lembar terbuka: SubD setebal 4 mm dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
+| `jari.py` | Lima jari tangan sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper. Menggantikan jari dari `tangan_kaki.py` untuk pemain dan kerumunan dekat |
 | `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 
 ## Mengubah lengkungan
@@ -88,6 +89,14 @@ Titik yang digeser di Rhino tidak terbaca kembali oleh skrip; perubahan tetap ha
 3. Bangun ulang tokohnya seperti langkah 3 pada kerudung. Periksa dengan `?barisan=1`: berdiri, jalan, lari, rukuk, sujud, duduk, dan idtiba'.
 
 Jarak dari badan, kerut halus dan rumbainya diatur kelas `LembarBuka` di `tools/blender/build_human.py`.
+
+## Mengubah jari tangan
+
+1. Ubah angka di `jari.py`: `JARI` (pangkal, panjang ruas, tekuk, renggang, lebar, tebal) atau `JEMPOL`.
+2. Jalankan `python3 tools/rhino/jari.py` (paket `rhino3dm`, `numpy`). Hasilnya `out/jari.3dm` dan `out/jari.json`.
+3. Bangun ulang tokohnya seperti langkah 3 pada kerudung. Kerapatan jaringnya di `JALA_TANGAN` (`tools/blender/build_human.py`).
+
+Telapak dan lengannya tetap dari `tangan_kaki.py`; kerumunan jarak sedang dan jauh tetap memakai jari yang lama.
 
 ## Mengubah lengan, tangan dan telapak kaki tokoh
 

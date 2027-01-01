@@ -28,13 +28,14 @@ function Actor({ look, speed, pray, idtiba }: { look: Look; speed: number; pray?
 /** kerumunan (instancing) dengan orang yang sama, supaya bisa dibandingkan dengan model tokoh */
 function Copies() {
   const fig = useRef<FiguresHandle>(null), steps: PrayStep[] = ['qiyam', 'ruku', 'sujud', 'duduk']
-  const looks = useMemo(() => [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.ihram, L.ihram, L.ihram, L.ihram, L.ihram], [])
+  const looks = useMemo(() => [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.ihram, L.ihram, L.ihram, L.ihram, L.ihram, L.wanita, L.gamis], [])
   useFrame(({ clock }) => {
     const f = fig.current, t = clock.elapsedTime
     if (!f) return
     for (let i = 0; i < 5; i++) f.set(i, i * 1.3 - 3.25, 0, 6, 0, t * 5)
     f.set(5, 3.25, 0, 6, 0, t * 8.5, 1)
     steps.forEach((s, k) => { f.set(6 + k, 4.9 + k * 1.3, 0, 6, Math.PI, 0); f.pose(6 + k, PRAY_POSE[s]) })
+    ;[10, 11].forEach((i) => { f.set(i, 4.9 + (i - 6) * 1.3, 0, 6, Math.PI, 0); f.pose(i, PRAY_POSE.qiyam) })   // sedekap pada abaya dan gamis
     f.commit()
   })
   return <Figures ref={fig} count={looks.length} looks={looks} shadows />

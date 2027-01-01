@@ -178,6 +178,94 @@ def nurbs(P, b, s):
     return d
 
 
+# Jari tangan: SubD/NURBS dari tools/rhino/jari.py. Telapaknya tetap dari tangan_kaki.py; lengan, badan, dan tangan kerumunan yang jauh tetap memakai bentuk lama (`nurbs`).
+JARI = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rhino', 'out', 'jari.json'), encoding='utf-8'))['jari']
+
+
+def jari_titik(nama, u, v):
+    """titik pada permukaan jari kiri: `u` melingkar (0 depan, .25 punggung, .5 belakang, .75 telapak), `v` dari pangkal (0) ke ujung (1)"""
+    q = JARI[nama]; m, n = q['baris'], q['kolom']; C = np.array(q['titik']).reshape(m, n, 3) * 1e-5; C = np.concatenate([C, C[:, :3]], 1)
+    kv = np.r_[[0] * 4, np.arange(1, m - 3), [m - 3] * 4]; a = BSpline(kv, C, 3)(np.asarray(v, float) * (m - 3)); ku = np.arange(n + 7) - 3.0
+    return BSpline(ku, a.transpose(1, 0, 2), 3)((np.asarray(u, float) * n - 1) % n).transpose(1, 0, 2)
+
+
+def jari_kisi(nama, h=.0015, pad=.012):
+    """satu jari -> kisi jarak bertanda"""
+    p = jari_titik(nama, np.arange(64) / 64, np.linspace(0, .999, 160)); n = np.cross(np.roll(p, -1, 1) - np.roll(p, 1, 1), np.gradient(p, axis=0)).reshape(-1, 3); q = p.reshape(-1, 3)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); n *= np.sign(((q - np.repeat(p.mean(1), 64, 0)) * n).sum()); c = p.mean(1)
+    for i, j in ((0, 3), (-1, -4)):   # kedua ujung tabungnya ditutup
+        w = c[i] - c[j]; k = np.linspace(0, .97, 9)[:, None, None]; t = (c[i] + (p[i] - c[i]) * k).reshape(-1, 3); q = np.concatenate([q, t]); n = np.concatenate([n, np.tile(w / np.linalg.norm(w), (len(t), 1))])
+    lo = q.min(0) - pad; size = np.ceil((q.max(0) + pad - lo) / h).astype(int) + 1
+    g = np.stack(np.meshgrid(*[lo[i] + np.arange(size[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3); d, i = cKDTree(q).query(g, workers=-1); r = ((g - q[i]) * n[i]).sum(1)
+    return lo, h, np.where(d < 2 * h, r, np.copysign(d, r)).reshape(size)
+
+
+JARI_KISI = {k: jari_kisi(k) for k in JARI}
+
+
+def telapak(P):
+    """telapak kiri dengan pangkal jempol, tanpa empat jari"""
+    return smin(sd_grid(P, *GRIDS['tangan'][0][0]), sd_grid(P, *JARI_KISI['jempol']), .011)
+
+
+def tangan(P, s):
+    """tangan untuk pemain dan kerumunan dekat: tiap jari terpisah dari tetangganya, hanya pangkalnya yang melebur ke telapak"""
+    P = side(P, s); return smin(telapak(P), np.min([sd_grid(P, *JARI_KISI[k]) for k in JARI if k != 'jempol'], 0), .005)
+
+
+#: jaring tangan per tingkat: `n` sisi jari (genap) dan letak cincinnya setelah pangkal, `nt` sisi telapak dan tinggi cincinnya (dari pergelangan)
+JALA_TANGAN = {
+    'pemain': dict(n=6, v=(.25, .50, .83), nt=9, z=(.066, .026, -.006, -.034, -.060)),
+    'lod0': dict(n=4, v=(.30, .83), nt=6, z=(.066, .004, -.056)),
+}
+EMPAT = ('telunjuk', 'tengah', 'manis', 'kelingking')
+
+
+def jala_tangan(s, tier):
+    """jaring tangan yang disusun per ruas, bukan disederhanakan otomatis -> titik, segitiga, arah, nomor bagian (0 telapak, 1 jari, 2 jempol).
+    Telapak dan empat jari satu jaring: di tiap sela jari ada satu titik yang dipakai bersama oleh kedua jari dan telapaknya. Jempol tabung sendiri yang pangkalnya di dalam telapak."""
+    q = JALA_TANGAN[tier]; n, nt = q['n'], q['nt']; V, F, B = [], [], []; fn = lambda P: tangan(P, 1)
+    def tambah(P, bagian): i = len(V); V.extend(P); B.extend([bagian] * len(P)); return list(range(i, len(V)))
+    def sabuk(a, b):   # cincin ke cincin dengan jumlah titik sama
+        for j in range(len(a)): k = (j + 1) % len(a); F.extend([(a[j], a[k], b[k]), (a[j], b[k], b[j])])
+    def tempel(P, kali=4):   # tarik ke permukaan yang sudah melebur
+        P = np.array(P)
+        for _ in range(kali): P = P - grad(fn, P, .0015) * np.clip(fn(P), -.004, .004)[:, None]
+        return P
+    # telapak: cincin mendatar mulai dari sisi depan lewat punggung; titiknya dicari dari sumbunya keluar sampai permukaan
+    th = np.arange(nt) * TAU / nt; r = np.linspace(.060, .002, 117); datar = []
+    for z in q['z']:
+        g = np.stack(np.meshgrid(np.linspace(-.05, .06, 45), np.linspace(-.05, .05, 41), indexing='ij'), -1).reshape(-1, 2); P = np.column_stack([WR[0] + g[:, 1], WR[1] + g[:, 0], np.full(len(g), WR[2] + z)])
+        c = P[sd_grid(P, *GRIDS['tangan'][0][0]) < 0].mean(0); arah = np.column_stack([(.9 if z > 0 else .45) * np.sin(th), -np.cos(th), 0 * th]); arah /= np.linalg.norm(arah, axis=1, keepdims=True)
+        d = sd_grid(c + arah[:, None] * r[None, :, None], *GRIDS['tangan'][0][0]) < 0; datar.append(tambah(c + arah * r[np.argmax(d, 1)][:, None], 0))
+    for a, b in zip(datar, datar[1:]): sabuk(a, b)
+    # garis pangkal jari: titik sela (tepi depan, tiga sela, tepi belakang), lalu punggung dan telapak tiap jari
+    m = n // 2 - 1; sela = [tempel(jari_titik('telunjuk', [0], [.04])[0])[0]]
+    for a, b in zip(EMPAT, EMPAT[1:]):
+        v = np.linspace(.02, .30, 57); P = (jari_titik(a, [.5], v)[:, 0] + jari_titik(b, [0], v)[:, 0]) / 2; sela.append(P[np.argmax(fn(P) > -.0005)])
+    sela = tambah(sela + [tempel(jari_titik('kelingking', [.5], [.04])[0])[0]], 1); atas, bawah, lingkar = [], [], []
+    for i, nama in enumerate(EMPAT):
+        u = np.arange(1, m + 1) / n; d = tambah(tempel(jari_titik(nama, u, [.06])[0]), 1); t = tambah(tempel(jari_titik(nama, 1 - u, [.10])[0]), 1)   # t: dari depan ke belakang, di sisi telapak
+        atas.append(d); bawah.append(t); lingkar.append([sela[i], *d, sela[i + 1], *t[::-1]])
+    for i in range(3): F.extend([(atas[i][-1], atas[i + 1][0], sela[i + 1]), (bawah[i + 1][0], bawah[i][-1], sela[i + 1])])
+    tepi = [sela[0], *sum(atas, []), sela[4], *sum(bawah, [])[::-1]]; P = np.array(V)
+    # cincin telapak terakhir ke garis pangkal jari: jumlah titiknya berbeda, jadi dijahit menurut letaknya di sekeliling
+    def sudut(k): c = P[k].mean(0); a = np.arctan2((P[k] - c)[:, 0] * 2.2, -(P[k] - c)[:, 1]); a = np.unwrap(a); return a - TAU * round(a[0] / TAU)
+    a, b = datar[-1], tepi; x, y = np.r_[sudut(a), sudut(a)[0] + TAU], np.r_[sudut(b), sudut(b)[0] + TAU]; i = j = 0
+    while i < len(a) or j < len(b):
+        if j == len(b) or (i < len(a) and x[i + 1] + x[i] < y[j + 1] + y[j]): F.append((a[i], a[(i + 1) % len(a)], b[j % len(b)])); i += 1
+        else: F.append((a[i % len(a)], b[(j + 1) % len(b)], b[j])); j += 1
+    k = (1 / math.cos(math.pi / n)) ** .6                                                                      # cincin sedikit dibesarkan supaya jarinya tidak tampak kurus
+    def ruas(nama, awal, v, bagian):
+        R = jari_titik(nama, np.arange(n) / n, v); c = R.mean(1, keepdims=True); R = c + (R - c) * k
+        for x in R: y = tambah(x, bagian); sabuk(awal, y); awal = y
+        p = tambah([jari_titik(nama, [0], [1.0])[0, 0] * .72 + x.mean(0) * .28], bagian)[0]; F.extend([(awal[j], awal[(j + 1) % n], p) for j in range(n)])
+    for nama, l in zip(EMPAT, lingkar): ruas(nama, l, q['v'], 1)
+    R = jari_titik('jempol', np.arange(n) / n, [.02])[0]; c = np.mean([V[i] for i in datar[-2]], 0); ruas('jempol', tambah(R.mean(0) * .55 + c * .45 + (R - R.mean(0)) * .5, 2), (.16, .5, .83) if n > 4 else (.3, .83), 2)
+    V, F, B = np.array(V), np.array(F), np.array(B); N = grad(fn, V, .0022 if n > 4 else .005); V, N = side(V, s), side(N, s)
+    return V, F if (np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]) * N[F].mean(1)).sum() > 0 else F[:, ::-1], N, B
+
+
 def sd_trunk(P, g, disp=0.0, zlo=.80):
     """badan atas untuk busana: badan digabung bahu, sebesar g di luar kulit"""
     d = sd_torso(P, g, disp)
@@ -439,6 +527,7 @@ part('body', sd_head, (-.11, -.13, 1.40), (.11, .13, 1.70), 'skin', 'kepala', h=
 for s, n in ((1, 'L'), (-1, 'R')):
     x0, x1 = sorted((s * .17, s * .30))
     part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028, whole=lambda P, s=s: wrist(P, s))
+    PARTS['body'][-1]['tangan'] = s
 
 part('body', body_up, (-.34, -.24, .86), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False))
 # pinggul dan paha pemain selalu di balik kain, jadi tidak dibuat; betis terpisah dari telapaknya: `kaki` telanjang (berihram dan bergamis) atau `sepatu` (busana lain)
@@ -915,7 +1004,8 @@ part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fo
 TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3, 'lod3': 4}
 SL = (160, 130, 80, 16)
 TRIS = {
-    'body': [(0, 820, 440, 110), (340, 230, 120, 36), (246, 100, 50, 10), (246, 100, 50, 10), (880, 0, 0, 0), (84, 0, 0, 0)],
+    # tangan pemain dan kerumunan dekat (1) jumlahnya ditentukan JALA_TANGAN: 315 dan 146
+    'body': [(0, 800, 440, 110), (340, 230, 120, 36), (1, 1, 50, 10), (1, 1, 50, 10), (750, 0, 0, 0), (84, 0, 0, 0)],
     'kaki': [(136, 0, 0, 0)] * 2, 'sepatu': [(44, 0, 0, 0)] * 2,
     'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
     # kerudung: (kolom, baris) jaringnya per tingkat
@@ -1049,6 +1139,12 @@ def build(tier):
             if key not in DENSE:
                 DENSE[key] = surf(p['fn'], p['lo'], p['hi'], p['h'])
                 if p['hem']: DENSE[key] = cut(*DENSE[key], (0, 0, p['hem']), (0, 0, -1), True)
+            if 'tangan' in p and tier in JALA_TANGAN:
+                v, f, nm, bagian = jala_tangan(p['tangan'], tier); wv = weights(v, p['kind'], crowd); sfx = p['kind'][-1]
+                if not crowd:   # jempol ikut telapak; empat jari menekuk di pangkalnya
+                    t = wv[:, BI['palm_' + sfx]] + wv[:, BI['jari_' + sfx]]; k = np.where(bagian == 1, sstep(WR[2] - .078, WR[2] - .098, v[:, 2]), 0); wv[:, BI['palm_' + sfx]] = t * (1 - k); wv[:, BI['jari_' + sfx]] = t * k
+                if p['mat'] not in mats: mats.append(p['mat'])
+                V.append(v); F.append(f + base); N.append(nm); W.append(wv); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); base += len(v); print('tangan', tier, len(f)); continue
             v, f = decimate(*DENSE[key], want, 0 if crowd else p['knee'])
             if p['crease'] and not crowd: v, f = cut(v, f, (0, p['crease'], 0), (0, 1, 0))
             nm = grad(p['whole'], v, {'pemain': .0045, 'lod0': .006, 'lod1': .008, 'lod2': .014, 'lod3': .020}[tier])

@@ -2349,3 +2349,17 @@ Cabang `claude/kain-ihram`, disetujui pemilik dan ditayangkan. Permintaan pemili
 - **Beban** (kualitas tinggi, 8 arah per titik): Mataf siang dari 4 titik paling banyak 277 ribu segitiga, magrib dari 2 titik 277 ribu (batas 300 ribu). Ruang salat Nabawi tidak diukur ulang, karena jamaahnya tidak berihram.
 - **Uji**: seluruh test (1.288), pemeriksaan tipe dan build lulus; misi `umrah` (pria, tujuh putaran tawaf dan tujuh sa'i) dan `interior` (pria) selesai di Chrome.
 - **Kekurangan**: saat lari kencang masih bisa terlihat celah kecil di tepi izar dan di siku kiri. Kain bergerak mengikuti tulang, bukan simulasi kain. Cara melilit, ukuran dan lipatannya PERKIRAAN. Belum diuji di HP sungguhan dan Safari.
+
+## Tangan jamaah (2027-01-01)
+
+Cabang `claude/tangan-jamaah`, menunggu persetujuan pemilik. Permintaan pemilik: "Tayangkan lalu lanjut" (lanjutan kain ihram).
+
+- **Sebabnya jari dulu menyatu**: jarak antarjari hampir nol, lalu dilebur 6 mm dan disederhanakan otomatis menjadi 246 segitiga, sehingga ujungnya meruncing.
+- **Jari baru** dari `tools/rhino/jari.py`: lima tabung SubD/NURBS dengan buku jari, bantalan ujung, lengkung dan renggang yang berbeda tiap jari (`out/jari.3dm`). Grasshopper tidak dipakai.
+- **Jaring** (`jala_tangan` di `build_human.py`) disusun per ruas: telapak dan empat jari satu jaring yang berbagi titik di sela jari; jempol tabung sendiri. Pemain 315 segitiga per tangan, kerumunan dekat 146 (sebelumnya 100). Badan atas di balik kain dikurangi 130 segitiga (kerumunan dekat 20) supaya satu orang tetap di bawah batas 5.000. Kerumunan sedang dan jauh tidak berubah.
+- **Sedekap kerumunan dibetulkan** (`FOLD_ARM` di `data/haramPrayer.ts`): dulu kedua tangan muncul terpisah di sisi luar dada; sekarang telapak kanan di atas, tangan kiri di baliknya.
+- **Alat uji** `?barisan=1` ditambah sedekap kerumunan berabaya dan bergamis.
+- **Berkas**: `minifig.glb` 646 KB, `minifig_crowd.glb` 413 KB (praktis tetap).
+- **Beban** (kualitas tinggi, 8 arah per titik): Mataf siang dari 4 titik paling banyak 268 ribu segitiga, magrib dari 2 titik 276 ribu (batas 300 ribu). Di `?barisan=1` satu foto lagi-lagi membaca angka yang janggal (678 ribu, foto lain di titik sejenis sekitar 330 ribu); sebabnya belum diketahui.
+- **Uji**: seluruh test (1.289), pemeriksaan tipe dan build lulus; misi `umrah` wanita (tujuh putaran tawaf dan tujuh sa'i) selesai di Chrome.
+- **Kekurangan**: empat jari masih bergerak bersama (satu tulang), jadi tangan belum benar-benar menggenggam tongkat atau gagang kursi roda. Kuku tidak dibuat. Ukuran jari PERKIRAAN. Belum diuji di HP sungguhan dan Safari.
