@@ -5,6 +5,7 @@ import { GATES, HH, type Gate } from '../../config/haram'
 import { UPPER_H } from '../../config/fahd'
 import { BATU, GATE_SPECS, GERBANG_ABDULLAH, GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec, jarakDinding, padatBatu, padatGerbang } from '../../config/haramGates'
 import { Plaque } from '../madinah/parts'
+import { SERAMBI } from './serambiGerbangGeo'
 
 const BRONZE = '#8a6a2a'
 
@@ -20,12 +21,12 @@ function GatePortal({ g }: { g: Gate }) {
     <group position={[f.x, 0, f.z]} rotation={[0, f.ry, 0]}>
       {/* pintu perunggu untuk gerbang yang zonanya belum dibuka */}
       {!spec.open && <mesh position={[0, clear / 2, lf - 2]}><boxGeometry args={[W, clear, 0.4]} /><meshStandardMaterial color={BRONZE} roughness={0.4} metalness={0.7} userData={{ noBrick: true }} /></mesh>}
-      {/* papan nama di luar (nama gerbang yang sebenarnya; tidak ada tulisan hiasan) dan penunjuk arah di dalam */}
+      {/* papan nama di luar (nama gerbang yang sebenarnya; tidak ada tulisan hiasan) dan penunjuk arah di dalam; di gerbang tiga lengkung penunjuknya papan gantung (data/haramInterior.ts) */}
       {spec.batu
         // di antara ambang pintu tengah dan jendela di atasnya
         ? <><Plaque lines={[name, g.ar]} position={[0, BATU.pintuH + 1.45, 0.42]} width={4.4} /><Plaque lines={[`Keluar · Pintu ${g.no}`, 'خروج']} position={[0, BATU.pintuH + 1.45, -0.2]} ry={Math.PI} width={4.4} /></>
         : spec.tiga
-        ? <><Plaque lines={[name, g.ar]} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ + 0.6]} width={4.4} /><Plaque lines={[`Keluar · Pintu ${g.no}`, 'خروج']} position={[0, 6.6 * ky, GERBANG_TIGA.dindingZ - 0.4]} ry={Math.PI} width={4.4} /></>
+        ? <Plaque lines={[name, g.ar]} position={[0, 6.49 * ky, SERAMBI.depan + 0.05]} width={3.6} />
         : g.on === 'utara'
           ? <Plaque lines={[name, g.ar]} position={[0, 15.2, GERBANG_ABDULLAH.dindingZ + 0.4]} width={5.6} />
           : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, front + 0.12]} width={signW} />}

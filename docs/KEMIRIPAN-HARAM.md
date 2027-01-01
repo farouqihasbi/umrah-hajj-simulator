@@ -5,14 +5,14 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 79 persen** (37 dari 47 ciri), sesudah lorong lantai Mataf. Sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 86 persen** (40,5 dari 47 ciri), sesudah serambi gerbang besar di lantai dasar; **sementara**, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding Mataf | 80 persen |
 | Serambi Utsmani | 83 persen |
 | Ka'bah | 83 persen |
-| Gerbang besar | 43 persen |
+| Gerbang besar | 93 persen |
 | Menara | 50 persen |
 | Sisi Mas'a | 90 persen |
 | Ujung Safa | 100 persen |
@@ -32,7 +32,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), satu lantai satu cabang:
 
 1. **Lantai Mataf**: selesai dan tayang.
-2. **Lantai dasar**: gerbang besar (pintu hijau berkaca kerawang, serambi putih, dinding belakang ke arah Mataf) dan tangga di belakang serambi Utsmani.
+2. **Lantai dasar**: selesai, menunggu persetujuan. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
 3. **Mezanin**.
 4. **Lantai atas**: pagar lubang dan pita kerawang dinding Mataf.
 5. **Atap**: menara, blok mesin, tiang lampu, pagar puncak gerbang.
@@ -55,17 +55,17 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Dinding Mataf | Di atas atap itu langsung langit | 0 | di permainan masih ada satu tingkat lengkung putih dan emas, karena tinggi atap 21 m menurut peta |
 | Serambi Utsmani | Lengkung bata, tiang putih beralas hitam, mercon, kubah kecil | 1 |  |
 | Serambi Utsmani | Warna bata jingga | 1 |  |
-| Serambi Utsmani | Tangga berpagar di belakang serambi | 0,5 | letaknya berbeda |
+| Serambi Utsmani | Tangga berpagar di belakang serambi | 0,5 | letaknya berbeda, karena mengikuti peta |
 | Ka'bah | Kiswah, sabuk, tirai pintu, talang emas | 1 |  |
 | Ka'bah | Hijr Ismail dan tiga lampunya, Maqam Ibrahim | 1 |  |
 | Ka'bah | Alas batu miring di kaki dinding | 0,5 | susunan batunya sudah terlihat; lerengnya lebih rendah daripada di gambar karena mengikuti ukuran aslinya |
 | Gerbang besar | Tiga lengkung belang di atas empat tiang putih | 1 |  |
 | Gerbang besar | Bidang berukir, tiga jendela bertiga, deret konsol | 1 |  |
 | Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | lerengnya belum ada |
-| Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 0 | masih jendela kembar cokelat |
-| Gerbang besar | Dinding serambi dari marmer putih berpanel | 0 | masih marmer biru |
-| Gerbang besar | Langit-langit serambi berukir | 0,5 | panel polos |
-| Gerbang besar | Dinding belakang ke arah Mataf dengan tiga bidang hijau | 0 |  |
+| Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 1 | pintunya selalu terbuka; kerawangnya gambar |
+| Gerbang besar | Dinding serambi dari marmer putih berpanel | 1 | panelnya gambar, bukan pahatan |
+| Gerbang besar | Langit-langit serambi berukir | 1 | berundak tiga; ukirannya gambar |
+| Gerbang besar | Dinding belakang ke arah Mataf dengan tiga bidang hijau | 1 | bidangnya berhias kerawang, tanpa tulisan |
 | Menara | Kaki marmer gelap, dua balkon segi delapan, pucuk emas | 1 |  |
 | Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |
 | Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; perlu keputusan |

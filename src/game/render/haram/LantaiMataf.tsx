@@ -1,23 +1,21 @@
 'use client'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { CuboidCollider, CylinderCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { MAIN_OUTER, MATAF_POLY, distPoly, type Pt } from '../../config/haram'
 import { inBasemenFahd } from '../../config/basemenFahd'
 import { SLAB_T } from '../../config/haramStairs'
 import { BASEMENT_CEIL, BASEMENT_H, WORLD_RECT, groundHoles, hallHoles, inBasement, inCorridor } from '../../config/lantaiMataf'
-import { jamaahLorong, type Duduk } from '../../config/lorongBawah'
+import { jamaahLorong } from '../../config/lorongBawah'
+import { RUANG, diRuangDasar } from '../../config/ruangDasar'
 import { MATAF_Y } from '../../config/turunMataf'
 import { WORLD } from '../../config/world'
 import { lorongColumns, wallBays, wellSides } from '../../data/lantaiMataf'
-import { PRAY_POSE } from '../../data/haramPrayer'
 import { useGame } from '../../state/store'
-import { Figures, type FiguresHandle } from '../people/Figures'
-import { makeLook } from '../people/look'
 import { FLOOR } from '../stoneStyle'
 import { dindingLorongTexture, langitMatafTexture, lorongTexture } from '../textures'
 import { capGeo, closedRuns, runBox } from './geo'
+import { JamaahDuduk } from './JamaahDuduk'
 import { ShowIf } from './MasaaUpper'
 import { InstLod } from './InstLod'
 import { belakangLorong, langitLorong, tiangLorong } from './lorongBawahGeo'
@@ -44,7 +42,7 @@ function GroundSlab() {
 }
 
 /** isi lorong Mataf digambar bila pemain di bawah, atau cukup dekat untuk melihatnya lewat tepi Mataf dan lubang tangga; dari sayap yang jauh lantainya menutupi semuanya */
-export const lorongTampak = (x: number, y: number, z: number) => (y < -1 && !inBasemenFahd(x, z)) || Math.hypot(x, z) < 150
+export const lorongTampak = (x: number, y: number, z: number) => (y < -1 && !inBasemenFahd(x, z)) || (Math.hypot(x, z) < 150 && !diRuangDasar(x, y, z, RUANG.lorong))
 const tiangLorongLod = () => { const bahan = new THREE.MeshStandardMaterial({ map: lorongTexture(), emissiveMap: lorongTexture(), emissive: '#fff4e2', emissiveIntensity: 0.12, roughness: 0.45, userData: { noBrick: true } }); return ([0, 1, 2] as const).map((l) => [new THREE.Mesh(tiangLorong(l), bahan)]) }
 /** tiang, balok dan kotak kerawang, dinding, dan jamaah yang duduk di lorong (config/lorongBawah.ts) */
 function IsiLorong({ night, cols, bays }: { night: boolean; cols: Mod[]; bays: Mod[] }) {
@@ -61,21 +59,12 @@ function IsiLorong({ night, cols, bays }: { night: boolean; cols: Mod[]; bays: M
       {/* balok dan kotaknya hanya terlihat dari bawah langit-langit itu sendiri; dari pelataran cukup bidang polosnya */}
       <ShowIf when={dekatLorong}>{g.langit.map((b, i) => <mesh key={i} geometry={b} material={langit} />)}</ShowIf>
       <Suspense fallback={null}><InstLod name="lm_dinding" items={bays} /></Suspense>
-      <JamaahDuduk orang={duduk} />
+      <JamaahDuduk orang={duduk} y={MATAF_Y} />
     </>
   )
 }
 /** pemain di lantai Mataf, di dalam lorong atau paling jauh 18 m dari tepinya */
 const dekatLorong = (x: number, y: number, z: number) => y < -1 && inBasement(x, z) && (inCorridor(x, z) || distPoly(x, z, MATAF_POLY) < 18)
-function JamaahDuduk({ orang }: { orang: Duduk[] }) {
-  const looks = useMemo(() => orang.map((o, i) => makeLook(9100 + i * 13, 'haram', { female: o.wanita })), [orang]), fig = useRef<FiguresHandle>(null), last = useRef<FiguresHandle | null>(null)
-  useFrame(() => {
-    const f = fig.current
-    if (!f || f === last.current) return
-    orang.forEach((o, i) => { f.set(i, o.x, MATAF_Y, o.z, o.ry, 0); f.pose(i, PRAY_POSE.duduk) }); f.commit(); last.current = f
-  })
-  return <Figures ref={fig} count={orang.length} ctx="haram" looks={looks} batas />
-}
 /** lorong beratap di sekeliling Mataf (−1): plafon, dinding luar, dinding jalan turun, dan tiang. Tepi Matafnya di DindingMataf.tsx */
 function Corridor({ night }: { night: boolean }) {
   const g = useMemo(() => {

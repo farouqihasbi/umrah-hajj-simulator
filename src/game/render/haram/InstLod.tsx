@@ -175,6 +175,7 @@ export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tut
     })
     const levels = [0, 1, 2].map((l) => (bentuk?.[l] ?? partsOf(nodes, `${name}_lod${l}`)).map((m) => {
       const im = new THREE.InstancedMesh(m.geometry, bata ? bataJingga(m.material as THREE.MeshStandardMaterial) : m.material, items.length)
+      im.name = `${name}:${l}` // untuk rincian beban (tools/browser-test/haram/rincian.js)
       im.castShadow = shadow && !NO_CAST.has((m.material as THREE.Material).name); im.receiveShadow = true; im.frustumCulled = false; im.visible = false; im.matrixAutoUpdate = false
       return im
     }))

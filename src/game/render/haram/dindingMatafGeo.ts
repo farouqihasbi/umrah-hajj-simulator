@@ -23,6 +23,7 @@ class Rakit {
   private k!: SisiMataf
   /** atap yang menjorok jauh diserongkan sepanjang sisinya, bukan hanya di pilar ujung */
   landai = false
+  constructor(/** untuk dilihat dari jauh: lengkungnya bersegi lebih sedikit, hiasan kecilnya ditiadakan; letak dan ukurannya sama */ readonly ringan = false) {}
   sisi(k: SisiMataf) { this.k = k; return this }
   /** ujung sisi dibuat serong supaya dua sisi yang bertemu di sudut menyambung tanpa celah */
   private titik([s, y, d]: V3): V3 {
@@ -79,23 +80,24 @@ function pilar(q: Rakit, k: SisiMataf, s: number) {
   q.balok(a0, a1, y0, y0 + 0.55, -T - 0.1, T + 0.1, 'hitam', 'w') // umpak granit hitam
   q.balok(b0, b1, awal - 0.22, awal + 0.1, -T - 0.08, T + 0.08, 'terang') // pelipit di awal lengkung
   if (!tengah) return
+  if (q.ringan) return medali(q, s, T + 0.02, M.r, M.y)
   // bidang timbul di muka pilar, di bawah dan di atas balok lantai dasar
   for (const [lo, hi] of [[y0 + 1.4, DINDING.balok.y0 - 0.3], [DINDING.balok.y1 + 0.35, awal - 0.7]]) q.balok(s - w + 0.35, s + w - 0.35, lo, hi, T, T + 0.05, 'terang', 'b')
   medali(q, s, T + 0.02, M.r, M.y)
 }
 /** medali bundar kosong bergelang hijau */
 function medali(q: Rakit, s: number, d: number, r: number, y: number) {
-  const n = 20, at = (R: number, i: number, dd: number): V3 => { const t = (i / n) * 2 * Math.PI; return [s + Math.cos(t) * R, y + Math.sin(t) * R, dd] }
+  const n = q.ringan ? 8 : 20, at = (R: number, i: number, dd: number): V3 => { const t = (i / n) * 2 * Math.PI; return [s + Math.cos(t) * R, y + Math.sin(t) * R, dd] }
   for (let i = 0; i < n; i++) {
     q.muka(at(r * 0.8, i, d + 0.05), at(r, i, d + 0.05), at(r, i + 1, d + 0.05), at(r * 0.8, i + 1, d + 0.05), 'hijau')
-    q.muka(at(r, i, d + 0.05), at(r, i, d - 0.02), at(r, i + 1, d - 0.02), at(r, i + 1, d + 0.05), 'hijau')
+    if (!q.ringan) q.muka(at(r, i, d + 0.05), at(r, i, d - 0.02), at(r, i + 1, d - 0.02), at(r, i + 1, d + 0.05), 'hijau')
   }
   for (let i = 0; i < n; i += 2) q.muka([s, y, d + 0.03], at(r * 0.8, i, d + 0.03), at(r * 0.8, i + 1, d + 0.03), at(r * 0.8, i + 2, d + 0.03), 'medali')
 }
 /** satu bentang di antara dua pilar: badan lengkung, bingkainya, dan balok lantai dasar beserta pegangannya */
 function bentang(q: Rakit, a: number, b: number) {
   const { pilar: w, tebal: T, awal, puncak, atas, balok: B } = DINDING, c = (a + b) / 2, r = (b - a) / 2 - w
-  const L = lengkungLancip(r, puncak - awal).map(([x, y]): [number, number] => [c + x, awal + y]), luar = lengkungLancip(r + 0.5, puncak - awal + 0.5).map(([x, y]): [number, number] => [c + x, awal + y])
+  const n = q.ringan ? 5 : RUAS, L = lengkungLancip(r, puncak - awal, n).map(([x, y]): [number, number] => [c + x, awal + y]), luar = lengkungLancip(r + 0.5, puncak - awal + 0.5, n).map(([x, y]): [number, number] => [c + x, awal + y])
   for (const [s0, s1] of [[a, a + w], [b - w, b]]) { q.muka([s0, awal, T], [s1, awal, T], [s1, atas, T], [s0, atas, T], 'batu'); q.muka([s1, awal, -T], [s0, awal, -T], [s0, atas, -T], [s1, atas, -T], 'batu') }
   for (let i = 1; i < L.length; i++) {
     const [p, t] = [L[i - 1], L[i]], [P, Q] = [luar[i - 1], luar[i]], e = T + 0.08
@@ -103,7 +105,7 @@ function bentang(q: Rakit, a: number, b: number) {
     q.muka([t[0], t[1], -T], [p[0], p[1], -T], [p[0], atas, -T], [t[0], atas, -T], 'batu')
     q.muka([t[0], t[1], e], [p[0], p[1], e], [p[0], p[1], -T], [t[0], t[1], -T], 'terang')
     q.muka([p[0], p[1], e], [t[0], t[1], e], [Q[0], Q[1], e], [P[0], P[1], e], 'terang')
-    q.muka([P[0], P[1], e], [Q[0], Q[1], e], [Q[0], Q[1], T], [P[0], P[1], T], 'terang')
+    if (!q.ringan) q.muka([P[0], P[1], e], [Q[0], Q[1], e], [Q[0], Q[1], T], [P[0], P[1], T], 'terang')
   }
   const s0 = a + w, s1 = b - w
   q.balok(s0, s1, B.y0, B.y1, -B.tebal, B.tebal, 'terang', 'u')
@@ -112,14 +114,17 @@ function bentang(q: Rakit, a: number, b: number) {
 /** pagar batu berkerawang di antara dua tiang kecil: ambang, bidang kerawang yang tembus pandang, dan bibir atas */
 function pagar(q: Rakit, s0: number, s1: number, y0: number, h: number, d: number, tiang = true) {
   const m = tiang ? 0.12 : 0, [u0, v0, u1, v1] = PETAK.pagar, u = Math.min(1, (s1 - s0) / 6)
+  if (q.ringan) q.muka([s0, y0 + h - 0.1, d + 0.06], [s1, y0 + h - 0.1, d + 0.06], [s1, y0 + h, d + 0.06], [s0, y0 + h, d + 0.06], 'terang')
+  else {
   if (tiang) for (const s of [s0, s1 - m]) q.balok(s, s + m, y0, y0 + h + 0.06, d - 0.08, d + 0.08, 'terang', 'w')
   q.balok(s0 + m, s1 - m, y0 + h - 0.1, y0 + h, d - 0.06, d + 0.06, 'terang', 'u')
+  }
   q.muka([s0 + m, y0, d], [s1 - m, y0, d], [s1 - m, y0 + h - 0.1, d], [s0 + m, y0 + h - 0.1, d], 'terang', [u0, v0, u0 + (u1 - u0) * u, v1])
 }
 /** isi lengkung besar: dinding kerawang dengan sepasang lengkung di lantai dasar dan empat jendela di atasnya; `L` = garis lengkung besarnya */
 function isi(q: Rakit, c: number, r: number, L: [number, number][]) {
   const { isi: { d0, d1 }, pasang: P, jendela: J, balok: B } = DINDING
-  const lubang = (s: number, hw: number, y0: number, awal: number, puncak: number): [number, number][] => [[s - hw, y0], ...lengkungLancip(hw, puncak - awal, RUAS_KECIL).map(([x, y]): [number, number] => [s + x, awal + y]), [s + hw, y0]]
+  const lubang = (s: number, hw: number, y0: number, awal: number, puncak: number): [number, number][] => [[s - hw, y0], ...lengkungLancip(hw, puncak - awal, q.ringan ? 2 : RUAS_KECIL).map(([x, y]): [number, number] => [s + x, awal + y]), [s + hw, y0]]
   const bukaan = [...[-P.x, P.x].map((x) => lubang(c + x * r, P.hw * r, B.y1 + 0.01, P.awal, P.puncak)), ...J.at.map(([x, awal, puncak]) => lubang(c + x * r, J.hw * r, J.y0, awal, puncak))]
   const [u0, v0, u1, v1] = PETAK.kerawang
   q.pelat([[c - r, B.y1], ...L, [c + r, B.y1]], bukaan, d0, d1, (s, y) => [u0 + ((u1 - u0) * (s - c + 8.2)) / 16.4, v0 + ((v1 - v0) * (y - B.y1)) / 9.2])
@@ -127,7 +132,7 @@ function isi(q: Rakit, c: number, r: number, L: [number, number][]) {
   for (const l of bukaan) {
     const m = (l[0][0] + l.at(-1)![0]) / 2, hw = l.at(-1)![0] - m, e = 0.17, y1 = l[1][1], h = Math.max(...l.map((p) => p[1])) - y1
     const tepi = l.map(([x, y]): [number, number] => [m + ((x - m) * (hw + e)) / hw, y <= y1 ? y : y1 + ((y - y1) * (h + e)) / h])
-    for (let i = 1; i < l.length; i++) { q.muka([...l[i], d1 + 0.05], [...l[i - 1], d1 + 0.05], [...tepi[i - 1], d1 + 0.05], [...tepi[i], d1 + 0.05], 'terang'); q.muka([...l[i - 1], d0 - 0.05], [...l[i], d0 - 0.05], [...tepi[i], d0 - 0.05], [...tepi[i - 1], d0 - 0.05], 'terang') }
+    for (let i = 1; i < l.length; i++) { q.muka([...l[i], d1 + 0.05], [...l[i - 1], d1 + 0.05], [...tepi[i - 1], d1 + 0.05], [...tepi[i], d1 + 0.05], 'terang'); if (!q.ringan) q.muka([...l[i - 1], d0 - 0.05], [...l[i], d0 - 0.05], [...tepi[i], d0 - 0.05], [...tepi[i - 1], d0 - 0.05], 'terang') }
   }
   // lis di antara kedua tingkat; lalu pagar di tiap bukaan
   q.balok(c - r, c + r, J.y0 - 0.55, J.y0 - 0.4, d1, d1 + 0.14, 'terang', 'ub'); q.balok(c - r, c + r, J.y0 - 0.12, J.y0, d1, d1 + 0.14, 'terang', 'ub')
@@ -144,13 +149,14 @@ function talang(q: Rakit, k: SisiMataf) {
   const m = Math.max(1, Math.round(k.L / 9)), l = k.L / m, f = (t: number): [number, number] => [G.y1 + (G.y2 - G.y1) * t - 0.01, G.dalam + (G.luar - G.dalam) * t + 0.01]
   for (let i = 0; i < m; i++) { const [y0, d0] = f(0.15), [y1, d1] = f(0.85); q.muka([i * l + 0.35, y0, d0], [(i + 1) * l - 0.35, y0, d0], [(i + 1) * l - 0.35, y1, d1], [i * l + 0.35, y1, d1], 'medali', PETAK.pita) }
   // pagar tipis: tiga batang mendatar dan tiang tiap ±2,5 m
-  const t = Math.max(2, Math.round(k.L / 2.5)); for (const h of [0.35, 0.72, E.h]) q.balok(0, k.L, atas + h - 0.03, atas + h + 0.03, E.d - 0.03, E.d + 0.03, 'medali', h === E.h ? 'u' : 'uw')
+  const t = Math.max(2, Math.round(k.L / (q.ringan ? 7.5 : 2.5))); for (const h of [0.35, 0.72, E.h]) q.balok(0, k.L, atas + h - 0.03, atas + h + 0.03, E.d - 0.03, E.d + 0.03, 'medali', q.ringan ? 'uwa' : h === E.h ? 'u' : 'uw')
   for (let i = 0; i <= t; i++) { const s = Math.min(k.L - 0.05, Math.max(0.05, (k.L * i) / t)); q.balok(s - 0.05, s + 0.05, atas, atas + E.h + 0.08, E.d - 0.05, E.d + 0.05, 'medali', 'w') }
   for (const s of k.batas) if (s > 0) lampu(q, Math.min(s, k.L - 1), H.d, atas, H.h)
   q.landai = false
 }
 /** tiang lampu: tiang bertingkat, mahkota empat lengan, kepala lampu di ujungnya, dan pucuk lancip */
 function lampu(q: Rakit, s: number, d: number, y: number, h: number) {
+  if (q.ringan) { const a = y + h; q.balok(s - 0.09, s + 0.09, y, a + 0.6, d - 0.09, d + 0.09, 'logam', 'aw'); q.balok(s - 1.1, s + 1.1, a - 0.14, a, d - 0.1, d + 0.1, 'logam', 'u'); q.muka([s - 1, a - 0.15, d - 0.15], [s + 1, a - 0.15, d - 0.15], [s + 1, a - 0.15, d + 0.15], [s - 1, a - 0.15, d + 0.15], 'nyala'); return }
   q.tabung(s, d, y, y + 0.5, 0.2, 0.15, 'logam'); q.tabung(s, d, y + 0.5, y + h, 0.11, 0.08, 'logam'); q.tabung(s, d, y + h, y + h + 0.2, 0.08, 0.17, 'logam'); q.tabung(s, d, y + h + 0.2, y + h + 0.85, 0.17, 0, 'logam')
   const a = y + h - 0.12, R = 0.95
   q.balok(s - R, s + R, a, a + 0.07, d - 0.04, d + 0.04, 'logam'); q.balok(s - 0.04, s + 0.04, a, a + 0.07, d - R, d + R, 'logam')
@@ -159,8 +165,8 @@ function lampu(q: Rakit, s: number, d: number, y: number, h: number) {
 
 /** sisi-sisi yang digambar bersama: utara, barat, selatan, timur */
 export const KELOMPOK_DINDING = [[0, 1, 2, 3], [4, 5], [6, 7, 8, 9], [10]] as const
-export const dindingMataf = (sisi: readonly number[]) => {
-  const q = new Rakit()
+export const dindingMataf = (sisi: readonly number[], ringan = false) => {
+  const q = new Rakit(ringan)
   for (const i of sisi) { const k = SISI_MATAF[i]; q.sisi(k); k.batas.forEach((s, j) => { pilar(q, k, s); if (j) bentang(q, k.batas[j - 1], s) }); talang(q, k) }
   return { polos: q.geometri('polos'), pola: q.geometri('pola'), nyala: q.geometri('nyala') }
 }

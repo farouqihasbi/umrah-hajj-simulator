@@ -13,19 +13,19 @@ import { sudutCembung, type Mod, type ModSpec } from './modules'
  * Fasad luar Masjidil Haram bergaya Perluasan Raja Fahd (public/assets/buildings/fasad_haram.glb, tools/blender/build_fasad_haram.py; bentuknya dari foto: docs/RISET-FASAD.md).
  * Tiap modul setinggi penuh dinding (21 m). Letak pintu dan gerbang dari peta; SUSUNAN jendela di antaranya PERKIRAAN. Data murni; tabrakan ada di Building.tsx, Gates.tsx dan EscalatorBlocks.tsx.
  */
-export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'fs_kubah' | 'ka_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137' | 'menara_konsol' | MsModName | KaModName | SlName
+export type FasadModName = 'fs_polos' | 'fs_jendela' | 'fs_masyrabiyah' | 'fs_pintu' | 'fs_mezanin' | 'fs_kanopi' | 'fs_lajur' | 'fs_atas' | 'fs_ajyad' | 'fs_jembatan' | 'fs_gerbang' | 'sg_serambi' | 'fs_kubah' | 'ka_gerbang' | 'menara_hr89' | 'menara_hr137' | 'menara_alas89' | 'menara_alas137' | 'menara_konsol' | MsModName | KaModName | SlName
 const DINDING: ModSpec = { lod: [34, 110], r: 12.6, cy: 10.5 }
 /** petak batu kelabu muda sisi melengkung, digambar lewat kode (sisiLengkungGeo.ts) */
 const SISI: ModSpec = { lod: [18, 60], r: 12.6, cy: 10.5 }, LENGKUNG: ModSpec = { lod: [30, 95], r: 13.4, cy: 10.75 }
 export const SL_MODULES: Record<SlName, ModSpec> = { sl_kiri: LENGKUNG, sl_tengah: LENGKUNG, sl_kanan: LENGKUNG, sl_tepi: { ...LENGKUNG, r: 11.5 }, sl_polos: SISI, sl_lajur: SISI, sl_jendela: SISI, sl_jendela3: SISI, sl_jembatan: SISI, sl_ajyad: SISI }
 export const FASAD_MODULES: Record<FasadModName, ModSpec> = {
   fs_polos: DINDING, fs_jendela: DINDING, fs_masyrabiyah: DINDING, fs_pintu: DINDING, fs_mezanin: DINDING, fs_lajur: DINDING, fs_atas: DINDING, fs_ajyad: DINDING, fs_jembatan: DINDING,
-  fs_kubah: { lod: [32, 90], r: 13.4, cy: 7.3 }, fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 }, ka_gerbang: { lod: [75, 170], r: 31, cy: 22 },
+  fs_kubah: { lod: [32, 90], r: 13.4, cy: 7.3 }, fs_kanopi: { lod: [34, 110], r: 3.8, cy: 10.2 }, fs_gerbang: { lod: [75, 170], r: 21, cy: 15 }, sg_serambi: { lod: [24, 73], r: 15.5, cy: 7.1, far: 420 }, ka_gerbang: { lod: [75, 170], r: 31, cy: 22 },
   menara_hr89: { lod: [50, 112], r: 35, cy: 55 }, menara_hr137: { lod: [65, 130], r: 52, cy: 86.5 }, menara_alas89: { lod: [60, 160], r: 12.4, cy: 10.5 }, menara_alas137: { lod: [60, 160], r: 19, cy: 17.75 }, menara_konsol: { lod: [65, 130], r: 1.3, cy: 0.5 }, ...MS_MODULES, ...KA_MODULES, ...SL_MODULES,
 }
 /** lebar modul (m), sama dengan `LEBAR` dan `SAMBUNG` di skrip pembuatnya */
 export const FS_W = { fs_polos: 3, fs_jendela: 5.6, fs_masyrabiyah: 9, fs_pintu: 4.5, fs_mezanin: 4, fs_kanopi: 5, fs_lajur: 1, fs_atas: 3, fs_ajyad: PINTU_ATAS.lebar, fs_jembatan: 4, ...SL_W } as const
-type Dinding = Exclude<FasadModName, MsModName | KaModName | 'sl_kiri' | 'sl_tengah' | 'sl_kanan' | 'sl_tepi' | 'fs_kanopi' | 'fs_gerbang' | 'fs_kubah' | 'ka_gerbang' | `menara_${string}`>
+type Dinding = Exclude<FasadModName, MsModName | KaModName | 'sl_kiri' | 'sl_tengah' | 'sl_kanan' | 'sl_tepi' | 'fs_kanopi' | 'fs_gerbang' | 'sg_serambi' | 'fs_kubah' | 'ka_gerbang' | `menara_${string}`>
 type Isi = [Dinding, /** lebar terpasang */ number]
 
 const P = 'fs_polos', J = 'fs_jendela', M = 'fs_masyrabiyah'

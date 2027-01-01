@@ -11,7 +11,7 @@ import { LORONG, SEKAT, SIGN, aisleArches, hillGlass, prayerScreens, wheelPosts,
 import { KERETA, PAGAR, brassFences, zamzamCarts } from '../../data/haramPerlengkapan'
 import { playerPos } from '../../input/input'
 import { useGame } from '../../state/store'
-import { triTexture } from '../textures'
+import { triTexture, papanPolosTexture } from '../textures'
 import { HaramHallFloor } from './Decor'
 import { INTERIOR_URL, InstLod, partsOf } from './InstLod'
 import { ALAS, lantaiKilap, setKilapMalam } from './lantaiKilap'
@@ -21,13 +21,14 @@ import { HaramPrayerZones } from './PrayerZones'
 
 /** tulisan papan gantung: satu bidang per muka, tepat di depan rangka `ih_papan` */
 export function SignFaces({ s }: { s: HangSign }) {
-  const tex = useMemo(() => [s.front, s.back].map((t) => (t ? triTexture(t) : null)), [s])
+  const tex = useMemo(() => [s.front, s.back].map((t) => (t ? triTexture(t) : null)), [s]), polos = papanPolosTexture()
   useEffect(() => () => tex.forEach((t) => t?.dispose()), [tex])
   return (
     <group position={s.p} rotation={[0, s.ry, 0]}>
-      {tex.map((t, i) => t && (
+      {/* muka tanpa tulisan tetap berbingkai dan berhias bintang, supaya tidak tampak seperti papan kosong */}
+      {tex.map((t, i) => (
         <mesh key={i} position={[0, SIGN.h / 2, i ? -0.068 : 0.068]} rotation={[0, i ? Math.PI : 0, 0]}>
-          <planeGeometry args={[SIGN.w - 0.16, SIGN.h - 0.1]} /><meshBasicMaterial map={t} />
+          <planeGeometry args={[SIGN.w - 0.16, SIGN.h - 0.1]} /><meshBasicMaterial map={t ?? polos} />
         </mesh>
       ))}
     </group>

@@ -17,7 +17,7 @@ const prims = (n: string): Prim[] => gltf.meshes[gltf.nodes.find((q: { name: str
 const tris = (n: string) => prims(n).reduce((s, p) => s + gltf.accessors[p.indices].count / 3, 0)
 const box = (n: string) => { const a = prims(n).map((p) => gltf.accessors[p.attributes.POSITION]); return { min: [0, 1, 2].map((i) => Math.min(...a.map((x) => x.min[i]))), max: [0, 1, 2].map((i) => Math.max(...a.map((x) => x.max[i]))) } }
 /** modul yang diambil dari berkas model; muka luar Mas'a selain kubah Marwah, dan sisi melengkung, digambar lewat kode (diuji di fasadMasaa.test.ts dan sisiLengkung.test.ts) */
-const NAMA = (Object.keys(FASAD_MODULES) as FasadModName[]).filter((n) => !n.startsWith('sl_') && (!n.startsWith('ms_') || n === 'ms_marwah'))
+const NAMA = (Object.keys(FASAD_MODULES) as FasadModName[]).filter((n) => !n.startsWith('sl_') && !n.startsWith('sg_') && (!n.startsWith('ms_') || n === 'ms_marwah'))
 /** kedua ujung petak di dinding */
 const ujung = ({ m, p, ry = 0, s }: Petak) => [-1, 1].map((k) => [p[0] + (k * Math.cos(ry) * FS_W[m] * s![0]) / 2, p[2] - (k * Math.sin(ry) * FS_W[m] * s![0]) / 2] as [number, number])
 

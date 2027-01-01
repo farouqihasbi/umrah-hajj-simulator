@@ -5,8 +5,14 @@ import type * as THREE from 'three'
 import { FASAD_URL, InstLod } from './InstLod'
 import { fasadAbdullah, type KaModName } from './fasadAbdullah'
 import { MasaaLuar } from './MasaaLuar'
+import { HideIfBoth } from './MasaaUpper'
+import { RUANG, diRuangDasar } from '../../config/ruangDasar'
+import { SerambiGerbang } from './SerambiGerbang'
 import { SisiLengkung } from './SisiLengkung'
 import { fasadMods, gerbangAbdullah, gerbangMods, kanopiFasad, konsolMods, menaraMods, type FasadModName } from './fasadModules'
+
+/** dari ruang salat lantai dasar: muka luar bangunan, dan menara di seberang Mataf, tertutup bangunannya sendiri */
+const tertutupDinding = (x: number, y: number, z: number) => diRuangDasar(x, y, z, 0, RUANG.luar), tertutupMenara = (x: number, y: number, z: number) => diRuangDasar(x, y, z, RUANG.mataf, RUANG.luar)
 
 function Loaded() {
   const { materials } = useGLTF(FASAD_URL)
@@ -14,8 +20,8 @@ function Loaded() {
   // malam: batunya disorot lampu dari bawah, sama dengan dinding lain (render/stoneStyle.ts)
   useEffect(() => { for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) if (!m.userData.sorot) { m.userData.sorot = m.name === 'menara' ? 0.95 : 0.42; m.needsUpdate = true } }, [materials])
   const g = useMemo(() => { const petak = Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], batu = ([n]: (typeof petak)[number]) => n.startsWith('sl_'); return { dinding: petak.filter((p) => !batu(p)), batu: petak.filter(batu), kanopi: kanopiFasad(), gerbang: gerbangMods(), utara: gerbangAbdullah(), abdullah: Object.entries(fasadAbdullah()) as [KaModName, ReturnType<typeof kanopiFasad>][], kecil: menaraMods(89), besar: menaraMods(137), konsol: konsolMods() } }, [])
-  return <>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<SisiLengkung dinding={g.batu} /><MasaaLuar />{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /><InstLod name="fs_gerbang" items={g.gerbang} shadow /><InstLod name="ka_gerbang" items={g.utara} shadow />
-    <InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} />{g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow />}<InstLod name="menara_alas137" items={g.besar.alas} /><InstLod name="menara_konsol" items={g.konsol} />
+  return <><HideIfBoth when={tertutupDinding}>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<MasaaLuar /><InstLod name="fs_kanopi" items={g.kanopi} /></HideIfBoth><SisiLengkung dinding={g.batu} />{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_gerbang" items={g.gerbang} shadow /><SerambiGerbang /><InstLod name="ka_gerbang" items={g.utara} shadow />
+    <HideIfBoth when={tertutupMenara}><InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} />{g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow />}<InstLod name="menara_alas137" items={g.besar.alas} /><InstLod name="menara_konsol" items={g.konsol} /></HideIfBoth>
   </>
 }
 

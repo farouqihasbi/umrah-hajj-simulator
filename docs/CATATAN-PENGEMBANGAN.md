@@ -2165,6 +2165,18 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 2: lantai dasar (2027-01-01 WIB)
+
+Cabang `claude/haram-lantai-dasar`, menunggu persetujuan pemilik. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 79 menjadi 86 persen (sementara).
+
+- **Serambi gerbang besar** (Raja Abdulaziz, Raja Fahd, Umrah, Al-Fath; `render/haram/serambiGerbangGeo.ts`, `serambiGerbangTex.ts`): dinding marmer putih berpanel, tiga pintu hijau berbunga emas yang terbuka ke dalam, kaca kerawang tinggi di atasnya, langit-langit berukir, dan dinding belakang ke arah Mataf dengan tiga bidang hijau tanpa tulisan. Semuanya kulit di depan modul `fs_gerbang`, tanpa berkas baru untuk diunduh. Papan "Keluar" yang menempel di dinding belakang dihapus, karena papan gantung di depannya sudah memuat keterangan yang sama.
+- **Jamaah duduk** di kiri dan kanan lorong keempat gerbang (`data/jamaahDasar.ts`): 16, 32, 72, atau 112 orang menurut kualitas grafis, pria dan wanita di sisi yang berbeda. Pemain didorong pelan memutar, tidak menembus mereka.
+- **Punggung papan gantung** berhias bintang; sebelumnya hijau polos.
+- **Lebih ringan**: dinding lengkung Mataf punya bentuk ringan untuk dilihat dari jauh, dan yang tertutup bangunan tidak digambar bagi orang di ruang salat (`config/ruangDasar.ts`: orang dan lorong di lantai Mataf, menara, muka luar). Segitiga terbanyak di dalam Gerbang Raja Abdulaziz turun dari 349.000 (diukur setelah jamaahnya ditambah) menjadi 251.000. Alat ukurnya `tools/browser-test/haram/rincian.js`.
+- **Aturan**: `serambiGerbang.test.ts` (ketiga pintu tetap terbuka, daun pintunya padat, petak gambar tidak bertumpuk), `jamaahDasar.test.ts`, `ruangDasar.test.ts`, dan bentuk jauh di `dindingMataf.test.ts`.
+- **Diuji**: semua tes dan build; misi `interior`, `mw`, `umrah`, dan `hari1` selesai otomatis. Segitiga terbanyak di 11 titik lantai dasar dan Mataf (8 arah, kualitas tinggi): 292.000 dari batas 300.000 (dua arah tidak terbaca).
+- **Kekurangan**: gambar F12 tidak tersedia saat tahap ini dikerjakan, jadi serambinya disusun dari catatan tertulis di `docs/KEMIRIPAN-HARAM.md` dan perlu dicocokkan pemilik. Gambar F11 memperlihatkan pintu logam perak dan dinding marmer gelap di tempat yang sama. Ukiran dan kerawangnya gambar, bukan pahatan; ukurannya perkiraan. Basemen sayap Raja Fahd masih bertiang lama. **Belum diuji**: FPS di HP sungguhan.
+
 ## Masjidil Haram per lantai, 1: lantai Mataf (2027-01-01 WIB)
 
 Cabang `claude/haram-lantai-mataf`, disetujui pemilik dan ditayangkan 2027-01-01 WIB (PR 47). Tahap pertama dari lima: Masjidil Haram disempurnakan per lantai dari bawah ke atas. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 76 menjadi 79 persen.

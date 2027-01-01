@@ -5,7 +5,7 @@ import { HARAM_NAV } from '../../data/haramNav'
 import { blockedAt } from '../../data/haramObstacles'
 import { KELOMPOK_DINDING, dindingMataf, lengkungLancip } from './dindingMatafGeo'
 
-const kelompok = KELOMPOK_DINDING.map(dindingMataf), badan = kelompok.flatMap((k) => [k.polos, k.pola])
+const kelompok = KELOMPOK_DINDING.map((k) => dindingMataf(k)), badan = kelompok.flatMap((k) => [k.polos, k.pola])
 
 test('satu lengkung besar per ±15 m, melewati dua lantai: dari lantai Mataf sampai teras', () => {
   const lebar = SISI_MATAF.flatMap((k) => k.batas.slice(1).map((s, i) => s - k.batas[i]))
@@ -81,4 +81,14 @@ test('teras menjorok sampai pagar tipisnya, hanya di sisi yang berteras, dan pag
   for (const { A, B } of t) for (const p of [A, B]) expect(inPoly(...p, MATAF_POLY)).toBe(true)
   // di bawah atap yang menjorok, orang di Mataf dan kubah serambi tetap bebas
   expect(DINDING.talang.y0).toBeGreaterThan(DASAR_DINDING + PORTICO.slab + 3); expect(DINDING.tepi.d).toBeLessThan(DINDING.talang.luar)
+})
+
+test('bentuk jauhnya paling banyak 55 persen segitiga bentuk penuhnya, dan ukuran luarnya sama', () => {
+  const n = (k: ReturnType<typeof dindingMataf>) => [k.polos, k.pola, k.nyala].reduce((t, g) => t + (g.getAttribute('position')?.count ?? 0) / 3, 0)
+  KELOMPOK_DINDING.forEach((k, i) => {
+    const jauh = dindingMataf(k, true); expect(n(jauh)).toBeLessThan(n(kelompok[i]) * 0.55)
+    for (const g of [jauh.polos, kelompok[i].polos]) g.computeBoundingBox()
+    const [a, b] = [jauh.polos.boundingBox!, kelompok[i].polos.boundingBox!]
+    for (const s of ['min', 'max'] as const) for (const t of ['x', 'z'] as const) expect(Math.abs(a[s][t] - b[s][t])).toBeLessThan(0.3)
+  })
 })

@@ -190,6 +190,12 @@ export function triTexture(t: { ar: string; en: string; id: string; arrow?: 'lur
   })
 }
 
+let _papanPolos: THREE.CanvasTexture | null = null
+/** punggung papan gantung: hijau berbingkai emas dengan tiga bintang, tanpa tulisan; satu gambar untuk semua papan */
+export const papanPolosTexture = () => (_papanPolos ??= canvasTexture(384, 100, (g, w, h) => {
+  g.fillStyle = '#0A3A33'; g.fillRect(0, 0, w, h); g.strokeStyle = '#D4A646'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.lineWidth = 1.5; g.strokeRect(10, 10, w - 20, h - 20)
+  for (const [x, r] of [[w / 2, 27], [w / 2 - 84, 18], [w / 2 + 84, 18]]) { g.lineWidth = 2.5; for (const p of [0, Math.PI / 4]) { g.beginPath(); for (let i = 0; i < 4; i++) g.lineTo(x + r * Math.cos(p + (i * Math.PI) / 2), h / 2 + r * Math.sin(p + (i * Math.PI) / 2)); g.closePath(); g.stroke() } }
+}))
 /** papan arah: tiap baris berisi tujuan (kiri) dan kata arahnya (kanan, warna emas) */
 export function boardTexture(rows: [string, string][]) {
   return canvasTexture(512, 300, (g, w, h) => {

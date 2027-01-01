@@ -24,6 +24,8 @@ export interface GateSpec {
  * dinding dalam bertiga pintu di `dindingZ` setebal `tebal`, tiap pintu setengah lebar `pintu` dan setinggi `pintuH`; `kaki` dan `puncak` lengkungnya. Dari foto; UKURANNYA PERKIRAAN.
  */
 export const GERBANG_TIGA = { h: 30, tiang: 2.35, tiangZ: 2.4, alas: 0.5, pintu: 1.85, pintuH: 5.2, dindingZ: -2.2, tebal: 0.6, kaki: 10.9, puncak: 12.8 } as const
+/** daun pintu hijau tiap pintu portal tiga lengkung, terlipat terbuka ke dalam di kedua sisi bukaannya: `panjang` masuk dari muka belakang dinding, `tebal` lipatannya, `kusen` jarak dari tepi bukaan. PERKIRAAN */
+export const PINTU_DAUN = { panjang: 0.95, tebal: 0.14, kusen: 0.03, bawah: 0.02, h: 5.05 } as const
 /**
  * Muka Gerbang Raja Abdullah (modul `ka_gerbang`, `KG` di skrip yang sama): tiga petak selebar `petak`, empat tiang di `tiang` dan `tiangZ` beralas setengah lebar `alas`, lengkung dari `kaki` sampai `puncak`;
  * pintunya `KA_GATE`. Susunannya dari docs/RISET-FASAD.md; UKURANNYA PERKIRAAN, kecuali pintunya.
@@ -86,9 +88,11 @@ export const tiangAbdullah = (): [number, number, number, number][] => GERBANG_A
 export const padatGerbang = (s: GateSpec): [number, number, number, number][] => {
   if (s.batu) return []
   if (!s.tiga) return s === GATE_SPECS.abdullah ? tiangAbdullah() : []
-  const q = GERBANG_TIGA, sela = q.tiang - q.pintu
+  const q = GERBANG_TIGA, sela = q.tiang - q.pintu, dz = PINTU_DAUN.panjang / 2 + 0.06, daun = q.dindingZ - q.tebal / 2 - dz
   return ([-1, 1] as const).flatMap((k): [number, number, number, number][] => [
     [k * q.tiang, q.tiangZ, q.alas, q.alas], [k * q.tiang, q.dindingZ, sela, q.tebal / 2], [k * (s.half - sela / 2), q.dindingZ, sela / 2, q.tebal / 2],
+    // daun pintu yang terbuka, di kedua sisi tiang dinding yang sama
+    [k * q.tiang, daun, sela + PINTU_DAUN.kusen, dz], [k * (s.half - sela / 2), daun, sela / 2 + PINTU_DAUN.kusen, dz],
     [k * (s.half + s.pier / 2), (s.front - s.back) / 2, s.pier / 2, (s.front + s.back) / 2],
   ])
 }

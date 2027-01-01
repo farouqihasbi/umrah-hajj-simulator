@@ -46,6 +46,18 @@ Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). D
 **Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah dan Al-Fath memakai bentuk yang sama karena foto dekatnya belum ada. Ajyad (5), Al-Hudaybiyah dan Al-Quds sejak 2026-12-31 mengikuti gambar F12, lihat "Sisi melengkung" di bawah.
 Bentuk gerbang-gerbang itu yang sebenarnya **belum dipastikan**, kecuali Gerbang Raja Fahd (lihat bagiannya di bawah).
 
+## Serambi gerbang besar (2027-01-01)
+
+Mengikuti catatan gambar F12 di `KEMIRIPAN-HARAM.md` (gambarnya sendiri tidak tersedia saat serambi ini dibuat); **semua ukuran perkiraan**.
+
+| Bagian | Di permainan |
+|---|---|
+| Dinding dalam dan samping | marmer putih berpanel, alas granit 0,55 m, pita hijau-emas di atas pintu |
+| Pintu | tiga, bukaan 3,7 × 5,2 m; daunnya hijau berbunga emas, terlipat 0,95 m ke dalam |
+| Di atas pintu | batu belang hijau tua dan putih, lalu kaca kerawang 3,4 × 4,75 m |
+| Langit-langit | tiga petak berukir di tinggi 14,25 m, berundak tiga |
+| Dinding belakang | tiga bidang hijau 3,9 × 3,25 m di atas pintu, **tanpa tulisan** (aturan kaligrafi proyek) |
+
 ## Bab Ajyad (Pintu 3, lantai atas)
 
 - Foto udara F3 (2019): ujung Jembatan Ajyad masuk langsung ke bukaan di dinding lantai atas. **Tidak terlihat portal atau gerbang yang menonjol di sana.** Saat difoto, bagian bangunan itu masih dikerjakan.
