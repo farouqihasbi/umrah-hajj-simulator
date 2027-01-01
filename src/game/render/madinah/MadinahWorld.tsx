@@ -123,7 +123,7 @@ export function MadinahWorld({ shadows, crowd }: { shadows: boolean; crowd: numb
           : zone === 'koridor' ? <Koridor />
           : zone === 'makkah' ? <><Haram night={haramNight} /><group position={[0, MATAF_Y, 0]}><Kaaba /></group><Masaa crowd={crowdAt(Math.round(crowd / 3), tod)} night={haramNight} /></>
           : zone === 'mall' ? <Mall crowd={crowd} />
-          : zone === 'zlobby' ? <ZLobby group={party} />
+          : zone === 'zlobby' ? <ZLobby group={party} crowd={crowd} />
           : zone === 'zkor' ? <Koridor base={1205} mine={HOTELS.zamzam.roomNo} />
           : zone === 'zroom' ? <ZRoom night={night} />
           : zone === 'jed' || zone === 'med' ? <Airport city={zone} crowd={crowd} />

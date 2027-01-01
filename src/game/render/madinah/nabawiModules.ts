@@ -171,6 +171,14 @@ export const inOld = (x: number, z: number, m = 0) => x > MQ.oldX0 - m && x < MQ
 export const domeBay = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i >= a && i < a + DOME_SPAN && j >= b && j < b + DOME_SPAN)
 /** titik kisi [i, j] tepat di dalam petak kubah (bukan di tepinya) */
 const domeNode = (i: number, j: number) => DOME_BAYS.some(([a, b]) => i > a && i < a + DOME_SPAN && j > b && j < b + DOME_SPAN)
+/**
+ * Ruang lega 18 × 18 m berplafon datar dengan satu lampu besar di tengahnya, tanpa tiang dan lengkung di dalamnya; di keempat sudutnya empat tiang
+ * berkelompok (bentuk dari gambar kiriman pemilik proyek). Letak dan jumlahnya PERKIRAAN: satu di poros Gerbang Raja Fahd dengan dua di sisinya, dan
+ * tiga di tiap ruang di antara dua deret kubah. [i, j] = petak tengahnya.
+ */
+export const LEGA_NB: [number, number][] = [[28, 10], [34, 10], [40, 10], ...[10, 19, 28].flatMap((j): [number, number][] => [[13, j], [55, j]])]
+const legaNode = (i: number, j: number) => LEGA_NB.some(([a, b]) => i >= a && i <= a + 1 && j >= b && j <= b + 1)
+const sudutLega = (i: number, j: number) => LEGA_NB.some(([a, b]) => (i === a - 1 || i === a + 2) && (j === b - 1 || j === b + 2))
 /** jarak bebas tiang dari sumbu menara: dua menara sisi kiblat mengisi tepat satu petak bagian Utsmani, tiang di sudut petaknya tetap ada */
 export const minaretClear = (i: number) => (i < 2 ? 2 : 5.5)
 const nearMinaret = (x: number, z: number) => MINARETS.some((m, i) => Math.hypot(m[0] - x, m[1] - z) < minaretClear(i))
@@ -180,7 +188,7 @@ export function wingCells(): { p: Pt; i: number; j: number }[] {
   for (let i = 1; i < NB_COLS; i++) for (let j = 1; j < NB_ROWS; j++) {
     const x = gx(i), z = gz(j)
     // tiang di garis kisi yang menempel dinding bangunan lama tetap ada (sebagai tiang tempel); hanya yang di dalamnya dibuang
-    if (inOld(x, z, 0.1) || domeNode(i, j) || nearMinaret(x, z) || nearGate(x, z) || inEscalator(x, z, 0.8)) continue
+    if (inOld(x, z, 0.1) || domeNode(i, j) || legaNode(i, j) || nearMinaret(x, z) || nearGate(x, z) || inEscalator(x, z, 0.8)) continue
     out.push({ p: [x, z], i, j })
   }
   return out
@@ -221,6 +229,16 @@ export function ottomanCells(): { p: Pt; i: number; j: number }[] {
 export const ottomanColumns = (): Pt[] => ottomanCells().map((c) => c.p)
 /** tiang perluasan Raja Fahd dan perluasan Saudi pertama (modul `nd_tiang`) */
 export const saudiColumns = (): Pt[] => [...[...wingCells(), ...oldCells()].map((c) => c.p), ...porchColumns()]
+/** simpul bertiang empat: sudut ruang lega, dan sudut dua halaman dalam bila bertiang */
+let _simpul: Pt[] | null = null
+export const simpulKelompok = (): Pt[] => (_simpul ??= [...wingCells().filter((c) => sudutLega(c.i, c.j)).map((c) => c.p), ...oldCells().filter(({ p: [x, z] }) => COURTS.some((c) => (Math.abs(x - c.x0) < 0.1 || Math.abs(x - c.x1) < 0.1) && (Math.abs(z - c.z0) < 0.1 || Math.abs(z - c.z1) < 0.1))).map((c) => c.p)])
+/** empat tiang ramping satu kelompok: jaraknya dari pusat simpul, skala tebalnya terhadap tiang tunggal, dan jari-jari tabrakan kelompoknya */
+export const KELOMPOK = { geser: 0.5, tebal: 0.62, r: 1 } as const
+/** tiang yang digambar: satu di tiap simpul, atau empat di simpul berkelompok */
+export function tiangSaudi(): Mod[] {
+  const k = new Set(simpulKelompok().map(String)), g = KELOMPOK.geser, t = KELOMPOK.tebal
+  return saudiColumns().flatMap((p): Mod[] => (k.has(String(p)) ? [[-g, -g], [g, -g], [-g, g], [g, g]].map(([a, b]): Mod => ({ p: [p[0] + a, 0, p[1] + b], s: [t, 1, t] })) : [at(p[0], p[1])]))
+}
 export const nabawiColumns = (): Pt[] => [...saudiColumns(), ...ottomanColumns()]
 /** lengkung di antara dua tiang yang bersebelahan di kisinya; modulnya berbentang `span`, diskala ke jarak tiangnya */
 function archesOf(cells: { p: Pt; i: number; j: number }[], span: number): Mod[] {
@@ -279,7 +297,7 @@ export function nabawiRoof(): Rect[] {
 /** lampu gantung di tengah petak, tiap tiga petak ke dua arah; titik gantungnya di langit-langit */
 export function nabawiLamps(): Mod[] {
   const out: Mod[] = [], y = MQ.ceil
-  for (let i = 1; i < NB_COLS; i += 3) for (let j = 1; j < NB_ROWS; j += 3) if (wingBay(i, j) && !DOME_BAYS.some(([a, b]) => Math.abs(i - a - 1) < 3 && Math.abs(j - b - 1) < 3)) out.push(at(gx(i + 0.5), gz(j + 0.5), y))
+  for (let i = 1; i < NB_COLS; i += 3) for (let j = 1; j < NB_ROWS; j += 3) if (wingBay(i, j) && !DOME_BAYS.some(([a, b]) => Math.abs(i - a - 1) < 3 && Math.abs(j - b - 1) < 3)) out.push({ ...at(gx(i + 0.5), gz(j + 0.5), y), ...(LEGA_NB.some(([a, b]) => a === i && b === j) ? { s: [1.5, 1.25, 1.5] as [number, number, number] } : {}) })
   for (let a = 2; a + 1 < OLD_XS.length; a += 3) for (let b = 1; b + 1 < OLD_ZS.length; b += 3) { const x = (OLD_XS[a] + OLD_XS[a + 1]) / 2, z = (OLD_ZS[b] + OLD_ZS[b + 1]) / 2; if (!COURTS.some((c) => inRect(x, z, c, 3))) out.push(at(x, z, y)) }
   return out
 }
@@ -349,7 +367,7 @@ export function smallDomes(): Mod[] {
 export const minaretKind = (i: number): MinaretKind => (i === 0 ? 'menara_salam' : i === 1 ? 'menara_utama' : i < 4 ? 'menara_nb70' : 'menara_nb104')
 export const minaretMods = (kind: MinaretKind): Mod[] => MINARETS.flatMap(([x, z], i): Mod[] => (minaretKind(i) === kind ? [at(x, z)] : []))
 /** rak mushaf di sebagian tiang perluasan Raja Fahd dan perluasan Saudi pertama */
-export const shelves = (): Mod[] => saudiColumns().filter((_, i) => i % 9 === 0).map(([x, z]) => at(x + 1.4, z))
+export const shelves = (): Mod[] => saudiColumns().filter((p, i) => i % 9 === 0 && !simpulKelompok().some((k) => k[0] === p[0] && k[1] === p[1])).map(([x, z]) => at(x + 1.4, z))
 /** dispenser zamzam: dua di tengah petak bagian Utsmani, satu di bangunan lama, lima di tengah petak perluasan */
 export const ZAMZAM: Pt[] = [[OT_XS[2] + OT_BAY.x / 2, -55.5], [OT_XS[3] + OT_BAY.x / 2, -55.5], [40, -70], ...([[3, 28], [65, 28], [32, 2], [16, 2], [50, 2]] as [number, number][]).map(([i, j]): Pt => [gx(i + 0.5), gz(j + 0.5)])]
 

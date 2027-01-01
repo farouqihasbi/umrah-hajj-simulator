@@ -5,25 +5,28 @@ import { HOTELS } from '../../data/hotels'
 import { ROOM_BEDS } from '../../logic/hotel'
 import { useGame } from '../../state/store'
 import { Character } from '../Character'
-import { AutoDoor, Bathroom, Bed, Bx, Cart, CeilingLamp, Chair, DiningSet, FloorLamp, Glass, LiftDoor, LuggageRack, Nightstand, Pane, Plant, Sofa, Suitcase, Table, WallClock } from '../hotel/Furniture'
-import { Block, Plaque } from '../madinah/parts'
-import { TOURLEADER_LOOK, makeLook } from '../people/look'
+import { AutoDoor, Bathroom, Bed, Bx, Cart, CeilingLamp, Chair, FloorLamp, Glass, LiftDoor, LuggageRack, Nightstand, Pane, Plant, Sofa, Suitcase, Table, WallClock } from '../hotel/Furniture'
+import { kursiMeja, LOBI_MK, MEJA_MK, PEMIMPIN_MK } from '../../data/lobiJamaah'
+import type { Mod } from '../haram/modules'
+import { TamuMakkah } from '../hotel/TamuLobi'
+import { Block, Inst, Plaque, type InstItem } from '../madinah/parts'
+import { TOURLEADER_LOOK } from '../people/look'
+import { PropInst } from '../transit/Props'
 import { haramViewTexture } from '../textures'
 
 // Interior hotel Tower Zamzam: RANCANGAN INTERPRETATIF untuk latihan (lobi, resepsionis, lift, restoran, kamar),
 // bukan denah hotel yang sebenarnya. Bentuk luar menara ada di render/Abraj.tsx.
 const STILL = { current: 0 }
+/** tanpa tekstur batu (render/stoneStyle.ts) */
+const POLOS = { noBrick: true }
 const GREEN = '#0E4F45', GOLD = '#D4A646', WOOD = '#6b4a2a'
-/** seragam petugas hotel: kemeja dan celana polos tanpa logo; wajah tetap polos seperti semua karakter */
-const staff = (seed: number, cloth: string, female = false) => makeLook(seed, 'city', female
-  ? { female: true, outfit: 'abaya', cloth, hijab: '#f4f1e8', idCard: true, sling: false }
-  : { female: false, outfit: 'koko', cloth, cloth2: '#1b1d22', idCard: true, sling: false, beard: 0 })
-
 /** tabrakan tak terlihat untuk perabot */
 const Solid = ({ x, z, w, d, h = 1.5 }: { x: number; z: number; w: number; d: number; h?: number }) => <CuboidCollider args={[w / 2, h, d / 2]} position={[x, h, z]} />
 
-function Shell({ w, d, h, floor }: { w: number; d: number; h: number; floor: string }) {
-  const wall = <meshStandardMaterial color="#f1e9d6" roughness={0.85} />
+/** `panel` = panel kayu setinggi pinggang di keliling dinding, dengan lis emas */
+function Shell({ w, d, h, floor, panel = false }: { w: number; d: number; h: number; floor: string; panel?: boolean }) {
+  const wall = <meshStandardMaterial color="#f1e9d6" roughness={0.85} userData={POLOS} />
+  const sisi: [number, number, number, number][] = [[0, -d / 2, 0, w], [0, d / 2, Math.PI, w], [-w / 2, 0, Math.PI / 2, d], [w / 2, 0, -Math.PI / 2, d]]
   return (
     <>
       <CuboidCollider args={[w / 2, 0.5, d / 2]} position={[0, -0.5, 0]} />
@@ -32,7 +35,13 @@ function Shell({ w, d, h, floor }: { w: number; d: number; h: number; floor: str
       <CuboidCollider args={[0.3, 3, d / 2]} position={[-w / 2 - 0.3, 3, 0]} />
       <CuboidCollider args={[0.3, 3, d / 2]} position={[w / 2 + 0.3, 3, 0]} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[w, d]} /><meshStandardMaterial color={floor} roughness={0.4} /></mesh>
-      <mesh position={[0, h, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, d]} /><meshStandardMaterial color="#f6f1e4" /></mesh>
+      <mesh position={[0, h, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, d]} /><meshStandardMaterial color="#f6f1e4" roughness={1} userData={POLOS} /></mesh>
+      {panel && sisi.map(([x, z, ry, l]) => (
+        <group key={ry} position={[x, 0, z]} rotation={[0, ry, 0]}>
+          <mesh position={[0, 0.55, 0.02]}><planeGeometry args={[l, 1.1]} /><meshStandardMaterial color="#7a5634" roughness={0.6} userData={POLOS} /></mesh>
+          <mesh position={[0, 1.13, 0.025]}><planeGeometry args={[l, 0.06]} /><meshStandardMaterial color={GOLD} roughness={0.4} userData={POLOS} /></mesh>
+        </group>
+      ))}
       <mesh position={[0, h / 2, -d / 2]}><planeGeometry args={[w, h]} />{wall}</mesh>
       <mesh position={[0, h / 2, d / 2]} rotation={[0, Math.PI, 0]}><planeGeometry args={[w, h]} />{wall}</mesh>
       <mesh position={[-w / 2, h / 2, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[d, h]} />{wall}</mesh>
@@ -44,32 +53,28 @@ const Door = ({ at, ry, w = 3 }: { at: [number, number, number]; ry: number; w?:
   <mesh position={at} rotation={[0, ry, 0]}><planeGeometry args={[w, 2.8]} /><meshStandardMaterial color="#8a8f96" roughness={0.35} /></mesh>
 )
 
+const SOFA_LOBI: Mod[] = LOBI_MK.sofa.map(([x, z, ry]) => ({ p: [x, 0, z], ry }))
+const MEJA_MAKAN: Mod[] = MEJA_MK.map(([x, z]) => ({ p: [x, 0, z], s: [1.1, 0.76, 1.1] }))
+const KURSI_MAKAN: Mod[] = MEJA_MK.flatMap(kursiMeja).map(([x, z, ry]) => ({ p: [x, 0, z], ry }))
+/** piring di depan tiap kursi */
+const PIRING: InstItem[] = MEJA_MK.flatMap(([x, z]) => [[0, -0.35], [0, 0.35], [-0.35, 0], [0.35, 0]].map(([a, b]) => ({ p: [x + a, 0.78, z + b] as [number, number, number] })))
+
 /** lobi hotel: resepsionis, penitipan koper, ruang tunggu dan titik kumpul rombongan, restoran, lift ke lantai kamar */
-export function ZLobby({ group = false }: { group?: boolean }) {
+export function ZLobby({ group = false, crowd }: { group?: boolean; crowd: number }) {
   const tod = useGame((s) => s.tod)
   const W = 30, D = 18, H = 4.4
-  const looks = useMemo(() => ({
-    front1: staff(3, '#2b2f38'), front2: staff(8, '#1f2a3a', true), bell: staff(14, '#6b2630'), clean: staff(21, '#2f6b63'), waiter: staff(27, '#f1f1ee'),
-    guests: [makeLook(41, 'city'), makeLook(52, 'city'), makeLook(63, 'city'), makeLook(74, 'city'), makeLook(85, 'city')],
-  }), [])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>
-        <Shell w={W} d={D} h={H} floor="#e9dcc0" />
+        <Shell w={W} d={D} h={H} floor="#e9dcc0" panel />
         {/* meja resepsionis */}
         <Block x={0} z={-7} w={8} d={1.4} h={1.1} color={WOOD} shadow={false} />
         {/* penitipan koper (barat laut) */}
         <Block x={-11.5} z={-7.2} w={5} d={1.1} h={1} color="#8a6a48" shadow={false} />
         {/* konter restoran (tenggara) */}
         <Block x={11} z={6.5} w={6} d={1.2} h={1.1} color="#8a6a48" shadow={false} />
-        {/* ruang tunggu */}
-        <Solid x={-8} z={6.4} w={2.6} d={1} />
-        <Solid x={-11.2} z={4} w={1} d={2.6} />
-        <Solid x={-8} z={4} w={1.3} d={0.9} h={0.3} />
-        {/* meja makan restoran hotel */}
-        {[8, 11, 13.6].map((x) => <Solid key={x} x={x} z={1.2} w={1.1} d={1.1} h={0.5} />)}
-        <Solid x={-8.4} z={-5.6} w={1.1} d={0.6} h={0.7} />
-        <Solid x={4.6} z={7.6} w={1.1} d={0.6} h={0.7} />
+        {/* sofa, meja, troli dan lampu berdiri; tiga yang pertama adalah meja layan di atas */}
+        {LOBI_MK.benda.slice(3).map(([x, z, w, d]) => <Solid key={`${x},${z}`} x={x} z={z} w={w} d={d} h={0.6} />)}
       </RigidBody>
 
       {/* ---------- resepsionis ---------- */}
@@ -81,8 +86,6 @@ export function ZLobby({ group = false }: { group?: boolean }) {
       <Plaque lines={['RESEPSIONIS', 'Check-in · Check-out']} position={[0, 3.2, -8.85]} width={6} />
       <WallClock p={[5.8, 3.1, -8.85]} tod={tod} />
       <Plaque lines={['INFO HOTEL (contoh)', 'Sarapan 05.30–09.30']} position={[-5.8, 3.1, -8.85]} width={3.6} />
-      <group position={[-1.6, 0, -8]}><Character speed={STILL} outfit="thobe" look={looks.front1} /></group>
-      <group position={[1.6, 0, -8]}><Character speed={STILL} outfit="thobe" look={looks.front2} /></group>
 
       {/* ---------- lift kamar (dinding timur) ---------- */}
       <Plaque lines={['LIFT KAMAR', 'kartu akses']} position={[W / 2 - 0.05, 3.5, -6]} ry={-Math.PI / 2} width={4} />
@@ -95,36 +98,30 @@ export function ZLobby({ group = false }: { group?: boolean }) {
       {[0, 1].map((row) => <Bx key={row} p={[-11.5, 1.5 + row * 0.9, -8.6]} s={[5, 0.06, 0.6]} c={WOOD} />)}
       {['#3f5a72', '#7a2630', '#2f6b46', '#c9a227', '#5a5d64'].map((c, i) => <Suitcase key={c} at={[-13.4 + i * 0.95, -8.6]} y={1.53} c={c} />)}
       {['#8a8f96', '#3f5a72', '#6b3f1c'].map((c, i) => <Suitcase key={c} at={[-12.8 + i * 1.2, -8.6]} y={2.43} c={c} />)}
-      <group position={[-11.5, 0, -8.1]}><Character speed={STILL} outfit="thobe" look={looks.bell} /></group>
       <Cart at={[-8.4, -5.6]} load={['#3f5a72', '#7a2630', '#2f6b46']} />
 
       {/* ---------- ruang tunggu dan titik kumpul rombongan ---------- */}
       <Bx p={[-9, 0.012, 4.6]} s={[7, 0.02, 5]} c="#7a2630" r={0.9} />
-      <Sofa at={[-8, 6.4]} ry={Math.PI} />
-      <Sofa at={[-11.2, 4]} ry={Math.PI / 2} />
+      <PropInst name="prb_sofa" items={SOFA_LOBI} c="#5b87a8" />
       <Table at={[-8, 4]} w={1.3} d={0.9} />
       <FloorLamp at={[-11.4, 6.6]} />
       <Plant at={[-13.9, 7.9]} />
       <Plant at={[-13.9, -2.2]} s={0.9} />
       <Plaque lines={['TITIK KUMPUL ROMBONGAN']} position={[-W / 2 + 0.05, 3.2, 5]} ry={Math.PI / 2} width={5.4} />
       {/* Tour Leader diam hanya bila rombongan beridentitas tidak sedang digambar (kalau digambar, Tour Leader yang sama sudah ada di antaranya) */}
-      {!group && <group position={[-6, 0, 3.2]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} pose="RaiseFlag" /></group>}
-      {([[-7.4, 2.6, 1.2], [-8.6, 2.3, 0.6], [-9.6, 2.9, 1.9], [-5.2, 4.6, -1.8]] as const).map(([x, z, ry], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[0, ry, 0]}><Character speed={STILL} outfit="thobe" look={looks.guests[i]} pose={i === 0 ? 'Talk' : 'Wait'} /></group>
-      ))}
+      {!group && <group position={[PEMIMPIN_MK[0], 0, PEMIMPIN_MK[1]]} rotation={[0, -Math.PI / 2, 0]}><Character speed={STILL} outfit="staff" look={TOURLEADER_LOOK} pose="RaiseFlag" /></group>}
 
       {/* ---------- restoran hotel ---------- */}
       <Plaque lines={['RESTORAN HOTEL']} position={[11, 3.2, D / 2 - 0.05]} ry={Math.PI} width={6} />
       <Bx p={[11, 1.14, 6.5]} s={[6.2, 0.08, 1.4]} c={GOLD} r={0.35} />
       {['#d9a441', '#c9762c', '#efe0b8', '#b9542c'].map((c, i) => <Bx key={c} p={[9.2 + i * 1.2, 1.28, 6.5]} s={[0.8, 0.18, 0.6]} c={c} />)}
       <Glass p={[11, 1.6, 6.05]} s={[5.6, 0.7, 0.04]} />
-      {[8, 11, 13.6].map((x) => <DiningSet key={x} at={[x, 1.2]} />)}
-      <group position={[11, 0, 7.6]} rotation={[0, Math.PI, 0]}><Character speed={STILL} outfit="thobe" look={looks.waiter} /></group>
-      <group position={[13.6, 0, 2.6]} rotation={[0, Math.PI, 0]}><Character speed={STILL} outfit="thobe" look={looks.guests[4]} pose="Wait" /></group>
+      <PropInst name="prb_meja" items={MEJA_MAKAN} /><PropInst name="prb_kursi" items={KURSI_MAKAN} />
+      <Inst items={PIRING} shadow={false}><cylinderGeometry args={[0.13, 0.1, 0.03, 12]} /><meshStandardMaterial color="#fafcfb" roughness={0.4} userData={POLOS} /></Inst>
 
-      {/* ---------- petugas kebersihan ---------- */}
+      {/* ---------- tamu, petugas hotel, dan troli kebersihan ---------- */}
+      <TamuMakkah crowd={crowd} group={group} />
       <Cart at={[4.6, 7.6]} c="#2f6b63" />
-      <group position={[5.9, 0, 7.4]} rotation={[0, Math.PI, 0]}><Character speed={STILL} outfit="thobe" look={looks.clean} /></group>
 
       {/* ---------- pintu ---------- */}
       <Plaque lines={['ABRAJ AL-BAIT MALL']} position={[-W / 2 + 0.05, 3.3, 0]} ry={Math.PI / 2} width={7} />

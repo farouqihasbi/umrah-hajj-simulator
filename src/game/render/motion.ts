@@ -9,8 +9,8 @@ export interface Motion { speed: { current: number }; heading: number; snap: boo
 export const createMotion = (): Motion => ({ speed: { current: 0 }, heading: Math.PI, snap: true, target: new THREE.Vector3(), look: new THREE.Vector3() })
 
 /** Terapkan kecepatan ke badan pemain, putar karakter, dan tempatkan kamera orang ketiga/pertama. */
-export function applyMotion(m: Motion, b: RapierRigidBody, visual: THREE.Object3D | null, camera: THREE.Camera, first: boolean, vx: number, vz: number, dt: number, clip?: CamClip) {
-  const pos = b.translation(), lv = b.linvel()
+export function applyMotion(m: Motion, b: RapierRigidBody, visual: THREE.Object3D | null, camera: THREE.Camera, first: boolean, vx: number, vz: number, dt: number, clip?: CamClip, /** lantai yang digambar lebih tinggi daripada tanah tempat badan berpijak */ naik = 0) {
+  const tanah = b.translation(), pos = { x: tanah.x, y: tanah.y + naik, z: tanah.z }, lv = b.linvel()
   b.setLinvel({ x: vx, y: lv.y, z: vz }, true)
   const v = Math.hypot(vx, vz)
   m.speed.current += (v - m.speed.current) * Math.min(1, dt * 10)

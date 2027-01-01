@@ -13,6 +13,7 @@ import type { Mod } from '../haram/modules'
 import { Figures, type FiguresHandle } from '../people/Figures'
 import { makeLook } from '../people/look'
 import { DOME_SLIDE, nabawiSitters, roofZones, type RoofKind } from './nabawiModules'
+import { LANTAI_NB } from './nabawiTangga'
 import { roofGridTexture, roofSlabTexture } from '../textures'
 import { Plaque } from './parts'
 
@@ -96,7 +97,7 @@ export const CARPET_Y = 0.05
 /** jamaah yang duduk menghadap kiblat (selatan) di petak karpetnya: pria di ruang depan, wanita di dua area di utara */
 export function Sitters({ count }: { count: number }) {
   const [men, women] = useMemo(() => { const w = Math.round(count * 0.4); return [nabawiSitters(count - w), nabawiSitters(w, true)] }, [count])
-  return <><Seated spots={men} y={CARPET_Y} seed={6} female={false} /><Seated spots={women} y={CARPET_Y} seed={7} female /></>
+  return <><Seated spots={men} y={LANTAI_NB + CARPET_Y} seed={6} female={false} /><Seated spots={women} y={LANTAI_NB + CARPET_Y} seed={7} female /></>
 }
 /** orang yang duduk diam menghadap kiblat (selatan) di titik-titik `spots`, di lantai setinggi `y`; semuanya wanita atau semuanya pria */
 export function Seated({ spots, y, seed, female }: { spots: [number, number][]; y: number; seed: number; female: boolean }) {

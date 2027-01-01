@@ -361,3 +361,15 @@ Acuan: enam belas gambar model Raudhah kiriman pemilik proyek, dilihat bentuk da
   - Papan nama Mihrab Nabawi dan Utsmani pindah ke tiang sebelahnya (`namePlaques`, diuji), supaya mawar dan atapnya tidak tertutup.
   - Karpet digambar 1024 titik di Raudhah, 512 titik di bagian Utsmani lain.
   - Berkasnya 1,78 MB (sebelumnya 1,93): peta kasar dan logam setengah ukuran, kompres memakai `--ringkas`.
+
+## Langkah 12: tangga gerbang dan ruang lega bertiang kelompok (2027-01-01)
+
+Acuan: gambar T1 yang sama. Dua ciri ini yang masih bernilai 0 di `docs/KEMIRIPAN-NABAWI.md`.
+
+- **Lantai masjid** (`nabawiTangga.ts`) kini 0,45 m di atas pelataran. Isi bangunan dan gerbangnya dinaikkan dan dimampatkan 3,6 persen supaya tetap bertemu atap; dinding luar, menara, dan atap tidak bergeser.
+- **Tangga granit**: tiga anak tangga di depan 9 gerbang besar dan 12 pintu tunggal. Tinggi 15 cm dan pijakan 38 cm adalah PERKIRAAN.
+- **Jalur landai** 1 banding 12 berpagar emas di satu sisi tiap gerbang besar. Letaknya PERKIRAAN.
+- **Tanah pemain tetap datar**: orang digambar setinggi lantainya (`lantaiKota`), seperti di Masjid Quba. Rute misi tidak berubah; kamera dan tiang cahaya tujuan ikut naik.
+- **Ruang lega** (`LEGA_NB`): sembilan ruang 18 × 18 m berplafon datar dengan satu lampu besar, tanpa tiang di dalamnya. Letaknya PERKIRAAN.
+- **Tiang berkelompok** (`simpulKelompok`): empat tiang ramping di sudut ruang lega dan di sudut dua halaman dalam. Jumlah tiang perluasan menjadi 2.067, di antara dua angka sumber (2.028 dan 2.104).
+- **Selisih kecil**: pita granit cokelat di pintu Utsmani sekarang sedikit lebih tinggi daripada pita di dinding sebelahnya.
