@@ -2296,7 +2296,7 @@ Cabang `claude/muqarnas-tiang`, dari `main` (`9b84e69`), disetujui pemilik dan d
 
 ## Jamaah: kerudung organik dan kerumunan lebih ramai (2027-01-01)
 
-Cabang `claude/jamaah-organik`, menunggu persetujuan pemilik. Permintaan pemilik: kerjakan manusia atau populasinya, dengan SubD dan NURBS Rhino untuk bentuk yang organik.
+Cabang `claude/jamaah-organik`, disetujui pemilik dan ditayangkan. Permintaan pemilik: kerjakan manusia atau populasinya, dengan SubD dan NURBS Rhino untuk bentuk yang organik.
 
 - **Enam model kerudung** dibentuk ulang dari `tools/rhino/jamaah.py`: tiap model satu lembar kain SubD, disertai permukaan NURBS yang sama (`out/kerudung.3dm`). Blender menjauhkan kain dari bahu, lalu lipatan halusnya dipanggang ke gambar (`lipatan_hijab*.webp`, 512 piksel, hanya gambar model yang dipakai tokohnya yang diunduh). Sebelumnya bentuknya dari rumus dan terlihat seperti cangkang.
 - **Tingkat "sangat jauh"** (sekitar 130 segitiga per orang, tanpa bayangan) ditambahkan di bawah tiga tingkat lama, dan jarak pergantiannya diperpendek, supaya orangnya bisa jauh lebih banyak.
