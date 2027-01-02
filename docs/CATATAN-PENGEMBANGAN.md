@@ -2406,7 +2406,7 @@ Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pem
 
 ## Tangan menggenggam (2027-01-02)
 
-Cabang `claude/genggaman`, menunggu persetujuan pemilik. Putaran kedua: kekurangannya diperbaiki dulu. Putaran ketiga: pemilik menyebut bentuk jari, cara memegang, dan gerak berjalan masih kurang; lihat juga bagian "Gerak berjalan" di bawah.
+Cabang `claude/genggaman`, disetujui pemilik dan tayang 2027-01-02. Putaran kedua: kekurangannya diperbaiki dulu. Putaran ketiga: pemilik menyebut bentuk jari, cara memegang, dan gerak berjalan masih kurang; lihat juga bagian "Gerak berjalan" di bawah.
 
 - **Sebelumnya** tangan yang memegang tongkat, gagang kursi roda, bendera, tas dan gelas tetap terbuka: bendanya hanya menempel di telapak. Gagang koper malah 17 cm lebih rendah daripada tangannya.
 - **Tulang baru** (`TULANG_TANGAN` di `build_human.py`): buku tengah tiap jari sendiri-sendiri (`telunjuk_`, `tengah_`, `manis_`, `kecil_`) buku ujungnya (`<jari>_ujung_`, hanya tokoh), dan dua ruas jempol (`jempol_`, `ibu_`). Bobotnya dibagi `bobot_jari`. Jari tokoh kini bersisi 8 (446 segitiga satu tangan, sebelumnya 315); gantinya rambut, ransel, tas, ikat pinggang dan tali kartu dikurangi, jadi satu tokoh tetap paling banyak 5.000. Kuku dan garis buku jari dilukis di shader kulit (`NAILS` di `fabric.ts`), tanpa segitiga.
@@ -2420,7 +2420,7 @@ Cabang `claude/genggaman`, menunggu persetujuan pemilik. Putaran kedua: kekurang
 
 ## Gerak berjalan (2027-01-03)
 
-Cabang `claude/genggaman`, menunggu persetujuan pemilik bersama tangan menggenggam.
+Cabang `claude/genggaman`, disetujui pemilik dan tayang 2027-01-02 bersama tangan menggenggam.
 
 - **Sebelumnya** kaki berayun sebagai sinus: telapak tergelincir, tidak menapak dari tumit, dan irama kerumunan dihitung dari waktu, bukan dari jarak. Selain itu Blender menulis bingkai pertama klip pada detik 1/30, jadi setiap klip berulang berhenti satu bingkai tiap putaran.
 - **Rumusnya** di `tools/blender/langkah.py`: letak telapak ditentukan dulu (tumit mendarat, rata, tumit terangkat dengan jari kaki menekuk, diayun), baru sudut pinggul dan lutut dihitung. Dipakai klip `Walk`, `WalkR`, `WalkL`, `Push`, `PushR`, `CarryBag`, `CarryBagR`, `PullSuitcase`, `PullSuitcaseR` (`jalan` di `build_human.py`).
@@ -2430,7 +2430,7 @@ Cabang `claude/genggaman`, menunggu persetujuan pemilik bersama tangan menggengg
 
 ## Badan, lari dan kain yang mengayun (2027-01-03)
 
-Cabang `claude/genggaman`, putaran keempat, menunggu persetujuan pemilik. Pemilik memilih empat hal: kaki pemain dan berlari, tangan dan lengan, badan dan kepala, pakaian saat bergerak.
+Cabang `claude/genggaman`, putaran keempat, disetujui pemilik dan tayang 2027-01-02. Pemilik memilih empat hal: kaki pemain dan berlari, tangan dan lengan, badan dan kepala, pakaian saat bergerak.
 
 - **Laju pemain**: klip baru `WalkF`, `CarryBagF`, `PullSuitcaseF` (jalan cepat, 3,1 m/dtk) dan `Jog` berumus (4,7 m/dtk, ada saat kedua kaki melayang), masing-masing dengan pasangan `R` untuk kain panjang. `CLIP_PACE`, `clipRate` dan `paceOf` (`render/people/gait.ts`) memilih klip dan kecepatan putarnya dari laju sebenarnya; pergantian irama melanjutkan fase yang sama. Laju pemain sendiri tidak diubah. Jamaah kerumunan yang mengejar pemain melangkah sampai sepertiga lebih panjang.
 - **Kepala dan lengan** dari `tools/rhino/tubuh.py` (NURBS): dahi, pelipis, rahang, dagu dan belakang kepala; otot bahu, siku dan lengan bawah. Kepala tetap TANPA wajah. `kecil()` mengecilkan kepala beserta rambut, kerudung dan kopiah menjadi sekitar 7,4 kali tinggi badan, sehingga lehernya lebih jenjang. Badan mendapat otot leher, selangka, dada, belikat dan alur punggung.
