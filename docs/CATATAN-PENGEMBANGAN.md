@@ -2167,7 +2167,7 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjidil Haram per lantai, 3: mezanin (2027-01-01 WIB)
 
-Cabang `claude/haram-mezanin`, menunggu persetujuan pemilik. Mezanin tidak ada di gambar acuan pemilik, jadi nilai di `docs/KEMIRIPAN-HARAM.md` tidak berubah (86 persen, sementara).
+Cabang `claude/haram-mezanin` (PR 50), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Mezanin tidak ada di gambar acuan pemilik, jadi nilai di `docs/KEMIRIPAN-HARAM.md` tidak berubah (86 persen, sementara).
 
 - **Mezanin Gerbang Raja Fahd** (dua sisi, bawah dan atas; `render/haram/mezaninGeo.ts`, `Mezanin.tsx`): dinding marmer berpanel dengan pita hijau emas, tepi lantai berukir, langit-langit berkotak dengan lampu, tiang segi delapan, daun pintu hijau di Pintu 78 dan 80, garis tepi lantai, dan papan "MEZANIN". Sebelumnya dinding, pelat dan tiangnya polos.
 - **Mezanin Pintu 15 Mas'a**: tepi lantai dan langit-langit yang sama, konsol berundak, dan dinding berpanel di petak pintunya.
