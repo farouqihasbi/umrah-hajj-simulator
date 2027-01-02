@@ -8,6 +8,7 @@ import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/r
 import { BUS } from '../../config/airport'
 import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F } from '../../config/madinah'
 import { applyBarrier, barrierPush, prayRig } from '../../logic/prayBarrier'
+import { tempatDi } from '../../data/infoTempat'
 import { lantaiKota } from './nabawiTangga'
 import { levelAt } from '../../config/fahd'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
@@ -276,9 +277,10 @@ export function MadinahPlayer() {
 
     // ---------- tujuan: misi, atau navigasi bebas dari peta ----------
     let goal: Pt | null = tick?.goal ?? null, gd = tick?.dist ?? -1
-    if (!goal && g.nav && g.zone === 'city') {
+    // yang dipilih pemain di peta didahulukan dari tujuan misi, sampai ia tiba atau membatalkannya
+    if (g.nav && g.zone === 'city') {
       goal = g.nav; gd = Math.hypot(goal[0] - pos.x, goal[1] - pos.z)
-      if (gd < 6) { useGame.setState({ nav: null, card: { title: 'Tiba di tujuan', body: 'Navigasi selesai.' } }); goal = null; gd = -1 }
+      if (gd < 6) { const q = tempatDi(g.nav); useGame.setState({ nav: null, card: { title: q ? `Tiba: ${q.nama}` : 'Tiba di tujuan', body: q ? q.isi : 'Navigasi selesai.' } }); goal = tick?.goal ?? null; gd = tick?.dist ?? -1 }
     }
 
     // navigasi Masjidil Haram: rute graf dua lantai dari peta (di luar langkah misi)

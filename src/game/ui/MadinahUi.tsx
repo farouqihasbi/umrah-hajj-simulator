@@ -6,6 +6,8 @@ import { FLOOR_NAME } from '../data/haramNav'
 import { useEffect, useRef, useState } from 'react'
 import { AVENUE, AVENUE_LENGTH, BAQI, BUS_STOP, DOME, HOME, M_WORLD, MQ, PLAZA, PLAZA_RING, QB, QUBA_BUS, QUBA_PLAZA, ROADS, type Rect } from '../config/madinah'
 import { LANDMARKS, type Lang } from '../data/landmarks'
+import { tempatDi } from '../data/infoTempat'
+import { InfoChip } from './InfoChip'
 import { DUAS } from '../data/duas'
 import { HAJI_BOUNDS, isHajiZone } from '../data/haji'
 import { hajiMap } from '../render/masyair/modules'
@@ -127,7 +129,9 @@ export function MadinahHud() {
   useHintTimer()
   // Mode Latihan di miqat: langkah bersiap dan berniat harus diingat sendiri
   const guide = useGame(isGuided), practice = useGame((s) => s.run.learn === 'latihan' && s.mode === 'miqat'), hintOn = useGame((s) => s.hintOn), askHint = useGame((s) => s.askHint)
-  const text = !guide ? 'Lakukan yang perlu dilakukan di miqat sebelum berangkat ke Makkah' : exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? (nav ? 'Mengikuti navigasi ke tujuan yang dipilih di peta' : 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.') : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
+  // navigasi dari peta didahulukan dari tujuan misi sampai tiba atau dibatalkan
+  const menuju = nav && zone === 'city' ? tempatDi(nav)?.nama ?? LANDMARKS.find((l) => l.pos[0] === nav[0] && l.pos[1] === nav[1])?.name ?? 'tujuan di peta' : null
+  const text = menuju ? `Menuju ${menuju}` : !guide ? 'Lakukan yang perlu dilakukan di miqat sebelum berangkat ke Makkah' : exit ? exit.hint ?? `Menuju ${ZONES[step!.zone as ZoneId].name}: ${exit.label.toLowerCase()}` : mk && !step && hnav && zone === 'makkah' ? `Navigasi ke ${navHint || 'tujuan'}` : mk && !step ? 'Jelajah bebas: Masjidil Haram, Abraj Al-Bait Mall dan hotel. Pintu mal dan hotel ada di selatan pelataran.' : !step ? 'Jelajah bebas Madinah. Buka peta untuk memilih tujuan, atau naik bus di halte.' : viaBus ? `Naik bus ke ${ZONES[step.zone as ZoneId].name}: menuju halte` : stepView(step, female).text
   const where = zone !== 'city' ? ZONES[zone].name : mm[1] > 2900 ? 'Kawasan Masjid Quba' : mm[1] > 300 && mm[0] < 560 ? 'Quba Avenue' : ZONES.city.name
   const dua = card?.dua ? DUAS[card.dua] : null
   const waiting = step?.kind === 'wait' && !viaBus && mission.waited > 0
@@ -157,7 +161,7 @@ export function MadinahHud() {
           {mode in ROOMING && roomingNote(party, ROOMING[mode].hotel) && <span className="goal floor" data-rooming>{roomingNote(party, ROOMING[mode].hotel)}</span>}
           {(mode === 'miqat' || (mode === 'zamzam' && ihram !== 'NOT_PREPARED')) && <span className="goal floor" data-ihram={ihram}>Status ihram: {IHRAM_LABEL[ihram]}</span>}
           {zone === 'makkah' && <span className="goal floor">{FLOOR_NAME[floorNow]}{hnav && !step && <button className="nav-cancel" onClick={() => set({ hnav: null })}>Batalkan</button>}</span>}
-          {guide && goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m</span>}
+          {(guide || menuju) && goalDist >= 0 && <span className="goal"><i className="arrow" style={{ transform: `rotate(${goalDir}rad)` }}>↑</i>{Math.round(goalDist)} m{menuju && <button className="nav-cancel" onClick={() => set({ nav: null })}>{step ? 'Kembali ke misi' : 'Batalkan'}</button>}</span>}
           {practice && (!guide || hintOn)
             ? <button className="mini-btn" disabled={hintOn} onClick={askHint}>{hintOn ? 'Petunjuk sedang tampil' : 'Butuh petunjuk'}</button>
             : step && <button className="mini-btn" onClick={repeat}>Ulangi penjelasan</button>}
@@ -178,6 +182,7 @@ export function MadinahHud() {
           <button className="icon" aria-label="Jeda" title="Jeda (Esc)" onClick={pause}>⏸</button>
         </div>
       </div>
+      <InfoChip />
       <button className="wallet" onClick={() => set({ bagOpen: true })} aria-label="Buka dompet dan tas belanja">SAR {balance.toLocaleString('id-ID')}{bagCount ? ` · 👜 ${bagCount}` : ''}</button>
       <MiniMap />
       {step?.id === 'perjalanan' && waiting && <div className="banner">Bus sedang berjalan. Waktu tempuh di permainan dipersingkat.</div>}
@@ -189,7 +194,7 @@ export function MadinahHud() {
       {card && (
         <div className="card dua">
           <span className="label">{card.title}</span>
-          <div className="meaning">{card.body}</div>
+          <div className="meaning" style={{ whiteSpace: 'pre-line' }}>{card.body}</div>
           {dua && (
             <>
               <div className="arabic" dir="rtl" lang="ar">{dua.arabic}</div>
@@ -343,70 +348,6 @@ export function IntercityScreen() {
           <button className="btn" onClick={toMenu}>Menu utama</button>
         </div>
         <p className="note">Hotel dan check-out di Makkah belum dimodelkan; bagian itu masuk Fase 3.</p>
-      </div>
-    </div>
-  )
-}
-
-const CAT_COLOR: Record<string, string> = { Shalat: '#2f9a55', Ziarah: '#c9a227', Akomodasi: '#3f5a72', Transportasi: '#2f6fd0' }
-
-/** Peta Madinah: semua landmark dengan penanda, keterangan, navigasi dan (di mode jelajah) fast travel */
-export function MapScreen() {
-  const mode = useGame((s) => s.mode)
-  const zone = useGame((s) => s.zone)
-  const mm = useGame((s) => s.mm)
-  const set = useGame((s) => s.set)
-  const teleport = useGame((s) => s.teleport)
-  const [sel, setSel] = useState('quba')
-  const lm = LANDMARKS.find((l) => l.id === sel) ?? LANDMARKS[0]
-  const W = M_WORLD, pad = 60, vb = `${W.x0 - pad} ${W.z0 - pad} ${W.x1 - W.x0 + pad * 2} ${W.z1 - W.z0 + pad * 2}`
-  const free = mode === 'madinahFree'
-  return (
-    <div className="overlay book-overlay">
-      <div className="panel map-panel">
-        <div className="book-head"><h2>Peta Madinah</h2><button className="btn primary" onClick={() => set({ mapOpen: false })}>Tutup</button></div>
-        <div className="map-grid">
-          <svg viewBox={vb} className="map-svg" role="img" aria-label="Peta kawasan Masjid Nabawi sampai Masjid Quba">
-            <rect x={W.x0 - pad} y={W.z0 - pad} width={W.x1 - W.x0 + pad * 2} height={W.z1 - W.z0 + pad * 2} fill="#cbbf9f" />
-            {ROADS.map((r) => <rect key={r.name} x={r.r.x0} y={r.r.z0} width={r.r.x1 - r.r.x0} height={r.r.z1 - r.r.z0} fill="#5a5d64" />)}
-            <polyline points={AVENUE.map((p) => p.join(',')).join(' ')} fill="none" stroke="#b98e6a" strokeWidth={26} strokeLinejoin="round" />
-            <rect x={PLAZA.x0} y={126} width={PLAZA.x1 - PLAZA.x0} height={54} fill="#e6dfcd" /><rect x={197} y={-110} width={PLAZA.x1 - 197} height={236} fill="#e6dfcd" />
-            <polygon points={PLAZA_RING.map((p) => p.join(',')).join(' ')} fill="#f1ebdc" />
-            <rect x={MQ.x0} y={MQ.zNorth} width={MQ.x1 - MQ.x0} height={MQ.zWing - MQ.zNorth} fill="#c2a868" />
-            <rect x={BAQI.x0} y={BAQI.z0} width={BAQI.x1 - BAQI.x0} height={BAQI.z1 - BAQI.z0} fill="#b39f78" />
-            <rect x={QUBA_PLAZA.x0} y={QUBA_PLAZA.z0} width={QUBA_PLAZA.x1 - QUBA_PLAZA.x0} height={QUBA_PLAZA.z1 - QUBA_PLAZA.z0} fill="#f1ebdc" />
-            <rect x={QB.x0} y={QB.z0} width={QB.x1 - QB.x0} height={QB.z1 - QB.z0} fill="#c2a868" />
-            {LANDMARKS.map((l) => (
-              <g key={l.id} onClick={() => setSel(l.id)} style={{ cursor: 'pointer' }}>
-                <circle cx={l.map[0]} cy={l.map[1]} r={l.id === sel ? 62 : 44} fill={CAT_COLOR[l.category]} stroke="#fff" strokeWidth={12} strokeDasharray={l.offMap ? '24 16' : undefined} />
-              </g>
-            ))}
-            {zone === 'city' && <circle cx={mm[0]} cy={mm[1]} r={34} fill="#e02b20" stroke="#fff" strokeWidth={10} />}
-          </svg>
-          <div className="map-side">
-            <div className="map-list">
-              {LANDMARKS.map((l) => (
-                <button key={l.id} className={l.id === sel ? 'btn primary' : 'btn'} onClick={() => setSel(l.id)}>
-                  <i className="swatch" style={{ background: CAT_COLOR[l.category] }} />{l.name}<small>{l.category}{l.offMap ? ' · di luar peta, naik bus' : ''}</small>
-                </button>
-              ))}
-            </div>
-            <div className="card map-detail">
-              <span className="label">{lm.category}</span>
-              <b>{lm.name}</b>
-              <div className="meaning">{lm.desc}</div>
-              {lm.id === 'avenue' && <div className="meaning">Panjang jalur di peta ini {AVENUE_LENGTH.toLocaleString('id-ID')} m (dihitung dari garis OpenStreetMap), kira-kira {WALK_MIN} menit berjalan dengan langkah biasa.</div>}
-              <div className="map-actions">
-                {lm.sections && <button className="btn" onClick={() => set({ infoId: lm.id })}>Sejarah &amp; keutamaan</button>}
-                {lm.zone === 'city' && zone === 'city' && <button className="btn" onClick={() => set({ nav: lm.pos, mapOpen: false })}>Navigasi ke sini</button>}
-                {free && <button className="btn" onClick={() => teleport(lm.zone, lm.pos)}>Langsung ke sana</button>}
-              </div>
-              {lm.offMap && <div className="source">Letak penanda bergaris putus-putus hanya menunjukkan arah, bukan jarak.</div>}
-              {!free && <div className="source">Pindah seketika hanya tersedia di mode Jelajah Madinah.</div>}
-            </div>
-          </div>
-        </div>
-        <p className="note">Titik merah adalah posisi Anda. Garis cokelat adalah Quba Avenue, jalur pedestrian dari Masjid Nabawi ke Masjid Quba.</p>
       </div>
     </div>
   )

@@ -14,6 +14,7 @@ import { KAABA_CORNERS, MASAA, MASAA_ANGLE, MASAA_AT, fromMasaa, kaabaToWorld } 
 import { HOTELS_NEAR } from '../config/abraj'
 import { ABRAJ_PARTS } from '../data/abrajOsm'
 import { FLOOR_NAME, HARAM_NAV, HOTEL_NODE, NAV_PLACES } from '../data/haramNav'
+import { JENIS_HARAM, jenisHaram, urutHaram, type JenisHaram } from '../data/infoTempat'
 import { guide } from '../logic/navgraph'
 import { navFloor } from '../config/masaaUpper'
 import { useGame } from '../state/store'
@@ -38,8 +39,10 @@ export function HaramNavScreen() {
   const mm = useGame((s) => s.mm), floorNow = useGame((s) => navFloor(s.savedY))
   const hnav = useGame((s) => s.hnav), access = useGame((s) => s.navAccess)
   const [floor, setFloor] = useState<number>(floorNow)
-  const [q, setQ] = useState('')
-  const list = NAV_PLACES.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()) || p.cat.toLowerCase().includes(q.trim().toLowerCase()))
+  const [q, setQ] = useState(''), [jenis, setJenis] = useState<JenisHaram | null>(null)
+  const cocok = NAV_PLACES.filter((p) => !jenis || jenisHaram(p) === jenis).filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()) || p.cat.toLowerCase().includes(q.trim().toLowerCase()))
+  // begitu jenisnya dipilih, yang terdekat dari pemain di atas
+  const list = jenis ? urutHaram(cocok, mm[0], mm[1], floorNow).map((u) => u.p) : cocok
   const route = useMemo(() => {
     if (!hnav) return null
     const r = guide(HARAM_NAV_OPEN, mm[0], mm[1], floorNow, hnav.to, { accessible: access })
@@ -92,6 +95,10 @@ export function HaramNavScreen() {
               <span className="label">Cari tujuan</span>
               <input type="search" value={q} placeholder="mis. Safa, gerbang, lift" onChange={(e) => setQ(e.target.value)} />
             </label>
+            <div className="jenis" role="group" aria-label="Jenis tempat">
+              <button className={jenis === null ? 'on' : ''} aria-pressed={jenis === null} onClick={() => setJenis(null)}>Semua</button>
+              {(Object.keys(JENIS_HARAM) as JenisHaram[]).map((j) => <button key={j} className={jenis === j ? 'on' : ''} aria-pressed={jenis === j} onClick={() => setJenis(j)}>{JENIS_HARAM[j].ikon} {JENIS_HARAM[j].nama}</button>)}
+            </div>
             <div className="quality">
               <span className="label">Jenis rute</span>
               <div className="seg">

@@ -143,7 +143,7 @@ const ROOM_DOOR: Hotspot = { id: 'room-door', zone: 'kamar', pos: [2.6, 2], labe
 const shop = (id: string, zone: ZoneId, pos: Pt, label: string, level?: number): Hotspot => ({ id: `shop-${id}`, zone, pos, level, label, action: { type: 'shop', id } })
 const kiosk = (id: string, zone: ZoneId, pos: Pt, label: string, body: string): Hotspot => ({ id: `${id}-${zone}`, zone, pos, label, action: { type: 'info', title: label, body } })
 /** teks papan Raudhah: gabungan kartu `izin` dan `raudhah` dari misi ziarah, ditambah penegasan bahwa kunjungan di permainan bukan izin sungguhan */
-const RAUDHAH_INFO = 'Di dunia nyata, masuk Raudhah memerlukan izin dengan jadwal tertentu yang dipesan lewat aplikasi resmi, dan waktu untuk laki-laki dan perempuan dipisah. Ketentuannya bisa berubah; ikuti informasi resmi yang berlaku. Area antara mimbar dan rumah Nabi ﷺ, ditandai karpet hijau. Shalat sunnah dan berdoalah di sini, lalu beri tempat untuk jamaah lain. Kunjungan di permainan ini simulasi untuk belajar alur dan adab, dan bukan izin masuk Raudhah yang sebenarnya.'
+export const RAUDHAH_INFO = 'Di dunia nyata, masuk Raudhah memerlukan izin dengan jadwal tertentu yang dipesan lewat aplikasi resmi, dan waktu untuk laki-laki dan perempuan dipisah. Ketentuannya bisa berubah; ikuti informasi resmi yang berlaku. Area antara mimbar dan rumah Nabi ﷺ, ditandai karpet hijau. Shalat sunnah dan berdoalah di sini, lalu beri tempat untuk jamaah lain. Kunjungan di permainan ini simulasi untuk belajar alur dan adab, dan bukan izin masuk Raudhah yang sebenarnya.'
 export const HOTSPOTS: Hotspot[] = [
   LIFT_UP,
   KOR_LIFT,

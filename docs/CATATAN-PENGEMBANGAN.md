@@ -2417,3 +2417,16 @@ Cabang `claude/nabawi-jamaah`. Permintaan pemilik: "Lanjut ramaikan pelataran Ma
 - **Beban** (kualitas tinggi, 8 arah per titik, 10 titik): paling banyak 282 ribu segitiga (batas 300 ribu).
 - **Uji**: seluruh test (1.329), pemeriksaan tipe dan build lulus; misi `nabawi`, `hari1` dan `ziarahMd` selesai di Chrome.
 - **Kekurangan**: jumlah, letak dan jalurnya perkiraan, jauh di bawah keadaan ramai. Tidak ada salat berjamaah dan tokoh imam; yang diperagakan salat sunnah sendiri-sendiri. Orang muncul dan hilang bertahap di kejauhan (sekitar 20 sampai 40 m di HP menengah). Belum ada anak-anak dan kursi roda. Belum diuji di HP sungguhan dan Safari.
+
+## Informasi tempat (2027-01-02)
+
+Cabang `claude/info-tempat` (bertumpu pada `claude/nabawi-jamaah`). Permintaan pemilik: "Saya ingin di game ini diberikan informasi yang bermanfaat, seperti toilet, gerbang, perpustakaan, raudhah, hotel dll".
+
+- **Baris "Di dekat Anda"** (`ui/InfoChip.tsx`) di Masjid Nabawi dan Masjidil Haram: menyebut tempat terdekat; ditekan, keluar keterangannya. Bila tidak ada tempat di dekatnya, baris itu menjadi ajakan membuka peta. Disembunyikan saat tawaf, sa'i, dan di Mode Latihan.
+- **Peta sekitar Masjid Nabawi** (`ui/PetaMadinah.tsx`, data `data/infoTempat.ts`): 36 toilet bernomor, 21 gerbang masjid, semua gerbang halaman, Raudhah, Muwajahah, perpustakaan, area salat, Zamzam, 27 hotel, toko, halte, Baqi' dan tiga masjid bersejarah. Bisa dicari dan dipilih per jenis, yang terdekat di atas, dengan keterangan, asal datanya, dan tombol "Tunjukkan arah". Peta seluruh kota tetap ada di sebelahnya.
+- **Tunjukkan arah** sekarang juga bekerja di tengah misi: tujuan yang dipilih didahulukan sampai tiba atau dibatalkan, lalu kembali ke misi.
+- **Peta Masjidil Haram** mendapat pilihan jenis (toilet, Zamzam, gerbang, lift, tempat duduk, ibadah) dengan yang terdekat di atas.
+- **Papan perpustakaan** di dinding barat dekat Gerbang 10–11.
+- **Sumber**: nomor dan letak dari OpenStreetMap seperti semula. Perpustakaan: Saudipedia (https://saudipedia.com/مكتبة-المسجد-النبوي) menyebut atap barat; Wikipedia Arab menyebut eskalator nomor 10. Jam buka tidak ditulis karena sumbernya berbeda-beda. Keterangan Raudhah memakai teks misi yang sudah ada, tetap "belum ditinjau pembimbing".
+- **Uji**: seluruh test (1.335), pemeriksaan tipe dan build lulus; misi `nabawi` dan `interior` selesai di Chrome; tampilan dicek di lebar 360 px dan 1.280 px.
+- **Kekurangan**: penunjuk arah di Madinah berupa panah lurus, bukan rute jalan. Museum, klinik, kursi roda, dan pos barang hilang belum dimuat karena letaknya belum punya sumber yang bisa dibuka. Bagian dalam toilet dan perpustakaan belum dibuat. Belum diuji di HP sungguhan dan Safari.

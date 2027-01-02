@@ -136,6 +136,8 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
 
       </Naik>
 
+      {/* perpustakaan di atap barat: papannya di dinding luar, di sebelah Gerbang 10–11, di antara dua jendela (data/infoTempat.ts) */}
+      <Plaque lines={['Perpustakaan · Library', 'مكتبة المسجد النبوي']} position={[MQ.x0 - 1.1, 4.2, ESCALATORS[0].c[1] - 2.3]} ry={-Math.PI / 2} width={4.4} />
       {GATE_SIGNS.map((g) => <Sign key={g.text} lines={[g.text]} position={[g.x, BIG_GATES.some((b) => b.kind === 'fahd' && b.x === g.x && b.z === g.z) ? 22 : 17.4, g.z]} width={g.text.length > 14 ? 11 : 7} />)}
       <Naik>
       <Sign lines={['RAUDHAH', 'الروضة']} position={[(RAWDAH.x0 + RAWDAH.x1) / 2, 6.6, RAWDAH.z0]} width={5} />

@@ -505,3 +505,20 @@ a.btn { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .film-bab > video { transition: none; } }
 .film-bab-tombol .btn { color: #fff; border-color: rgba(255,255,255,.75); background: rgba(5,28,24,.5); }
 .film-bab-tombol .btn.primary { background: var(--gold-2); border-color: var(--gold-2); color: var(--deep); }
+
+/* ---------- informasi tempat: baris di kartu atas, dan pilihan jenis di peta ---------- */
+.info-chip { align-self: flex-start; display: flex; align-items: center; gap: 8px; max-width: min(560px, 100%); min-height: 42px; padding: 6px 14px; border-radius: 14px; border: 1px solid rgba(212,166,70,.6); background: rgba(250,252,251,.94); color: var(--char); font: 600 .88rem/1.3 var(--ui); text-align: left; box-shadow: 0 6px 22px rgba(0,0,0,.28); }
+.info-chip i { flex: none; font-style: normal; font-size: 1.1rem; }
+.info-chip span { flex: 1; min-width: 0; }
+.info-chip u { flex: none; font-weight: 800; }
+.info-chip.cari { background: rgba(10,58,51,.85); color: var(--ivory); }
+.peta-pilih { display: flex; gap: 6px; margin: 4px 0 12px; }
+.peta-pilih button { min-height: 44px; }
+.jenis { display: flex; flex-wrap: wrap; gap: 6px; }
+.jenis button { min-height: 42px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--char-2); background: #fff; color: var(--char); font: 700 .86rem var(--ui); }
+.jenis button.on { background: var(--char); color: var(--ivory); border-color: var(--char); }
+.nav-list .btn.on { background: rgba(243,212,138,.35); border-color: var(--gold); }
+.info-tempat.map-grid { grid-template-columns: minmax(240px, 1fr) minmax(280px, 1fr); }
+@media (max-width: 720px) { .info-tempat.map-grid { grid-template-columns: minmax(0, 1fr); } .jenis { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .jenis button { flex: none; } }
+.mission .goal:not(.floor) { flex-wrap: wrap; white-space: nowrap; }
+.mission .goal:not(.floor) .nav-cancel { margin-left: 0; }

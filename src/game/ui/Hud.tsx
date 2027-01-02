@@ -23,6 +23,7 @@ import { LangkahBar } from './Langkah'
 import { AdzanTanda } from './Adzan'
 import { Subtitle } from './Subtitle'
 import { StoryChip } from './Journal'
+import { InfoChip } from './InfoChip'
 import { COMPANION_LINES, PRAY_ADAB, companionCue, hasCompanion, type CompanionCue } from '../logic/companion'
 
 const TWO_PI = Math.PI * 2
@@ -199,6 +200,7 @@ export function Hud() {
           <button className="icon" aria-label="Jeda" title="Jeda (Esc)" onClick={pause}>⏸</button>
         </div>
       </div>
+      {!practice && p !== 'tawaf' && p !== 'sai' && <InfoChip />}
 
       {!guide && (p === 'tawaf' || p === 'sai') && (
         <div className="card laps practice-card">
