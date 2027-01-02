@@ -2167,7 +2167,7 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjidil Haram per lantai, 4: lantai atas (2027-01-02 WIB)
 
-Cabang `claude/haram-lantai-atas`, menunggu persetujuan pemilik. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 86 menjadi 90 persen (sementara).
+Cabang `claude/haram-lantai-atas` (PR 51), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 86 menjadi 90 persen (sementara).
 
 - **Deret relung di atas teras** (`config/lantaiAtas.ts`, `render/haram/lantaiAtasGeo.ts`, `lantaiAtasTex.ts`) menurut gambar F11: petak ±3 m berpilaster putih, relung lancip berkerawang krem, jendela kisi di atas panel cokelat, mahkota bergigi, dan marmer biru di puncaknya. Menggantikan lengkung putih-emas; celah langit di sudut cincin tertutup pilar segi delapan. Di gambar hampir semua petak tertutup; di sini tiga petak tengah tiap modul terbuka supaya orang bisa lewat dan Ka'bah terlihat.
 - **Ruang salat lantai atas**: dinding dalam dan punggung keempat gerbang berlapis marmer berpanel dengan jendela kerawang dan pita hijau emas, dan tiang bangunan lama berkepala sarang tawon di semua jarak. Hiasan ini **rancangan simulasi**, senada dengan serambi lantai dasar; foto acuannya belum ada.

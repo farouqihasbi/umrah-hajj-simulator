@@ -34,7 +34,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 1. **Lantai Mataf**: selesai dan tayang.
 2. **Lantai dasar**: selesai dan tayang. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
 3. **Mezanin** (sudah tayang, PR 50). Tidak ada gambar acuannya, jadi hiasannya rancangan simulasi dan tidak ikut dinilai.
-4. **Lantai atas** (selesai dikerjakan, menunggu persetujuan): deret relung di atas teras, pagar lubang, pita bibir atap, tiang lampu, dan isi ruang salat atas.
+4. **Lantai atas** (sudah tayang, PR 51): deret relung di atas teras, pagar lubang, pita bibir atap, tiang lampu, dan isi ruang salat atas.
 5. **Atap**: menara, blok mesin, pagar puncak gerbang.
 
 **Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya. Tingkat lengkung putih-emas di atas teras sudah diganti deret relung menurut gambar F11; bila pemilik lebih suka bentuk lama, tinggal dikembalikan.
