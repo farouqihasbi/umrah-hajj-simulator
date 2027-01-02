@@ -72,7 +72,7 @@ test('lanjut usia: membungkuk, sebagian bertongkat; petugas, mutawwif dan jamaah
 
 test('ketiga berkas dikompres meshopt dan kecil', () => {
   const dir = join(import.meta.dir, '../../../../public/assets/characters')
-  for (const [name, kb] of [['minifig.glb', 700], ['minifig_crowd.glb', 440], ['kursi_roda.glb', 120]] as const) {
+  for (const [name, kb] of [['minifig.glb', 720], ['minifig_crowd.glb', 440], ['kursi_roda.glb', 120]] as const) {
     const b = readFileSync(join(dir, name))
     expect(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired).toContain('EXT_meshopt_compression')
     expect(b.length).toBeLessThan(kb * 1024)
@@ -276,13 +276,13 @@ test('kerumunan turun ke sujud dan bangkit darinya: kaki tidak bergeser, lutut d
   expect(seen).toBe(2)
 })
 
-test('karakter utama: ujung kaki dan kain lipat hanya bergerak di klip Salat, jari hanya di klip itu dan klip yang memegang sesuatu, jadi berkasnya tetap kecil', () => {
+test('karakter utama: kain lipat hanya bergerak di klip Salat, ujung kaki di klip itu dan klip berjalan, jari hanya di klip itu dan klip yang memegang sesuatu, jadi berkasnya tetap kecil', () => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
   const uses = (a: { channels: { target: { node: number } }[] }) => new Set(a.channels.map((c) => j.nodes[c.target.node].name as string).filter((n) => /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu|toe|paha|lipat|kain)_/.test(n)))
   const grip: Record<string, string> = { IdleL: 'R', WalkL: 'R', Push: 'LR', PushR: 'LR', PushIdle: 'LR', CarryBag: 'L', CarryBagR: 'L', RaiseFlag: 'R', PullSuitcase: 'R', PullSuitcaseR: 'R', HoldSuitcase: 'R', Drink: 'R' }
   for (const a of j.animations) {
     const u = uses(a)
     if (a.name === 'Salat') expect(u.size).toBe(12)
-    else { for (const n of u) expect(grip[a.name]?.includes(n.at(-1)!) && /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu)_/.test(n), `${a.name} ${n}`).toBe(true); for (const t of grip[a.name] ?? '') for (const n of ['jari_', 'telunjuk_', 'tengah_', 'manis_', 'kecil_', 'jempol_', 'ibu_']) expect(u.has(n + t), `${a.name} ${n}${t}`).toBe(true) }
+    else { const walks = /^(Walk|Push|CarryBag|PullSuitcase)[RL]?$/.test(a.name); expect(u.has('toe_L') && u.has('toe_R'), a.name).toBe(walks); for (const n of u) if (!n.startsWith('toe_')) expect(grip[a.name]?.includes(n.at(-1)!) && /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu)_/.test(n), `${a.name} ${n}`).toBe(true); for (const t of grip[a.name] ?? '') for (const n of ['jari_', 'telunjuk_', 'tengah_', 'manis_', 'kecil_', 'jempol_', 'ibu_']) expect(u.has(n + t), `${a.name} ${n}${t}`).toBe(true) }
   }
 })

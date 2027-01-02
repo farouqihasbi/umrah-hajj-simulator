@@ -2393,14 +2393,24 @@ Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pem
 
 ## Tangan menggenggam (2027-01-02)
 
-Cabang `claude/genggaman`, menunggu persetujuan pemilik. Putaran kedua: pemilik meminta kekurangannya diperbaiki dulu sebelum ditayangkan.
+Cabang `claude/genggaman`, menunggu persetujuan pemilik. Putaran kedua: kekurangannya diperbaiki dulu. Putaran ketiga: pemilik menyebut bentuk jari, cara memegang, dan gerak berjalan masih kurang; lihat juga bagian "Gerak berjalan" di bawah.
 
 - **Sebelumnya** tangan yang memegang tongkat, gagang kursi roda, bendera, tas dan gelas tetap terbuka: bendanya hanya menempel di telapak. Gagang koper malah 17 cm lebih rendah daripada tangannya.
-- **Tulang baru** (`TULANG_TANGAN` di `build_human.py`): buku tengah tiap jari sendiri-sendiri (`telunjuk_`, `tengah_`, `manis_`, `kecil_`) dan dua ruas jempol (`jempol_`, `ibu_`). Bobotnya dibagi `bobot_jari`; jaring tangan dan jumlah segitiganya tidak berubah.
+- **Tulang baru** (`TULANG_TANGAN` di `build_human.py`): buku tengah tiap jari sendiri-sendiri (`telunjuk_`, `tengah_`, `manis_`, `kecil_`) buku ujungnya (`<jari>_ujung_`, hanya tokoh), dan dua ruas jempol (`jempol_`, `ibu_`). Bobotnya dibagi `bobot_jari`. Jari tokoh kini bersisi 8 (446 segitiga satu tangan, sebelumnya 315); gantinya rambut, ransel, tas, ikat pinggang dan tali kartu dikurangi, jadi satu tokoh tetap paling banyak 5.000. Kuku dan garis buku jari dilukis di shader kulit (`NAILS` di `fabric.ts`), tanpa segitiga.
 - **Kepalan** (`KEPAL`): sudut tiap jari dihitung dari sendi jari Rhino (`tools/rhino/jari.py`), supaya sumbu tiap ruas berjarak tebal jari ditambah jari-jari batang dari poros batangnya; jempol menyilang di atas batang lalu menutup telunjuk. `pegang` mencari sudut bahu, siku, putaran lengan bawah dan tekuk pergelangan supaya kepalannya tepat di gagang dan searah dengannya.
 - **Klip yang menggenggam** ada di `GENGGAM`; hanya klip itu yang membawa jalur gerak jari. Tas tangan dijinjing pada klip mana pun: jari kirinya ditutup di `Character.tsx`. Lansia tanpa tongkat memakai klip lansia yang sama dengan tangan kanan terbuka.
-- **Ujung tongkat menapak** (`tancap`, di kerumunan `caneArm` di `render/people/grasp.ts`): selama kaki kiri menapak ujungnya di lantai, lalu diangkat sampai 4,5 cm dan dipindah ke depan bersama ayunan kaki itu. Siku dan pergelangan dicari dengan Newton; gagangnya dinaikkan supaya siku tidak pernah tertekuk ke arah yang salah.
+- **Ujung tongkat menapak** (`tancap`, di kerumunan `caneArm` di `render/people/grasp.ts`): ujungnya diam di lantai sekitar setengah langkah selama kaki kiri menapak, lalu diangkat sampai 4,5 cm dan dipindah ke depan bersama ayunan kaki itu. Siku dan pergelangan dicari dengan Newton; gagangnya dinaikkan supaya siku tidak pernah tertekuk ke arah yang salah.
 - **Kerumunan**: lansia bertongkat menggenggam lewat shader, di dua tingkat detail terdekat (sampai sekitar 14 m). Di tingkat kedua keempat jari menutup bersama. Selama shalat tongkatnya diletakkan (sebelumnya tetap menempel saat berdiri dan rukuk).
 - **Kursi roda**: gagang lebih ramping dan menurun ke arah pendorong; pendorong setinggi 1,68 m dan berdiri 0,72 m di belakang pusat kursi (`CHAIR_GRIP`); penumpang maju 5 cm supaya kainnya tidak menembus sandaran. **Koper**: gagang tarik lebih panjang dan sampai ke tangan (`LUGGAGE`).
 - **Diuji** (`grasp.test.ts`) dari berkas yang dikirim ke pemain: sepanjang langkah kepalan paling jauh 1,2 cm dari gagang kursi roda dan 2,5 cm dari gagang koper; ujung tongkat paling dalam 0,8 cm di bawah lantai dan paling tinggi 1,2 cm selama menapak. Contohnya ada di `?barisan=1`.
-- **Kekurangan**: bentuk genggaman PERKIRAAN, tanpa foto acuan. Pangkal keempat jari masih satu sendi, dan buku ujung jari tidak menekuk sendiri. Lebih jauh dari sekitar 14 m tangan tetap terbuka. Belum diuji di HP sungguhan dan Safari.
+- **Kekurangan**: bentuk genggaman PERKIRAAN, tanpa foto acuan. Pangkal keempat jari masih satu sendi. Lebih jauh dari sekitar 14 m tangan tetap terbuka. Belum diuji di HP sungguhan dan Safari.
+
+## Gerak berjalan (2027-01-03)
+
+Cabang `claude/genggaman`, menunggu persetujuan pemilik bersama tangan menggenggam.
+
+- **Sebelumnya** kaki berayun sebagai sinus: telapak tergelincir, tidak menapak dari tumit, dan irama kerumunan dihitung dari waktu, bukan dari jarak. Selain itu Blender menulis bingkai pertama klip pada detik 1/30, jadi setiap klip berulang berhenti satu bingkai tiap putaran.
+- **Rumusnya** di `tools/blender/langkah.py`: letak telapak ditentukan dulu (tumit mendarat, rata, tumit terangkat dengan jari kaki menekuk, diayun), baru sudut pinggul dan lutut dihitung. Dipakai klip `Walk`, `WalkR`, `WalkL`, `Push`, `PushR`, `CarryBag`, `CarryBagR`, `PullSuitcase`, `PullSuitcaseR` (`jalan` di `build_human.py`).
+- **Kerumunan** memakai rumus yang sama sebagai deret Fourier (`src/game/data/langkah.json`, ditulis `langkah.py`; `render/people/gait.ts`). Fase dan besar langkah dihitung dari perpindahan orangnya di `Figures.set`; argumen `phase` tinggal berarti berjalan (bukan 0) atau berdiri. Naik-turun badan dihitung di sana juga, jadi pemanggil mengirim tinggi lantai saja.
+- **Diuji** (`gait.test.ts`): pangkal jari kaki tokoh yang menapak bergeser kurang dari 2 cm pada kesembilan klip, kerumunan kurang dari 5 cm.
+- **Kekurangan**: sudut sendinya mendekati orang berjalan biasa tetapi PERKIRAAN, bukan rekaman gerak. Pemain berjalan 3,2 m/dtk (`PLAYER.walk`), lebih cepat daripada orang berjalan (sekitar 1,2), jadi kakinya masih tergelincir; irama klipnya dibatasi 1,9 kali. Klip lari (`Jog`, `JogR`) belum diubah. Belum diuji di HP sungguhan dan Safari.

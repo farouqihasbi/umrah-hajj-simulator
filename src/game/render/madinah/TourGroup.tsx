@@ -170,7 +170,7 @@ export function TourGroup() {
       if (riding(id) || !shown(k + 1)) { n.x = 1e6; f?.set(k, q.x, HIDDEN, q.z, 0, 0); continue }
       if (b && b.ids.includes(id)) {
         n.x = b.from[0] + (door[0] - b.from[0]) * u; n.z = b.from[1] + (door[1] - b.from[1]) * u
-        f?.set(k, n.x, Math.abs(Math.sin(wph)) * 0.03, n.z, toDoor, wph)
+        f?.set(k, n.x, 0, n.z, toDoor, wph)
         continue
       }
       if (lostAt && lost!.npc === id && interrupted(party, id)) {
@@ -181,11 +181,11 @@ export function TourGroup() {
       if (ic.back && ic.back.id === id) {
         const v = Math.min(1, ic.back.t / ic.back.dur)
         n.x = ic.back.from[0] + (q.x - ic.back.from[0]) * v; n.z = ic.back.from[1] + (q.z - ic.back.from[1]) * v
-        f?.set(k, n.x, Math.abs(Math.sin(wph)) * 0.03, n.z, Math.atan2(q.x - ic.back.from[0], q.z - ic.back.from[1]), wph)
+        f?.set(k, n.x, 0, n.z, Math.atan2(q.x - ic.back.from[0], q.z - ic.back.from[1]), wph)
         continue
       }
       n.x = q.x; n.z = q.z
-      f?.set(k, q.x, moving ? Math.abs(Math.sin(ph + k * 1.7)) * 0.03 : 0, q.z, q.heading, moving ? ph + k * 1.7 : 0)
+      f?.set(k, q.x, 0, q.z, q.heading, moving ? ph + k * 1.7 : 0)
     }
     f?.commit()
     if (PAIR) {

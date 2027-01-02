@@ -34,8 +34,9 @@ function Copies() {
   useFrame(({ clock }) => {
     const f = fig.current, t = clock.elapsedTime
     if (!f) return
-    for (let i = 0; i < 5; i++) f.set(i, i * 1.3 - 3.25, 0, 6, 0, t * 5)
-    f.set(5, 3.25, 0, 6, 0, t * 8.5, 1)
+    // berjalan sungguhan dari z = 6 ke 11 lalu mulai lagi: langkahnya dihitung dari perpindahannya
+    for (let i = 0; i < 5; i++) f.set(i, i * 1.3 - 3.25, 0, 6 + ((t * (0.7 + i * 0.12)) % 5), 0, 1)
+    f.set(5, 3.25, 0, 6 + ((t * 1.8) % 5), 0, 1, 1)
     steps.forEach((s, k) => { f.set(6 + k, 4.9 + k * 1.3, 0, 6, Math.PI, 0); f.pose(6 + k, PRAY_POSE[s]) })
     ;[10, 11].forEach((i) => { f.set(i, 4.9 + (i - 6) * 1.3, 0, 6, Math.PI, 0); f.pose(i, PRAY_POSE.qiyam) })   // sedekap pada abaya dan gamis
     ;[12, 13].forEach((i, k) => f.set(i, -5.2 - k * 1.3, 0, 6, 0, 0))   // berdiri bertongkat

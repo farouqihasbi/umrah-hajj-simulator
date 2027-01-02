@@ -1,5 +1,6 @@
 'use client'
-import { CANE, GRASP, THUMB, caneArm, caneWalk } from './grasp'
+import { GRASP, THUMB, caneArm, caneWalk } from './grasp'
+import { ARM_SWING, GAIT_GLSL, advance, bodyDrop, newWalk } from './gait'
 import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
@@ -14,7 +15,7 @@ import { UNDER_HIJAB, sink } from './fabric'
 import { CROWD_URL, hijabHem, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
-  /** letakkan orang ke-i; ry = arah hadap, phase = fase langkah, jog = 1 bila berlari kecil (langkah lebih lebar, siku menekuk) */
+  /** letakkan orang ke-i; ry = arah hadap; phase bukan 0 = sedang berjalan (nilainya hanya fase awal: langkahnya dihitung dari perpindahannya, gait.ts); jog = 1 bila berlari kecil (langkah lebih lebar, siku menekuk) */
   set: (i: number, x: number, y: number, z: number, ry: number, phase: number, jog?: number) => void
   /** sikap badan orang ke-i (gerakan shalat, data/haramPrayer.ts), dipanggil sesudah `set`: badannya ikut turun dan maju menurut lipatan kakinya. Bawaan = berdiri */
   pose: (i: number, p: PrayBody) => void
@@ -147,8 +148,6 @@ const TINTED = new Set(['hair', 'hijab', 'cloth', 'vest', 'leg'])
 
 /** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah, telapak tangan, pangkal jari, buku tengah keempat jari, pangkal dan buku jempol; kiri lalu kanan */
 const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R', 'palm_L', 'palm_R', 'jari_L', 'jari_R', 'telunjuk_L', 'telunjuk_R', 'tengah_L', 'tengah_R', 'manis_L', 'manis_R', 'kecil_L', 'kecil_R', 'jempol_L', 'jempol_R', 'ibu_L', 'ibu_R']
-/** ayunan kaki maksimum (radian); sama dengan klip jalan berkain panjang karakter utama */
-const STRIDE = 0.33
 interface Rig { piv: THREE.Vector3[]; idx: number[]; /** sendi pinggul, nomor tulang kain bawah dan tulang pinggul */ hip: THREE.Vector3; skirt: number; hips: number; /** sendi leher dan nomor tulang kepala */ neck: THREE.Vector3; head: number }
 let _rig: Rig | null = null
 /** letak sendi serta nomor tulangnya, dibaca dari rangka model */
@@ -162,7 +161,7 @@ function rigOf(scene: THREE.Object3D): Rig {
 }
 /**
  * bahan kerumunan: kaki (paha, lutut, telapak) dan lengan (bahu, siku) diayun di shader memakai bobot tulang model, sama seperti rangka
- * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap, berlari kecil). Bertongkat: siku kanan di urutan ketiga dan -(1 + tekuk pergelangan) di urutan keempat; lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
+ * karakter utama. `aSwing` = (sinus, cosinus fase langkah dikali besar langkahnya, tangan bersedekap, berlari kecil). Bertongkat: siku kanan di urutan ketiga dan -(1 + tekuk pergelangan) di urutan keempat; lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
  * `aPose` = (badan membungkuk, paha, lengan, lutut) untuk gerakan shalat. Normal ikut diputar supaya pencahayaannya benar.
  */
 function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
@@ -176,6 +175,7 @@ vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y 
 vec3 rotY(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }
 vec3 rotZ(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z); }
 vec3 rotA(vec3 q, vec3 k, float g) { return q * cos(g) + cross(k, q) * sin(g) + k * dot(k, q) * (1. - cos(g)); }
+${GAIT_GLSL}
 // w = 1: titik (berputar terhadap sendi); w = 0: arah (normal)
 vec3 swingBone(vec3 p, float idx, float w) {
   if (abs(idx - uHips) < 0.5) return p;
@@ -185,13 +185,13 @@ vec3 swingBone(vec3 p, float idx, float w) {
     int s = i - (i / 2) * 2;                 // 0 kiri, 1 kanan
     float sg = s == 0 ? 1. : -1.;
     if (i < 6) {
-      float th = -sg * aSwing.x * ${STRIDE.toFixed(2)} * (1. + .45 * jog) + aPose.y;
-      float kn = aPose.w + (.72 + .4 * jog) * pow(max(0., sg * (aSwing.y * .94 - aSwing.x * .34)), 1.5);
-      if (i >= 4) { vec3 a = uPiv[4 + s] * w; p = a + rotX(p - a, mix(-(th + kn) * .5, ${FOOT_LAID.turn.toFixed(2)}, smoothstep(${FOOT_LAID.from.toFixed(1)}, ${FOOT_LAID.to.toFixed(1)}, aPose.w))); }
+      float k = length(aSwing.xy); vec3 lw = k > .001 ? legWalk(sg * aSwing.x / k, -sg * aSwing.y / k) * k : vec3(0.);
+      float th = -lw.x * (1. + .15 * jog) + aPose.y, kn = aPose.w + lw.y * (1. + .35 * jog);
+      if (i >= 4) { vec3 a = uPiv[4 + s] * w; p = a + rotX(p - a, mix(k > .001 ? -lw.z - th - kn : -(th + kn) * .5, ${FOOT_LAID.turn.toFixed(2)}, smoothstep(${FOOT_LAID.from.toFixed(1)}, ${FOOT_LAID.to.toFixed(1)}, aPose.w))); }
       if (i >= 2) { vec3 k = uPiv[2 + s] * w; p = k + rotX(p - k, kn); }
       vec3 l = uPiv[s] * w; return l + rotX(p - l, th);
     }
-    float am = sg * aSwing.x * (.34 + .22 * jog) + aPose.z, f = grasp ? 0. : aSwing.z;
+    float am = sg * aSwing.x * (${ARM_SWING.toFixed(2)} + .22 * jog) + aPose.z + (grasp && s == 0 ? .25 : 0.), f = grasp ? 0. : aSwing.z;
     float el = -.25 - f * 1.35 - jog * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * clamp((aPose.x - ${SUJUD_ARM.from.toFixed(2)}) / ${(PRAY_POSE.sujud.bend - SUJUD_ARM.from).toFixed(3)}, 0., 1.);
     if (grasp && s == 1) el = aSwing.z;
     // jari tangan kanan melingkari gagang tongkat (hanya dua tingkat terdekat yang jarinya punya bobot sendiri)
@@ -241,8 +241,7 @@ vec3 swingAll(vec3 p, float w) {
 /** sikap jamaah lanjut usia: badan membungkuk; dengan tongkat lengannya agak ke depan supaya tongkatnya tegak (sama dengan klip `IdleL` di build_human.py) */
 const ELDER_POSE = { cane: [0.22, 0, -0.3, 0], plain: [0.13, 0, -0.1, 0] }
 const LONE = new THREE.Color()
-/** jarak pinggul ke telapak (m), untuk panjang geseran kaki yang melangkah */
-const LEG = 0.83
+const now = () => performance.now() / 1000
 const yz = (v: THREE.Vector3) => [v.y, v.z] as const
 
 /**
@@ -260,14 +259,14 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
     const people = Array.from({ length: count }, (_, i) => {
       const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false)
       const parts = buckets.map((lv, a) => lv.flatMap((b, k) => { if (b.part !== 'body' && !show[b.part]) return []; cap[a][k]++; return [k] }))
-      return { l, tint: tintFor(l), parts, stride: (show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1) * (l.elder ? 0.6 : 1), sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3), step: null as ReturnType<typeof caneWalk> | null }
+      return { l, tint: tintFor(l), parts, stride: (show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.78 : 1) * (l.elder ? 0.66 : 1), sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3), walk: newWalk(i * 1.7) }
     })
     const mats = new Float32Array(count * 16), swing = new Float32Array(count * 4), pose = new Float32Array(count * 4), lod = new Int8Array(count).fill(-1)
     people.forEach((p, i) => { mats[i * 16 + 13] = -60; if (p.l.elder) pose.set(p.l.cane ? ELDER_POSE.cane : ELDER_POSE.plain, i * 4) })
     const rig = rigOf(gltf.scene), group = new THREE.Group()
-    // tongkat: siku dan pergelangan saat berdiri, dan sepanjang satu langkah (panjang langkahnya menurut busana)
-    const arm = { hip: yz(rig.hip), shoulder: yz(rig.piv[7]), elbow: yz(rig.piv[9]), wrist: yz(rig.piv[11]) }, stand = caneArm(arm, 0, 0, 0, 0), walks = new Map<number, ReturnType<typeof caneWalk>>()
-    const strideCane = (k: number) => walks.get(k) ?? walks.set(k, caneWalk(arm, LEG * STRIDE * k, CANE.sway * k)).get(k)!
+    // tongkat: siku dan pergelangan saat berdiri, dan sepanjang satu langkah menurut besar langkahnya
+    const arm = { hip: yz(rig.hip), shoulder: yz(rig.piv[7]), elbow: yz(rig.piv[9]), wrist: yz(rig.piv[11]) }, stand = caneArm(arm, 0, 0), walks = new Map<number, ReturnType<typeof caneWalk>>()
+    const strideCane = (k: number) => { const n = Math.round(k * 50); return walks.get(n) ?? walks.set(n, caneWalk(arm, n / 50)).get(n)! }
     const draw = buckets.map((lv, a) => lv.map((b, k) => {
       const n = cap[a][k]
       if (!n) return null
@@ -293,10 +292,9 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const p = crowd.people[i]
       if (!p) return
       T.e.set(0, ry, 0); T.q.setFromEuler(T.e); T.s.set(p.sx, p.sy, p.sx)
-      // saat kaki terentang badan turun sedikit supaya telapak tetap di lantai (pemanggil menambah ayunan naik 3 cm).
-      // langkah pemakai jubah, izar, dan lansia lebih pendek supaya kain tidak tertarik meruncing
-      const sn = phase ? Math.sin(phase) * p.stride : 0, cs = phase ? Math.cos(phase) * (p.l.elder ? 0.6 : 1) : 0
-      T.p.set(x, y - Math.abs(sn) * 0.073 * p.sy, z)
+      // langkah pemakai jubah, izar, dan lansia lebih pendek supaya kain tidak tertarik meruncing; badan naik-turun supaya telapak yang menapak tepat di lantai
+      const w = advance(p.walk, x, z, now(), phase !== 0, p.stride * (1 + 0.15 * jog), p.sy), sn = Math.sin(w.phase) * w.k, cs = Math.cos(w.phase) * w.k
+      T.p.set(x, y - (w.k ? bodyDrop(w.phase, w.k) * p.sy : 0), z)
       T.m.compose(T.p, T.q, T.s).toArray(crowd.mats, i * 16)
       const o = i * 4
       crowd.swing[o] = sn; crowd.swing[o + 1] = cs; crowd.swing[o + 3] = phase ? jog : 0
@@ -328,7 +326,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       const p = people[i], a = (lod[i] = crowdLod(dist, lod[i], k))
       // tongkat digenggam selama lengannya dalam sikap bertongkat; selama shalat tongkatnya diletakkan
       const holds = !!p.l.cane && swing[i * 4 + 2] < 0.1 && Math.abs(pose[i * 4 + 2] - ELDER_POSE.cane[2]) < 0.02, sn = swing[i * 4], cs = swing[i * 4 + 1]
-      const cane = !holds ? null : sn || cs ? (p.step ??= crowd.strideCane(p.stride))(sn / p.stride, cs / 0.6) : crowd.stand
+      const cane = !holds ? null : sn || cs ? crowd.strideCane(p.walk.k)(p.walk.phase) : crowd.stand
       for (const b of p.parts[a]) {
         const d = draw[a][b]!
         if (d.b.part === 'tongkat' && !cane) continue

@@ -19,7 +19,7 @@ const URL = CHARACTER_URL
 /** tinggi model di berkas dan tinggi karakter di dunia (m) untuk skala tinggi badan 1 */
 const MODEL_H = 1.68
 /** tulang jari tangan kiri, dan klip yang menggerakkannya sendiri (`GENGGAM` di build_human.py) */
-const FIST_L = ['jari_L', 'telunjuk_L', 'tengah_L', 'manis_L', 'kecil_L', 'jempol_L', 'ibu_L'], OWN_LEFT = /^(CarryBag|Push)/
+const FIST_L = ['jari_L', ...['telunjuk', 'tengah', 'manis', 'kecil'].flatMap((n) => [n + '_L', n + '_ujung_L']), 'jempol_L', 'ibu_L'], OWN_LEFT = /^(CarryBag|Push)/
 export const CHAR_H = 1.68
 let nextSeed = 1
 
@@ -152,7 +152,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     else if (push) name = v > 0.25 ? 'Push' + R : 'PushIdle'
     else if (old) name = v > 0.25 ? 'WalkL' : pose && pose !== 'Wait' ? pose : 'IdleL'
     else if (v > 4.2) name = 'Jog' + R
-    else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag ? 'CarryBag' : 'Walk') + R
+    else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag || show.handbag ? 'CarryBag' : 'Walk') + R
     else if (pose) name = pose
     else if (luggage) name = 'HoldSuitcase'
     if (p < 0 && act?.current && actions[act.current]) name = act.current
@@ -173,7 +173,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     }
     // klip shalat mengikuti detik dari misi, jadi gerakan dan bilah kemajuannya selalu sama
     if (next && name === 'Salat') { next.timeScale = 0; next.time = Math.min(p, SALAT_LEN) }
-    else if (next) next.timeScale = name === 'WalkL' ? Math.max(0.6, Math.min(2.6, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.6, Math.min(2.4, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+    else if (next) next.timeScale = name === 'WalkL' ? Math.max(0.5, Math.min(1.9, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.5, Math.min(1.9, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.5, Math.min(1.9, v / (R ? 1.15 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
   })
 
   // sesudah klipnya (useAnimations terdaftar lebih dulu, jadi sudah dijalankan pada frame ini)
@@ -192,7 +192,7 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
           <mesh position={[0, 0.31, -0.02]} castShadow><boxGeometry args={[0.36, 0.56, 0.24]} /><meshStandardMaterial color="#3f5a72" roughness={0.45} /></mesh>
           <mesh position={[0, 0.31, -0.145]}><boxGeometry args={[0.28, 0.44, 0.02]} /><meshStandardMaterial color="#35495c" roughness={0.5} /></mesh>
           {[-0.09, 0.09].map((x) => <mesh key={x} position={[x, 0.805, 0.06]}><boxGeometry args={[0.016, 0.45, 0.016]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>)}
-          <mesh position={[0, ...LUGGAGE.grip]}><boxGeometry args={[0.21, 0.026, 0.026]} /><meshStandardMaterial color="#2b2a28" roughness={0.5} /></mesh>
+          <mesh position={[0, ...LUGGAGE.grip]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.0138, 0.0138, 0.21, 10]} /><meshStandardMaterial color="#2b2a28" roughness={0.5} /></mesh>
           {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0.0, 0.07]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.045, 0.045, 0.04, 12]} /><meshStandardMaterial color="#1c1b19" roughness={0.6} /></mesh>)}
         </group>
       )}

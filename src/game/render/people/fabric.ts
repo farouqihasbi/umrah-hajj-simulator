@@ -72,6 +72,27 @@ const INNER: Partial<Record<FoldNode, string>> = {
   robe_f: 'smoothstep(uHem - .04, uHem + .04, position.y) * (1. - smoothstep(.13, .18, abs(position.x)))',
 }
 // h = tinggi permukaan (meter); shade = pengali warna
+/** buku tengah, buku ujung dan ujung tiap jari kiri [ke luar, atas, ke depan] dalam milimeter dari pergelangan, lalu setengah lebar dan setengah tebal jarinya di kuku; dari tools/rhino/jari.py */
+const FINGERS: [number[], number[], number[], number, number][] = [
+  [[-1.7, -124.8, 32.1], [-8.3, -146.3, 33.3], [-15.9, -162.6, 34.2], 6.9, 6.2], [[-3.2, -130.6, 10.3], [-12.3, -154.4, 10.4], [-21.8, -170.9, 10.6], 7, 6.3],
+  [[-5.3, -124.3, -11.7], [-15.2, -145.5, -12.7], [-25.8, -160.7, -13.3], 6.6, 6], [[-6.4, -108.5, -31.9], [-15, -124.8, -33.7], [-24.6, -136.9, -35.1], 5.7, 5.2],
+  [[-7, -52, 39], [-6.5, -79, 51.5], [-6, -101, 58], 8.8, 7.4],
+]
+/** kuku dan garis buku jari, dilukis di permukaan kulit dari letak titiknya pada pose diam; kiri dan kanan cerminan */
+const NAILS = (() => {
+  const P = ([x, y, z]: number[]) => new THREE.Vector3(232 + x, 846 + y, 28 + z).multiplyScalar(0.001), v = (a: THREE.Vector3) => `vec3(${a.toArray().map((q) => q.toFixed(5)).join(', ')})`
+  return `vec3 hp = vec3(abs(vRest.x), vRest.yz);` + FINGERS.map(([a, b, c, w, t]) => {
+    const A = P(a), B = P(b), C = P(c), dir = C.clone().sub(B).normalize(), side = new THREE.Vector3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), back = side.clone().cross(dir).normalize()
+    if (back.x < 0) back.negate()
+    const at = B.clone().lerp(C, 0.78).addScaledVector(back, t * 0.001), shaft = B.clone().sub(A).normalize()
+    return ` { vec3 q = hp - ${v(at)}; vec2 u = vec2(dot(q, ${v(side)}) / ${(w * 0.00078).toFixed(5)}, dot(q, ${v(dir)}) / .0066); float up = smoothstep(-.0045, -.0025, dot(q, ${v(back)})), e = pow(abs(u.x), 2.6) + pow(abs(u.y), 3.2), aa = px * 260.;
+      float nail = up * (1. - smoothstep(1. - aa, 1. + aa, e)), rim = up * exp(-pow((e - 1.08) / .22, 2.)) * near_, free_ = smoothstep(.72, .86, u.y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .82 + mix(vec3(.16, .085, .075), vec3(.24, .21, .18), free_), nail * .75); shade *= 1. - .22 * rim; h = mix(h, .0006, nail);
+      float j1 = dot(hp - ${v(B)}, ${v(dir)}), j2 = dot(hp - ${v(A)}, ${v(shaft)}), near2 = 1. - smoothstep(.010, .012, length(hp - ${v(B)})), near3 = 1. - smoothstep(.010, .012, length(hp - ${v(A)}));
+      shade *= 1. - .16 * near_ * (near2 * exp(-pow(j1 / .0009, 2.)) + near3 * (exp(-pow((j2 - .0016) / .0008, 2.)) + exp(-pow((j2 + .0016) / .0008, 2.)))); }`
+  }).join('')
+})()
+
 const BODY: Record<Kind, string> = {
   cloth: `float near_ = 1. - smoothstep(.0008, .0030, px); float big = fn3(vRest * 34.);
     float loop = fn3(vRest * vec3(520., 420., 520.)); h = (loop * .0011 * near_ + big * .0016); shade = 1. - .10 * (1. - loop) * near_ - .05 * (1. - big);`,
@@ -104,7 +125,8 @@ const BODY: Record<Kind, string> = {
     float strand = fn3(vec3(an * 46., vRest.y * 26., length(vRest.xz) * 40.)) * .6 + fn3(vec3(an * 120., vRest.y * 40., 3.)) * .4;
     h = strand * .0024 * near_; shade = .62 + .85 * strand * near_ + .38 * (1. - near_);`,
   skin: `float near_ = 1. - smoothstep(.0008, .0035, px); float big = fn3(vRest * 30.), pore = fn3(vRest * 640.);
-    h = pore * .00022 * near_; shade = .95 + .08 * big - .03 * pore * near_;`,
+    h = pore * .00022 * near_; shade = .95 + .08 * big - .03 * pore * near_;
+    if (vRest.y < .80 && vRest.y > .62 && px < .004) { ${NAILS} }`,
 }
 
 /**

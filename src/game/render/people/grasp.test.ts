@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { ARM_SWING, caneStep, strideLength } from './gait'
 import { CANE, CHAIR_GRIP, GRASP, LUGGAGE, THUMB, caneArm, caneTip, caneWalk } from './grasp'
 
 // diukur dari berkas yang benar-benar dikirim ke pemain
@@ -18,7 +19,7 @@ const turn = (n: string) => gltf.scene.getObjectByName(n)!
 /** poros genggaman satu tangan: titik tengah dan arahnya; `KEPAL['batang']` di build_human.py */
 function fist(s: 'L' | 'R') {
   const i = skin.skeleton.bones.findIndex((o) => o.name === 'palm_' + s), m = skin.skeleton.bones[i].matrixWorld.clone().multiply(skin.skeleton.boneInverses[i])
-  return { at: new THREE.Vector3((s === 'L' ? 1 : -1) * 0.2067, 0.7817, 0.028).applyMatrix4(m), dir: new THREE.Vector3(0, 0, 1).transformDirection(m) }
+  return { at: new THREE.Vector3((s === 'L' ? 1 : -1) * 0.2078, 0.779, 0.028).applyMatrix4(m), dir: new THREE.Vector3(0, 0, 1).transformDirection(m) }
 }
 const near = (f: ReturnType<typeof fist>, at: THREE.Vector3, dir: THREE.Vector3, tag: string, m = 0.012, deg = 14) => {
   expect(f.at.distanceTo(at), `letak ${tag}`).toBeLessThan(m); expect(THREE.MathUtils.radToDeg(Math.acos(Math.min(1, Math.abs(f.dir.dot(dir.clone().normalize()))))), `arah ${tag}`).toBeLessThan(deg)
@@ -51,9 +52,8 @@ test('tongkat: gagangnya di dalam kepalan; saat berdiri mendatar dan ujungnya di
 test('tongkat saat berjalan: menapak selama kaki kiri menapak, tidak masuk ke lantai, lalu diangkat beberapa senti', () => {
   let high = 0
   for (let i = 0; i < 24; i++) {
-    const k = i / 24; pose('WalkL', k); const t = lowest(canePoints()); high = Math.max(high, t.y)
-    expect(t.y, `tidak masuk lantai ${k}`).toBeGreaterThan(-0.008)
-    if (k >= 0.25 && k <= 0.75) expect(t.y, `menapak ${k}`).toBeLessThan(0.012)   // di antara dua kunci gerak ujungnya sedikit terangkat
+    const k = i / 24, step = caneStep(k - 0.25).up; pose('WalkL', k); const t = lowest(canePoints()); high = Math.max(high, t.y)
+    expect(t.y, `tidak masuk lantai ${k}`).toBeGreaterThan(-0.01); if (!step) expect(t.y, `menapak ${k}`).toBeLessThan(0.012)
     expect(fist('R').at.y, `tinggi tangan ${k}`).toBeGreaterThan(0.65)
   }
   expect(high).toBeGreaterThan(0.03); expect(high).toBeLessThan(0.07)
@@ -62,19 +62,19 @@ test('tongkat saat berjalan: menapak selama kaki kiri menapak, tidak masuk ke la
 test('tongkat di kerumunan: rumus shader menaruh ujungnya di lantai pada setiap fase langkah, tanpa sendi yang janggal', () => {
   const at = (n: string) => { const i = skin.skeleton.bones.findIndex((o) => o.name === n), p = new THREE.Vector3().setFromMatrixPosition(skin.skeleton.boneInverses[i].clone().invert()); return [p.y, p.z] as const }
   const r = { hip: at('hips'), shoulder: at('arm_R'), elbow: at('fore_R'), wrist: at('palm_R') }
-  const s = caneArm(r, 0, 0, 0, 0); expect(s.elbow).toBeCloseTo(CANE.elbow, 1); expect(s.palm).toBeCloseTo(GRASP.palm, 1)
-  for (const stride of [0.37, 0.48, 0.6]) {
-    const walk = caneWalk(r, 0.83 * 0.33 * stride, CANE.sway * stride)
+  const s = caneArm(r, 0, 0); expect(s.elbow).toBeCloseTo(CANE.elbow, 1); expect(s.palm).toBeCloseTo(GRASP.palm, 1)
+  for (const k of [0.1, 0.3, 0.41, 0.515]) {
+    const walk = caneWalk(r, k)
     for (let i = 0; i < 50; i++) {
-      const a = (i / 50) * Math.PI * 2, q = walk(Math.sin(a), Math.cos(a)), y = caneTip(r, CANE.arm - CANE.sway * stride * Math.sin(a), q.elbow, q.palm)[0]
-      expect(Math.abs(y - CANE.floor - CANE.lift * Math.max(0, Math.cos(a))), `${stride} ${i}`).toBeLessThan(0.002)
-      expect(q.elbow).toBeLessThan(0.05); expect(q.elbow).toBeGreaterThan(-0.9); expect(q.palm).toBeGreaterThan(-0.2); expect(q.palm).toBeLessThan(0.9)
+      const a = (i / 50) * Math.PI * 2, q = walk(a), y = caneTip(r, CANE.arm - ARM_SWING * k * Math.sin(a), q.elbow, q.palm)[0], up = caneStep(i / 50 - 0.25).up
+      expect(Math.abs(y - CANE.floor - CANE.lift * Math.min(1, strideLength(k) / 0.5) * up), `${k} ${i}`).toBeLessThan(0.003)
+      expect(q.elbow).toBeLessThan(0.05); expect(q.elbow).toBeGreaterThan(-1.1); expect(q.palm).toBeGreaterThan(-0.3); expect(q.palm).toBeLessThan(1)
     }
   }
 })
 
 test('jari menutup hanya pada klip yang memegang sesuatu, dan kerumunan memakai putaran yang sama dengan karakter utama', () => {
-  const names = ['jari_R', 'telunjuk_R', 'tengah_R', 'manis_R', 'kecil_R', 'jempol_R', 'ibu_R']; mix.stopAllAction()
+  const names = ['jari_R', 'telunjuk_R', 'tengah_R', 'manis_R', 'kecil_R', 'jempol_R', 'ibu_R', 'telunjuk_ujung_R', 'kecil_ujung_R']; mix.stopAllAction()
   const rest = new Map(names.map((n) => [n, turn(n).quaternion.clone()])), bend = (n: string) => 2 * Math.acos(Math.min(1, Math.abs(turn(n).quaternion.clone().premultiply(rest.get(n)!.clone().invert()).w)))
   pose('IdleL', 0.3); [GRASP.jari, GRASP.telunjuk, GRASP.tengah, GRASP.manis, GRASP.kecil, THUMB[0].angle, THUMB[1].angle].forEach((v, i) => expect(bend(names[i]), names[i]).toBeCloseTo(v, 2))
   // jempol kanan pada ruang model: putarannya terhadap induknya sama dengan yang dipakai shader

@@ -137,7 +137,7 @@ function Walkers({ count }: { count: number }) {
       p.t += p.dir * p.v * dt
       if (p.t > p.len) { p.t = p.len; p.dir = -1 } else if (p.t < 0) { p.t = 0; p.dir = 1 }
       const k = p.t / p.len, ux = (p.p[2] - p.p[0]) / p.len, uz = (p.p[3] - p.p[1]) / p.len, ph = time * 5 + p.bob
-      f.set(i, p.p[0] + (p.p[2] - p.p[0]) * k - uz * p.off * p.dir, Math.abs(Math.sin(ph)) * 0.03, p.p[1] + (p.p[3] - p.p[1]) * k + ux * p.off * p.dir, Math.atan2(ux * p.dir, uz * p.dir), ph)
+      f.set(i, p.p[0] + (p.p[2] - p.p[0]) * k - uz * p.off * p.dir, 0, p.p[1] + (p.p[3] - p.p[1]) * k + ux * p.off * p.dir, Math.atan2(ux * p.dir, uz * p.dir), ph)
     })
     f.commit()
   })

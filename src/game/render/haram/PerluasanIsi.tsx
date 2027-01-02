@@ -42,7 +42,7 @@ function Jamaah() {
       if (!kaSeen(cam.x, cam.y, cam.z, [P.x, P.z], !!n.pray, i >= dasar)) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (n.pray) { f.set(i, P.x, P.y, P.z, P.ry, 0); f.pose(i, prayPose(n.pray, t, s.pray)); continue }
       if (P.moving && Math.abs(playerPos.y - P.y) < 2) sidestep(P, playerPos.x, playerPos.z, false)
-      f.set(i, P.x, P.y + (P.moving ? Math.abs(Math.sin(t * 5 + n.bob)) * 0.03 : 0), P.z, P.ry, P.moving && every === 1 ? t * 5 + n.bob : 0)
+      f.set(i, P.x, P.y, P.z, P.ry, P.moving && every === 1 ? t * 5 + n.bob : 0)
     }
     f.commit()
   })
