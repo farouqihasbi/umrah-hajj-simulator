@@ -2376,3 +2376,16 @@ Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pem
 - **Beban** (kualitas tinggi, 8 arah per titik): Mataf siang dari 4 titik paling banyak 268 ribu segitiga, magrib dari 2 titik 276 ribu (batas 300 ribu). Di `?barisan=1` satu foto lagi-lagi membaca angka yang janggal (678 ribu, foto lain di titik sejenis sekitar 330 ribu); sebabnya belum diketahui.
 - **Uji**: seluruh test (1.289), pemeriksaan tipe dan build lulus; misi `umrah` wanita (tujuh putaran tawaf dan tujuh sa'i) selesai di Chrome.
 - **Kekurangan**: empat jari masih bergerak bersama (satu tulang), jadi tangan belum benar-benar menggenggam tongkat atau gagang kursi roda. Kuku tidak dibuat. Ukuran jari PERKIRAAN. Belum diuji di HP sungguhan dan Safari.
+
+## Tangan menggenggam (2027-01-02)
+
+Cabang `claude/genggaman`, menunggu persetujuan pemilik.
+
+- **Sebelumnya** tangan yang memegang tongkat, gagang kursi roda, bendera, tas dan gelas tetap terbuka: bendanya hanya menempel di telapak. Gagang koper malah 17 cm lebih rendah daripada tangannya.
+- **Tulang baru** (`BONES` di `build_human.py`): `ruas_` (buku tengah telunjuk sampai jari manis), `kecil_` (buku tengah kelingking, letaknya lebih tinggi) dan `jempol_`. Bobotnya dibagi `bobot_jari`; jaring tangan dan jumlah segitiganya tidak berubah.
+- **Kepalan** (`KEPAL`): sudut jari dihitung dari sendi jari Rhino (`tools/rhino/jari.py`), supaya sumbu tiap ruas berjarak tebal jari ditambah jari-jari batang dari poros batangnya; jempol menyilang di atasnya. `pegang` mencari sudut bahu, siku, putaran lengan bawah dan tekuk pergelangan supaya kepalannya tepat di gagang dan searah dengannya.
+- **Klip yang menggenggam** ada di `GENGGAM`; hanya klip itu yang membawa jalur gerak jari. Klip lain membiarkan tangan santai.
+- **Kerumunan**: lansia bertongkat menggenggam lewat shader (`aSwing.w = -1`, angka di `render/people/grasp.ts`, diuji sama dengan klip `IdleL`). Jari menutup hanya di tingkat terdekat; lebih jauh hanya pergelangannya yang menekuk. Selama shalat tongkatnya diletakkan (sebelumnya tetap menempel saat berdiri dan rukuk).
+- **Kursi roda**: gagang lebih ramping dan menurun ke arah pendorong; pendorong setinggi 1,68 m dan berdiri 0,72 m di belakang pusat kursi (`CHAIR_GRIP`); penumpang maju 5 cm supaya kainnya tidak menembus sandaran. **Koper**: gagang tarik lebih panjang dan sampai ke tangan (`LUGGAGE`).
+- **Diuji** (`grasp.test.ts`) dari berkas yang dikirim ke pemain: sepanjang langkah kepalan paling jauh 1,2 cm dari gagang kursi roda dan 2,5 cm dari gagang koper, ujung tongkat di lantai saat berdiri. Contohnya ada di `?barisan=1`.
+- **Kekurangan**: bentuk genggaman PERKIRAAN, tanpa foto acuan. Telunjuk, jari tengah dan jari manis tetap menekuk bersama. Tongkat ikut tangan, jadi saat berjalan ujungnya terangkat atau masuk sedikit ke lantai (di bawah 9 cm). Tas tangan dan tas belanja pada klip jalan biasa belum digenggam. Belum diuji di HP sungguhan dan Safari.

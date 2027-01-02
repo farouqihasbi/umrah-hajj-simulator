@@ -1,7 +1,7 @@
 'use client'
 import { useMemo, useRef } from 'react'
 import { PRAY_POSE, type PrayStep } from '../../data/haramPrayer'
-import { Character } from '../Character'
+import { Character, type Act } from '../Character'
 import { Chair } from './Wheelchair'
 import { Figures, type FiguresHandle } from './Figures'
 import { GUARD_VEST, IHRAM, TOURLEADER_LOOK, makeLook, type Look } from './look'
@@ -28,7 +28,7 @@ function Actor({ look, speed, pray, idtiba }: { look: Look; speed: number; pray?
 /** kerumunan (instancing) dengan orang yang sama, supaya bisa dibandingkan dengan model tokoh */
 function Copies() {
   const fig = useRef<FiguresHandle>(null), steps: PrayStep[] = ['qiyam', 'ruku', 'sujud', 'duduk']
-  const looks = useMemo(() => [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.ihram, L.ihram, L.ihram, L.ihram, L.ihram, L.wanita, L.gamis], [])
+  const looks = useMemo(() => [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.ihram, L.ihram, L.ihram, L.ihram, L.ihram, L.wanita, L.gamis, L.tua, L.nenek], [])
   useFrame(({ clock }) => {
     const f = fig.current, t = clock.elapsedTime
     if (!f) return
@@ -36,9 +36,23 @@ function Copies() {
     f.set(5, 3.25, 0, 6, 0, t * 8.5, 1)
     steps.forEach((s, k) => { f.set(6 + k, 4.9 + k * 1.3, 0, 6, Math.PI, 0); f.pose(6 + k, PRAY_POSE[s]) })
     ;[10, 11].forEach((i) => { f.set(i, 4.9 + (i - 6) * 1.3, 0, 6, Math.PI, 0); f.pose(i, PRAY_POSE.qiyam) })   // sedekap pada abaya dan gamis
+    ;[12, 13].forEach((i, k) => f.set(i, -5.2 - k * 1.3, 0, 6, 0, 0))   // berdiri bertongkat
     f.commit()
   })
   return <Figures ref={fig} count={looks.length} looks={looks} shadows />
+}
+/** tangan yang menggenggam: bendera, koper (berdiri dan berjalan), tas belanja, gelas */
+function Holding() {
+  const still = useRef(0), walk = useRef(1.2), drink = useRef<Act | null>('Drink')
+  return (
+    <>
+      <Character speed={still} look={L.pemandu} pose="RaiseFlag" hero />
+      <group position={[1.3, 0, 0]}><Character speed={still} look={L.gamis} luggage hero /></group>
+      <group position={[2.6, 0, 0]}><Character speed={walk} look={L.gamis} luggage hero /></group>
+      <group position={[3.9, 0, 0]}><Character speed={walk} look={L.wanita} bag hero /></group>
+      <group position={[5.2, 0, 0]}><Character speed={still} look={L.ihram} act={drink} hero /></group>
+    </>
+  )
 }
 export function Lineup() {
   const push = useRef(1)
@@ -52,6 +66,7 @@ export function Lineup() {
       {[0, Math.PI, 0].map((r, i) => <group key={i} position={[11.6 + i * 1.3, 0, 3]} rotation-y={r}><Actor look={L.ihram} speed={i === 2 ? 1.25 : 0} idtiba /></group>)}
       <group position={[-5.2, 0, 3]}><Chair walk={push} /></group>
       <group position={[-6.8, 0, 3]}><Chair walk={push} rider={L.nenek} alone /></group>
+      <group position={[-3.25, 0, -3]}><Holding /></group>
       <Copies />
     </group>
   )

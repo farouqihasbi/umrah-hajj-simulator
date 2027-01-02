@@ -1,4 +1,5 @@
 'use client'
+import { LUGGAGE } from './people/grasp'
 import { Component, Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
@@ -172,11 +173,11 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       <primitive object={scene} scale={[wx, s, wx]} />
       {luggage && (
         // koper beroda ditarik miring di belakang kanan; gagangnya sampai ke tangan kanan (klip PullSuitcase/HoldSuitcase)
-        <group position={[-0.285 * wx, 0.05 * s, -0.80 * s]} rotation={[0.66, 0, 0]} scale={s}>
+        <group position={[LUGGAGE.x * wx, LUGGAGE.y * s, LUGGAGE.z * s]} rotation={[LUGGAGE.tilt, 0, 0]} scale={s}>
           <mesh position={[0, 0.31, -0.02]} castShadow><boxGeometry args={[0.36, 0.56, 0.24]} /><meshStandardMaterial color="#3f5a72" roughness={0.45} /></mesh>
           <mesh position={[0, 0.31, -0.145]}><boxGeometry args={[0.28, 0.44, 0.02]} /><meshStandardMaterial color="#35495c" roughness={0.5} /></mesh>
-          {[-0.09, 0.09].map((x) => <mesh key={x} position={[x, 0.68, 0.06]}><boxGeometry args={[0.018, 0.2, 0.018]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>)}
-          <mesh position={[0, 0.78, 0.06]}><boxGeometry args={[0.22, 0.03, 0.03]} /><meshStandardMaterial color="#2b2a28" roughness={0.5} /></mesh>
+          {[-0.09, 0.09].map((x) => <mesh key={x} position={[x, 0.805, 0.06]}><boxGeometry args={[0.016, 0.45, 0.016]} /><meshStandardMaterial color="#8a8f96" metalness={0.5} roughness={0.4} /></mesh>)}
+          <mesh position={[0, ...LUGGAGE.grip]}><boxGeometry args={[0.21, 0.026, 0.026]} /><meshStandardMaterial color="#2b2a28" roughness={0.5} /></mesh>
           {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0.0, 0.07]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.045, 0.045, 0.04, 12]} /><meshStandardMaterial color="#1c1b19" roughness={0.6} /></mesh>)}
         </group>
       )}
