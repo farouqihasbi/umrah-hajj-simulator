@@ -35,28 +35,46 @@ Hasil membandingkan dua belas sudut F11 dengan permainan, khusus bagian yang mas
 
 Urutan petak di sepanjang dinding hanya diketahui di sebagian sisi barat (F1). Di sisi lain **susunannya perkiraan**: masyrabiyah diapit jendela, sisanya marmer polos.
 
-## Gerbang utama (F5, F6, F8, F9)
+## Gerbang besar menurut foto (F5, F6, F8, F9, F10; 2027-01-02)
 
-- Tiga lengkung hampir bulat dengan batu berselang gelap-terang yang menerus turun ke kaki lengkung, berbingkai hijau, di atas tiang putih ramping. Bidang di antaranya berpola sisik.
-- Serambi tinggi berplafon panel merah muda. Dinding dalamnya bertiga pintu, dengan jendela kembar dan jendela bulat di atas tiap pintu.
-- Di atasnya bidang belah ketupat dengan tiga jendela bertiga, deret konsol, pelipit, dan puncak bergerigi.
-- Dua menara marmer mengapit, masing-masing dengan jendela ramping berpuncak runcing dan lampu dinding.
-- Di permainan: lebar 24 m dan tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `docs/RISET-MENARA.md`). Gerbang yang lebih kecil 25 m.
+Dipakai di Gerbang Raja Abdulaziz (1), Raja Fahd (79), Umrah (40) dan Al-Fath (30). Tinggi dan jarak tiap bagian dibaca dari perbandingan di foto dan gambar F12; **semuanya perkiraan**, kecuali tinggi 30 m (hitungan perspektif dari F5: 29,8 m; `RISET-MENARA.md`).
 
-**Perkiraan yang perlu diketahui**: bentuk ini hanya terlihat jelas di foto Gerbang Raja Abdulaziz. Gerbang Raja Fahd, Umrah dan Al-Fath memakai bentuk yang sama karena foto dekatnya belum ada. Ajyad (5), Al-Hudaybiyah dan Al-Quds sejak 2026-12-31 mengikuti gambar F12, lihat "Sisi melengkung" di bawah.
-Bentuk gerbang-gerbang itu yang sebenarnya **belum dipastikan**, kecuali Gerbang Raja Fahd (lihat bagiannya di bawah).
+| Bagian, dari bawah | Di foto | Di permainan |
+|---|---|---|
+| Tiang | empat tiang bundar putih, kepala berdaun dengan gulungan di tiap sudut | sumbu berjarak 4,7 m; kepala di 6,5–7,4 m |
+| Balok di atas kepala tiang | panel kecil berpaku, lalu panel roset di dalam garis hijau dan emas; konsol muqarnas ke arah bukaan | 7,4–9,3 m |
+| Lengkung | hampir bulat, batu berselang gelap-terang yang menerus turun ke kakinya, garis hijau dan emas, roset di puncaknya | puncak lubang 12,8 m |
+| Bidang di sekitar lengkung | jalinan emas berisi kuncup, di dalam garis hijau persegi | sampai 15 m |
+| Jalur samping dan bidang atas | belah ketupat berpaku bulat, mengelilingi bidang lengkung | selebar 1,1 m di samping, sampai 25 m |
+| Tiga jendela | lengkung tengah bercuping, dua lengkung runcing di sisinya, tiang kecil berpasangan | 3 × 4,25 m, mulai 15,4 m |
+| Deret konsol | 14 relung runcing berisi kipas emas, berkelompok 1, 4, 4, 4, 1; empat konsol panjang di selanya | 25 m |
+| Dinding di atasnya | batu rata dengan muka pilar; pelipit putih turun di kedua ujung dan berakhir gulungan, di sebelahnya daun kipas | 25–30 m |
+| Pagar puncak | bilah beralur berkepala bulat | 30–32 m |
+| Pilar | pita zigzag, lampu dinding, pita sulur, medali (bertulisan di sebagian foto), lis beralur; bahunya lebih rendah daripada puncak gerbang | bahu 25 m; medali **kosong** |
+| Badan bawah menara | batu yang sama, jendela emas ramping berpuncak ukiran runcing | 4,7 m di samping tiap pilar, bahu 24,4 m |
 
-## Serambi gerbang besar (2027-01-01)
+**Yang berbeda atau belum pasti**
 
-Mengikuti catatan gambar F12 di `KEMIRIPAN-HARAM.md` (gambarnya sendiri tidak tersedia saat serambi ini dibuat); **semua ukuran perkiraan**.
+- Foto dekat hanya ada untuk Gerbang 1 dan 79. Gerbang Umrah dan Al-Fath memakai bentuk yang sama; bentuk sebenarnya **belum dipastikan**.
+- Di Gerbang 79 langit-langit serambinya putih berukir, di Gerbang 1 merah muda berpetak. Di permainan semuanya merah muda.
+- Angka 79 di kedua pilar hanya dipasang di Gerbang Raja Fahd (F10).
+- Badan bawah menara di foto menyatu dengan menaranya. Di permainan menaranya berdiri sedikit di belakang, menurut peta.
 
-| Bagian | Di permainan |
-|---|---|
-| Dinding dalam dan samping | marmer putih berpanel, alas granit 0,55 m, pita hijau-emas di atas pintu |
-| Pintu | tiga, bukaan 3,7 × 5,2 m; daunnya hijau berbunga emas, terlipat 0,95 m ke dalam |
-| Di atas pintu | batu belang hijau tua dan putih, lalu kaca kerawang 3,4 × 4,75 m |
-| Langit-langit | tiga petak berukir di tinggi 14,25 m, berundak tiga |
-| Dinding belakang | tiga bidang hijau 3,9 × 3,25 m di atas pintu, **tanpa tulisan** (aturan kaligrafi proyek) |
+Ukirannya dibuat sebagai permukaan NURBS Rhino (`tools/rhino/ukiran_gerbang.py`) dan disusun di Blender (`gb_ukir` di `build_fasad_haram.py`). Ajyad (5), Al-Hudaybiyah dan Al-Quds mengikuti gambar F12, lihat "Sisi melengkung" di bawah.
+
+## Serambi gerbang besar (2027-01-01, diubah 2027-01-02)
+
+Sisi luarnya semula mengikuti gambar F12 (pintu hijau, kaca kerawang tinggi, marmer putih). Foto F9 dan F10 memperlihatkan bangunan yang sebenarnya berbeda, jadi menurut "Aturan acuan" sekarang **foto yang dipakai**. Semua ukuran perkiraan.
+
+| Bagian | Di foto F9 dan F10 | Di permainan |
+|---|---|---|
+| Dinding dalam dan samping | batu kelabu tua, pilar putih berpanel sulur di dalam garis hijau | sama |
+| Pintu | tiga, berbingkai emas, dengan kisi emas di atasnya | bukaan 3,7 × 5,2 m; daunnya terlipat 0,95 m ke dalam |
+| Di atas pintu | bidang emas **bertulisan**, lalu batu tirus gelap-terang dan ambang putih | bidangnya berisi sulur, **tanpa tulisan** (aturan kaligrafi proyek) |
+| Jendela | sepasang jendela lengkung dan satu jendela bulat di atasnya, berkisi emas | sama |
+| Langit-langit | panel merah muda berusuk krem di dalam lis bergigi (Gerbang 1) | tinggi 14 m |
+| Lampu | lampu gantung kaca bertingkat di tiap lengkung | sama; tidak menerangi sekitarnya |
+| Dinding belakang ke arah Mataf | tidak ada fotonya; F12: tiga bidang hijau | tetap menurut F12, tanpa tulisan |
 
 ## Bab Ajyad (Pintu 3, lantai atas)
 
@@ -256,7 +274,7 @@ Menurut gambar F11; **hanya dilihat**, bentuk dan gambarnya dibuat sendiri, dan 
 
 | Bagian | Di gambar F11 | Di permainan |
 | --- | --- | --- |
-| Puncak gerbang besar | pelataran berubin krem di antara dua menara, berpagar putih berukir di semua sisinya | sama; 23 × 13 m di ketinggian 30 m, pagar 1,75 m |
+| Puncak gerbang besar | pelataran berubin krem di antara dua menara, berpagar putih berukir di semua sisinya | sama; 24 × 14 m di ketinggian 30 m, pagar 1,75 m; bilahnya sejak 2027-01-02 menurut foto F6 dan F9 |
 | Balkon menara | dinding ubin cokelat muda, pintu kayu, pagar beroset, tiang marmer biru, lisplang beralur, atap genting hijau | sama, kecuali atapnya krem menurut foto F5 |
 | Tepi atap di atas Mataf | panel biru berpuncak bundar | sama; tinggi 1,55 m |
 | Blok polos dan cungkup di atap | beberapa, di dekat menara dan di sisi utara | empat blok dan dua cungkup; letaknya digeser ke tempat yang bebas jalur |

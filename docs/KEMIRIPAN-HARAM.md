@@ -5,14 +5,14 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 91 persen** (43 dari 47 ciri), sesudah tahap atap; **sementara**. Sesudah lantai atas: 90 persen. Sesudah serambi gerbang besar di lantai dasar: 86 persen, juga sementara, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 87 persen** (41 dari 47 ciri), sesudah gerbang besar mengikuti foto (2027-01-02); **sementara**. Turunnya disengaja: serambi gerbang besar sekarang mengikuti foto aslinya, yang berbeda dari gambar F12 (pintu, dinding dan langit-langitnya; `RISET-FASAD.md`, "Serambi gerbang besar"). Sesudah tahap atap: 91 persen. Sesudah lantai atas: 90 persen. Sesudah serambi gerbang besar di lantai dasar: 86 persen, juga sementara, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
 | Dinding Mataf | 95 persen |
 | Serambi Utsmani | 83 persen |
 | Ka'bah | 83 persen |
-| Gerbang besar | 93 persen |
+| Gerbang besar | 64 persen; tiga cirinya sengaja mengikuti foto, bukan F12 |
 | Menara | 50 persen |
 | Sisi Mas'a | 90 persen |
 | Ujung Safa | 100 persen |
@@ -61,10 +61,10 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Ka'bah | Alas batu miring di kaki dinding | 0,5 | susunan batunya sudah terlihat; lerengnya lebih rendah daripada di gambar karena mengikuti ukuran aslinya |
 | Gerbang besar | Tiga lengkung belang di atas empat tiang putih | 1 |  |
 | Gerbang besar | Bidang berukir, tiga jendela bertiga, deret konsol | 1 |  |
-| Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | pagar dan pelatarannya sudah lengkap; lerengnya belum ada |
-| Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 1 | pintunya selalu terbuka; kerawangnya gambar |
-| Gerbang besar | Dinding serambi dari marmer putih berpanel | 1 | panelnya gambar, bukan pahatan |
-| Gerbang besar | Langit-langit serambi berukir | 1 | berundak tiga; ukirannya gambar |
+| Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 1 | bahu pilar, lis bergulung dan daun kipasnya ditambahkan menurut foto F6 dan F10 |
+| Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 0 | sengaja berbeda: di foto F9 dan F10 pintunya berbingkai emas dan di atasnya ada jendela kembar |
+| Gerbang besar | Dinding serambi dari marmer putih berpanel | 0 | sengaja berbeda: di foto batunya kelabu tua dengan pilar putih |
+| Gerbang besar | Langit-langit serambi berukir | 0,5 | panel merah muda berusuk krem menurut foto F9 |
 | Gerbang besar | Dinding belakang ke arah Mataf dengan tiga bidang hijau | 1 | bidangnya berhias kerawang, tanpa tulisan |
 | Menara | Kaki marmer gelap, dua balkon segi delapan, pucuk emas | 1 |  |
 | Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |

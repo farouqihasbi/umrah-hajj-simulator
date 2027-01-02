@@ -6,11 +6,13 @@ import { acak, bunga, isi, kerawang, type G } from './serambiGerbangTex'
 /** Gambar puncak gerbang, balkon menara dan pagar tepi atap menurut gambar F11, dilukis sendiri. Tanpa tulisan. Petak `pagar` dan `ring` tembus pandang di selanya */
 const KREM = '#ece3cd'
 const gambar: Record<keyof typeof PETAK_PG, (g: G, w: number, h: number) => void> = {
-  // satu bentang pagar: dasar, deret lubang berbentuk tetes, batang atas, dan manik-manik di puncaknya
+  // satu bentang pagar menurut foto F6 dan F9: dasar berlis, deret bilah beralur rapat, dan puncak berundak berkepala bulat di tiap bilahnya
   pagar: (g, w, h) => {
-    const t = h * 0.3; isi(g, '#f5f1e6', 0, t, w, h - t); isi(g, '#cfc6b2', 0, t, w, 5); isi(g, '#cfc6b2', 0, t + 26, w, 3); isi(g, '#cfc6b2', 0, h - 34, w, 4)
-    const n = 11, s = w / n; for (let i = 0; i < n; i++) { const x = (i + 0.5) * s, y = (t + 30 + h - 36) / 2, r = (h - t - 74) / 2; g.fillStyle = '#b9ab8b'; g.beginPath(); g.ellipse(x, y, s * 0.3, r, 0, 0, 2 * Math.PI); g.fill(); g.fillStyle = '#6f6552'; g.beginPath(); g.ellipse(x + 1.5, y + 2, s * 0.2, r * 0.8, 0, 0, 2 * Math.PI); g.fill() }
-    for (let i = 0; i < n; i++) { const x = (i + 0.5) * s; g.fillStyle = '#f5f1e6'; g.beginPath(); g.arc(x, t * 0.58, s * 0.3, 0, 2 * Math.PI); g.fill(); g.fillRect(x - 5, t * 0.6, 10, t * 0.42); g.beginPath(); g.moveTo(x - 6, t * 0.4); g.lineTo(x, 4); g.lineTo(x + 6, t * 0.4); g.fill() }
+    const t = h * 0.3, n = 9, s = w / n; isi(g, '#f5f1e6', 0, t, w, h - t); isi(g, '#cfc6b2', 0, h - 34, w, 4); isi(g, '#ddd5c2', 0, h - 12, w, 3)
+    for (let i = 0; i < n; i++) {
+      const x = i * s, c = x + s / 2; isi(g, '#8d8167', x, t - 4, 3, h - t - 32); for (const u of [0.27, 0.5, 0.73]) { g.fillStyle = '#b3a684'; g.beginPath(); g.roundRect(x + u * s - 4, t + 10, 8, h - t - 56, 4); g.fill(); isi(g, '#7d7159', x + u * s - 4, t + 16, 2.5, h - t - 68) }
+      g.fillStyle = '#f5f1e6'; g.beginPath(); g.arc(c, t + 2, s * 0.42, Math.PI, 0); g.fill(); g.fillRect(c - s * 0.16, t * 0.42, s * 0.32, t * 0.4); g.beginPath(); g.arc(c, t * 0.3, s * 0.2, 0, 2 * Math.PI); g.fill(); g.strokeStyle = '#c2b797'; g.lineWidth = 2; g.beginPath(); g.arc(c, t + 2, s * 0.4, Math.PI, 0); g.stroke()
+    }
   },
   // dibuat lebih kelabu supaya senada dengan marmer badan menara di sebelahnya
   biru: (g, w, h) => { marmerBiru(g, w, h); isi(g, 'rgba(150,150,154,.45)', 0, 0, w, h) },

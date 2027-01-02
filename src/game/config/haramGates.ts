@@ -31,7 +31,7 @@ export const PINTU_DAUN = { panjang: 0.95, tebal: 0.14, kusen: 0.03, bawah: 0.02
  * pintunya `KA_GATE`. Susunannya dari docs/RISET-FASAD.md; UKURANNYA PERKIRAAN, kecuali pintunya.
  */
 export const GERBANG_ABDULLAH = { h: 44, petak: 8, tiang: [4, 12], tiangZ: 4.2, alas: 0.8, dindingZ: 0.6, kaki: 15, puncak: 20.2 } as const
-const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
+const MAIN: GateSpec = { half: 7, pier: 5, h: GERBANG_TIGA.h, front: 3.5, back: 3, clear: GERBANG_TIGA.puncak, spring: GERBANG_TIGA.kaki, tiga: true, open: true }
 /**
  * Muka tiga lengkung batu kelabu muda di sisi melengkung (docs/RISET-FASAD.md, F12): lengkung berjarak `jarak`, menonjol `maju` dari garis dinding; tiap lengkung setengah lebar `jari` di antara `kaki` dan `puncak`,
  * celah di antara pilarnya setengah lebar `jamba`; `tepi` pilar tambahan di kedua ujungnya. Pintu tengah setengah lebar `pintu`; pintu lengkung samping setengah lebar `samping`, bergeser `geser` ke arah tengah.
@@ -84,16 +84,20 @@ export function gatePoint(f: GateFrame, lx: number, lz: number): Pt {
 export const gateById = (id: string) => GATES.find((g) => g.id === id)!
 /** keempat tiang Gerbang Raja Abdullah; pilar pengapit dan tiang pintunya ada di Gates.tsx dan Perluasan.tsx */
 export const tiangAbdullah = (): [number, number, number, number][] => GERBANG_ABDULLAH.tiang.flatMap((x) => [-1, 1].map((k): [number, number, number, number] => [k * x, GERBANG_ABDULLAH.tiangZ, GERBANG_ABDULLAH.alas, GERBANG_ABDULLAH.alas]))
+/** badan gerbang besar di luar bidang berlengkungnya (`GERBANG` di tools/blender/build_fasad_haram.py): `jalur`..`tepi` jalur belah ketupat bermuka di z = `muka`, lalu pilar batu sampai `half + pier`, lalu badan bawah menara sampai `sayap` */
+export const BADAN_GERBANG = { jalur: 7.45, tepi: 8.85, muka: 2.75, sayap: 16.7, mukaSayap: 2.2 } as const
 /** benda padat di dalam portal tiga lengkung, dalam sumbu lokal gerbang: dua tiang tengah, tiang dinding di antara pintu, dan kedua menara pengapit. [x, z, setengah lebar, setengah dalam] */
 export const padatGerbang = (s: GateSpec): [number, number, number, number][] => {
   if (s.batu) return []
   if (!s.tiga) return s === GATE_SPECS.abdullah ? tiangAbdullah() : []
-  const q = GERBANG_TIGA, sela = q.tiang - q.pintu, dz = PINTU_DAUN.panjang / 2 + 0.06, daun = q.dindingZ - q.tebal / 2 - dz
+  const q = GERBANG_TIGA, B = BADAN_GERBANG, luar = s.half + s.pier, sela = q.tiang - q.pintu, dz = PINTU_DAUN.panjang / 2 + 0.06, daun = q.dindingZ - q.tebal / 2 - dz
   return ([-1, 1] as const).flatMap((k): [number, number, number, number][] => [
     [k * q.tiang, q.tiangZ, q.alas, q.alas], [k * q.tiang, q.dindingZ, sela, q.tebal / 2], [k * (s.half - sela / 2), q.dindingZ, sela / 2, q.tebal / 2],
     // daun pintu yang terbuka, di kedua sisi tiang dinding yang sama
     [k * q.tiang, daun, sela + PINTU_DAUN.kusen, dz], [k * (s.half - sela / 2), daun, sela / 2 + PINTU_DAUN.kusen, dz],
-    [k * (s.half + s.pier / 2), (s.front - s.back) / 2, s.pier / 2, (s.front + s.back) / 2],
+    // pilar batu, jalur belah ketupat di sampingnya, dan badan bawah menara
+    [(k * (B.tepi + luar)) / 2, (s.front - s.back) / 2, (luar - B.tepi) / 2, (s.front + s.back) / 2], [(k * (B.jalur + B.tepi)) / 2, (B.muka - s.back) / 2, (B.tepi - B.jalur) / 2, (B.muka + s.back) / 2],
+    [(k * (luar + B.sayap)) / 2, (B.mukaSayap - 1) / 2, (B.sayap - luar) / 2, (B.mukaSayap + 1) / 2],
   ])
 }
 /**

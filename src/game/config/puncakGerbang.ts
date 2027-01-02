@@ -7,7 +7,7 @@ import { MENARA } from './menaraHaram'
  * Puncak keempat gerbang besar dan balkon menara menurut gambar F11 kiriman pemilik (docs/RISET-FASAD.md, "Puncak gerbang dan balkon menara"). Di antara kedua menara tiap gerbang ada pelataran berubin setinggi
  * puncak gerbang, dikelilingi pagar putih berukir; di bawahnya badan gerbang menebal ke arah atap. Hanya dilihat dari bawah, tidak bisa dinaiki. UKURANNYA PERKIRAAN, kerangka lokal gerbang: x sepanjang dinding, +z ke luar.
  */
-export const PUNCAK = { /** setengah lebar di antara kedua menara */ half: 11.55, /** muka belakang badannya, dan punggung gerbang yang disambungnya */ belakang: -10.2, punggung: -3, /** garis pagar depan */ depan: 3.22, /** tinggi pelataran dan pagarnya */ y: 30, pagar: 1.75 } as const
+export const PUNCAK = { /** setengah lebar di antara kedua menara */ half: 11.55, /** muka belakang badannya, dan punggung gerbang yang disambungnya */ belakang: -10.2, punggung: -3, /** garis pagar depan */ depan: 3.8, /** tinggi pelataran dan pagarnya */ y: 30, pagar: 1.75 } as const
 export const gerbangPuncak = () => GATES.filter((g) => gateSpec(g).tiga)
 /** badan gerbang yang berdiri di lantai atap */
 export const badanPuncak = (): KotakAtap[] => gerbangPuncak().map((g) => { const f = gateFrame(g), [x, z] = gatePoint(f, 0, (PUNCAK.belakang + PUNCAK.punggung) / 2); return { x, z, ry: f.ry, hw: PUNCAK.half, hd: (PUNCAK.punggung - PUNCAK.belakang) / 2 } })

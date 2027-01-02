@@ -36,7 +36,7 @@ export function puncakGerbang(l: Tingkat): Bentuk {
   ulang(-h - 0.3, h + 0.3, l === 2 ? 1 : 3, (u, v) => { datar(u, v, b, (b + P.depan) / 2, y + 0.03, G.lantai); datar(u, v, (b + P.depan) / 2, P.depan, y + 0.03, G.lantai) })
   // pagar di keempat sisinya: batu dasar, bidang berukir di antara tiang-tiangnya, dan kuncup di puncak tiang
   const y0 = y + 0.28, y1 = y0 + P.pagar, T = 0.17, sisi = h + 0.32, panjang: [Pt, Pt][] = [[[-sisi, P.depan], [sisi, P.depan]], [[sisi, b - 0.1], [-sisi, b - 0.1]], [[sisi, P.depan], [sisi, b]], [[-sisi, b], [-sisi, P.depan]]]
-  zx(-sisi - 0.1, sisi + 0.1, y - 0.35, y0, P.depan + 0.12, G.putih, 1); datar(-sisi - 0.1, sisi + 0.1, 2.9, P.depan + 0.12, y - 0.35, G.putih, -1)
+  zx(-sisi - 0.1, sisi + 0.1, y - 0.35, y0, P.depan + 0.12, G.putih, 1); datar(-sisi - 0.1, sisi + 0.1, P.depan - 0.6, P.depan + 0.12, y - 0.35, G.putih, -1)
   for (const [a, c] of panjang) {
     const L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(L / 3.9)), u: Pt = [(c[0] - a[0]) / L, (c[1] - a[1]) / L], m: V3 = [u[1], 0, -u[0]]
     for (let i = 0; i < n; i++) { const p = di(a, c, i / n), r = di(a, c, (i + 1) / n); g.muka([p[0], y0 - 0.25, p[1]], [r[0], y0 - 0.25, r[1]], [r[0], y1, r[1]], [p[0], y1, p[1]], G.pagar, m) }

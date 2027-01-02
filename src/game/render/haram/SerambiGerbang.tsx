@@ -6,7 +6,7 @@ import { gerbangMods } from './fasadModules'
 import { serambiGerbang } from './serambiGerbangGeo'
 import { serambiGerbangTexture } from './serambiGerbangTex'
 
-/** serambi empat gerbang besar: marmer putih, pintu hijau, kaca kerawang, langit-langit berukir, dan dinding belakangnya (bentuk: serambiGerbangGeo.ts). Hanya gambar; tabrakannya di Gates.tsx */
+/** muka belakang empat gerbang besar, terlihat dari ruang salat (bentuk: serambiGerbangGeo.ts). Hanya gambar; tabrakannya di Gates.tsx */
 export function SerambiGerbang() {
   const g = useMemo(() => {
     const gambar = serambiGerbangTexture(), bahan = new THREE.MeshStandardMaterial({ map: gambar, roughness: 0.5 }); bahan.name = 'serambi_gerbang'; bahan.userData = { noBrick: true, sorot: 0.5 }

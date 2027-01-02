@@ -2439,3 +2439,17 @@ Cabang `claude/genggaman`, putaran keempat, disetujui pemilik dan tayang 2027-01
 - **Galat lama diperbaiki**: saat `bake_folds` membuat gambar lipatan, segitiga rumbai ikut digambar memakai koordinat dalam meter dan menimpa 77% gambar kain bawah ihram, jadi lipatannya tidak pernah tampil. Sekarang rumbai dilewati.
 - **Diuji**: kaki tokoh yang menapak tidak tergelincir di semua klip `CLIP_PACE`, termasuk jalan cepat dan lari (`gait.test.ts`). Beban puncak 282 ribu segitiga (bersama atap yang baru). `minifig.glb` naik dari 706 ke 747 KB, batas ujinya dinaikkan dari 720 ke 780 KB.
 - **Kekurangan**: bentuk badan, kepala dan ayunan kain PERKIRAAN, bukan hasil ukur, rekaman atau simulasi kain. Di belakang lutut kain masih berlipat agak tajam saat langkah terpanjang. Dorong kursi roda pada laju pemain masih tergelincir, karena klip `Push` hanya punya langkah biasa. Saat tertahan dinding kaki tetap melangkah. Belum diuji di HP sungguhan dan Safari.
+
+## Gerbang besar menurut foto (2027-01-02)
+
+Cabang `claude/gerbang-besar`, menunggu persetujuan pemilik. Gerbang Raja Abdulaziz (1), Raja Fahd (79), Umrah (40) dan Al-Fath (30). Rincian tiap bagian dan sumbernya ada di `RISET-FASAD.md`.
+
+- **Ukiran** dari `tools/rhino/ukiran_gerbang.py` (NURBS): kepala tiang bergulung, konsol muqarnas, roset, relung berkipas, konsol, lis bergulung, daun kipas, papan jendela bercuping. Modul barunya `gb_ukir`, tampil penuh sampai 28 m.
+- **Badan gerbang** (`fs_gerbang` di `build_fasad_haram.py`) dibuat ulang: jalur belah ketupat, bingkai hijau, pilar, badan bawah menara. Ukurannya di `GERBANG`, pasangannya untuk dinding penahan di `BADAN_GERBANG` (`config/haramGates.ts`); keduanya harus diubah bersama.
+- **Serambi** sisi luar sekarang mengikuti foto F9 dan F10, bukan gambar F12. `SerambiGerbang.tsx` tinggal memuat dinding belakang ke arah Mataf.
+- **Pola atlas** `lozenge` dan `sisik` digambar ulang; dipakai juga oleh dinding sayap Raja Fahd dan Gerbang Raja Abdullah.
+- **Cara cepat melihat hasil**: `build_fasad_haram.py <folder> --hanya fs_gerbang,gb_ukir` (sekitar 30 detik). Saat memadatkan GLB, `--ringkas` wajib; tanpa itu berkasnya melewati batas uji.
+- **Berkas**: `fasad_haram.glb` naik dari 3,16 ke 3,45 MB, batas ujinya dari 3,1 ke 3,5 MB. Seluruh model 21,1 MB, pemuatan awal tetap 5,6 MB.
+- **Beban** di sekitar gerbang: paling banyak 251 ribu segitiga (batas 300 ribu).
+- **Uji**: seluruh test (1.339), pemeriksaan tipe dan build lulus; 31 jalur jalan berbeda di gerbang-gerbang dan tangga Gerbang 1 lulus; misi `umrah` wanita selesai di Chrome.
+- **Kekurangan**: ukuran PERKIRAAN dari foto. Umrah dan Al-Fath meniru Gerbang 1 dan 79 karena fotonya belum ada. Medali dan pita bertulisan tetap kosong. Warna marmer di permainan lebih biru dan lebih kontras daripada di foto. Gerbang Raja Abdullah belum dikerjakan. Belum diuji di HP sungguhan dan Safari.

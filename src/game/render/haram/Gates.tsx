@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { CuboidCollider } from '@react-three/rapier'
 import { GATES, HH, type Gate } from '../../config/haram'
 import { UPPER_H } from '../../config/fahd'
-import { BATU, GATE_SPECS, GERBANG_ABDULLAH, GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec, jarakDinding, padatBatu, padatGerbang } from '../../config/haramGates'
+import { BADAN_GERBANG, BATU, GATE_SPECS, GERBANG_ABDULLAH, GERBANG_TIGA, PINTU_ATAS, gateFrame, gateSpec, jarakDinding, padatBatu, padatGerbang } from '../../config/haramGates'
 import { Plaque } from '../madinah/parts'
 import { SERAMBI } from './serambiGerbangGeo'
 
@@ -26,7 +26,9 @@ function GatePortal({ g }: { g: Gate }) {
         // di antara ambang pintu tengah dan jendela di atasnya
         ? <><Plaque lines={[name, g.ar]} position={[0, BATU.pintuH + 1.45, 0.42]} width={4.4} /><Plaque lines={[`Keluar · Pintu ${g.no}`, 'خروج']} position={[0, BATU.pintuH + 1.45, -0.2]} ry={Math.PI} width={4.4} /></>
         : spec.tiga
-        ? <Plaque lines={[name, g.ar]} position={[0, 6.49 * ky, SERAMBI.depan + 0.05]} width={3.6} />
+        ? <><Plaque lines={[name, g.ar]} position={[0, 6.49 * ky, SERAMBI.depan + 0.05]} width={3.6} />
+          {/* nomor di kedua pilar, angka Latin dan Arab; di foto F10 hanya terlihat di Gerbang Raja Fahd */}
+          {g.id === 'fahd' && ['79', '٧٩'].map((no, i) => <Plaque key={no} lines={[no]} position={[(i ? 1 : -1) * (half + pier + BADAN_GERBANG.tepi) / 2, 11.3 * ky, front + 0.03]} width={2.2} />)}</>
         : g.on === 'utara'
           ? <Plaque lines={[name, g.ar]} position={[0, 15.2, GERBANG_ABDULLAH.dindingZ + 0.4]} width={5.6} />
           : <Plaque lines={[name, g.ar]} position={[0, clear + 1.7 + signH / 2, front + 0.12]} width={signW} />}

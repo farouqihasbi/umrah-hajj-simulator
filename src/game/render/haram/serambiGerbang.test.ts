@@ -9,15 +9,13 @@ import { PETAK_SG, SERAMBI, serambiGerbang } from './serambiGerbangGeo'
 const bentuk = ([0, 1, 2] as const).map((l) => serambiGerbang(l)), tiga = GATES.filter((g) => gateSpec(g).tiga)
 const segitiga = (g: THREE.BufferGeometry) => { const p = g.getAttribute('position'), v = (i: number) => new THREE.Vector3().fromBufferAttribute(p, i); return Array.from({ length: p.count / 3 }, (_, i) => [v(3 * i), v(3 * i + 1), v(3 * i + 2)] as const) }
 
-test('ringan, muat di bola pembungkusnya, dan tidak melewati serambi gerbangnya', () => {
-  const t = bentuk.map((g) => segitiga(g).length); expect(t[0]).toBeLessThan(1500); expect(t[1]).toBeLessThan(450); expect(t[2]).toBeLessThan(220); expect(t[1]).toBeLessThan(t[0]); expect(t[2]).toBeLessThan(t[1])
+test('ringan, muat di bola pembungkusnya, dan hanya di sisi dalam dinding berpintu', () => {
+  const t = bentuk.map((g) => segitiga(g).length); expect(t[0]).toBeLessThan(700); expect(t[1]).toBeLessThan(200); expect(t[2]).toBeLessThanOrEqual(t[1]); expect(t[1]).toBeLessThan(t[0])
   const m = FASAD_MODULES.sg_serambi
-  for (const g of bentuk) { g.computeBoundingBox(); const b = g.boundingBox!; expect(b.min.y).toBeGreaterThanOrEqual(0); expect(b.max.y).toBeLessThanOrEqual(SERAMBI.atap + 1e-6); expect(b.max.x).toBeLessThanOrEqual(12); expect(Math.hypot(b.max.x, m.cy, b.min.z)).toBeLessThanOrEqual(m.r + 1) }
+  for (const g of bentuk) { g.computeBoundingBox(); const b = g.boundingBox!; expect(b.min.y).toBeGreaterThanOrEqual(0); expect(b.max.y).toBeLessThanOrEqual(SERAMBI.tinggiBelakang + 1e-6); expect(b.max.z).toBeLessThan(-2.5); expect(b.max.x).toBeLessThanOrEqual(12); expect(Math.hypot(b.max.x, m.cy, b.min.z)).toBeLessThanOrEqual(m.r + 1) }
 })
-test('kulitnya di depan permukaan model gerbang: dinding dalam di z −1,9 dan −2,5, hiasannya sampai −1,7', () => {
-  expect(T.dindingZ + T.tebal / 2).toBeCloseTo(-1.9, 6); expect(SERAMBI.depan).toBeGreaterThan(-1.7); expect(SERAMBI.belakang).toBeLessThan(-2.5)
-  // serambi terbuka sampai punggung muka berlengkung, dan langit-langitnya di atas puncak lengkung
-  expect(SERAMBI.luar).toBeLessThanOrEqual(T.tiangZ); expect(SERAMBI.atap - 0.3).toBeGreaterThan(T.puncak)
+test('kulit belakangnya di belakang dinding model gerbang, dan papan nama di depan bidang emasnya', () => {
+  expect(T.dindingZ + T.tebal / 2).toBeCloseTo(-1.9, 6); expect(SERAMBI.depan).toBeCloseTo(-1.73, 6); expect(SERAMBI.belakang).toBeLessThan(-2.5)
 })
 test('ketiga pintu tetap terbuka: tidak ada bidang yang melintang di bukaannya setinggi orang', () => {
   for (const g of bentuk) for (const cx of [-2 * T.tiang, 0, 2 * T.tiang]) for (const x of [cx - 1.5, cx, cx + 1.5]) for (const y of [0.3, 1.7, 4.8]) {
@@ -28,7 +26,7 @@ test('ketiga pintu tetap terbuka: tidak ada bidang yang melintang di bukaannya s
 test('daun pintu yang terbuka padat bagi jamaah, dan jalan di antaranya lapang', () => {
   for (const g of tiga) {
     const f = gateFrame(g), z = T.dindingZ - T.tebal / 2 - PINTU_DAUN.panjang / 2
-    expect(padatGerbang(gateSpec(g)).length).toBe(12)
+    expect(padatGerbang(gateSpec(g)).length).toBe(16)
     for (const s of [-1, 1]) expect(blockedAt(gatePoint(f, s * T.tiang, z)[0], 0, gatePoint(f, s * T.tiang, z)[1])).not.toBeNull()
     for (const cx of [-2 * T.tiang, 0, 2 * T.tiang]) for (const dx of [-1, 0, 1]) { const p = gatePoint(f, cx + dx, z); expect(blockedAt(p[0], 0, p[1]), `${g.id} ${cx + dx}`).toBeNull() }
   }

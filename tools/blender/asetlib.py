@@ -69,13 +69,13 @@ def world_frame(at=Vector((0, 0, 0)), yaw=0.0):
     return lambda u, v, d: at + Vector((u * c - v * s, d, -(u * s + v * c)))
 
 
-def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True, pakai=lambda q: True):
+def baca_rhino(path, lod, uv, bahan=lambda q: q['b'], cermin_z=True, pakai=lambda q: True, sisi=None):
     """modul dari tools/rhino/out/interior_<modul>.json: seperempat modul berupa kisi titik permukaan NURBS, dicerminkan ke empat arah (atau hanya
-    kiri-kanan bila cermin_z False); uv(nama) memberi kotak atlas, bahan(permukaan) nama bahannya, pakai(permukaan) menyaring permukaan yang diambil"""
+    kiri-kanan bila cermin_z False; `sisi` = daftar (±1, ±1) sendiri, misalnya ((1, 1),) untuk bagian utuh); uv(nama) memberi kotak atlas, bahan(permukaan) nama bahannya, pakai(permukaan) menyaring permukaan yang diambil"""
     J = json.load(open(path, encoding='utf8')); m = Mesh(); ONE = (0, 0, 1, 1)
     for q in filter(pakai, J['lod'][lod]):
         nu, nv = len(q['us']), len(q['vs']); P = [V(*(c / 1e4 for c in q['p'][i:i + 3])) for i in range(0, len(q['p']), 3)]; K = q.get('k'); R = uv(q['uv']) if q['uv'] else ONE
-        for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)) if cermin_z else ((1, 1), (-1, 1)):
+        for sx, sz in sisi or (((1, 1), (-1, 1), (1, -1), (-1, -1)) if cermin_z else ((1, 1), (-1, 1))):
             T = [V(c.x * sx, c.y, c.z * sz) for c in P]
             def st(i, j):
                 c = T[j * nu + i]; mode = q.get('m', 'p')
