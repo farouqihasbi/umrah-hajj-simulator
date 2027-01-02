@@ -2442,7 +2442,7 @@ Cabang `claude/genggaman`, putaran keempat, disetujui pemilik dan tayang 2027-01
 
 ## Jamaah di pelataran Masjid Nabawi (2027-01-02)
 
-Cabang `claude/nabawi-jamaah`. Permintaan pemilik: "Lanjut ramaikan pelataran Masjid Nabawi", lalu "Posisi jamaah harus berada dibelakang posisi imam".
+Cabang `claude/nabawi-jamaah` (PR 53), disetujui pemilik dan ditayangkan. Permintaan pemilik: "Lanjut ramaikan pelataran Masjid Nabawi", lalu "Posisi jamaah harus berada dibelakang posisi imam".
 
 - **Penghuni** (`data/pelataranNabawi.ts`): sekitar 5.900 orang tanpa nama di seluruh pelataran. Ada yang bersandar di umpak payung, duduk melingkar, bersaf di atas sajadah, berdiri bercakap-cakap, dan berjalan berdua atau sendiri dari gerbang pagar ke gerbang masjid (naik tangganya), ke toilet, atau menyeberang. Petugas berjaga di gerbang besar dan petugas kebersihan berkeliling.
 - **Di belakang imam**: imam berdiri di Mihrab Utsmani di dinding kiblat, jadi saf, sajadah dan yang salat hanya ada di utaranya (`IMAM_Z`). Di pelataran selatan orang hanya duduk bercakap-cakap, berdiri, atau lewat. Dijaga uji, termasuk untuk jamaah di ruang salat.
@@ -2456,7 +2456,7 @@ Cabang `claude/nabawi-jamaah`. Permintaan pemilik: "Lanjut ramaikan pelataran Ma
 
 ## Informasi tempat (2027-01-02)
 
-Cabang `claude/info-tempat` (bertumpu pada `claude/nabawi-jamaah`). Permintaan pemilik: "Saya ingin di game ini diberikan informasi yang bermanfaat, seperti toilet, gerbang, perpustakaan, raudhah, hotel dll".
+Cabang `claude/info-tempat` (PR 54), disetujui pemilik dan ditayangkan. Permintaan pemilik: "Saya ingin di game ini diberikan informasi yang bermanfaat, seperti toilet, gerbang, perpustakaan, raudhah, hotel dll".
 
 - **Baris "Di dekat Anda"** (`ui/InfoChip.tsx`) di Masjid Nabawi dan Masjidil Haram: menyebut tempat terdekat; ditekan, keluar keterangannya. Bila tidak ada tempat di dekatnya, baris itu menjadi ajakan membuka peta. Disembunyikan saat tawaf, sa'i, dan di Mode Latihan.
 - **Peta sekitar Masjid Nabawi** (`ui/PetaMadinah.tsx`, data `data/infoTempat.ts`): 36 toilet bernomor, 21 gerbang masjid, semua gerbang halaman, Raudhah, Muwajahah, perpustakaan, area salat, Zamzam, 27 hotel, toko, halte, Baqi' dan tiga masjid bersejarah. Bisa dicari dan dipilih per jenis, yang terdekat di atas, dengan keterangan, asal datanya, dan tombol "Tunjukkan arah". Peta seluruh kota tetap ada di sebelahnya.
