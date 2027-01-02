@@ -162,7 +162,7 @@ function bataJingga(m: THREE.MeshStandardMaterial) {
  * Banyak modul yang sama dengan tiga tingkat detail PER BENDA: setiap kali kamera bergerak, tiap benda dimasukkan ke tingkat menurut
  * jaraknya dan yang di luar pandangan tidak digambar. Satu panggilan gambar per bahan per tingkat yang terpakai.
  */
-export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tutup, geserZ, bata = false }: { name: AnyMod; items: Mod[]; /** bentuk yang digambar lewat kode, satu daftar mesh per tingkat; menggantikan isi berkas modelnya */ bentuk?: THREE.Mesh[][]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** bahan `pasir` dirona menjadi bata jingga (serambi Utsmani) */ bata?: boolean; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
+export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tutup, geserZ, bata = false, ringkas }: { /** selagi benar, bentuk terinci tidak dipakai walau dekat (misalnya bila hanya punggungnya yang terlihat) */ ringkas?: (x: number, y: number, z: number) => boolean; name: AnyMod; items: Mod[]; /** bentuk yang digambar lewat kode, satu daftar mesh per tingkat; menggantikan isi berkas modelnya */ bentuk?: THREE.Mesh[][]; shadow?: boolean; /** batas jarak gambar khusus pemakaian ini (menggantikan `far` modulnya) */ far?: number; /** pergeseran seluruh benda ke arah z (m) yang boleh berubah tiap bingkai, misalnya kubah geser */ geserZ?: { current: number }; /** bahan `pasir` dirona menjadi bata jingga (serambi Utsmani) */ bata?: boolean; /** dipanggil sekali tiap kamera bergerak; hasilnya memutuskan benda berjari-jari r di (x, z) terlihat atau tertutup dinding. null = tidak ada yang tertutup */ tutup?: (c: THREE.Vector3) => ((x: number, z: number, r: number) => boolean) | null }) {
   const { nodes } = useGLTF(urlOf(name))
   const quality = useGame((s) => s.quality)
   const g = useMemo(() => {
@@ -193,13 +193,13 @@ export function InstLod({ name, items, bentuk, shadow = false, far: farProp, tut
     tmp.q = quality; g.last.copy(tmp.m); tmp.f.setFromProjectionMatrix(tmp.m)
     const c = camera.position, k = FACTOR[quality], scale = items[0]?.s?.[1] ?? 1
     // kubah diperbesar lewat skala, jadi jarak pergantiannya ikut membesar
-    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], dekat = [Infinity, Infinity, Infinity], far = farProp ?? ALL[name].far ?? Infinity, seen = tutup?.(c)
+    const [d1, d2] = ALL[name].lod.map((d) => d * k * (name.startsWith('kubah') ? scale : 1)), n = [0, 0, 0], dekat = [Infinity, Infinity, Infinity], far = farProp ?? ALL[name].far ?? Infinity, seen = tutup?.(c), min = ringkas?.(c.x, c.y, c.z) ? 1 : 0
     for (let i = 0; i < items.length; i++) {
       const o = i * 4, x = g.balls[o], y = g.balls[o + 1], z = g.balls[o + 2] + dz
       const d = Math.hypot(x - c.x, name.startsWith('menara') ? 0 : y - c.y, z - c.z)
       if (d > far || (seen && !seen(x, z, g.balls[o + 3]))) continue
       if (!(shadow && d < SHADOW_NEAR) && !tmp.f.intersectsSphere(tmp.s.set(tmp.s.center.set(x, y, z), g.balls[o + 3]))) continue
-      const l = d < d1 ? 0 : d < d2 ? 1 : 2, at = n[l]++ * 16
+      const l = Math.max(min, d < d1 ? 0 : d < d2 ? 1 : 2), at = n[l]++ * 16
       dekat[l] = Math.min(dekat[l], d - 2 * g.balls[o + 3])
       for (const im of g.levels[l]) for (let e = 0; e < 16; e++) im.instanceMatrix.array[at + e] = g.mats[i * 16 + e]
     }

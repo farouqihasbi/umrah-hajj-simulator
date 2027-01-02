@@ -6,14 +6,14 @@ import { FASAD_URL, InstLod } from './InstLod'
 import { fasadAbdullah, type KaModName } from './fasadAbdullah'
 import { MasaaLuar } from './MasaaLuar'
 import { HideIfBoth } from './MasaaUpper'
-import { RUANG, diRuangAtas, diRuangDasar, dibalikBangunan, luarTertutup } from '../../config/ruangDasar'
+import { RUANG, diRuangAtas, diRuangDasar, dibalikBangunan, luarTertutup, menaraTertutup } from '../../config/ruangDasar'
 import { SerambiGerbang } from './SerambiGerbang'
 import { SisiLengkung } from './SisiLengkung'
 import { fasadMods, gerbangAbdullah, gerbangMods, kanopiFasad, konsolMods, menaraMods, type FasadModName } from './fasadModules'
 
-/** dari ruang salat lantai dasar dan lantai atas: muka luar bangunan, dan menara di seberang Mataf, tertutup bangunannya sendiri */
-const tertutupDinding = (x: number, y: number, z: number) => luarTertutup(x, y, z), tertutupMenara = (x: number, y: number, z: number) => luarTertutup(x, y, z, RUANG.mataf)
-/** gerbang besar hanya terlihat dari luar dan dari lantai dasar */
+/** dari ruang salat lantai dasar dan lantai atas: muka luar bangunan tertutup dindingnya sendiri */
+const tertutupDinding = (x: number, y: number, z: number) => luarTertutup(x, y, z)
+/** serambi lantai dasar gerbang besar tidak terlihat dari lantai atas; gerbangnya sendiri tetap digambar, dalam bentuk ringkas, karena punggungnya menjadi dinding ruang salat atas */
 const diAtas = (x: number, y: number, z: number) => diRuangAtas(x, y, z, 0, RUANG.luarAtas)
 /** muka luar Mas'a ada di seberang Mataf: dari ruang salat yang jauh tetap tertutup walau pemain dekat pintu barat */
 const tertutupMasaa = (x: number, y: number, z: number) => tertutupDinding(x, y, z) || diRuangDasar(x, y, z, RUANG.mataf) || diRuangAtas(x, y, z, RUANG.mataf) || dibalikBangunan(x, y, z)
@@ -24,8 +24,10 @@ function Loaded() {
   // malam: batunya disorot lampu dari bawah, sama dengan dinding lain (render/stoneStyle.ts)
   useEffect(() => { for (const m of Object.values(materials) as THREE.MeshStandardMaterial[]) if (!m.userData.sorot) { m.userData.sorot = m.name === 'menara' ? 0.95 : 0.42; m.needsUpdate = true } }, [materials])
   const g = useMemo(() => { const petak = Object.entries(fasadMods()).filter(([, l]) => l.length) as [FasadModName, ReturnType<typeof kanopiFasad>][], batu = ([n]: (typeof petak)[number]) => n.startsWith('sl_'); return { dinding: petak.filter((p) => !batu(p)), batu: petak.filter(batu), kanopi: kanopiFasad(), gerbang: gerbangMods(), utara: gerbangAbdullah(), abdullah: Object.entries(fasadAbdullah()) as [KaModName, ReturnType<typeof kanopiFasad>][], kecil: menaraMods(89), besar: menaraMods(137), konsol: konsolMods() } }, [])
-  return <><HideIfBoth when={tertutupDinding}>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /></HideIfBoth><HideIfBoth when={tertutupMasaa}><MasaaLuar /></HideIfBoth><SisiLengkung dinding={g.batu} />{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<HideIfBoth when={diAtas}><InstLod name="fs_gerbang" items={g.gerbang} shadow /><SerambiGerbang /></HideIfBoth><InstLod name="ka_gerbang" items={g.utara} shadow />
-    <HideIfBoth when={tertutupMenara}><InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} />{g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow />}<InstLod name="menara_alas137" items={g.besar.alas} /><InstLod name="menara_konsol" items={g.konsol} /></HideIfBoth>
+  return <><HideIfBoth when={tertutupDinding}>{g.dinding.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_kanopi" items={g.kanopi} /></HideIfBoth><HideIfBoth when={tertutupMasaa}><MasaaLuar /></HideIfBoth><SisiLengkung dinding={g.batu} />{g.abdullah.map(([n, items]) => <InstLod key={n} name={n} items={items} />)}<InstLod name="fs_gerbang" items={g.gerbang} shadow ringkas={diAtas} /><HideIfBoth when={diAtas}><SerambiGerbang /></HideIfBoth><InstLod name="ka_gerbang" items={g.utara} shadow />
+    <HideIfBoth when={menaraTertutup}><InstLod name="menara_hr89" items={g.kecil.badan} shadow /><InstLod name="menara_hr137" items={g.besar.badan} /><InstLod name="menara_konsol" items={g.konsol} /></HideIfBoth>
+    {/* alas menara masuk ke dalam gedung dan menjadi dinding di samping gerbang, jadi selalu digambar */}
+    {g.kecil.alas.length > 0 && <InstLod name="menara_alas89" items={g.kecil.alas} shadow ringkas={menaraTertutup} />}<InstLod name="menara_alas137" items={g.besar.alas} ringkas={menaraTertutup} />
   </>
 }
 

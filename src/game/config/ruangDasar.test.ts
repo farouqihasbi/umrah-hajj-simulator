@@ -4,7 +4,7 @@ import { gateFrame, gatePoint, gateSpec } from './haramGates'
 import { DOWN } from './haramStairs'
 import { MATAF_Y } from './turunMataf'
 import { rect } from './haramStairs'
-import { RUANG, diLuarBangunan, dibalikBangunan, diMasaa, diRuangAtas, diRuangDasar, luarTertutup, matafTertutup } from './ruangDasar'
+import { RUANG, diLuarBangunan, dibalikBangunan, diMasaa, diRuangAtas, diRuangDasar, luarTertutup, matafTertutup, menaraTertutup } from './ruangDasar'
 import { MEZ2_Y, UPPER_H, fromFahd } from './fahd'
 import { fromMasaa } from './world'
 
@@ -37,4 +37,8 @@ test('pelataran: di luar Gerbang Raja Fahd isi lantai atas tertutup dinding dan 
   expect(diLuarBangunan(luar[0], 0, luar[1], RUANG.mataf) && dibalikBangunan(luar[0], 0, luar[1])).toBe(true); expect(diLuarBangunan(dalam[0], 0, dalam[1])).toBe(false); expect(diLuarBangunan(luar[0], 21, luar[1])).toBe(false); expect(dibalikBangunan(jauh[0], 0, jauh[1])).toBe(false); expect(diLuarBangunan(0, MATAF_Y, 0)).toBe(false)
   // garis pandang setinggi kamera lewat puncak dinding masih di atas Mas'a (30 m), yang paling dekat 200 m di belakang dinding barat
   expect(2.6 + ((HH.main - 2.6) * (RUANG.pelataran + 200)) / RUANG.pelataran).toBeGreaterThan(HH.masaa)
+})
+test('menara di seberang Mataf tetap terlihat dari lantai atas dekat Gerbang Raja Abdulaziz dan Umrah, dan tersembunyi dari ujung sayap Raja Fahd', () => {
+  for (const [x, z] of [[-33, 140], [-150, -33]]) expect(menaraTertutup(x, 12.7, z)).toBe(false)
+  expect(menaraTertutup(-200, 12.7, 125)).toBe(true)
 })
