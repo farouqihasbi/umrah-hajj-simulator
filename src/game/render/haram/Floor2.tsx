@@ -15,11 +15,13 @@ import { DECOR } from '../../data/haramDecor'
 import { SAF_GAP, SLOT_GAP } from '../../config/haramPrayer'
 import { KARPET } from '../../data/haramKarpet'
 import { carpetTexture } from '../textures'
+import { RELUNG, relungAtas } from '../../config/lantaiAtas'
+import { DeretRelung, PelapisLantaiAtas } from './LantaiAtas'
 import { HideWhenInside, hallBelow } from './Building'
 import { ShowWhen, useCeilingMaterial } from './Decor'
 import { capGeo, runBox } from './geo'
 import { InstLod } from './InstLod'
-import { WING_COL2, arcade2, balconyRail, upperColumns, upperWingColumns } from './modules'
+import { WING_COL2, balconyRail, upperColumns, upperWingColumns } from './modules'
 
 /**
  * Karpet lantai 2: petaknya melingkar dengan Ka'bah (titik 0, 0) sebagai pusat, dihitung per titik gambar karena lantainya satu bidang besar.
@@ -65,8 +67,8 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
     return {
       slab: [v, idx] as [Float32Array, Uint32Array],
       top: capGeo(MAIN_TAKIK, [RING_OUTER, ...holesIn('lantai2'), ...innerWells()], UPPER_Y + 0.01),
-      arches: arcade2(), columns: upperColumns(), wingColumns: upperWingColumns(), rail: balconyRail(),
-      piers: ringPiers(), balcony: balcony.map(runBox),
+      columns: upperColumns(), wingColumns: upperWingColumns(), rail: balconyRail(),
+      piers: ringPiers(), tutup: relungAtas.tutup.map((t) => runBox([t.a, t.b])), balcony: balcony.map(runBox),
       cols, wing,
       // plafon terbuka di tiga petak kubah sayap Raja Fahd; sisi dalam kubahnya digambar bersama interior (render/haram/Interior.tsx)
       ceil: capGeo(MAIN_TAKIK, [RING_OUTER, ...domeBays(), ...roofWells()], DECOR.ceil2, false),
@@ -81,6 +83,9 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
         <TrimeshCollider args={g.slab} />
         {/* kaki lengkung dan tiang: tabrakan silinder sederhana */}
         {g.piers.map(([x, z], i) => <CylinderCollider key={`p${i}`} args={[3, 1]} position={[x, UPPER_Y + 3, z]} />)}
+        {/* pilaster dan petak berjendela di deret relung (config/lantaiAtas.ts) */}
+        {relungAtas.pilaster.map(({ p: [x, z], ry }, i) => <CuboidCollider key={`l${i}`} args={[RELUNG.pilaster, 2, RELUNG.dalam]} position={[x, UPPER_Y + 2, z]} rotation={[0, ry, 0]} />)}
+        {g.tutup.map((b, i) => <CuboidCollider key={`t${i}`} args={[b.half, 2, 0.32]} position={[b.x, UPPER_Y + 2, b.z]} rotation={[0, b.ry, 0]} />)}
         {g.cols.map(([x, z], i) => <CylinderCollider key={`c${i}`} args={[3, 0.8]} position={[x, UPPER_Y + 3, z]} />)}
         {g.wing.map(([x, z], i) => <CylinderCollider key={`w${i}`} args={[3, WING_COL2 + 0.12]} position={[x, UPPER_Y + 3, z]} />)}
         {/* pagar balkon di sisi timur dan dinding penutup ke arah Mas'a */}
@@ -90,10 +95,12 @@ export function HaramFloor2({ night = false }: { night?: boolean }) {
       {/* semua tampilan lantai 2 disembunyikan saat pemain di lantai dasar di bawah atap, supaya kamera tetap melihat ke dalam, dan saat di pelataran di balik dindingnya */}
       <HideWhenInside inside={tertutup}>
         <mesh geometry={g.top} material={carpet} receiveShadow />
-        <InstLod name="lengkung2" items={g.arches} shadow />
+        <DeretRelung />
         <InstLod name="pagar" items={g.rail} />
         {/* tiangnya tertutup pelat atap bagi pemain yang berdiri di atap */}
         <ShowWhen when={(y) => levelAt(y) < 2}><InstLod name="tiang2" items={g.columns} far={130} /></ShowWhen>
+        {/* pelapis dinding dalam dan kepala tiang: hanya terlihat dari lantai atas dan teras */}
+        <ShowWhen when={(y) => y >= 8.6 && levelAt(y) < 2}><PelapisLantaiAtas tiang={g.columns} /></ShowWhen>
         {/* tiang lantai atas sayap tertutup dinding dan atap dari luar, jadi hanya digambar selama pemain berada di lantai atas atau teras */}
         <ShowWhen when={(y) => y >= 8.6 && levelAt(y) < 2}><InstLod name="tiang2" items={g.wingColumns} far={130} /></ShowWhen>
         <mesh position={[east.x, (HH.main + UPPER_Y) / 2, east.z]} rotation={[0, east.ry, 0]}><boxGeometry args={[east.half * 2, HH.main - UPPER_Y, 0.8]} /><meshStandardMaterial color={STONE} roughness={0.5} /></mesh>

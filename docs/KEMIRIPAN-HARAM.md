@@ -5,11 +5,11 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 86 persen** (40,5 dari 47 ciri), sesudah serambi gerbang besar di lantai dasar; **sementara**, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 90 persen** (42,5 dari 47 ciri), sesudah tahap lantai atas; **sementara**. Sesudah serambi gerbang besar di lantai dasar: 86 persen, juga sementara, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
-| Dinding Mataf | 80 persen |
+| Dinding Mataf | 95 persen |
 | Serambi Utsmani | 83 persen |
 | Ka'bah | 83 persen |
 | Gerbang besar | 93 persen |
@@ -19,7 +19,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Ujung Marwah | 100 persen |
 | Sisi melengkung luar | 100 persen |
 | Atap | 75 persen |
-| Lorong lantai atas | 92 persen |
+| Lorong lantai atas | 100 persen |
 | Lorong lantai Mataf | 100 persen |
 
 ## Urutan pengerjaan yang diusulkan
@@ -34,10 +34,10 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 1. **Lantai Mataf**: selesai dan tayang.
 2. **Lantai dasar**: selesai dan tayang. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
 3. **Mezanin** (sudah tayang, PR 50). Tidak ada gambar acuannya, jadi hiasannya rancangan simulasi dan tidak ikut dinilai.
-4. **Lantai atas**: pagar lubang dan pita kerawang dinding Mataf.
-5. **Atap**: menara, blok mesin, tiang lampu, pagar puncak gerbang.
+4. **Lantai atas** (selesai dikerjakan, menunggu persetujuan): deret relung di atas teras, pagar lubang, pita bibir atap, tiang lampu, dan isi ruang salat atas.
+5. **Atap**: menara, blok mesin, pagar puncak gerbang.
 
-**Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya; dan apakah tingkat lengkung putih-emas di atas dinding Mataf dipertahankan (sesuai tinggi 21 m di peta) atau diganti.
+**Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya. Tingkat lengkung putih-emas di atas teras sudah diganti deret relung menurut gambar F11; bila pemilik lebih suka bentuk lama, tinggal dikembalikan.
 
 ## Rincian
 
@@ -49,10 +49,10 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Dinding Mataf | Kerawang batu dan lis di antaranya | 1 |  |
 | Dinding Mataf | Pilar kelabu berbidang, beralas granit hitam | 1 |  |
 | Dinding Mataf | Atap menjorok dengan kotak kerawang di langit-langitnya | 1 |  |
-| Dinding Mataf | Pita kerawang di bibir atap | 0,5 | warnanya lebih cokelat |
+| Dinding Mataf | Pita kerawang di bibir atap | 1 |  |
 | Dinding Mataf | Pagar tipis di tepi atap | 1 |  |
-| Dinding Mataf | Tiang lampu bermahkota | 0,5 | empat lengan, di gambar delapan |
-| Dinding Mataf | Di atas atap itu langsung langit | 0 | di permainan masih ada satu tingkat lengkung putih dan emas, karena tinggi atap 21 m menurut peta |
+| Dinding Mataf | Tiang lampu bermahkota | 1 | delapan lengan; alas batunya dari gambar F11 |
+| Dinding Mataf | Di atas atap itu langsung langit | 0,5 | kedua gambar pemilik berbeda: di F12 langsung langit, di F11 ada deret relung dan marmer biru. Permainan mengikuti F11, karena tinggi atap 21 m menurut peta |
 | Serambi Utsmani | Lengkung bata, tiang putih beralas hitam, mercon, kubah kecil | 1 |  |
 | Serambi Utsmani | Warna bata jingga | 1 |  |
 | Serambi Utsmani | Tangga berpagar di belakang serambi | 0,5 | letaknya berbeda, karena mengikuti peta |
@@ -86,7 +86,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Lorong lantai atas | Balok berlapis pita kerawang | 1 |  |
 | Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 1 |  |
 | Lorong lantai atas | Dinding kerawang berbukaan empat ke arah Mataf | 1 |  |
-| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 0,5 | bentuk dan hiasannya sesuai, tetapi panelnya tidak tembus pandang |
+| Lorong lantai atas | Pagar kaca atau besi di tepi lubang | 1 |  |
 | Lorong lantai atas | Lantai marmer dengan garis hitam melengkung | 1 |  |
 | Lorong lantai Mataf | Langit-langit rendah berkotak kerawang | 1 | kerawangnya gambar, bukan pahatan; di bawah sayap Raja Fahd belum diganti |
 | Lorong lantai Mataf | Pilar segi delapan beralas hitam | 1 | di bawah sayap Raja Fahd masih tiang lama |

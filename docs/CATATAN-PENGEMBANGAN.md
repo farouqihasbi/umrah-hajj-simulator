@@ -2165,6 +2165,20 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 4: lantai atas (2027-01-02 WIB)
+
+Cabang `claude/haram-lantai-atas`, menunggu persetujuan pemilik. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 86 menjadi 90 persen (sementara).
+
+- **Deret relung di atas teras** (`config/lantaiAtas.ts`, `render/haram/lantaiAtasGeo.ts`, `lantaiAtasTex.ts`) menurut gambar F11: petak ±3 m berpilaster putih, relung lancip berkerawang krem, jendela kisi di atas panel cokelat, mahkota bergigi, dan marmer biru di puncaknya. Menggantikan lengkung putih-emas; celah langit di sudut cincin tertutup pilar segi delapan. Di gambar hampir semua petak tertutup; di sini tiga petak tengah tiap modul terbuka supaya orang bisa lewat dan Ka'bah terlihat.
+- **Ruang salat lantai atas**: dinding dalam dan punggung keempat gerbang berlapis marmer berpanel dengan jendela kerawang dan pita hijau emas, dan tiang bangunan lama berkepala sarang tawon di semua jarak. Hiasan ini **rancangan simulasi**, senada dengan serambi lantai dasar; foto acuannya belum ada.
+- **Jamaah duduk** di depan keempat gerbang besar (`data/jamaahAtas.ts`): 16, 32, 72, atau 112 orang menurut kualitas grafis, pria dan wanita terpisah.
+- **Teras**: tiang lampu delapan lengan beralas batu, garis saluran gelap, dan pita bibir atap yang lebih pucat. **Pagar lubang tangga** ke Mataf sekarang kaca.
+- **Jalur**: titik jalan `pintu_s` dan `lt2_lajur` digeser, dan `pintu_t` ditambahkan, supaya penunjuk jalan dan NPC lewat tegak lurus di petak yang terbuka. Langkah misi tidak berubah.
+- **Lebih ringan**: dari ujung sayap Raja Fahd dinding Mataf tidak digambar, karena tertutup lantai (gambar dengan dan tanpa aturan ini sama). Segitiga terbanyak di 15 titik (8 arah, kualitas tinggi): 290.000 dari batas 300.000.
+- **Aturan**: `lantaiAtas.test.ts` (petak terbuka sampai ambangnya, tabrakan sama dengan gambar, pintu tidak tertutup, tidak menembus plafon), `jamaahAtas.test.ts`, dan tambahan di `ruangDasar.test.ts`.
+- **Diuji**: semua tes dan build; misi `interior`, `umrah`, dan `mw` selesai otomatis.
+- **Kekurangan**: relung, kisi jendela dan kerawangnya gambar, bukan pahatan; semua ukuran perkiraan. Di sayap Raja Fahd hanya dindingnya yang berubah. **Belum diuji**: FPS di HP sungguhan dan Safari.
+
 ## Masjidil Haram per lantai, 3: mezanin (2027-01-01 WIB)
 
 Cabang `claude/haram-mezanin` (PR 50), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Mezanin tidak ada di gambar acuan pemilik, jadi nilai di `docs/KEMIRIPAN-HARAM.md` tidak berubah (86 persen, sementara).

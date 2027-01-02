@@ -16,6 +16,7 @@ import { padatUtara } from '../config/kompleksUtara'
 import { pilarMataf } from '../config/dindingMataf'
 import { GATES, MATAF_POLY, RING_OUTER, RING_ROOF, distPoly, distSeg, floor2Columns, hallColumns, inMainHall, inPoly, porticoColumns, ringPiers, ringRuns, type Pt } from '../config/haram'
 import { cutRuns, escBlockAt, inInnerWell, innerEscHeight, nearEscSide, onEscBody } from '../config/haramEscalators'
+import { RELUNG, relungAtas } from '../config/lantaiAtas'
 import { pilarDalam, pilarLorong } from '../config/lorongMataf'
 import { PINTU, PINTU_DINDING } from '../config/pintuFahd'
 import { DOWN, HEADROOM, INCLINES, UPPER_H, inHole, rect } from '../config/haramStairs'
@@ -62,7 +63,7 @@ function grid(pts: Pt[], cell = 10) {
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad(), tiangJalur().map((t) => t.p), tiangSyub().map((t) => t.p))
 const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL, JALUR_PEJAL, SYUB_PEJAL], BORDES_G1.map((k) => k.poly))
-const nearCol = grid(hallColumns()), nearColB = grid([...basementColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers())
+const nearCol = grid(hallColumns()), nearColB = grid([...basementColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers()), nearPilaster = grid(relungAtas.pilaster.map((q) => q.p))
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
   return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
@@ -183,6 +184,8 @@ export function blockedAt(x: number, y: number, z: number): string | null {
   if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator ke atap'
   if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
   if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
+  if (nearPilaster(x, z, RELUNG.pilaster + CLEAR.screen)) return 'pilaster relung'
+  if (relungAtas.tutup.some((t) => distSeg(x, z, t.a, t.b) < CLEAR.wall)) return 'jendela relung'
   if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'
   if (inLayanan2(x, z, CLEAR.screen)) return 'sekat, kursi atau kereta layanan'
   return null

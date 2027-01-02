@@ -42,7 +42,7 @@ export function pintuMez(s: 1 | -1): { c: Pt; t: Pt; n: Pt } {
   return { c: [u + n[0] * MZ.kulit, b + n[1] * MZ.kulit], t, n }
 }
 /** alat menggambar bidang dan bilah di atas denah; `at` mengubah titik denah ke dunia */
-const pelapis = (q: Rakit, at: (p: Pt) => Pt) => {
+export const pelapis = (q: Rakit, at: (p: Pt) => Pt) => {
   const P = ([x, z]: Pt, y: number): V3 => { const [a, b] = at([x, z]); return [a, y, b] }
   const arah = (o: Pt, n: Pt): V3 => { const a = at(o), b = at([o[0] + n[0], o[1] + n[1]]); return [b[0] - a[0], 0, b[1] - a[1]] }
   const geser = (p: Pt, n: Pt, k: number): Pt => [p[0] + n[0] * k, p[1] + n[1] * k]
@@ -62,7 +62,7 @@ const pelapis = (q: Rakit, at: (p: Pt) => Pt) => {
   }
   return { P, tegak, datar, bilah, pita }
 }
-const di = (a: Pt, b: Pt, f: number): Pt => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+export const di = (a: Pt, b: Pt, f: number): Pt => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
 
 /** susunan dinding dari lantai asal `h` (bawah, di atas lantai mezanin): [bawah, atas, gambar, tonjolan, lebar satu gambar]. Tonjolan 0 = bidang rata */
 type Baris = [number, number, Uv, number, number]

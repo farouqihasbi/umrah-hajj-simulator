@@ -518,7 +518,7 @@ export function matafScreenTexture() {
     })
     // pita bibir atap: sisik kecil berselang di antara dua garis
     petak(384, 640, 640, 128, () => {
-      g.fillStyle = '#cbb698'; g.fillRect(0, 0, 640, 128)
+      g.fillStyle = '#d8ccb4'; g.fillRect(0, 0, 640, 128)
       garis('#f6e9d2', 6, () => { for (let i = -4; i < 24; i++) { g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, 128); g.moveTo(i * 32, 128); g.lineTo(i * 32 + 128, 0) } }); garis('#fff6e4', 14, () => { g.rect(0, 0, 640, 128) })
     })
   })
