@@ -2167,10 +2167,10 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 
 ## Masjidil Haram per lantai, 5: atap (2027-01-02 WIB)
 
-Cabang `claude/haram-atap`, menunggu persetujuan pemilik. Tahap terakhir dari lima. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 90 menjadi 91 persen (sementara). Bentuknya mengikuti gambar F11; semua ukuran perkiraan.
+Cabang `claude/haram-atap` (PR 52), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Tahap terakhir dari lima. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 90 menjadi 91 persen (sementara). Bentuknya mengikuti gambar F11; semua ukuran perkiraan.
 
 - **Puncak keempat gerbang besar** (`config/puncakGerbang.ts`, `render/haram/puncakGerbangGeo.ts`, `puncakGerbangTex.ts`): pelataran berubin krem di antara kedua menara, dikelilingi pagar putih berukir dengan kuncup di tiap tiangnya. Sisi ke arah atap berupa badan marmer dengan jendela kisi dan pintu kayu; sebelumnya tembok polos. Pelatarannya tidak bisa dinaiki.
-- **Balkon semua menara**: dinding ubin cokelat muda, pintu kayu, pagar beroset, tiang marmer biru, dan lisplang beralur. Atap balkonnya tetap krem menurut foto; di gambar pemilik hijau (menunggu keputusan).
+- **Balkon semua menara**: dinding ubin cokelat muda, pintu kayu, pagar beroset, tiang marmer biru, dan lisplang beralur. Atap balkonnya tetap krem menurut foto; di gambar pemilik hijau (**keputusan pemilik 2027-01-02: tetap krem**).
 - **Atap**: pagar biru berpuncak bundar di tepi atas Mataf, empat blok polos, dan dua cungkup bertiang (`config/atapLama.ts` `POLOS`). Karpet saf otomatis menyesuaikan.
 - **Jamaah duduk** di karpet saf (`data/jamaahAtap.ts`): 12, 30, 60, atau 96 orang dalam enam kelompok, tiap kelompok pria semua atau wanita semua. Penghalang lembut sekarang juga berlaku di atap.
 - **Aturan**: `puncakGerbang.test.ts` dan `jamaahAtap.test.ts`.

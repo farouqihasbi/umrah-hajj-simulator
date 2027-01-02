@@ -35,9 +35,9 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 2. **Lantai dasar**: selesai dan tayang. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
 3. **Mezanin** (sudah tayang, PR 50). Tidak ada gambar acuannya, jadi hiasannya rancangan simulasi dan tidak ikut dinilai.
 4. **Lantai atas** (sudah tayang, PR 51): deret relung di atas teras, pagar lubang, pita bibir atap, tiang lampu, dan isi ruang salat atas.
-5. **Atap** (selesai dikerjakan, menunggu persetujuan): puncak gerbang, balkon menara, blok mesin, pagar tepi, dan jamaah.
+5. **Atap** (sudah tayang, PR 52): puncak gerbang, balkon menara, blok mesin, pagar tepi, dan jamaah.
 
-**Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya. Tingkat lengkung putih-emas di atas teras sudah diganti deret relung menurut gambar F11; bila pemilik lebih suka bentuk lama, tinggal dikembalikan.
+**Keputusan pemilik** (2027-01-02): atap balkon menara tetap krem seperti foto aslinya. Tingkat lengkung putih-emas di atas teras sudah diganti deret relung menurut gambar F11; bila pemilik lebih suka bentuk lama, tinggal dikembalikan.
 
 ## Rincian
 
@@ -68,7 +68,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Gerbang besar | Dinding belakang ke arah Mataf dengan tiga bidang hijau | 1 | bidangnya berhias kerawang, tanpa tulisan |
 | Menara | Kaki marmer gelap, dua balkon segi delapan, pucuk emas | 1 |  |
 | Menara | Rangka segitiga di bawah balkon | 0,5 | disederhanakan |
-| Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; perlu keputusan |
+| Menara | Atap balkon hijau | 0 | sengaja krem menurut foto; keputusan pemilik 2027-01-02: tetap krem |
 | Sisi Mas'a | Lengkung tinggi berselang batu belang | 1 |  |
 | Sisi Mas'a | Tiang bulat berkaki gembung di antara lengkung | 1 |  |
 | Sisi Mas'a | Kisi gelap dan bidang putih berukir | 1 | ukirannya gambar, bukan pahatan |
