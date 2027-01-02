@@ -2352,7 +2352,7 @@ Cabang `claude/kain-ihram`, disetujui pemilik dan ditayangkan. Permintaan pemili
 
 ## Tangan jamaah (2027-01-01)
 
-Cabang `claude/tangan-jamaah`, menunggu persetujuan pemilik. Permintaan pemilik: "Tayangkan lalu lanjut" (lanjutan kain ihram).
+Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pemilik: "Tayangkan lalu lanjut" (lanjutan kain ihram).
 
 - **Sebabnya jari dulu menyatu**: jarak antarjari hampir nol, lalu dilebur 6 mm dan disederhanakan otomatis menjadi 246 segitiga, sehingga ujungnya meruncing.
 - **Jari baru** dari `tools/rhino/jari.py`: lima tabung SubD/NURBS dengan buku jari, bantalan ujung, lengkung dan renggang yang berbeda tiap jari (`out/jari.3dm`). Grasshopper tidak dipakai.
