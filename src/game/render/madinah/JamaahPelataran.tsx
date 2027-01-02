@@ -47,8 +47,9 @@ function Orang({ ramai }: { ramai: number }) {
     st.frame++
     const t = state.clock.elapsedTime, px = playerPos.x, pz = playerPos.z, cam = state.camera.position, Q = st.pose
     const taruh = (k: number, i: number, tiap: number) => {
-      const w = P[k], y = Q.moving ? tinggiPelataran(Q.x, Q.z) : 0, ph = Q.moving && tiap === 1 ? t * 5 * (w.npc.path!.v / 1.1) + w.npc.bob : 0
-      f.set(i, Q.x, y + (ph ? Math.abs(Math.sin(ph)) * 0.03 : 0), Q.z, Q.ry, ph)
+      const w = P[k]
+      // fase dan naik-turun langkahnya dihitung Figures dari perpindahan orangnya; argumen terakhir hanya berarti berjalan atau diam
+      f.set(i, Q.x, Q.moving ? tinggiPelataran(Q.x, Q.z) : 0, Q.z, Q.ry, Q.moving && tiap === 1 ? 1 : 0)
       f.pose(i, w.salat ? prayPose(w.salat, t, st.sikap) : w.duduk ? PRAY_POSE.duduk : PRAY_POSE.itidal)
     }
     // siapa yang digambar: pelan-pelan bergiliran; begitu dipasang atau pemain berpindah jauh, sekaligus

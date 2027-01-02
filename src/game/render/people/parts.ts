@@ -18,9 +18,6 @@ export function tintFor(L: Look, idtiba = false): Record<string, string> {
     foot: ihram || (!L.female && L.outfit === 'gamis') ? L.skin : SHOE,
   }
 }
-/** bagian badan (nama bahan) yang seluruhnya di balik kain, jadi tidak digambar: bila digambar, ketiaknya menembus kain saat sujud.
- *  Kain atas ihram terbuka di sisi kanan (dan di bahu saat idtiba'); kemeja sewarna dengan badan di baliknya */
-export const hiddenBody = (L: Look): string[] => wearsShirt(L) || (!L.female && L.outfit === 'ihram') ? [] : ['torso', 'armU_L', 'armU_R']
 /** tinggi tepi bawah tiap hijab pada pose diam (m); sama dengan `hij(...)` di build_human.py */
 export const HIJAB_HEM: Record<HijabStyle, number> = { travel: 1.335, pendek: 1.245, segiempat: 1.22, sedang: 1.135, pinggang: 0.985, panjang: 0.8 }
 export const hijabHem = (L: Look) => HIJAB_HEM[L.hijabStyle ?? 'sedang']
@@ -43,6 +40,8 @@ export function partsFor(L: Look, idtiba: boolean, flag: boolean, carry: Carry =
     brows: false, lashes: false, beard: false, moustache: false, glasses: false,
     izar: ihram, rida: ihram && !idtiba, rida_idtiba: ihram && idtiba,
     // pria berihram dan bergamis: telapak kaki berjari sewarna kulit dengan sandal terbuka; busana lain memakai sepatu (gelap; saat shalat terbaca sebagai kaus kaki)
+    // dada, bahu dan lengan: hanya terlihat pada kain ihram; busana lain menutup semuanya
+    lengan: ihram,
     kaki: open, sepatu: !open, sandal: open && !carry.barefoot,
     robe_m: !L.female && L.outfit === 'gamis', robe_f: L.female, shirt: wearsShirt(L), pants: wearsShirt(L),
     vest: L.outfit === 'staff', idcard: L.idCard && !packOut,

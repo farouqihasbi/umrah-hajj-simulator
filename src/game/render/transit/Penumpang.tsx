@@ -72,7 +72,7 @@ export function OrangBerjalan({ jumlah, daftar, berbayang = true }: { jumlah: nu
       diJejak(p.j, p.s, at)
       p.ry = Number.isNaN(p.ry) ? at.ry : putar(p.ry, at.ry, dt * 5)
       const ph = sampai ? 0 : t * 5 * p.laju + i * 1.7
-      f.set(i, at.x, Math.abs(Math.sin(ph)) * (sampai ? 0 : 0.03), at.z, p.ry, ph)
+      f.set(i, at.x, 0, at.z, p.ry, ph)
       const s = daftar[p.jalur].koper, sin = Math.sin(p.ry), cos = Math.cos(p.ry)
       // koper diseret di belakang kanan dan miring selama berjalan; jalur tanpa koper disembunyikan
       taruh(i, { x: at.x - sin * 0.55 - cos * 0.3, z: at.z - cos * 0.55 + sin * 0.3, ry: p.ry + Math.PI, s: s || 0.0001 }, sampai ? 0 : -0.45)

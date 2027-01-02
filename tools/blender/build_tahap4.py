@@ -4,7 +4,7 @@
 # lalu salin kursi_roda.glb ke public/assets/characters/ dan jalankan: bun tools/assets/compress_minifig.mjs characters/kursi_roda.glb
 #
 # Satuan meter, +z arah maju, pivot di lantai pada pusat kursi. Letak duduk dan gagang harus cocok dengan klip `Sit` dan `Push*` di
-# build_human.py (orang duduk di (0; 0,06; -0,02), pendorong 0,75 m di belakang) dan render/people/Wheelchair.tsx. Ukuran: docs/UKURAN.md.
+# build_human.py (orang duduk di (0; 0,06; 0,03), pendorong 0,72 m di belakang) dan render/people/Wheelchair.tsx. Ukuran: docs/UKURAN.md.
 import math
 import os
 import sys
@@ -51,7 +51,7 @@ def kursi(l):
         tube(m, 'logam', [V(s * .22, .30, -.08), V(s * .30, .30, -.08)], .022, q)
         wheel(m, 'karet', V(s * .235, .085, .33), .070, .015, max(6, n // 2), k)
         # rangka: tiang belakang sampai gagang dorong, rel dudukan, penyangga roda depan, sandaran lengan, pijakan kaki
-        tube(m, 'logam', [V(x, .28, -.21), V(x, .90, -.215), V(x, .93, -.24), V(x, .93, -.30)], .011, q); tube(m, 'karet', [V(x, .93, -.285), V(x, .93, -.40)], .017, q)
+        tube(m, 'logam', [V(x, .28, -.21), V(x, .90, -.215), V(x, .945, -.24), V(x, .945, -.27), V(x, .937, -.30)], .011, q); tube(m, 'karet', [V(x, .941, -.285), V(x, .908, -.405)], .0145, q)
         tube(m, 'logam', [V(x, .455, -.21), V(x, .455, .26), V(x, .38, .33), V(x, .085, .45)], .011, q)
         if l < 2:
             tube(m, 'logam', [V(x, .28, -.21), V(x, .28, .26), V(x, .455, .26)], .010, q); tube(m, 'logam', [V(x, .16, .33), V(x, .45, .24)], .010, q)

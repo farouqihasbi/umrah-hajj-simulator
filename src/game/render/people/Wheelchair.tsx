@@ -11,6 +11,7 @@ import { wheelPose, type WheelLane } from '../../data/saiCrowd'
 import { playerPos } from '../../input/input'
 import { callLift, inCabin, inDoorway, liftRig } from '../../logic/haramLift'
 import { Character, SIT_VALUE } from '../Character'
+import { CHAIR_GRIP } from './grasp'
 import { IHRAM, makeLook, type Look } from './look'
 
 const URL = assetUrl('/assets/characters/kursi_roda.glb')
@@ -31,11 +32,13 @@ const RIDER = makeLook(907, 'haram', { female: false, outfit: 'ihram', cloth: IH
  */
 export function Chair({ walk, rider = RIDER, pusher = PUSHER, alone = false }: { walk: MutableRefObject<number>; rider?: Look; pusher?: Look; alone?: boolean }) {
   const sit = useRef(SIT_VALUE), still = useRef(0)
+  // tinggi dan lebar pendorong tetap (1,68 m), supaya kedua tangannya tepat di gagang (klip `Push*`)
+  const fit = useMemo(() => ({ ...pusher, h: 1, w: 1 }), [pusher])
   return (
     <>
       <Suspense fallback={null}><ChairModel /></Suspense>
-      <group position={[0, 0.06, -0.02]}><Character speed={still} outfit="ihram" look={rider} pray={sit} /></group>
-      {!alone && <group position={[0, 0, -0.75]}><Character speed={walk} outfit="ihram" look={pusher} push /></group>}
+      <group position={[0, 0.06, 0.03]}><Character speed={still} outfit="ihram" look={rider} pray={sit} /></group>
+      {!alone && <group position={[0, 0, -CHAIR_GRIP.behind]}><Character speed={walk} outfit="ihram" look={fit} push /></group>}
     </>
   )
 }

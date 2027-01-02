@@ -62,7 +62,7 @@ export function PolyWalkers({ poly, count, y = 0 }: { poly: Pt[]; count: number;
       let s = segs[0]
       for (const q of segs) if (p.t >= q.at) s = q
       const d = p.t - s.at, o = p.off * p.dir, ph = time * 5 + p.bob
-      f.set(i, s.ax + s.ux * d - s.uz * o, y + Math.abs(Math.sin(ph)) * 0.03, s.az + s.uz * d + s.ux * o, Math.atan2(s.ux * p.dir, s.uz * p.dir), ph)
+      f.set(i, s.ax + s.ux * d - s.uz * o, y, s.az + s.uz * d + s.ux * o, Math.atan2(s.ux * p.dir, s.uz * p.dir), ph)
     })
     f.commit()
   })

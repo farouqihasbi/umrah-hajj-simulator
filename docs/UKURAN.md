@@ -159,7 +159,7 @@ Skrip: `tools/blender/build_human.py` (orang) dan `tools/blender/build_tahap4.py
 | Sikap lansia | condong 0,22 radian (sekitar 13°) bila bertongkat, 0,13 bila tidak | estimasi | |
 | Tongkat | panjang sekitar 0,8, garis tengah 2,3 cm | estimasi | Mengikuti tinggi genggaman tangan pada sikap itu |
 | Kecepatan jalan | dewasa 0,9 sampai 1,7 m/detik; lansia 0,5 sampai 1,05; lari kecil 1,8 kali jalan | estimasi | Rancangan permainan |
-| Kursi roda | lebar 0,64, tinggi 0,92, panjang 0,94; dudukan 0,49; roda besar garis tengah 0,60 | estimasi | Ukuran kursi roda manual pada umumnya |
+| Kursi roda | lebar 0,64, tinggi 0,95, panjang 0,94; gagang setebal 2,9 cm di 0,91-0,94, menurun ke pendorong; dudukan 0,49; roda besar garis tengah 0,60 | estimasi | Ukuran kursi roda manual pada umumnya |
 | Rompi kuning petugas | warna | estimasi | Rancangan permainan supaya mudah dikenali, bukan seragam resmi |
 
 ## Tahap 5: Masyair (Mina, Arafah, Muzdalifah, Jamarat)
