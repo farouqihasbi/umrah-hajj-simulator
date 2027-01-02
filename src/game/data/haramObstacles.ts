@@ -52,18 +52,21 @@ export const UPPER_RAILS: [Pt, Pt][] = [
 ]
 /** kisi pencarian tiang supaya jutaan titik bisa diperiksa cepat */
 function grid(pts: Pt[], cell = 10) {
-  const map = new Map<string, Pt[]>()
-  for (const p of pts) { const k = `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`; map.set(k, [...(map.get(k) ?? []), p]) }
+  // tiap sel menyimpan juga titik di kedelapan sel tetangganya, jadi sekali cari cukup (r harus lebih kecil daripada `cell`)
+  const map = new Map<number, Pt[]>(), kunci = (cx: number, cz: number) => cx * 4096 + cz
+  for (const p of pts) { const cx = Math.floor(p[0] / cell), cz = Math.floor(p[1] / cell); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = kunci(cx + i, cz + j), l = map.get(k); if (l) l.push(p); else map.set(k, [p]) } }
   return (x: number, z: number, r: number) => {
-    const cx = Math.floor(x / cell), cz = Math.floor(z / cell)
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of map.get(`${cx + i},${cz + j}`) ?? []) if (Math.hypot(p[0] - x, p[1] - z) < r) return true
+    const l = map.get(kunci(Math.floor(x / cell), Math.floor(z / cell))); if (!l) return false
+    for (let i = 0; i < l.length; i++) { const dx = l[i][0] - x, dz = l[i][1] - z; if (dx * dx + dz * dz < r * r) return true }
     return false
   }
 }
 /** pagar mezanin di Gerbang Raja Fahd, dan penyangganya di lantai dasar */
 const MEZ_RAILS = [...mezanin(1).rails, ...mezanin(-1).rails], MEZ_POSTS = ([1, -1] as const).flatMap((s) => mezanin(s).posts).concat(tiangAjyad(), tiangJalur().map((t) => t.p), tiangSyub().map((t) => t.p))
 const BASE_WALLS = basementWalls(), BELOK = ([1, -1] as const).flatMap((s) => [bordesBelok(s).poly, ...bordesLuar(s).polys]).concat([AJYAD_PEJAL, JALUR_PEJAL, SYUB_PEJAL], BORDES_G1.map((k) => k.poly))
-const nearCol = grid(hallColumns()), nearColB = grid([...basementColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers()), nearPilaster = grid(relungAtas.pilaster.map((q) => q.p))
+const nearCol = grid(hallColumns()), nearColB = grid([...basementColumns(), ...porticoColumns()]), nearCol2 = grid(floor2Columns()), nearPier = grid(ringPiers()), nearPilaster = grid(relungAtas.pilaster.map((q) => q.p)), nearTutup = grid(relungAtas.tutup.map((t): Pt => [(t.a[0] + t.b[0]) / 2, (t.a[1] + t.b[1]) / 2]))
+/** tapak tangga dan ramp, dihitung sekali: di lantai Mataf, di lantai dasar (di bawah ramp orang bisa lewat begitu tingginya cukup), dan yang naik dari lantai atas */
+const TAPAK = { turun: DOWN.map((i) => rect(i, 0.08, 1, 0.3)), dasar: INCLINES.filter((i) => i.h0 >= 0).map((i) => rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2)), atas: INCLINES.filter((i) => i.h0 === UPPER_H).map((i) => rect(i, 0.02, 1, 0.2)) }
 const SOLID = FACILITIES.filter((f) => !f.drawn && f.kind !== 'rest')
 function inFacility(x: number, z: number, pad: number, lantai = 0) {
   return SOLID.some((f) => { if ((f.lantai ?? 0) !== lantai) return false; const { w, d } = FACILITY_SIZE[f.kind], dx = x - f.pos[0], dz = z - f.pos[1], lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry); return Math.abs(lx) < w / 2 + pad && Math.abs(lz) < d / 2 + pad })
@@ -71,11 +74,11 @@ function inFacility(x: number, z: number, pad: number, lantai = 0) {
 /** jarak bebas orang dari badan menara */
 const PAD_MENARA = 0.35
 /** tiang, tiang pintu dan menara portal gerbang, dan pilar muka batu (render/haram/Gates.tsx) */
-const PORTAL = GATES.map((g) => ({ f: gateFrame(g), isi: gateSpec(g).batu ? padatBatu(g) : padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length)
-const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, isi }) => {
+const PORTAL = GATES.map((g) => ({ f: gateFrame(g), c: Math.cos(gateFrame(g).ry), s: Math.sin(gateFrame(g).ry), isi: gateSpec(g).batu ? padatBatu(g) : padatGerbang(gateSpec(g)) })).filter((p) => p.isi.length).map((p) => ({ ...p, /** jangkauan benda terjauhnya dari titik gerbang */ R: Math.max(...p.isi.map(([a, b, hw, hd]) => Math.hypot(Math.abs(a) + hw, Math.abs(b) + hd))) }))
+const inPortal = (x: number, z: number, pad: number) => PORTAL.some(({ f, c, s, isi, R }) => {
   const dx = x - f.x, dz = z - f.z
-  if (Math.abs(dx) > 26 || Math.abs(dz) > 26) return false
-  const lx = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), lz = dx * Math.sin(f.ry) + dz * Math.cos(f.ry)
+  if (Math.abs(dx) > 26 || Math.abs(dz) > 26 || dx * dx + dz * dz > (R + 2 * pad) ** 2) return false
+  const lx = dx * c - dz * s, lz = dx * s + dz * c
   return isi.some(([a, b, hw, hd]) => Math.abs(lx - a) < hw + pad && Math.abs(lz - b) < hd + pad)
 })
 /** benda interior bertabrakan (render/haram/Interior.tsx): sekat area salat wanita dan pilar lengkung lorong, sebagai persegi panjang berputar */
@@ -143,7 +146,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (BASE_WALLS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.wall)) return 'dinding lorong Mataf'
     if (nearColB(x, z, CLEAR.col)) return 'tiang'
     if (inPilarMataf(x, z, CLEAR.screen)) return 'pilar tepi Mataf'
-    if (DOWN.some((i) => inPoly(x, z, rect(i, 0.08, 1, 0.3)))) return 'jalan turun'
+    if (TAPAK.turun.some((q) => inPoly(x, z, q))) return 'jalan turun'
     return null
   }
   if (y <= 0.5) {
@@ -172,7 +175,7 @@ export function blockedAt(x: number, y: number, z: number): string | null {
     if (inFence(x, z, CLEAR.screen)) return 'pagar kuningan'
     if (inLayanan(x, z, CLEAR.screen)) return 'sekat, kursi atau kereta layanan'
     // di bawah ramp orang bisa lewat begitu tingginya cukup; kolong tangga tertutup
-    if (INCLINES.some((i) => i.h0 >= 0 && inPoly(x, z, rect(i, 0.02, i.kind === 'ramp' ? (HEADROOM + 0.3) / i.h1 : 1, 0.2))) || BELOK.some((q) => inPoly(x, z, q))) return 'tangga atau ramp'
+    if (TAPAK.dasar.some((q) => inPoly(x, z, q)) || BELOK.some((q) => inPoly(x, z, q))) return 'tangga atau ramp'
     if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator'
     if (MEZ_POSTS.some((p) => Math.hypot(p[0] - x, p[1] - z) < CLEAR.col)) return 'tiang mezanin'
     return null
@@ -180,12 +183,12 @@ export function blockedAt(x: number, y: number, z: number): string | null {
   if (!inPoly(x, z, RING_ROOF) && !inMainHall(x, z)) return kaBlocked(x, z, 1) ?? (inIsiKa2(x, z, CLEAR.screen) ? 'sekat atau wadah Zamzam lantai atas perluasan utara' : inFacility(x, z, CLEAR.facility, 1) ? 'fasilitas' : null)
   if (inHole(x, z)) return 'lubang tangga atau ramp'
   if (inEscalatorWell(x, z) && escalatorHeight(x, z) === null) return 'bukaan eskalator'
-  if (INCLINES.some((i) => i.h0 === UPPER_H && inPoly(x, z, rect(i, 0.02, 1, 0.2)))) return 'tangga ke atap'
+  if (TAPAK.atas.some((q) => inPoly(x, z, q))) return 'tangga ke atap'
   if (onEscBody(x, z, 0.1) || nearEscSide(x, z, CLEAR.screen)) return 'badan eskalator ke atap'
   if (UPPER_RAILS.some(([a, b]) => distSeg(x, z, a, b) < CLEAR.rail)) return 'pagar'
   if (nearPier(x, z, CLEAR.pier)) return 'kaki lengkung'
   if (nearPilaster(x, z, RELUNG.pilaster + CLEAR.screen)) return 'pilaster relung'
-  if (relungAtas.tutup.some((t) => distSeg(x, z, t.a, t.b) < CLEAR.wall)) return 'jendela relung'
+  if (nearTutup(x, z, 2.5) && relungAtas.tutup.some((t) => distSeg(x, z, t.a, t.b) < CLEAR.wall)) return 'jendela relung'
   if (nearCol2(x, z, CLEAR.col2)) return 'tiang lantai 2'
   if (inLayanan2(x, z, CLEAR.screen)) return 'sekat, kursi atau kereta layanan'
   return null

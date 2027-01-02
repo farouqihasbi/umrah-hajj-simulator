@@ -2175,6 +2175,7 @@ Cabang `claude/haram-atap` (PR 52), disetujui pemilik dan ditayangkan 2027-01-02
 - **Jamaah duduk** di karpet saf (`data/jamaahAtap.ts`): 12, 30, 60, atau 96 orang dalam enam kelompok, tiap kelompok pria semua atau wanita semua. Penghalang lembut sekarang juga berlaku di atap.
 - **Aturan**: `puncakGerbang.test.ts` dan `jamaahAtap.test.ts`.
 - **Diuji**: semua tes dan build; misi `interior`, `umrah`, dan `mw` selesai otomatis. Segitiga terbanyak di 8 titik atap (8 arah, kualitas tinggi): 267.000; di titik lama lainnya 292.000, dari batas 300.000. Alat ukur `sapu.js` dibetulkan: pemain sekarang benar-benar ditaruh di atap.
+- **Penayangan pertama gagal** di Vercel: uji semua jalur NPC melewati batas 30 detik (25 detik di mesin kerja). Pemeriksaannya dipercepat menjadi 13 detik (`data/haramObstacles.ts`: tapak tangga dihitung sekali, kisi pencarian satu langkah); hasilnya sama di 400.000 titik acak, dan batas waktunya tidak diubah.
 - **Kekurangan**: ukiran pagar, roset dan kisinya gambar, bukan pahatan; rangka segitiga di bawah balkon masih berupa sarang tawon; lereng batu di sisi puncak gerbang belum ada. **Belum diuji**: FPS di HP sungguhan dan Safari.
 
 ## Masjidil Haram per lantai, 4: lantai atas (2027-01-02 WIB)

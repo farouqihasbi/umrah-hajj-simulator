@@ -35,9 +35,13 @@ export function ruasJalur(half: number, masuk = 0): Pt[][] {
 const cache = new Map<number, Pt[][]>()
 const bidang = (pad: number) => { let q = cache.get(pad); if (!q) { q = ruasJalur(JALUR.jalan / 2 - pad, 2.5); cache.set(pad, q) } return q }
 const didalam = (x: number, z: number, [a, b, c, d]: Pt[]) => { let s = 0; for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) { const v = (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]); if (Math.abs(v) < 1e-9) continue; if (s && Math.sign(v) !== s) return false; s = Math.sign(v) } return true }
+/** kotak pembungkus jalur tanpa jarak tepi, supaya titik yang jauh langsung terjawab */
+let batas: [number, number, number, number] | null = null
+const kotakLuar = (q: Pt[][]): [number, number, number, number] => { const x = q.flat().map((p) => p[0]), z = q.flat().map((p) => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)] }
 /** tinggi pijakan di atas jalur, atau null bila titiknya di luar jalur (`pad`: jarak dari dinding tepi) */
 export function jalurHeight(x: number, z: number, pad = 0): number | null {
-  const r = bidang(pad), k = r.findIndex((q) => didalam(x, z, q))
+  const r = bidang(pad), [x0, x1, z0, z1] = (batas ??= kotakLuar(bidang(0))); if (x < x0 || x > x1 || z < z0 || z > z1) return null
+  const k = r.findIndex((q) => didalam(x, z, q))
   if (k < 0) return null
   return k < r.length - 1 ? UPPER_H : UPPER_H * Math.min(1, Math.max(0, 1 - ((x - JALUR_ATAS[0]) * ARAH[0] + (z - JALUR_ATAS[1]) * ARAH[1]) / JALUR.turun))
 }
