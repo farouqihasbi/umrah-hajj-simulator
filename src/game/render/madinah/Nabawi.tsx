@@ -7,6 +7,7 @@ import { InstLod, useNabawiLight, useNabawiLuarLight } from '../haram/InstLod'
 import { carpetTexture, raudhahCarpetTexture } from '../textures'
 import { AreaSign, CARPET_Y, NabawiGroup, NabawiRoof, ScreenColliders, Sitters, Umbrellas, useSlidingDomes } from './NabawiParts'
 import { PlazaFloor } from './PlazaFloor'
+import { JamaahPelataran } from './JamaahPelataran'
 import { GateNumbers } from './GateNumbers'
 import { NabawiDalam } from './NabawiDalam'
 import { LANTAI_NB } from './nabawiTangga'
@@ -116,6 +117,7 @@ export function Nabawi({ night, open, crowd }: { night: boolean; open: boolean; 
 
       {/* lantai halaman, karpet ruang shalat, lantai marmer halaman dalam, karpet hijau Raudhah */}
       <PlazaFloor night={night} />
+      <JamaahPelataran />
       <Naik>
       <mesh position={[(MQ.x0 + MQ.x1) / 2, CARPET_Y, (MQ.zNorth + MQ.zWing) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[MQ.x1 - MQ.x0, MQ.zWing - MQ.zNorth]} /><meshStandardMaterial map={red} roughness={0.9} emissiveMap={red} emissive="#ffe0ae" emissiveIntensity={night ? 0.35 : 0.08} />

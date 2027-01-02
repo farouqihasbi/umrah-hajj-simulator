@@ -2403,3 +2403,17 @@ Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pem
 - **Beban** (kualitas tinggi, 8 arah per titik): Mataf siang dari 4 titik paling banyak 268 ribu segitiga, magrib dari 2 titik 276 ribu (batas 300 ribu). Di `?barisan=1` satu foto lagi-lagi membaca angka yang janggal (678 ribu, foto lain di titik sejenis sekitar 330 ribu); sebabnya belum diketahui.
 - **Uji**: seluruh test (1.289), pemeriksaan tipe dan build lulus; misi `umrah` wanita (tujuh putaran tawaf dan tujuh sa'i) selesai di Chrome.
 - **Kekurangan**: empat jari masih bergerak bersama (satu tulang), jadi tangan belum benar-benar menggenggam tongkat atau gagang kursi roda. Kuku tidak dibuat. Ukuran jari PERKIRAAN. Belum diuji di HP sungguhan dan Safari.
+
+## Jamaah di pelataran Masjid Nabawi (2027-01-02)
+
+Cabang `claude/nabawi-jamaah`. Permintaan pemilik: "Lanjut ramaikan pelataran Masjid Nabawi", lalu "Posisi jamaah harus berada dibelakang posisi imam".
+
+- **Penghuni** (`data/pelataranNabawi.ts`): sekitar 5.900 orang tanpa nama di seluruh pelataran. Ada yang bersandar di umpak payung, duduk melingkar, bersaf di atas sajadah, berdiri bercakap-cakap, dan berjalan berdua atau sendiri dari gerbang pagar ke gerbang masjid (naik tangganya), ke toilet, atau menyeberang. Petugas berjaga di gerbang besar dan petugas kebersihan berkeliling.
+- **Di belakang imam**: imam berdiri di Mihrab Utsmani di dinding kiblat, jadi saf, sajadah dan yang salat hanya ada di utaranya (`IMAM_Z`). Di pelataran selatan orang hanya duduk bercakap-cakap, berdiri, atau lewat. Dijaga uji, termasuk untuk jamaah di ruang salat.
+- **Ringan**: yang digambar hanya yang dekat pemain, paling banyak 120 / 200 / 380 / 560 orang menurut kualitas; makin jauh makin jarang, dan jumlahnya mengikuti waktu dan pilihan "Sepi". Susunannya dihitung sekali, sekitar 0,15 detik di mesin kerja.
+- **Jalur** dihitung dari halangan (umpak payung, pagar, bangunan layanan, tangga, orang yang duduk), jadi tidak ada yang menembus. Jalur misi dibiarkan kosong. Pemain didorong pelan memutari orang yang duduk.
+- **Pintu**: yang menuju pintu wanita semuanya wanita, yang menuju pintu lain semuanya pria; tiap kelompok duduk sejenis.
+- **Pejalan kaki lama** di halaman (jalur lurus yang menembus tiang payung) dihapus; yang di trotoar tetap.
+- **Beban** (kualitas tinggi, 8 arah per titik, 10 titik): paling banyak 282 ribu segitiga (batas 300 ribu).
+- **Uji**: seluruh test (1.329), pemeriksaan tipe dan build lulus; misi `nabawi`, `hari1` dan `ziarahMd` selesai di Chrome.
+- **Kekurangan**: jumlah, letak dan jalurnya perkiraan, jauh di bawah keadaan ramai. Tidak ada salat berjamaah dan tokoh imam; yang diperagakan salat sunnah sendiri-sendiri. Orang muncul dan hilang bertahap di kejauhan (sekitar 20 sampai 40 m di HP menengah). Belum ada anak-anak dan kursi roda. Belum diuji di HP sungguhan dan Safari.

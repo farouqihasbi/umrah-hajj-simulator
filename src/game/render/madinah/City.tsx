@@ -118,10 +118,9 @@ function Traffic({ count }: { count: number }) {
   return <Fleet list={cars} step={step} />
 }
 
-// ---------- pejalan kaki ----------
+// ---------- pejalan kaki di trotoar depan hotel; yang di halaman masjid: JamaahPelataran.tsx ----------
 const PATHS: [number, number, number, number][] = [
-  [-300, 174, 300, 174], [-300, 206, 300, 206], [0, 118, 0, 20], [-300, 6, 300, 6], [-200, 36, 200, 36],
-  [-90, 100, -90, -30], [240, 150, 240, 20], [-260, 150, 260, 150], [-21, 204, -21, 150], [-220, -100, -220, -380], [230, -100, 230, -380],
+  [-300, 174, 300, 174], [-300, 206, 300, 206], [-260, 150, 260, 150], [-21, 204, -21, 150],
 ]
 function Walkers({ count }: { count: number }) {
   const fig = useRef<FiguresHandle>(null)
@@ -282,7 +281,7 @@ export function City({ night, crowd }: { night: boolean; crowd: number }) {
       <HomeHotel crowd={crowd} night={night} />
       <Traffic count={40} />
       <QubaArea night={night} crowd={crowd} />
-      <Walkers count={Math.round(crowd * 0.9)} />
+      <Walkers count={Math.round(crowd * 0.35)} />
       <Palms list={palms} />
 
       <Inst items={graves} shadow={false}><boxGeometry args={[0.5, 0.4, 0.9]} /><meshStandardMaterial color="#7c6a4b" roughness={1} /></Inst>

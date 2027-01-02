@@ -375,7 +375,7 @@ export const ZAMZAM: Pt[] = [[OT_XS[2] + OT_BAY.x / 2, -55.5], [OT_XS[3] + OT_BA
 export const UMBRELLA_PITCH = 26, UMBRELLA_COUNT = 250
 /** poros jalan kaki di halaman yang tidak boleh tertutup tiang payung */
 const LANES: [Pt, Pt][] = [[[-90, 100], [-90, -30]], [[0, 118], [0, 20]], [[-300, 6], [80, 6]], [[62, -30.5], [80, -14]], [[80, -14], [197, -4.25]], [[-90, 20], [0, 20]]]
-const near = (x: number, z: number, [[ax, az], [bx, bz]]: [Pt, Pt]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) }
+const near = (x: number, z: number, [[ax, az], [bx, bz]]: [Pt, Pt]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.sqrt((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2) }
 const ringEdges: [Pt, Pt][] = PLAZA_RING.map((a, i) => [a, PLAZA_RING[(i + 1) % PLAZA_RING.length]])
 const mosqueEdges: [Pt, Pt][] = MOSQUE_POLY.map((a, i) => [a, MOSQUE_POLY[(i + 1) % MOSQUE_POLY.length]])
 /** di dalam pagar halaman, paling sedikit `m` meter dari pagar */

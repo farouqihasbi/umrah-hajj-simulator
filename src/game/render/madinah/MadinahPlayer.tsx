@@ -7,6 +7,7 @@ import type * as THREE from 'three'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { BUS } from '../../config/airport'
 import { BUS_STOP, QUBA_BUS, QUBA_PRAY, QUBA_PRAY_F } from '../../config/madinah'
+import { applyBarrier, barrierPush, prayRig } from '../../logic/prayBarrier'
 import { lantaiKota } from './nabawiTangga'
 import { levelAt } from '../../config/fahd'
 import { MAKKAH_RIDES } from '../../config/haramEscalators'
@@ -329,6 +330,8 @@ export function MadinahPlayer() {
         vz = (-cy * my - sy * mx) * sp
       }
     }
+    // pemain tidak menembus jamaah yang duduk di pelataran Masjid Nabawi: ia didorong pelan untuk memutar
+    if (!AUTOPILOT && (vx || vz) && g.zone === 'city' && prayRig.list.length) { const push = barrierPush(pos.x, pos.z, prayRig.list); if (push) [vx, vz] = applyBarrier(vx, vz, push) }
     if (praying) {
       m.heading = 0 // menghadap kiblat (selatan)
       const k = Math.min(1, dt * 3), mat = g.gender === 'wanita' ? QUBA_PRAY_F : QUBA_PRAY // bergeser halus ke petak karpetnya
