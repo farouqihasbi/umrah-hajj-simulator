@@ -12,6 +12,8 @@ export const LUBANG = { half: 4, depth: 7.6, b: 124.3, a: [-29, -13.5, 2, 17.5, 
 const LUBANG_UTARA = { half: 3.4, depth: 5.5, off: 50, t: [0.3, 0.5, 0.7], sisi: 3 } as const
 /** dua blok mesin pendingin beratap datar di sayap: [a0, a1, b0, b1] */
 export const BLOK = { h: 4.2, kaki: 0.3, isi: [[52, 84, 50.5, 73.5], [-88.5, -66.5, 100, 117]] as [number, number, number, number][] } as const
+/** blok polos beratap datar dan dua cungkup bertiang di sekeliling cincin, menurut gambar F11; letaknya digeser ke tempat yang bebas jalur, ukurannya PERKIRAAN. [x, z, setengah lebar, setengah dalam]; memanjang sejajar cincin */
+export const POLOS = { h: 4, kotak: [[-206, 52, 7, 5], [68, -136, 6.5, 4.5], [31, 138, 6, 4], [-98, 142, 7.5, 5]] as [number, number, number, number][], /** tinggi cungkup dan dinding rendah di bawahnya */ cungkup: 3.5, tembok: 1.2, naung: [[-138, -78, 6, 4.5], [-34, -154, 6, 4.5]] as [number, number, number, number][] } as const
 /** saluran air hujan berkisi di lantai sayap. Dua yang pertama di satelit mulai dari dekat dinding (b 22 sampai 60); di sini digeser karena di sana ada tempat wudu */
 export const SALURAN: Pt[][] = [[[-32, 50], [-32, 78]], [[32.5, 50], [32.5, 78]], [[-90, 88], [-60, 91.5], [-50, 95.5]], [[53, 99], [56, 90], [70, 87], [88, 84.5]]]
 /** tiang lampu sorot di sayap (a, b) */
@@ -29,6 +31,9 @@ export const lubangUtara = (): KotakAtap[] => {
   return U.t.map((t) => ({ x: p[0] + (q[0] - p[0]) * t, z: p[1] + (q[1] - p[1]) * t, ry, hw: U.depth, hd: U.half }))
 }
 export const blokMesin = (): KotakAtap[] => BLOK.isi.map(([a0, a1, b0, b1]) => sayap((a0 + a1) / 2, (b0 + b1) / 2, (a1 - a0) / 2, (b1 - b0) / 2))
+const sejajar = ([x, z, hw, hd]: [number, number, number, number]): KotakAtap => ({ x, z, ry: -Math.atan2(x, -z), hw, hd })
+export const blokPolos = (): KotakAtap[] => POLOS.kotak.map(sejajar)
+export const cungkupAtap = (): KotakAtap[] => POLOS.naung.map(sejajar)
 /** hamparan saf di sayap, [a0, a1, b0, b1]: disela lorong, saluran air dan kubah, seperti di F3 */
 export const HAMPARAN: [number, number, number, number][] = [
   [-28, 6, 32, 70], [13, 28.5, 32, 70], [-86, -58, 50, 84], [-54, -36, 34, 84], [36.5, 50, 26, 48], [54, 84, 28, 47], [-62, -33, 99, 113], [-28, 6, 97.5, 112.5], [13, 42, 97.5, 112.5], [60, 88, 92, 115], [36, 49, 62, 94],

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BLOK, KARPET, LUBANG, SALURAN, TEPI, type KotakAtap } from '../../config/atapLama'
+import { BLOK, KARPET, LUBANG, POLOS, SALURAN, TEPI, blokPolos, cungkupAtap, type KotakAtap } from '../../config/atapLama'
 import { ROOF_Y } from '../../config/atap'
 import { MAIN_OUTER, fromFahd, inPoly, isMasaaSide, type Pt } from '../../config/haram'
 import type { Karpet } from '../../data/atapLama'
@@ -30,6 +30,14 @@ export const blok = (k: KotakAtap) => {
   for (const s of [-1, 1]) { isi.push([1.6, 2.3, 0.08, 0, 0, s * (k.hd + 0.03), 'gelap']); for (const x of [-0.6, 0.6]) isi.push([3, 0.9, 0.08, x * k.hw, H - 1.7, s * (k.hd + 0.03), 'mesin']) }
   return taruh(k, isi)
 }
+/** blok polos krem berpelipit, dengan pintu kecil di sisi yang menghadap cincin */
+const polos = (k: KotakAtap) => taruh(k, [[k.hw * 2, POLOS.h, k.hd * 2, 0, 0, 0, 'putih'], [k.hw * 2 + 0.24, 0.26, k.hd * 2 + 0.24, 0, POLOS.h - 0.02, 0, 'krem'], [1.3, 2.2, 0.08, k.hw * 0.5, 0, k.hd + 0.03, 'gelap'], [1.3, 2.2, 0.08, -k.hw * 0.5, 0, -k.hd - 0.03, 'gelap']])
+/** cungkup: pelat datar di atas delapan tiang, menaungi lubang berdinding rendah */
+const cungkup = (k: KotakAtap) => {
+  const t = 0.3, h = POLOS.tembok, H = POLOS.cungkup, isi: Bagian[] = [[k.hw * 2, 0.35, k.hd * 2, 0, H - 0.35, 0, 'krem'], [k.hw * 2 - 1.4, 0.02, k.hd * 2 - 1.4, 0, 0.02, 0, 'kaca']]
+  for (const s of [-1, 1]) { isi.push([k.hw * 2 - 0.6, h, t, 0, 0, s * (k.hd - 0.45), 'batu'], [t, h, k.hd * 2 - 1.2, s * (k.hw - 0.45), 0, 0, 'batu']); for (const x of [-1, -1 / 3, 1 / 3, 1]) isi.push([0.34, H - 0.35 - h, 0.34, x * (k.hw - 0.45), h, s * (k.hd - 0.45), 'krem']) }
+  return taruh(k, isi)
+}
 /** saluran air berkisi, rata dengan lantai */
 const saluran = () => SALURAN.flatMap((s) => s.slice(1).map((q, i) => { const a = fromFahd(...s[i]), b = fromFahd(...q), L = Math.hypot(b[0] - a[0], b[1] - a[1]); return taruh({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, ry: -Math.atan2(b[1] - a[1], b[0] - a[0]), hw: 0, hd: 0 }, [[L + 0.3, 0.025, 0.4, 0, 0, 0, 'saluran']]) }).flat())
 /** tembok tepi atap di sisi dalam garis dinding; sisi Mas'a sudah berdinding sendiri */
@@ -38,7 +46,7 @@ const tepi = () => MAIN_OUTER.map((a, i): [Pt, Pt] => [a, MAIN_OUTER[(i + 1) % M
   const k = { x: m[0] - (u[1] * s * t) / 2, z: m[1] + (u[0] * s * t) / 2, ry: -Math.atan2(u[1], u[0]), hw: 0, hd: 0 }
   return taruh(k, [[L + t, h, t, 0, 0, 0, 'batu'], [L + t, tutup, t + 0.12, 0, h, 0, 'krem']])
 })
-export const bendaAtap = (lubangs: KotakAtap[], bloks: KotakAtap[]) => mergeGeometries([...lubangs.flatMap(lubang), ...bloks.flatMap(blok), ...saluran(), ...tepi()])!
+export const bendaAtap = (lubangs: KotakAtap[], bloks: KotakAtap[]) => mergeGeometries([...lubangs.flatMap(lubang), ...bloks.flatMap(blok), ...blokPolos().flatMap(polos), ...cungkupAtap().flatMap(cungkup), ...saluran(), ...tepi()])!
 
 /** karpet: busur datar; terang hijaunya sedikit berbeda di tiap ruas supaya tidak seperti satu cat */
 export function karpetGeo(list: Karpet[]): THREE.BufferGeometry {

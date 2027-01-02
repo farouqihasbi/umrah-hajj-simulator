@@ -20,6 +20,7 @@ import { capGeo, closedRuns, fahdCapGeo, runBox, runsGeo } from './geo'
 import { AtapLama } from './AtapLama'
 import { DindingMataf } from './DindingMataf'
 import { InstLod, useMasjidLight } from './InstLod'
+import { PagarCincin } from './PuncakGerbang'
 import { ROOF_DOMES, escCrest, groundColumns, roundColumns, squareColumns, wingRound, wingSquare, portico, porticoPillars, porticoStand, railLamps, roofLamps, roofRail, type Mod } from './modules'
 
 const STONE = '#f6f3ea'
@@ -96,12 +97,12 @@ const dariUtara = (c: THREE.Vector3) => (diRuangAtas(c.x, c.y, c.z, RUANG.seramb
 /** serambi di tepi Mataf: dinding lengkung besar beserta pagar dan lampu terasnya, dan pagar tepi atap dengan lampu bola */
 export function HaramArches({ night = false }: { night?: boolean }) {
   useMasjidLight(night)
-  const g = useMemo(() => { const rail = roofRail(); return { rail, bola: railLamps(rail) } }, [])
+  const g = useMemo(() => { const rail = roofRail(); return { bola: railLamps(rail) } }, [])
   return (
     <>
       <DindingMataf night={night} />
       <HideWhenInside inside={hallBelow}>
-        <InstLod name="pagar" items={g.rail} />
+        <PagarCincin />
         <InstLod name="bola" items={g.bola} />
       </HideWhenInside>
     </>

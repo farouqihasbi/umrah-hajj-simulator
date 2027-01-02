@@ -6,6 +6,15 @@ import { LUKIS, acak, isi, kerawang, marmer, type G } from './serambiGerbangTex'
 const KREM = '#e7dcc1'
 /** garis lengkung lancip di dalam kotak; kakinya di `kaki` bagian dari tinggi */
 function lancip(g: G, x: number, y: number, w: number, h: number, kaki = 0.52) { const a = y + h * kaki; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, a); g.bezierCurveTo(x, a - (a - y) * 0.55, x + w * 0.27, y + (a - y) * 0.16, x + w / 2, y); g.bezierCurveTo(x + w * 0.73, y + (a - y) * 0.16, x + w, a - (a - y) * 0.55, x + w, a); g.lineTo(x + w, y + h); g.closePath() }
+/** lempeng marmer biru kelabu berurat; dipakai juga puncak gerbang (puncakGerbangTex.ts) */
+export function marmerBiru(g: G, w: number, h: number) {
+  const nx = 8, ny = 4, a = w / nx, b = h / ny
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const s = i * 7 + j * 13 + 1, t = acak(s); g.save(); g.beginPath(); g.rect(i * a, j * b, a, b); g.clip(); isi(g, `hsl(215, ${9 + 7 * t}%, ${50 + 16 * acak(s * 3)}%)`, i * a, j * b, a, b)
+    for (let k = 0; k < 6; k++) { g.strokeStyle = k % 2 ? 'rgba(236,240,246,.5)' : 'rgba(52,62,84,.42)'; g.lineWidth = 1 + 4 * acak(s + k); const y = acak(s * 2 + k * 5) * b * 1.6 - b * 0.3, d = (t > 0.5 ? 1 : -1) * b * 0.9; g.beginPath(); g.moveTo(i * a, j * b + y); g.bezierCurveTo(i * a + a * 0.3, j * b + y + d * 0.5, i * a + a * 0.6, j * b + y - d * 0.1, i * a + a, j * b + y + d); g.stroke() }
+    g.restore(); g.strokeStyle = 'rgba(70,78,96,.55)'; g.lineWidth = 1.5; g.strokeRect(i * a, j * b, a, b)
+  }
+}
 const gambar: Record<keyof typeof PETAK_LA, (g: G, w: number, h: number) => void> = {
   relung: (g, w, h) => {
     isi(g, KREM, 0, 0, w, h); g.strokeStyle = '#b9aa87'; g.lineWidth = 3; g.strokeRect(9, 9, w - 18, h - 18)
@@ -27,14 +36,8 @@ const gambar: Record<keyof typeof PETAK_LA, (g: G, w: number, h: number) => void
   },
   pilar: (g, w, h) => { marmer(g, 0, 0, w, h, 83); g.strokeStyle = '#b9b3a6'; g.lineWidth = 4; g.strokeRect(16, 20, w - 32, h - 40); g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.strokeRect(21, 25, w - 42, h - 50); isi(g, 'rgba(120,114,102,.4)', 0, 0, 2, h); isi(g, 'rgba(120,114,102,.4)', w - 2, 0, 2, h) },
   polos: (g, w, h) => marmer(g, 0, 0, w, h, 97),
-  biru: (g, w, h) => {
-    const nx = 8, ny = 4, a = w / nx, b = h / ny
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      const s = i * 7 + j * 13 + 1, t = acak(s); g.save(); g.beginPath(); g.rect(i * a, j * b, a, b); g.clip(); isi(g, `hsl(215, ${9 + 7 * t}%, ${50 + 16 * acak(s * 3)}%)`, i * a, j * b, a, b)
-      for (let k = 0; k < 6; k++) { g.strokeStyle = k % 2 ? 'rgba(236,240,246,.5)' : 'rgba(52,62,84,.42)'; g.lineWidth = 1 + 4 * acak(s + k); const y = acak(s * 2 + k * 5) * b * 1.6 - b * 0.3, d = (t > 0.5 ? 1 : -1) * b * 0.9; g.beginPath(); g.moveTo(i * a, j * b + y); g.bezierCurveTo(i * a + a * 0.3, j * b + y + d * 0.5, i * a + a * 0.6, j * b + y - d * 0.1, i * a + a, j * b + y + d); g.stroke() }
-      g.restore(); g.strokeStyle = 'rgba(70,78,96,.55)'; g.lineWidth = 1.5; g.strokeRect(i * a, j * b, a, b)
-    }
-  },
+  biru: marmerBiru,
+
   gigi: (g, w, h) => { isi(g, KREM, 0, 0, w, h); isi(g, '#f8f2e3', 0, 0, w, 14); isi(g, '#b9aa87', 0, 14, w, 4); const n = 16, s = w / n; for (let i = 0; i < n; i++) { g.save(); g.translate(i * s, 0); lancip(g, 5, 26, s - 10, h - 42, 0.45); g.fillStyle = '#b8a67c'; g.fill(); lancip(g, 9, 34, s - 18, h - 50, 0.45); g.fillStyle = '#8f7f58'; g.fill(); g.restore() } isi(g, '#f8f2e3', 0, h - 14, w, 10) },
   celah: (g, w, h) => { isi(g, '#8f9db6', 0, 0, w, h); isi(g, '#eef0f2', 0, 0, w, 12); const n = 14, s = w / n; for (let i = 0; i < n; i++) { lancip(g, i * s + 4, 18, s - 8, h - 24, 0.5); g.fillStyle = '#6f7fa0'; g.fill(); g.strokeStyle = '#e6eaf0'; g.lineWidth = 3; g.stroke() } isi(g, '#dfe3ea', 0, h - 7, w, 7) },
   pita: LUKIS.pita, fris: LUKIS.fris, granit: LUKIS.granit, putih: LUKIS.putih,

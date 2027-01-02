@@ -250,6 +250,17 @@ Letak di sayap Raja Fahd diukur dari satelit F4 (2019), dicocokkan dengan delapa
 
 **Perkiraan**: semua tinggi, kaca dan rangka di dalam lubang cahaya, dan hamparan saf di luar sayap (di F3 ada saf di sekeliling Mataf, tetapi bangunannya saat itu masih dikerjakan).
 
+## Puncak gerbang dan balkon menara (2027-01-02)
+
+Menurut gambar F11; **hanya dilihat**, bentuk dan gambarnya dibuat sendiri, dan **semua ukuran perkiraan**.
+
+| Bagian | Di gambar F11 | Di permainan |
+| --- | --- | --- |
+| Puncak gerbang besar | pelataran berubin krem di antara dua menara, berpagar putih berukir di semua sisinya | sama; 23 × 13 m di ketinggian 30 m, pagar 1,75 m |
+| Balkon menara | dinding ubin cokelat muda, pintu kayu, pagar beroset, tiang marmer biru, lisplang beralur, atap genting hijau | sama, kecuali atapnya krem menurut foto F5 |
+| Tepi atap di atas Mataf | panel biru berpuncak bundar | sama; tinggi 1,55 m |
+| Blok polos dan cungkup di atap | beberapa, di dekat menara dan di sisi utara | empat blok dan dua cungkup; letaknya digeser ke tempat yang bebas jalur |
+
 ## Kompleks bertingkat di utara (2026-12-28)
 
 Letaknya disusun melingkar berpusat di Ka'bah, segaris dengan poros Perluasan Raja Abdullah. Satelit F4 (2019) diputar ke kisi yang sama lewat lima kubah dan Ka'bah, galat ±5 m.

@@ -93,7 +93,8 @@ export function inPoly(x: number, z: number, poly: Pt[]): boolean {
 export function distSeg(x: number, z: number, a: Pt, b: Pt): number {
   const vx = b[0] - a[0], vz = b[1] - a[1], L = vx * vx + vz * vz || 1e-9
   const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / L))
-  return Math.hypot(x - a[0] - t * vx, z - a[1] - t * vz)
+  // akar biasa jauh lebih cepat daripada Math.hypot; fungsi ini dipanggil jutaan kali oleh uji jalur NPC
+  const dx = x - a[0] - t * vx, dz = z - a[1] - t * vz; return Math.sqrt(dx * dx + dz * dz)
 }
 export const distPoly = (x: number, z: number, poly: Pt[]) => poly.reduce((m, a, i) => Math.min(m, distSeg(x, z, a, poly[(i + 1) % poly.length])), Infinity)
 /** tinggi lantai terbawah yang dipijak di titik ini: Mataf di dalam pelatarannya, selain itu lantai dasar */
