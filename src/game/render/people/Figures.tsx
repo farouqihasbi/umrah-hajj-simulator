@@ -8,7 +8,7 @@ import { floatCopy } from './attr'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { makeLook, type Ctx, type Look } from './look'
-import { FOOT_LAID, PRAY_POSE, SUJUD_ARM, prayDrop, prayShift, type PrayBody } from '../../data/haramPrayer'
+import { FOLD_ARM, FOOT_LAID, PRAY_POSE, SUJUD_ARM, prayDrop, prayShift, type PrayBody } from '../../data/haramPrayer'
 import { UNDER_HIJAB, sink } from './fabric'
 import { CROWD_URL, hijabHem, partsFor, tintFor } from './parts'
 
@@ -173,6 +173,7 @@ function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
     sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[12];\nuniform float uIdx[12];\nuniform vec3 uHip;\nuniform vec3 uNeck;\nuniform float uHead;\nuniform float uSkirt;\nuniform float uHips;
 vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
 vec3 rotY(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }
+vec3 rotZ(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z); }
 // w = 1: titik (berputar terhadap sendi); w = 0: arah (normal)
 vec3 swingBone(vec3 p, float idx, float w) {
   if (abs(idx - uHips) < 0.5) return p;
@@ -190,8 +191,9 @@ vec3 swingBone(vec3 p, float idx, float w) {
     float am = sg * aSwing.x * (.34 + .22 * aSwing.w) + aPose.z, f = aSwing.z;
     float el = -.25 - f * 1.35 - aSwing.w * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * clamp((aPose.x - ${SUJUD_ARM.from.toFixed(2)}) / ${(PRAY_POSE.sujud.bend - SUJUD_ARM.from).toFixed(3)}, 0., 1.);
     // sujud: telapak diputar menghadap ke bawah dan rata di lantai, berapa pun condongnya lengan bawah
-    if (i >= 10) { vec3 h = uPiv[10 + s] * w; float fl = 1.5708 * smoothstep(1.5, 1.8, aPose.x); p = h + rotX(rotY(p - h, -sg * fl), -fl - (aPose.x + am + el) * fl / 1.5708); }
-    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, el), -sg * f * 1.1); }
+    if (i >= 10) { vec3 h = uPiv[10 + s] * w; float fl = 1.5708 * smoothstep(1.5, 1.8, aPose.x); p = h + rotX(rotY(p - h, -sg * fl), -fl - (aPose.x + am + el) * fl / 1.5708);
+      p = h + rotZ(p - h, -sg * f * ${FOLD_ARM.hand.toFixed(2)}); }
+    if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, el), -sg * f * (s == 0 ? ${FOLD_ARM.left.toFixed(2)} : ${FOLD_ARM.right.toFixed(2)})); }
     vec3 a = uPiv[6 + s] * w; p = a + rotX(p - a, am);
     return uHip * w + rotX(p - uHip * w, aPose.x);
   }

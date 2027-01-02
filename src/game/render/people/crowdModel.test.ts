@@ -203,6 +203,18 @@ test("kain ihram dari Rhino: tiga lembar terbuka SubD dan NURBS; izar melilit le
   expect([bahu('rida', 1), bahu('rida', -1), bahu('rida_idtiba', 1), bahu('rida_idtiba', -1)]).toEqual([true, true, true, false])
 })
 
+test('jari tangan dari Rhino: lima jari terpisah dengan celah di antara jari yang bertetangga, jari tengah paling panjang', () => {
+  const root = join(import.meta.dir, '../../../../tools/rhino/out'), q = JSON.parse(readFileSync(join(root, 'jari.json'), 'utf8')) as { jari: Record<string, { baris: number; kolom: number; titik: number[][] }> }
+  expect(readFileSync(join(root, 'jari.3dm')).subarray(0, 24).toString('latin1')).toContain('3D Geometry File Format')
+  expect(Object.keys(q.jari)).toEqual(['telunjuk', 'tengah', 'manis', 'kelingking', 'jempol'])
+  // letak ke belakang (y, meter) tepi depan dan tepi belakang jari di buku tengahnya (baris ke-3): jari berikutnya mulai setelah jari sebelumnya selesai
+  const tepi = Object.values(q.jari).slice(0, 4).map((k) => { const y = k.titik.slice(3 * k.kolom, 4 * k.kolom).map((p) => p[1] / 1e5); return [Math.min(...y), Math.max(...y)] })
+  // titik kendali sekitar 11 persen di luar permukaannya, jadi celah permukaan lebih lebar daripada angka ini
+  for (let i = 0; i < 3; i++) expect(tepi[i + 1][0] - tepi[i][1]).toBeGreaterThan(.001)
+  const ujung = Object.values(q.jari).map((k) => { expect(k.titik.length).toBe(k.baris * k.kolom); return Math.min(...k.titik.map((p) => p[2])) })
+  expect(ujung.indexOf(Math.min(...ujung))).toBe(1); expect(ujung.indexOf(Math.max(...ujung))).toBe(4)
+})
+
 /** letak sendi satu orang kerumunan pada sikap `q`; rumusnya sama dengan shader di Figures.tsx, sendi diamnya dibaca dari rangka model */
 const bone = (() => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig_crowd.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))

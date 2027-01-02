@@ -97,6 +97,8 @@ export const PRAY_POSE: Record<PrayStep, PrayBody> = {
 /** tambahan saat sujud pada kerumunan (radian, dari sumbu kiri-kanan): siku menekuk ke belakang sebanding dengan condongnya badan (mulai `from`, penuh saat sujud)
  * supaya telapak tangan diam di lantai selama dahi turun, dan leher menengadah supaya dahi yang menempel, bukan ubun-ubun. Ujinya di crowdModel.test.ts */
 export const SUJUD_ARM = { elbow: -1.65, neck: -0.35, from: 1.5 }
+/** sedekap kerumunan (radian): lengan bawah diputar ke tengah badan, yang kanan lebih ke depan supaya telapak kanan berada di atas tangan kiri; `hand` = tekukan pergelangan supaya telapaknya melintang di dada. PERKIRAAN */
+export const FOLD_ARM = { left: 1.3, right: 0.9, hand: 0.45 }
 const smooth = (k: number) => k * k * (3 - 2 * k)
 const RAKAAT: [PrayStep, number][] = [['qiyam', 9], ['ruku', 3], ['itidal', 2], ['sujud', 3], ['duduk', 2.5], ['sujud', 3]]
 /** satu putaran: dua rakaat, duduk tasyahud, lalu duduk sejenak sebelum berdiri lagi (lama tiap gerakan dalam detik, dipercepat) */
