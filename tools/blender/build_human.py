@@ -14,6 +14,8 @@
 # dan docs/LISENSI-ASET.md). Tokoh aslinya tidak dipakai.
 import bpy, bmesh, json, math, os, sys, time
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import langkah as LANGKAH
 from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 from skimage.measure import marching_cubes
@@ -129,25 +131,31 @@ def sd_leg(P, s, g=0.0):
 
 def sd_foot(P, s, g=0.0):
     x = s * .1
-    d = smin(cap(P, (x, .045, .040), (x + s * .012, -.115, .028), .037 + g, .032 + g), ell(P, (x + s * .010, -.13, .026), (.046 + g, .062 + g, .026 + g)), .03)
-    d = smin(d, cap(P, side(AN, s), (x, -.01, .055), .036 + g, .034 + g), .03)
-    return np.maximum(d, -P[..., 2] + .002)
+    # bagian atas: tumit, punggung kaki yang menurun, ujung membulat; lalu sol setebal 1,8 cm yang sedikit lebih lebar daripada bagian atasnya
+    d = smin(cap(P, (x, .046, .046), (x + s * .008, -.100, .030), .034 + g, .029 + g), ell(P, (x + s * .007, -.122, .027), (.041 + g, .060 + g, .027 + g)), .03)
+    d = smin(d, cap(P, side(AN, s), (x, -.02, .058), .037 + g, .031 + g), .035); u, v = P[..., 0], P[..., 1]
+    k = smin(np.hypot(u - x, v - .050) - .035, (np.hypot((u - x - s * .006) / .046, (v + .100) / .086) - 1) * .046, .05)
+    return np.maximum(smin(d, smax(k - g, np.abs(P[..., 2] - .010) - .009, .003), .004), -P[..., 2] + .002)
 
 
 def sd_head(P):
     """kepala dan leher polos: tengkorak, rahang dan dagu, tanpa fitur wajah"""
-    d = ell(P, HC + [0, .010, .022], (.077, .096, .098))
-    d = smin(d, ell(P, HC + [0, -.026, -.050], (.058, .062, .072)), .05)
+    d = sd_grid(P, *KEPALA_KISI)
     for s in (-1, 1):
-        e = ell(P, HC + [s * .079, .012, -.018], (.012, .020, .032))
-        e = smax(e, -ell(P, HC + [s * .092, .006, -.016], (.010, .012, .020)), .006)
-        d = smin(d, e, .008)
-    d = smin(d, cap(P, (0, .022, 1.38), (0, .014, 1.50), .056, .050), .03)
+        e = ell(P, HC + [s * .078, .016, -.018], (.012, .019, .032))
+        e = smax(e, -ell(P, HC + [s * .091, .010, -.016], (.010, .011, .020)), .005)
+        d = smin(d, e, .007)
+    d = smin(d, cap(P, (0, .024, 1.38), (0, .018, 1.50), .053, .049), .022)
+    for s in (-1, 1): d = smin(d, cap(P, (s * .020, -.030, 1.385), (s * .056, .020, 1.500), .012, .013), .018)   # otot leher dari tulang dada ke belakang telinga
     return d
 
 
 # Lengan, tangan dan telapak kaki: permukaan NURBS dari Rhino (tools/rhino/tangan_kaki.py; ukurannya di tools/rhino/tangan_kaki.json)
 NURBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rhino', 'out', 'tangan_kaki.json'), encoding='utf-8'))
+# Kepala polos dan otot lengan: permukaan NURBS dari tools/rhino/tubuh.py (lengannya menggantikan yang di atas)
+TUBUH = {q['n']: q for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rhino', 'out', 'tubuh.json'), encoding='utf-8'))['permukaan']}
+for q in NURBS['permukaan']:
+    if q['n'] == 'lengan': q.update(TUBUH['lengan'])
 for n, j in (('bahu', SH), ('siku', EL), ('pergelangan', WR)): assert np.allclose(np.array(NURBS['param']['sendi'][n]) * .001, j), f'letak {n} di tools/rhino/tangan_kaki.json berbeda dari rangka'
 
 
@@ -169,6 +177,9 @@ def sd_grid(P, lo, h, D):
 
 
 GRIDS = {b: [(nurbs_grid(q), q['lebur'] * .001) for q in NURBS['permukaan'] if q['bagian'] == b] for b in ('tangan', 'kaki')}
+
+
+KEPALA_KISI = nurbs_grid(TUBUH['kepala'])
 
 
 def nurbs(P, b, s):
@@ -215,14 +226,62 @@ def tangan(P, s):
 
 #: jaring tangan per tingkat: `n` sisi jari (genap) dan letak cincinnya setelah pangkal, `nt` sisi telapak dan tinggi cincinnya (dari pergelangan)
 JALA_TANGAN = {
-    'pemain': dict(n=6, v=(.25, .50, .83), nt=9, z=(.066, .026, -.006, -.034, -.060)),
+    'pemain': dict(n=8, v=(.28, .50, .74, .92), vi=(.30, .62, .90), nt=10, z=(.104, .062, .020, -.022, -.058)),
     'lod0': dict(n=4, v=(.30, .83), nt=6, z=(.066, .004, -.056)),
 }
 EMPAT = ('telunjuk', 'tengah', 'manis', 'kelingking')
 
 
+#: tangan menggenggam batang setebal 2,5-3 cm. Tekuk pangkal jari bersama dan buku tengah tiap jari (radian); `batang` = letak poros batang dari pergelangan. Dihitung supaya
+#: sumbu tiap ruas jari berjarak tebal jari + jari-jari batang dari porosnya. `jempol`, `ibu` = arah tulang telapak jempol dan arah jempol dari buku pangkalnya: [depan, luar, atas],
+#: saat santai lalu saat menggenggam (menyilang di atas batang lalu turun menutup telunjuk). Disalin `GRASP` di src/game/render/people/grasp.ts. Bentuk genggamannya PERKIRAAN
+KEPAL = dict(jari=1.252, telunjuk=1.06, tengah=1.22, manis=.91, kecil=.42, batang=(0, -.0242, -.0670), ujung=dict(telunjuk=.33, tengah=.33, manis=.46, kecil=.45),
+             jempol=((25, -1, -32), (27, -22, -21)), ibu=((19, 1, -49), (-27, -32, -30)))
+SENDI_UJUNG = dict(telunjuk=(.0333, -.0083, -.1463), tengah=(.0104, -.0123, -.1544), manis=(-.0127, -.0152, -.1455), kecil=(-.0337, -.0150, -.1248))      # buku ujung tiap jari: tulang `<jari>_ujung_`
+SENDI_JARI = dict(jari=(0, .002, -.090), telunjuk=(.0321, -.0017, -.1248), tengah=(.0103, -.0032, -.1306), manis=(-.0117, -.0053, -.1243), kecil=(-.0319, -.0064, -.1085),
+                  jempol=(.014, -.006, -.020), ibu=(.039, -.007, -.052))   # [depan, luar, atas] dari pergelangan
+BUKU = {1: 'telunjuk', 4: 'tengah', 5: 'manis', 3: 'kecil'}      # nomor bagian di `jala_tangan` -> tulang buku tengahnya
+TULANG_TANGAN = ('telunjuk_', 'tengah_', 'manis_', 'kecil_', 'jempol_', 'ibu_', *(n + '_ujung_' for n in SENDI_UJUNG))
+di_tangan = lambda q, s: side(WR + np.array([q[1], -q[0], q[2]]), s)
+
+
+def bobot_jari(v, bagian, W, sfx):
+    """bagi bobot telapak ke pangkal jari, buku tengah tiap jari, dan kedua ruas jempol, menurut nomor bagian dari `jala_tangan`"""
+    t = W[:, BI['palm_' + sfx]] + W[:, BI['jari_' + sfx]]; z = v[:, 2] - WR[2]; a = np.where(np.isin(bagian, list(BUKU)), sstep(-.078, -.098, z), 0); k = 0 * a
+    for i, n in BUKU.items(): q = SENDI_JARI[n][2]; b = np.where(bagian == i, sstep(q + .010, q - .010, z), 0); e = SENDI_UJUNG[n][2]; c = np.where(bagian == i, sstep(e + .006, e - .006, z), 0); W[:, BI[n + '_' + sfx]] = t * (b - np.minimum(b, c)); W[:, BI[n + '_ujung_' + sfx]] = t * np.minimum(b, c); k = k + b
+    a = np.maximum(a, k); c = np.where(bagian == 2, sstep(-.012, -.034, z), 0); d = np.where(bagian == 2, sstep(-.042, -.062, z), 0)
+    for n, w in (('palm_', 1 - a - c), ('jari_', a - k), ('jempol_', c - d), ('ibu_', d)): W[:, BI[n + sfx]] = t * w
+
+
+def kepal(s, g=1.0):
+    """putaran tulang jari saat menggenggam; `g` < 1 untuk batang yang lebih tebal"""
+    d = lambda q: Vector((q[1] * s, -q[0], q[2])).normalized(); y = lambda q: Quaternion((0, 1, 0), s * q * g); n = '_L' if s > 0 else '_R'
+    o = {b + n: y(KEPAL[b]) for b in ('jari', *BUKU.values())} | {b + '_ujung' + n: y(q) for b, q in KEPAL['ujung'].items()}; (a, b), (e, f) = KEPAL['jempol'], KEPAL['ibu']; J = d(a).rotation_difference(d(b))
+    o['jempol' + n] = Quaternion().slerp(J, g); o['ibu' + n] = Quaternion().slerp(d(e).rotation_difference(J.inverted() @ d(f)), g); return o
+
+
+def cincin_lengan(z, th):
+    """satu cincin mendatar di lengan atau telapak kiri, `z` dari pergelangan: titiknya dicari dari sumbunya keluar sampai permukaan"""
+    h = WR[2] + z; p = WR if z <= 0 else WR + (EL - WR) * z / (EL - WR)[2] if h < EL[2] else EL + (SH - EL) * (h - EL[2]) / (SH - EL)[2]; r = np.linspace(.085, .002, 167)
+    g = np.stack(np.meshgrid(np.linspace(-.06, .06, 49), np.linspace(-.06, .06, 49), indexing='ij'), -1).reshape(-1, 2); P = np.column_stack([p[0] + g[:, 1], p[1] + g[:, 0], np.full(len(g), h)])
+    c = P[sd_grid(P, *GRIDS['tangan'][0][0]) < 0].mean(0); arah = np.column_stack([(.9 if z > 0 else .45) * np.sin(th), -np.cos(th), 0 * th]); arah /= np.linalg.norm(arah, axis=1, keepdims=True)
+    d = sd_grid(c + arah[:, None] * r[None, :, None], *GRIDS['tangan'][0][0]) < 0; return c + arah * r[np.argmax(d, 1)][:, None]
+
+
+#: tinggi cincin lengan pemain dari pergelangan (m): paling rapat di siku; cincin pertama sama dengan cincin teratas tangannya
+CINCIN_LENGAN = (.104, .150, .198, .226, .248, .276, .322, .374, .418)
+
+
+def jala_lengan(s):
+    """lengan pemain dari atas pergelangan sampai pangkal bahu: satu tabung yang titik bawahnya berimpit dengan titik teratas `jala_tangan`, jadi sambungannya rapat"""
+    nt = JALA_TANGAN['pemain']['nt']; th = np.arange(nt) * TAU / nt; V = np.concatenate([cincin_lengan(z, th) for z in CINCIN_LENGAN]); F = []; j = np.arange(nt); k = (j + 1) % nt
+    for i in range(len(CINCIN_LENGAN) - 1): a, b = i * nt, (i + 1) * nt; F += [np.stack([a + j, a + k, b + k], 1), np.stack([a + j, b + k, b + j], 1)]
+    F = np.concatenate(F); N = side(grad(lambda P: body_fn(P, False), V, .003), s); V = side(V, s)
+    return V, F if (np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]) * N[F].mean(1)).sum() > 0 else F[:, ::-1], N
+
+
 def jala_tangan(s, tier):
-    """jaring tangan yang disusun per ruas, bukan disederhanakan otomatis -> titik, segitiga, arah, nomor bagian (0 telapak, 1 jari, 2 jempol).
+    """jaring tangan yang disusun per ruas, bukan disederhanakan otomatis -> titik, segitiga, arah, nomor bagian (0 telapak, 1 telunjuk, 4 tengah, 5 manis, 3 kelingking, 2 jempol).
     Telapak dan empat jari satu jaring: di tiap sela jari ada satu titik yang dipakai bersama oleh kedua jari dan telapaknya. Jempol tabung sendiri yang pangkalnya di dalam telapak."""
     q = JALA_TANGAN[tier]; n, nt = q['n'], q['nt']; V, F, B = [], [], []; fn = lambda P: tangan(P, 1)
     def tambah(P, bagian): i = len(V); V.extend(P); B.extend([bagian] * len(P)); return list(range(i, len(V)))
@@ -233,11 +292,7 @@ def jala_tangan(s, tier):
         for _ in range(kali): P = P - grad(fn, P, .0015) * np.clip(fn(P), -.004, .004)[:, None]
         return P
     # telapak: cincin mendatar mulai dari sisi depan lewat punggung; titiknya dicari dari sumbunya keluar sampai permukaan
-    th = np.arange(nt) * TAU / nt; r = np.linspace(.060, .002, 117); datar = []
-    for z in q['z']:
-        g = np.stack(np.meshgrid(np.linspace(-.05, .06, 45), np.linspace(-.05, .05, 41), indexing='ij'), -1).reshape(-1, 2); P = np.column_stack([WR[0] + g[:, 1], WR[1] + g[:, 0], np.full(len(g), WR[2] + z)])
-        c = P[sd_grid(P, *GRIDS['tangan'][0][0]) < 0].mean(0); arah = np.column_stack([(.9 if z > 0 else .45) * np.sin(th), -np.cos(th), 0 * th]); arah /= np.linalg.norm(arah, axis=1, keepdims=True)
-        d = sd_grid(c + arah[:, None] * r[None, :, None], *GRIDS['tangan'][0][0]) < 0; datar.append(tambah(c + arah * r[np.argmax(d, 1)][:, None], 0))
+    th = np.arange(nt) * TAU / nt; datar = [tambah(cincin_lengan(z, th), 0) for z in q['z']]
     for a, b in zip(datar, datar[1:]): sabuk(a, b)
     # garis pangkal jari: titik sela (tepi depan, tiga sela, tepi belakang), lalu punggung dan telapak tiap jari
     m = n // 2 - 1; sela = [tempel(jari_titik('telunjuk', [0], [.04])[0])[0]]
@@ -260,8 +315,8 @@ def jala_tangan(s, tier):
         R = jari_titik(nama, np.arange(n) / n, v); c = R.mean(1, keepdims=True); R = c + (R - c) * k
         for x in R: y = tambah(x, bagian); sabuk(awal, y); awal = y
         p = tambah([jari_titik(nama, [0], [1.0])[0, 0] * .72 + x.mean(0) * .28], bagian)[0]; F.extend([(awal[j], awal[(j + 1) % n], p) for j in range(n)])
-    for nama, l in zip(EMPAT, lingkar): ruas(nama, l, q['v'], 1)
-    R = jari_titik('jempol', np.arange(n) / n, [.02])[0]; c = np.mean([V[i] for i in datar[-2]], 0); ruas('jempol', tambah(R.mean(0) * .55 + c * .45 + (R - R.mean(0)) * .5, 2), (.16, .5, .83) if n > 4 else (.3, .83), 2)
+    for nama, l in zip(EMPAT, lingkar): ruas(nama, l, q.get('vi', q['v']) if nama == 'kelingking' else q['v'], {'telunjuk': 1, 'tengah': 4, 'manis': 5, 'kelingking': 3}[nama])
+    R = jari_titik('jempol', np.arange(n) / n, [.02])[0]; c = np.mean([V[i] for i in datar[-2]], 0); ruas('jempol', tambah(R.mean(0) * .55 + c * .45 + (R - R.mean(0)) * .5, 2), (.16, .44, .68, .90) if n > 4 else (.3, .83), 2)
     V, F, B = np.array(V), np.array(F), np.array(B); N = grad(fn, V, .0022 if n > 4 else .005); V, N = side(V, s), side(N, s)
     return V, F if (np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]) * N[F].mean(1)).sum() > 0 else F[:, ::-1], N, B
 
@@ -270,7 +325,7 @@ def sd_trunk(P, g, disp=0.0, zlo=.80):
     """badan atas untuk busana: badan digabung bahu, sebesar g di luar kulit"""
     d = sd_torso(P, g, disp)
     for s in (-1, 1):
-        d = smin(d, np.minimum(ell(P, side(np.array([.152, .012, 1.336]), s), (.058 + g, .062 + g, .060 + g)), sd_trap(P, s, g)) - disp, .05)
+        d = smin(d, np.minimum(ell(P, side(np.array([.151, .012, 1.331]), s), (.056 + g, .060 + g, .058 + g)), sd_trap(P, s, g)) - disp, .05)
     return d
 
 
@@ -325,11 +380,12 @@ def cut(v, f, co, no, drop=False):
 
 # ---------------------------------------------------------------- bobot tulang
 BONES = ['hips', 'torso', 'head', 'arm_L', 'fore_L', 'arm_R', 'fore_R', 'leg_L', 'shin_L', 'foot_L', 'leg_R', 'shin_R', 'foot_R', 'skirt', 'palm_L', 'palm_R', 'jari_L', 'jari_R',
-         'toe_L', 'toe_R', 'paha_L', 'paha_R', 'lipat_L', 'lipat_R', 'kain_L', 'kain_R', 'siku_L', 'siku_R', 'ujung_L', 'ujung_R']
+         'toe_L', 'toe_R', 'paha_L', 'paha_R', 'lipat_L', 'lipat_R', 'kain_L', 'kain_R', 'siku_L', 'siku_R', 'ujung_L', 'ujung_R', *(b + s for b in TULANG_TANGAN for s in 'LR')]
 # paha_, lipat_ (di lutut) dan kain_ (di bawah lutut) = tulang kain. Induknya paha dan betis, jadi tanpa kunci gerak kain ikut kaki persis; hanya klip Salat yang
 # menggerakkannya sendiri: lipat_ menekuk setengah sudut lutut dan ketiganya dipipihkan, supaya kain tidak robek saat lutut terlipat penuh.
 # ujung_ = sepertiga bawah gamis wanita (anak kain_): saat betis rebah ia turun dan memipih, supaya ujung gamis yang lebar jatuh di atas tumit, tidak berdiri seperti corong.
 # siku_ = tulang bantu di siku: setengah tekuk dan setengah putaran lengan bawah (dihitung `play` untuk semua klip), supaya siku yang terlipat tidak mengempis.
+# telunjuk_, tengah_, manis_, kecil_ = buku tengah tiap jari (anak jari_), jempol_ = pangkal jempol, ibu_ = buku pangkalnya: hanya menekuk saat tangan menggenggam (KEPAL); pada kerumunan dipakai di dua tingkat terdekat.
 BI = {b: i for i, b in enumerate(BONES)}
 
 
@@ -493,6 +549,15 @@ def shoe(P, s): return smin(sd_leg(P, s), sd_foot(P, s), .015)
 def calves(P): return np.minimum(sd_leg(P, 1), sd_leg(P, -1))
 
 
+def otot(P, d):
+    """tulang selangka, dada, tulang belikat, dan alur tulang punggung; tipis, supaya tidak menembus kain di luarnya"""
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    for s in (-1, 1):
+        d = smin(d, cap(P, (s * .018, -.050, 1.392), (s * .135, -.012, 1.386), .0085, .008), .016); d = smin(d, ell(P, (s * .068, -.078, 1.268), (.062, .030, .052)), .03)
+        d = smin(d, ell(P, (s * .082, .084, 1.285), (.045, .026, .068)), .03)
+    return d + .0045 * np.exp(-(x / .013) ** 2) * sstep(.03, .07, y) * sstep(1.02, 1.10, z) * sstep(1.42, 1.34, z) + .0025 * np.exp(-(x / .008) ** 2) * sstep(-.05, -.08, y) * sstep(1.14, 1.20, z) * sstep(1.38, 1.32, z)
+
+
 def body_fn(P, cut=True):
     d = sd_torso(P); arm_k = .0005 + .0215 * sstep(1.10, 1.22, P[..., 2])   # lengan menyatu dengan badan hanya di ketiak, bukan di pinggul
     for s in (-1, 1):
@@ -500,15 +565,18 @@ def body_fn(P, cut=True):
         d = smin(d, np.maximum(wrist(P, s), WR[2] + .06 - P[..., 2]) if cut else wrist(P, s), arm_k)
         d = smin(d, sd_foot(P, s), .015)
     for s in (-1, 1): d = smin(d, sd_trap(P, s), .04)
-    return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
+    return otot(P, smin(d, cap(P, (0, .022, 1.36), (0, .019, 1.45), .055, .051), .04))
+
+
+LENGAN_ATAS = 1.225   # di bawah ini lengan pemain jaring tersendiri (`jala_lengan`)
 
 
 def body_up(P):
     """badan pemain di atas pinggang: dada, bahu, dan lengan yang bisa terlihat"""
     arm_k = .0005 + .0215 * sstep(1.10, 1.22, P[..., 2]); d = np.maximum(sd_torso(P), 1.11 - P[..., 2])
-    for s in (-1, 1): d = smin(d, np.maximum(wrist(P, s), WR[2] + .06 - P[..., 2]), arm_k)
+    for s in (-1, 1): d = smin(d, np.maximum(wrist(P, s), LENGAN_ATAS - P[..., 2]), arm_k)
     for s in (-1, 1): d = smin(d, sd_trap(P, s), .04)
-    return smin(d, cap(P, (0, .022, 1.36), (0, .016, 1.45), .056, .053), .04)
+    return otot(P, smin(d, cap(P, (0, .022, 1.36), (0, .019, 1.45), .055, .051), .04))
 
 
 def body_mat(c):
@@ -529,7 +597,10 @@ for s, n in ((1, 'L'), (-1, 'R')):
     part('body', lambda P, s=s: np.maximum(wrist(P, s), P[..., 2] - WR[2] - .063), (x0, -.12, .64), (x1, .06, .965), 'skin', 'hand_' + n, h=.0028, whole=lambda P, s=s: wrist(P, s))
     PARTS['body'][-1]['tangan'] = s
 
-part('body', body_up, (-.34, -.24, .86), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False))
+# pemain: badan hanya sampai leher dan pangkal dada. Dada, bahu dan lengannya (`lengan`) hanya dipakai pria berihram; pada busana lain seluruhnya di balik kain
+part('body', body_up, (-.20, -.16, 1.25), (.20, .16, 1.46), 'skin', 'body', whole=lambda P: body_fn(P, False)); PARTS['body'][-1]['pilih'] = lambda c: (body_mat(c) == 'skin') & (c[:, 2] > 1.335)
+part('lengan', body_up, (-.34, -.24, 1.08), (.34, .16, 1.46), body_mat, 'body', whole=lambda P: body_fn(P, False)); PARTS['lengan'][-1]['pilih'] = lambda c: ((c[:, 2] < 1.372) | (np.abs(c[:, 0]) > .088)) & (c[:, 2] > 1.115)   # bertumpang 3-4 cm dengan pangkal leher supaya tidak ada celah
+for s in (1, -1): part('lengan', lambda P, s=s: wrist(P, s), (0, 0, 0), (1, 1, 1), 'armLo', 'body'); PARTS['lengan'][-1]['lengan'] = s
 # pinggul dan paha pemain selalu di balik kain, jadi tidak dibuat; betis terpisah dari telapaknya: `kaki` telanjang (berihram dan bergamis) atau `sepatu` (busana lain)
 MK = .125   # tinggi sambungannya, sedikit di atas mata kaki
 part('body', lambda P: np.maximum(calves(P), np.maximum(P[..., 2] - .44, MK - .003 - P[..., 2])), (-.18, -.08, .11), (.18, .10, .45), 'leg', 'body', whole=calves)
@@ -796,8 +867,8 @@ for s, n in ((1, 'L'), (-1, 'R')):
 def sleeve_fn(s, g0, g1, wr=0.0, seed=0):
     def fn(P):
         n1 = noise(P, 30, seed + 1); z = P[..., 2]
-        a, b, c = side(SH, s) + [-s * .02, 0, 0], side(EL, s), side(WR, s) + [0, 0, -.012 - wr]
-        d = smin(cap(P, a, b, .056 + g0, .045 + g0), cap(P, b, c, .045 + g0, .032 + g1), .03)
+        a, b, c = side(SH, s) + [-s * .02, 0, -.006], side(EL, s), side(WR, s) + [0, 0, -.012 - wr]
+        d = smin(cap(P, a, b, .054 + g0, .043 + g0), cap(P, b, c, .043 + g0, .032 + g1), .03)
         # kerutan di siku dan di bawah bahu
         cr = np.exp(-((z - EL[2]) / .07) ** 2) + .55 * np.exp(-((z - 1.30) / .05) ** 2) + .4 * np.exp(-((z - WR[2] - .04) / .05) ** 2)
         d = d - .0036 * rdg(z * 120 + P[..., 1] * 70 * s + n1 * 3) * cr - .0028 * n1
@@ -894,9 +965,10 @@ def pants_fn(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; n1 = noise(P, 26, 91); d = 9
     for s in (-1, 1):
         a, b, c = side(HJ, s) + [s * .006, 0, 0], side(KN, s), side(AN, s) + [0, -.004, -.02]
-        q = smin(cap(P, a, b, .100, .075), cap(P, b, c, .075, .062), .05)
-        cr = np.exp(-((z - KN[2]) / .06) ** 2) + 1.2 * np.exp(-((z - .13) / .05) ** 2) + .5 * np.exp(-((z - .80) / .05) ** 2)
-        d = smin(d, q - .004 * np.sin(z * 105 + y * 40 + n1 * 3) * cr, .012)
+        q = smin(cap(P, a, b, .100, .074), cap(P, b, c, .074, .060), .006); u = x - (a[0] + (b[0] - a[0]) * np.clip((a[2] - z) / (a[2] - b[2]), 0, 1.9))
+        # kerut pendek dan serong: di balik lutut, di selangkang, dan menumpuk sedikit di atas sepatu; di depan jatuh lurus dengan garis setrika
+        cr = np.exp(-((z - KN[2] + .01) / .05) ** 2) * sstep(-.03, .04, y) + .8 * np.exp(-((z - .115) / .035) ** 2) + .5 * np.exp(-((z - .78) / .06) ** 2)
+        d = smin(d, q - .0030 * rdg(z * 88 + s * u * 46 + y * 30 + n1 * 2.5) * cr - .0030 * np.exp(-(u / .008) ** 2) * (y < 0) * sstep(.74, .66, z), .012)
     d = smin(d, sd_torso(P, .012), .03) - .0028 * n1 + .026 * sstep(.765, .83, z)   # di balik kemeja celananya mengecil; pinggangnya tidak dibuat, karena menembus kemeja saat badan menekuk
     return smax(d, .062 - z, .005)
 
@@ -952,12 +1024,14 @@ part('bag_f', lambda P: np.maximum(band(P, (.785, 0, .62), .800, .016, .004, .00
 # bag_i: tasnya saja, untuk pria berihram; talinya di balik kain atas
 for n in ('bag', 'bag_f', 'bag_i'): part(n, lambda P: rbox(P, (.205, -.045, .895), (.032, .095, .072), .016), (.14, -.17, .80), (.26, .08, .99), 'acc', 'hips', h=.006)
 
-GRIP = lambda s: side(WR, s) + np.array([-s * .012, -.012, -.100])   # titik genggam telapak
+GRIP = lambda s: di_tangan(KEPAL['batang'], s)   # poros batang yang digenggam
+TELAPAK = lambda s: side(WR, s) + np.array([-s * .012, -.012, -.100])   # tengah telapak yang terbuka
 gr = GRIP(-1)
 part('flag', lambda P: cap(P, gr + [0, .10, 0], gr + [0, -1.02, 0], .011, .009), (gr[0] - .03, gr[1] - 1.06, gr[2] - .03), (gr[0] + .03, gr[1] + .14, gr[2] + .03), 'acc', 'fore_R', h=.006)
 part('flag', lambda P: np.abs(P[..., 2] - gr[2] - .010 * np.sin((P[..., 0] - gr[0]) * 16)) * .9 - .0035 + 1 * np.maximum(0, np.maximum(np.abs(P[..., 0] - gr[0] + .215) - .215, np.abs(P[..., 1] - gr[1] + .85) - .15)),
      (gr[0] - .44, gr[1] - 1.02, gr[2] - .02), (gr[0] + .01, gr[1] - .68, gr[2] + .02), 'flag', 'fore_R', h=.0035)
-part('cup', lambda P: np.maximum(cap(P, gr + [0, .035, 0], gr + [0, -.12, 0], .028, .036), np.abs(P[..., 1] - gr[1] + .035) - .055), (gr[0] - .05, gr[1] - .11, gr[2] - .05), (gr[0] + .05, gr[1] + .04, gr[2] + .05), 'card', 'fore_R', h=.004)
+gc = gr + [.020, 0, -.004]   # gelas lebih tebal daripada batang: porosnya lebih jauh dari telapak
+part('cup', lambda P: np.maximum(cap(P, gc + [0, .035, 0], gc + [0, -.12, 0], .028, .036), np.abs(P[..., 1] - gc[1] + .035) - .055), (gc[0] - .05, gc[1] - .11, gc[2] - .05), (gc[0] + .05, gc[1] + .04, gc[2] + .05), 'card', 'fore_R', h=.004)
 
 for node, dy in (('backpack', 0.0), ('backpack_out', .060)):
     part(node, lambda P, dy=dy: smin(rbox(P, (0, .218 + dy, 1.155), (.140, .070, .205), .045), rbox(P, (0, .292 + dy, 1.075), (.105, .030, .095), .024), .012) - .002 * noise(P, 25, 111), (-.17, .10 + dy, .92), (.17, .36 + dy, 1.40), 'pack', 'torso', h=.007)
@@ -986,16 +1060,25 @@ part('docs', lambda P: rbox(P, gl + [.004, -.045, .000], (.0022, .044, .090), .0
 
 
 # tongkat lansia: tegak ke lantai pada sikap `ELDER`, lalu dikembalikan ke pose diam supaya bisa ditempel ke lengan bawah kanan
+#: pergelangan kanan lansia menekuk supaya kepalannya mendatar di gagang tongkat (jumlah condong badan, lengan atas dan lengan bawahnya)
+PALM_TONGKAT = .45
+SIKU_TONGKAT = -.42   # gagangnya cukup tinggi supaya siku tetap sedikit menekuk saat tongkat dijangkau ke depan
+
+
+def cane_space():
+    """letak telapak kanan lansia yang berdiri bertongkat"""
+    at = lambda q, a: Matrix.Translation(Vector(q)) @ Matrix.Rotation(a, 4, 'X') @ Matrix.Translation(-Vector(q))
+    return at((0, 0, HIP_Z), .22) @ at(side(SH, -1), -.30) @ at(side(EL, -1), SIKU_TONGKAT) @ at(side(WR, -1), PALM_TONGKAT)
+
+
 def cane():
-    rx = lambda a: Matrix.Rotation(a, 4, 'X')
-    at = lambda q, a: Matrix.Translation(Vector(q)) @ rx(a) @ Matrix.Translation(-Vector(q))
-    M = at((0, 0, HIP_Z), .22) @ at(side(SH, -1), -.30) @ at(side(EL, -1), -.25); I = M.inverted(); g = M @ Vector(gr)
+    M = cane_space(); I = M.inverted(); g = M @ Vector(gr)
     return [np.array(I @ Vector(q)) for q in ((g.x, g.y, g.z), (g.x - .015, g.y - .02, .012), (g.x, g.y - .062, g.z + .004), (g.x, g.y + .055, g.z))]
 
 
-CN = cane(); lo_, hi_ = np.min(CN, 0) - .03, np.max(CN, 0) + .03
-part('tongkat', lambda P: cap(P, CN[0], CN[1], .0115, .0095), lo_, hi_, 'acc', 'fore_R', .0045)
-part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fore_R', .0045)
+CN = cane(); print('UJUNG_TONGKAT', [round(float(q), 4) for q in (CN[1][0], CN[1][2], -CN[1][1])]); lo_, hi_ = np.min(CN, 0) - .03, np.max(CN, 0) + .03
+part('tongkat', lambda P: cap(P, CN[0], CN[1], .0115, .0095), lo_, hi_, 'acc', 'palm_R', .0045)
+part('tongkat', lambda P: cap(P, CN[2], CN[3], .0135, .0135), lo_, hi_, 'acc', 'palm_R', .0045)
 
 
 # ---------------------------------------------------------------- anggaran segitiga
@@ -1004,19 +1087,19 @@ part('tongkat', lambda P: cap(P, CN[2], CN[3], .014, .014), lo_, hi_, 'acc', 'fo
 TIER = {'pemain': 0, 'lod0': 1, 'lod1': 2, 'lod2': 3, 'lod3': 4}
 SL = (160, 130, 80, 16)
 TRIS = {
-    # tangan pemain dan kerumunan dekat (1) jumlahnya ditentukan JALA_TANGAN: 315 dan 146
-    'body': [(0, 800, 440, 110), (340, 230, 120, 36), (1, 1, 50, 10), (1, 1, 50, 10), (750, 0, 0, 0), (84, 0, 0, 0)],
-    'kaki': [(136, 0, 0, 0)] * 2, 'sepatu': [(44, 0, 0, 0)] * 2,
-    'hair': [(400, 260, 110, 26)], 'hair_short': [(330, 220, 100, 24)], 'hair_medium': [(400, 260, 110, 26)],
+    # tangan pemain dan kerumunan dekat (1) jumlahnya ditentukan JALA_TANGAN: 466 dan 146
+    'body': [(0, 800, 440, 110), (404, 230, 120, 36), (1, 1, 50, 10), (1, 1, 50, 10), (96, 0, 0, 0), (84, 0, 0, 0)], 'lengan': [(230, 0, 0, 0), (1, 0, 0, 0), (1, 0, 0, 0)],
+    'kaki': [(136, 0, 0, 0)] * 2, 'sepatu': [(120, 0, 0, 0)] * 2,
+    'hair': [(330, 260, 110, 26)], 'hair_short': [(300, 220, 100, 24)], 'hair_medium': [(330, 260, 110, 26)],
     # kerudung: (kolom, baris) jaringnya per tingkat
     'hijab_travel': [((26, 11), 0, 0, 0)], 'hijab_short': [((28, 12), (22, 11), (16, 9), (8, 5))], 'hijab': [((30, 12), (24, 11), (18, 9), (8, 5))], 'hijab_square': [((30, 12), 0, 0, 0)],
     'hijab_waist': [((29, 13), 0, 0, 0)], 'hijab_long': [((31, 13), (26, 12), (20, 10), (8, 5))],
     'izar': [((28, 12), (27, 12), (21, 10), (9, 5)), (22, 0, 0, 0)], 'rida': [((36, 12), (31, 11), (21, 10), (11, 5)), (22, 0, 0, 0)], 'rida_idtiba': [((40, 12), (31, 11), (21, 10), (11, 5)), (22, 0, 0, 0)],
-    'sandal': [(34, 0, 0, 0), (68, 0, 0, 0)] * 2, 'belt': [(110, 0, 0, 0), (96, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
+    'sandal': [(34, 0, 0, 0), (68, 0, 0, 0)] * 2, 'belt': [(90, 0, 0, 0), (68, 0, 0, 0)], 'kopiah': [(170, 120, 64, 18)],
     'robe_m': [(1040, 700, 420, 100), SL, SL], 'robe_f': [(1000, 700, 395, 100), SL, SL], 'shirt': [(700, 480, 264, 70), SL, SL], 'pants': [(600, 440, 280, 70)],
-    'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (68, 36, 24, 0)], 'idcard_f': [(30, 14, 14, 0), (12, 0, 0, 0)],
-    'bag': [(180, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
-    'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(260, 0, 0, 0), (160, 0, 0, 0)], 'backpack_out': [(260, 0, 0, 0), (160, 0, 0, 0)],
+    'vest': [(560, 360, 205, 60)], 'idcard': [(30, 14, 14, 0), (12, 0, 0, 0), (48, 36, 24, 0)], 'idcard_f': [(30, 14, 14, 0), (12, 0, 0, 0)],
+    'bag': [(144, 90, 52, 0), (54, 34, 24, 0)], 'bag_f': [(130, 70, 40, 0), (54, 34, 24, 0)], 'bag_i': [(54, 34, 24, 0)], 'tongkat': [(70, 40, 24, 10), (40, 24, 12, 0)],
+    'flag': [(50, 0, 0, 0), (110, 0, 0, 0)], 'cup': [(80, 0, 0, 0)], 'backpack': [(176, 0, 0, 0), (96, 0, 0, 0)], 'backpack_out': [(176, 0, 0, 0), (96, 0, 0, 0)],
     'handbag': [(120, 0, 0, 0), (60, 0, 0, 0)], 'shopbag': [(80, 0, 0, 0), (60, 0, 0, 0)], 'docs': [(12, 0, 0, 0), (12, 0, 0, 0)],
 }
 # tingkat ke-4 (`lod3`, orang yang tingginya tinggal belasan sampai dua puluhan titik di layar): sekitar 130 segitiga sekujur badan, supaya kerumunannya bisa jauh lebih banyak
@@ -1108,6 +1191,15 @@ def unwrap(o, faces):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+BUKAN_BADAN = ('flag', 'tongkat', 'cup', 'docs', 'shopbag', 'handbag')
+
+
+def kecil(v, k=.065):
+    """kepala dibentuk seukuran tengkorak `HC`, lalu diperkecil bersama rambut, kerudung dan kopiahnya: tinggi badan menjadi 7,4 kali tinggi kepala dan lehernya lebih jenjang.
+    Ubun-ubunnya tetap di TOPZ; di bawah 1,39 m tidak ada yang berubah"""
+    s = 1 - k * sstep(1.39, 1.47, v[:, 2]); return np.stack([v[:, 0] * s, .006 + (v[:, 1] - .006) * s, TOPZ - (TOPZ - v[:, 2]) * s], 1)
+
+
 GEMBUNG = {'lod1': .004, 'lod2': .012, 'lod3': .020}
 
 
@@ -1136,13 +1228,18 @@ def build(tier):
                 if p['mat'] not in mats: mats.append(p['mat'])
                 V.append(v); F.append(f + base); N.append(nm); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); RUV.append(uv); base += len(v); continue
             RUV.append(None)
+            if 'lengan' in p:
+                v, f, nm = jala_lengan(p['lengan']); lab = np.where(v[f].mean(1)[:, 2] > EL[2], 'armU_L' if p['lengan'] > 0 else 'armU_R', 'armLo')
+                for m in dict.fromkeys(lab):
+                    if m not in mats: mats.append(m)
+                V.append(v); F.append(f + base); N.append(nm); W.append(weights(v, 'body', crowd)); MI.append(np.array([mats.index(m) for m in lab])); PI_.append(np.full(len(f), -1)); base += len(v); continue
             if key not in DENSE:
                 DENSE[key] = surf(p['fn'], p['lo'], p['hi'], p['h'])
                 if p['hem']: DENSE[key] = cut(*DENSE[key], (0, 0, p['hem']), (0, 0, -1), True)
+                if 'pilih' in p: v, f = DENSE[key]; DENSE[key] = v, f[p['pilih'](v[f].mean(1))]
             if 'tangan' in p and tier in JALA_TANGAN:
                 v, f, nm, bagian = jala_tangan(p['tangan'], tier); wv = weights(v, p['kind'], crowd); sfx = p['kind'][-1]
-                if not crowd:   # jempol ikut telapak; empat jari menekuk di pangkalnya
-                    t = wv[:, BI['palm_' + sfx]] + wv[:, BI['jari_' + sfx]]; k = np.where(bagian == 1, sstep(WR[2] - .078, WR[2] - .098, v[:, 2]), 0); wv[:, BI['palm_' + sfx]] = t * (1 - k); wv[:, BI['jari_' + sfx]] = t * k
+                bobot_jari(v, bagian, wv, sfx)
                 if p['mat'] not in mats: mats.append(p['mat'])
                 V.append(v); F.append(f + base); N.append(nm); W.append(wv); MI.append(np.full(len(f), mats.index(p['mat']))); PI_.append(np.full(len(f), -1)); base += len(v); print('tangan', tier, len(f)); continue
             v, f = decimate(*DENSE[key], want, 0 if crowd else p['knee'])
@@ -1165,7 +1262,10 @@ def build(tier):
         V, F, N, W, MI, PI_ = map(np.concatenate, (V, F, N, W, MI, PI_))
         if crowd:   # kerumunan digerakkan shader yang hanya mengenal sendi besar: jari tangan ikut telapak, jari kaki ikut kaki, kain ikut paha
             no_elbow(W)
-            for a, b_ in (('jari_', 'palm_'), ('toe_', 'foot_'), ('paha_', 'leg_')):
+            for a in SENDI_UJUNG:
+                for s in 'LR': W[:, BI[a + '_' + s]] += W[:, BI[a + '_ujung_' + s]]; W[:, BI[a + '_ujung_' + s]] = 0      # kerumunan: buku ujung ikut buku tengah
+            if tier == 'lod1': k = W[:, [BI['jari_L'], BI['jari_R']]] * sstep(-.114, -.136, V[:, 2] - WR[2])[:, None]; W[:, [BI['tengah_L'], BI['tengah_R']]] += k; W[:, [BI['jari_L'], BI['jari_R']]] -= k   # tangan sederhana: keempat jari menutup bersama
+            for a, b_ in ([] if tier in ('lod0', 'lod1') else [(n, 'jari_' if n in TULANG_TANGAN[:4] else 'palm_') for n in TULANG_TANGAN[:6]] + [('jari_', 'palm_')]) + [('toe_', 'foot_'), ('paha_', 'leg_')]:   # di kejauhan tangan tidak menggenggam
                 for q in 'LR': W[:, BI[b_ + q]] += W[:, BI[a + q]]; W[:, BI[a + q]] = 0
         # paling banyak empat tulang per titik
         o4 = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, o4, 0, 1); W /= W.sum(1, keepdims=True)
@@ -1183,11 +1283,13 @@ def build(tier):
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         if tier == 'pemain' and node in FOLDS:
             uv = me.uv_layers.new(name='UVMap'); q = RUV[F.reshape(-1)]; q[:, 1] = 1 - q[:, 1]; uv.uv.foreach_set('vector', q.ravel())
-            if node in LEMBAR: bake_folds(node, me, [None], np.zeros(len(F), int), LEMBAR[node])
+            if node in LEMBAR: bake_folds(node, me, [None], np.where(MI == mats.index(ps[0]['mat']), 0, -1), LEMBAR[node])   # tanpa rumbai: koordinatnya dalam meter dan akan menimpa gambar kainnya
         if tier == 'pemain' and node in FOLDS and node not in LEMBAR:
             unwrap(o, PI_ >= 0); me = o.data; got = np.empty(len(F) * 6); me.uv_layers['UVMap'].uv.foreach_get('vector', got)
             got = got.reshape(-1, 2); rib = np.repeat(PI_ < 0, 3); got[rib] = q[rib]; me.uv_layers['UVMap'].uv.foreach_set('vector', got.ravel())   # koordinat rumbai dikembalikan
             bake_folds(node, me, [p.get('fine') for p in ps], PI_)
+        if node not in BUKAN_BADAN:
+            me = o.data; q = kecil(V); me.vertices.foreach_set('co', q.ravel()); me.update(); me.normals_split_custom_set_from_vertices(N.tolist())
         for i, bn in enumerate(BONES):
             idx = np.nonzero(W[:, i] > .004)[0]
             if len(idx):
@@ -1212,6 +1314,8 @@ def make_rig():
         J['arm_' + n] = (side(SH, s), side(EL, s), 'torso'); J['fore_' + n] = (side(EL, s), side(WR, s), 'arm_' + n)
         J['palm_' + n] = (side(WR, s), side(WR, s) + [0, 0, -.10], 'fore_' + n)
         J['jari_' + n] = (side(WR, s) + [s * .002, 0, -.090], side(WR, s) + [s * .002, 0, -.16], 'palm_' + n)
+        for b, ibu in (*((k, 'jari_') for k in BUKU.values()), ('jempol', 'palm_'), ('ibu', 'jempol_')): q = np.array(SENDI_JARI[b]); J[b + '_' + n] = (di_tangan(q, s), di_tangan(q + [0, 0, -.05], s), ibu + n)
+        for b, q in SENDI_UJUNG.items(): J[b + '_ujung_' + n] = (di_tangan(np.array(q), s), di_tangan(np.array(q) + [0, 0, -.03], s), b + '_' + n)
         J['siku_' + n] = (side(EL, s), side(EL, s) - [0, 0, .1], 'arm_' + n)
         J['leg_' + n] = (side(HJ, s), side(KN, s), 'hips'); J['shin_' + n] = (side(KN, s), side(AN, s), 'leg_' + n)
         J['foot_' + n] = (side(AN, s), side(AN, s) + [0, -.12, -.05], 'shin_' + n); J['toe_' + n] = (side(TO, s), side(TO, s) + [0, -.07, 0], 'foot_' + n)
@@ -1244,11 +1348,11 @@ def torso_space(o, loc):
     return Matrix.Translation(loc) @ about(Vector((0, 0, HIP_Z)), Q(o.get('hips', (0, 0, 0)))) @ about(Vector((0, 0, WAIST)), Q(o.get('torso', (0, 0, 0))))
 
 
-def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0, grip=.8):
+def reach(o, loc, sfx, target, pole=(0, .3, -1), twist=0.0, grip=.8, titik=None):
     """lengan menjangkau `target` (titik genggam tangan, ruang dunia): sudut bahu dan siku dihitung, siku mengarah ke `pole`"""
     s = 1 if sfx == 'L' else -1
-    a, b, c = Vector(side(SH, s)), Vector(side(EL, s)), Vector(side(WR, s) + (GRIP(s) - side(WR, s)) * grip)
-    T = torso_space(o, loc).inverted() @ Vector(target); la, lb = (b - a).length, (c - b).length
+    a, b, c = Vector(side(SH, s)), Vector(side(EL, s)), Vector(side(WR, s) + (TELAPAK(s) - side(WR, s)) * grip)
+    c = titik or c; T = torso_space(o, loc).inverted() @ Vector(target); la, lb = (b - a).length, (c - b).length
     d = T - a; L = min(d.length, (la + lb) * .999); u = d.normalized(); T = a + u * L
     pv = Vector((pole[0] * s, pole[1], pole[2])); pv = (pv - u * pv.dot(u)).normalized()
     x = (la * la - lb * lb + L * L) / (2 * L); y = math.sqrt(max(0, la * la - x * x)); E = a + u * x + pv * y
@@ -1285,6 +1389,25 @@ def gait(t, leg, arm, yaw, lean, knee, elbow, extra=None):
     return o, (.012 * C(f), 0, ground(o))
 
 
+def jalan(t, L, arm=.34, yaw=.05, lean=.02, elbow=.22, tapak=.62, datar=False, extra=None, goyang=.016, lari=None):
+    """orang berjalan dengan panjang langkah ganda `L` meter (langkah.py): letak telapaknya ditentukan dulu supaya menapak tanpa tergelincir, baru sudut pinggul dan lututnya dihitung.
+    `lari` = tinggi angkat kaki saat berlari kecil (ada saat kedua kaki melayang)"""
+    if lari: tapak = LANGKAH.TAPAK_LARI
+    f = TAU * t; o = {}
+    for n, s in (('L', 1), ('R', -1)): w = arm * s * S(f); o['arm_' + n] = (w + .03, 0, 0); o['fore_' + n] = (-elbow - .55 * arm * (1 - s * S(f)) / 2, 0, 0)
+    o.update({'hips': (lean, .030 * C(f), -yaw * S(f)), 'torso': (0, -.036 * C(f), yaw * 1.9 * S(f)), 'head': (-lean * .5, .008 * C(f), -yaw * .8 * S(f))}); o.update(extra or {})
+    z = LANGKAH.pinggul_lari(L) if lari else LANGKAH.pinggul(L, tapak, datar=datar); i = (t - .25) % 1 * len(z); j = int(i); z = z[j % len(z)] * (1 - i + j) + z[(j + 1) % len(z)] * (i - j); loc = (-goyang * C(f), 0, float(z))
+    H = Q(o['hips']); T = Matrix.Translation(loc) @ about(Vector((0, 0, HIP_Z)), H)
+    for n, s in (('L', 1), ('R', -1)):
+        p = (t - .25 + (0 if s > 0 else .5)) % 1; P, q = LANGKAH.telapak_lari(p, L, angkat=lari) if lari else LANGKAH.telapak(p, L, tapak, datar=datar); th, k = LANGKAH.sendi(P, z)
+        hj, an = T @ Vector(side(HJ, s)), Vector((s * .088, -P[0], P[1])); vt, vs = Vector(side(KN, s) - side(HJ, s)), Vector(side(AN, s) - side(KN, s))
+        la, lb = vt.length, vs.length; d = an - hj; D = min(d.length, (la + lb) * .9998); u = d.normalized(); x = (la * la - lb * lb + D * D) / (2 * D); pv = Vector((0, -1, 0)); pv = (pv - u * pv.dot(u)).normalized()
+        K = hj + u * x + pv * math.sqrt(max(0, la * la - x * x)); aim = lambda rest, to, a: (qx(a) @ rest).rotation_difference(to) @ qx(a)
+        dt, ds, df = aim(vt, K - hj, -th), aim(vs, an - K, k - th), qx(-float(q)); naik = max(0, -float(q)) * (1 if p <= tapak else 1 - LANGKAH.naik(0, .45, (p - tapak) / (1 - tapak)))
+        o['leg_' + n] = H.inverted() @ dt; o['shin_' + n] = dt.inverted() @ ds; o['foot_' + n] = ds.inverted() @ df; o['toe_' + n] = qx(-naik)
+    return o, loc
+
+
 def still(o, dz=None):
     o.setdefault('shin_L', (.04, 0, 0)); o.setdefault('shin_R', (.04, 0, 0)); o.setdefault('leg_L', (-.02, 0, 0)); o.setdefault('leg_R', (-.02, 0, 0))
     o.setdefault('foot_L', (-.02, 0, 0)); o.setdefault('foot_R', (-.02, 0, 0))
@@ -1292,12 +1415,33 @@ def still(o, dz=None):
 
 
 def breathe(t, k=1): return (.008 * k * S(TAU * t * 2), 0, 0)
+def pegang(o, loc, sfx, target, arah=(0, -1, 0), pole=(.5, .6, -1), putar=(-.9, .9), g=1.0):
+    """tangan menggenggam batang: poros genggaman di `target` dan searah `arah` (ruang dunia). Putaran lengan bawah (`putar` = batasnya) dan tekuk pergelangan
+    (paling banyak .65 radian) dicari yang paling lurus dengan batangnya; `g` < 1 untuk batang yang lebih tebal"""
+    s = 1 if sfx == 'L' else -1; w, h = Vector(side(WR, s)), Vector(GRIP(s)); d = Vector(arah).normalized(); T = torso_space(o, loc).to_3x3()
+
+    def coba(t, p):
+        P = Q((p, 0, 0)); c = w + P @ (h - w); reach(o, loc, sfx, target, pole, t, titik=c)
+        m = T @ o['arm_' + sfx].to_matrix() @ o['fore_' + sfx].to_matrix() @ P.to_matrix(); return (1 - (m @ Vector((0, -1, 0))).dot(d)) + .02 * p * p + .004 * t * t
+    t, p, lt, lp = sum(putar) / 2, .2, (putar[1] - putar[0]) / 2, .45
+    for _ in range(9):   # kisi yang makin rapat; hasilnya berubah halus dari bingkai ke bingkai
+        _, t, p = min((coba(a, b), a, b) for a in np.clip([t - lt, t - lt / 2, t, t + lt / 2, t + lt], *putar) for b in np.clip([p - lp, p - lp / 2, p, p + lp / 2, p + lp], -.25, .65)); lt *= .5; lp *= .5
+    coba(t, p); o['palm_' + sfx] = Q((p, 0, 0)); o.update(kepal(s, g)); return o
+
+
+def genggam(o, loc, **kw):
+    for n, v in kw.items(): pegang(o, loc, n, *v)
+    return o, loc
+
+
 def hands(o, loc, **kw):
     for n, v in kw.items(): reach(o, loc, n, *v)
     return o, loc
 
 
 ACTIONS = []
+#: klip berjalan (fungsi `jalan`): jari kakinya ikut menekuk
+MELANGKAH = ('Walk', 'WalkR', 'WalkL', 'Push', 'PushR', 'CarryBag', 'CarryBagR', 'PullSuitcase', 'PullSuitcaseR', 'WalkF', 'WalkRF', 'CarryBagF', 'CarryBagRF', 'PullSuitcaseF', 'PullSuitcaseRF', 'Jog', 'JogR')
 CLIPS = []
 def clip(name, frames, fn): CLIPS.append((name, frames, fn))
 
@@ -1310,7 +1454,7 @@ def half(q, s):
 
 def play(rig, name, frames, fn):
     a = bpy.data.actions.new(name); rig.animation_data.action = a; last = {}
-    for f in range(0, frames + 1, 2):
+    for f in range(0, frames + 1, 1 if name in MELANGKAH else 2):
         o, loc = fn(f / frames); o = {**o, **{'siku_' + n: half(Q(o.get('fore_' + n, (0, 0, 0))), s) for s, n in ((1, 'L'), (-1, 'R'))}}
         for pb in rig.pose.bones:
             Mb = pb.bone.matrix_local.to_3x3(); q = (Mb.inverted() @ Q(o.get(pb.name, (0, 0, 0))).to_matrix() @ Mb).to_quaternion()
@@ -1326,29 +1470,56 @@ Y = lambda s, y, z: (s, y, z)
 ELDER = dict(lean=.22, arm=-.30, fore=-.25)
 
 
+TONGKAT_Y = float((cane_space() @ Vector(CN[1])).y)      # letak ujung tongkat saat berdiri
+
+
+def tancap(o, loc, y, z):
+    """ujung tongkat tepat di (y, z): siku dan pergelangan kanan dicari (Newton). Selama kaki kiri menapak ujungnya diam di lantai, lalu diangkat dan dipindah ke depan
+    bersama ayunan kaki itu. Rumus yang sama dipakai kerumunan (`caneArm` di src/game/render/people/grasp.ts)"""
+    T = torso_space(o, loc) @ about(Vector(side(SH, -1)), Q(o['arm_R']))
+
+    def ujung(a, b): q = T @ about(Vector(side(EL, -1)), Q((a, 0, 0))) @ about(Vector(side(WR, -1)), Q((b, 0, 0))) @ Vector(CN[1]); return np.array([q.y - y, q.z - z])
+    x = np.array([SIKU_TONGKAT, PALM_TONGKAT])
+    for _ in range(12): e = ujung(*x); J = np.column_stack([(ujung(x[0] + 1e-4, x[1]) - e) / 1e-4, (ujung(x[0], x[1] + 1e-4) - e) / 1e-4]); x = x - np.clip(np.linalg.solve(J, e), -.2, .2)
+    assert np.abs(ujung(*x)).max() < 1e-3 and -.9 < x[0] < .02 and -.25 < x[1] < .9, ('tongkat', x, ujung(*x)); o['fore_R'], o['palm_R'] = (x[0], 0, 0), (x[1], 0, 0)
+
+
+LANSIA = .66      # panjang langkah ganda klip lansia (m): 0,62 m/dtk
+
+
 def elder(t, walk):
     f = TAU * t; w = S(f) if walk else 0
-    o = gait(t, .20, .14, .03, 0, .42, .25)[0] if walk else still({})[0]
-    o.update({'hips': (0, .012 * w, -.02 * w), 'torso': (ELDER['lean'] + (0 if walk else breathe(t)[0]), -.012 * w, .03 * w), 'head': (-.06, 0, 0 if walk else .10 * S(f)),
-              'arm_R': (ELDER['arm'] - .10 * w, 0, 0), 'fore_R': (ELDER['fore'], 0, 0), 'arm_L': (-.16 + .12 * w, 0, 0), 'fore_L': (-.34, 0, 0)})
-    if walk: o['leg_L'], o['leg_R'] = [(o[k][0] - .06, 0, 0) for k in ('leg_L', 'leg_R')]
-    else: o.update({n + s: (v, 0, 0) for s in 'LR' for n, v in (('leg_', -.12), ('shin_', .24), ('foot_', -.12))})
-    return o, (0, 0, ground(o))
+    o, loc = jalan(t, LANSIA, .12, .03, 0, .25, .66, True, goyang=.020) if walk else still({})
+    o.update({'torso': (ELDER['lean'] + (0 if walk else breathe(t)[0]), -.012 * w, .03 * w), 'head': (-.06, 0, 0 if walk else .10 * S(f)),
+              'arm_R': (ELDER['arm'] - .10 * w, 0, 0), 'fore_R': (ELDER['fore'], 0, 0), 'arm_L': (-.03 + .14 * w, 0, 0), 'fore_L': (-.20, 0, 0)})
+    if not walk: o.update({n + s: (v, 0, 0) for s in 'LR' for n, v in (('leg_', -.12), ('shin_', .24), ('foot_', -.12))})
+    o['arm_R'] = (ELDER['arm'] - .18 * w, 0, 0); loc = loc if walk else (0, 0, ground(o)); o.update(kepal(-1)); maju, angkat = LANGKAH.tongkat(t - .25) if walk else (0, 0)
+    tancap(o, loc, TONGKAT_Y - LANSIA * maju, .012 + .045 * angkat); return o, loc
 
 
 clip('IdleL', 120, lambda t: elder(t, False))
-clip('WalkL', 36, lambda t: elder(t, True))
-# mendorong kursi roda: kedua tangan di gagang (letaknya sama dengan kursi_roda.glb, pendorong 0,75 m di belakang pusat kursi)
-PUSHH = lambda s: (s * .225, -.43, .93)
-clip('Push', 30, lambda t: hands(*gait(t, .34, 0, .02, .07, .85, .22), L=(PUSHH(1), (.5, .6, -1), .4), R=(PUSHH(-1), (.5, .6, -1), .4)))
-clip('PushR', 30, lambda t: hands(*gait(t, .30, 0, .02, .06, .62, .22), L=(PUSHH(1), (.5, .6, -1), .4), R=(PUSHH(-1), (.5, .6, -1), .4)))
-clip('PushIdle', 60, lambda t: hands(*still({'head': (.06, 0, .06 * S(TAU * t))}), L=(PUSHH(1), (.5, .6, -1), .4), R=(PUSHH(-1), (.5, .6, -1), .4)))
-clip('Walk', 30, lambda t: gait(t, .40, .40, .05, .02, .95, .22))
-clip('WalkR', 30, lambda t: gait(t, .33, .34, .05, .02, .66, .22))
-clip('Jog', 20, lambda t: gait(t, .72, .75, .08, .10, 1.45, 1.35))
-clip('JogR', 20, lambda t: gait(t, .52, .62, .07, .08, 1.05, 1.25))
-clip('CarryBag', 30, lambda t: gait(t, .44, .36, .04, .02, .90, .20, {'arm_L': (-.06, -.05, 0), 'fore_L': (-.05, 0, 0)}))
-clip('CarryBagR', 30, lambda t: gait(t, .36, .34, .04, .02, .70, .20, {'arm_L': (-.06, -.05, 0), 'fore_L': (-.05, 0, 0)}))
+clip('WalkL', 32, lambda t: elder(t, True))
+# mendorong kursi roda: kedua tangan di gagang (letaknya sama dengan kursi_roda.glb, pendorong 0,72 m di belakang pusat kursi)
+PUSHH = lambda s: ((s * .245, -.375, .9245), (0, -1, .275))   # tengah karet gagang dan arahnya (menurun ke pendorong)
+DORONG = lambda p: genggam(*p, L=PUSHH(1), R=PUSHH(-1))
+clip('Push', 30, lambda t: DORONG(jalan(t, 1.0, 0, .02, .07, goyang=.008)))
+clip('PushR', 26, lambda t: DORONG(jalan(t, 1.0 * 26 / 30, 0, .02, .06, goyang=.008)))
+clip('PushIdle', 60, lambda t: DORONG(still({'torso': (.06, 0, 0), 'head': (.02, 0, .06 * S(TAU * t))})))
+LANGKAH_R = 1.15 * 26 / 30      # berkain panjang: langkahnya lebih pendek dan lebih kerap; 1,15 m/dtk
+clip('Walk', 30, lambda t: jalan(t, 1.25))
+clip('WalkR', 26, lambda t: jalan(t, LANGKAH_R, .30))
+# laju pemain (3,2 m/dtk): jalan cepat, langkahnya lebih panjang dan badan agak condong; lalu berlari kecil. Yang berkain panjang melangkah lebih pendek dan lebih kerap
+CEPAT, CEPAT_R = (1.65, .53), (1.45, .54)
+cepat = lambda t, r=False, arm=.50, **kw: jalan(t, (CEPAT_R if r else CEPAT)[0], arm, .075, .06, .55, (CEPAT_R if r else CEPAT)[1], goyang=.010, **kw)
+clip('WalkF', 16, lambda t: cepat(t))
+clip('WalkRF', 15, lambda t: cepat(t, True, .44))
+clip('Jog', 16, lambda t: jalan(t, 2.5, .62, .09, .11, 1.25, goyang=.006, lari=.17))
+clip('JogR', 14, lambda t: jalan(t, 2.1, .52, .08, .09, 1.20, goyang=.006, lari=.12))
+clip('CarryBag', 30, lambda t: jalan(t, 1.25, .32, .04, .02, .20, extra={'arm_L': (-.06, -.05, 0), 'fore_L': (-.05, 0, 0), **kepal(1)}))
+clip('CarryBagR', 26, lambda t: jalan(t, LANGKAH_R, .28, .04, .02, .20, extra={'arm_L': (-.06, -.05, 0), 'fore_L': (-.05, 0, 0), **kepal(1)}))
+TAS = {'arm_L': (-.06, -.05, 0), 'fore_L': (-.05, 0, 0), **kepal(1)}
+clip('CarryBagF', 16, lambda t: cepat(t, False, .40, extra=TAS))
+clip('CarryBagRF', 15, lambda t: cepat(t, True, .36, extra=TAS))
 clip('Idle', 120, lambda t: still({**arms(.03 + .02 * S(TAU * t), .03 - .02 * S(TAU * t)), 'torso': breathe(t), 'head': (.02, 0, .10 * S(TAU * t)), 'hips': (0, .010 * S(TAU * t), 0)}))
 clip('Wait', 120, lambda t: still({**arms(.04, .04, .3, .26), 'torso': (breathe(t)[0], 0, .06 * S(TAU * t)), 'head': (.04, 0, .42 * S(TAU * t)), 'hips': (0, .022 * S(TAU * t), .05 * S(TAU * t))}))
 clip('TurnLeft', 30, lambda t: still({**arms(.05, .05), 'hips': (0, 0, .5 * S(PI * t)), 'head': (0, 0, .35 * S(PI * t)), 'leg_L': (-.14 * abs(S(TAU * t)), 0, 0), 'shin_L': (.30 * abs(S(TAU * t)), 0, 0)}))
@@ -1364,7 +1535,7 @@ def talk(t):
 clip('Talk', 90, talk)
 clip('Point', 60, lambda t: hands(*still({'torso': (0, 0, -.10), 'head': (0, 0, -.18), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)}), R=((-.30, -.55, 1.36 + .015 * S(TAU * t)), (0, .2, -1), -1.2)))
 clip('Wave', 40, lambda t: hands(*still({'torso': (0, .03 * S(TAU * t * 2), 0), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)}), R=((-.34 + .07 * S(TAU * t * 2), -.18, 1.66), (-.4, .1, -1), 0)))
-clip('RaiseFlag', 60, lambda t: still({'arm_R': (-.62 + .03 * S(TAU * t), 0, 0), 'fore_R': (-.92, 0, 0), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0), 'head': (0, 0, .12 * S(TAU * t))}))
+clip('RaiseFlag', 60, lambda t: still({'arm_R': (-.62 + .03 * S(TAU * t), 0, 0), 'fore_R': (-.92, 0, 0), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0), 'head': (0, 0, .12 * S(TAU * t)), **kepal(-1)}))
 clip('Shopping', 90, lambda t: hands(*still({'torso': (.12, 0, -.05), 'head': (.18 + .05 * S(TAU * t * 2), 0, -.10), 'arm_L': (-.05, 0, 0), 'fore_L': (-.25, 0, 0)}), R=((-.20, -.42 - .06 * S(TAU * t * 2), 1.08 + .05 * S(TAU * t * 2)),)))
 SITZ = -.40
 
@@ -1380,17 +1551,19 @@ def sit(k=1.0, head=0.0):
 clip('Sit', 60, lambda t: sit(1.0, .10 * S(TAU * t)))
 clip('StandUp', 24, lambda t: sit(1 - t))
 clip('BoardBus', 30, lambda t: gait(t, .44, .26, .03, .06, 1.15, .22, {'arm_R': (-.75, 0, 0), 'fore_R': (-.45, 0, 0)}))
-PULLH = (-.285, .27, .80)      # tangan kanan memegang gagang koper di belakang (sama dengan letak koper di render/Character.tsx)
+PULLH = (-.285, .239, .831)      # tangan kanan memegang gagang koper di belakang (sama dengan letak koper di render/Character.tsx)
 
 
 def pull(base):
     o, loc = base
-    return hands(o, loc, R=(PULLH, (-.3, 1, -.2), 0))
+    return genggam(o, loc, R=(PULLH, (1, 0, 0), (-.3, 1, -.2), (0, 1.9), .95))
 
 
 clip('HoldSuitcase', 120, lambda t: pull(still({'head': (0, 0, .10 * S(TAU * t)), 'torso': breathe(t), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)})))
-clip('PullSuitcase', 30, lambda t: pull(gait(t, .44, .38, .02, .05, .90, .22)))
-clip('PullSuitcaseR', 30, lambda t: pull(gait(t, .36, .34, .02, .05, .70, .22)))
+clip('PullSuitcase', 30, lambda t: pull(jalan(t, 1.25, .32, .02, .05)))
+clip('PullSuitcaseR', 26, lambda t: pull(jalan(t, LANGKAH_R, .28, .02, .05)))
+clip('PullSuitcaseF', 16, lambda t: pull(cepat(t, False, .40)))
+clip('PullSuitcaseRF', 15, lambda t: pull(cepat(t, True, .36)))
 clip('ExitBus', 30, lambda t: gait(t, .38, .18, .03, -.03, .85, .22, {'arm_L': (-.70, 0, 0), 'fore_L': (-.5, 0, 0), 'head': (.2, 0, 0)}))
 clip('UseLift', 60, lambda t: hands(*still({'head': (.06, 0, -.08), 'torso': (.03, 0, .04), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)}), R=((-.20, -.44 - .05 * max(0, S(TAU * t * 2)), 1.17), (-.3, .1, -1), -1.2)))
 clip('OpenDoor', 40, lambda t: hands(*still({'torso': (.08 * S(PI * t), 0, -.12 * S(PI * t)), 'head': (.08, 0, 0), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)}), R=((-.20, -.42 + .10 * S(TAU * t), 1.02), (-.4, .2, -1), -1.0)))
@@ -1405,6 +1578,7 @@ def drink(t):
     o, loc = still({'head': (-.16 * k, 0, 0), 'arm_L': (.03, 0, 0), 'fore_L': (-.25, 0, 0)}); a = reach(dict(o), loc, 'R', (-.045, -.215, 1.455 + .006 * S(TAU * t * 3)), (-.8, -.2, -1))
     rest = {'arm_R': qx(.03), 'fore_R': qx(-.25)}
     for n in rest: o[n] = rest[n].slerp(a[n], k)
+    o.update(kepal(-1, .62))   # gelas lebih tebal: jarinya melingkar lebih longgar
     return o, loc
 
 
@@ -1423,7 +1597,7 @@ RAKAAT = 47 / 3      # rakaat kedua di rujukan = rakaat pertama digeser sekian d
 def head_low(o, loc):
     """titik kepala yang paling rendah: tingginya, dan letak depan-belakangnya"""
     global HEADV
-    if HEADV is None: v = DENSE[('body', 1)][0]; HEADV = np.c_[v, np.ones(len(v))][v[:, 2] > 1.50]
+    if HEADV is None: v = DENSE[('body', 1)][0]; v = kecil(v); HEADV = np.c_[v, np.ones(len(v))][v[:, 2] > 1.50]
     p = HEADV @ np.array(torso_space(o, loc) @ about(Vector((0, .014, NECK)), Q(o['head']))).T; i = p[:, 2].argmin()
     return p[i, 2], p[i, 1]
 
@@ -1557,18 +1731,28 @@ def export(rig, objs, path, anim):
     if anim: lean_clips(path)
 
 
+#: klip yang tangannya menggenggam sesuatu, dan tangan yang mana
+GENGGAM = {'IdleL': 'R', 'WalkL': 'R', 'Push': 'LR', 'PushR': 'LR', 'PushIdle': 'LR', 'CarryBag': 'L', 'CarryBagR': 'L', 'CarryBagF': 'L', 'CarryBagRF': 'L', 'RaiseFlag': 'R', 'PullSuitcase': 'R', 'PullSuitcaseR': 'R', 'PullSuitcaseF': 'R', 'PullSuitcaseRF': 'R', 'HoldSuitcase': 'R', 'Drink': 'R'}
+
+
 def lean_clips(path):
     """buang jalur gerak yang tidak dipakai: telapak, jari dan tulang kain hanya bergerak di klip Salat, dan hanya pinggul yang bergeser.
     Kunci klip Salat ditipiskan (thin); sisanya dibersihkan compress_minifig.mjs"""
     import json, struct
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); data = bytearray(b[28 + n:])
-    name = lambda c: j['nodes'][c['target']['node']].get('name', ''); only = lambda c: name(c).startswith(('palm_', 'jari_', 'toe_', 'paha_', 'lipat_', 'kain_', 'ujung_'))
+    name = lambda c: j['nodes'][c['target']['node']].get('name', ''); only = lambda c: name(c).startswith(('palm_', 'jari_', *TULANG_TANGAN, 'toe_', 'paha_', 'lipat_', 'kain_', 'ujung_'))
+    tangan = lambda c: name(c).startswith(TULANG_TANGAN)
+    waktu = set()
     for a in j['animations']:
-        salat = a['name'] == 'Salat'
-        a['channels'] = [c for c in a['channels'] if {'rotation': name(c) != 'skirt' if salat else not only(c), 'translation': name(c) == 'hips', 'scale': salat and name(c).startswith(('paha_', 'lipat_', 'kain_', 'ujung_'))}.get(c['target']['path'])]
+        salat = a['name'] == 'Salat'; pakai = GENGGAM.get(a['name'], ()); pegang = lambda c: name(c)[-1] in pakai and (tangan(c) or name(c).startswith(('palm_', 'jari_')))
+        a['channels'] = [c for c in a['channels'] if {'rotation': name(c) != 'skirt' and not tangan(c) if salat else not only(c) or pegang(c) or a['name'] in MELANGKAH and name(c).startswith('toe_'), 'translation': name(c) == 'hips', 'scale': salat and name(c).startswith(('paha_', 'lipat_', 'kain_', 'ujung_'))}.get(c['target']['path'])]
         used = sorted({c['sampler'] for c in a['channels']}); a['samplers'] = [a['samplers'][i] for i in used]
         for c in a['channels']: c['sampler'] = used.index(c['sampler'])
         if salat: thin(j, data, a, name)
+        else: waktu |= {s['input'] for s in a['samplers']}
+    # Blender menulis bingkai pertama pada detik 1/30: tanpa digeser ke 0, tiap putaran klip berhenti satu bingkai dan jalannya tersendat
+    for i in waktu:
+        q = j['accessors'][i]; o = j['bufferViews'][q['bufferView']].get('byteOffset', 0) + q.get('byteOffset', 0); t = np.maximum(np.frombuffer(data, '<f4', q['count'], o) - np.float32(1 / 30), 0); data[o:o + t.nbytes] = t.tobytes(); q['min'], q['max'] = [float(t.min())], [float(t.max())]
     j['buffers'][0]['byteLength'] = len(data); t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
     open(path, 'wb').write(b[:8] + struct.pack('<I', 28 + len(t) + len(data)) + struct.pack('<I', len(t)) + b[16:20] + t + struct.pack('<I', len(data)) + b[24 + n:28 + n] + data)
 

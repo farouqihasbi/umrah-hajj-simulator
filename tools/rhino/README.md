@@ -15,6 +15,7 @@
 | `jamaah.py` | Enam model kerudung tokoh sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
 | `ihram.py` | Kain ihram pria (izar, rida, rida idtiba') sebagai tiga lembar terbuka: SubD setebal 4 mm dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper |
 | `jari.py` | Lima jari tangan sebagai SubD dan permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper. Menggantikan jari dari `tangan_kaki.py` untuk pemain dan kerumunan dekat |
+| `tubuh.py` | Kepala polos (tanpa wajah) dan lengan berotot tokoh sebagai permukaan NURBS, ditulis dengan `rhino3dm`. Tanpa Grasshopper. Lengannya berangkat dari `tangan_kaki.py` |
 | `tangan_kaki.json`, `tangan_kaki.py` | Lengan, tangan dan telapak kaki tokoh: ukuran (milimeter) dan bentuknya sebagai permukaan NURBS. Tanpa Grasshopper |
 
 ## Mengubah lengkungan
@@ -89,6 +90,12 @@ Titik yang digeser di Rhino tidak terbaca kembali oleh skrip; perubahan tetap ha
 3. Bangun ulang tokohnya seperti langkah 3 pada kerudung. Periksa dengan `?barisan=1`: berdiri, jalan, lari, rukuk, sujud, duduk, dan idtiba'.
 
 Jarak dari badan, kerut halus dan rumbainya diatur kelas `LembarBuka` di `tools/blender/build_human.py`.
+
+## Mengubah kepala dan lengan
+
+1. Ubah angka di `tubuh.py`: `KEPALA` (lapisan dari dagu ke ubun-ubun, milimeter) atau `OTOT` (pengali tebal lengan dari bahu ke pergelangan). Jangan menambah wajah.
+2. Jalankan `python3 tools/rhino/tubuh.py`, sesudah `tangan_kaki.py` bila lengannya ikut diubah. Hasilnya `out/tubuh.3dm` dan `out/tubuh.json`.
+3. Bangun ulang tokohnya seperti langkah 3 pada kerudung, dan salin juga gambar `lipatan_*.webp`-nya.
 
 ## Mengubah jari tangan
 

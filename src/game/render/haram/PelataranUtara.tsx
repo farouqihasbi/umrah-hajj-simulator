@@ -36,7 +36,7 @@ function Jamaah() {
       if ((s.frame + i) % every) continue
       if (jauh > UT_SEEN) { f.set(i, P.x, -60, P.z, P.ry, 0); continue }
       if (P.moving) sidestep(P, playerPos.x, playerPos.z, false)
-      f.set(i, P.x, P.moving ? Math.abs(Math.sin(t * 5 + npcs[i].bob)) * 0.03 : 0, P.z, P.ry, P.moving && every === 1 ? t * 5 + npcs[i].bob : 0)
+      f.set(i, P.x, 0, P.z, P.ry, P.moving && every === 1 ? t * 5 + npcs[i].bob : 0)
     }
     f.commit()
   })

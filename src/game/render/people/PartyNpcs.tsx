@@ -42,7 +42,7 @@ export function PartyNpcs({ zone, skip }: { zone: string; skip?: string[] }) {
       if (!going) s.warm--
       const ph = state.clock.elapsedTime * 5
       solo.forEach((n, i) => {
-        if (going && mv.ids.includes(n.id)) f.set(i, n.x + (mv.to[0] - n.x) * mv.u, Math.abs(Math.sin(ph + i)) * 0.03, n.z + (mv.to[1] - n.z) * mv.u, Math.atan2(mv.to[0] - n.x, mv.to[1] - n.z), ph + i)
+        if (going && mv.ids.includes(n.id)) f.set(i, n.x + (mv.to[0] - n.x) * mv.u, 0, n.z + (mv.to[1] - n.z) * mv.u, Math.atan2(mv.to[0] - n.x, mv.to[1] - n.z), ph + i)
         else f.set(i, n.x, 0, n.z, n.ry, 0)
       })
       f.commit()
