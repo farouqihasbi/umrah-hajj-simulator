@@ -2,12 +2,12 @@ import { canvasTexture } from '../textures'
 import { PETAK_SG } from './serambiGerbangGeo'
 
 /** Gambar permukaan serambi gerbang besar, dilukis sendiri: marmer putih berpanel, pintu hijau berbunga emas, kaca kerawang, ukiran langit-langit, dan bidang hijau berkerawang. Tidak ada tulisan */
-type G = CanvasRenderingContext2D
+export type G = CanvasRenderingContext2D
 const P2 = 2 * Math.PI
-const acak = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) }
-const isi = (g: G, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(x, y, w, h) }
+export const acak = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) }
+export const isi = (g: G, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(x, y, w, h) }
 /** marmer putih berurat halus */
-function marmer(g: G, x: number, y: number, w: number, h: number, benih = 1) {
+export function marmer(g: G, x: number, y: number, w: number, h: number, benih = 1) {
   isi(g, '#f1eee8', x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip()
   for (let i = 0; i < 9; i++) { const a = acak(benih + i) * w, b = acak(benih + i * 3.3) * h; g.strokeStyle = `rgba(140,140,146,${0.1 + 0.16 * acak(benih + i * 7)})`; g.lineWidth = 0.8 + 2 * acak(benih + i * 5); g.beginPath(); g.moveTo(x + a, y + b); g.bezierCurveTo(x + a + 30, y + b + 20, x + a + 20, y + b + 60, x + a + 80 * (acak(benih + i * 2) + 0.3), y + b + 90); g.stroke() }
   g.restore()
@@ -17,16 +17,16 @@ function bingkai(g: G, x: number, y: number, w: number, h: number, t: number) { 
 /** bintang segi n berjalin dari dua bujur sangkar */
 function bintang(g: G, x: number, y: number, r: number, warna: string, tebal: number) { g.strokeStyle = warna; g.lineWidth = tebal; g.lineJoin = 'round'; for (const p of [0, Math.PI / 4]) { g.beginPath(); for (let i = 0; i <= 4; i++) g.lineTo(x + r * Math.cos(p + (i * Math.PI) / 2), y + r * Math.sin(p + (i * Math.PI) / 2)); g.closePath(); g.stroke() } }
 /** kisi bintang yang saling terhubung, mengisi kotaknya */
-function kerawang(g: G, x: number, y: number, w: number, h: number, s: number, warna: string, tebal: number) {
+export function kerawang(g: G, x: number, y: number, w: number, h: number, s: number, warna: string, tebal: number) {
   const nx = Math.max(1, Math.round(w / s)), ny = Math.max(1, Math.round(h / s)), a = w / nx, b = h / ny
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const cx = x + (i + 0.5) * a, cy = y + (j + 0.5) * b, r = Math.min(a, b) * 0.44; bintang(g, cx, cy, r, warna, tebal); g.beginPath(); for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { g.moveTo(cx + dx * r, cy + dy * r); g.lineTo(cx + (dx * a) / 2, cy + (dy * b) / 2) } g.stroke(); g.fillStyle = warna; g.beginPath(); g.arc(cx, cy, r * 0.17, 0, P2); g.fill() }
 }
 /** bunga berkelopak */
-function bunga(g: G, x: number, y: number, r: number, n: number, kelopak: string, inti: string) { g.fillStyle = kelopak; for (let i = 0; i < n; i++) { const t = (i / n) * P2; g.beginPath(); g.ellipse(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.46, r * 0.19, t, 0, P2); g.fill() } g.fillStyle = inti; g.beginPath(); g.arc(x, y, r * 0.24, 0, P2); g.fill() }
+export function bunga(g: G, x: number, y: number, r: number, n: number, kelopak: string, inti: string) { g.fillStyle = kelopak; for (let i = 0; i < n; i++) { const t = (i / n) * P2; g.beginPath(); g.ellipse(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.46, r * 0.19, t, 0, P2); g.fill() } g.fillStyle = inti; g.beginPath(); g.arc(x, y, r * 0.24, 0, P2); g.fill() }
 /** garis tepi lengkung bercuping di dalam kotak */
 function cuping(g: G, x: number, y: number, w: number, h: number) { const r = w / 2, a = y + r * 0.95, n = 7; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, a); for (let i = 0; i < n; i++) { const t0 = Math.PI - (i / n) * Math.PI, t1 = Math.PI - ((i + 1) / n) * Math.PI, c = (t0 + t1) / 2, q = (t: number, k: number): [number, number] => [x + r + r * k * Math.cos(t), a - r * 0.95 * k * Math.sin(t)]; g.quadraticCurveTo(...q(c, 1.16), ...q(t1, 1)) } g.lineTo(x + w, y + h); g.closePath() }
 
-const LUKIS: Record<keyof typeof PETAK_SG, (g: G, w: number, h: number) => void> = {
+export const LUKIS: Record<keyof typeof PETAK_SG, (g: G, w: number, h: number) => void> = {
   panel: (g, w, h) => { marmer(g, 0, 0, w, h, 3); bingkai(g, 20, 20, w - 40, h - 40, 4); marmer(g, 32, 32, w - 64, h - 64, 11); bingkai(g, 44, 44, w - 88, h - 88, 3); isi(g, 'rgba(120,114,102,.55)', 0, 0, w, 2); isi(g, 'rgba(120,114,102,.55)', 0, 0, 2, h) },
   lebar: (g, w, h) => {
     marmer(g, 0, 0, w, h, 23); bingkai(g, 14, 14, w - 28, h - 28, 4); bingkai(g, 30, 30, w - 60, h - 60, 3)

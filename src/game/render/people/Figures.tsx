@@ -1,5 +1,5 @@
 'use client'
-import { GRASP, thumbTurn } from './grasp'
+import { CANE, GRASP, THUMB, caneArm, caneWalk } from './grasp'
 import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
@@ -145,8 +145,8 @@ function bucketsOf(scene: THREE.Object3D): Bucket[][] {
 /** bahan di luar badan yang warnanya mengikuti orangnya (parts.ts: tintFor) */
 const TINTED = new Set(['hair', 'hijab', 'cloth', 'vest', 'leg'])
 
-/** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah, telapak tangan, pangkal jari, buku tengah, buku tengah kelingking, jempol; kiri lalu kanan */
-const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R', 'palm_L', 'palm_R', 'jari_L', 'jari_R', 'ruas_L', 'ruas_R', 'kecil_L', 'kecil_R', 'jempol_L', 'jempol_R']
+/** sendi yang diayun di shader, urut dengan `uPiv`/`uIdx`: paha, betis, telapak, lengan atas, lengan bawah, telapak tangan, pangkal jari, buku tengah keempat jari, pangkal dan buku jempol; kiri lalu kanan */
+const JOINTS = ['leg_L', 'leg_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'arm_L', 'arm_R', 'fore_L', 'fore_R', 'palm_L', 'palm_R', 'jari_L', 'jari_R', 'telunjuk_L', 'telunjuk_R', 'tengah_L', 'tengah_R', 'manis_L', 'manis_R', 'kecil_L', 'kecil_R', 'jempol_L', 'jempol_R', 'ibu_L', 'ibu_R']
 /** ayunan kaki maksimum (radian); sama dengan klip jalan berkain panjang karakter utama */
 const STRIDE = 0.33
 interface Rig { piv: THREE.Vector3[]; idx: number[]; /** sendi pinggul, nomor tulang kain bawah dan tulang pinggul */ hip: THREE.Vector3; skirt: number; hips: number; /** sendi leher dan nomor tulang kepala */ neck: THREE.Vector3; head: number }
@@ -162,7 +162,7 @@ function rigOf(scene: THREE.Object3D): Rig {
 }
 /**
  * bahan kerumunan: kaki (paha, lutut, telapak) dan lengan (bahu, siku) diayun di shader memakai bobot tulang model, sama seperti rangka
- * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap, berlari kecil; -1 = tangan kanan menggenggam tongkat); lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
+ * karakter utama. `aSwing` = (sinus, cosinus fase langkah, tangan bersedekap, berlari kecil). Bertongkat: siku kanan di urutan ketiga dan -(1 + tekuk pergelangan) di urutan keempat; lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
  * `aPose` = (badan membungkuk, paha, lengan, lutut) untuk gerakan shalat. Normal ikut diputar supaya pencahayaannya benar.
  */
 function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
@@ -171,7 +171,7 @@ function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uPiv = { value: rig.piv }; sh.uniforms.uIdx = { value: rig.idx }
     sh.uniforms.uHip = { value: rig.hip }; sh.uniforms.uNeck = { value: rig.neck }; sh.uniforms.uHead = { value: rig.head }; sh.uniforms.uSkirt = { value: rig.skirt }; sh.uniforms.uHips = { value: rig.hips }
-    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[20];\nuniform float uIdx[20];\nuniform vec3 uHip;\nuniform vec3 uNeck;\nuniform float uHead;\nuniform float uSkirt;\nuniform float uHips;
+    sh.vertexShader = `attribute vec4 skinIndex;\nattribute vec4 skinWeight;\nattribute vec4 aSwing;\nattribute vec4 aPose;\n${body ? 'attribute vec4 aCloth;\nattribute vec3 aHip;\n' : ''}\nuniform vec3 uPiv[26];\nuniform float uIdx[26];\nuniform vec3 uHip;\nuniform vec3 uNeck;\nuniform float uHead;\nuniform float uSkirt;\nuniform float uHips;
 vec3 rotX(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
 vec3 rotY(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }
 vec3 rotZ(vec3 q, float g) { float c = cos(g), s = sin(g); return vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z); }
@@ -180,7 +180,7 @@ vec3 rotA(vec3 q, vec3 k, float g) { return q * cos(g) + cross(k, q) * sin(g) + 
 vec3 swingBone(vec3 p, float idx, float w) {
   if (abs(idx - uHips) < 0.5) return p;
   float jog = max(0., aSwing.w); bool grasp = aSwing.w < -.5;
-  for (int i = 0; i < 20; i++) {
+  for (int i = 0; i < 26; i++) {
     if (abs(idx - uIdx[i]) > 0.5) continue;
     int s = i - (i / 2) * 2;                 // 0 kiri, 1 kanan
     float sg = s == 0 ? 1. : -1.;
@@ -191,19 +191,22 @@ vec3 swingBone(vec3 p, float idx, float w) {
       if (i >= 2) { vec3 k = uPiv[2 + s] * w; p = k + rotX(p - k, kn); }
       vec3 l = uPiv[s] * w; return l + rotX(p - l, th);
     }
-    float am = sg * aSwing.x * (.34 + .22 * jog) + aPose.z, f = aSwing.z;
+    float am = sg * aSwing.x * (.34 + .22 * jog) + aPose.z, f = grasp ? 0. : aSwing.z;
     float el = -.25 - f * 1.35 - jog * .95 - max(0., -am - .2) * .3 + (${SUJUD_ARM.elbow.toFixed(2)}) * clamp((aPose.x - ${SUJUD_ARM.from.toFixed(2)}) / ${(PRAY_POSE.sujud.bend - SUJUD_ARM.from).toFixed(3)}, 0., 1.);
-    // jari tangan kanan melingkari gagang tongkat (hanya tingkat terdekat yang jarinya punya bobot sendiri)
+    if (grasp && s == 1) el = aSwing.z;
+    // jari tangan kanan melingkari gagang tongkat (hanya dua tingkat terdekat yang jarinya punya bobot sendiri)
     if (grasp && s == 1 && i >= 12) {
-      if (i >= 18) { vec3 t = uPiv[18 + s] * w; p = t + rotA(p - t, vec3(${THUMB.axis.map((v) => v.toFixed(4)).join(', ')}), ${THUMB.angle.toFixed(4)}); }
-      else {
-        if (i >= 14) { vec3 r = uPiv[i] * w; p = r + rotZ(p - r, i >= 16 ? ${GRASP.kecil.toFixed(3)} : ${GRASP.ruas.toFixed(3)}); }
+      if (i >= 22) {
+        if (i >= 24) { vec3 t = uPiv[24 + s] * w; p = t + rotA(p - t, vec3(${THUMB[1].axis.map((v) => v.toFixed(4)).join(', ')}), ${THUMB[1].angle.toFixed(4)}); }
+        vec3 t = uPiv[22 + s] * w; p = t + rotA(p - t, vec3(${THUMB[0].axis.map((v) => v.toFixed(4)).join(', ')}), ${THUMB[0].angle.toFixed(4)});
+      } else {
+        if (i >= 14) { vec3 r = uPiv[i] * w; p = r + rotZ(p - r, i >= 20 ? ${GRASP.kecil.toFixed(3)} : i >= 18 ? ${GRASP.manis.toFixed(3)} : i >= 16 ? ${GRASP.tengah.toFixed(3)} : ${GRASP.telunjuk.toFixed(3)}); }
         vec3 j = uPiv[12 + s] * w; p = j + rotZ(p - j, ${GRASP.jari.toFixed(3)});
       }
     }
     // sujud: telapak diputar menghadap ke bawah dan rata di lantai, berapa pun condongnya lengan bawah
     if (i >= 10) { vec3 h = uPiv[10 + s] * w; float fl = 1.5708 * smoothstep(1.5, 1.8, aPose.x); p = h + rotX(rotY(p - h, -sg * fl), -fl - (aPose.x + am + el) * fl / 1.5708);
-      if (grasp && s == 1) p = h + rotX(p - h, ${GRASP.palm.toFixed(3)});
+      if (grasp && s == 1) p = h + rotX(p - h, -aSwing.w - 1.);
       p = h + rotZ(p - h, -sg * f * ${FOLD_ARM.hand.toFixed(2)}); }
     if (i >= 8) { vec3 e = uPiv[8 + s] * w; p = e + rotY(rotX(p - e, el), -sg * f * (s == 0 ? ${FOLD_ARM.left.toFixed(2)} : ${FOLD_ARM.right.toFixed(2)})); }
     vec3 a = uPiv[6 + s] * w; p = a + rotX(p - a, am);
@@ -237,8 +240,10 @@ vec3 swingAll(vec3 p, float w) {
 
 /** sikap jamaah lanjut usia: badan membungkuk; dengan tongkat lengannya agak ke depan supaya tongkatnya tegak (sama dengan klip `IdleL` di build_human.py) */
 const ELDER_POSE = { cane: [0.22, 0, -0.3, 0], plain: [0.13, 0, -0.1, 0] }
-const THUMB = thumbTurn()
 const LONE = new THREE.Color()
+/** jarak pinggul ke telapak (m), untuk panjang geseran kaki yang melangkah */
+const LEG = 0.83
+const yz = (v: THREE.Vector3) => [v.y, v.z] as const
 
 /**
  * Kerumunan yang memakai model karakter utama versi ringan (minifig_crowd.glb) dengan EMPAT TINGKAT DETAIL per orang: sekitar 3 ribu segitiga
@@ -255,11 +260,14 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
     const people = Array.from({ length: count }, (_, i) => {
       const l = looks?.[i] ?? makeLook(seed * 1000 + i * 13 + 5, ctx), show = partsFor(l, false, false)
       const parts = buckets.map((lv, a) => lv.flatMap((b, k) => { if (b.part !== 'body' && !show[b.part]) return []; cap[a][k]++; return [k] }))
-      return { l, tint: tintFor(l), parts, stride: (show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1) * (l.elder ? 0.6 : 1), sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3) }
+      return { l, tint: tintFor(l), parts, stride: (show.robe_f ? 0.62 : show.robe_m || show.izar ? 0.8 : 1) * (l.elder ? 0.6 : 1), sy: l.h, sx: l.h * (0.97 + (l.w - 1) * 0.3), step: null as ReturnType<typeof caneWalk> | null }
     })
     const mats = new Float32Array(count * 16), swing = new Float32Array(count * 4), pose = new Float32Array(count * 4), lod = new Int8Array(count).fill(-1)
     people.forEach((p, i) => { mats[i * 16 + 13] = -60; if (p.l.elder) pose.set(p.l.cane ? ELDER_POSE.cane : ELDER_POSE.plain, i * 4) })
     const rig = rigOf(gltf.scene), group = new THREE.Group()
+    // tongkat: siku dan pergelangan saat berdiri, dan sepanjang satu langkah (panjang langkahnya menurut busana)
+    const arm = { hip: yz(rig.hip), shoulder: yz(rig.piv[7]), elbow: yz(rig.piv[9]), wrist: yz(rig.piv[11]) }, stand = caneArm(arm, 0, 0, 0, 0), walks = new Map<number, ReturnType<typeof caneWalk>>()
+    const strideCane = (k: number) => walks.get(k) ?? walks.set(k, caneWalk(arm, LEG * STRIDE * k, CANE.sway * k)).get(k)!
     const draw = buckets.map((lv, a) => lv.map((b, k) => {
       const n = cap[a][k]
       if (!n) return null
@@ -275,7 +283,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       group.add(mesh)
       return { b, mesh, swing: attr('aSwing', 4), pose: attr('aPose', 4), cloth: body ? attr('aCloth', 4) : null, hip: body ? attr('aHip', 3) : null, hem: robe ? attr('aHem', 1) : null, who: new Int32Array(n).fill(-1), n: 0, tinted: false }
     }))
-    return { people, mats, swing, pose, lod, group, draw }
+    return { people, mats, swing, pose, lod, group, draw, stand, strideCane }
   }, [buckets, count, ctx, seed, looks, shadows, gltf.scene])
   useEffect(() => () => { for (const d of crowd.draw.flat()) if (d) { d.mesh.dispose(); (d.mesh.material as THREE.Material).dispose() } }, [crowd])
   const T = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), p: new THREE.Vector3(), s: new THREE.Vector3(), f: new THREE.Frustum(), ball: new THREE.Sphere() }), [])
@@ -319,14 +327,15 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       if (!T.f.intersectsSphere(T.ball)) continue
       const p = people[i], a = (lod[i] = crowdLod(dist, lod[i], k))
       // tongkat digenggam selama lengannya dalam sikap bertongkat; selama shalat tongkatnya diletakkan
-      const grasp = !!p.l.cane && swing[i * 4 + 2] < 0.1 && Math.abs(pose[i * 4 + 2] - ELDER_POSE.cane[2]) < 0.02
+      const holds = !!p.l.cane && swing[i * 4 + 2] < 0.1 && Math.abs(pose[i * 4 + 2] - ELDER_POSE.cane[2]) < 0.02, sn = swing[i * 4], cs = swing[i * 4 + 1]
+      const cane = !holds ? null : sn || cs ? (p.step ??= crowd.strideCane(p.stride))(sn / p.stride, cs / 0.6) : crowd.stand
       for (const b of p.parts[a]) {
         const d = draw[a][b]!
-        if (d.b.part === 'tongkat' && !grasp) continue
+        if (d.b.part === 'tongkat' && !cane) continue
         const at = d.n++
         for (let e = 0; e < 16; e++) d.mesh.instanceMatrix.array[at * 16 + e] = mats[o + e]
         for (let e = 0; e < 4; e++) { d.swing.array[at * 4 + e] = swing[i * 4 + e]; d.pose.array[at * 4 + e] = pose[i * 4 + e] }
-        if (grasp) d.swing.array[at * 4 + 3] = -1
+        if (cane) { d.swing.array[at * 4 + 2] = cane.elbow; d.swing.array[at * 4 + 3] = -1 - cane.palm }
         if (d.who[at] === i) continue
         d.who[at] = i; d.tinted = true
         const col = (name: string, t: THREE.BufferAttribute, size: number) => { LONE.set(p.tint[name]); t.array[at * size] = LONE.r; t.array[at * size + 1] = LONE.g; t.array[at * size + 2] = LONE.b }

@@ -376,9 +376,9 @@ export const HARAM_NAV: NavGraph = {
     // lajur teras dari lift ke balkon
     n('teras_n', -89.5, -14, 1), n('teras', -89.5, 8, 1), n('lift_1', INTERIOR.liftDoor[0], INTERIOR.liftDoor[1], 1),
     // ujung selatan teras barat, lalu lewat lengkung ke ruang shalat lantai 2
-    n('teras_sudut', -76.5, 40.5, 1), n('teras_s', -81.5, 36, 1), n('pintu_s', -84.75, 34.4, 1), n('lt2_lengkung', -91.5, 32, 1),
+    n('teras_sudut', -76.5, 40.5, 1), n('teras_s', -81.5, 36, 1), /* masuk tegak lurus lewat petak relung yang terbuka */ n('pintu_t', -83.95, 32.75, 1), n('pintu_s', -86.4, 34.35, 1), n('lt2_lengkung', -91.5, 32, 1),
     // ruang shalat lantai 2 sisi barat (di atas lorong Gerbang Umrah)
-    n('lt2_lajur', -91.5, 26.5, 1), n('lt2_barat', -130, 26.5, 1),
+    n('lt2_lajur', -92.8, 27.3, 1), n('lt2_barat', -130, 26.5, 1),
     // Gerbang Raja Abdulaziz (selatan) dan pelataran menuju hotel
     n('abdulaziz_a', -24, 104.6), n('abdulaziz', -37, 161), n('plaza', PLAZA_PATH[0][0], PLAZA_PATH[0][1]), n('plaza_w', PLAZA_PATH[1][0], PLAZA_PATH[1][1]), n('hotel', ...ABRAJ_DOOR.hotel.out),
     // lorong timur ke Mas'a, Safa dan Marwah
@@ -399,7 +399,7 @@ export const HARAM_NAV: NavGraph = {
       ['umrah_out', 'umrah'], ['umrah', 'umrah_a'], ['umrah_a', 'umrah_b'], ['umrah_b', 'lane_b'], ['lane_b', 'lane_n'], ['lane_n', 'lane_s'], ['lane_s', 'lane_e'],
       ['lane_s', 'arcade_w'], ['lift_0', 'arcade_w'], ['lane_e', 'lift_0'],
       ['teras_b', 'balkon'], ['teras_b', 'teras_n'], ['teras_n', 'teras'], ['teras', 'lift_1'],
-      ['teras_sudut', 'teras_s'], ['teras_s', 'lift_1'], ['teras_s', 'pintu_s'], ['pintu_s', 'lt2_lengkung'], ['lt2_lengkung', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
+      ['teras_sudut', 'teras_s'], ['teras_s', 'lift_1'], ['teras_s', 'pintu_t'], ['pintu_t', 'pintu_s'], ['pintu_s', 'lt2_lengkung'], ['lt2_lengkung', 'lt2_lajur'], ['lt2_lajur', 'lt2_barat'],
       ['abdulaziz_a', 'abdulaziz'], ['abdulaziz', 'plaza'], ['plaza', 'plaza_w'], ['plaza_w', 'hotel'],
       ['masaa_w', 'masaa'], ['masaa', 'safa'], ['masaa', 'masaa_mid'], ['masaa_mid', 'safa'], ['masaa_salam', 'g_salam'],
       ['masaa_mid', 'masaa_nabi'], ['masaa_nabi', 'g_nabi'], ['g_nabi', 'nabi_luar'], ['g_salam', 'salam_luar'], ['marwah_luar', 'tangga_marwah'],

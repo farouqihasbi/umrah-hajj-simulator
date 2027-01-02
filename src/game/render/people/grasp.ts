@@ -1,20 +1,53 @@
+import * as THREE from 'three'
+
 /**
  * Tangan yang menggenggam batang, untuk shader kerumunan (people/Figures.tsx): jamaah lanjut usia yang bertongkat.
- * Angkanya sama dengan `KEPAL` dan `PALM_TONGKAT` di tools/blender/build_human.py; kesamaannya dengan klip `IdleL` karakter utama diuji (grasp.test.ts).
+ * Angkanya sama dengan `KEPAL`, `PALM_TONGKAT` dan `ELDER` di tools/blender/build_human.py; kesamaannya dengan klip karakter utama diuji (grasp.test.ts).
  */
 export const GRASP = {
-  /** tekuk pangkal jari, buku tengah, dan buku tengah kelingking (radian) */
-  jari: 1.49, ruas: 0.84, kecil: 0.95,
-  /** arah jempol saat santai dan saat menggenggam: [depan, luar, atas] */
-  jempol: { dari: [0.044, 0, -0.081], ke: [0.45, -0.69, -0.5] },
-  /** tekuk pergelangan supaya kepalannya mendatar di gagang tongkat */
-  palm: 0.3,
+  /** tekuk pangkal jari bersama, lalu buku tengah tiap jari (radian) */
+  jari: 1.455, telunjuk: 0.79, tengah: 0.99, manis: 0.65, kecil: 0.3,
+  /** arah tulang telapak jempol dan jempol dari buku pangkalnya, saat santai lalu saat menggenggam: [depan, luar, atas] */
+  jempol: [[25, -1, -32], [27, -22, -21]], ibu: [[19, 1, -49], [-20, -36, -29]],
+  /** tekuk pergelangan saat berdiri bertongkat supaya kepalannya mendatar */
+  palm: 0.45,
 } as const
-/** sumbu dan sudut putaran jempol kanan, ruang model (x ke kiri badan, y atas, z depan) */
-export function thumbTurn(): { axis: [number, number, number]; angle: number } {
-  const v = ([d, l, a]: readonly number[]) => { const n = Math.hypot(d, l, a); return [-l / n, a / n, d / n] }
-  const a = v(GRASP.jempol.dari), b = v(GRASP.jempol.ke), c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], n = Math.hypot(c[0], c[1], c[2])
-  return { axis: [c[0] / n, c[1] / n, c[2] / n], angle: Math.atan2(n, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) }
+/** putaran kedua ruas jempol kanan, ruang model (x ke kiri badan, y atas, z depan): sumbu dan sudut */
+export const THUMB = (() => {
+  const v = ([d, l, a]: readonly number[]) => new THREE.Vector3(-l, a, d).normalize(), turn = (a: THREE.Vector3, b: THREE.Vector3) => new THREE.Quaternion().setFromUnitVectors(a, b)
+  const base = turn(v(GRASP.jempol[0]), v(GRASP.jempol[1])), tip = turn(v(GRASP.ibu[0]), v(GRASP.ibu[1]).applyQuaternion(base.clone().invert()))
+  return [base, tip].map((q) => { const angle = 2 * Math.acos(Math.min(1, q.w)), k = Math.sin(angle / 2); return { axis: [q.x / k, q.y / k, q.z / k] as [number, number, number], angle } })
+})()
+
+/** lengan kanan yang bertongkat: condong badan, lengan atas dan siku saat berdiri; ujung tongkat pada pose diam model [atas, depan]; tinggi pusat ujungnya saat menapak dan tinggi angkatnya */
+export const CANE = { lean: 0.22, arm: -0.3, elbow: -0.42, tip: [-0.0326, 0.0073], floor: 0.012, lift: 0.045, sway: 0.34 } as const
+type YZ = readonly [number, number]
+export interface ArmPivots { hip: YZ; shoulder: YZ; elbow: YZ; wrist: YZ }
+const turnYZ = (p: YZ, c: YZ, a: number): YZ => { const y = p[0] - c[0], z = p[1] - c[1], k = Math.cos(a), s = Math.sin(a); return [c[0] + y * k - z * s, c[1] + y * s + z * k] }
+/** letak ujung tongkat [atas, depan] untuk sudut lengan atas, siku dan pergelangan; rumusnya sama dengan shader */
+export const caneTip = (r: ArmPivots, arm: number, elbow: number, palm: number): YZ =>
+  turnYZ(turnYZ(turnYZ(turnYZ(CANE.tip, r.wrist, palm), r.elbow, elbow), r.shoulder, arm), r.hip, CANE.lean)
+/**
+ * Siku dan pergelangan kanan supaya ujung tongkat tepat di lantai: diam selama kaki kiri menapak, lalu diangkat dan dipindah ke depan bersama ayunan kaki itu.
+ * `sin`, `cos` = fase langkah (0, 0 = berdiri); `reach` = setengah panjang geseran kaki; `sway` = ayunan lengan atas. Sama dengan `tancap` di build_human.py.
+ */
+export function caneArm(r: ArmPivots, sin: number, cos: number, reach: number, sway: number): { elbow: number; palm: number } {
+  const arm = CANE.arm - sway * sin, z = caneTip(r, CANE.arm, CANE.elbow, GRASP.palm)[1] + reach * sin, y = CANE.floor + CANE.lift * Math.max(0, cos)
+  let a: number = CANE.elbow, b: number = GRASP.palm
+  for (let i = 0; i < 8; i++) {
+    const e = caneTip(r, arm, a, b), da = caneTip(r, arm, a + 1e-4, b), db = caneTip(r, arm, a, b + 1e-4)
+    const p = (da[0] - e[0]) / 1e-4, q = (db[0] - e[0]) / 1e-4, s = (da[1] - e[1]) / 1e-4, t = (db[1] - e[1]) / 1e-4, D = p * t - q * s, ey = y - e[0], ez = z - e[1]
+    const step = (v: number) => Math.max(-0.2, Math.min(0.2, v)); a += step((ey * t - q * ez) / D); b += step((p * ez - s * ey) / D)
+  }
+  return { elbow: a, palm: b }
+}
+/** `caneArm` sepanjang satu langkah, dihitung sekali untuk tiap panjang langkah lalu dibaca halus menurut fasenya */
+export function caneWalk(r: ArmPivots, reach: number, sway: number, n = 64): (sin: number, cos: number) => { elbow: number; palm: number } {
+  const T = Array.from({ length: n }, (_, i) => caneArm(r, Math.sin((i / n) * Math.PI * 2), Math.cos((i / n) * Math.PI * 2), reach, sway)), o = { elbow: 0, palm: 0 }
+  return (sin, cos) => {
+    const k = ((Math.atan2(sin, cos) / (Math.PI * 2) + 1) % 1) * n, i = Math.floor(k) % n, f = k - Math.floor(k), a = T[i], b = T[(i + 1) % n]
+    o.elbow = a.elbow + (b.elbow - a.elbow) * f; o.palm = a.palm + (b.palm - a.palm) * f; return o
+  }
 }
 /** gagang kursi roda (tools/blender/build_tahap4.py): letak tengah karetnya dari pusat kursi, arahnya, dan jarak pendorong di belakang pusat kursi */
 export const CHAIR_GRIP = { at: [0.245, 0.9245, -0.345], dir: [0, 0.275, 1], behind: 0.72 } as const

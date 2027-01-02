@@ -18,6 +18,8 @@ export const SIT_VALUE = Infinity
 const URL = CHARACTER_URL
 /** tinggi model di berkas dan tinggi karakter di dunia (m) untuk skala tinggi badan 1 */
 const MODEL_H = 1.68
+/** tulang jari tangan kiri, dan klip yang menggerakkannya sendiri (`GENGGAM` di build_human.py) */
+const FIST_L = ['jari_L', 'telunjuk_L', 'tengah_L', 'manis_L', 'kecil_L', 'jempol_L', 'ibu_L'], OWN_LEFT = /^(CarryBag|Push)/
 export const CHAR_H = 1.68
 let nextSeed = 1
 
@@ -122,6 +124,13 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   // bendera diturunkan saat Tour Leader memeriksa manifest (tangan kanan dipakai menunjuk daftar)
   const banner = useMemo(() => scene.getObjectByName('flag') ?? null, [scene])
 
+  // tas tangan dijinjing tangan kiri: pada klip yang tidak menggerakkan jari kiri, jarinya ditutup di sini dengan putaran dari klip CarryBag.
+  // lansia tanpa tongkat memakai klip lansia yang sama, tetapi tangan kanannya terbuka
+  const fingers = useMemo(() => {
+    const clip = gltf.animations.find((a) => a.name === 'CarryBag')
+    const of = (names: string[]) => names.flatMap((n) => { const bone = scene.getObjectByName(n), rest = gltf.scene.getObjectByName(n), t = clip?.tracks.find((k) => k.name === n + '.quaternion'); return bone && rest ? [{ bone, rest: rest.quaternion, grip: t ? new THREE.Quaternion().fromArray(t.values) : rest.quaternion }] : [] })
+    return { left: L.handbag ? of(FIST_L) : [], right: L.elder && !L.cane ? of(['palm_R', ...FIST_L.map((n) => n.replace('_L', '_R'))]) : [] }
+  }, [scene, gltf, L.handbag, L.elder, L.cane])
   const show = useMemo(() => partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot }), [L, idtiba, pose, bag, docs, barefoot])
   useEffect(() => {
     const tint = tintFor(L, idtiba)
@@ -165,6 +174,12 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     // klip shalat mengikuti detik dari misi, jadi gerakan dan bilah kemajuannya selalu sama
     if (next && name === 'Salat') { next.timeScale = 0; next.time = Math.min(p, SALAT_LEN) }
     else if (next) next.timeScale = name === 'WalkL' ? Math.max(0.6, Math.min(2.6, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.6, Math.min(2.4, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.7, Math.min(2.4, v / (R ? 1.05 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+  })
+
+  // sesudah klipnya (useAnimations terdaftar lebih dulu, jadi sudah dijalankan pada frame ini)
+  useFrame(() => {
+    if (!OWN_LEFT.test(cur.current)) { const k = show.handbag && cur.current !== 'Salat'; for (const f of fingers.left) if (k || f.bone.name !== 'jari_L') f.bone.quaternion.copy(k ? f.grip : f.rest) }
+    if (cur.current === 'IdleL' || cur.current === 'WalkL') for (const f of fingers.right) f.bone.quaternion.copy(f.rest)
   })
 
   const s = (CHAR_H * L.h) / MODEL_H, wx = s * (0.97 + (L.w - 1) * 0.3)

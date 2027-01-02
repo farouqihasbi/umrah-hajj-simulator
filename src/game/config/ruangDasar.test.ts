@@ -4,7 +4,7 @@ import { gateFrame, gatePoint, gateSpec } from './haramGates'
 import { DOWN } from './haramStairs'
 import { MATAF_Y } from './turunMataf'
 import { rect } from './haramStairs'
-import { RUANG, diLuarBangunan, dibalikBangunan, diMasaa, diRuangAtas, diRuangDasar, luarTertutup, matafTertutup, menaraTertutup } from './ruangDasar'
+import { dindingMatafTertutup, RUANG, diLuarBangunan, dibalikBangunan, diMasaa, diRuangAtas, diRuangDasar, luarTertutup, matafTertutup, menaraTertutup } from './ruangDasar'
 import { MEZ2_Y, UPPER_H, fromFahd } from './fahd'
 import { fromMasaa } from './world'
 
@@ -41,4 +41,8 @@ test('pelataran: di luar Gerbang Raja Fahd isi lantai atas tertutup dinding dan 
 test('menara di seberang Mataf tetap terlihat dari lantai atas dekat Gerbang Raja Abdulaziz dan Umrah, dan tersembunyi dari ujung sayap Raja Fahd', () => {
   for (const [x, z] of [[-33, 140], [-150, -33]]) expect(menaraTertutup(x, 12.7, z)).toBe(false)
   expect(menaraTertutup(-200, 12.7, 125)).toBe(true)
+})
+test('dinding Mataf hanya disembunyikan dari ujung sayap Raja Fahd, tidak dari ruang salat di sekeliling Mataf', () => {
+  for (const [x, z] of [[-33, 140], [-150, -33], [28, -145], [-100, 40]]) expect(dindingMatafTertutup(x, 12.4, z)).toBe(false)
+  expect(dindingMatafTertutup(-224, 17.9, 103.9)).toBe(true); expect(dindingMatafTertutup(-200, 1.8, 125)).toBe(false)
 })

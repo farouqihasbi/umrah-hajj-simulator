@@ -98,19 +98,19 @@ function tegak(q: Rakit, garis: Pt[], y0: number, y1: number, keluar: boolean) {
   garis.forEach((a, i) => { const b = garis[(i + 1) % garis.length], n: V3 = [k * ((a[0] + b[0]) / 2 - cx), 0, k * ((a[1] + b[1]) / 2 - cz)]; q.muka([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], potongUv(GAMBAR.krem, 0, 1), n) })
 }
 
-/** pagar lubang tangga: tiang dan bibir batu putih, panel gelap berhias garis di antaranya, di atas ambang kelabu */
-function pagar(q: Rakit, [a, b]: [Pt, Pt]) {
+/** pagar lubang tangga: tiang dan bibir batu putih di atas ambang kelabu (`q`), dan panel kaca gelap berhias garis di antaranya (`kaca`) */
+function pagar(q: Rakit, kaca: Rakit, [a, b]: [Pt, Pt]) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Pt = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = Math.max(1, Math.round(l / 2)), G = GAMBAR
-  const kotak = (s0: number, s1: number, y0: number, y1: number, t: number, uv: Uv, atas = true) => {
+  const kotak = (s0: number, s1: number, y0: number, y1: number, t: number, uv: Uv, atas = true, r = q) => {
     const at = (s: number, y: number, d: number): V3 => [a[0] + u[0] * s - u[1] * d, y, a[1] + u[1] * s + u[0] * d]
-    for (const k of [-1, 1]) q.muka(at(k > 0 ? s0 : s1, y0, k * t), at(k > 0 ? s1 : s0, y0, k * t), at(k > 0 ? s1 : s0, y1, k * t), at(k > 0 ? s0 : s1, y1, k * t), uv, [-u[1] * k, 0, u[0] * k])
+    for (const k of [-1, 1]) r.muka(at(k > 0 ? s0 : s1, y0, k * t), at(k > 0 ? s1 : s0, y0, k * t), at(k > 0 ? s1 : s0, y1, k * t), at(k > 0 ? s0 : s1, y1, k * t), uv, [-u[1] * k, 0, u[0] * k])
     if (!atas) return
     q.muka(at(s0, y1, -t), at(s1, y1, -t), at(s1, y1, t), at(s0, y1, t), uv, [0, 1, 0])
     for (const [s, k] of [[s0, -1], [s1, 1]] as const) q.muka(at(s, y0, -t), at(s, y0, t), at(s, y1, t), at(s, y1, -t), uv, [u[0] * k, 0, u[1] * k])
   }
   const putih = potongUv(G.batu, 0, 0.2)
   kotak(0, l, 0, 0.16, 0.09, putih); kotak(0, l, 0.94, 1.06, 0.08, putih)
-  for (let i = 0; i <= n; i++) { const s = (l * i) / n; kotak(s - 0.09, s + 0.09, 0, 1.14, 0.11, putih); if (i < n) kotak(s + 0.09, s + l / n - 0.09, 0.16, 0.94, 0.02, G.panel, false) }
+  for (let i = 0; i <= n; i++) { const s = (l * i) / n; kotak(s - 0.09, s + 0.09, 0, 1.14, 0.11, putih); if (i < n) kotak(s + 0.09, s + l / n - 0.09, 0.16, 0.94, 0.02, G.panel, false, kaca) }
 }
 
 /** kelompok sisi cincin yang digambar bersama: barat, utara, selatan, barat daya */
@@ -118,12 +118,12 @@ export const KELOMPOK_LORONG = [[13, 0, 1], [2, 3, 4], [8, 9, 10, 11], [12]] as 
 const sisiTerdekat = (x: number, z: number) => { let k = 0, d = Infinity; for (const s of RING_SIDES) { const v = Math.hypot((s.a[0] + s.b[0]) / 2 - x, (s.a[1] + s.b[1]) / 2 - z); if (v < d) { d = v; k = s.k } } return k }
 /** pilar dan petak langit-langit satu kelompok */
 export function lorongKelompok(sisi: readonly number[]) {
-  const badan = new Rakit(), langit = new Rakit(), jauh = new Rakit()
+  const badan = new Rakit(), langit = new Rakit(), jauh = new Rakit(), kaca = new Rakit()
   for (const p of [...pilarLorong(), ...pilarDalam()]) if (sisi.includes(sisiTerdekat(p.x, p.z))) pilar(badan, p)
-  for (const r of pagarLorong()) if (sisi.includes(sisiTerdekat((r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2))) pagar(badan, r)
+  for (const r of pagarLorong()) if (sisi.includes(sisiTerdekat((r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2))) pagar(badan, kaca, r)
   for (const p of petakLangit()) if (sisi.includes(p.k)) { petak(langit, p); petak(jauh, p, true) }
   // `jauh` dipakai bagi pemain di lantai Mataf, yang hanya melihatnya lewat bukaan dinding
-  return { badan: badan.geometri(), langit: langit.geometri(), jauh: jauh.geometri() }
+  return { badan: badan.geometri(), langit: langit.geometri(), jauh: jauh.geometri(), kaca: kaca.geometri() }
 }
 /** bidang yang menyambung di seluruh lorong: langit-langit polos di antara petak beserta bibirnya, lantai, dan garis hitam di lantai */
 export function lorongDatar() {

@@ -218,7 +218,7 @@ F12 = 45 gambar model 3D kiriman pemilik proyek (2026-12-30), hanya dilihat bent
 | Pagar tipis tiga batang dan tiang lampu bermahkota di tepi atap | F12 | pagar 1,15 m; tiang 5,4 m, satu per pilar |
 
 **Perkiraan**: semua ukuran selain jarak lengkungnya, diperkirakan dari perbandingan di gambar.
-**Berbeda dari F12**: di gambar tidak ada tingkat lengkung lagi di atas atap yang menjorok. Di permainan ada, karena tinggi atap 21 m diambil dari peta. Menunggu keputusan pemilik.
+**Berbeda dari F12**: di gambar tidak ada tingkat lengkung lagi di atas atap yang menjorok. Di permainan ada, karena tinggi atap 21 m diambil dari peta. Sejak 2027-01-02 bentuknya mengikuti F11: deret relung krem berkerawang, jendela kisi di atas panel cokelat, pilaster putih, dan marmer biru di puncaknya (`config/lantaiAtas.ts`; ukuran perkiraan, petak tengahnya dibuka).
 **Berbeda dari F3**: di foto 2019 sisi timur (yang tidak berserambi) berbukaan persegi dari tiang dan balok, bukan lengkung. Di permainan sisi timur dibuat berlengkung seperti F11 dan F12. Foto sisi timur yang lebih baru belum ditemukan.
 
 ## Lorong di balik dinding Mataf (2026-12-31)

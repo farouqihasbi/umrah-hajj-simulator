@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { DASAR_DINDING, DINDING, pilarMataf } from '../../config/dindingMataf'
+import { dindingMatafTertutup } from '../../config/ruangDasar'
 import { matafScreenTexture } from '../textures'
 import { KELOMPOK_DINDING, dindingMataf } from './dindingMatafGeo'
 
@@ -16,11 +17,11 @@ export function DindingMataf({ night = false }: { night?: boolean }) {
   useEffect(() => () => { g.pola.dispose(); for (const b of g.badan) for (const v of [b.polos, b.pola, b.nyala]) v.dispose() }, [g])
   const ref = useRef<(THREE.Group | null)[]>([])
   // dari jauh dipakai bentuk ringannya; di luar jangkauan peta bayangan (InstLod.tsx, 140 m) tidak ikut digambar di sana
-  useFrame(({ camera }) => g.badan.forEach((b, i) => {
+  useFrame(({ camera }) => { const c = camera.position, tutup = dindingMatafTertutup(c.x, c.y, c.z); g.badan.forEach((b, i) => {
     const o = ref.current[i]; if (!o) return
-    const d = b.kotak.distanceToPoint(camera.position); o.visible = d > JAUH === b.ringan
+    const d = b.kotak.distanceToPoint(camera.position); o.visible = !tutup && d > JAUH === b.ringan
     if (o.visible) for (const m of o.children.slice(0, 2)) m.castShadow = d < 110
-  }))
+  }) })
   return (
     <>
       <RigidBody type="fixed" colliders={false}>

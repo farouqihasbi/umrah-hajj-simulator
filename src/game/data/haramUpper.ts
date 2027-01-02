@@ -109,7 +109,7 @@ export function escalatorTrip(k: number, off: number, v: number): Trip {
 /** jalur jalan-jalan di lantai atas (bolak-balik): teras barat, dan ruang shalat lantai 2 lewat pintu selatan teras */
 export const UPPER_WALKS: Pt[][] = [
   ['teras_n', 'teras', 'lift_1', 'teras_s'].map(node),
-  ['teras_s', 'pintu_s', 'lt2_lengkung', 'lt2_lajur', 'lt2_barat'].map(node),
+  ['teras_s', 'pintu_t', 'pintu_s', 'lt2_lengkung', 'lt2_lajur', 'lt2_barat'].map(node),
 ]
 /** tempat berdiri jamaah yang memandang Ka'bah dari balkon: di utara titik pandang, 1,6 m lebih dekat ke pagar */
 export const BALCONY_STANDS: { pos: Pt; ry: number }[] = Array.from({ length: 6 }, (_, i) => { const pos = balconySpot(-5.5 - i * 1.6, 1.6); return { pos, ry: qibla(pos) } })

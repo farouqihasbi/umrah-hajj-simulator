@@ -2165,6 +2165,20 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 4: lantai atas (2027-01-02 WIB)
+
+Cabang `claude/haram-lantai-atas` (PR 51), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 86 menjadi 90 persen (sementara).
+
+- **Deret relung di atas teras** (`config/lantaiAtas.ts`, `render/haram/lantaiAtasGeo.ts`, `lantaiAtasTex.ts`) menurut gambar F11: petak ±3 m berpilaster putih, relung lancip berkerawang krem, jendela kisi di atas panel cokelat, mahkota bergigi, dan marmer biru di puncaknya. Menggantikan lengkung putih-emas; celah langit di sudut cincin tertutup pilar segi delapan. Di gambar hampir semua petak tertutup; di sini tiga petak tengah tiap modul terbuka supaya orang bisa lewat dan Ka'bah terlihat.
+- **Ruang salat lantai atas**: dinding dalam dan punggung keempat gerbang berlapis marmer berpanel dengan jendela kerawang dan pita hijau emas, dan tiang bangunan lama berkepala sarang tawon di semua jarak. Hiasan ini **rancangan simulasi**, senada dengan serambi lantai dasar; foto acuannya belum ada.
+- **Jamaah duduk** di depan keempat gerbang besar (`data/jamaahAtas.ts`): 16, 32, 72, atau 112 orang menurut kualitas grafis, pria dan wanita terpisah.
+- **Teras**: tiang lampu delapan lengan beralas batu, garis saluran gelap, dan pita bibir atap yang lebih pucat. **Pagar lubang tangga** ke Mataf sekarang kaca.
+- **Jalur**: titik jalan `pintu_s` dan `lt2_lajur` digeser, dan `pintu_t` ditambahkan, supaya penunjuk jalan dan NPC lewat tegak lurus di petak yang terbuka. Langkah misi tidak berubah.
+- **Lebih ringan**: dari ujung sayap Raja Fahd dinding Mataf tidak digambar, karena tertutup lantai (gambar dengan dan tanpa aturan ini sama). Segitiga terbanyak di 15 titik (8 arah, kualitas tinggi): 290.000 dari batas 300.000.
+- **Aturan**: `lantaiAtas.test.ts` (petak terbuka sampai ambangnya, tabrakan sama dengan gambar, pintu tidak tertutup, tidak menembus plafon), `jamaahAtas.test.ts`, dan tambahan di `ruangDasar.test.ts`.
+- **Diuji**: semua tes dan build; misi `interior`, `umrah`, dan `mw` selesai otomatis.
+- **Kekurangan**: relung, kisi jendela dan kerawangnya gambar, bukan pahatan; semua ukuran perkiraan. Di sayap Raja Fahd hanya dindingnya yang berubah. **Belum diuji**: FPS di HP sungguhan dan Safari.
+
 ## Masjidil Haram per lantai, 3: mezanin (2027-01-01 WIB)
 
 Cabang `claude/haram-mezanin` (PR 50), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Mezanin tidak ada di gambar acuan pemilik, jadi nilai di `docs/KEMIRIPAN-HARAM.md` tidak berubah (86 persen, sementara).
@@ -2379,13 +2393,14 @@ Cabang `claude/tangan-jamaah`, disetujui pemilik dan ditayangkan. Permintaan pem
 
 ## Tangan menggenggam (2027-01-02)
 
-Cabang `claude/genggaman`, menunggu persetujuan pemilik.
+Cabang `claude/genggaman`, menunggu persetujuan pemilik. Putaran kedua: pemilik meminta kekurangannya diperbaiki dulu sebelum ditayangkan.
 
 - **Sebelumnya** tangan yang memegang tongkat, gagang kursi roda, bendera, tas dan gelas tetap terbuka: bendanya hanya menempel di telapak. Gagang koper malah 17 cm lebih rendah daripada tangannya.
-- **Tulang baru** (`BONES` di `build_human.py`): `ruas_` (buku tengah telunjuk sampai jari manis), `kecil_` (buku tengah kelingking, letaknya lebih tinggi) dan `jempol_`. Bobotnya dibagi `bobot_jari`; jaring tangan dan jumlah segitiganya tidak berubah.
-- **Kepalan** (`KEPAL`): sudut jari dihitung dari sendi jari Rhino (`tools/rhino/jari.py`), supaya sumbu tiap ruas berjarak tebal jari ditambah jari-jari batang dari poros batangnya; jempol menyilang di atasnya. `pegang` mencari sudut bahu, siku, putaran lengan bawah dan tekuk pergelangan supaya kepalannya tepat di gagang dan searah dengannya.
-- **Klip yang menggenggam** ada di `GENGGAM`; hanya klip itu yang membawa jalur gerak jari. Klip lain membiarkan tangan santai.
-- **Kerumunan**: lansia bertongkat menggenggam lewat shader (`aSwing.w = -1`, angka di `render/people/grasp.ts`, diuji sama dengan klip `IdleL`). Jari menutup hanya di tingkat terdekat; lebih jauh hanya pergelangannya yang menekuk. Selama shalat tongkatnya diletakkan (sebelumnya tetap menempel saat berdiri dan rukuk).
+- **Tulang baru** (`TULANG_TANGAN` di `build_human.py`): buku tengah tiap jari sendiri-sendiri (`telunjuk_`, `tengah_`, `manis_`, `kecil_`) dan dua ruas jempol (`jempol_`, `ibu_`). Bobotnya dibagi `bobot_jari`; jaring tangan dan jumlah segitiganya tidak berubah.
+- **Kepalan** (`KEPAL`): sudut tiap jari dihitung dari sendi jari Rhino (`tools/rhino/jari.py`), supaya sumbu tiap ruas berjarak tebal jari ditambah jari-jari batang dari poros batangnya; jempol menyilang di atas batang lalu menutup telunjuk. `pegang` mencari sudut bahu, siku, putaran lengan bawah dan tekuk pergelangan supaya kepalannya tepat di gagang dan searah dengannya.
+- **Klip yang menggenggam** ada di `GENGGAM`; hanya klip itu yang membawa jalur gerak jari. Tas tangan dijinjing pada klip mana pun: jari kirinya ditutup di `Character.tsx`. Lansia tanpa tongkat memakai klip lansia yang sama dengan tangan kanan terbuka.
+- **Ujung tongkat menapak** (`tancap`, di kerumunan `caneArm` di `render/people/grasp.ts`): selama kaki kiri menapak ujungnya di lantai, lalu diangkat sampai 4,5 cm dan dipindah ke depan bersama ayunan kaki itu. Siku dan pergelangan dicari dengan Newton; gagangnya dinaikkan supaya siku tidak pernah tertekuk ke arah yang salah.
+- **Kerumunan**: lansia bertongkat menggenggam lewat shader, di dua tingkat detail terdekat (sampai sekitar 14 m). Di tingkat kedua keempat jari menutup bersama. Selama shalat tongkatnya diletakkan (sebelumnya tetap menempel saat berdiri dan rukuk).
 - **Kursi roda**: gagang lebih ramping dan menurun ke arah pendorong; pendorong setinggi 1,68 m dan berdiri 0,72 m di belakang pusat kursi (`CHAIR_GRIP`); penumpang maju 5 cm supaya kainnya tidak menembus sandaran. **Koper**: gagang tarik lebih panjang dan sampai ke tangan (`LUGGAGE`).
-- **Diuji** (`grasp.test.ts`) dari berkas yang dikirim ke pemain: sepanjang langkah kepalan paling jauh 1,2 cm dari gagang kursi roda dan 2,5 cm dari gagang koper, ujung tongkat di lantai saat berdiri. Contohnya ada di `?barisan=1`.
-- **Kekurangan**: bentuk genggaman PERKIRAAN, tanpa foto acuan. Telunjuk, jari tengah dan jari manis tetap menekuk bersama. Tongkat ikut tangan, jadi saat berjalan ujungnya terangkat atau masuk sedikit ke lantai (di bawah 9 cm). Tas tangan dan tas belanja pada klip jalan biasa belum digenggam. Belum diuji di HP sungguhan dan Safari.
+- **Diuji** (`grasp.test.ts`) dari berkas yang dikirim ke pemain: sepanjang langkah kepalan paling jauh 1,2 cm dari gagang kursi roda dan 2,5 cm dari gagang koper; ujung tongkat paling dalam 0,8 cm di bawah lantai dan paling tinggi 1,2 cm selama menapak. Contohnya ada di `?barisan=1`.
+- **Kekurangan**: bentuk genggaman PERKIRAAN, tanpa foto acuan. Pangkal keempat jari masih satu sendi, dan buku ujung jari tidak menekuk sendiri. Lebih jauh dari sekitar 14 m tangan tetap terbuka. Belum diuji di HP sungguhan dan Safari.

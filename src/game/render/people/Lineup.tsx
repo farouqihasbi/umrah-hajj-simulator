@@ -14,6 +14,8 @@ const L = {
   ihram: makeLook(3, 'haram', { ...man, hairStyle: 'pendek' }), wanita: makeLook(8, 'haram', { female: true, age: 1, cloth: '#24262e', hijab: '#d8c8b8', hijabStyle: 'panjang' }),
   tua: makeLook(21, 'haram', { ...man, age: 2, hair: '#6b6b6b', hairStyle: 'sedang', cane: true }), nenek: makeLook(30, 'haram', { female: true, age: 2, cloth: '#8a7868', hijab: '#ece6d6', hijabStyle: 'sedang', cane: true }),
   petugas: makeLook(5, 'city', { female: false, age: 1, outfit: 'staff', cloth: '#5b6b4a', cloth2: '#2b2f38', vest: GUARD_VEST, idCard: true, sling: false }), pemandu: TOURLEADER_LOOK,
+  tas: makeLook(9, 'city', { female: true, age: 1, cloth: '#24262e', hijab: '#d8c8b8', hijabStyle: 'sedang', handbag: true, backpack: false, sling: false }),
+  sepuh: makeLook(30, 'city', { female: true, age: 2, cloth: '#8a7868', hijab: '#ece6d6', hijabStyle: 'sedang', handbag: true, cane: false, backpack: false, sling: false }),
   gamis: makeLook(12, 'city', { ...man, outfit: 'gamis', cloth: '#ece6d6' }),
 } satisfies Record<string, Look>
 const FRONT: Look[] = [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.pemandu]
@@ -51,6 +53,9 @@ function Holding() {
       <group position={[2.6, 0, 0]}><Character speed={walk} look={L.gamis} luggage hero /></group>
       <group position={[3.9, 0, 0]}><Character speed={walk} look={L.wanita} bag hero /></group>
       <group position={[5.2, 0, 0]}><Character speed={still} look={L.ihram} act={drink} hero /></group>
+      <group position={[6.5, 0, 0]}><Character speed={still} look={L.tas} hero /></group>
+      <group position={[7.8, 0, 0]}><Character speed={walk} look={L.tas} hero /></group>
+      <group position={[9.1, 0, 0]}><Character speed={still} look={L.sepuh} hero /></group>
     </>
   )
 }

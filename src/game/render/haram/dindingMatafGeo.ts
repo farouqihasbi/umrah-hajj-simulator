@@ -57,6 +57,8 @@ class Rakit {
     const at = (i: number, r: number, y: number): V3 => [s + Math.cos((i * Math.PI) / 3) * r, y, d + Math.sin((i * Math.PI) / 3) * r]
     for (let i = 0; i < 6; i++) this.muka(at(i + 1, r0, y0), at(i, r0, y0), at(i, r1, y1), at(i + 1, r1, y1), c)
   }
+  /** tutup lancip bersisi enam di atas tabung berjari-jari r */
+  lancip(s: number, d: number, y0: number, y1: number, r: number, c: Warna) { const at = (i: number): V3 => [s + Math.cos((i * Math.PI) / 3) * r, y0, d + Math.sin((i * Math.PI) / 3) * r]; for (let i = 0; i < 6; i++) this.segitiga(at(i + 1), at(i), [s, y1, d], c) }
   /** balok; `tanpa` = muka yang tidak digambar karena menempel: b belakang, a atas, w bawah, u ujung-ujungnya */
   balok(s0: number, s1: number, y0: number, y1: number, d0: number, d1: number, c: Warna, tanpa = '') {
     this.muka([s0, y0, d1], [s1, y0, d1], [s1, y1, d1], [s0, y1, d1], c)
@@ -154,13 +156,15 @@ function talang(q: Rakit, k: SisiMataf) {
   for (const s of k.batas) if (s > 0) lampu(q, Math.min(s, k.L - 1), H.d, atas, H.h)
   q.landai = false
 }
-/** tiang lampu: tiang bertingkat, mahkota empat lengan, kepala lampu di ujungnya, dan pucuk lancip */
+/** tiang lampu: alas batu segi delapan (gambar F11), tiang bertingkat, mahkota delapan lengan (F12) dengan kepala lampu di ujungnya, dan pucuk lancip */
 function lampu(q: Rakit, s: number, d: number, y: number, h: number) {
   if (q.ringan) { const a = y + h; q.balok(s - 0.09, s + 0.09, y, a + 0.6, d - 0.09, d + 0.09, 'logam', 'aw'); q.balok(s - 1.1, s + 1.1, a - 0.14, a, d - 0.1, d + 0.1, 'logam', 'u'); q.muka([s - 1, a - 0.15, d - 0.15], [s + 1, a - 0.15, d - 0.15], [s + 1, a - 0.15, d + 0.15], [s - 1, a - 0.15, d + 0.15], 'nyala'); return }
-  q.tabung(s, d, y, y + 0.5, 0.2, 0.15, 'logam'); q.tabung(s, d, y + 0.5, y + h, 0.11, 0.08, 'logam'); q.tabung(s, d, y + h, y + h + 0.2, 0.08, 0.17, 'logam'); q.tabung(s, d, y + h + 0.2, y + h + 0.85, 0.17, 0, 'logam')
+  q.tabung(s, d, y, y + 0.46, 0.4, 0.36, 'batu'); q.lancip(s, d, y + 0.46, y + 0.47, 0.36, 'terang'); q.tabung(s, d, y + 0.46, y + h, 0.11, 0.08, 'logam'); q.lancip(s, d, y + h, y + h + 0.85, 0.17, 'logam')
   const a = y + h - 0.12, R = 0.95
-  q.balok(s - R, s + R, a, a + 0.07, d - 0.04, d + 0.04, 'logam'); q.balok(s - 0.04, s + 0.04, a, a + 0.07, d - R, d + R, 'logam')
-  for (const [x, z] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const S = s + x * R, D = d + z * R; q.balok(S - 0.17, S + 0.17, a - 0.02, a + 0.12, D - 0.17, D + 0.17, 'logam', 'w'); q.muka([S - 0.15, a - 0.025, D - 0.15], [S + 0.15, a - 0.025, D - 0.15], [S + 0.15, a - 0.025, D + 0.15], [S - 0.15, a - 0.025, D + 0.15], 'nyala') }
+  q.balok(s - R, s + R, a, a + 0.07, d - 0.04, d + 0.04, 'logam', 'u'); q.balok(s - 0.04, s + 0.04, a, a + 0.07, d - R, d + R, 'logam', 'b')
+  // keempat lengan serong: bilah tipis yang terlihat dari bawah dan dari samping
+  const c = Math.SQRT1_2; for (const [x, z] of [[c, c], [c, -c]]) { const k = 0.05, u = -z * k, v = x * k, P = (m: number, g: number, h: number): [number, number, number] => [s + x * R * m + u * g, h, d + z * R * m + v * g]; q.muka(P(-1, -1, a), P(1, -1, a), P(1, 1, a), P(-1, 1, a), 'logam'); q.muka(P(-1, 0, a), P(1, 0, a), P(1, 0, a + 0.07), P(-1, 0, a + 0.07), 'logam') }
+  for (const [x, z] of [[-1, 0], [1, 0], [0, -1], [0, 1], [c, c], [c, -c], [-c, c], [-c, -c]]) { const S = s + x * R, D = d + z * R; q.balok(S - 0.17, S + 0.17, a - 0.02, a + 0.12, D - 0.17, D + 0.17, 'logam', 'w'); q.muka([S - 0.15, a - 0.025, D - 0.15], [S + 0.15, a - 0.025, D - 0.15], [S + 0.15, a - 0.025, D + 0.15], [S - 0.15, a - 0.025, D + 0.15], 'nyala') }
 }
 
 /** sisi-sisi yang digambar bersama: utara, barat, selatan, timur */
