@@ -8,7 +8,8 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { ProceduralCharacter } from './people/Procedural'
 import { makeLook, type Look } from './people/look'
 import { FOLD_NODES, dressMaterial } from './people/fabric'
-import { CHARACTER_URL, hiddenBody, hijabHem, partsFor, tintFor } from './people/parts'
+import { CLIP_PACE, clipRate, paceOf } from './people/gait'
+import { CHARACTER_URL, hijabHem, partsFor, tintFor } from './people/parts'
 import { SALAT_LEN } from '../data/salat'
 export { partsFor, tintFor }
 
@@ -21,6 +22,7 @@ const MODEL_H = 1.68
 /** tulang jari tangan kiri, dan klip yang menggerakkannya sendiri (`GENGGAM` di build_human.py) */
 const FIST_L = ['jari_L', ...['telunjuk', 'tengah', 'manis', 'kecil'].flatMap((n) => [n + '_L', n + '_ujung_L']), 'jempol_L', 'ibu_L'], OWN_LEFT = /^(CarryBag|Push)/
 export const CHAR_H = 1.68
+const bend = new THREE.Quaternion()
 let nextSeed = 1
 
 /** logo kloterin (tulisan putih) sebagai tekstur bersama untuk bendera rombongan dan punggung rompi pemandu */
@@ -88,9 +90,11 @@ const longCloth = (L: Look) => L.female || L.outfit === 'ihram' || L.outfit === 
 function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false, barefoot = false, L, hero, idtiba = false, pose, gesture, act, push = false }: Props & { L: Look; hero: boolean }) {
   const gltf = useGLTF(URL)
   const group = useRef<THREE.Group>(null)
+  // ayunan kain: sinus dan cosinus fase langkah dikali besarnya, lalu puntiran saat berbelok (people/sway.ts)
+  const sway = useMemo(() => ({ value: new THREE.Vector3() }), []), cloth = useRef({ k: 0, dk: 0, yaw: NaN, turn: 0, phase: 0 })
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Group
-    const tint = tintFor(L), unseen = hiddenBody(L)
+    const tint = tintFor(L)
     const cache = new Map<string, THREE.Material>()
     let flagCloth: THREE.Object3D | null = null
     s.traverse((o) => {
@@ -103,19 +107,18 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       const own = (FOLD_NODES as readonly string[]).find((n) => o.name === n || o.parent?.name === n) ?? '', key = src.name + '|' + own
       let mat = cache.get(key)
       if (!mat) {
-        const c = dressMaterial(src.clone(), src.name, own, hijabHem(L)); const t = tint[src.name]
+        const c = dressMaterial(src.clone(), src.name, own, hijabHem(L), sway); const t = tint[src.name]
         if (t) c.color.set(t)
         cache.set(key, (mat = c))
       }
       m.material = mat
-      if (unseen.includes(src.name)) m.visible = false
     })
     // logo hanya dipasang pada tokoh berompi (pemandu, petugas); merekalah yang membawa bendera
     if (L.outfit === 'staff') addLogos(s, flagCloth)
     return s
-  }, [gltf.scene, L, hero])
+  }, [gltf.scene, L, hero, sway])
   const { actions } = useAnimations(gltf.animations, group)
-  const cur = useRef('')
+  const cur = useRef(''), pace = useRef<0 | 1 | 2>(0)
   const papers = useMemo(() => scene.getObjectByName('docs') ?? null, [scene])
   const cane = useMemo(() => scene.getObjectByName('tongkat') ?? null, [scene])
   const cup = useMemo(() => scene.getObjectByName('cup') ?? null, [scene])
@@ -131,6 +134,11 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
     const of = (names: string[]) => names.flatMap((n) => { const bone = scene.getObjectByName(n), rest = gltf.scene.getObjectByName(n), t = clip?.tracks.find((k) => k.name === n + '.quaternion'); return bone && rest ? [{ bone, rest: rest.quaternion, grip: t ? new THREE.Quaternion().fromArray(t.values) : rest.quaternion }] : [] })
     return { left: L.handbag ? of(FIST_L) : [], right: L.elder && !L.cane ? of(['palm_R', ...FIST_L.map((n) => n.replace('_L', '_R'))]) : [] }
   }, [scene, gltf, L.handbag, L.elder, L.cane])
+  // kain di lutut (tulang `lipat_`) menekuk setengah dari tekukan kakinya, jadi kain bawahnya melengkung, tidak patah; klip Salat punya gerak kainnya sendiri
+  const knees = useMemo(() => ['L', 'R'].flatMap((s) => {
+    const [shin, fold] = ['shin_', 'lipat_'].map((n) => scene.getObjectByName(n + s)), [a, b] = ['shin_', 'lipat_'].map((n) => gltf.scene.getObjectByName(n + s))
+    return shin && fold && a && b ? [{ shin, fold, back: a.quaternion.clone().invert(), rest: b.quaternion.clone() }] : []
+  }), [scene, gltf])
   const show = useMemo(() => partsFor(L, idtiba, pose === 'RaiseFlag', { shop: bag, docs, barefoot }), [L, idtiba, pose, bag, docs, barefoot])
   useEffect(() => {
     const tint = tintFor(L, idtiba)
@@ -145,14 +153,15 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
   const R = longCloth(L) ? 'R' : ''
   // lanjut usia berjalan dan berdiri dengan klipnya sendiri, kecuali tangannya sedang dipakai
   const old = !!L.elder && !luggage && !bag && !push
-  useFrame(() => {
+  useFrame((_, dt) => {
     const p = pray && pray.current >= 0 ? pray.current : -1, v = p >= 0 ? 0 : speed.current
     let name = 'Idle'
+    pace.current = paceOf(v, pace.current)
     if (p >= 0) name = p === SIT_VALUE ? 'Sit' : 'Salat'
     else if (push) name = v > 0.25 ? 'Push' + R : 'PushIdle'
     else if (old) name = v > 0.25 ? 'WalkL' : pose && pose !== 'Wait' ? pose : 'IdleL'
-    else if (v > 4.2) name = 'Jog' + R
-    else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag || show.handbag ? 'CarryBag' : 'Walk') + R
+    else if (pace.current === 2 && !luggage) name = 'Jog' + R
+    else if (v > 0.25) name = (luggage ? 'PullSuitcase' : bag || show.handbag ? 'CarryBag' : 'Walk') + R + (pace.current ? 'F' : '')
     else if (pose) name = pose
     else if (luggage) name = 'HoldSuitcase'
     if (p < 0 && act?.current && actions[act.current]) name = act.current
@@ -168,12 +177,26 @@ function GlbCharacter({ speed, pray, bag = false, luggage = false, docs = false,
       // selesai shalat: bangkit dari duduk, bukan melompat berdiri
       const prev = actions[cur.current], fade = cur.current === 'Salat' ? 0.8 : 0.2
       next.reset().fadeIn(fade).play()
+      // berganti irama (jalan, jalan cepat, lari): kaki melanjutkan langkah yang sama, tidak mengulang dari awal
+      if (prev && CLIP_PACE[name] && CLIP_PACE[cur.current]) next.time = (prev.time / prev.getClip().duration) * next.getClip().duration
       prev?.fadeOut(fade)
       cur.current = name
     }
     // klip shalat mengikuti detik dari misi, jadi gerakan dan bilah kemajuannya selalu sama
     if (next && name === 'Salat') { next.timeScale = 0; next.time = Math.min(p, SALAT_LEN) }
-    else if (next) next.timeScale = name === 'WalkL' ? Math.max(0.5, Math.min(1.9, v / 0.62)) : name === 'Push' || name === 'PushR' ? Math.max(0.5, Math.min(1.9, v / 1.0)) : name.startsWith('Walk') || name.startsWith('CarryBag') || name.startsWith('PullSuitcase') ? Math.max(0.5, Math.min(1.9, v / (R ? 1.15 : 1.25))) : name.startsWith('Jog') ? Math.max(0.8, Math.min(1.6, v / 5.5)) : 1
+    else if (next) next.timeScale = clipRate(name, v)
+    // kain: besarnya menyusul seperti pegas, jadi masih mengayun sebentar sesudah berhenti; saat berbelok tepi bawahnya tertinggal
+    const c = cloth.current, step = Math.min(dt, 0.05), walk = CLIP_PACE[name]
+    if (walk && next) c.phase = (next.time / next.getClip().duration) * Math.PI * 2
+    else if (c.k > 0.02) c.phase += step * 5
+    c.dk += (((walk ? walk.k : 0) - c.k) * 60 - c.dk * 11) * step; c.k = p >= 0 ? 0 : Math.max(0, c.k + c.dk * step)
+    const e = group.current?.matrixWorld.elements
+    if (e && step > 0) {
+      const yaw = Math.atan2(e[8], e[10]), d = Number.isNaN(c.yaw) ? 0 : Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)); c.yaw = yaw
+      c.turn += (THREE.MathUtils.clamp((-d / step) * 0.06, -0.22, 0.22) - c.turn) * Math.min(1, step * 7)
+    }
+    if (p < 0) for (const q of knees) q.fold.quaternion.copy(q.rest).slerp(bend.copy(q.shin.quaternion).multiply(q.back).multiply(q.rest), 0.5 * Math.min(1, c.k * 2))
+    sway.value.set(Math.sin(c.phase) * c.k, Math.cos(c.phase) * c.k, p >= 0 ? 0 : c.turn)
   })
 
   // sesudah klipnya (useAnimations terdaftar lebih dulu, jadi sudah dijalankan pada frame ini)

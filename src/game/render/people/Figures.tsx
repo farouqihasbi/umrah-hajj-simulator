@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { makeLook, type Ctx, type Look } from './look'
 import { FOLD_ARM, FOOT_LAID, PRAY_POSE, SUJUD_ARM, prayDrop, prayShift, type PrayBody } from '../../data/haramPrayer'
 import { UNDER_HIJAB, sink } from './fabric'
+import { drapeOf, swayGlsl, type Drape } from './sway'
 import { CROWD_URL, hijabHem, partsFor, tintFor } from './parts'
 
 export interface FiguresHandle {
@@ -164,7 +165,7 @@ function rigOf(scene: THREE.Object3D): Rig {
  * karakter utama. `aSwing` = (sinus, cosinus fase langkah dikali besar langkahnya, tangan bersedekap, berlari kecil). Bertongkat: siku kanan di urutan ketiga dan -(1 + tekuk pergelangan) di urutan keempat; lutut menekuk hanya pada kaki yang sedang melangkah ke depan.
  * `aPose` = (badan membungkuk, paha, lengan, lutut) untuk gerakan shalat. Normal ikut diputar supaya pencahayaannya benar.
  */
-function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean) {
+function swingMaterial(side: THREE.Side, rig: Rig, mat: string, robe: boolean, drape: Drape | null) {
   const body = mat === 'body', m = new THREE.MeshStandardMaterial({ roughness: body ? 0.65 : 0.85, side, vertexColors: true })
   m.userData.noBrick = true
   m.onBeforeCompile = (sh) => {
@@ -221,9 +222,9 @@ vec3 swingAll(vec3 p, float w) {
   for (int k = 0; k < 4; k++) if (skinWeight[k] > .01) { o += swingBone(p, skinIndex[k], w) * skinWeight[k]; n += skinWeight[k]; }
   return n > 0. ? o / n : p;
 }
-` + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+${drape ? swayGlsl(drape) : ''}` + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>${drape ? '\n  vec3 swayed = position; swayAt(swayed, objectNormal, aSwing.xy);' : ''}
   objectNormal = normalize(swingAll(objectNormal, 0.0));`).replace('#include <begin_vertex>', `#include <begin_vertex>
-  transformed = swingAll(transformed, 1.0);`)
+  transformed = swingAll(${drape ? 'swayed' : 'transformed'}, 1.0);`)
     // badan: warna titik = (bayangan, nomor warna, 0); aCloth.w = tungkai (1), telapak (2), lengan bawah (4) sewarna kulit, dijumlahkan
     if (body) sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `
   { float k = color.g; bool legSkin = mod(aCloth.w, 2.) > .5, footSkin = mod(floor(aCloth.w / 2. + .01), 2.) > .5;
@@ -234,7 +235,7 @@ vec3 swingAll(vec3 p, float w) {
       sh.fragmentShader = 'varying vec4 vTop;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  ${UNDER_HIJAB('vTop', 'vTop.w')}`)
     }
   }
-  m.customProgramCacheKey = () => (body ? 'crowd-body' : robe ? 'crowd-robe' : 'crowd-pose')
+  m.customProgramCacheKey = () => (body ? 'crowd-body' : robe ? 'crowd-robe' : 'crowd-pose') + (drape ?? '')
   return m
 }
 
@@ -274,7 +275,7 @@ const GlbFigures = forwardRef<FiguresHandle, FigProps>(function GlbFigures({ cou
       for (const name of ['position', 'normal', 'skinIndex', 'skinWeight', 'color']) g.setAttribute(name, b.geo.getAttribute(name))
       g.setIndex(b.geo.index)
       const attr = (name: string, size: number) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, t); return t }
-      const body = b.mat === 'body', robe = b.part === 'robe_f', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat, robe), n)
+      const body = b.mat === 'body', robe = b.part === 'robe_f', mesh = new THREE.InstancedMesh(g, swingMaterial(b.side, rig, b.mat, robe, body ? null : drapeOf(b.part)), n)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)
       // orang di tingkat terjauh tidak berbayangan: di layar bayangannya hanya beberapa titik, padahal tiap orang berbayangan digambar dua kali

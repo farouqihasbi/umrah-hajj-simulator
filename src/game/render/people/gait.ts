@@ -29,10 +29,28 @@ export function bodyDrop(phase: number, k: number): number {
 }
 /** panjang satu langkah ganda (m) untuk besar langkah `k` */
 export const strideLength = (k: number) => LANGKAH.panjang * k
-/** besar langkah untuk laju `v` (m/dtk): makin cepat makin panjang, paling besar `max` (kain panjang membatasi langkah) */
-export const strideFor = (v: number, max: number) => Math.min(max, Math.max(0.22, Math.sqrt(v / 1.25)))
+/** besar langkah untuk laju `v` (m/dtk): makin cepat makin panjang, paling besar `max` (kain panjang membatasi langkah), sepertiga lebih bila mengejar pemain */
+export const strideFor = (v: number, max: number) => Math.min(max * (1 + 0.35 * Math.min(1, Math.max(0, v - 1.5))), Math.max(0.22, Math.sqrt(v / 1.25)))
 /** paling banyak dua langkah ganda per detik: yang melaju lebih cepat dari itu tidak dipaksa berderap */
 export const MAX_RATE = 2
+
+/**
+ * klip berjalan tokoh: laju (m/dtk) pada kecepatan putar 1 = panjang langkah ganda dibagi lama klipnya (build_human.py), dan besar langkahnya untuk ayunan kain.
+ * Akhiran R = berkain panjang, F = jalan cepat (laju pemain)
+ */
+export const CLIP_PACE: Record<string, { v: number; k: number }> = {
+  WalkL: { v: 0.66 / (32 / 30), k: 0.5 }, Push: { v: 1, k: 0.75 }, PushR: { v: 1, k: 0.7 }, Jog: { v: 2.5 / (16 / 30), k: 1.35 }, JogR: { v: 2.1 / (14 / 30), k: 1.25 },
+  ...Object.fromEntries(['Walk', 'CarryBag', 'PullSuitcase'].flatMap((n) => [[n, { v: 1.25, k: 0.9 }], [n + 'R', { v: 1.15, k: 0.8 }], [n + 'F', { v: 1.65 / (16 / 30), k: 1.25 }], [n + 'RF', { v: 1.45 / 0.5, k: 1.15 }]])),
+}
+/** batas kecepatan putar klip: lebih cepat dari ini kakinya tampak berderap, jadi sisanya dibiarkan tergelincir */
+const CLIP_RATE = { slow: 0.5, fast: 1.9, run: 1.35 }
+export const clipRate = (name: string, v: number) => { const c = CLIP_PACE[name]; return c ? Math.max(CLIP_RATE.slow, Math.min(/^Jog|F$/.test(name) ? CLIP_RATE.run : CLIP_RATE.fast, v / c.v)) : 1 }
+/** jalan biasa di bawah `brisk`, jalan cepat sampai `run`, di atasnya berlari kecil; `hold` menahan pilihan sebelumnya supaya tidak berganti-ganti di ambangnya */
+export const PACE_STEP = { brisk: 1.9, run: 4, hold: 0.2 }
+export function paceOf(v: number, before: 0 | 1 | 2): 0 | 1 | 2 {
+  const { brisk, run, hold } = PACE_STEP
+  return v > run + (before === 2 ? -hold : hold) ? 2 : v > brisk + (before >= 1 ? -hold : hold) ? 1 : 0
+}
 
 /** keadaan langkah satu orang, dimajukan menurut perpindahannya */
 export interface Walk { x: number; z: number; t: number; v: number; k: number; phase: number }

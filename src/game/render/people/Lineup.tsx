@@ -20,6 +20,8 @@ const L = {
 } satisfies Record<string, Look>
 const FRONT: Look[] = [L.ihram, L.wanita, L.tua, L.nenek, L.petugas, L.pemandu]
 const MOVE: [Look, number][] = [[L.ihram, 1.25], [L.wanita, 1.05], [L.tua, 0.62], [L.ihram, 5.5], [L.petugas, 1.25]]
+/** laju pemain: jalan cepat 3,2 m/dtk, lalu berlari kecil 4,6 */
+const FAST: [Look, number][] = [[L.ihram, 3.2], [L.wanita, 3.2], [L.gamis, 3.2], [L.petugas, 3.2], [L.ihram, 4.6], [L.petugas, 4.6]]
 /** detik klip shalat (data/salat.ts): bersedekap, rukuk, sujud, duduk */
 const PRAY = [L.ihram, L.wanita, L.gamis].flatMap((l) => [2.2, 5.3, 9.8, 11.8].map((t): [Look, number] => [l, t]))
 
@@ -66,6 +68,7 @@ export function Lineup() {
     <group position={[0, 0, 36]}>
       {FRONT.map((l, i) => <group key={i} position={[i * 1.3 - 3.25, 0, 3]}><Actor look={l} speed={0} /></group>)}
       {MOVE.map(([l, v], i) => <group key={i} position={[i * 1.3 - 3.25, 0, 0]}><Actor look={l} speed={v} /></group>)}
+      {FAST.map(([l, v], i) => <group key={i} position={[i * 1.3 - 3.25, 0, -6]}><Actor look={l} speed={v} /></group>)}
       {/* yang shalat menghadap Ka'bah (utara dari barisan ini) */}
       {PRAY.map(([l, p], i) => <group key={i} position={[4.9 + (i % 4) * 1.3, 0, 3 - Math.floor(i / 4) * 3]} rotation-y={Math.PI}><Actor look={l} speed={0} pray={p} /></group>)}
       {/* idtiba' (bahu kanan terbuka): dari depan, dari belakang, dan berjalan */}

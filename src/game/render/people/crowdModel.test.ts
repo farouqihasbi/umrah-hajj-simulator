@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_AVATAR, HIJAB_STYLES, MUTAWWIF_LOOK, TOURLEADER_LOOK, makeLook, playerLook, type Look } from './look'
 import { CROWD_LOD, crowdLod } from './crowdLod'
-import { HIJAB_HEM, hiddenBody, partsFor } from './parts'
+import { HIJAB_HEM, partsFor } from './parts'
 import { FOOT_LAID, PRAY_BLEND, PRAY_CYCLE, PRAY_POSE, SUJUD_ARM, prayDrop, prayPose, prayShift, type PrayBody, type PrayPose } from '../../data/haramPrayer'
 import { SAF_GAP, STAND_BACK } from '../../config/haramPrayer'
 import { KARPET } from '../../data/haramKarpet'
@@ -35,7 +35,7 @@ test('model kerumunan memakai tulang yang sama dengan model pemain, tanpa klip a
 
 test('setiap bagian busana ada di keempat tingkat detail; tas dan kartu boleh hilang di tingkat jauh, sandal dan telapak kaki rinci tidak dipakai kerumunan', () => {
   for (const L of LOOKS) for (const [part, on] of Object.entries(partsFor(L, false, false))) {
-    if (!on || full.tris[part] === undefined || ['sandal', 'kaki', 'sepatu', 'flag'].includes(part)) continue
+    if (!on || full.tris[part] === undefined || ['sandal', 'kaki', 'sepatu', 'lengan', 'flag'].includes(part)) continue
     expect(LOD[0][part], part).toBeGreaterThan(0); expect(LOD[1][part], part).toBeGreaterThan(0)
     if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f'].includes(part)) expect(LOD[2][part], part).toBeGreaterThan(0)
     if (!['bag', 'bag_f', 'bag_i', 'idcard', 'idcard_f', 'tongkat'].includes(part)) expect(LOD[3][part], part).toBeGreaterThan(0)
@@ -72,7 +72,7 @@ test('lanjut usia: membungkuk, sebagian bertongkat; petugas, mutawwif dan jamaah
 
 test('ketiga berkas dikompres meshopt dan kecil', () => {
   const dir = join(import.meta.dir, '../../../../public/assets/characters')
-  for (const [name, kb] of [['minifig.glb', 720], ['minifig_crowd.glb', 440], ['kursi_roda.glb', 120]] as const) {
+  for (const [name, kb] of [['minifig.glb', 780], ['minifig_crowd.glb', 440], ['kursi_roda.glb', 120]] as const) {
     const b = readFileSync(join(dir, name))
     expect(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).extensionsRequired).toContain('EXT_meshopt_compression')
     expect(b.length).toBeLessThan(kb * 1024)
@@ -163,7 +163,7 @@ test('kaki pemain: satu bentuk saja, dan telapak telanjang tetap tampil saat san
     const on = partsFor(L, false, false), bare = partsFor(L, false, false, { barefoot: true })
     expect(on.kaki).toBe(!on.sepatu); expect(on.sandal).toBe(on.kaki)
     expect([bare.kaki, bare.sepatu, bare.sandal]).toEqual([on.kaki, on.sepatu, false])
-    expect(hiddenBody(L).length > 0).toBe(on.robe_m || on.robe_f)
+    expect(on.lengan).toBe(on.izar)
   }
 })
 
@@ -279,10 +279,10 @@ test('kerumunan turun ke sujud dan bangkit darinya: kaki tidak bergeser, lutut d
 test('karakter utama: kain lipat hanya bergerak di klip Salat, ujung kaki di klip itu dan klip berjalan, jari hanya di klip itu dan klip yang memegang sesuatu, jadi berkasnya tetap kecil', () => {
   const b = readFileSync(join(import.meta.dir, '../../../../public/assets/characters/minifig.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'))
   const uses = (a: { channels: { target: { node: number } }[] }) => new Set(a.channels.map((c) => j.nodes[c.target.node].name as string).filter((n) => /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu|toe|paha|lipat|kain)_/.test(n)))
-  const grip: Record<string, string> = { IdleL: 'R', WalkL: 'R', Push: 'LR', PushR: 'LR', PushIdle: 'LR', CarryBag: 'L', CarryBagR: 'L', RaiseFlag: 'R', PullSuitcase: 'R', PullSuitcaseR: 'R', HoldSuitcase: 'R', Drink: 'R' }
+  const grip: Record<string, string> = { IdleL: 'R', WalkL: 'R', Push: 'LR', PushR: 'LR', PushIdle: 'LR', CarryBag: 'L', CarryBagR: 'L', CarryBagF: 'L', CarryBagRF: 'L', PullSuitcaseF: 'R', PullSuitcaseRF: 'R', RaiseFlag: 'R', PullSuitcase: 'R', PullSuitcaseR: 'R', HoldSuitcase: 'R', Drink: 'R' }
   for (const a of j.animations) {
     const u = uses(a)
     if (a.name === 'Salat') expect(u.size).toBe(12)
-    else { const walks = /^(Walk|Push|CarryBag|PullSuitcase)[RL]?$/.test(a.name); expect(u.has('toe_L') && u.has('toe_R'), a.name).toBe(walks); for (const n of u) if (!n.startsWith('toe_')) expect(grip[a.name]?.includes(n.at(-1)!) && /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu)_/.test(n), `${a.name} ${n}`).toBe(true); for (const t of grip[a.name] ?? '') for (const n of ['jari_', 'telunjuk_', 'tengah_', 'manis_', 'kecil_', 'jempol_', 'ibu_']) expect(u.has(n + t), `${a.name} ${n}${t}`).toBe(true) }
+    else { const walks = /^((Walk|CarryBag|PullSuitcase)R?F?|WalkL|PushR?|JogR?)$/.test(a.name); expect(u.has('toe_L') && u.has('toe_R'), a.name).toBe(walks); for (const n of u) if (!n.startsWith('toe_')) expect(grip[a.name]?.includes(n.at(-1)!) && /^(palm|jari|telunjuk|tengah|manis|kecil|jempol|ibu)_/.test(n), `${a.name} ${n}`).toBe(true); for (const t of grip[a.name] ?? '') for (const n of ['jari_', 'telunjuk_', 'tengah_', 'manis_', 'kecil_', 'jempol_', 'ibu_']) expect(u.has(n + t), `${a.name} ${n}${t}`).toBe(true) }
   }
 })

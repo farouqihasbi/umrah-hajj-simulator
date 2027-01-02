@@ -28,8 +28,8 @@ def putar(v, q): c, s = math.cos(q), math.sin(q); return np.array([v[0] * c - v[
 
 def telapak(p, L, tapak=.62, jari=True, datar=False):
     """letak mata kaki [ke depan dari pinggul, atas] dan miring telapak (radian, + = ujung jari naik) pada bagian langkah `p` (0 = tumit mendarat).
-    `jari` = ujung jari menekuk saat menolak; tanpa itu telapaknya kaku dan bertumpu lebih dekat ke ujungnya. `datar` = langkah lansia: telapak hampir rata"""
-    p %= 1; r = L / BIASA; mendarat = .33 * min(1, r) * (.45 if datar else 1); tolak = (.95 if jari else .62) * min(1, r) ** .6 * (.6 if datar else 1); x0 = L * .25
+    `jari` = ujung jari menekuk saat menolak; tanpa itu telapaknya kaku dan bertumpu lebih dekat ke ujungnya. `datar` = langkah lansia: telapak hampir rata. `tapak` di bawah .6 = jalan cepat: kaki mendarat lebih dekat ke bawah badan dan menolak lebih jauh di belakang"""
+    p %= 1; r = L / BIASA; cepat = max(0, .6 - tapak); mendarat = .33 * min(1, r) * (.45 if datar else 1); tolak = (.95 if jari else .62) * min(1, r) ** .6 * (.6 if datar else 1) + cepat * 3.2; x0 = L * (.25 - cepat * .75)
     if p <= tapak:
         q = mendarat * (1 - naik(0, .10, p)) - tolak * naik(tapak * .66, tapak * 1.10, p) ** 1.3
         sumbu = (HEEL if q > 0 else BALL if jari else BALL * .35 + TIP * .65) * [1, 0] - ANKLE * [1, 0]
@@ -48,6 +48,30 @@ def pinggul(L, tapak=.62, jari=True, datar=False, n=96):
             P, _ = telapak(p, L, tapak, jari, datar)
             if p % 1 <= tapak: d = min(d, P[1] + math.sqrt(((T1 + T2) * .9985)**2 - P[0]**2) - HIP[1] - z[i])
     return np.minimum(z + d, 0)
+
+
+#: berlari kecil: bagian waktu satu kaki menapak (kurang dari setengah, jadi di antara dua langkah kedua kaki melayang) dan tinggi angkat kaki saat diayun (m)
+TAPAK_LARI, ANGKAT_LARI = .34, .17
+
+
+def telapak_lari(p, L, tapak=TAPAK_LARI, angkat=ANGKAT_LARI):
+    """sama dengan `telapak`, untuk berlari: kaki mendarat hampir rata, cepat menolak, lalu tumitnya naik ke belakang sebelum lutut dibawa ke depan"""
+    p %= 1; x0 = L * tapak * .40
+    if p <= tapak:
+        q = .14 * (1 - naik(0, .06, p)) - 1.05 * naik(tapak * .42, tapak * 1.12, p) ** 1.25; sumbu = (HEEL if q > 0 else BALL) * [1, 0] - ANKLE * [1, 0]
+        return np.array([x0 - L * p, 0]) + sumbu + putar([0, ANKLE[1]] - sumbu, q), q
+    u = (p - tapak) / (1 - tapak); k = 1 - tapak; e = 1e-4; A, qa = telapak_lari(tapak, L, tapak); B, qb = telapak_lari(0, L, tapak); va = (A - telapak_lari(tapak - e, L, tapak)[0]) / e * k * [.55, .8]; vb = np.array([-L * k * .55, -.25])
+    P = (2 * u**3 - 3 * u**2 + 1) * A + (u**3 - 2 * u**2 + u) * va + (3 * u**2 - 2 * u**3) * B + (u**3 - u**2) * vb; b = (u / .40)**1.6 * ((1 - u) / .60)**2.4; P[1] += angkat * b
+    return P, qa * (1 - naik(.20, .85, u)) + qb * naik(.55, .97, u)
+
+
+def pinggul_lari(L, tapak=TAPAK_LARI, n=96):
+    """pinggul terendah di tengah tapak (lutut meredam) dan tertinggi saat melayang"""
+    z = np.array([-.052 - .034 * math.cos(4 * math.pi * (i / n - tapak / 2)) for i in range(n)]); d = 0
+    for i in range(n):
+        P, _ = telapak_lari(i / n, L, tapak)
+        if i / n <= tapak: d = min(d, P[1] + math.sqrt(max(0, ((T1 + T2) * .9985)**2 - P[0]**2)) - HIP[1] - z[i], P[1] + math.sqrt(max(0, ((T1 + T2) * .9985)**2 - P[0]**2)) - HIP[1] - z[(i + n // 2) % n])
+    return z + d
 
 
 def sendi(P, z):
