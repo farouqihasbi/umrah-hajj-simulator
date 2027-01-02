@@ -245,7 +245,7 @@ export function Player() {
     act.current = drinkLeft.current > 0 || (FORCE_DRINK && speed.current < 0.25) ? 'Drink' : sitting.current ? 'Sit' : null
     // penghalang lembut: pemain tidak menembus jamaah yang sedang shalat dan tidak melintas tepat di depannya; ia didorong pelan untuk memutar
     if (prayWarned.current > 0) prayWarned.current -= dt
-    if ((level === 0 || level === 1) && prayRig.list.length) {
+    if (level >= 0 && prayRig.list.length) {
       const push = barrierPush(pos.x, pos.z, prayRig.list, level)
       if (push) {
         [vx, vz] = applyBarrier(vx, vz, push)

@@ -5,7 +5,7 @@ Acuan (F12): 45 gambar kiriman pemilik proyek, 2026-12-30: model 3D dari sudut l
 **Cara menilai**: sama dengan `KEMIRIPAN-NABAWI.md`: 1 (ada dan sesuai), 0,5 (ada tetapi disederhanakan atau berbeda), 0 (belum ada). Penilaian mata oleh pembuatnya sendiri; pemilik boleh mengubah angka mana pun. Bidang bertulisan tetap kosong dan tidak ikut dihitung.
 Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kiswah diangkat); permainan memakai keadaan biasa, jadi tidak dihitung.
 
-**Nilai sekarang: 90 persen** (42,5 dari 47 ciri), sesudah tahap lantai atas; **sementara**. Sesudah serambi gerbang besar di lantai dasar: 86 persen, juga sementara, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
+**Nilai sekarang: 91 persen** (43 dari 47 ciri), sesudah tahap atap; **sementara**. Sesudah lantai atas: 90 persen. Sesudah serambi gerbang besar di lantai dasar: 86 persen, juga sementara, karena gambar F12 tidak tersedia saat serambinya dibuat dan yang dipakai hanya catatan di tabel ini. Sesudah lorong lantai Mataf: 79 persen; sesudah sisi melengkung luar: 76 persen; sesudah tahap Mas'a: 71 persen; sesudah tahap lorong: 65 persen; sesudah dinding Mataf: 57 persen; sebelumnya 46 persen.
 
 | Bagian | Nilai |
 |---|---|
@@ -18,7 +18,7 @@ Kain putih dan batu Ka'bah yang terbuka di gambar adalah keadaan musim haji (kis
 | Ujung Safa | 100 persen |
 | Ujung Marwah | 100 persen |
 | Sisi melengkung luar | 100 persen |
-| Atap | 75 persen |
+| Atap | 100 persen |
 | Lorong lantai atas | 100 persen |
 | Lorong lantai Mataf | 100 persen |
 
@@ -35,7 +35,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 2. **Lantai dasar**: selesai dan tayang. Tangga di belakang serambi Utsmani tidak dipindah: letaknya mengikuti peta.
 3. **Mezanin** (sudah tayang, PR 50). Tidak ada gambar acuannya, jadi hiasannya rancangan simulasi dan tidak ikut dinilai.
 4. **Lantai atas** (sudah tayang, PR 51): deret relung di atas teras, pagar lubang, pita bibir atap, tiang lampu, dan isi ruang salat atas.
-5. **Atap**: menara, blok mesin, pagar puncak gerbang.
+5. **Atap** (selesai dikerjakan, menunggu persetujuan): puncak gerbang, balkon menara, blok mesin, pagar tepi, dan jamaah.
 
 **Perlu keputusan pemilik**: atap balkon menara hijau seperti gambar, atau krem seperti foto aslinya. Tingkat lengkung putih-emas di atas teras sudah diganti deret relung menurut gambar F11; bila pemilik lebih suka bentuk lama, tinggal dikembalikan.
 
@@ -61,7 +61,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Ka'bah | Alas batu miring di kaki dinding | 0,5 | susunan batunya sudah terlihat; lerengnya lebih rendah daripada di gambar karena mengikuti ukuran aslinya |
 | Gerbang besar | Tiga lengkung belang di atas empat tiang putih | 1 |  |
 | Gerbang besar | Bidang berukir, tiga jendela bertiga, deret konsol | 1 |  |
-| Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | lerengnya belum ada |
+| Gerbang besar | Pagar puncak dan lereng batu di kedua sisi atasnya | 0,5 | pagar dan pelatarannya sudah lengkap; lerengnya belum ada |
 | Gerbang besar | Pintu hijau dengan kaca kerawang tinggi di atasnya | 1 | pintunya selalu terbuka; kerawangnya gambar |
 | Gerbang besar | Dinding serambi dari marmer putih berpanel | 1 | panelnya gambar, bukan pahatan |
 | Gerbang besar | Langit-langit serambi berukir | 1 | berundak tiga; ukirannya gambar |
@@ -81,7 +81,7 @@ Sejak 2027-01-01 urutannya per lantai dari bawah ke atas (permintaan pemilik), s
 | Sisi melengkung luar | Tiga lengkung batu kelabu muda berlapis dengan konsol sarang tawon | 1 | Gerbang Al-Quds, Al-Hudaybiyah dan Ajyad; Ajyad hanya dua lengkung karena jembatan pendek masuk di tempat lengkung ketiga |
 | Sisi melengkung luar | Deret lima jendela kecil di samping lengkung | 1 | di ruas dinding yang sempit deretnya tiga jendela |
 | Atap | Tiga kubah cokelat berleher belang | 1 |  |
-| Atap | Blok mesin polos di sekeliling cincin | 0,5 | baru sebagian |
+| Atap | Blok mesin polos di sekeliling cincin | 1 | letaknya digeser ke tempat yang bebas jalur |
 | Lorong lantai atas | Langit-langit berkubah bintang biru dan krem | 1 | satu kubah cekung per ubin; kubah-kubah kecil di sekelilingnya digambar datar |
 | Lorong lantai atas | Balok berlapis pita kerawang | 1 |  |
 | Lorong lantai atas | Pilar lebar bersudut dengan kepala sarang tawon | 1 |  |

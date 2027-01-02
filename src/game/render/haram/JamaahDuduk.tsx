@@ -1,10 +1,13 @@
 'use client'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { playerPos } from '../../input/input'
 import { useGame } from '../../state/store'
 import type { Duduk } from '../../config/lorongBawah'
 import { UPPER_H } from '../../config/fahd'
 import { ATAS_SAF, atasTampak, jamaahAtas, perGerbang } from '../../data/jamaahAtas'
+import { ATAP_SAF, atapTampak, jamaahAtap } from '../../data/jamaahAtap'
+import { ROOF_Y } from '../../config/atap'
 import { dasarTampak, jamaahDasar } from '../../data/jamaahDasar'
 import { PRAY_POSE } from '../../data/haramPrayer'
 import { makeLook } from '../people/look'
@@ -36,4 +39,14 @@ export function JamaahLantaiAtas() {
   // per gerbang, supaya yang di gerbang lain dan tertutup puluhan tiang tidak ikut digambar
   const kelompok = useMemo(() => perGerbang(orang), [orang])
   return <>{kelompok.map(({ at, isi }, i) => <ShowIf key={`${i}-${isi.length}`} when={(x, y, z) => Math.hypot(x - at[0], z - at[1]) < ATAS_SAF.tampak && atasTampak(x, y, z)}><JamaahDuduk orang={isi} y={UPPER_H} benih={12400 + i * 2000} /></ShowIf>)}</>
+}
+/** jamaah yang duduk di karpet saf atap (data/jamaahAtap.ts). Baru disusun saat pemain pertama kali naik, sama dengan karpetnya */
+export function JamaahAtap() {
+  const [atas, setAtas] = useState(false); useFrame(() => { if (!atas && atapTampak(0, playerPos.y)) setAtas(true) })
+  return atas && <DiAtap />
+}
+function DiAtap() {
+  const quality = useGame((s) => s.quality), kelompok = useMemo(() => jamaahAtap({ lite: 12, low: 30, medium: 60, high: 96 }[quality]), [quality])
+  useEffect(() => { setWorshippers('atap', kelompok.flatMap((k) => k.isi.map((o) => ({ ...o, lantai: 2 })))); return () => setWorshippers('atap', []) }, [kelompok])
+  return <>{kelompok.map(({ at, isi }, i) => <ShowIf key={`${i}-${isi.length}`} when={(x, y, z) => atapTampak(x, y) && Math.hypot(x - at[0], z - at[1]) < ATAP_SAF.tampak}><JamaahDuduk orang={isi} y={ROOF_Y} benih={21400 + i * 2000} /></ShowIf>)}</>
 }

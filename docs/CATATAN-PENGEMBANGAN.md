@@ -2165,6 +2165,18 @@ Cabang `claude/ramai-stasiun`. Lanjutan dari bandara dan bus: stasiun Makkah, st
 - **Kekurangan**: orang tanpa nama bisa ditembus pemain, dan antreannya tidak maju. Tata letak stasiun dan bentuk kereta rekaan. **Belum diuji**: FPS di HP sungguhan.
 - **Status**: disetujui pemilik dan ditayangkan 2026-12-31 WIB (PR 44).
 
+## Masjidil Haram per lantai, 5: atap (2027-01-02 WIB)
+
+Cabang `claude/haram-atap`, menunggu persetujuan pemilik. Tahap terakhir dari lima. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 90 menjadi 91 persen (sementara). Bentuknya mengikuti gambar F11; semua ukuran perkiraan.
+
+- **Puncak keempat gerbang besar** (`config/puncakGerbang.ts`, `render/haram/puncakGerbangGeo.ts`, `puncakGerbangTex.ts`): pelataran berubin krem di antara kedua menara, dikelilingi pagar putih berukir dengan kuncup di tiap tiangnya. Sisi ke arah atap berupa badan marmer dengan jendela kisi dan pintu kayu; sebelumnya tembok polos. Pelatarannya tidak bisa dinaiki.
+- **Balkon semua menara**: dinding ubin cokelat muda, pintu kayu, pagar beroset, tiang marmer biru, dan lisplang beralur. Atap balkonnya tetap krem menurut foto; di gambar pemilik hijau (menunggu keputusan).
+- **Atap**: pagar biru berpuncak bundar di tepi atas Mataf, empat blok polos, dan dua cungkup bertiang (`config/atapLama.ts` `POLOS`). Karpet saf otomatis menyesuaikan.
+- **Jamaah duduk** di karpet saf (`data/jamaahAtap.ts`): 12, 30, 60, atau 96 orang dalam enam kelompok, tiap kelompok pria semua atau wanita semua. Penghalang lembut sekarang juga berlaku di atap.
+- **Aturan**: `puncakGerbang.test.ts` dan `jamaahAtap.test.ts`.
+- **Diuji**: semua tes dan build; misi `interior`, `umrah`, dan `mw` selesai otomatis. Segitiga terbanyak di 8 titik atap (8 arah, kualitas tinggi): 267.000; di titik lama lainnya 292.000, dari batas 300.000. Alat ukur `sapu.js` dibetulkan: pemain sekarang benar-benar ditaruh di atap.
+- **Kekurangan**: ukiran pagar, roset dan kisinya gambar, bukan pahatan; rangka segitiga di bawah balkon masih berupa sarang tawon; lereng batu di sisi puncak gerbang belum ada. **Belum diuji**: FPS di HP sungguhan dan Safari.
+
 ## Masjidil Haram per lantai, 4: lantai atas (2027-01-02 WIB)
 
 Cabang `claude/haram-lantai-atas` (PR 51), disetujui pemilik dan ditayangkan 2027-01-02 WIB. Nilai di `docs/KEMIRIPAN-HARAM.md` naik dari 86 menjadi 90 persen (sementara).
